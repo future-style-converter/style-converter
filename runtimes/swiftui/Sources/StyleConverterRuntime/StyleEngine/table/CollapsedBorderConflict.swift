@@ -1,9 +1,10 @@
 //
 //  CollapsedBorderConflict.swift
 //  Wave 57 (lane L11, U6) — border conflict resolution of the collapsing model
-//  (CSS 2.1 §17.6.2.1) for the tables TableSpanGrid places.
+//  (CSS 2.1 §17.6.2.1) for the tables TableSpanGrid places. Wave 58 (L7 U2): also
+//  for a table without a span, and with the borders of rows, groups and columns.
 //
-//  Two neighbours and, on the outside, the table compete for every grid line.
+//  All boxes that touch a line and, on the outside, the table compete for every grid line.
 //  Each box used to draw its own: css-tables/border-conflict-resolution showed
 //  the red, dotted and dashed borders that lose. The rewrite hands every cell the
 //  WINNER of each side and turns the table into a separated one with no spacing
@@ -49,7 +50,7 @@ enum CollapsedBorderConflict {
     private static let nothing = Edge(px: 0, style: "NONE", color: nil)
 
     /// What resolve() replaces on the table and on every cell.
-    private static let borderTypes: Set<String> = Set(Side.allCases.flatMap { side in
+    static let borderTypes: Set<String> = Set(Side.allCases.flatMap { side in
         ["Width", "Style", "Color"].map { "Border\(side.rawValue)\($0)" }
     })
     /// The declarations of the collapsing model that end with this rewrite.
@@ -71,7 +72,7 @@ enum CollapsedBorderConflict {
     }
 
     /// The declared border of `c` on `side`; nil when none is declared.
-    private static func edge(_ c: IRComponent, _ side: Side) -> Edge? {
+    static func edge(_ c: IRComponent, _ side: Side) -> Edge? {
         let value = { (part: String) in
             c.properties.last(where: { $0.type == "Border\(side.rawValue)\(part)" })?.data
         }
@@ -82,14 +83,52 @@ enum CollapsedBorderConflict {
         return Edge(px: px, style: style, color: value("Color"))
     }
 
+    /// Did `resolve` write this table? Its zero spacing says so, and nothing on
+    /// the wire does: TableSpanGrid then places it without a span.
+    static func isResolved(_ table: IRComponent) -> Bool {
+        table.properties.last(where: { $0.type == "BorderSpacing" })?.data["lines"]?.stringValue == "resolved"
+    }
+
+    /// May the row, group or column box `c` be reduced to its borders? Anything
+    /// that paints, positions or sizes would be lost with the box.
+    private static func isBorderBand(_ c: IRComponent) -> Bool {
+        guard (c.selectors ?? []).isEmpty, (c.media ?? []).isEmpty else { return false }
+        // A row height counts when no cell says its own (§17.5.3): not modelled.
+        let cells = (c.children ?? []).flatMap { child -> [IRComponent] in
+            TableBoxTree.roleOf(child.properties, sourceTag: child.meta?.sourceTag) == .row ? (child.children ?? []) : [child]
+        }
+        let sized = !cells.isEmpty && cells.allSatisfy { $0.properties.contains { $0.type == "Height" } }
+        return c.properties.allSatisfy { p in
+            let word = ValueExtractors.normalize(ValueExtractors.extractKeyword(p.data))
+            switch p.type {
+            case "Width", "Height": return sized                          // a baked copy of what the cells say
+            case "Position": return word == "STATIC"
+            case "OverflowX", "OverflowY": return word == "VISIBLE"
+            case "BackgroundColor":
+                if case .srgb(_, _, _, let alpha) = extractColor(p.data) { return alpha == 0 }
+                return false                                              // not surely transparent
+            // Neither padding nor margin applies to these boxes (§8.3, §8.4).
+            default: return borderTypes.contains(p.type) || p.type.hasPrefix("Padding") || p.type.hasPrefix("Margin")
+                || ["Display", "BoxSizing", "WillChange", "VerticalAlign"].contains(p.type)
+            }
+        }
+    }
+
     /// `table` with resolved borders, or nil when it is left alone: not
-    /// collapsing, no span, or a case one border per cell side cannot express.
-    /// The result is a separated table, so it is never resolved twice.
-    static func resolve(_ table: IRComponent) -> IRComponent? {
-        let collapse = table.properties.last(where: { $0.type == "BorderCollapse" })?.data
-        guard ValueExtractors.normalize(ValueExtractors.extractKeyword(collapse)) == "COLLAPSE",   // cheap test first
-              let grid = TableSpanGrid.of(table) else { return nil }
-        let framed = Side.allCases.contains { edge(table, $0) != nil }
+    /// collapsing, borders that CollapsedTableGeometry already shares, or a case
+    /// one border per cell side cannot express. The result is a separated table,
+    /// so it is never resolved twice.
+    static func resolve(_ source: IRComponent) -> IRComponent? {
+        let collapse = source.properties.last(where: { $0.type == "BorderCollapse" })?.data
+        guard ValueExtractors.normalize(ValueExtractors.extractKeyword(collapse)) == "COLLAPSE" else { return nil }  // cheap
+        let table = CollapsedTableBands.withRows(source)
+        guard let grid = TableSpanGrid.slots(table, accepts: isBorderBand) else { return nil }
+        // One border everywhere and no span: the overlap draws that already.
+        let spans = grid.cells.contains { $0.rowSpan > 1 || $0.colSpan > 1 }
+        if !spans, CollapsedTableGeometry.overlap(properties: table.properties, sourceTag: table.meta?.sourceTag,
+                                                  children: table.children) != nil { return nil }
+        // A baked `0px none` is no frame.
+        let framed = Side.allCases.contains { side in edge(table, side).map { $0.px > 0 && $0.style != "NONE" } ?? false }
         // The table border lies half outside the declared width; that sum is not made here.
         if grid.tableWidth != nil && framed { return nil }
         var at: [TableSpanGrid.Slot: TableSpanGrid.Cell] = [:]                           // slot → cell
@@ -107,14 +146,20 @@ enum CollapsedBorderConflict {
                 resolved[c.component.id, default: [:]][side] = e
             }
         }
+        // No line at all: nothing collapses, and the table keeps its ordinary path.
+        guard spans || resolved.values.contains(where: { $0.values.contains { $0.px > 0 } }) else { return nil }
         // Cells stand on one left and one upper line: unequal outer borders would shift them.
         let lefts = Set(grid.cells.filter { $0.col == 0 }.compactMap { resolved[$0.component.id]?[.left]?.px })
         let tops = Set(grid.cells.filter { $0.row == 0 }.compactMap { resolved[$0.component.id]?[.top]?.px })
         guard lefts.count <= 1, tops.count <= 1 else { return nil }
         let kept = table.properties.filter { !borderTypes.contains($0.type) && !spacingTypes.contains($0.type) }
-        let zero = IRProperty(type: "BorderSpacing", data: .object(["type": .string("single"), "px": .double(0)]))
+        let zero = IRProperty(type: "BorderSpacing", data: .object([
+            "type": .string("single"), "px": .double(0), "lines": .string("resolved")]))
+        let boxes = (table.children ?? []).filter {                                      // a column has no box (§17.2)
+            TableBoxTree.roleOf($0.properties, sourceTag: $0.meta?.sourceTag) != .none
+        }
         return table.with(properties: kept + [zero],
-                          children: table.children?.map { withBorders($0, resolved) })
+                          children: boxes.map { withBorders($0, resolved, align: nil) })
     }
 
     /// The border `cell` draws on `side`: the winner, if this cell owns the line;
@@ -122,40 +167,52 @@ enum CollapsedBorderConflict {
     private static func line(_ grid: TableSpanGrid.Grid, _ at: [TableSpanGrid.Slot: TableSpanGrid.Cell],
                              _ cell: TableSpanGrid.Cell, _ side: Side, _ tableEdge: Edge?) -> Edge? {
         let endRow = cell.row + cell.rowSpan, endCol = cell.col + cell.colSpan
-        let outer: Bool
-        let beyond: [TableSpanGrid.Slot]                                                 // the slots across the line
+        let horizontal = side == .top || side == .bottom
+        let last = horizontal ? grid.rows : grid.cols                                    // the table's far line
+        let n: Int                                                                       // the line's number
         switch side {
-        case .top:
-            outer = cell.row == 0
-            beyond = (cell.col..<endCol).map { .init(row: cell.row - 1, col: $0) }
-        case .bottom:
-            outer = endRow == grid.rows
-            beyond = (cell.col..<endCol).map { .init(row: endRow, col: $0) }
-        case .left:
-            outer = cell.col == 0
-            beyond = (cell.row..<endRow).map { .init(row: $0, col: cell.col - 1) }
-        case .right:
-            outer = endCol == grid.cols
-            beyond = (cell.row..<endRow).map { .init(row: $0, col: endCol) }
+        case .top: n = cell.row
+        case .bottom: n = endRow
+        case .left: n = cell.col
+        case .right: n = endCol
         }
-        let mine = edge(cell.component, side)
-        if outer { return winner(mine, tableEdge) ?? nothing }                           // the whole line is this cell's
+        let along = horizontal ? cell.col..<endCol : cell.row..<endRow
         let leads = side == .right || side == .bottom                                    // left of / above the line
-        let winners = beyond.map { slot -> Edge in
-            let other = at[slot].flatMap { edge($0.component, side.facing) }
-            return (leads ? winner(mine, other) : winner(other, mine)) ?? nothing
+        let mine = edge(cell.component, side)
+        var owned = true                                                                 // no neighbour draws it
+        var winners: [Edge] = []
+        for i in along {
+            // The slot across the line (outside the table there is none).
+            let slot = horizontal ? TableSpanGrid.Slot(row: leads ? n : n - 1, col: i)
+                : TableSpanGrid.Slot(row: i, col: leads ? n : n - 1)
+            let other = at[slot]
+            if other != nil { owned = false }
+            let facing = other.flatMap { edge($0.component, side.facing) }
+            // Rule 4: cells, rows, row groups, columns, column groups, the table.
+            var best = leads ? winner(mine, facing) : winner(facing, mine)
+            let bands = horizontal ? grid.bands.onHorizontal(n, col: i, last: last)
+                : grid.bands.onVertical(n, row: i, last: last)
+            for band in bands { best = winner(best, edge(band.box, band.side)) }
+            if n == 0 || n == last { best = winner(best, tableEdge) }
+            winners.append(best ?? nothing)
         }
         guard let line = winners.first, winners.allSatisfy({ $0 == line }) else { return nil }
-        if beyond.allSatisfy({ at[$0] == nil }) { return line }                          // no neighbour owns it
+        if owned { return line }                                                         // the whole line is this cell's
         return leads ? line : nothing                                                    // one owner per line
     }
 
-    /// `box` with the borders of `resolved` on every cell below it.
-    private static func withBorders(_ box: IRComponent, _ resolved: [String: [Side: Edge]]) -> IRComponent {
+    /// `box` with the borders of `resolved` on every cell below it. The boxes
+    /// between table and cell keep their display only; their `vertical-align`
+    /// goes to the cells (HTML §15.3.8: `td { vertical-align: inherit }`).
+    private static func withBorders(_ box: IRComponent, _ resolved: [String: [Side: Edge]],
+                                    align: IRProperty?) -> IRComponent {
+        let own = box.properties.last(where: { $0.type == "VerticalAlign" }) ?? align
         guard let edges = resolved[box.id] else {
-            return box.with(properties: box.properties, children: box.children?.map { withBorders($0, resolved) })
+            return box.with(properties: box.properties.filter { $0.type == "Display" },
+                            children: box.children?.map { withBorders($0, resolved, align: own) })
         }
-        var props = box.properties.filter { !borderTypes.contains($0.type) }
+        var props = box.properties.filter { !borderTypes.contains($0.type) && $0.type != "VerticalAlign" }
+        if let own { props.append(own) }
         for side in Side.allCases {
             guard let e = edges[side], e.px > 0 else { continue }                        // nothing to draw
             let name = "Border\(side.rawValue)"

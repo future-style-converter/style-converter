@@ -71,8 +71,9 @@ object ClipPathExtractor {
         //  • `ClipRule` (`clip-rule`, the nonzero/evenodd winding rule —
         //    css-masking-1 §6.2 "Winding Rules: the clip-rule property") is
         //    CLAIMED, NOT CONSUMED: `grep -rni clipRule runtimes/compose/src/
-        //    main` finds this registration line and nothing else, so an
-        //    `evenodd` polygon self-intersection renders as `nonzero` here.
+        //    main` finds this registration line and nothing else. (The fill
+        //    rule INSIDE `path(evenodd, …)` is another thing and is read:
+        //    ClipShape.Path.evenOdd. The converter writes none for polygon().)
         //    Both twins do read it (Swift ClipConfig.rule / ClipExtractor,
         //    web ClipRuleApplier), so this is a live Compose-side gap — again
         //    with zero corpus carriers, which is why no gate cell shows it.
@@ -647,7 +648,8 @@ object ClipPathExtractor {
      */
     private fun extractPath(json: JsonObject): ClipShape.Path? {
         val d = json["d"]?.jsonPrimitive?.content ?: return null
-        return ClipShape.Path(d)
+        // css-shapes-1 §3.1: `nonzero` unless the fill rule says otherwise.
+        return ClipShape.Path(d, evenOdd = json["rule"]?.jsonPrimitive?.content == "evenodd")
     }
 
     /**

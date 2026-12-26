@@ -30,7 +30,10 @@ final class InstalledNamedFontsTests: XCTestCase {
                        "Arial-BoldMT")
         XCTAssertNil(InstalledNamedFonts.faceName(walk: ["serif", "arial"], weight: 400))
         // Installed in front of ours, but not a checked family: left alone.
-        XCTAssertNil(InstalledNamedFonts.faceName(walk: ["Courier New", "arial"], weight: 400))
+        XCTAssertNil(InstalledNamedFonts.faceName(walk: ["Georgia", "arial"], weight: 400))
+        // css-text/hyphens/hyphens-auto-control's own list.
+        XCTAssertEqual(InstalledNamedFonts.faceName(walk: ["Courier New", "Courier", "monospace"], weight: nil),
+                       "CourierNewPSMT")
         XCTAssertNil(InstalledNamedFonts.faceName(walk: ["sans-serif"], weight: 400))
     }
 
@@ -48,19 +51,58 @@ final class InstalledNamedFontsTests: XCTestCase {
         XCTAssertEqual(text.fontFaceName, "Declared")
     }
 
+    /// css-fonts-4 §5.2 walks the names in order. The capture host defines
+    /// `monospace`, which stands last in hyphens-auto-control's list: the
+    /// installed Courier New in front of it wins, and loses behind it.
+    func testADocumentFaceWinsOnlyWhenItsNameComesFirst() throws {
+        let source = "/System/Library/Fonts/Supplemental/Andale Mono.ttf"
+        guard FileManager.default.fileExists(atPath: source) else { throw XCTSkip("no \(source)") }
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("w58-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(atPath: source, toPath: base.appendingPathComponent("Face.ttf").path)
+        defer {
+            DocumentFontRegistry.shared.clear()
+            try? FileManager.default.removeItem(at: base)
+        }
+        DocumentFontRegistry.shared.register(
+            [IRFontFace(family: "monospace", src: "Face.ttf")], baseDirectory: base)
+        let documentFace = try XCTUnwrap(DocumentFontRegistry.shared.resolvedName(for: "monospace"))
+
+        func face(_ list: String) throws -> String? {
+            let json = "[{\"type\": \"FontFamily\", \"data\": \(list)}]"
+            let p = try JSONDecoder().decode([IRProperty].self, from: Data(json.utf8))
+            var text = TextConfig()
+            text.fontFaceName = documentFace             // StyleBuilder's match
+            InstalledNamedFonts.apply(to: &text, properties: p, enabled: true)
+            return text.fontFaceName
+        }
+        XCTAssertEqual(try face(#"["Courier New", "Courier", "monospace"]"#), "CourierNewPSMT")
+        XCTAssertEqual(try face(#"["monospace", "Courier New"]"#), documentFace)
+    }
+
+    /// css-text/hyphens/hyphens-auto-control: a `12ch` box is as wide as
+    /// twelve zeros of the face the label paints (Courier New: 0.6001 em).
+    func testTheChUnitMeasuresTheNamedFace() throws {
+        let p = try JSONDecoder().decode([IRProperty].self, from: Data(#"""
+        [{"type": "FontFamily", "data": ["Courier New", "Courier", "monospace"]},
+         {"type": "Width", "data": {"type": "length", "original": {"v": 12, "u": "CH"}}}]
+        """#.utf8))
+        var style = StyleBuilder.build(from: p)
+        InstalledNamedFonts.apply(to: &style, properties: p, enabled: true)
+        XCTAssertEqual(style.text.fontFaceName, "CourierNewPSMT")
+        XCTAssertEqual(try XCTUnwrap(style.spacing.context.chAdvancePx), 9.6016, accuracy: 0.001)
+    }
+
     func testALengthOffsetReplacesTheThicknessGap() {
         // Times New Roman bold 32: ascent 29 -> baseline row 160 on the page,
         // the reference's first underline row is 170.
-        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, fontSizePx: 32,
-                                             explicitThicknessPx: nil, underlineOffsetPx: 10), 39)
-        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, fontSizePx: 32,
-                                             explicitThicknessPx: 10, underlineOffsetPx: 10), 39)
+        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, thickness: 3.2, underlineOffsetPx: 10), 39)
+        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, thickness: 10, underlineOffsetPx: 10), 39)
         // The other kinds do not know the property.
         for kind in [DecorationColorOps.LineKind.overline, .lineThrough] {
-            XCTAssertEqual(DecorationMetrics.top(kind: kind, ascentPx: 29, fontSizePx: 32,
-                                                 explicitThicknessPx: nil, underlineOffsetPx: 10),
-                           DecorationMetrics.top(kind: kind, ascentPx: 29, fontSizePx: 32,
-                                                 explicitThicknessPx: nil))
+            XCTAssertEqual(DecorationMetrics.top(kind: kind, ascentPx: 29, thickness: 3.2, underlineOffsetPx: 10),
+                           DecorationMetrics.top(kind: kind, ascentPx: 29, thickness: 3.2))
         }
         // inset-009: two underlines, one offset, no owner on the wire.
         let u = DecorationColorOps.DecorationLine(kind: .underline, color: nil)
@@ -72,19 +114,6 @@ final class InstalledNamedFontsTests: XCTestCase {
         let ranged = DecorationColorOps.DecorationLine(
             kind: .underline, color: nil, extent: DecorationExtent(start: 0, end: 1))
         XCTAssertEqual(DecorationMetrics.rangedUnderlineOffset(10, requests: [u, ranged]), 10)
-    }
-
-    func testADroppedOffsetIsReportedOnlyForTheBuiltInUnderline() {
-        // A double / wavy underline: SwiftUI draws it and has no offset.
-        XCTAssertTrue(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: 10, underline: true, overlayOwnsIt: false))
-        // Our own overlay row, no underline, or no offset: nothing is lost.
-        XCTAssertFalse(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: 10, underline: true, overlayOwnsIt: true))
-        XCTAssertFalse(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: 10, underline: false, overlayOwnsIt: false))
-        XCTAssertFalse(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: nil, underline: true, overlayOwnsIt: false))
     }
 
     /// Both halves at the seam, on pixels.

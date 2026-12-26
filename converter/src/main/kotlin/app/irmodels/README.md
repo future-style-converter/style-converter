@@ -22,12 +22,12 @@ construction, and the three runtimes consume it as JSON.
 
 ## The catalogue
 
-`properties/` holds **560** property models across **33** categories —
+`properties/` holds **567** property models across **33** categories —
 one folder per category, matching the runtime engine roots. Derive both
 numbers rather than trusting this line:
 
 ```bash
-find converter/src/main/kotlin/app/irmodels/properties -name '*Property.kt' | wc -l   # 560
+find converter/src/main/kotlin/app/irmodels/properties -name '*Property.kt' | wc -l   # 567
 ls -d converter/src/main/kotlin/app/irmodels/properties/*/ | wc -l                     # 33
 ```
 

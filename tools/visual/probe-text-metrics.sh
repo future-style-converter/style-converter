@@ -114,7 +114,7 @@ else
     WEB_PORT="$_wpg_new_port"
   fi
   set +m
-  ( cd "$WEB_DIR" && exec npx vite --port "$WEB_PORT" >/tmp/probe-vite.log 2>&1 ) &
+  ( cd "$WEB_DIR" && HARNESS_NO_WATCH=1 exec npx vite --port "$WEB_PORT" >/tmp/probe-vite.log 2>&1 ) &
   VITE_PID=$!
   _cleanup_vite() {
     if [[ -n "${VITE_PID:-}" ]]; then

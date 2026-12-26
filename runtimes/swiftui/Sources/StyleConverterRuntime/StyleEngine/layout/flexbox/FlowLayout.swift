@@ -129,6 +129,10 @@ struct FlowLayout: Layout {
     /// Wave 48 (lane W7) — column-direction wrap (`flex-flow: column
     /// wrap`). False is the pre-wave-48 row flow, byte for byte.
     var vertical: Bool = false
+    /// `flex-direction: column-reverse` — main-start is the bottom edge
+    /// (css-flexbox-1 §5.1), so every column is mirrored; the lines still
+    /// break in document order and still stand left to right.
+    var reverse: Bool = false
 
     /// css-align-3 §5.1 — does `align-content` distribute leftover cross
     /// space to the LINES (rather than merely position them)? Delegated
@@ -329,10 +333,14 @@ struct FlowLayout: Layout {
                 let dCross = CSSFlexMath.crossOffset(itemCross: cross,
                                                      lineCross: line.cross,
                                                      align: item.align)
+                // Measured from the main-start edge, the bottom one when reversed.
+                let mainStart = reverse
+                    ? FlexWrapPlan.mirrored(container: bounds.height, start: mains[k], size: item.main)
+                    : mains[k]
                 // Transpose the (main, cross) pair back onto (x, y).
                 let x = vertical ? bounds.minX + lineCross + dCross
                                  : bounds.minX + mains[k]
-                let y = vertical ? bounds.minY + mains[k]
+                let y = vertical ? bounds.minY + mainStart
                                  : bounds.minY + lineCross + dCross
                 subviews[item.index].place(
                     at: CGPoint(x: x, y: y),

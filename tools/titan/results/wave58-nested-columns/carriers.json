@@ -1,0 +1,51 @@
+{
+ "U1-nested-rows": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "wpt__css-multicol__abspos-multicol-in-second-outer-clipped"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U2-positioned-flow-stack": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__CSS2__abspos__static-inside-table-cell",
+   "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003",
+   "wpt__CSS2__floats-clear__clear-on-child-with-margins",
+   "wpt__CSS2__floats-clear__clear-on-parent-with-margins-no-clearance",
+   "wpt__CSS2__floats-clear__clear-with-top-margin-after-cleared-empty-block",
+   "wpt__css-anchor-position__anchor-function-chain-pseudo-elements",
+   "wpt__css-anchor-position__anchor-name-multicol-003",
+   "wpt__css-anchor-position__anchor-name-multicol-004",
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-anchor-position__anchor-position-multicol-004",
+   "wpt__css-anchor-position__anchor-position-multicol-007",
+   "wpt__css-anchor-position__anchor-position-multicol-008",
+   "wpt__css-anchor-position__anchor-position-multicol-013",
+   "wpt__css-anchor-position__anchor-position-multicol-014",
+   "wpt__css-anchor-position__anchor-position-multicol-015",
+   "wpt__css-anchor-position__anchor-position-multicol-016",
+   "wpt__css-anchor-position__anchor-position-multicol-017",
+   "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "wpt__css-anchor-position__anchor-scroll-chained-002",
+   "wpt__css-anchor-position__anchor-scroll-chained-003",
+   "wpt__css-anchor-position__anchor-scroll-chained-004",
+   "wpt__css-multicol__abspos-multicol-in-second-outer-clipped",
+   "wpt__css-tables__collapsed-border-positioned-tr-td",
+   "wpt__css-text__bidi__bidi-lines-002"
+  ],
+  "wire": []
+ },
+ "U3-nested-rows-compose": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "wpt__css-multicol__abspos-multicol-in-second-outer-clipped"
+  ],
+  "wire": []
+ }
+}

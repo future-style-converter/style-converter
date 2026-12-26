@@ -8,7 +8,8 @@ object PositionPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim().lowercase()
         val position = when (trimmed) {
-            "static" -> PositionProperty.Position.STATIC
+            // `position` does not inherit: `initial` and `unset` are `static` (css-cascade-4 §7.3).
+            "static", "initial", "unset" -> PositionProperty.Position.STATIC
             "relative" -> PositionProperty.Position.RELATIVE
             "absolute" -> PositionProperty.Position.ABSOLUTE
             "fixed" -> PositionProperty.Position.FIXED

@@ -16,11 +16,9 @@ import androidx.compose.ui.unit.dp
  * take the fast path using [androidx.compose.foundation.shape.RoundedCornerShape].
  * When x != y the applier uses a custom Shape that draws elliptical corners.
  *
- * Start/end naming aligns with Compose's RTL-aware corner naming:
- *  - topStart = top-left in LTR, top-right in RTL
- *  - topEnd   = top-right in LTR, top-left in RTL
- *  - bottomEnd   = bottom-right in LTR, bottom-left in RTL
- *  - bottomStart = bottom-left in LTR, bottom-right in RTL
+ * Start/end naming aligns with Compose's corner naming: topStart = top-left, topEnd = top-right,
+ * bottomEnd = bottom-right, bottomStart = bottom-left. Only when [flowRelative] do left and
+ * right swap in RTL. Painters ask [startIsLeft] and never the layout direction itself.
  */
 data class BorderRadiusConfig(
     // Each corner is a (horizontal, vertical) radius pair. x==y means a
@@ -43,8 +41,23 @@ data class BorderRadiusConfig(
     val topStartFraction: Pair<Float?, Float?> = null to null,
     val topEndFraction: Pair<Float?, Float?> = null to null,
     val bottomEndFraction: Pair<Float?, Float?> = null to null,
-    val bottomStartFraction: Pair<Float?, Float?> = null to null
+    val bottomStartFraction: Pair<Float?, Float?> = null to null,
+    // css-borders-4 `corner-*-shape`: how each of those corners is bent.
+    val shapes: CornerShapes = CornerShapes(),
+    /**
+     * Wave 58 (L44): the corners were declared with the flow-relative names only
+     * (`border-start-start-radius`, css-logical-1 §4.5). `border-top-left-radius` rounds the
+     * top LEFT corner in right-to-left text too (css-backgrounds-3 §4.1).
+     */
+    val flowRelative: Boolean = false,
 ) {
+    /** Does `start` mean left for a box laid out in this direction? */
+    fun startIsLeft(ltr: Boolean): Boolean = ltr || !flowRelative
+
+    /** Some corner is not a quarter ellipse, so no rounded rectangle can draw the box. */
+    val isShaped: Boolean
+        get() = hasRadius && !shapes.isRound
+
     /** True when any corner carries a paint-time percentage axis. */
     val hasFraction: Boolean
         get() = listOf(topStartFraction, topEndFraction, bottomEndFraction, bottomStartFraction)

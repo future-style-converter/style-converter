@@ -39,8 +39,9 @@ class UAPlaceholderTest {
         // Reference: green x 20..165, y 20..35 in a field at (16, 17).
         assertEquals(
             listOf(
-                "fillRect 0 0 153 21 #FFFFFFFF",
-                "strokeRect 0.5 0.5 152 20 #FF767676",
+                // The field has rounded corners since wave 58 (L29 U1), as in Chrome.
+                "fillRRect 0 0 153 21 2 #FFFFFFFF",
+                "strokeRRect 0.5 0.5 152 20 2 #FF767676",
                 "fillRect 4 3 145 15 #FF008000",
                 "label 'placeholder' 4 15 13.33 ua #FF757575",
             ),

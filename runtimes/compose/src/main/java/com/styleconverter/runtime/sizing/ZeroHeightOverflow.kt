@@ -1,7 +1,7 @@
 package com.styleconverter.runtime.sizing
 
-// Wave 56 (lane L11, U5-definite-height) — the content of a block whose used
-// height is ZERO still lays out at its own height and overflows.
+// Wave 56 (lane L11, U5-definite-height) — the content of a block that is
+// higher than the block still lays out at its own height and overflows.
 //
 // `Modifier.height(0.dp)` hands the children a maximum height of 0, and a
 // child's `Modifier.height(100.dp)` is coerced into it, so the child vanishes.
@@ -11,12 +11,15 @@ package com.styleconverter.runtime.sizing
 // green box in a 0×0 block is missing on Android only (0.9565). The width axis
 // has had this rule since wave 12 (ExactWidthOverflow).
 //
-// Scope: a parent of exactly 0px, not every parent shorter than its child.
-// The general rule would touch about 75 passing cells whose layout paths
-// (multicol fragments, scrollers, flex shrink) rely on the clamp; at 0px the
-// clamp has nothing to keep, because the content is gone. Corpus carriers: the
-// one test above — the other 0px parents hold floats, spanners or multicol
-// content, which the gate leaves to their own layout code.
+// Wave 58 (lane L2, U3) — the same for a block of any px height whose content
+// is known to be higher (ContentHeightFloor); until then only at 0px. A 100px
+// box in a 100px block lost its 10px of borders (css-view-transitions/
+// element-with-overflow), a 50px float in a 10px block 40 of its 50px
+// (CSS2/floats-clear/adjoining-float-nested-forced-clearance-004).
+//
+// Wave 58 (lane L2, U9) — also for a box that clips: css-overflow/clip-002 moves
+// a 100px child up by 20px in a 50px `overflow: clip` box; cut to 50px first, it
+// left the lower 20px of the box uncovered.
 //
 // Wave 56 (repair R1) — a box that holds only TEXT needs the rule too. The text
 // node is coerced to 0px as well, and its layer is then recorded on a canvas
@@ -29,11 +32,9 @@ package com.styleconverter.runtime.sizing
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import com.styleconverter.runtime.columns.MultiColumnExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
-import com.styleconverter.runtime.core.types.LengthValue
-import com.styleconverter.runtime.core.types.extractLength
-import kotlinx.serialization.json.JsonPrimitive
 
 internal object ZeroHeightOverflow {
 
@@ -44,44 +45,50 @@ internal object ZeroHeightOverflow {
      */
     fun applies(properties: List<IRProperty>, component: IRComponent, insideMulticol: Boolean): Boolean {
         if (insideMulticol) return false
-        if (exactPx(properties, "Height") != 0.0) return false
+        val height = ContentHeightFloor.definitePx(properties) ?: return false
         // Only block flow stacks children by their own heights.
-        if (keyword(properties, "Display") !in setOf(null, "BLOCK", "FLOW_ROOT")) return false
-        // A clipping box hides its overflow, so nothing is missing.
-        if (listOf("OverflowX", "OverflowY").any { keyword(properties, it) !in setOf(null, "VISIBLE") }) return false
-        if (properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }) return false
+        if (keyword(properties, "Display") !in setOf(null, "BLOCK", "FLOW_ROOT", "INLINE_BLOCK", "LIST_ITEM")) return false
+        // A scroller lays its content out without a limit by itself. A box that
+        // clips needs the rule: its content may be moved into sight (U9).
+        val overflow = listOf("OverflowX", "OverflowY").map { keyword(properties, it) ?: "VISIBLE" }
+        if (overflow.any { it !in setOf("VISIBLE", "CLIP", "HIDDEN") }) return false
+        if (MultiColumnExtractor.makesColumns(properties)) return false
+        val horizontal = keyword(properties, "WritingMode") in setOf(null, "HORIZONTAL_TB")
         // Text only: its lines have their own height. A vertical run is left
         // alone, because its line length is measured against the height.
-        if (component.children.isNullOrEmpty()) return !component._text.isNullOrBlank() &&
-            keyword(properties, "WritingMode") in setOf(null, "HORIZONTAL_TB")
+        if (component.children.isNullOrEmpty()) return height == 0.0 && !component._text.isNullOrBlank() &&
+            horizontal && overflow.all { it == "VISIBLE" }
+        if (!horizontal) return false
         val flow = component.children.orEmpty().filter {
             keyword(it.properties, "Position") !in setOf("ABSOLUTE", "FIXED")
         }
-        // Every in-flow child must state its own px height: an unbounded
-        // measure would change the answer of a percentage or a fill.
-        return flow.isNotEmpty() && flow.all { c ->
-            (exactPx(c.properties, "Height") ?: 0.0) > 0.0 &&
-                keyword(c.properties, "Float") in setOf(null, "NONE") &&
-                keyword(c.properties, "ColumnSpan") in setOf(null, "NONE")
-        }
+        // Wave 58 (L2 U1): one absolute child alone, as a positioned ::after
+        // is (css-anchor-position/anchor-function-chain-pseudo-elements). A
+        // second one would be stacked below the first; a positioned parent
+        // gives its absolute children a slot without a limit already.
+        if (flow.isEmpty()) return height == 0.0 && keyword(properties, "Position") in setOf(null, "STATIC") &&
+            component.children!!.singleOrNull()?.let { c ->
+                (px(c.properties, "Height") ?: 0.0) > 0.0 &&
+                    // Without its own place it is still laid out in the flow (L9 U4).
+                    listOf("Left", "Top").all { side -> px(c.properties, side) != null }
+            } == true
+        // Half a px is rounding, not overflow.
+        return (ContentHeightFloor.withMargins(properties, component.children!!) ?: 0.0) > height + 0.5
     }
 
-    /** The content's constraints: no height limit when the box is 0 high. */
-    fun contentConstraints(c: Constraints): Constraints =
-        if (c.maxHeight == 0) c.copy(maxHeight = Constraints.Infinity) else c
+    /** The content's constraints: no height limit. */
+    fun contentConstraints(c: Constraints): Constraints = c.copy(maxHeight = Constraints.Infinity)
 
-    private fun exactPx(p: List<IRProperty>, type: String): Double? =
-        (p.lastOrNull { it.type == type }?.let { extractLength(it.data) } as? LengthValue.Exact)?.px
+    private fun px(p: List<IRProperty>, type: String): Double? = ContentHeightFloor.px(p, type)
 
-    private fun keyword(p: List<IRProperty>, type: String): String? =
-        (p.lastOrNull { it.type == type }?.data as? JsonPrimitive)
-            ?.takeIf { it.isString }?.content?.uppercase()?.replace('-', '_')
+    private fun keyword(p: List<IRProperty>, type: String): String? = ContentHeightFloor.keyword(p, type)
 }
 
 /**
- * The modifier: chained INNERMOST, below `height(0.dp)`. The content measures
+ * The modifier: chained INNERMOST, below `height(…)`. The content measures
  * without a height limit and is placed at the top edge; the box still reports
- * 0, so siblings do not move. Compose does not clip, so the excess paints.
+ * its own height, so siblings do not move. Compose does not clip, so the
+ * excess paints.
  */
 internal fun Modifier.zeroHeightOverflow(): Modifier =
     contentOverflow(ZeroHeightOverflow::contentConstraints)

@@ -37,7 +37,7 @@ enum MemberDecorationLines {
                             style: style, start: start, end: end)
         }
         let (color, box) = box(member.properties, style: style, start: start, end: end)
-        return listed.map { line in
+        return ErrorMarkerLine.lines(member.properties, extent: box) + listed.map { line in
             var own = box
             own.insetStart = line.extent?.insetStart ?? .zero
             own.insetEnd = line.extent?.insetEnd ?? .zero
@@ -50,6 +50,9 @@ enum MemberDecorationLines {
     static func declared(tag: String?, properties: [IRProperty], style: InlineSpanRing.Style,
                          start: Int? = nil, end: Int? = nil) -> [DecorationColorOps.DecorationLine] {
         let (color, box) = box(properties, style: style, start: start, end: end)
+        // The marker is the whole `text-decoration-line` of its box, a `u`'s too.
+        let marker = ErrorMarkerLine.lines(properties, extent: box)
+        guard marker.isEmpty else { return marker }
         return kinds(tag: tag, properties).map {
             DecorationColorOps.DecorationLine(kind: $0, color: color, extent: box)
         }

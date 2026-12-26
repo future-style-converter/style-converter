@@ -112,6 +112,11 @@ enum TransformsExtractor {
         for entry in list {
             guard case .object(let fn) = entry,
                   let name = fn["fn"]?.stringValue else { continue }
+            // Wave 58 (L32 U2): the z translation of a matrix3d(), which the
+            // flat matrix below cannot carry, as the translate it equals.
+            if name == "matrix3d", let lift = ParentPerspectiveMath.depthOfMatrix3d(fn) {
+                agg.functions.append(lift)
+            }
             if let parsed = parseFunction(name: name, fields: fn,
                                           percentAllowed: percentAllowed) {
                 agg.functions.append(parsed)
@@ -363,30 +368,6 @@ enum TransformsExtractor {
         agg.touched = true
     }
 
-    // Maps one CSS axis value to (fraction, optional pixel override).
-    // `isY` swaps the meaning of `top`/`bottom` vs `left`/`right` keywords.
-    private static func parseOriginAxis(_ v: IRValue, isY: Bool,
-                                        frac: inout CGFloat, px: inout CGFloat?) {
-        guard case .object(let o) = v else { return }
-        switch o["type"]?.stringValue {
-        case "keyword":
-            switch o["value"]?.stringValue?.uppercased() {
-            case "LEFT":   frac = 0.0
-            case "RIGHT":  frac = 1.0
-            case "TOP":    frac = 0.0   // on Y axis
-            case "BOTTOM": frac = 1.0
-            case "CENTER": frac = 0.5
-            default:       frac = 0.5
-            }
-        case "percentage":
-            if let p = o["percentage"]?.doubleValue { frac = CGFloat(p / 100.0) }
-        case "length":
-            if let p = o["px"]?.doubleValue { px = CGFloat(p) }
-        default: break
-        }
-        _ = isY  // Consumed via the caller's channel.
-    }
-
     // MARK: - TransformBox / Style / Backface
 
     private static func applyBox(_ data: IRValue, into agg: inout TransformsAggregate) {
@@ -435,28 +416,17 @@ enum TransformsExtractor {
         agg.touched = true
     }
 
-    // PerspectiveOrigin — x/y axes similar to TransformOrigin but allow
-    // a bare `{ "type": "center" }` shape as well.
+    // PerspectiveOrigin — the converter's own shapes ({"type":"left"},
+    // {"type":"percentage","value":N}, {"type":"length","px":N}), read by
+    // PerspectiveOriginReader (wave 58 L32: none of them was read before).
     private static func applyPerspectiveOrigin(_ data: IRValue,
                                                into agg: inout TransformsAggregate) {
-        guard case .object(let o) = data else { return }
-        var fx: CGFloat = 0.5, fy: CGFloat = 0.5
-        var unused: CGFloat? = nil
-        if let xBlob = o["x"] { parsePerspectiveAxis(xBlob, frac: &fx, px: &unused) }
-        if let yBlob = o["y"] { parsePerspectiveAxis(yBlob, frac: &fy, px: &unused) }
+        let origin = PerspectiveOriginReader.read(data)
         var p = agg.perspective ?? PerspectiveValue()
-        p.origin = UnitPoint(x: fx, y: fy)
+        p.origin = UnitPoint(x: origin.xFraction, y: origin.yFraction)
+        p.originXPx = origin.xPx
+        p.originYPx = origin.yPx
         agg.perspective = p
         agg.touched = true
-    }
-
-    // Handles the extra `{ "type": "center" }` shape emitted by
-    // PerspectiveOriginPropertyParser in addition to the usual trio.
-    private static func parsePerspectiveAxis(_ v: IRValue,
-                                             frac: inout CGFloat,
-                                             px: inout CGFloat?) {
-        guard case .object(let o) = v else { return }
-        if o["type"]?.stringValue == "center" { frac = 0.5; return }
-        parseOriginAxis(v, isY: false, frac: &frac, px: &px)
     }
 }

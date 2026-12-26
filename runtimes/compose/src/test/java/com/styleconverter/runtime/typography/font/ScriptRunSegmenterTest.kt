@@ -242,4 +242,15 @@ class ScriptRunSegmenterTest {
         // …including when the target script is a single glyph in Latin prose.
         assertTrue(ScriptRunSegmenter.needsFallback("row 20: Ժ."))
     }
+
+    /** Wave 58 (L25 U12): the last line of WPT css-text/hyphenate-character-005. */
+    @Test
+    fun `a zero-width joiner stays in the run it joins`() {
+        val runs = ScriptRunSegmenter.segment("\u0642\u0649\u0644\u200D\u00A0\u0640")
+        assertEquals(
+            listOf(0 to 4, 4 to 5, 5 to 6), runs.map { it.start to it.end })
+        assertEquals(ScriptRunSegmenter.TextScript.ARABIC, runs[0].script)
+        // Alone in Latin text it changes nothing.
+        assertEquals(1, ScriptRunSegmenter.segment("a\u200Db").size)
+    }
 }

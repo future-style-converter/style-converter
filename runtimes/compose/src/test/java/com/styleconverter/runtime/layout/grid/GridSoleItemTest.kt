@@ -2,9 +2,11 @@ package com.styleconverter.runtime.layout.grid
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.SlotComposer
 import com.styleconverter.runtime.core.types.ValueExtractors
 import java.io.File
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -48,6 +50,19 @@ class GridSoleItemTest {
     }
 
     @Test
+    fun `the lone column of a vertical grid gives its item its height`() {
+        // Chrome: the orange frame fills the 150 px grid. Wave 57 drew it 100 px high.
+        val grid = GridSoleItem.rewrite(roots(UPRIGHT)).single()
+        assertEquals("""{"type":"length","px":150.0}""", data(grid.children!!.single(), "MinHeight"))
+        // Not when the author places the item, or when it has a height of its own.
+        val kid = roots(UPRIGHT).single().children!!.single()
+        for (own in listOf(IRProperty("JustifySelf", JsonPrimitive("START")), kid.properties.first().copy(type = "Height"))) {
+            val doc = roots(UPRIGHT).single().let { it.copy(children = listOf(kid.copy(properties = kid.properties + own))) }
+            assertSame(doc, GridSoleItem.rewrite(listOf(doc)).single())
+        }
+    }
+
+    @Test
     fun `the composed canvas resolves its roots`() {
         assertTrue(source("apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt")
             .contains("layout.grid.GridSoleItem.rewrite(floated)"))
@@ -61,6 +76,8 @@ class GridSoleItemTest {
     }
 
     private companion object {
+        /** css-writing-modes/img-intrinsic-size-contribution-001, its grid. */
+        const val UPRIGHT = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"n0","name":"n0","properties":[{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"Display","data":"GRID"},{"type":"Height","data":{"type":"length","px":150}},{"type":"WritingMode","data":"VERTICAL_LR"}]},{"id":"n1","name":"n1","properties":[{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}},{"type":"BorderRightColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}},{"type":"BorderLeftColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}}],"slot":{"parent":"n0"}},{"id":"n2","name":"n2","properties":[{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}}],"slot":{"parent":"n1"},"meta":{"sourceTag":"img","attrs":{"src":"css/css-writing-modes/support/blue-200x100.png"}}}]}"""
         /** css-contain/contain-inline-size-grid-auto-fit. */
         const val AUTO_FIT = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-contain__contain-inline-size-grid-auto-fit__0-128","name":"wpt__css-contain__contain-inline-size-grid-auto-fit__0","properties":[],"text":"Test passes if there is a filled green square.","meta":{"sourceTag":"p","role":"ws-after"}},{"id":"wpt__css-contain__contain-inline-size-grid-auto-fit__1-129","name":"wpt__css-contain__contain-inline-size-grid-auto-fit__1","properties":[{"type":"Width","data":{"type":"length","px":100}}]},{"id":"contain-inline-size-grid-auto-fit__1__0-130","name":"contain-inline-size-grid-auto-fit__1__0","properties":[{"type":"Display","data":"GRID"},{"type":"Height","data":{"type":"length","px":100}},{"type":"GridTemplateColumns","data":{"expr":"repeat(auto-fit, minmax(0, 1fr))"}},{"type":"Contain","data":["INLINE_SIZE"]}],"slot":{"parent":"wpt__css-contain__contain-inline-size-grid-auto-fit__1-129"}},{"id":"contain-inline-size-grid-auto-fit__1__0__0-131","name":"contain-inline-size-grid-auto-fit__1__0__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"contain-inline-size-grid-auto-fit__1__0-130"}}]}"""
         /** css-contain/contain-inline-size-grid-stretches-auto-rows. */

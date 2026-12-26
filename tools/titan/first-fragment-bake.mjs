@@ -25,7 +25,9 @@ import { fixtureStem } from './safe-name.mjs';
 import { measureFirstLines, holdTransitions, writeFirstLines } from './first-fragment-line.mjs';
 import { writeInlineItems } from './first-fragment-marker.mjs';
 import { writeCapitals, writeFirstLetters, completeFirstLetters } from './first-fragment-letter.mjs';
+import { writeSelectionInk } from './selection-ink-bake.mjs';
 import { installFirstFragment, materialisePseudos } from './first-fragment-page.mjs';
+import { dropClampedHeights } from './clamped-height.mjs'; // wave 58: the measuring browser ignores line-clamp
 
 // Same corpus root (and test override) as the sibling extraction modules.
 const WPT_DIR = process.env.WPT_DIR ?? join(fileURLToPath(new URL('.', import.meta.url)), '..', 'wpt');
@@ -145,9 +147,15 @@ export async function rewrite(page, testAbs, options) {
     window.__ff.still.remove();
     for (const m of window.__ff.markers ?? []) { const line = m.parentElement; m.replaceWith(...m.childNodes); line.normalize(); }
   });
+  // Wave 58: selected text in its ::selection colour. Judged against the page as it stands, not against `original`: the
+  // rewriting above has its own tolerance.
+  const lit = await picture(page);
+  const selected = await page.evaluate(writeSelectionInk);
+  if (selected.reason) return { reason: selected.reason, used };
+  if (selected.inked && differingPixels(lit, await picture(page), true)) return { reason: 'selection-differs', used };
   const grown = await page.evaluate(completeFirstLetters);
   const count = (n, what) => (n ? [`${n} ${what}`] : []);
-  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed'), ...count(lines, 'lines'), ...count(items, 'list items')].join(', ') };
+  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed'), ...count(lines, 'lines'), ...count(items, 'list items'), ...count(selected.inked, 'selected')].join(', ') };
 }
 
 /** The ways a page may be written, the one the native runtimes read best first. */
@@ -172,8 +180,10 @@ async function bakeOnce(fixture, testRel, testAbs) {
         seen.add(key(way));
         continue;
       }
+      const authored = fixture.components;
       const outcome = await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
       if (outcome.status !== 'extracted') return { status: 'bailed', reason: outcome.reason };
+      dropClampedHeights(fixture.components, authored);
       return { status: 'baked', reason: result.note, html: outcome.html };
     } finally {
       await page.close().catch(() => {});          // a dead browser cannot close

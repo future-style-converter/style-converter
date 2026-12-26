@@ -7,7 +7,8 @@
 //  columns, and the green cell of css-tables/colspan-004 was 10 px too wide.
 //
 //  Pure: numbers in, numbers out. TableSpanLayout measures and places.
-//  Only a table with a real span gets a plan; every other table keeps its path.
+//  Only a table with a real span gets a plan, and since wave 58 a collapsing table
+//  whose borders CollapsedBorderConflict resolved; every other table keeps its path.
 //  Twin of the Compose TableSpanGrid.kt.
 //
 
@@ -27,7 +28,14 @@ enum TableSpanGrid {
     struct Grid {
         let cells: [Cell]
         let rows: Int, cols: Int
-        let tableWidth: Double?
+        var tableWidth: Double?
+        /// The width is a percentage: only the layout knows it, as its proposal.
+        var fills = false
+        /// Rows, row groups and columns with borders of their own (§17.6.2.1).
+        var bands = CollapsedTableBands()
+        /// CollapsedBorderConflict resolved this table: its borders are whole lines
+        /// painted in the background phase (CSS 2.1 Appendix E).
+        var resolved = false
     }
 
     /// One slot of the grid.
@@ -60,43 +68,76 @@ enum TableSpanGrid {
 
     /// A box the slot table can take as it stands: no paint or size of its own.
     private static func isPlainTrack(_ c: IRComponent) -> Bool {
-        c.properties.isEmpty && (c.selectors ?? []).isEmpty && (c.media ?? []).isEmpty
+        c.properties.allSatisfy { $0.type == "Display" }
+            && (c.selectors ?? []).isEmpty && (c.media ?? []).isEmpty
     }
 
-    /// An out-of-flow or floated "cell" is no cell (CSS 2.1 §9.7); an image is
-    /// no plain colour (contentLayer).
+    /// An out-of-flow or floated "cell" is no cell (CSS 2.1 §9.7); an image or a
+    /// clipped fill is no plain colour (contentLayer).
     private static func isPlainCell(_ c: IRComponent) -> Bool {
         role(c) == .cell && !ComponentRenderer.isOutOfFlow(c)
-            && !c.properties.contains(where: { $0.type == "BackgroundImage" })
+            && !c.properties.contains(where: { ["BackgroundImage", "BackgroundClip"].contains($0.type) })
             && ["", "NONE"].contains(keyword(c, "Float"))
     }
 
-    /// The slot table of `table`, or nil: no span, or a shape this path does not model.
+    /// The slot table of `table`, or nil: no span and no resolved borders, or a
+    /// shape this path does not model.
     static func of(_ table: IRComponent) -> Grid? {
-        // The cheap test first: nearly every box asked has no span below it.
-        guard let children = table.children, spansBelow(children), role(table) == .table else { return nil }
+        // The cheap tests first: nearly every box asked has neither.
+        guard let children = table.children else { return nil }
+        let resolved = CollapsedBorderConflict.isResolved(table)
+        guard resolved || spansBelow(children) else { return nil }
+        guard var grid = slots(table, accepts: isPlainTrack) else { return nil }
+        // `colspan="1"` everywhere is an ordinary table: leave it to its path.
+        guard resolved || grid.cells.contains(where: { $0.rowSpan > 1 || $0.colSpan > 1 }) else { return nil }
+        grid.resolved = resolved
+        let width = table.properties.last { $0.type == "Width" || $0.type == "InlineSize" }
+        // The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number.
+        grid.fills = width?.data["type"]?.stringValue == "percentage" || (width?.type == "InlineSize" && isNumber(width?.data))
+        return grid
+    }
+
+    private static func isNumber(_ value: IRValue?) -> Bool {
+        switch value {
+        case .int, .double: return true
+        default: return false
+        }
+    }
+
+    /// The slot table of any horizontal table whose rows, groups and columns
+    /// `accepts` takes; nil for every other shape.
+    static func slots(_ table: IRComponent, accepts: (IRComponent) -> Bool) -> Grid? {
+        guard let children = table.children, role(table) == .table else { return nil }
         // Mirrored or sideways tracks are not modelled here.
         guard keyword(table, "Direction") != "RTL",
               ["", "HORIZONTAL_TB"].contains(keyword(table, "WritingMode")) else { return nil }
         var rows: [IRComponent] = []
         var groupEnd: [Int] = []            // per row: one past its group's last row
+        var bands = CollapsedTableBands()
         func close() { while groupEnd.count < rows.count { groupEnd.append(rows.count) } }
         for child in children {
             switch role(child) {
             case .row:
                 rows.append(child)          // neighbouring bare rows: one group
             case .rowGroup:
-                guard isPlainTrack(child) else { return nil }                    // its paint would be lost
+                guard accepts(child) else { return nil }                         // its paint would be lost
                 close()
+                let first = rows.count
                 rows.append(contentsOf: child.children ?? [])
+                bands.groups.append(.init(box: child, range: first..<rows.count))
                 close()                     // a rowspan stops here
+            case .none:
+                // A column box counts for its borders only (§17.3); a stray box is not modelled.
+                guard bands.addColumns(child, accepts: accepts) else { return nil }
             default:
-                return nil                  // caption, column, stray box
+                return nil                  // a caption stands outside the grid (TableCaptionWrapper)
             }
         }
         close()
-        guard rows.allSatisfy({ role($0) == .row && isPlainTrack($0) }) else { return nil }
-        return place(rows, groupEnd, widthPx(table))
+        guard !rows.isEmpty, rows.allSatisfy({ role($0) == .row && accepts($0) }) else { return nil }
+        bands.rows = rows.enumerated().map { .init(box: $1, range: $0..<($0 + 1)) }
+        bands.settle()
+        return place(rows, groupEnd, widthPx(table), bands)
     }
 
     /// Does any cell below declare a span? Groups are one level deeper.
@@ -110,7 +151,8 @@ enum TableSpanGrid {
     }
 
     /// HTML §4.9.12: each cell takes the first free slot of its row.
-    private static func place(_ rows: [IRComponent], _ groupEnd: [Int], _ tableWidth: Double?) -> Grid? {
+    private static func place(_ rows: [IRComponent], _ groupEnd: [Int], _ tableWidth: Double?,
+                              _ bands: CollapsedTableBands) -> Grid? {
         var taken = Set<Slot>()
         var cells: [Cell] = []
         for (r, row) in rows.enumerated() {
@@ -126,10 +168,9 @@ enum TableSpanGrid {
                 c += cs
             }
         }
-        // `colspan="1"` everywhere is an ordinary table: leave it to its path.
-        guard cells.contains(where: { $0.rowSpan > 1 || $0.colSpan > 1 }) else { return nil }
+        guard !cells.isEmpty else { return nil }
         let cols = cells.map { $0.col + $0.colSpan }.max() ?? 0
-        return Grid(cells: cells, rows: rows.count, cols: cols, tableWidth: tableWidth)
+        return Grid(cells: cells, rows: rows.count, cols: cols, tableWidth: tableWidth, bands: bands)
     }
 
     /// CSS 2.1 §17.5.2.2 with room to spare: each column takes the max-content
@@ -196,7 +237,7 @@ enum TableSpanGrid {
     }
 
     /// `transparent`, in the converter's own shape.
-    private static let transparent: IRValue = .object([
+    static let transparent: IRValue = .object([
         "srgb": .object(["r": .double(0), "g": .double(0), "b": .double(0), "a": .double(0)]),
         "original": .string("transparent"),
     ])
@@ -208,7 +249,9 @@ enum TableSpanGrid {
     static func contentLayer(_ cell: IRComponent) -> IRComponent {
         let sides = ["Top", "Right", "Bottom", "Left"]
         let colours = Set(sides.map { "Border\($0)Color" })
-        let kept = cell.properties.filter { $0.type != "BackgroundColor" && !colours.contains($0.type) }
+        // Wave 58: an inset shadow lies on the background too (css-backgrounds-3 §6.1).
+        let painted: Set<String> = ["BackgroundColor", "BoxShadow"]
+        let kept = cell.properties.filter { !painted.contains($0.type) && !colours.contains($0.type) }
         let clear = sides
             .filter { side in cell.properties.contains(where: { $0.type == "Border\(side)Style" }) }
             .map { IRProperty(type: "Border\($0)Color", data: transparent) }

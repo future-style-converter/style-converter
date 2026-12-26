@@ -8,6 +8,8 @@
 // test OF the drop). The two entries below are exceptions with one shared
 // argument: the value is valid CSS, its meaning belongs to layout or paint
 // steps only the browser has, and no other part of this runtime draws it.
+// The `-webkit-text-*` glyph paint (compat spec §3) joins them: the converter
+// has no type for it, and only the browser can stroke an outline here.
 // The Compose and SwiftUI runtimes read the alignment values themselves
 // (AbsposStaticPosition) and log the two decoration lines.
 
@@ -21,6 +23,11 @@ const STATIC_PASS_THROUGH: Readonly<Record<string, RegExp>> = {
   // css-text-decor-4 §2.1: the browser's own spelling and grammar markers.
   // Their shape and colour are defined by the user agent alone.
   'text-decoration-line': /^(spelling-error|grammar-error)$/i,
+  // WPT css-text-decor/text-decoration-color: hollow and stroked glyphs.
+  '-webkit-text-fill-color': /^[^;{}]+$/,
+  '-webkit-text-stroke': /^[^;{}]+$/,
+  '-webkit-text-stroke-width': /^[^;{}]+$/,
+  '-webkit-text-stroke-color': /^[^;{}]+$/,
 };
 
 /** True when `name: raw` is on the list and may be emitted verbatim. */

@@ -86,16 +86,22 @@ final class BorderRadiusClipPolicyTests: XCTestCase {
     /// Per-side / 3D / style-only borders paint straight Canvas edges that
     /// only look rounded under the clip → legacy.
     func testNonSelfRoundingBordersKeepLegacyClip() {
+        // Wave 58 (L28): a per-side, a double and a style-only border are rings
+        // that follow the radius, so they need no clip any more.
         var perSide = AllBordersConfig()
         perSide.top.width = 3; perSide.top.style = .solid
-        XCTAssertTrue(BorderRadiusApplier.clipsDescendants(
+        XCTAssertFalse(BorderRadiusApplier.clipsDescendants(
             radius: radius(10), sides: perSide, overflowClips: false, hasBackgroundLayers: false))
-        XCTAssertTrue(BorderRadiusApplier.clipsDescendants(
+        XCTAssertFalse(BorderRadiusApplier.clipsDescendants(
             radius: radius(10), sides: uniform(.double, width: 6),
             overflowClips: false, hasBackgroundLayers: false))
-        XCTAssertTrue(BorderRadiusApplier.clipsDescendants(
+        XCTAssertFalse(BorderRadiusApplier.clipsDescendants(
             radius: radius(10), sides: uniform(.solid, width: nil),
             overflowClips: false, hasBackgroundLayers: false))
+        // Dashed next to solid is still painted with straight strokes.
+        perSide.end.width = 3; perSide.end.style = .dashed
+        XCTAssertTrue(BorderRadiusApplier.clipsDescendants(
+            radius: radius(10), sides: perSide, overflowClips: false, hasBackgroundLayers: false))
         // Uniform dashed at a non-zero radius takes the rounded perimeter.
         XCTAssertFalse(BorderRadiusApplier.clipsDescendants(
             radius: radius(10), sides: uniform(.dashed, width: 2),

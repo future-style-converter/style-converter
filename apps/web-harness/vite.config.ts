@@ -165,5 +165,9 @@ export default defineConfig({
     // runs a bare `npx vite`, so `true` opened the gallery in the user's own browser each time: a window on their
     // screen, and a live page competing with the gate for memory. Interactive use opts in: `npx vite --open`.
     open: false,
+    // HARNESS_NO_WATCH=1 (set by every pipeline start): do not watch the sources. Nobody edits them during a capture,
+    // and macOS can deliver the change events of an earlier copy minutes late: vite then reloaded the gallery and
+    // restarted itself while its pictures were being taken (wave 58: css-contain 1 of 48 web pictures).
+    watch: process.env.HARNESS_NO_WATCH ? null : undefined,
   },
 })

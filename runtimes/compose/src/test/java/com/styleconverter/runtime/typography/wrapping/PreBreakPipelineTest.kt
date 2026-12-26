@@ -355,19 +355,21 @@ class PreBreakPipelineTest {
         )
     }
 
-    /** The clamp is consulted ONLY on a fired run: an ordinary wrapping
-     *  paragraph under `line-clamp: 1` stays Minikin's (identity) and gets
-     *  its marker from the placeholder's overflow decision instead — one
-     *  owner per case, the frozen wrap positions untouched. */
+    /** Wave 58 (lane L31) — rewritten pin. Until then the clamp was consulted
+     *  only on a run that fired for another reason, and this paragraph under
+     *  `line-clamp: 1` stayed Minikin's, whose ellipsis cuts where the box
+     *  ends, inside a word or behind hanging spaces (block-ellipsis-032
+     *  android: no marker at all). The clamp alone now fires
+     *  (ClampedRunLines): the marker follows the last word it has room behind. */
     @Test
-    fun theClampAloneNeverFires() {
+    fun theClampAloneFiresAndPlacesTheMarker() {
         val text = "This text is left-aligned        Clamped"
         val r = PreBreakPipeline.preBreak(
             text = text, wrapWidthPx = 29 * CH, enabled = true,
             softWrapAllowed = true, allowMidWordBreak = false, preservesSpaces = false,
             clampLines = 1, measure = mono)
-        assertFalse(r.fired)
-        assertSame(text, r.text)
+        assertTrue(r.fired)
+        assertEquals("This text is left-aligned…", r.text)
     }
 
     // ── Wave 54 (lane L3, U2-android) — the hyphenate-character string ──

@@ -144,6 +144,8 @@ object PreBreakPipeline {
      *   [HardHyphenCuts.eligible]: true lets a break the fold took after a
      *   literal hyphen fire the pipeline. The default keeps every caller that
      *   cannot answer (and every older pin) on the two older triggers.
+     * @param clampFollowed wave 58 (lane L31) — [DrawnLineClamp.followed]:
+     *   content of the clamped element stands behind this run.
      * @param measure single-line advance of a candidate string, in the
      *   SAME px space as [wrapWidthPx], built over the SAME resolved
      *   style the run renders with.
@@ -160,11 +162,21 @@ object PreBreakPipeline {
         clampLines: Int? = null,
         hyphenChar: String = WordBreakOpportunities.DEFAULT_HYPHEN_CHARACTER,
         hardHyphenBreaks: Boolean = false,
+        clampFollowed: Boolean = false,
         measure: (String) -> Float
     ): Result {
         // Every decline returns the SAME instance — see Result.text.
         val identity = Result(text, false)
         if (!enabled) return identity
+        // Wave 58 (lane L31) — a run under a drawn-marker clamp that has more
+        // lines than the clamp keeps is cut here, whatever else would have
+        // fired: the marker's place is a CSS rule (css-overflow-4 §4.2), not
+        // the platform's (ClampedRunLines). Null for every other run.
+        ClampedRunLines.lines(
+            text, wrapWidthPx, clampLines, followed = clampFollowed, wraps = softWrapAllowed, midWordBreak = allowMidWordBreak,
+            preservesSpaces = preservesSpaces, dictionary = dictionaryHyphenation,
+            hyphenChar = hyphenChar, measure = measure
+        )?.let { return Result(it.joinToString("\n"), true) }
         if (!softWrapAllowed) return identity
         if (allowMidWordBreak) return identity
         if (preservesSpaces) return identity
@@ -219,7 +231,8 @@ object PreBreakPipeline {
         // dictionary breaks the platform would take in the same paragraph.
         val tookHardHyphen = hardHyphenBreaks && !dictionaryHyphenation &&
             HardHyphenCuts.took(text, lines, wrapWidthPx, measure)
-        if (!unbreakableOverflow && !tookSoftHyphen && !tookHardHyphen) {
+        val hangsBeforeMarker = clampLines != null && spacesHangBeforeMarker(text, lines, clampLines)
+        if (!unbreakableOverflow && !tookSoftHyphen && !tookHardHyphen && !hangsBeforeMarker) {
             // The platform's own greedy breaking already agrees with CSS
             // here — leave the frozen behaviour alone.
             return identity
@@ -236,4 +249,24 @@ object PreBreakPipeline {
         // this with softWrap = false.
         return Result(clamped.joinToString("\n"), true)
     }
+
+    /**
+     * Wave 58 (lane L15, U5) — preserved spaces at the end of the clamped line.
+     *
+     * css-overflow-4 §4.2 removes the white space that hangs at the end of the line
+     * before it places the "…". Compose's own ellipsis keeps it: in WPT css-overflow/
+     * line-clamp/block-ellipsis-032 the "…" stood after four red spaces that must not
+     * be seen. The fold drops hanging spaces, so such a run is ours to clamp.
+     *
+     * The fold writes one space for every run of them; the lines above the cut must
+     * therefore stand in [text] as they are, or a preserved run would be lost there.
+     */
+    internal fun spacesHangBeforeMarker(text: String, lines: List<String>, cap: Int): Boolean =
+        cap in 1 until lines.size && text.startsWith(lines.take(cap).joinToString(" ") + "  ")
+
+    /** Does [align] move a line away from the left edge of a box wider than it? */
+    internal fun alignsAwayFromStart(align: androidx.compose.ui.text.style.TextAlign): Boolean =
+        align == androidx.compose.ui.text.style.TextAlign.Right ||
+            align == androidx.compose.ui.text.style.TextAlign.End ||
+            align == androidx.compose.ui.text.style.TextAlign.Center
 }

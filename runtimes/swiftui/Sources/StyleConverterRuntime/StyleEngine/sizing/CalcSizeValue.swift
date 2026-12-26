@@ -17,13 +17,8 @@
 //  ssim 0.9619 on all six). The +offset arithmetic below is exactly what
 //  was missing.
 //
-//  Only the WIDTH/HEIGHT (preferred size) slots consume this on iOS today.
-//  The Min*/Max* slots keep their pre-existing behavior — extractLength
-//  returns `.unknown`, SizeApplierResolve maps it to nil (no constraint) —
-//  because the six calc-size-flex cells PASS on iOS with precisely that
-//  fallback (0.9751..0.9819: the flex item already renders its content-based
-//  minimum) and a floor lane would be an unmeasured change to passing cells.
-//  That decision is recorded in SizeExtractor.swift's calc-size comment.
+//  The WIDTH/HEIGHT slots go to CalcSizeSizeLayout, the MIN slots (wave 58)
+//  to CalcSizeMinLayout. MAX slots stay unread, as on Compose.
 //
 
 // Foundation only — keeps the value + math testable without SwiftUI.
@@ -52,6 +47,45 @@ struct CalcSizeValue: Equatable {
     // negative; SwiftUI treats negative frame sizes as invalid anyway).
     func targetPx(_ basisPx: CGFloat) -> CGFloat {
         max(0, factor * basisPx + offsetPx)
+    }
+
+    // The basis of a PREFERRED width in `available` space (nil = none given,
+    // which SwiftUI proposes to learn the max-content size). css-sizing-3 §5.1:
+    // auto and fit-content = max(min-content, min(available, max-content)).
+    // A true `auto` fills the containing block; that is not known here, and
+    // the Compose twin (CalcSizeMath.preferredBasis) makes the same choice.
+    func preferredBasis(min minContent: CGFloat, max maxContent: CGFloat,
+                        available: CGFloat?) -> CGFloat {
+        switch basis {
+        case .minContent: return minContent
+        case .maxContent: return maxContent
+        case .auto, .fitContent, .stretch, .content:
+            guard let available, available.isFinite else { return Swift.max(minContent, maxContent) }
+            return Swift.max(minContent, Swift.min(available, maxContent))
+        }
+    }
+
+    // The used size of a box with THIS as its minimum, in content-box px.
+    //  - specified: the definite preferred size, nil for `auto`.
+    //  - fromRatio: that size comes from `aspect-ratio`; then the automatic
+    //    minimum is the content minimum alone (css-sizing-4 §5.2), otherwise the
+    //    smaller of the two (css-flexbox-1 §4.5).
+    //  - natural: what an `auto` box takes without a minimum.
+    // Twin: CalcSizeMinModifier (CalcSizeMinLayout.kt).
+    func usedAsMinimum(specified: CGFloat?, fromRatio: Bool, natural: CGFloat,
+                       min minContent: CGFloat, max maxContent: CGFloat,
+                       available: CGFloat?) -> CGFloat {
+        let size: CGFloat
+        switch basis {
+        case .auto:
+            let suggestion = fromRatio ? nil : specified
+            size = suggestion.map { Swift.min($0, minContent) } ?? minContent
+        case .fitContent:
+            size = preferredBasis(min: minContent, max: maxContent, available: available)
+        case .maxContent: size = maxContent
+        case .minContent, .stretch, .content: size = minContent
+        }
+        return Swift.max(specified ?? natural, targetPx(size))
     }
 
     // Decode the typed wire shape, or nil for anything else. Nil routes the

@@ -47,7 +47,9 @@ enum FloatAvoidAutoBfc {
     static func fillWidth(_ shape: FloatAvoidPlan.Shape?, container: IRComponent,
                           child: IRComponent, base: CGFloat?) -> CGFloat? {
         guard let shape, shape.bfcFillsGap, let base,
-              child.id == container.children?.last?.id, let fw = shape.floatWidthsPx.first else { return base }
+              child.id == container.children?.last?.id else { return base }
+        if let solved = shape.solved { return CGFloat(solved.bfcWidthPx) }   // wave 58: FloatClearedStack's width
+        guard let fw = shape.floatWidthsPx.first else { return base }
         return CGFloat(usedWidth(containerWidth: shape.containerWidthPx ?? Double(base), floatWidth: fw))
     }
 

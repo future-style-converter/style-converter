@@ -19,7 +19,7 @@ export type DynamicKind =
   | 'color-mix'        // mix of two colors in a given color space
   | 'light-dark'       // chooses between two colors based on color-scheme
   | 'relative'         // rgb(from red ...) relative color syntax
-  | 'initial'          // `color: initial` — the canvas text colour, NOT the parent's (set by ColorExtractor only)
+  | 'css-wide'         // inherit / initial / unset / revert(-layer) — set only by extractors that call cssWideColor()
   | 'var';             // CSS variable reference — kept here for completeness
 
 // Discriminated-union result of parsing a color shape.
@@ -108,6 +108,21 @@ export function extractColor(data: unknown): ColorValue {
   if (topDyn) return { kind: 'dynamic', dynamicKind: topDyn, raw: obj };
 
   return { kind: 'unknown' };
+}
+
+const CSS_WIDE = /^(inherit|initial|unset|revert|revert-layer)$/i;
+
+/**
+ * A CSS-wide keyword (css-cascade-5 §7.3), on the wire as {original:'unset'}.
+ * extractColor reports it as unknown on purpose: inside a gradient or a shadow
+ * the word is not a colour. A longhand that IS a colour asks here first, since
+ * a dropped keyword leaves the inherited or the browser's own value in force.
+ */
+export function cssWideColor(data: unknown): ColorValue | undefined {
+  const original = typeof data === 'string' ? data : (data as { original?: unknown } | null | undefined)?.original;
+  return typeof original === 'string' && CSS_WIDE.test(original)
+    ? { kind: 'dynamic', dynamicKind: 'css-wide', raw: original.toLowerCase() }
+    : undefined;
 }
 
 // Convert a parsed ColorValue back to a CSS string. For dynamic colors we rebuild

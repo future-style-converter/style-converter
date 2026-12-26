@@ -111,6 +111,18 @@ object FlexWrapLines {
     }
 
     /**
+     * Wave 58 (L30 U4) — a main position counted from the END edge, for
+     * `flex-direction: *-reverse` (css-flexbox-1 §5.1). Twin: FlexWrapPlan.mirrored.
+     */
+    fun mirrored(container: Int, start: Int, size: Int): Int = container - start - size
+
+    /** Does [properties] declare `flex-direction: column-reverse`? */
+    fun isColumnReverse(properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Boolean =
+        com.styleconverter.runtime.core.types.ValueExtractors
+            .extractKeyword(properties.lastOrNull { it.type == "FlexDirection" }?.data)
+            ?.uppercase()?.replace('-', '_') == "COLUMN_REVERSE"
+
+    /**
      * Wave 47 (lane Z7) — the §9.6 POSITIONING keywords stretchLines'
      * gate deliberately excludes: css-align-3 §5.1 says every keyword
      * except `normal`/`stretch` leaves the leftover cross space FREE and
@@ -146,6 +158,27 @@ object FlexWrapLines {
         alignContentStretches: Boolean,
         hasDefiniteCross: Boolean
     ): Boolean = plainWrap && alignContentStretches && hasDefiniteCross
+
+    /**
+     * Wave 58 (L25 U4) — do the ITEMS need real line geometry? A stretched item
+     * does, and so does one at the end or the middle of its line
+     * (css-flexbox-1 §9.6 step 14): FlowRow leaves every item at the top of its
+     * line, so WPT css-gaps/flex-gap-decorations-007 (`align-items: flex-end`)
+     * had its short items too high.
+     *
+     * @param plainWrap `wrap-reverse` stays on the Flow* path (see
+     *   [routesForLineStretch]) unless an item stretches.
+     * @param containerOffStart `align-items` is center or end, which is where a
+     *   DEFAULT placement goes.
+     */
+    fun itemsNeedLines(
+        plan: List<FlexCrossPlacement>,
+        plainWrap: Boolean,
+        containerOffStart: Boolean
+    ): Boolean = FlexCrossPlacement.STRETCH in plan || plainWrap && plan.any {
+        it == FlexCrossPlacement.CENTER || it == FlexCrossPlacement.END ||
+            (it == FlexCrossPlacement.DEFAULT && containerOffStart)
+    }
 
     /**
      * §9.6 — each line's cross-axis START offset, in px.

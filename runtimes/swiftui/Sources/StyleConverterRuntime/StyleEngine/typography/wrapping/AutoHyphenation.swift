@@ -143,7 +143,11 @@ enum AutoHyphenation {
     /// reverses. Empty for a word the dictionary does not break (and for
     /// anything shorter than the §6.2 floor, which CF also refuses).
     static func breakOffsets(in word: String, locale: CFLocale) -> [Int] {
-        let s = word as CFString
+        // Wave 58 — the space-split "word" carries its punctuation, and the
+        // dictionary has no entry for `example.` (it answers 2 and 4 for
+        // `example`). Ask for the word itself, then add the offset back.
+        let (lead, core) = withoutOuterPunctuation(word)
+        let s = core as CFString
         let length = CFStringGetLength(s)
         guard length >= minHyphenatableWord else { return [] }
         let range = CFRange(location: 0, length: length)
@@ -155,10 +159,20 @@ enum AutoHyphenation {
             let idx = CFStringGetHyphenationLocationBeforeIndex(
                 s, searchBefore, range, 0, locale, nil)
             guard idx != kCFNotFound, idx > 0, idx < searchBefore else { break }
-            out.append(idx)
+            out.append(idx + lead)
             searchBefore = idx
         }
         return out.reversed()
+    }
+
+    /// `word` without the punctuation and symbols at its two ends, and how many
+    /// UTF-16 units were cut in front. Marks INSIDE the word stay (`don't`).
+    static func withoutOuterPunctuation(_ word: String) -> (lead: Int, core: String) {
+        let isMark = { (c: Character) in !c.isLetter && !c.isNumber }
+        let tail = word.drop(while: isMark)
+        let lead = word.utf16.count - tail.utf16.count
+        guard let last = tail.lastIndex(where: { !isMark($0) }) else { return (lead, "") }
+        return (lead, String(tail[...last]))
     }
 
     /// The hyphen character this locale's dictionary asks the UA to paint

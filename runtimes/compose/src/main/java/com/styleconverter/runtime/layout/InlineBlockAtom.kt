@@ -242,6 +242,8 @@ object InlineBlockAtom {
         hasOwnText: Boolean,
         hasOwnRuns: Boolean,
         containerDeclaresLineHeight: Boolean,
+        // Wave 58 (L27): nothing inside, no children and no pseudo-elements.
+        isEmpty: Boolean = false,
     ): UAWidgetIntrinsics.AtomSpec? {
         // B7 — a declared container line-height invalidates the strut pins.
         if (containerDeclaresLineHeight) return null
@@ -263,7 +265,8 @@ object InlineBlockAtom {
         }
         // B2 — a definite size on BOTH axes, or no atom.
         val w = exactPx(properties, INLINE_SIZE) ?: return null
-        val h = exactPx(properties, BLOCK_SIZE) ?: return null
+        val h = exactPx(properties, BLOCK_SIZE)
+            ?: (if (isEmpty && hasAutoHeight(properties)) 0.0 else return null)
         // B5 (bands half, wave-34 H2) — how much padding+border the wire
         // px does NOT already contain, per css-sizing-3 §3. Null refuses.
         val (bandX, bandY) = borderBoxBandsPx(properties) ?: return null
@@ -439,6 +442,14 @@ object InlineBlockAtom {
     ): Double? {
         val data = properties.lastOrNull { it.type in types }?.data ?: return null
         return (extractLength(data) as? LengthValue.Exact)?.px
+    }
+
+    /** Wave 58 (L27): does the content give this box its height? Then the
+     *  height of an EMPTY box is 0 (§10.6.6; calc-size-min-max-sizes-001's spans). */
+    private fun hasAutoHeight(properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Boolean {
+        val others = setOf("BlockSize", "MinHeight", "MinBlockSize", "AspectRatio")
+        if (properties.any { it.type in others }) return false
+        return properties.none { it.type == "Height" } || lastKeyword(properties, "Height") == "AUTO"
     }
 
     /** The LAST declaration of [type] as an UPPERCASE keyword string, or

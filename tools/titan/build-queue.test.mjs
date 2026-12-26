@@ -66,3 +66,26 @@ test('refuses on too little disk (3) and on a bad call (2)', (t) => {
   assert.match(low.stderr, /refusing to build/);
   for (const bad of [[], ['gradle'], ['../x', 'echo']]) assert.equal(run(...bad).status, 2, JSON.stringify(bad));
 });
+
+test('waiters go in the order they came, past a ticket whose owner is dead', { timeout: 30000 }, async (t) => {
+  const { dir, env } = setup(t);
+  const log = path.join(dir, 'log');
+  const wait = path.join(env.TITAN_QUEUE_DIR, 'wait-gradle');
+  const dead = spawnSync('bash', ['-c', 'echo $$'], { encoding: 'utf8' }).stdout.trim();
+  fs.mkdirSync(wait, { recursive: true });
+  fs.writeFileSync(path.join(wait, `000000000000001-${dead.padStart(7, '0')}`), '');
+  const jobs = [start(env, 'gradle', 'bash', '-c', 'sleep 1.5')];
+  // Each next job starts once the one before it has its ticket, or the lock.
+  const settled = (n) => new Promise((done) => {
+    const look = () => (fs.existsSync(path.join(env.TITAN_QUEUE_DIR, 'lock-gradle', 'pid')) && fs.readdirSync(wait).length === n ? done() : setTimeout(look, 10));
+    look();
+  });
+  await settled(0);
+  for (let i = 1; i <= 5; i++) {
+    jobs.push(start(env, 'gradle', 'bash', '-c', `echo ${i} >> "${log}"`));
+    await settled(i);
+  }
+  await Promise.all(jobs);
+  assert.equal(fs.readFileSync(log, 'utf8'), '1\n2\n3\n4\n5\n');
+  assert.deepEqual(fs.readdirSync(wait), []);
+});

@@ -83,6 +83,26 @@ final class BoxShadowTransparentBoxTests: XCTestCase {
         XCTAssertEqual(try rgb(image, 210, 110)[0], 136, accuracy: 8, "no shadow beside the box")
     }
 
+    /// css-color/currentcolor-003 (its box-shadow and outline on an opaque box,
+    /// wave 58, L11 U11): the border box casts the shadow, not the outline —
+    /// 100 px high at y 40, nothing in the 5 px above it.
+    @MainActor
+    func testAnOutlineCastsNoBoxShadow() throws {
+        let image = try render("""
+        {"id":"cc-3","name":"Outlined","properties":[
+          {"type":"Width","data":{"type":"length","px":60}},
+          {"type":"Height","data":{"type":"length","px":100}},
+          {"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},
+          {"type":"OutlineWidth","data":{"type":"length","px":5}},{"type":"OutlineStyle","data":"SOLID"},
+          {"type":"OutlineColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},
+          {"type":"BoxShadow","data":[{"x":{"px":111},"y":{"px":0},
+            "c":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}]}]}
+        """)
+        XCTAssertEqual(try rgb(image, 130, 37)[1], 128, accuracy: 12, "no outline above the box")
+        XCTAssertEqual(try rgb(image, 240, 90)[1], 128, accuracy: 12, "no shadow beside the box")
+        XCTAssertEqual(try rgb(image, 240, 37), [255, 255, 255], "the outline cast a shadow")
+    }
+
     /// The gate: only a declared opaque colour (or an image / unresolved
     /// colour, whose paint is not knowable) keeps the `.shadow` path.
     func testOpaqueFillDecision() {

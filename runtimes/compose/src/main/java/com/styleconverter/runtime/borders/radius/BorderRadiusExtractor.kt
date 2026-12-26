@@ -24,8 +24,8 @@ import kotlinx.serialization.json.doubleOrNull
  *                                                  Shape at paint time.
  *
  * Handles both physical (top-left) and logical (start-start) corner names;
- * they fold into the same start/end corner slot since Compose's RTL-aware
- * corner shape handles the physical mirroring at paint time.
+ * they fold into the same start/end corner slot, and [BorderRadiusConfig.flowRelative]
+ * remembers which sort it was: only the logical corners swap sides under RTL.
  */
 object BorderRadiusExtractor {
 
@@ -80,7 +80,7 @@ object BorderRadiusExtractor {
             val pair = extractRadiusPair(data) ?: return@forEach
             when (type) {
                 // Physical and logical names fold into the same start/end
-                // slot — the downstream Shape honors layoutDirection.
+                // slot — `flowRelative` below tells the painters which sort.
                 "BorderTopLeftRadius", "BorderStartStartRadius" -> topStart = pair
                 "BorderTopRightRadius", "BorderStartEndRadius" -> topEnd = pair
                 "BorderBottomRightRadius", "BorderEndEndRadius" -> bottomEnd = pair
@@ -100,9 +100,27 @@ object BorderRadiusExtractor {
             topStartFraction = frOf(topStart.first) to frOf(topStart.second),
             topEndFraction = frOf(topEnd.first) to frOf(topEnd.second),
             bottomEndFraction = frOf(bottomEnd.first) to frOf(bottomEnd.second),
-            bottomStartFraction = frOf(bottomStart.first) to frOf(bottomStart.second)
+            bottomStartFraction = frOf(bottomStart.first) to frOf(bottomStart.second),
+            shapes = CornerShapesExtractor.extract(properties),
+            flowRelative = isFlowRelative(properties),
         )
     }
+
+    /**
+     * Are the corners named by the flow (`border-start-start-radius`) and none by a side? The two
+     * sorts share the slots, so a box with both keeps the physical reading.
+     */
+    private fun isFlowRelative(properties: List<Pair<String, JsonElement?>>): Boolean =
+        properties.any { it.first in FLOW_RELATIVE } && properties.none { it.first in PHYSICAL }
+
+    private val PHYSICAL = setOf(
+        "BorderTopLeftRadius", "BorderTopRightRadius",
+        "BorderBottomRightRadius", "BorderBottomLeftRadius",
+    )
+    private val FLOW_RELATIVE = setOf(
+        "BorderStartStartRadius", "BorderStartEndRadius",
+        "BorderEndEndRadius", "BorderEndStartRadius",
+    )
 
     /**
      * Extract an (x-radius, y-radius) Axis pair for one corner.

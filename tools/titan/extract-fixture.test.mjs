@@ -3298,10 +3298,10 @@ test('A-RC1 :not() — tag / class arguments negate correctly', () => {
 });
 
 test('A-RC1 :not() — an UNSUPPORTED inner selector drops the whole rule (no false match)', () => {
-  // Attribute syntax, selector lists, combinators and nested :not() are all
-  // outside the supported single-compound subset. Each must DROP the rule,
+  // An attribute selector we cannot read (wave 58 reads `[hidden]`), selector lists,
+  // combinators and nested :not() are all outside the supported single-compound subset. Each must DROP the rule,
   // never negate to a blanket match — the "no silent fallthrough" rule.
-  for (const sel of ['p:not([hidden])', 'p:not(.a, .b)', 'p:not(div p)', 'p:not(:not(.x))', 'p:not(::before)', 'p:not()']) {
+  for (const sel of ['p:not([hidden=1])', 'p:not(.a, .b)', 'p:not(div p)', 'p:not(:not(.x))', 'p:not(::before)', 'p:not()']) {
     assert.deepEqual(
       propsForElement(parseCss(`${sel} { color: red }`), 'p', {}, [], null).props, {},
       `${sel} must not match`);
@@ -7373,4 +7373,11 @@ test('wave52-L5 F-E: a rule-less empty <li> keeps an EMPTY bag, not the 100x100 
   const sec = Object.values(section.components['p__0'].children)[0];
   assert.equal(sec._tag, 'section');
   assert.deepEqual(sec.properties, { width: '100px', height: '100px' });
+});
+
+// ── wave 58 L17: an empty paragraph is not a placeholder box ─────────────────
+
+test('css-transforms-3d-on-anonymous-block-001: an empty paragraph has no size of its own', () => {
+  const c = buildComponents('<body><p>three lines<p>\n<div style="transform-style: preserve-3d;"><span>Test</span></div></body>', [], 't').components;
+  assert.deepEqual(c.t__1, { properties: {}, _tag: 'p' });
 });

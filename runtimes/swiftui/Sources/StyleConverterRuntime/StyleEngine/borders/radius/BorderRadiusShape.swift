@@ -28,6 +28,10 @@ struct BorderRadiusShape: InsettableShape {
     // to zero for the plain `.fill` / `.clipShape` paths.
     var inset: CGFloat = 0
 
+    /// The corners are physical: left stays left in right-to-left text.
+    @available(iOS 17.0, macCatalyst 17.0, *)
+    var layoutDirectionBehavior: LayoutDirectionBehavior { radius.layoutDirectionBehavior }
+
     // InsettableShape: return a copy with the inset increased. The rect
     // shrinks inside `path(in:)` by `inset` on every side, and each
     // corner radius decreases by the same amount (clamped to zero) so
@@ -43,9 +47,16 @@ struct BorderRadiusShape: InsettableShape {
     //   2. An elliptical arc into the corner using an axis-scaled
     //      GraphicsContext so we can reuse `addArc(center:radius:...)`.
     func path(in rect: CGRect) -> Path {
+        // css-borders-4 corner shapes: no quarter ellipses, an outline of its own.
+        if radius.isShaped {
+            return CornerShapeOutline.path(radius, box: rect, inset: inset)
+        }
         // Apply the stroke-inset so `.strokeBorder(lineWidth: w)` draws
         // fully inside the element instead of straddling the perimeter.
         let rect = rect.insetBy(dx: inset, dy: inset)
+        // Bands wider than the box leave no inner shape (insetBy gives the null
+        // rect, whose infinite corners must not reach the path).
+        if rect.isNull { return Path() }
         var p = Path()
         // CSS Backgrounds 3 §5.4 corner-overflow normalisation. The naïve
         // per-axis clamp (`x → halfW`, `y → halfH`) handles corners in
@@ -70,22 +81,18 @@ struct BorderRadiusShape: InsettableShape {
         // subtracted afterwards like any other px radius.
         let full = CGSize(width: rect.width + inset * 2,
                           height: rect.height + inset * 2)
-        let pTL = radius.topLeft.resolved(in: full)
-        let pTR = radius.topRight.resolved(in: full)
-        let pBR = radius.bottomRight.resolved(in: full)
-        let pBL = radius.bottomLeft.resolved(in: full)
-        let rTL = BorderRadiusCorner(x: shrink(pTL.x), y: shrink(pTL.y))
-        let rTR = BorderRadiusCorner(x: shrink(pTR.x), y: shrink(pTR.y))
-        let rBR = BorderRadiusCorner(x: shrink(pBR.x), y: shrink(pBR.y))
-        let rBL = BorderRadiusCorner(x: shrink(pBL.x), y: shrink(pBL.y))
-        let scaleFactor = sideScaleFactor(rTL: rTL, rTR: rTR,
-                                          rBR: rBR, rBL: rBL,
-                                          width: rect.width,
-                                          height: rect.height)
-        let tl = scale(rTL, by: scaleFactor)
-        let tr = scale(rTR, by: scaleFactor)
-        let br = scale(rBR, by: scaleFactor)
-        let bl = scale(rBL, by: scaleFactor)
+        // Wave 58: the §5.4 factor belongs to the BORDER box and comes before
+        // the inset is taken off (§5.2: inner radius = used radius − thickness).
+        let used = usedRadius(in: full)
+        let inner: (BorderRadiusCorner) -> BorderRadiusCorner = {
+            BorderRadiusCorner(x: shrink($0.x), y: shrink($0.y))
+        }
+        let tl = inner(used.topLeft), tr = inner(used.topRight)
+        let br = inner(used.bottomRight), bl = inner(used.bottomLeft)
+        // A curve larger than the inner box is cut by its sides, never shrunk.
+        if InnerCornerCut.isNeeded(rect, tl: tl, tr: tr, br: br, bl: bl) {
+            return InnerCornerCut.path(rect, tl: tl, tr: tr, br: br, bl: bl)
+        }
 
         // Start at the top edge, just right of the top-left curve.
         p.move(to: CGPoint(x: rect.minX + tl.x, y: rect.minY))
@@ -124,6 +131,21 @@ struct BorderRadiusShape: InsettableShape {
                             startAngle: .degrees(180), endAngle: .degrees(270))
         p.closeSubpath()
         return p
+    }
+
+    /// The used radii on a border box of `full` size: percentages resolved,
+    /// then all corners scaled by the one §5.4 factor.
+    func usedRadius(in full: CGSize) -> BorderRadiusConfig {
+        let tl = radius.topLeft.resolved(in: full), tr = radius.topRight.resolved(in: full)
+        let br = radius.bottomRight.resolved(in: full), bl = radius.bottomLeft.resolved(in: full)
+        let f = sideScaleFactor(rTL: tl, rTR: tr, rBR: br, rBL: bl,
+                                width: full.width, height: full.height)
+        var out = BorderRadiusConfig()
+        out.topLeft = scale(tl, by: f)
+        out.topRight = scale(tr, by: f)
+        out.bottomRight = scale(br, by: f)
+        out.bottomLeft = scale(bl, by: f)
+        return out
     }
 
     // CSS Backgrounds 3 §5.4 step 1: derive the global scale factor.

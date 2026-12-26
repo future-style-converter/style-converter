@@ -169,6 +169,12 @@ struct TextConfig {
     // Wave 57 (L4 U6) — css-text-4 §6.4 `hyphenate-limit-chars`, for the
     // same pre-break: which dictionary points the author allows. nil = all.
     var hyphenationLimits: HyphenationLimits? = nil
+    // Wave 58 (L27) — `text-align: justify` and `hanging-punctuation`, for the
+    // same pre-break: the label knows its lines, SwiftUI has neither. nil = off.
+    var justified: JustifiedLines? = nil
+    var hanging: HangingPunctuation? = nil
+    /// Wave 58 — `word-break: keep-all`: no break between ideographs (IdeographBreaks).
+    var keepAll = false
     // Lane IOS wave 5 (finding 4) — `text-decoration-line: overline`
     // (css-text-decor-3 §2.1). SwiftUI Text has no overline API, so
     // PlaceholderLabel overlays one Rectangle per rendered line at the
@@ -191,14 +197,18 @@ struct TextConfig {
     var decorationStyle: TextDecorationPattern = .solid
     // Wave 21 (lane TEXTDECOR, B-RC8) — `text-decoration-thickness`
     // in px (css-text-decor-4 §2.4). Overrides the owned overlay's
-    // font-derived auto thickness (DecorationMetrics.autoThickness)
-    // and re-anchors the underline gap (DecorationOps.
-    // explicitUnderlineGapPx). nil = auto, byte-identical legacy path.
+    // font-derived auto thickness (DecorationLineRules.autoThickness)
+    // and re-anchors the underline gap (DecorationLineRules.underlineGap).
+    // nil = auto.
     var decorationThicknessPx: CGFloat? = nil
     // `text-underline-offset` as a length (wave 56, lane L18); nil = auto.
     var underlineOffsetPx: CGFloat? = nil
+    // Wave 58: an `auto` underline lies under the em box (DecorationLineRules).
+    var underlineUnderEmBox: Bool = false
     // `text-decoration-skip-ink` (wave 57); false = declared `none`.
     var decorationSkipsInk: Bool = true
+    // `-webkit-text-stroke` / `-webkit-text-fill-color` (wave 58); nil = none.
+    var glyphInk: GlyphInk? = nil
 }
 
 struct EffectConfig {
@@ -210,12 +220,16 @@ struct EffectConfig {
 
 /// Bundle of everything StyleBuilder extracts from a property list.
 struct ComponentStyle {
+    // Wave 58 (L14 U5) — an inline box's background, painted line by line.
+    var inlineFragments: InlineBoxFragments? = nil
     var layout: LayoutConfig    = LayoutConfig()
     var size: SizeConfig        = SizeConfig()
     var spacing: SpacingConfig  = SpacingConfig()
     // Wave 56 (lane L12) — layout or paint containment (css-contain-2): the
     // box is a formatting-context root, read by MarginCollapse.hoistAllowed.
     var isContained: Bool       = false
+    /// `overflow-clip-margin` of a box with `contain: paint`; nil without it.
+    var paintContainmentMargin: CGFloat? = nil
     var text: TextConfig        = TextConfig()
     var effect: EffectConfig    = EffectConfig()
     var backgroundColor: Color? = nil
@@ -224,11 +238,15 @@ struct ComponentStyle {
     // carried no matching property, which lets every applier short-
     // circuit to identity.
     var borderSides: AllBordersConfig?    = nil
+    // Wave 58: a collapsed border over painted blocks (CollapsedBorderPaint).
+    var borderStaysOnTop = false
     var borderRadius: BorderRadiusConfig? = nil
     var borderImage: BorderImageConfig?   = nil
     var outline: OutlineConfig?           = nil
     var boxShadow: BoxShadowConfig?       = nil
     var borderMisc: BorderMiscConfig?     = nil
+    // Wave 58 (L29 U7) — a resizable scroll container (UAResizeGrip).
+    var resizeGrip = false
 
     // Phase 6 — typography aggregate. Populated once by
     // TypographyExtractor; consumed by TypographyApplier attached in
@@ -359,6 +377,7 @@ enum StyleBuilder {
         s.borderImage  = BorderImageExtractor.extract(from: properties)
         s.boxShadow    = BoxShadowExtractor.extract(from: properties)
         s.borderMisc   = BorderMiscExtractor.extract(from: properties)
+        s.resizeGrip   = UAResizeGrip.isShown(properties)
 
         // Phase 6 — typography. TypographyExtractor calls every triplet
         // extractor, folds results into a single TypographyAggregate, and
@@ -401,6 +420,7 @@ enum StyleBuilder {
         s.clipPath   = ClipExtractor.extract(from: properties)
         s.visibility = VisibilityExtractor.extract(from: properties)
         s.isContained = OutOfFlowContainingBlock.hasLayoutOrPaintContainment(properties)
+        s.paintContainmentMargin = PaintContainmentClip.margin(properties)
         s.filter     = FilterExtractor.extract(from: properties)
         s.mask       = MaskExtractor.extract(from: properties)
         // Fidelity wave 2 — CSS Motion Path family (motion-1). Extracted
@@ -536,8 +556,10 @@ enum StyleBuilder {
             s.text.decorationThicknessPx = agg.decorationThicknessPx
             // Wave 56 (lane L18): css-text-decor-4 §2.5, read by the same overlay.
             s.text.underlineOffsetPx = agg.underlineOffsetPx
+            s.text.underlineUnderEmBox = DecorationLineRules.isUnderEmBox(properties)
             // Wave 57: css-text-decor-4 §2.8, read by the same overlay.
             s.text.decorationSkipsInk = DecorationInkSkip.isOn(properties)
+            s.text.glyphInk = GlyphInk.of(properties, fontSizePx: s.text.fontSize ?? 16)
             // Generic-family bridge. Ordering mirrors FontMod.design(for:):
             // rounded > monospaced > serif > default. PlaceholderLabel uses
             // this to call `.system(size:design:)` so the design survives
@@ -564,6 +586,11 @@ enum StyleBuilder {
                 .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
                 .first
         }
+
+        // Wave 58 (L27) — see TextConfig.
+        s.text.justified = JustifiedLines.extract(from: properties)
+        s.text.hanging = HangingPunctuation.extract(from: properties)
+        s.text.keepAll = IdeographBreaks.keepsAll(properties)
 
         // Compatibility bridge — ComponentRenderer reads `text.color`
         // and `backgroundColor` directly (PlaceholderLabel uses the
@@ -794,6 +821,10 @@ enum StyleBuilder {
     static func backgroundClipInsets(_ style: ComponentStyle) -> EdgeInsets {
         // Which band? border-box / text / absent → no shrink.
         let mode = style.backgroundClip?.mode
+        // Wave 58 (L28): a background that scrolls with the content ends at the padding edge.
+        if mode == nil || mode == .borderBox, BackgroundClipBox.localEndsAtPaddingBox(style) {
+            return backgroundBoxInsets(style, contentBox: false)
+        }
         guard mode == .paddingBox || mode == .contentBox else { return EdgeInsets() }
         return backgroundBoxInsets(style, contentBox: mode == .contentBox)
     }
@@ -963,9 +994,9 @@ enum StyleBuilder {
     static func minFloor(for size: SizeConfig) -> (width: CGFloat?, height: CGFloat?) {
         // Inline axis: a declared width or min-width disables it. maxWidth is
         // deliberately absent — see the parity note above.
-        let w: CGFloat? = (size.width == nil && size.minWidth == nil) ? 50 : nil
+        let w: CGFloat? = (size.width == nil && size.minWidth == nil && size.minWidthCalc == nil) ? 50 : nil
         // Block axis: same rule with the height family.
-        let h: CGFloat? = (size.height == nil && size.minHeight == nil) ? 30 : nil
+        let h: CGFloat? = (size.height == nil && size.minHeight == nil && size.minHeightCalc == nil) ? 30 : nil
         return (w, h)
     }
 
@@ -982,6 +1013,21 @@ enum StyleBuilder {
     //     for the committed corpus, which never combines outline + clip;
     //   • own clip → the hoisted slot AFTER engineVisibility's clip.
 
+    /// May the border lie behind the content, its place in CSS (2.1 Appendix E)?
+    /// Not where this runtime clips the content at the BORDER edge instead of the
+    /// padding edge — a box that clips its overflow, or a rounded one whose
+    /// corners need the subtree clip: there clipped content would cover the band
+    /// that CSS keeps free of it, and drawing the band on top gives the same
+    /// picture as the right clip. Nor where a collapsed border must cover the
+    /// blocks of its cell.
+    static func borderBehindContent(_ style: ComponentStyle) -> Bool {
+        if style.borderStaysOnTop || ownOverflowClips(style.visibility) { return false }
+        let hasLayers = style.backgroundClip?.mode != .text && style.backgroundImage?.hasAny == true
+        return !BorderRadiusApplier.clipsDescendants(
+            radius: style.borderRadius, sides: style.borderSides,
+            overflowClips: false, hasBackgroundLayers: hasLayers)
+    }
+
     /// True when this element's own overflow config clips either axis —
     /// the same §3.1-coerced decision VisibilityApplier.body makes, so the
     /// hoist can never disagree with the clip that motivates it.
@@ -994,6 +1040,18 @@ enum StyleBuilder {
         // Either clipped axis can swallow outline ink → hoist on either.
         return OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(ox, other: oy))
             || OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(oy, other: ox))
+    }
+
+    /// True when the own overflow clip follows the border radius (wave 58, L28). A
+    /// box that clips one axis only is cut along two straight edges and its radius
+    /// does not cut the content at all (WPT css-overflow/clip-008: a circle that
+    /// clips sideways lets its child run on below).
+    static func ownOverflowClipIsRounded(_ cfg: VisibilityConfig?) -> Bool {
+        guard let c = cfg, c.touched else { return false }
+        let ox = c.overflowX ?? OverflowKind.visible
+        let oy = c.overflowY ?? OverflowKind.visible
+        return OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(ox, other: oy))
+            && OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(oy, other: ox))
     }
 
     /// The legacy in-chain outline slot: identity (nil) when the outline
@@ -1087,6 +1145,8 @@ extension View {
     /// (CSS 2.1 Appendix E: steps 2–4 paint before step 8).
     @ViewBuilder
     func applyBoxDecoration(_ style: ComponentStyle) -> some View {
+        // `background-attachment: local` places its image in the scrolled content.
+        let scrolled = BackgroundScrollArea.of(style)
         self
             // Fidelity wave 1 — CSS box model: content sits INSIDE the
             // border band (CSS 2.1 §8.1). The border strokes paint as an
@@ -1095,6 +1155,7 @@ extension View {
             // (borders/001_C02, 007_C08, 008_C09 text displacement).
             // Innermost so an explicit `width` still reads border-box.
             .engineBorderContentInset(style.borderSides)
+            .measuresScrolledContent(scrolled)
             // Phase 2: padding goes INSIDE the size frame so total width
             // reads as `width` (border-box semantics). Previously sizing
             // wrapped padding (content-box), so a fixture like Card_Complete
@@ -1130,6 +1191,15 @@ extension View {
             // so backgrounds/borders cover the floored area; top-leading
             // matches the block-flow origin on the other platforms.
             .modifier(MinBoxFloor(size: style.size))
+            // Wave 58 (L28): `contain: paint` cuts the content, not the box's own paint.
+            .enginePaintContainment(PaintContainmentClip.shape(style))
+            // Wave 58 — the border, as the TOPMOST background layer: above every
+            // background, below the content (CSS 2.1 Appendix E steps 1-2 come
+            // before the descendants). Boxes that must keep it on top are drawn
+            // further down, at the old place.
+            .engineBorderSides(StyleBuilder.borderBehindContent(style) ? style.borderSides : nil,
+                               radius: style.borderRadius,
+                               currentColor: style.text.color, behindContent: true)
             // Phase 5's bottom layer, attached FIRST — border-image
             // (IOS-BI paint-order fix). The nine-slice Canvas hangs off
             // a `.background`, and SwiftUI stacks `.background` calls so
@@ -1195,7 +1265,7 @@ extension View {
                 position: style.backgroundPosition,
                 repeatCfg: style.backgroundRepeat,
                 // css-backgrounds-3 §2.5: the box image layers are sized and placed in.
-                originBoxes: BackgroundOriginBoxes.of(style),
+                originBoxes: BackgroundOriginBoxes.of(style, scrollArea: scrolled),
                 blendModes: StyleBuilder.activeBackgroundBlendModes(style),
                 blendColor: style.color,
                 blendRadius: style.borderRadius
@@ -1248,7 +1318,7 @@ extension View {
                                 clipsDescendants: BorderRadiusApplier.clipsDescendants(
                                     radius: style.borderRadius,
                                     sides: style.borderSides,
-                                    overflowClips: StyleBuilder.ownOverflowClips(style.visibility),
+                                    overflowClips: StyleBuilder.ownOverflowClipIsRounded(style.visibility),
                                     // Exactly when engineBackgroundImage above paints a
                                     // rectangular layer (clip:text routes the gradient
                                     // through the label instead, see that call).
@@ -1258,7 +1328,9 @@ extension View {
             // style but no colour inherits the element's own `color` —
             // threaded here so dotted/solid colourless sides stop
             // defaulting to black (borders/003_C04).
-            .engineBorderSides(style.borderSides, radius: style.borderRadius,
+            // Wave 58: only the boxes borderBehindContent excepts.
+            .engineBorderSides(StyleBuilder.borderBehindContent(style) ? nil : style.borderSides,
+                               radius: style.borderRadius,
                                currentColor: style.text.color)
             // Wave 5: outline-color initial = currentColor (css-ui-4
             // §4.3) — same threading as border sides above.
@@ -1273,12 +1345,19 @@ extension View {
                            radius: style.borderRadius,
                            currentColor: style.text.color)
             .engineBorderMisc(style.borderMisc)
+            // Wave 58 (L29 U7) — the browser's grip on a resizable box.
+            .modifier(UAResizeGripModifier(shown: style.resizeGrip, borders: style.borderSides))
             // A box that is not opaque needs the drawn silhouette: SwiftUI's
-            // `.shadow` only sees opaque pixels (wave 56, L10 U8).
+            // `.shadow` only sees opaque pixels (wave 56, L10 U8). It also sees
+            // the outline drawn just above, which casts no box-shadow
+            // (css-backgrounds-3 §6.1: the border box does; wave 58, L11 U11).
             .engineBoxShadow(style.boxShadow, radius: style.borderRadius,
-                             opaqueFill: BoxShadowConfig.hasOpaqueFill(
+                             opaqueFill: StyleBuilder.inChainOutline(style)?.hasOutline != true
+                                && BoxShadowConfig.hasOpaqueFill(
                                 background: style.color?.background,
-                                hasImage: style.backgroundImage?.hasAny == true))
+                                hasImage: style.backgroundImage?.hasAny == true),
+                             // Wave 58 (L7 U1): an inset shadow starts at the padding edge.
+                             borderBands: AllBordersConfig.bandInsets(style.borderSides))
     }
 
     /// SECOND half of the style chain — GROUP effects that wrap the
@@ -1549,7 +1628,9 @@ extension StyleBuilder {
     /// The style's `ch` in px, or nil when the face cannot be measured.
     /// Wave 56 (L16 U2): factored out of the length pass, because a `ch`
     /// line-height and an upright line's advance need the same number.
-    static func chPx(_ s: ComponentStyle, _ properties: [IRProperty]) -> Double? {
+    /// `installedFace`: the face InstalledNamedFonts gave the label (wave 58).
+    static func chPx(_ s: ComponentStyle, _ properties: [IRProperty],
+                     installedFace: String? = nil) -> Double? {
         ChUnitMetrics.zeroAdvancePx(
             // Generic-family flags in FontMod.design(for:) precedence
             // (rounded > monospaced > serif > default) so the measured
@@ -1568,7 +1649,7 @@ extension StyleBuilder {
             // painted DejaVu's) 197px. nil for every face-free document —
             // the mapping is empty, the walk is a no-op, the design
             // branch above stays byte-identical.
-            documentFaceName: s.typography?.fontFamilyNames
+            documentFaceName: installedFace ?? s.typography?.fontFamilyNames
                 .lazy
                 .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
                 .first,

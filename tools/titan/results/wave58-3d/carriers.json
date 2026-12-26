@@ -1,0 +1,44 @@
+{
+  "U1-inline-not-transformable": {
+    "web": [],
+    "ios": [
+      "wpt__css-transforms__css-transforms-3d-on-anonymous-block-001",
+      "wpt__css-view-transitions__inline-child-with-composited-filter"
+    ],
+    "android": [
+      "wpt__css-transforms__css-transforms-3d-on-anonymous-block-001",
+      "wpt__css-view-transitions__inline-child-with-composited-filter"
+    ],
+    "wire": []
+  },
+  "U2-parent-perspective": {
+    "web": [],
+    "ios": [
+      "wpt__css-transforms__3d-rendering-context-and-z-ordering-002",
+      "wpt__css-transforms__3dtransform-and-position-sticky-001",
+      "wpt__css-transforms__3dtransform-and-position-sticky-002",
+      "wpt__css-transforms__backface-visibility-hidden-001",
+      "wpt__css-transforms__composited-under-rotateY-180deg-clip-perspective",
+      "wpt__css-transforms__css3-transform-perspective",
+      "wpt__css-view-transitions__element-is-grouping-during-animation",
+      "wpt__css-view-transitions__element-stops-grouping-after-animation",
+      "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+      "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective"
+    ],
+    "android": [
+      "wpt__css-transforms__3d-rendering-context-and-z-ordering-002",
+      "wpt__css-transforms__3dtransform-and-position-sticky-001",
+      "wpt__css-transforms__3dtransform-and-position-sticky-002",
+      "wpt__css-transforms__backface-visibility-hidden-001",
+      "wpt__css-transforms__composited-under-rotateY-180deg-clip-perspective",
+      "wpt__css-transforms__css3-transform-perspective",
+      "wpt__css-view-transitions__3d-transform-incoming",
+      "wpt__css-view-transitions__3d-transform-outgoing",
+      "wpt__css-view-transitions__element-is-grouping-during-animation",
+      "wpt__css-view-transitions__element-stops-grouping-after-animation",
+      "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+      "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective"
+    ],
+    "wire": []
+  }
+}

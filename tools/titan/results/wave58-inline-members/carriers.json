@@ -1,0 +1,37 @@
+{
+ "U1-member-boxes": {
+  "web": [],
+  "ios": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-003",
+   "wpt__css-text__boundary-shaping__boundary-shaping-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-005",
+   "wpt__css-text__boundary-shaping__boundary-shaping-008",
+   "wpt__css-text-decor__text-decoration-decorating-box-001",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006"
+  ],
+  "android": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "wpt__css-text__boundary-shaping__boundary-shaping-003",
+   "wpt__css-text__boundary-shaping__boundary-shaping-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-005",
+   "wpt__css-text__boundary-shaping__boundary-shaping-008",
+   "wpt__css-text-decor__text-decoration-decorating-box-001",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006"
+  ],
+  "wire": []
+ },
+ "U2-wrapper-chains": {
+  "web": [],
+  "ios": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "wpt__css-text__boundary-shaping__boundary-shaping-007"
+  ],
+  "android": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "wpt__css-text__boundary-shaping__boundary-shaping-007"
+  ],
+  "wire": []
+ }
+}

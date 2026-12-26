@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.IntSize
 // synchronously), SyncImageDecode owns the shared decode + LRU (the same
 // pipeline the wave-3 url() mask fix pinned), IRLog keeps the remote-url
 // no-op loud without breaking the plain-JVM suite.
+import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.core.images.DataUri
 import com.styleconverter.runtime.core.images.SyncImageDecode
 import com.styleconverter.runtime.core.ir.IRLog
@@ -112,7 +113,13 @@ object ColorApplier {
      * @param config ColorConfig containing all color properties
      * @return Modified Modifier with color properties applied
      */
-    fun applyColors(modifier: Modifier, config: ColorConfig): Modifier {
+    fun applyColors(
+        modifier: Modifier, config: ColorConfig,
+        // Rounds the painting area of a `background-clip` other than border-box (wave 58, L28).
+        radius: BorderRadiusConfig = BorderRadiusConfig.NONE,
+        // Cuts the image layers at that area too; for a box that clips its overflow.
+        cutImages: Boolean = false,
+    ): Modifier {
         var result = modifier
 
         // 1. Opacity FIRST → the transparency group wraps bg + children
@@ -142,7 +149,9 @@ object ColorApplier {
         // rect via drawBehind instead (same paint position in the chain).
         config.backgroundColor?.let { color ->
             val insets = config.backgroundClipInsets
-            result = if (insets != null && insets.hasInsets) {
+            result = if (insets != null && insets.hasInsets && radius.hasRadius) {
+                BackgroundClipBox.fill(result, color, insets, radius)
+            } else if (insets != null && insets.hasInsets) {
                 result.drawBehind {
                     val l = insets.left.toPx()
                     val t = insets.top.toPx()
@@ -154,6 +163,19 @@ object ColorApplier {
                 result.background(color)
             }
         }
+
+        // The image layers are cut at the same box (they are placed in another one, §2.5).
+        // TODO: not in a box with visible overflow, whose border would be cut as well.
+        val clip = config.backgroundClipInsets
+        val paintsImages = config.backgroundImages.isNotEmpty() && !config.suppressBackgroundImage
+        return if (cutImages && clip != null && clip.hasInsets && paintsImages)
+            BackgroundClipBox.clipped(result, clip, radius) { applyImageLayers(it, config) }
+        else applyImageLayers(result, config)
+    }
+
+    /** Step 3 of [applyColors]: the image layers, inside the alpha layer and over the colour. */
+    private fun applyImageLayers(modifier: Modifier, config: ColorConfig): Modifier {
+        var result = modifier
 
         // 3. Background images (gradients) - drawn inside the alpha
         // layer. Per CSS Backgrounds 3 §3.5 layer indexing, the FIRST
@@ -471,7 +493,8 @@ object ColorApplier {
         if (image is BackgroundImageConfig.Url) {
             return applyUrlBackground(
                 modifier, image.url, config, layerSize, layerRepeat,
-                config.backgroundOrigin?.forLayer(layerIndex))
+                config.backgroundOrigin?.forLayer(layerIndex),
+                config.backgroundOrigin?.scrollFor(layerIndex))
         }
         // cross-fade() takes the dedicated multi-pass additive path — a
         // weighted premultiplied SUM cannot be expressed as one Brush.
@@ -548,7 +571,8 @@ object ColorApplier {
         // So does a positioning area that is not the border box: a border (the default origin is
         // the padding box) or an authored background-origin.
         val originInsets = config.backgroundOrigin?.forLayer(layerIndex)
-        if (originInsets == null &&
+        val scrolled = config.backgroundOrigin?.scrollFor(layerIndex)
+        if (originInsets == null && scrolled == null &&
             !gradientNeedsGeometry(layerSize, config.backgroundPosition, layerRepeat)) {
             return modifier.background(nonNullBrush)
         }
@@ -569,7 +593,9 @@ object ColorApplier {
             // shader (a no-op pin).
             // "The box" here is the §2.5 positioning area: the whole border
             // box unless background-origin names a smaller one.
-            val area = BackgroundOriginBox.area(this.size, originInsets) { it.toPx() }
+            // `local`: the scrolled content (§2.4).
+            val area = BackgroundOriginBox.area(this.size, originInsets,
+                scrolled?.below(this.size.height, density) ?: 0f) { it.toPx() }
             val tileW = sized?.width?.toPx()
                 ?: sized?.widthPercent?.let { area.size.width * it }
                 ?: area.size.width
@@ -731,7 +757,8 @@ object ColorApplier {
         config: ColorConfig,
         layerSize: BackgroundSizeConfig,
         layerRepeat: BackgroundRepeatAxes,
-        originInsets: BackgroundClipInsets?
+        originInsets: BackgroundClipInsets?,
+        scrolled: BackgroundScrollArea?
     ): Modifier {
         // Remote/relative schemes: documented, once-logged no-op (above).
         if (!DataUri.isDataUri(url)) {
@@ -767,7 +794,9 @@ object ColorApplier {
             // against the box; `auto` keeps the image's natural px (the
             // px==dp density-1 convention the capture harness runs at).
             // The box is the §2.5 positioning area (padding box by default).
-            val area = BackgroundOriginBox.area(this.size, originInsets) { it.toPx() }
+            // `local`: the scrolled content (§2.4).
+            val area = BackgroundOriginBox.area(this.size, originInsets,
+                scrolled?.below(this.size.height, density) ?: 0f) { it.toPx() }
             val tile = imageTileSize(
                 box = area.size,
                 imageW = image.width.toFloat(),

@@ -71,7 +71,6 @@
 package com.styleconverter.runtime.typography
 
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -86,7 +85,11 @@ object DecorationOps {
      * member names) at the call site; the iOS twin maps its
      * TextDecorationPattern the same way.
      */
-    enum class LineStyle { SOLID, DOUBLE, DOTTED, DASHED, WAVY }
+    enum class LineStyle {
+        SOLID, DOUBLE, DOTTED, DASHED, WAVY,
+        /** The browser's spelling / grammar marker; no CSS keyword. */
+        ERROR_MARKER,
+    }
 
     /** One paint op in text-layout px space (density-1 harness). */
     sealed interface Op {
@@ -94,14 +97,13 @@ object DecorationOps {
         data class Band(val left: Float, val top: Float, val width: Float, val height: Float) : Op
         /** Filled circle — one thick-dotted dot (Blink round cap, diameter = thickness). */
         data class Dot(val centerX: Float, val centerY: Float, val radius: Float) : Op
+        /** One wavy line between two x: a cubic per [period] whose two control points stand [reach] below and above
+         *  [centerY] (wave 58). */
+        data class Wave(
+            val left: Float, val right: Float, val centerY: Float,
+            val period: Float, val reach: Float, val thickness: Float,
+        ) : Op
     }
-
-    /**
-     * One per-visual-line decoration band BEFORE style expansion:
-     * the same shape TextStyleApplier.DecorationSegment carries — kept
-     * separate so this file stays free of the applier's Compose deps.
-     */
-    data class LineBand(val left: Float, val top: Float, val width: Float, val thickness: Float)
 
     /** Blink kEpsilon (styled_stroke_data.cc): shaves the dot pitch so
      *  rounding along the line never drops the END dot. */
@@ -144,31 +146,27 @@ object DecorationOps {
     }
 
     /**
-     * Expand ONE solid band into the styled op list. SOLID emits the
-     * band itself byte-for-byte (rect(left, top, width, thickness) — the
-     * legacy draw call, so auto-path captures cannot move). DOUBLE and
-     * WAVY are NOT implemented yet — they fall back to the same solid
-     * band and the CALLER must surface [isLossyFallback] (no silent
-     * fallthroughs; neither style appears in the wave-21 gate corpus).
+     * Expand ONE line into the op list of its style. [top] may carry a fraction (a strike's does): each style rounds it
+     * its own way. [kind] says on which side the second line of `double` lies and where a wave is centred
+     * ([DecorationLineRules]).
      */
     fun styleOps(
         left: Float,
         top: Float,
         width: Float,
         thicknessPx: Float,
-        style: LineStyle
-    ): List<Op> = when (style) {
+        style: LineStyle,
+        kind: DecorationColorOps.LineKind = DecorationColorOps.LineKind.UNDERLINE,
+    ): List<Op> = if (width <= 0f) emptyList() else when (style) {
         // Chromium round-cap dot runs (≤3px: square-dash runs).
         LineStyle.DOTTED -> dottedOps(left, top, width, thicknessPx)
         // Chromium butt-cap dash runs.
         LineStyle.DASHED -> dashedOps(left, top, width, thicknessPx)
-        // solid, plus the DOCUMENTED double/wavy solid fallback.
-        else -> listOf(Op.Band(left, top, width, thicknessPx))
+        LineStyle.DOUBLE -> DecorationLineRules.double(left, top, width, thicknessPx, kind)
+        LineStyle.WAVY -> listOf(DecorationLineRules.wavy(left, top, width, thicknessPx, kind))
+        LineStyle.SOLID -> listOf(DecorationLineRules.solid(left, top, width, thicknessPx))
+        LineStyle.ERROR_MARKER -> DecorationLineRules.errorMarker(left, top, width)
     }
-
-    /** True when [styleOps] paints a lossy solid stand-in — callers log it. */
-    fun isLossyFallback(style: LineStyle): Boolean =
-        style == LineStyle.DOUBLE || style == LineStyle.WAVY
 
     /**
      * `text-decoration-style: dotted` — Blink DashEffectFromStrokeStyle.
@@ -222,7 +220,7 @@ object DecorationOps {
 
     /**
      * `text-decoration-style: dashed` — Blink DashEffectFromStrokeStyle
-     * kDashedStroke: dash = t × (t≥3 ? 2 : 3), ideal gap = dash ×
+     * kDashedStroke: dash = t × (t≥3 ? 2 : 3), ideal gap = t ×
      * (t≥3 ? 1 : 2) (thin lines need longer dashes/gaps to stay legible
      * — Blink's DashLengthRatio/DashGapRatio), gap then refitted via
      * SelectBestDashGap. Butt caps, no endpoint inset.
@@ -236,7 +234,7 @@ object DecorationOps {
         val midY = snappedMidY(top, thicknessPx, t)
         // Blink DashLengthRatio / DashGapRatio.
         val dash = t * (if (t >= 3) 2f else 3f)
-        val gap = dash * (if (t >= 3) 1f else 2f)
+        val gap = t * (if (t >= 3) 1f else 2f)
         // Shared dash-run emitter (also serves thin dotted above).
         return dashRunOps(left, midY, width, thicknessPx, dash, gap, fitGap = true)
     }
@@ -285,95 +283,11 @@ object DecorationOps {
         return ops
     }
 
-    // ---- explicit-thickness band placement (css-text-decor-4 §2.4) ----
-
-    /** Inter ascent em — mirrors TextStyleApplier.DECORATION_ASCENT_EM
-     *  (private there; the twin files need it, drift is pinned by
-     *  DecorationOpsTest's parity case). Wave 22 (lane DECOR): widened
-     *  from private to internal so DecorationColorOps.bandTop reuses THIS
-     *  constant instead of declaring a third copy that could drift. */
+    /** Inter's ascent in em: every row above the baseline hangs on it. */
     internal const val ASCENT_EM = 1984f / 2048f
 
-    /** Inter strikeout-position em — mirrors
-     *  TextStyleApplier.STRIKEOUT_POSITION_EM (same parity pin). Widened
-     *  to internal alongside ASCENT_EM for the same single-source reason. */
-    internal const val STRIKEOUT_EM = 671f / 2048f
-
-    /**
-     * Blink's gap between baseline and underline TOP when a thickness
-     * is known: max(1, ceil(T/2)) (text_decoration_offset.cc
-     * ComputeUnderlineOffsetAuto). Ref-pinned: band top − ink bottom =
-     * 5 / 10 / 15 px for T = 10 / 20 / 30 in BOTH dotted refs.
-     * (The AUTO-thickness path keeps the legacy wave-5 gap == T rule in
-     * TextStyleApplier.decorationSegments — its 22px capture oracle and
-     * the 327-pair baseline pin those rows; this rule fires only when
-     * the IR declares `text-decoration-thickness`.)
-     */
-    fun explicitUnderlineGapPx(thicknessPx: Float): Float =
-        max(1f, ceil(thicknessPx / 2f))
-
-    /**
-     * Per-visual-line bands for an EXPLICIT `text-decoration-thickness`.
-     *
-     * Wave 22 (lane DECOR) note: the RENDERER no longer calls this — the
-     * owned pass routes through DecorationColorOps.bands so each band can
-     * carry its own §2.2 colour. This function stays as the ref-pinned
-     * REFERENCE implementation: DecorationWirePinTest asserts the new
-     * path reproduces it exactly across the flag lattice and all three
-     * measured thicknesses, so any drift in the fold fails loudly.
-     *
-     * — the thickness-aware twin of TextStyleApplier.decorationSegments
-     * (same accessor-lambda shape so the same call site feeds either):
-     *   underline    top = round(baseline) + max(1, ceil(T/2))   (ref-pinned)
-     *   overline     top = round(baseline) − round(ascent·fs) − T (bottom
-     *                 edge stays flush with the line-box top, T swapped in)
-     *   line-through CENTER stays at baseline − strike·fs; the band
-     *                 straddles it (±T/2) then snaps — same
-     *                 parameterization as the auto path, T swapped in.
-     */
-    fun explicitBands(
-        lineCount: Int,
-        fontSizePx: Float,
-        thicknessPx: Float,
-        underline: Boolean,
-        overline: Boolean,
-        lineThrough: Boolean,
-        lineBaseline: (Int) -> Float,
-        lineLeft: (Int) -> Float,
-        lineRight: (Int) -> Float
-    ): List<LineBand> {
-        // Nothing flagged → nothing owned (total, like decorationSegments).
-        if (!underline && !overline && !lineThrough) return emptyList()
-        // Chromium's integral rounded ascent (same as the auto path).
-        val roundedAscent = Math.round(fontSizePx * ASCENT_EM)
-        return (0 until lineCount).flatMap { i ->
-            // This visual line's inked extent.
-            val leftX = lineLeft(i)
-            val rightX = lineRight(i)
-            // Empty visual line → no decoration.
-            if (rightX <= leftX) return@flatMap emptyList<LineBand>()
-            val width = rightX - leftX
-            // Integral baseline row — web rows are pixel-snapped.
-            val baseline = Math.round(lineBaseline(i)).toFloat()
-            // Same under → over → through emit order as the auto path.
-            buildList {
-                if (underline) add(LineBand(
-                    // Ref-pinned Blink gap rule (function header).
-                    leftX, baseline + explicitUnderlineGapPx(thicknessPx), width, thicknessPx
-                ))
-                if (overline) add(LineBand(
-                    // Bottom edge flush with the line-box top.
-                    leftX, baseline - roundedAscent - thicknessPx, width, thicknessPx
-                ))
-                if (lineThrough) add(LineBand(
-                    // Strike CENTER unchanged; band straddles ±T/2.
-                    leftX,
-                    Math.round(baseline - fontSizePx * STRIKEOUT_EM - thicknessPx / 2f).toFloat(),
-                    width, thicknessPx
-                ))
-            }
-        }
-    }
+    /** Inter's descent in em. */
+    internal const val DESCENT_EM = 494f / 2048f
 
     // ---- unbreakable-run detection (B-RC7, UAX #14 approximation) ----
 

@@ -79,8 +79,9 @@
 //     into the serialized value, so `left` can resolve "6px" on a box that
 //     paints 24px in. anchorInsetMismatch measures resolved-vs-painted per
 //     anchored box and bails (`anchor-inset-undeliverable`) rather than
-//     stamping a fixture "delivered" with the box in the wrong place —
-//     the test keeps its wall exclusion, which is the honest outcome.
+//     stamping a fixture "delivered" with the box in the wrong place.
+//     Wave 58 writes the PAINTED place instead (anchor-painted-places.mjs)
+//     and bails only for a box without one in px.
 //     Scoped to anchor-flavoured alignment so no pre-wave-29 population
 //     changes behaviour.
 //
@@ -124,6 +125,8 @@ import { readSource } from './read-source.mjs';
 import { documentTexts, textMismatch } from './post-load-own-text.mjs';
 // wave 56: text a script put under <html>, beside the body.
 import { HTML_TEXT_PROPERTIES, inPageHtmlText, insertHtmlText } from './post-load-html-text.mjs';
+// wave 58: the text decoration a script changed, and one way of changing a class the bucketer does not know.
+import { DECORATION_PROPERTIES, assignsClassList, overlayDecoration } from './post-load-decoration.mjs';
 // The browser-ref capture's rendering contract: same launch flags, same
 // 358-wide unpadded white canvas, same Inter face embed + line-height pin —
 // computed geometry must be measured under the environment the ref PNGs
@@ -150,10 +153,24 @@ import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
 // wave-57: the used place of a generated box that hangs on an anchor.
 import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
+import { readAreaPlaces } from './post-load-area-places.mjs'; // wave 58
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
-import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
+// wave 58: declarations a script changed outside the computed list below (text-decoration, gap rules, …).
+import { adoptLiveBags } from './post-load-live-bags.mjs';
+// wave 58: the same rule for a plain button; and which inset an over-constrained box obeys.
+import { bareButtonSuppression, readBareButton } from './bare-button-bake.mjs';
+import { obeyedInsets } from './used-inset-side.mjs';
+import { unscrollPage } from './scroll-bake.mjs';           // wave 58: scrolled boxes
+import { inPageFloatsWrap } from './scroll-bake-page.mjs';
+import { lowerTopLayer, prepareTopLayerPage, settleTopLayerPage, stampFrame } from './top-layer-bake.mjs'; // wave 58: dialogs, popovers
+import { flattenDepth } from './depth-flatten.mjs';
+import { authorStyleUrls } from './live-style-urls.mjs';
+import { layCaret } from './line-caret-bake.mjs';            // wave 58: a bar or underscore caret
+import { readLinkInk } from './ink-colours.mjs'; // wave 58: the colours a visited link is painted in
+import { dropAnchorAlignment, placeAnchoredBoxes } from './anchor-painted-places.mjs'; // wave 58 (L17)
+import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -250,6 +267,11 @@ export const POST_LOAD_COMPUTED_PROPERTIES = [
   // already accepts, and only '0px' is delete-not-write (below).
   'border-top-left-radius', 'border-top-right-radius',
   'border-bottom-right-radius', 'border-bottom-left-radius',
+  // wave-58 L21: the SHAPE of those corners (css-borders-4). filter-effects/
+  // backdrop-filter-corner-shape-change sets `corner-shape: scoop` from a
+  // double-rAF after load, so no static declaration of it exists.
+  'corner-top-left-shape', 'corner-top-right-shape',
+  'corner-bottom-right-shape', 'corner-bottom-left-shape',
   // wave-40 lane T1: `transform-style` — the ANCESTOR property that decides
   // whether a 3D subtree flattens, and therefore whether a descendant's
   // `backface-visibility: hidden` hides it.
@@ -310,7 +332,7 @@ export const POST_LOAD_COMPUTED_PROPERTIES = [
 // What the walker reads per element: the overlay's own list, plus the computed
 // background image, which overlayComputedOnComponent only consults when it has
 // to delete a gradient shorthand (gradient-shorthand-keep.mjs).
-const WALKED_PROPERTIES = [...POST_LOAD_COMPUTED_PROPERTIES, 'background-image'];
+const WALKED_PROPERTIES = [...POST_LOAD_COMPUTED_PROPERTIES, 'background-image', ...DECORATION_PROPERTIES];
 
 // Per-property write rules for the merge. Default (not listed) = write the
 // computed value unconditionally. The listed exceptions encode "the computed
@@ -367,6 +389,12 @@ export const WRITE_RULES = {
   'border-top-right-radius':    { deleteWhen: '0px' },
   'border-bottom-right-radius': { deleteWhen: '0px' },
   'border-bottom-left-radius':  { deleteWhen: '0px' },
+  // wave-58 L21: `round`, the initial shape, as Chromium 155 computes it (every
+  // keyword comes back as its superellipse).
+  'corner-top-left-shape':     { deleteWhen: 'superellipse(1)' },
+  'corner-top-right-shape':    { deleteWhen: 'superellipse(1)' },
+  'corner-bottom-right-shape': { deleteWhen: 'superellipse(1)' },
+  'corner-bottom-left-shape':  { deleteWhen: 'superellipse(1)' },
   // wave-40 lane T1: `flat` is the css-transforms-2 §7 initial value and what
   // the pinned headless Chromium reports for every element that has not opted
   // into a 3D rendering context, so writing it would stamp a key onto
@@ -434,7 +462,8 @@ export function introducesOverParent(rule, name, cmp, value, opts = {}) {
   if (typeof parent !== 'string' || parent === '') return false;
   // UA-coloured elements: their difference is UA ink, not a declaration.
   const tag = String(opts.tag ?? cmp?._tag ?? '').toLowerCase();
-  if (UA_COLOURED_TAGS.has(tag)) return false;
+  // wave-58: a link of the live walk is the exception: its record holds the colour the page paints.
+  if (UA_COLOURED_TAGS.has(tag) && !(tag === 'a' && opts.link)) return false;
   // Inherited + equal ⇒ nothing cascaded onto the child; different ⇒ it did.
   return value !== parent;
 }
@@ -474,6 +503,13 @@ export const SHORTHAND_CONFLICTS = [
   // by the existing 'border' entry: the `border` shorthand does not include
   // radius (CSS Backgrounds 3 §4.5), so the strip has to be named.
   'border-radius',
+  // wave-58 L21: every spelling that sets a corner's shape, for the same reason.
+  'corner-shape',
+  'corner-top-shape', 'corner-right-shape', 'corner-bottom-shape', 'corner-left-shape',
+  'corner-block-start-shape', 'corner-block-end-shape',
+  'corner-inline-start-shape', 'corner-inline-end-shape',
+  'corner-start-start-shape', 'corner-start-end-shape',
+  'corner-end-start-shape', 'corner-end-end-shape',
 ];
 
 // ── Top-layer decline (static source scan) ───────────────────────────────────
@@ -606,6 +642,29 @@ export async function staticPathsForHtml(html, testAbs) {
 // bounding rect (cross-check + stability input), and the element scroll
 // offsets (scroll guard input).
 function inPageWalker(params) {
+  // wave 58: the used margin under a box. With `height: auto` the margin of the last child comes out of the box
+  // (CSS 2.2 §8.3.1); the height is about to be written as a number, which would hold that margin inside.
+  const autoHeight = (box) => {
+    try { return String(box.computedStyleMap().get('height')) === 'auto'; } catch { return false; } // the page may have replaced it
+  };
+  const bottomMargin = (box, cs) => {
+    const own = parseFloat(cs.marginBottom) || 0;
+    if (cs.display !== 'block' || cs.overflowY !== 'visible' || cs.position === 'absolute' || cs.position === 'fixed' || cs.float !== 'none'
+      || parseFloat(cs.paddingBottom) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.minHeight) || cs.writingMode !== 'horizontal-tb'
+      || cs.columnCount !== 'auto' || cs.columnWidth !== 'auto' || !box.clientHeight || !autoHeight(box)) return own;
+    for (let n = box.lastChild; n; n = n.previousSibling) {
+      if (n.nodeType === 3 && n.data.trim()) return own;                    // the last line is text
+      if (n.nodeType !== 1) continue;
+      const ns = getComputedStyle(n);
+      if (ns.display === 'none' || ns.position === 'absolute' || ns.position === 'fixed' || ns.float !== 'none') continue;
+      if (/^(inline|contents|ruby|table-)/.test(ns.display)) return own;
+      // A flex or grid item, a column box and the like keep the margin in: it came out only when both boxes end together.
+      if (Math.abs(box.getBoundingClientRect().bottom - n.getBoundingClientRect().bottom) > 0.1) return own;
+      const inner = bottomMargin(n, ns);
+      return own >= 0 && inner >= 0 ? Math.max(own, inner) : own;           // negative margins add: not seen in the corpus
+    }
+    return own;
+  };
   const { headOnly, inlineMerge, styledTags, maxDepth, propNames } = params;
   const records = [];
   const walk = (parent, prefix, depth) => {
@@ -635,6 +694,8 @@ function inPageWalker(params) {
       const cs = getComputedStyle(el);
       const styles = {};
       for (const name of propNames) styles[name] = cs.getPropertyValue(name);
+      const under = bottomMargin(el, cs);
+      if (under > (parseFloat(cs.marginBottom) || 0)) styles['margin-bottom'] = `${under}px`;
       // Rect cross-check: rounded to 2 dp so the stability comparison isn't
       // defeated by float formatting while still catching any real movement.
       const r = el.getBoundingClientRect();
@@ -658,7 +719,13 @@ function inPageWalker(params) {
       let anchorInsetDelta = null;
       const oof = cs.position === 'absolute' || cs.position === 'fixed';
       const anchorAligned = /anchor/i.test(cs.alignSelf) || /anchor/i.test(cs.justifySelf);
-      if (oof && anchorAligned && cs.top !== 'auto' && cs.left !== 'auto') {
+      // wave 58 (L17): a plain `justify-self: end` box is measured too, for a page that has a displaced anchored box
+      // (anchor-painted-places.mjs). It never makes the page bail; a grid area is no padding edge, so none there.
+      let selfInsetDelta = null;
+      const opStyle = oof && el.offsetParent ? getComputedStyle(el.offsetParent) : null;
+      const plainAligned = !anchorAligned && /end|center|right/.test(`${cs.alignSelf} ${cs.justifySelf}`)
+        && opStyle && opStyle.position !== 'static' && !/grid/.test(opStyle.display);
+      if (oof && (anchorAligned || plainAligned) && cs.top !== 'auto' && cs.left !== 'auto') {
         // Containing block padding edge — what top/left are measured from.
         // offsetParent is null for fixed-position boxes (and for boxes in a
         // display:none subtree), whose CB is the initial containing block:
@@ -674,10 +741,11 @@ function inPageWalker(params) {
         // The rect is the BORDER box; `top`/`left` position the MARGIN box.
         const paintedTop  = r.top  - cbTop  - parseFloat(cs.marginTop);
         const paintedLeft = r.left - cbLeft - parseFloat(cs.marginLeft);
-        anchorInsetDelta = [
+        const delta = [
           +(parseFloat(cs.top)  - paintedTop).toFixed(2),
           +(parseFloat(cs.left) - paintedLeft).toFixed(2),
         ];
+        if (anchorAligned) anchorInsetDelta = delta; else selfInsetDelta = delta;
       }
       // wave-57: where a positioned ::before / ::after ended up. null for an
       // element without one, so the settle comparison is unaffected.
@@ -689,16 +757,34 @@ function inPageWalker(params) {
         if (ps.position !== 'absolute' && ps.position !== 'fixed') continue;
         pseudoPlaces = pseudoPlaces ?? {};
         pseudoPlaces[role] = { top: ps.top, left: ps.left, width: ps.width, height: ps.height };
+        // wave-58: under position-area those insets count from a cell of the
+        // anchor's grid; readAreaPlaces asks the browser for the box instead.
+        if ((ps.positionArea ?? 'none') !== 'none') {
+          pseudoPlaces[role].area = true;
+          (window.__areaHosts ??= {})[path.join('.')] = el;
+        }
       }
+      // wave 58: where layout put a positioned box in its containing block
+      // (used-inset-side.mjs). Nothing is claimed for a static offsetParent (a
+      // table part or the body) and in a grid, whose AREA contains the box.
+      const cb = oof ? el.offsetParent : null;
+      const cbs = cb ? getComputedStyle(cb) : null;
+      const place = cbs && cbs.position !== 'static' && !/grid/.test(cbs.display) ? {
+        left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight,
+        cbWidth: cb.clientWidth, cbHeight: cb.clientHeight } : null;
+      // wave-58: inside a link, and does the link lead to this very page (ink-colours.mjs)?
+      const link = el.closest(':any-link');
+      if (link) (window.__linkEls ??= {})[path.join('.')] = el;
       records.push({
-        path, tag, styles, pseudoPlaces,
+        path, tag, styles, pseudoPlaces, place,
+        ...(link ? { link: link.href === location.href ? 'self' : 'other' } : {}),
         rect: { x: +r.x.toFixed(2), y: +r.y.toFixed(2),
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Scroll guard inputs — the IR has no scroll-offset model.
         scrollTop: el.scrollTop, scrollLeft: el.scrollLeft,
         // null on every non-anchor-aligned element (the whole pre-wave-29
         // corpus), so the settle-stability JSON comparison is unaffected.
-        anchorInsetDelta,
+        anchorInsetDelta, ...(selfInsetDelta ? { selfInsetDelta } : {}),
         // wave-57 L2 U5: a text input also reports its ::placeholder colours.
         ...(tag === 'input' && el.type === 'text' ? { field: {
           color: getComputedStyle(el, '::placeholder').color,
@@ -868,7 +954,9 @@ export function shouldPostLoadExtract(naTags, unsupportedRules = 0) {
  *  (extract-fixture's `result.unsupportedRules`); omitting it degrades this
  *  to exactly the wave-16 wall-tag rule. */
 export async function shouldPostLoadExtractFor(testRel, unsupportedRules = 0) {
-  return shouldPostLoadExtract((await notApplicableIndex())[testRel], unsupportedRules);
+  if (shouldPostLoadExtract((await notApplicableIndex())[testRel], unsupportedRules)) return true;
+  // wave 58: a script the bucketer's rule does not recognise (assignsClassList says which).
+  return assignsClassList(await readSource(join(WPT_DIR, testRel)).catch(() => ''));
 }
 
 // The id stamped on the injected canvas-frame <style> so the serializer can
@@ -1014,7 +1102,8 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   // 1. Serialize the settled post-script DOM (canvas frame + scripts out),
   //    then normalize foreign void closers for the regex parser (see
   //    stripForeignVoidClosers — the createElementNS family's round-trip).
-  const syntheticHtml = await serializeLivePage(page);
+  await flattenDepth(page);                                  // wave 58: boxes moved in depth, as flat ones
+  const syntheticHtml = authorStyleUrls(await serializeLivePage(page), testAbs);
   // 2. Re-run the FULL static extraction on the serialized document —
   //    extractFixture's htmlOverride swaps only the input source; stylesheet
   //    resolution / ref lookup / asset inlining all run against testAbs's
@@ -1046,14 +1135,17 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   //     positioning), and stamping it delivered on pre-alignment insets
   //     would be the same dishonesty by a different route.
   const anchorGap3 = anchorInsetMismatch(snap3.records);
-  if (anchorGap3) {
+  if (anchorGap3 && !placeAnchoredBoxes(snap3.records)) {
     return { status: 'bailed', reason: `anchor-inset-undeliverable (${anchorGap3})` };
   }
   // 5. Adopt the post-script tree, then bake the post-script state onto it —
   //    both structure AND state are now from the same settled live page.
+  await readLinkInk(page, snap3.records);
   adoptReExtractedFixture(fixture, reResult.fixture);
+  await readAreaPlaces(page, snap3.records);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
-    { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records) });
+    { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records),
+      bareButton: await readBareButton(page, snap3.records) });
   // Text beside the body has no element record, so it joins last, on the tree that is now final.
   insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
   // `html`: the source later passes must read when the caller rewrote the page (first-fragment-bake.mjs).
@@ -1248,28 +1340,38 @@ async function rePseudoFromLivePage(page, fixture, testRel, html, testAbs) {
   // built from, so linked stylesheets are appended before asking. The read
   // only happens when the inline source alone did not already arm the gate,
   // so the common case still costs zero IO.
-  if (!hasPseudoElementRules(html)
-      && !hasPseudoElementRules(await linkedCssTextFor(html, testAbs))) {
+  // wave 58: a page with a script is read again too, for the declarations the
+  // script changed (post-load-live-bags.mjs).
+  const pseudoRules = hasPseudoElementRules(html)
+    || hasPseudoElementRules(await linkedCssTextFor(html, testAbs));
+  if (!pseudoRules && !/<script\b/i.test(stripComments(html))) {
     return { status: 'ok', changed: 0, skipped: true };
   }
   // Serialize the settled DOM with the SAME serializer the structure path
   // uses (canvas frame + scripts stripped, foreign namespaces marked), then
   // the same void-closer normalization for the regex-based static parser.
-  const syntheticHtml = await serializeLivePage(page);
-  // Re-run the FULL static extraction on the post-load document. Only its
-  // `_pseudo` bags are consumed — `properties` are about to be overwritten by
-  // the computed overlay, which is strictly better state than any re-parse.
+  const syntheticHtml = authorStyleUrls(await serializeLivePage(page), testAbs);
+  // Re-run the FULL static extraction on the post-load document. Its
+  // `_pseudo` bags and declared properties are consumed; the computed overlay
+  // then overwrites the properties it reads.
   const reResult = await extractFixture(testRel, { htmlOverride: syntheticHtml });
   // Guard 3 — identical ID spaces, checked BEFORE any mutation.
   const original = flattenComponents(fixture);
   const reMap = flattenComponents(reResult.fixture);
   const remap = pseudoRemapMismatch([...original.keys()], [...reMap.keys()]);
-  if (remap) return { status: 'bailed', reason: `pseudo-remap-mismatch (${remap})` };
+  if (remap) {
+    // Without a pseudo rule nothing generated can be stale: keep the overlay
+    // this test had before wave 58, and say what was not read.
+    if (!pseudoRules) return { status: 'ok', changed: 0, bagsNote: `live declarations not read: ${remap}` };
+    return { status: 'bailed', reason: `pseudo-remap-mismatch (${remap})` };
+  }
   const changed = applyPostLoadPseudoBags(original, reMap);
+  const bags = adoptLiveBags(original, reMap);
   // Only touch the lossy record when a bag actually moved — a no-op
   // re-derivation must leave the fixture byte-identical.
-  if (changed > 0) unionLossyRecord(fixture, reResult.fixture);
-  return { status: 'ok', changed };
+  if (changed + bags > 0) unionLossyRecord(fixture, reResult.fixture);
+  const bagsNote = bags ? `live declarations(${bags})` : null;
+  return { status: 'ok', changed, bagsNote };
 }
 
 // ── Merge: computed overlay onto the static fixture ──────────────────────────
@@ -1446,7 +1548,9 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   const barSuppress = barControlAuthorBoxSuppression(cmp, styles, props);
   // wave-57 L2 U5 — the same rule for a text input, whose defaults are read
   // from a pristine input in the page (also before the strip).
-  const fieldSuppress = bareFieldSuppression(opts.field, styles, props, opts.bareField);
+  const fieldSuppress = opts.bareButton
+    ? bareButtonSuppression(opts.tag, styles, props, opts.bareButton) // wave 58
+    : bareFieldSuppression(opts.field, styles, props, opts.bareField);
   // Wave 22 — `onlyMissing` is the collapsed-wrapper fold mode (see
   // mergePostLoadIntoFixture): an absorbed element's record must never
   // overwrite state the absorbing component already carries, and it must
@@ -1456,7 +1560,8 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
     // Shorthand strip — see the SHORTHAND_CONFLICTS doc for the loss note.
     // Read first: a shorthand that is one gradient lives on as its longhand.
     const gradient = gradientToKeep(props, styles['background-image']);
-    for (const sh of SHORTHAND_CONFLICTS) delete props[sh];
+    const picture = keepsPicture(props, styles['background-image']);
+    for (const sh of SHORTHAND_CONFLICTS) if (!(picture && sh === 'background')) delete props[sh];
     if (gradient) props['background-image'] = gradient;
   }
   // Enumerated overlay with delete-not-write defaults.
@@ -1498,8 +1603,14 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // When the leading inset was NOT written (auto → deleted above), the
   // trailing one is the real anchor and stays.
   // (wave-57 L2 U5: a bare text field's size is concrete too, only not written.)
-  if (props.left !== undefined && (props.width !== undefined || fieldSuppress.has('width'))) delete props.right;
-  if (props.top !== undefined && (props.height !== undefined || fieldSuppress.has('height'))) delete props.bottom;
+  // wave 58: rtl and vertical pages ignore the LEADING one; the walker measured which (used-inset-side.mjs).
+  const obeyed = obeyedInsets(styles, opts.place);
+  if (props.left !== undefined && (props.width !== undefined || fieldSuppress.has('width'))) {
+    delete props[obeyed.x === 'right' ? 'left' : 'right'];
+  }
+  if (props.top !== undefined && (props.height !== undefined || fieldSuppress.has('height'))) {
+    delete props[obeyed.y === 'bottom' ? 'top' : 'bottom'];
+  }
 }
 
 /**
@@ -1552,8 +1663,11 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // wave-52 lane L11: the parent snapshot + DOM tag feed the colour
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
-      { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
+      { parentStyles: parentStylesOf(rec), tag: rec.tag, link: rec.link, field: rec.field, bareField: opts.bareField,
+        place: rec.place, bareButton: rec.tag === 'button' ? opts.bareButton : null });
+    overlayDecoration(cmp, rec.styles, rec.tag);
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
+    dropAnchorAlignment(cmp, rec);
     // wave-57: insets of a generated box that only an anchor layout resolves.
     bakePseudoPlaces(cmp, rec.pseudoPlaces);
     overlaid++;
@@ -1721,8 +1835,9 @@ async function postLoadAugmentOnce(fixture, testRel) {
   const html = await readSource(testAbs);
   // Static decline first — cheap, and avoids a browser launch for the
   // whole top-layer family.
+  // wave 58: except where the open box can be written as an ordinary one
+  // (top-layer-bake.mjs); whether it can is only known on the live page.
   const decline = postLoadDecline(html);
-  if (decline) return { status: 'declined', reason: decline };
   // Static traversal identity (paths + tags) for the mapping cross-check.
   const { paths: staticPaths, rules: staticRules } = await staticPathsForHtml(html, testAbs);
   // Live page under the browser-ref rendering contract.
@@ -1742,6 +1857,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     await page.setViewport({
       width: REF_RENDER_WIDTH, height: REF_RENDER_MIN_HEIGHT, deviceScaleFactor: 1,
     });
+    if (decline) await prepareTopLayerPage(page);
     // file:// so relative resources resolve — same as capture-browser-ref.
     await page.goto('file://' + encodeURI(testAbs), { waitUntil: 'load', timeout: 30_000 });
     // The identical zero-specificity canvas frame the ref capture injects
@@ -1750,11 +1866,22 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // wave-20: injected via evaluate (not addStyleTag) so the tag carries
     // CANVAS_FRAME_STYLE_ID — the structure serializer must strip it, since
     // the canvas frame belongs to the CAPTURE pipeline, never the fixture.
-    await page.evaluate(({ id, css }) => {
+    const bodyGone = await page.evaluate(({ id, css }) => {
+      // A script may have removed the body or moved the head away (css-pseudo/first-letter-of-html-root-refcrash,
+      // wave 58 L17). Empty ones paint nothing, and everything below reads the page through them.
+      const root = document.documentElement, bodyGone = !document.body;
+      if (!document.head) root.prepend(document.querySelector('head') ?? document.createElement('head'));
+      if (bodyGone) root.append(document.createElement('body'));
       const s = document.createElement('style'); // same effect as addStyleTag
       s.id = id;                                 // …but identifiable later
       s.textContent = css;                       // the shared frame contract
       document.head.appendChild(s);              // head, like addStyleTag did
+      // wave 58: this sheet moves text after the page's own script has scrolled, and scroll anchoring would then
+      // correct the offset the script set. A constructed sheet is no part of the serialised page.
+      const still = new CSSStyleSheet();
+      still.replaceSync('* { overflow-anchor: none }');
+      document.adoptedStyleSheets.push(still);
+      return bodyGone;
     }, {
       id: CANVAS_FRAME_STYLE_ID,
       // wave-25 round 3: the SHARED factory, not a copy. Identical bytes to
@@ -1768,6 +1895,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     await page.evaluate(() => document.fonts.ready.then(
       () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
     ));
+    if (decline && !await settleTopLayerPage(page)) return { status: 'declined', reason: `${decline} (never settled)` };
     // Walker params — the shared filter constants, serialized for the page.
     const params = {
       headOnly:   [...HEAD_ONLY_TAGS],
@@ -1804,9 +1932,23 @@ async function postLoadAugmentOnce(fixture, testRel) {
     }
     // Scroll guard: any element-level or document-level offset means the
     // visual state depends on scroll positions the IR cannot carry.
-    if (snap2.docScrollTop !== 0 || snap2.docScrollLeft !== 0 ||
-        snap2.records.some((r) => r.scrollTop !== 0 || r.scrollLeft !== 0)) {
-      return { status: 'bailed', reason: 'scroll-offset-undeliverable' };
+    if (snap2.docScrollTop !== 0 || snap2.docScrollLeft !== 0) {
+      return { status: 'bailed', reason: 'scroll-offset-undeliverable (the document)' };
+    }
+    // wave 58: what the wire has no word for is said in plain boxes instead, and the page is read again as a whole. A
+    // pass that refuses leaves the old outcome; the page is thrown away with it.
+    const scrolled = snap2.records.some((r) => r.scrollTop !== 0 || r.scrollLeft !== 0)
+      || (anchorInsetMismatch(snap2.records) && (decline || await page.evaluate(inPageFloatsWrap)));
+    if (decline || scrolled || await layCaret(page, fixture)) {
+      const { reason, frame } = decline ? await lowerTopLayer(page) : {};
+      if (reason) return { status: 'declined', reason: `${decline} (${reason})` };
+      const placed = scrolled ? await unscrollPage(page) : null;
+      if (placed) return { status: 'bailed', reason: `scroll-offset-undeliverable (${placed})` };
+      const outcome = await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
+      const taken = outcome.status === 'extracted';
+      if (taken && frame) await stampFrame(fixture, fixtureStem(testRel), frame);
+      // `rewritten`: a later pass that opens the authored page again would find other elements there.
+      return { ...outcome, rewritten: taken };
     }
     // wave-29 anchor guard: the resolved insets we are about to bake must
     // BE the anchored offsets. Checked before the mapping cross-check
@@ -1814,9 +1956,12 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // maps perfectly but carries pre-alignment insets is the worse failure
     // (it would be stamped delivered and re-scored). See anchorInsetMismatch.
     const anchorGap = anchorInsetMismatch(snap2.records);
-    if (anchorGap) {
+    // Wave 58 (L17): such a box is delivered at the place it was painted; only one without a px place still bails.
+    if (anchorGap && !placeAnchoredBoxes(snap2.records)) {
       return { status: 'bailed', reason: `anchor-inset-undeliverable (${anchorGap})` };
     }
+    // The static tree is that of a body the page no longer has, so none of it stands.
+    if (bodyGone) return await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
     // Element-mapping cross-check: static walk vs live walk.
     const mismatch = mappingMismatch(staticPaths, snap2.records);
     if (mismatch) {
@@ -1866,8 +2011,11 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // reconstructs ids as `<stem>__N…`, so the stem must be the SAME
     // subdir-encoded fixtureStem() the fixture's ids were built from.
     const stem = fixtureStem(testRel);
+    await readAreaPlaces(page, snap2.records);
+    await readLinkInk(page, snap2.records);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
-      { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records) });
+      { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records),
+        bareButton: await readBareButton(page, snap2.records) });
     // Same as the structure path: text beside the body joins the finished tree.
     insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
     // wave-56: a steady block caret is painted by no runtime — bake it as the
@@ -1877,7 +2025,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     return { status: 'extracted', overlaid, caret, records: snap2.records,
              // Surfaced in the CLI/extract-fixture log line so a bag repair
              // is visible in a batch run rather than silent.
-             pseudoRederived: pseudo.changed };
+             pseudoRederived: pseudo.changed, bagsNote: pseudo.bagsNote };
   } finally {
     // wave-32 lane R: a wedged browser cannot close its page either, and an
     // exception thrown HERE would replace the transport error the recovery
@@ -1955,6 +2103,7 @@ async function main() {
               // generated content) — never let it land silently.
               : ` (${outcome.overlaid} components overlaid` +
                 `${outcome.pseudoRederived ? `, ${outcome.pseudoRederived} pseudo bags re-derived` : ''}` +
+                `${outcome.bagsNote ? `, ${outcome.bagsNote}` : ''}` +
                 // wave-56: a baked (or declined) block caret is named too.
                 `${outcome.caret?.note ? `, ${outcome.caret.note}` : ''})`));
       } catch (err) {

@@ -112,46 +112,12 @@ final class IOSDecorationOwnershipTests: XCTestCase {
             .map(\.offset)
     }
 
-    // MARK: - A1. The measured Chromium geometry oracle
-
-    /// The capture-derived rows at 22px Inter (float ascent
-    /// 0.96875 × 22 = 21.3125): content top y=20, baseline y=41;
-    /// underline band rows 43-44, line-through 33-34, overline 18-19,
-    /// all 2px thick. The pins below are those rows expressed in the
-    /// overlay's line-top-relative space (subtract the content top).
-    func testMeasuredGeometryReproducedAt22px() {
-        // Inter's ascent fraction × 22 — the anchor the overlay reads
-        // from the render face (measurementUIFont.ascender).
-        let ascent: CGFloat = 21.3125
-        // Thickness: the captures' 2px bands (round(22/11) = 2).
-        XCTAssertEqual(DecorationMetrics.autoThickness(fontSizePx: 22), 2)
-        // Underline top: capture row 43 − content top 20 = 23.
-        XCTAssertEqual(DecorationMetrics.underlineTop(ascentPx: ascent, fontSizePx: 22), 23)
-        // Line-through top: capture row 33 − content top 20 = 13.
-        XCTAssertEqual(DecorationMetrics.lineThroughTop(ascentPx: ascent, fontSizePx: 22), 13)
-        // Overline top: capture row 18 − content top 20 = −2 (the band
-        // hangs ABOVE the line-box top; its bottom sits at the top).
-        XCTAssertEqual(DecorationMetrics.overlineTop(fontSizePx: 22), -2)
-    }
-
-    /// The fractions scale with font size (not hardcoded to 22): at the
-    /// 16px web-body default the thickness floors to Chrome's classic
-    /// 1px and the offsets shrink proportionally.
-    func testGeometryScalesWithFontSize() {
-        // round(16/11) = 1 — Chrome's default underline at body size.
-        XCTAssertEqual(DecorationMetrics.autoThickness(fontSizePx: 16), 1)
-        // Underline gap 16·2/22 = 1.45 → ascent 15 + 1.45 rounds to 16.
-        XCTAssertEqual(DecorationMetrics.underlineTop(ascentPx: 15, fontSizePx: 16), 16)
-        // Strike raise 16·8/22 = 5.8 → 15 − 5.8 rounds to 9.
-        XCTAssertEqual(DecorationMetrics.lineThroughTop(ascentPx: 15, fontSizePx: 16), 9)
-        // Overline = −thickness at every size.
-        XCTAssertEqual(DecorationMetrics.overlineTop(fontSizePx: 16), -1)
-    }
+    // MARK: - A1. The measured geometry: DecorationLineRulesTests
 
     // MARK: - A2. Style gating bridges
 
     /// text-decoration-style rides TextConfig so the label can restrict
-    /// the owned pass to `solid` (patterned styles keep the built-ins).
+    /// the owned pass by style.
     func testDecorationStyleBridgesToTextConfig() {
         // Bare-string wire shape pinned by TypographyTests ("dashed").
         let dashed = StyleBuilder.build(from: props(
@@ -187,9 +153,9 @@ final class IOSDecorationOwnershipTests: XCTestCase {
         let font = labelFont(size: 22)
         // Expected band top: label padding (4) + the measured offset
         // from the text top. ±1 row tolerance for buffer rounding.
-        let expectedTop = 4 + Int(DecorationMetrics.underlineTop(
-            ascentPx: font.ascender, fontSizePx: 22))
-        let thickness = Int(DecorationMetrics.autoThickness(fontSizePx: 22))
+        let expectedTop = 4 + Int(DecorationMetrics.top(
+            kind: .underline, ascentPx: font.ascender, thickness: 2.2).rounded())
+        let thickness = 2 // 22 px: 2.2, painted as 2 rows
         XCTAssertEqual(bands.count, thickness,
             "exactly one owned band (rows \(bands)) — more rows = built-in double-draw")
         XCTAssertEqual(Double(bands.min() ?? -99), Double(expectedTop), accuracy: 1,
@@ -208,30 +174,40 @@ final class IOSDecorationOwnershipTests: XCTestCase {
         let bands = bandRows(p)
         // Same face + offset math as the overlay (see underline test).
         let font = labelFont(size: 22)
-        let expectedTop = 4 + Int(DecorationMetrics.lineThroughTop(
-            ascentPx: font.ascender, fontSizePx: 22))
-        let thickness = Int(DecorationMetrics.autoThickness(fontSizePx: 22))
+        let expectedTop = 4 + Int(DecorationMetrics.top(
+            kind: .lineThrough, ascentPx: font.ascender, thickness: 2.2).rounded())
+        let thickness = 2 // 22 px: 2.2, painted as 2 rows
         XCTAssertEqual(bands.count, thickness,
             "exactly one owned band (rows \(bands)) — more rows = built-in double-draw")
         XCTAssertEqual(Double(bands.min() ?? -99), Double(expectedTop), accuracy: 1,
             "band must start at the measured line-through offset")
     }
 
-    /// Patterned styles keep the platform built-in: a DASHED underline
-    /// must NOT paint the owned solid band (the ≥90% continuous-run
-    /// signature) — the built-in's dash pattern breaks the run.
+    /// A DASHED underline must NOT paint a solid band (the ≥90%
+    /// continuous-run signature): the dashes break the run.
     @MainActor
-    func testDashedUnderlineKeepsBuiltIn() throws {
+    func testDashedUnderlineIsNoSolidBand() throws {
         let json = """
             [{"type":"FontSize","data":{"px":22.0}},
              {"type":"TextDecorationLine","data":["UNDERLINE"]},
              {"type":"TextDecorationStyle","data":"dashed"}]
             """
         let p = try rowRuns(leaf(text: "on on", json))
-        // No solid full-width band anywhere: the owned pass stood down
-        // and the dashed built-in (broken runs) rendered instead.
         XCTAssertTrue(bandRows(p).isEmpty,
             "dashed style must not draw the owned solid band")
+    }
+
+    /// `double` is the overlay's too: two bands, no built-in between them.
+    @MainActor
+    func testDoubleUnderlineIsTwoOwnedBands() throws {
+        let json = """
+            [{"type":"FontSize","data":{"px":22.0}},
+             {"type":"TextDecorationLine","data":["UNDERLINE"]},
+             {"type":"TextDecorationStyle","data":"double"}]
+            """
+        let bands = bandRows(try rowRuns(leaf(text: "on on", json)))
+        // Two rows, one free, two rows: 2.2 px and 1 px further.
+        XCTAssertEqual(bands.map { $0 - (bands.first ?? 0) }, [0, 1, 3, 4])
     }
 
     // MARK: - B1. currentColor bottom-out classification

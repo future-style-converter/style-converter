@@ -38,9 +38,6 @@ struct VerticalInlineLine: Equatable {
         var bottom: CGFloat = 0
         var left: CGFloat = 0
         var right: CGFloat = 0
-        /// A label's negative block-side margins: drawn as an offset by its own
-        /// margin modifier, so only the room they give back is counted here.
-        var pull: CGFloat = 0
         /// The collapsed white space between this child and the next.
         var space: CGFloat = 0
     }
@@ -90,10 +87,8 @@ struct VerticalInlineLine: Equatable {
         // A label; an out-of-flow box takes no place on the line.
         guard VerticalInlineLeaf.isInline(child),
               !child.properties.contains(where: { $0.type == "Position" || $0.type == "Float" }) else { return nil }
-        func negative(_ type: String) -> CGFloat {
-            min(0, ValueExtractors.extractPx(child.properties.last { $0.type == type }?.data) ?? 0)
-        }
-        return Item(pull: negative("MarginTop") + negative("MarginBottom"), space: space)
+        // Its negative margins are part of the height it reports (MarginApplier).
+        return Item(space: space)
     }
 
     /// Children one below the other, aligned on the shared baseline.
@@ -116,7 +111,7 @@ struct VerticalInlineLine: Equatable {
             origins.append(CGPoint(x: Self.whole(left - under[i] + item.left),
                                    y: Self.whole(cursor + item.top)))
             let taken = item.top + size.height + item.bottom
-            cursor += taken + item.pull + item.space
+            cursor += taken + item.space
         }
         return Placement(origins: origins,
                          size: CGSize(width: Self.whole(left + right), height: Self.whole(max(0, cursor))))

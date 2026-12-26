@@ -36,7 +36,7 @@ export function framesFor(name, authorKeyframes) {
 
 /** Does every animation run on the document's clock? Only `auto` does; `none`
  *  never plays, and scroll(), view(), a name or var() are not known to be time. */
-function runsOnTime(props) {
+export function runsOnTime(props) {
   return Object.entries(props)
     .filter(([key]) => key.toLowerCase() === 'animation-timeline')
     .every(([, value]) => String(value).split(',').every((t) => t.trim().toLowerCase() === 'auto'));

@@ -60,7 +60,7 @@ JSON input → CSS reader (:converter) → typed IR → runtime style engines
 converter/                       # Gradle :converter — the Kotlin CSS reader
 └── src/main/kotlin/app/
     ├── irmodels/                # typed IR: IRDocument, ValueTypes, one file per property
-    │   └── properties/          # 560-property catalogue, 33 categories
+    │   └── properties/          # 575-property catalogue, 33 categories
     └── parsing/css/
         └── properties/
             ├── longhands/       # per-property parsers + PropertyParserRegistry
@@ -287,13 +287,13 @@ Gradle commands need JDK 21):
 
 | suite | command | tests |
 |---|---|---:|
-| converter (Kotlin) | `./gradlew :converter:test` | 630 |
-| web runtime (vitest) | `npm -w runtimes/web run test` | 1451 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 4033 |
-| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 177 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 2674 |
-| web-harness (vitest) | `npm -w apps/web-harness run test` | 368 |
-| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3289 |
+| converter (Kotlin) | `./gradlew :converter:test` | 648 |
+| web runtime (vitest) | `npm -w runtimes/web run test` | 1547 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 4490 |
+| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 180 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3059 |
+| web-harness (vitest) | `npm -w apps/web-harness run test` | 370 |
+| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3425 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 30 |
 | IR conformance | `node schema/conformance/run.mjs --emit` | 39 goldens (12 v1 + 27 v2) × 4 codebases |
 
@@ -335,8 +335,8 @@ local-only for now.
 
 Three different numbers, all true — do not conflate them:
 
-- **Registration coverage: 560 / 560 per platform** (Android 560 / 560,
-  iOS 560 / 560, Web 560 / 560). Every property in the 560-property IR
+- **Registration coverage: 575 / 575 per platform** (Android 575 / 575,
+  iOS 575 / 575, Web 575 / 575). Every property in the 575-property IR
   catalogue (33 categories) has a registered Config/Extractor/Applier
   triplet on all three platforms — `node tools/visual/coverage-audit.mjs`
   is the source of truth (`tools/visual/COVERAGE.md`). But "registered" is
@@ -344,7 +344,7 @@ Three different numbers, all true — do not conflate them:
   type — it does NOT mean a dedicated applier renders the property natively.
   Some registered appliers are intentional no-op + TODO where no mobile
   analogue exists (speech/, regions/, print/, …).
-- **Real-applier floor: Android 16 / 560 · iOS 70 / 560 · Web 518 / 560**.
+- **Real-applier floor: Android 16 / 575 · iOS 70 / 575 · Web 517 / 575**.
   The stricter per-property bar — a dedicated `<Name>Applier.<ext>` file
   exists — is far lower on mobile (`coverage-audit.mjs` prints it as the
   `real:` line, alongside `registered:`). Caveat: `real` under-counts

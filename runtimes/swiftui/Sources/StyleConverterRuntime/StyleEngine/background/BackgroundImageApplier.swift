@@ -26,8 +26,6 @@ struct BackgroundImageApplier: ViewModifier {
     let config: BackgroundImageConfig?
     // background-clip shrink band; zero == border-box (default).
     var clipInsets: EdgeInsets = EdgeInsets()
-    // Wave 57 (L5 U2) — the clip box follows the physical border and padding.
-    @Environment(\.layoutDirection) private var layoutDirection
     // Per-layer attachment modes; nil/short arrays default to `.scroll`.
     var attachment: BackgroundAttachmentConfig? = nil
     // Wave 8 (#36) — the size/position/repeat knobs, resolved per layer
@@ -82,12 +80,14 @@ struct BackgroundImageApplier: ViewModifier {
             let stack = BackgroundBlendCompositor(
                 layerViews: layerViews,
                 modes: blendModes,
+                // A smaller clip box has corners of its own, cut below.
                 baseFill: ColorApplier.fillView(config: blendColor,
-                                                radius: blendRadius))
+                                                radius: clipInsets == EdgeInsets() ? blendRadius : nil))
             // `.padding(clipInsets)` shrinks the paint rectangle for
             // padding-box / content-box clip modes — applied to the whole
             // stack since every layer shares the same clip box today.
-            return AnyView(content.background(stack.padding(clipInsets.physical(layoutDirection))))
+            return AnyView(content.background(
+                stack.backgroundClipBox(clipInsets, radius: blendRadius)))
         }
 
         // SwiftUI stacks `.background(X).background(Y)` with X on top of
@@ -116,7 +116,8 @@ struct BackgroundImageApplier: ViewModifier {
             // `.padding(clipInsets)` shrinks the paint rectangle for
             // padding-box / content-box clip modes; zero insets are a
             // no-op for the default border-box.
-            view = AnyView(view.background(rendered.padding(clipInsets.physical(layoutDirection))))
+            view = AnyView(view.background(
+                rendered.backgroundClipBox(clipInsets, radius: blendRadius)))
         }
         return view
     }
@@ -161,7 +162,8 @@ struct BackgroundImageApplier: ViewModifier {
                 positionX: position?.x,
                 positionY: position?.y,
                 repeatLayer: repeatLayer,
-                originInsets: originBoxes?.forLayer(index)))
+                originInsets: originBoxes?.forLayer(index),
+                scrolled: originBoxes?.scrollFor(index)))
         }
         // `none` paints Clear regardless of geometry knobs (there is no
         // image to size/position/tile) — keep the stack index math.
@@ -179,13 +181,14 @@ struct BackgroundImageApplier: ViewModifier {
         // A positioning area off the painted box moves the tile too: a border
         // (the default origin is the padding box) or an authored origin.
         let originInsets = originBoxes?.forLayer(index)
-        if originInsets != nil || BackgroundImageApplier.gradientNeedsGeometry(
+        let scrolled = originBoxes?.scrollFor(index)
+        if originInsets != nil || scrolled != nil || BackgroundImageApplier.gradientNeedsGeometry(
             size: sizeLayer, positionX: position?.x, positionY: position?.y,
             repeatLayer: repeatLayer) {
             return AnyView(BackgroundGradientTileView(
                 layer: layer, sizeLayer: sizeLayer,
                 positionX: position?.x, positionY: position?.y,
-                repeatLayer: repeatLayer, originInsets: originInsets))
+                repeatLayer: repeatLayer, originInsets: originInsets, scrolled: scrolled))
         }
         return GradientApplier.render(layer)
     }

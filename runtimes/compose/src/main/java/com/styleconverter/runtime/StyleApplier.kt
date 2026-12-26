@@ -331,6 +331,9 @@ object StyleApplier {
         // read by ComponentRenderer for the same reason as the others.
         backfaceAncestry: com.styleconverter.runtime.transforms.BackfaceAncestry =
             com.styleconverter.runtime.transforms.BackfaceAncestry.NONE,
+        // Wave 58 (L32 U2) — the parent's `perspective` and this element's own.
+        perspective: com.styleconverter.runtime.transforms.ParentPerspective.Link =
+            com.styleconverter.runtime.transforms.ParentPerspective.Link.NONE,
     ): Modifier {
         // Convert to type/data pairs for extractors
         val pairs = properties.map { it.type to it.data }
@@ -340,9 +343,12 @@ object StyleApplier {
         // The renderer's census answer replaces the extractor's uniform one
         // when it has one; every other call site keeps the extractor's
         // config object byte-identically (no copy, no allocation).
-        val config = if (lineClampCapPx == null) extracted else extracted.copy(
+        val capped = if (lineClampCapPx == null) extracted else extracted.copy(
             overflow = extracted.overflow.copy(lineClampCapPx = lineClampCapPx),
         )
+        // Wave 58 (L29 U7) — the browser's grip on a resizable box.
+        val config = if (!wptCaptureMode || !com.styleconverter.runtime.widgets.UAResizeGrip.isShown(properties)) capped
+            else capped.copy(overflow = capped.overflow.copy(resizeGrip = true))
 
         // Apply in correct order. Wave-43 lane V3: the WPT flag and the
         // declared-`normal` discriminator ride into the spacing context so
@@ -357,6 +363,7 @@ object StyleApplier {
             lineHeightDeclaredNormal = com.styleconverter.runtime.typography
                 .LineHeightNormal.isDeclaredNormal(properties),
             backfaceAncestry = backfaceAncestry,
+            perspective = perspective,
         )
     }
 
@@ -483,6 +490,9 @@ object StyleApplier {
         // Wave 56 (L10 U4) — see applyProperties; NONE = element-local rule.
         backfaceAncestry: com.styleconverter.runtime.transforms.BackfaceAncestry =
             com.styleconverter.runtime.transforms.BackfaceAncestry.NONE,
+        // Wave 58 (L32 U2) — the parent's `perspective` and this element's own.
+        perspective: com.styleconverter.runtime.transforms.ParentPerspective.Link =
+            com.styleconverter.runtime.transforms.ParentPerspective.Link.NONE,
     ): Modifier {
         var result = modifier
 
@@ -500,7 +510,20 @@ object StyleApplier {
         //     outside the three Zoom_* fixtures is byte-identical.
         //     See rendering/ZoomApplier.kt for the measure-then-scale
         //     mechanism and its byte-parallel SwiftUI twin.
-        result = ZoomApplier.applyZoom(result, config.zoom)
+        result = ZoomApplier.applyZoom(
+            result, config.zoom,
+            if (config.zoom.hasZoom) com.styleconverter.runtime.rendering.ZoomDeclaredBox.of(config.layout) else null,
+        )
+
+        // -0.5. Negative top/bottom margins (wave 58): the room the finished
+        //     box takes in its parent, so outside everything that draws it.
+        if (config.layout.margin.hasMargin) {
+            result = com.styleconverter.runtime.spacing.MarginApplier.applyBlockPull(
+                result, config.layout.margin,
+                ctx = buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal),
+                collapsed = collapsedMargin,
+            )
+        }
 
         // 0. Isolation — `isolation: isolate` creates a new stacking/blending
         //    context. We apply it as the outermost modifier so the offscreen
@@ -579,11 +602,23 @@ object StyleApplier {
         //    nested-transforms control rotated about (20,20) for a centre
         //    at (80,40); css-transform-3d-rotateY-positive sat 10px left of
         //    the frozen ref. Zero for every unpositioned element.
-        result = TransformApplier.applyTransforms(
-            result, config.transforms,
-            pivotShift = com.styleconverter.runtime.layout.position.PositionApplier
-                .resolvedOffset(config.layout.position),
+        //    Wave 58 (L24 U3): and it holds the margins, so the origin is
+        //    taken back to the border box (TransformMarginBox).
+        val (transforms, pivotShift) = com.styleconverter.runtime.transforms.TransformMarginBox.conjugate(
+            config.transforms,
+            com.styleconverter.runtime.layout.position.PositionApplier.resolvedOffset(config.layout.position),
+            // Read only for a transformed element; the context measures text.
+            margins = if (!config.transforms.hasTransform) com.styleconverter.runtime.spacing.MarginInsets.NONE
+                else com.styleconverter.runtime.spacing.MarginApplier
+                    .signedInsets(config.layout.margin, collapsed = collapsedMargin),
+            width = if (!config.transforms.hasTransform) null
+                else com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.exactBorderBoxWidth(
+                    config.layout.sizing, buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal)),
         )
+        //    Wave 58 (L32 U2): a 3D transform under the parent's `perspective`
+        //    is projected through it (css-transforms-2 §8); null otherwise.
+        result = perspective.applyChild(result, transforms, pivotShift)
+            ?: TransformApplier.applyTransforms(result, transforms, pivotShift)
 
         // 2.2 CSS Motion Path (css-motion-1). Only the static ray() case is
         //     wired: it behaves like a whole-element transform (translate
@@ -632,6 +667,8 @@ object StyleApplier {
         val effects = com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.attach(
             config.effects, config.layout.sizing,
         ) { buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal) }
+            // wave 58 L7: an inset shadow starts at the padding edge.
+            .let { it.copy(shadows = it.shadows.withBorderBands(config.borders.sides)) }
         result = EffectsFacade.apply(
             result, effects, config.borders.radius,
             elementAlpha = config.colors.opacity ?: 1f,
@@ -717,6 +754,8 @@ object StyleApplier {
         //    resolves against real font metrics instead of collapsing to 0.
         val spacingCtx = buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal)
         result = LayoutFacade.applyToModifier(result, config.layout, collapsedMargin, spacingCtx)
+        // Wave 58 (L32 U2): inside margin and offset, this node is the border box.
+        result = perspective.markOwnBox(result)
 
         // 5./6. Borders then colors — with a wave-42 mode split for
         //    border-radius. css-backgrounds-3 §4.3 rounds the element's OWN
@@ -737,7 +776,8 @@ object StyleApplier {
                 sides = paint.borders.sides,
                 // css-overflow-3 §3 used values: any clipping axis keeps the
                 // legacy children-clipping mode (that clip IS the spec then).
-                overflowClips = config.overflow.shouldClip,
+                // One clipping axis is a straight cut, never the rounded one (wave 58, L28).
+                overflowClips = config.overflow.clipsBothAxes,
                 // Rectangular layer paints (gradients/url layers, clip
                 // insets) would lose their rounding without the clip.
                 hasBackgroundLayers = paint.colors.backgroundImages.isNotEmpty(),
@@ -756,7 +796,7 @@ object StyleApplier {
             // Outline unchanged — it draws OUTSIDE the box and never rode
             // the radius clip (BordersFacade applies it after the sides).
             result = com.styleconverter.runtime.borders.outline.OutlineApplier
-                .applyOutline(result, paint.borders.outline)
+                .applyOutline(result, paint.borders.outline, paint.borders.radius)
             // Colors with the solid fill suppressed (applySelfPaint is its
             // single owner in this mode); opacity/layers logic unchanged.
             result = ColorApplier.applyColors(result, paint.colors.copy(backgroundColor = null))
@@ -773,12 +813,23 @@ object StyleApplier {
             // edge, never reaching the band, while step 7's clip sits at the
             // border box): there the band stays over the clipped content.
             result = BordersFacade.apply(result, paint.borders, sidesBehindContent = !config.overflow.shouldClip)
-            result = ColorApplier.applyColors(result, paint.colors)
+            result = ColorApplier.applyColors(result, paint.colors, paint.borders.radius,
+                cutImages = config.overflow.shouldClip)
             if (!config.overflow.shouldClip) result = BordersFacade.applySidesBehindContent(result, paint.borders)
+        }
+
+        // 6.9. The resize grip lies over the content and does not scroll with it.
+        if (config.overflow.resizeGrip) {
+            result = com.styleconverter.runtime.widgets.UAResizeGrip.draw(result, paint.borders.sides)
         }
 
         // 7. Overflow (clipping and scrolling)
         result = OverflowApplier.applyOverflow(result, config.overflow)
+
+        // 7.2. `contain: paint` cuts the content too (wave 58, L28), and so does the
+        //      overflow behind a border one can see through (L40).
+        result = com.styleconverter.runtime.performance.PaintContainmentClip
+            .apply(result, config.performance, config.borders, config.overflow)
 
         // 7.5. Scroll behavior (overscroll, snap)
         if (config.scroll.hasScrollConfig) {
@@ -808,7 +859,8 @@ object StyleApplier {
         //    inner 250×content_h.
         result = LayoutFacade.applyPaddingOnly(result, config.layout)
 
-        return result
+        // 9. `background-attachment: local` needs the height of the content.
+        return config.colors.backgroundOrigin?.scrollArea?.probe(result) ?: result
     }
 
     /**
@@ -1173,6 +1225,8 @@ object StyleApplier {
             // Border radius
             "BorderTopLeftRadius", "BorderTopRightRadius", "BorderBottomLeftRadius", "BorderBottomRightRadius",
             "BorderStartStartRadius", "BorderStartEndRadius", "BorderEndStartRadius", "BorderEndEndRadius",
+            "CornerTopLeftShape", "CornerTopRightShape", "CornerBottomLeftShape", "CornerBottomRightShape",
+            "CornerStartStartShape", "CornerStartEndShape", "CornerEndStartShape", "CornerEndEndShape",
             // Outline
             "OutlineWidth", "OutlineStyle", "OutlineColor", "OutlineOffset",
             // Effects

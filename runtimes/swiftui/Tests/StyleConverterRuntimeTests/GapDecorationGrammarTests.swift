@@ -252,10 +252,10 @@ extension GapDecorationGrammarTests {
         XCTAssertTrue(segs.isEmpty)
     }
 
-    /// `wrap-reverse` puts later lines ABOVE earlier ones, so the
-    /// between-line span is negative and every line-gap rule is dropped.
-    /// Also unsupported, also pinned rather than silently wrong.
-    func testWrapReverseDropsEveryLineGapRule() {
+    /// `wrap-reverse` puts later lines ABOVE earlier ones. The gap between
+    /// them is the same gap, so its rule is drawn all the same (css-gaps-1;
+    /// the lines are read in cross order since wave 58, L30 U4).
+    func testWrapReverseKeepsTheLineGapRule() {
         // Line 1 at the BOTTOM (y60–110), line 2 above it (y0–50).
         let frames = [CGRect(x: 0, y: 60, width: 50, height: 50),
                       CGRect(x: 60, y: 60, width: 50, height: 50),
@@ -267,7 +267,8 @@ extension GapDecorationGrammarTests {
             config: GapDecorationsConfig(
                 row: GapRuleSpec(color: .blue, style: .solid, widthPx: 10),
                 touched: true))
-        XCTAssertTrue(segs.isEmpty,
-                      "known limitation: wrap-reverse yields no row rules")
+        // The gap is y 50–60 and the 10 px rule fills it across the content box.
+        XCTAssertEqual(segs.map(\.rect), [CGRect(x: 0, y: 50, width: 110, height: 10)])
+        XCTAssertEqual(segs.map(\.isRowRule), [true])
     }
 }

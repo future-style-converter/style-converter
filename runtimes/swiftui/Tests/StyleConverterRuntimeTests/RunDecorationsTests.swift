@@ -26,13 +26,28 @@ final class RunDecorationsTests: XCTestCase {
     /// is 10 px short at both of its ends.
     @MainActor
     func testEveryRunIsInsetAtBothEnds() throws {
-        let inset = try outerLines(Self.wire)
-        let full = try outerLines(Self.wire.replacingOccurrences(of: #","inset":"10px""#, with: ""))
+        let inset = try outerLines(Self.runWire)
+        let full = try outerLines(Self.runWire.replacingOccurrences(of: #","inset":"10px""#, with: ""))
         XCTAssertEqual([inset.count, full.count], [2, 2])
         for (short, long) in zip(inset, full) {
             XCTAssertEqual(Double(short.lowerBound), Double(long.lowerBound + 10), accuracy: 1)
             XCTAssertEqual(Double(short.upperBound), Double(long.upperBound - 10), accuracy: 1)
         }
+    }
+
+    /// Wave 58: a vertical block flow (VerticalTextAmongBlocks) draws the line of
+    /// the whole container under each piece and logs that the inset is left out.
+    @MainActor
+    func testAVerticalBlockFlowDrawsWholeLinesWithoutTheInset() throws {
+        let flow = try XCTUnwrap(VerticalTextAmongBlocks.rewrite(try root(Self.wire), effective: try root(Self.wire).properties))
+        XCTAssertEqual(flow.children?.map(\.text), ["vertical", "horizontal", "text"])
+        let plain = Self.wire.replacingOccurrences(of: #","inset":"10px""#, with: "")
+        XCTAssertEqual(try VerticalDocRaster.box(green(Self.wire), side: 400, VerticalDocRaster.isGreen),
+                       try VerticalDocRaster.box(green(plain), side: 400, VerticalDocRaster.isGreen))
+    }
+
+    private func green(_ wire: String) -> String {
+        wire.replacingOccurrences(of: #""line":"underline""#, with: #""line":"underline","color":"green""#)
     }
 
     /// Where the first and the last run's line start and end, across the page.
@@ -60,6 +75,11 @@ final class RunDecorationsTests: XCTestCase {
         let doc = #"{"irVersion":2,"minReaderVersion":2,"components":[\#(components)]}"#
         return try XCTUnwrap(JSONDecoder().decode(IRDocument.self, from: Data(doc.utf8)).components.first)
     }
+
+    /// The same element with lines that start at the other end: no block flow is
+    /// modelled for it, so its text is still painted run by run.
+    private static let runWire = wire.replacingOccurrences(
+        of: #"{"type":"TextIndent""#, with: #"{"type":"Direction","data":"RTL"},{"type":"TextIndent""#)
 
     private static let wire = #"""
         {"id":"u","name":"u","properties":[{"type":"WritingMode","data":"SIDEWAYS_LR"},{"type":"TextIndent","data":{"type":"length","px":40}},{"type":"FontSize","data":{"px":64,"original":{"type":"length","px":64}}}],"text":"verticaltext","meta":{"sourceTag":"u","decorations":[{"line":"underline","inset":"10px"}],"runs":[{"text":"vertical"},{"child":"div"},{"text":"text"}]}},

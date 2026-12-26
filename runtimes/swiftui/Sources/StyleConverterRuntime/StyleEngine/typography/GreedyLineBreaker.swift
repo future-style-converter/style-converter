@@ -55,6 +55,10 @@ enum GreedyLineBreaker {
         /// returned string, measured and rendered like any other glyph —
         /// the fit test is honest only because of that.
         var marker: String = blockEllipsisMarker
+        /// Wave 58 (lane L31) — content of the clamped element stands behind
+        /// this run (a later block, ClampHandoff), so a run of exactly N
+        /// lines is cut too: its line N is the last before the clamp.
+        var followed: Bool = false
     }
 
     /// Apply a drawn-marker `clamp` to greedy `lines`: keep lines 1…N and,
@@ -96,7 +100,9 @@ enum GreedyLineBreaker {
         // Nothing hidden → nothing to mark (a 4-line clamp on a 3-line
         // paragraph paints no ellipsis, css-overflow-4 §4.2 "if content
         // overflows").
-        guard clamp.lines > 0, lines.count > clamp.lines else { return lines }
+        // (wave 58: N lines with content behind the run are clamped as well.)
+        let exactlyFull = clamp.followed && lines.count == clamp.lines
+        guard clamp.lines > 0, lines.count > clamp.lines || exactlyFull else { return lines }
         var kept = Array(lines[0..<clamp.lines])
         let last = kept[clamp.lines - 1]
         // The whole of line N plus the marker fits: nothing to hide.
@@ -241,7 +247,15 @@ enum GreedyLineBreaker {
         guard let cfg = LineClampExtractor.extract(from: properties),
               cfg.lines != nil, !cfg.markerSuppressed else { return nil }
         // The label's effective cap (the tighter of max-lines / line-clamp).
-        return Clamp(lines: n)
+        // (wave 58) `followed`: ClampHandoff wrote it on a clamp it handed down.
+        return Clamp(lines: n, followed: ClampedRunLines.followed(properties))
+    }
+
+    /// Wave 58 (L27): the part of a line that has to fit, without what hangs at
+    /// its end (css-text-3 §4.1.3 spaces, §8.3 punctuation).
+    static func fitting(_ line: String, _ hanging: HangingPunctuation?) -> String {
+        let words = HangingSpaces.fitting(line)
+        return hanging?.fitting(words) ?? words
     }
 
     // MARK: - Algorithm core (pure, measurer-injected)
@@ -291,16 +305,25 @@ enum GreedyLineBreaker {
     ///     cap with the marker placed by `clampLines` (at the latest soft
     ///     wrap opportunity that fits — `clampHead`). Both twins take it
     ///     in the same position with the same default.
+    ///   - keepAll: wave 58 — `word-break: keep-all`, see IdeographBreaks.
     static func lines(text: String,
                       maxWidth: CGFloat,
                       measure: (String) -> CGFloat,
                       hyphenate: ((String) -> [Int])? = nil,
                       hyphenChar: String = AutoHyphenation.defaultHyphenCharacter,
-                      clamp: Clamp? = nil) -> [String] {
+                      clamp: Clamp? = nil,
+                      hanging: HangingPunctuation? = nil,
+                      keepAll: Bool = false) -> [String] {
+        // Wave 58: what hangs at a line end does not have to fit.
+        func fit(_ line: String) -> CGFloat { measure(fitting(line, hanging)) }
         // The fold proper (below), then the wave-52 clamp trim over it —
         // identity when no clamp rides, byte-for-byte the wave-41 result.
-        let folded = fold(text: text, maxWidth: maxWidth, measure: measure,
-                          hyphenate: hyphenate, hyphenChar: hyphenChar)
+        let body = hanging?.splitLast(text) ?? (text: text, mark: "")
+        var folded = fold(text: body.text, maxWidth: maxWidth, measure: fit,
+                          hyphenate: hyphenate, hyphenChar: hyphenChar, keepAll: keepAll)
+        folded[folded.count - 1] += body.mark
+        // Hanging spaces that stick out are not drawn: TextKit would wrap there.
+        folded = folded.map { measure($0) > maxWidth ? HangingSpaces.drawn($0) : $0 }
         guard let clamp else { return folded }
         // `text` rides along so the clamp sees line N's soft hyphens.
         return clampLines(folded, clamp: clamp, maxWidth: maxWidth, measure: measure,
@@ -312,7 +335,8 @@ enum GreedyLineBreaker {
                              maxWidth: CGFloat,
                              measure: (String) -> CGFloat,
                              hyphenate: ((String) -> [Int])?,
-                             hyphenChar: String) -> [String] {
+                             hyphenChar: String,
+                             keepAll: Bool) -> [String] {
         var out: [String] = []
         // Hard breaks split paragraphs; each wraps independently.
         for para in text.components(separatedBy: "\n") {
@@ -320,7 +344,7 @@ enum GreedyLineBreaker {
             // empty visual line, preserved for count stability), then
             // decompose each into its display text + explicit ops.
             let words = para.split(separator: " ")
-                .map { WordBreakOpportunities.analyze(String($0)) }
+                .map { IdeographBreaks.adding(to: WordBreakOpportunities.analyze(String($0)), keepAll: keepAll) }
             guard !words.isEmpty else { out.append(""); continue }
             // Greedy fold. `line` is the committed-so-far content of the
             // current line. The first word always opens a line; an
@@ -494,10 +518,12 @@ enum GreedyLineBreaker {
                                               tolerance: CGFloat = 0.5,
                                               dictionaryHyphenation: Bool = false,
                                               spentHyphen: String? = nil,
+                                              keepAll: Bool = false,
                                               measure: (String) -> CGFloat) -> Bool {
         lines.contains {
             measure($0) > maxWidth + tolerance
-                && !DecorationOps.hasSoftWrapOpportunity(SpentHyphen.opportunityText($0, spentHyphen: spentHyphen))
+                && !DecorationOps.hasSoftWrapOpportunity(SpentHyphen.opportunityText($0, spentHyphen: spentHyphen),
+                                                         keepAll: keepAll)
                 && !(dictionaryHyphenation && AutoHyphenation.hasDictionaryOpportunity($0))
         }
     }

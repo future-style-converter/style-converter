@@ -1,0 +1,36 @@
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
+index 0611ecb5..816c8b87 100644
+--- a/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
+@@ -5796,7 +5796,11 @@ private struct PlaceholderLabel: View {
+         // box taller (ShiftedSpanLineGrowth; CSS 2.1 §10.8.1). [] for every
+         // run without a sup / sub member, i.e. the pin below is unchanged.
+         // Bundled Inter only: its metrics are the ones that module knows.
+-        let lineGrowth = textConfig.fontFaceName == nil && textConfig.fontDesign == .default
++        // Wave 58 (L10): a declared `vertical-align` length grows the line in
++        // any face. The module's Inter metrics are then an estimate, off by
++        // a pixel or two, where no growth cut the raised member off.
++        let lineGrowth = (textConfig.fontFaceName == nil && textConfig.fontDesign == .default)
++            || MemberVerticalAlign.declaresLength(inlineSpans)
+             ? ShiftedSpanLineGrowth.perLine(
+                 displayText: displayText, original: rawText, spans: inlineSpans,
+                 fontSizePx: textConfig.fontSize ?? 16,
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/MemberVerticalAlign.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/MemberVerticalAlign.swift
+index a079e3a7..2b28c8be 100644
+--- a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/MemberVerticalAlign.swift
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/MemberVerticalAlign.swift
+@@ -46,6 +46,14 @@ enum MemberVerticalAlign {
+         }
+     }
+ 
++    /// True when a member of the line was moved by a declared length (the
++    /// label then grows the line whatever the face — see its seam).
++    static func declaresLength(_ spans: [InlineRunFlow.Span]?) -> Bool {
++        (spans ?? []).contains { span in
++            span.style.shift?.lengthPx != nil || span.style.shift?.lengthEm != nil
++        }
++    }
++
+     /// The shift of a member whose own size is `sizePx` or, when that is
+     /// nil, `sizeEm` times its parent's (1 when undeclared). A declaration
+     /// replaces the sup/sub tag's UA shift (author over user agent,

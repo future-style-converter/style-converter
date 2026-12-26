@@ -330,10 +330,16 @@ final class FragmentGeometryTests: XCTestCase {
         // y=10 → child 250 → stripe 3 (blue).
         assertColor(try pixel(comp, wpt: true, x: 400, y: 10), is: "blue",
                     "fragment 2 top band")
-        // The slice cap min((i+1)·H, C): child paint ends at 350, so
-        // fragment 2's y=115 (child 355) is past the child — white.
-        assertColor(try pixel(comp, wpt: true, x: 400, y: 115), is: "white",
-                    "fragment 2 tail past C is unpainted")
+        // `column-fill` is `balance` here (css-multicol-1 §7.1), also in a box
+        // of a definite height: the columns are 350 / 3 = 116.67 px high, not
+        // 120 (wave 58, L4). y=113 → child 346 → stripe 4 (red), and
+        // below 117 the content has ended.
+        assertColor(try pixel(comp, wpt: true, x: 400, y: 113), is: "red",
+                    "fragment 2 ends with the last stripe")
+        assertColor(try pixel(comp, wpt: true, x: 400, y: 118), is: "white",
+                    "fragment 2 tail past the balanced height is unpainted")
+        assertColor(try pixel(comp, wpt: true, x: 75, y: 118), is: "white",
+                    "fragment 0 ends at the balanced height too")
         // The 10px gap between columns 0 and 1 (x∈[150,160)) never
         // receives paint — gaps have no painted extent (css-align-3 §8).
         assertColor(try pixel(comp, wpt: true, x: 155, y: 60), is: "white",

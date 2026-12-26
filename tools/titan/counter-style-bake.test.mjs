@@ -476,6 +476,16 @@ test('T7: fixed / range / additive author systems fall back exactly like the ref
   assert.deepEqual(markersOf(al), ['A.', 'B.', 'C.']);
 });
 
+test('the two CJK calendar styles count to their end, then in cjk-decimal (§6.4)', () => {
+  // Wave 58 (lane L15): the texts of cjk-earthly-branch/css3-counter-styles-201 and 202, and
+  // of cjk-heavenly-stem/204 and 205. Not in the table, every one of them was drawn `13.`.
+  const spelled = (name, ...values) => values.map((v) => markerStringFor(name, v));
+  assert.deepEqual(spelled('cjk-earthly-branch', 1, 12, 13, 100), ['子、', '亥、', '一三、', '一〇〇、']);
+  assert.deepEqual(spelled('cjk-heavenly-stem', 1, 10, 11, 9999), ['甲、', '癸、', '一一、', '九九九九、']);
+  // Outside cjk-decimal's own range too: its fallback spells the number, the comma stays.
+  assert.deepEqual(spelled('cjk-heavenly-stem', 0, -1), ['〇、', '-1、']);
+});
+
 test('T7: a script of INVALID CSSOM setters is inert', () => {
   // cssom-pad-setter-invalid's script, verbatim: every value the §7.1
   // grammar rejects — the static rule IS the rendering.
@@ -495,14 +505,20 @@ foo_rule.pad = '3 "X" "Y"';
   // is now applied — see counter-style-setters.test.mjs.
 });
 
-test('T7: an author rule extending a bullet is out of scope like the bullet', () => {
-  // css-lists/content-property/marker-text-matches-disc: `my-disc { system:
-  // extends disc }` + `ol { list-style: my-disc inside }` — no stamp, no
-  // decline, not lossy (the natives keep their own disc).
-  const fx = { _wpt: { lossy: false, lossyReasons: [] }, components: { root: {
-    _tag: 'ol', properties: { 'list-style': 'my-disc inside' }, children: { a: { _tag: 'li', properties: {} } } } } };
-  const out = bakeCounterStyles(fx, `<style>@counter-style my-disc { system: extends disc; }</style>`);
-  assert.deepEqual([out.status, out.stamped, out.declined, fx._wpt.lossy], ['baked', 0, 0, false]);
+test('REAL corpus: an author rule extending a bullet gets the bullet its ref paints', (t) => {
+  // css-lists/content-property/marker-text-matches-*: `my-disc { system:
+  // extends disc }` + `ol { list-style: my-disc inside }`. No runtime knows the
+  // author name, so the bake writes the symbol as a <string> (wave 58).
+  for (const [kind, symbol] of [['disc', '\u2022'], ['circle', '\u25e6'], ['square', '\u25a0']]) {
+    const file = new URL(`../wpt/css/css-lists/content-property/marker-text-matches-${kind}.html`, import.meta.url);
+    if (!fs.existsSync(file)) { t.skip('corpus not present'); return; }
+    const li = { _tag: 'li', properties: {} };
+    const fx = { _wpt: { lossy: false, lossyReasons: [] }, components: { root: {
+      _tag: 'ol', properties: { 'list-style': `my-${kind} inside` }, children: { a: li } } } };
+    const out = bakeCounterStyles(fx, fs.readFileSync(file, 'utf8'));
+    assert.deepEqual([out.status, out.stamped, out.declined, fx._wpt.lossy], ['baked', 1, 0, false], kind);
+    assert.equal(li.properties['list-style-type'], `"${symbol} "`, kind);
+  }
 });
 
 test('T7: an INVALID author rule defines nothing — the name declines, never guesses', () => {
@@ -547,5 +563,29 @@ test('T7 integration: every gate cssom -invalid fixture bakes the marker its ref
     const walk = (n) => { if (n._markerText) got.push(n._markerText); for (const c of Object.values(n.children ?? {})) walk(c); };
     for (const r of Object.values(fx.components)) walk(r);
     assert.deepEqual(got, want, stem);
+  }
+});
+
+// ── wave 58 — the two §6.4 fixed styles ─────────────────────────────────────
+
+test('REAL corpus: earthly-branch and heavenly-stem rows are the reference strings', (t) => {
+  // Each authored `<li title='N'>X</li>` says "value N renders as X、".
+  const rows = [];
+  for (const [name, ids] of [['cjk-earthly-branch', [201, 202, 203]], ['cjk-heavenly-stem', [204, 205, 206]]]) {
+    for (const id of ids) {
+      const file = new URL(`../wpt/css/css-counter-styles/${name}/css3-counter-styles-${id}.html`, import.meta.url);
+      if (!fs.existsSync(file)) { t.skip('corpus not present'); return; }
+      const src = fs.readFileSync(file, 'utf8');
+      let value = 1;
+      for (const [, tag, attrs, text] of src.matchAll(/<(ol|li)\b([^>]*)>([^<]*)/g)) {
+        if (tag === 'ol') { value = Number(attrs.match(/start=['"]?(\d+)/)?.[1] ?? 1); continue; }
+        rows.push([name, value, text.trim().replace(/、$/, '')]);
+        value += 1;
+      }
+    }
+  }
+  assert.ok(rows.length > 40, `parsed only ${rows.length} rows`);
+  for (const [name, value, text] of rows) {
+    assert.equal(markerStringFor(name, value), `${text}、`, `${name} ${value}`);
   }
 });

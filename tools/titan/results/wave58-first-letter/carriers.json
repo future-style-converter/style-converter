@@ -1,0 +1,209 @@
+{
+ "U1-web-clamp-box": {
+  "web": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-clamped-height": {
+  "web": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009"
+  ],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009"
+  ],
+  "wire": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009"
+  ]
+ },
+ "U3-current-color-layers": {
+  "web": [],
+  "ios": [
+   "wpt__css-color__currentcolor-003"
+  ],
+  "android": [
+   "wpt__css-color__currentcolor-003"
+  ],
+  "wire": []
+ },
+ "U4-clamp-cut": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-001",
+   "wpt__css-overflow__line-clamp__block-ellipsis-002",
+   "wpt__css-overflow__line-clamp__block-ellipsis-003",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009",
+   "wpt__css-overflow__line-clamp__block-ellipsis-012",
+   "wpt__css-overflow__line-clamp__block-ellipsis-013",
+   "wpt__css-overflow__line-clamp__block-ellipsis-014",
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative",
+   "wpt__css-overflow__line-clamp__block-ellipsis-016",
+   "wpt__css-overflow__line-clamp__block-ellipsis-017",
+   "wpt__css-overflow__line-clamp__block-ellipsis-022",
+   "wpt__css-overflow__line-clamp__block-ellipsis-025",
+   "wpt__css-overflow__line-clamp__block-ellipsis-026",
+   "wpt__css-overflow__line-clamp__block-ellipsis-027",
+   "wpt__css-overflow__line-clamp__block-ellipsis-029",
+   "wpt__css-overflow__line-clamp__block-ellipsis-031",
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+   "wpt__css-overflow__line-clamp__line-clamp-001",
+   "wpt__css-overflow__line-clamp__line-clamp-004",
+   "wpt__css-overflow__line-clamp__line-clamp-005",
+   "wpt__css-overflow__line-clamp__line-clamp-006",
+   "wpt__css-overflow__line-clamp__line-clamp-007"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-001",
+   "wpt__css-overflow__line-clamp__block-ellipsis-002",
+   "wpt__css-overflow__line-clamp__block-ellipsis-003",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009",
+   "wpt__css-overflow__line-clamp__block-ellipsis-012",
+   "wpt__css-overflow__line-clamp__block-ellipsis-013",
+   "wpt__css-overflow__line-clamp__block-ellipsis-014",
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative",
+   "wpt__css-overflow__line-clamp__block-ellipsis-016",
+   "wpt__css-overflow__line-clamp__block-ellipsis-017",
+   "wpt__css-overflow__line-clamp__block-ellipsis-022",
+   "wpt__css-overflow__line-clamp__block-ellipsis-025",
+   "wpt__css-overflow__line-clamp__block-ellipsis-026",
+   "wpt__css-overflow__line-clamp__block-ellipsis-027",
+   "wpt__css-overflow__line-clamp__block-ellipsis-029",
+   "wpt__css-overflow__line-clamp__block-ellipsis-031",
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+   "wpt__css-overflow__line-clamp__line-clamp-001",
+   "wpt__css-overflow__line-clamp__line-clamp-004",
+   "wpt__css-overflow__line-clamp__line-clamp-005",
+   "wpt__css-overflow__line-clamp__line-clamp-006",
+   "wpt__css-overflow__line-clamp__line-clamp-007"
+  ],
+  "wire": []
+ },
+ "U5-lone-inline-box": {
+  "web": [],
+  "ios": [
+   "wpt__css-color__currentcolor-003",
+   "wpt__css-pseudo__first-line-line-height-001"
+  ],
+  "android": [
+   "wpt__css-color__currentcolor-003",
+   "wpt__css-pseudo__first-line-line-height-001"
+  ],
+  "wire": []
+ },
+ "U6-exact-fit": {
+  "web": [],
+  "ios": [
+   "wpt__css-pseudo__first-line-line-height-001"
+  ],
+  "android": [
+   "wpt__css-pseudo__first-line-line-height-001"
+  ],
+  "wire": []
+ },
+ "U7-one-pixel-picture": {
+  "web": [],
+  "ios": [
+   "wpt__css-pseudo__first-letter-background-image",
+   "wpt__css-pseudo__first-letter-background-image-dynamic"
+  ],
+  "android": [
+   "wpt__css-pseudo__first-letter-background-image",
+   "wpt__css-pseudo__first-letter-background-image-dynamic"
+  ],
+  "wire": []
+ },
+ "U8-bigger-word": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009"
+  ],
+  "wire": []
+ },
+ "U9-break-inside-element": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-004"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-004"
+  ],
+  "wire": []
+ },
+ "U10-continue-collapse": {
+  "web": [
+   "wpt__css-overflow__line-clamp__continue-001"
+  ],
+  "ios": [
+   "wpt__css-overflow__line-clamp__continue-001"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__continue-001"
+  ],
+  "wire": []
+ },
+ "U11-outline-no-shadow": {
+  "web": [],
+  "ios": [
+   "wpt__css-color__currentcolor-003"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U12-ogham-space": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-030"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-030"
+  ],
+  "wire": []
+ },
+ "U13-android-clamp-details": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative"
+  ],
+  "wire": []
+ }
+}

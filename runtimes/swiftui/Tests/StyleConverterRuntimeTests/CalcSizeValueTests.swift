@@ -61,8 +61,7 @@ final class CalcSizeValueTests: XCTestCase {
     func testTargetPxEvaluatesTheCorpusFamily() {
         // min-max-001: span min-content 20, size + 80px → the ref's 100.
         XCTAssertEqual(CalcSizeValue(basis: .auto, factor: 1, offsetPx: 80).targetPx(20), 100)
-        // min-max-003: 20 + 70 = 90 (the documented one-intrinsic
-        // approximation — vs the ref's avail-clamped 100).
+        // 20 + 70, if the space were 20 or less (min-max-003 has 30: 100).
         XCTAssertEqual(CalcSizeValue(basis: .auto, factor: 1, offsetPx: 70).targetPx(20), 90)
         // flex-007's height: size / 2 over an 80 basis → 40.
         XCTAssertEqual(CalcSizeValue(basis: .auto, factor: 0.5, offsetPx: 0).targetPx(80), 40)
@@ -93,22 +92,20 @@ final class CalcSizeValueTests: XCTestCase {
         XCTAssertTrue(cfg.hasAny)
     }
 
-    func testMinWidthCalcSizeKeepsTheIntrinsicFallback() {
-        // THE MEASURED CONTRACT: calc-size-flex-001..006 PASS on iOS
-        // because a min-width the engine cannot resolve degrades to "no
-        // constraint" and the flex item renders its content-based minimum
-        // (0.9751..0.9819). The typed wire must keep that exact behavior:
-        // decode on the Min slot is deliberately NOT wired (see
-        // SizeExtractor's calc-size comment).
+    /// Wave 58 (L27): until then the Min slots were dropped on purpose, because
+    /// the calc-size-flex cells passed by score with an item of 80px where the
+    /// browser paints 100. CalcSizeLayoutRasterTests draws them.
+    func testTheMinimumsRouteToTheirCalcSlots() {
         let cfg = SizeExtractor.extract(from: [
-            IRProperty(type: "MinWidth",
-                       data: wire(basis: "auto", factor: 1, offset: 20)),
+            IRProperty(type: "MinWidth", data: wire(basis: "auto", factor: 1, offset: 20)),
+            IRProperty(type: "MinHeight", data: wire(basis: "auto", factor: 2, offset: 0)),
         ])
-        // No calc slot for min-width…
+        XCTAssertEqual(cfg.minWidthCalc, CalcSizeValue(basis: .auto, factor: 1, offsetPx: 20))
+        XCTAssertEqual(cfg.minHeightCalc, CalcSizeValue(basis: .auto, factor: 2, offsetPx: 0))
         XCTAssertNil(cfg.widthCalc)
-        // …and the LengthValue slot holds `.unknown`, which
-        // SizeApplierResolve.constraint maps to nil — no constraint, the
-        // pre-typed-wire geometry byte-for-byte.
-        XCTAssertEqual(cfg.minWidth, LengthValue.unknown)
+        // The length slots stay empty: no frame may set a second minimum.
+        XCTAssertNil(cfg.minWidth)
+        XCTAssertNil(cfg.minHeight)
+        XCTAssertTrue(cfg.hasAny)
     }
 }

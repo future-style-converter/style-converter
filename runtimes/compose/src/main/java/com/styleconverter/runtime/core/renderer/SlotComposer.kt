@@ -35,8 +35,18 @@ object SlotComposer {
      *   refs (v2) or passed through untouched (v1 nested / Mode B flat).
      */
     fun compose(document: IRDocument): List<IRComponent> =
-        // A positioned generated box is an ordinary child from here on.
-        composeSlots(document).map(com.styleconverter.runtime.content.PositionedPseudo::mounted)
+        // A positioned or sized generated box is an ordinary child from here on.
+        // The body is a root of its own beside the others; they inherit from it.
+        composeSlots(document).let { roots ->
+            val plain = roots.none {
+                it.role == "body-root" && !com.styleconverter.runtime.content.PseudoInlineBox.keepsPlainLine(it) }
+            roots.map { com.styleconverter.runtime.content.PositionedPseudo.mounted(it, plain) }
+        }
+            // Wave 58 (L2 U5): so is generated text beside other content.
+            .map(com.styleconverter.runtime.content.ContentsPseudoText::mounted)
+            // Wave 58 (L30): the box-tree rules, then the absolute boxes of plain flex boxes.
+            .map(ComposedTreeRules::applied)
+            .map(com.styleconverter.runtime.layout.position.AbsposStaticRehome::applied)
 
     /** The slot half: flat entries to trees (see [compose]). */
     private fun composeSlots(document: IRDocument): List<IRComponent> {

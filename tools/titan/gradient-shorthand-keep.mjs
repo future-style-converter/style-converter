@@ -30,3 +30,11 @@ export function gradientToKeep(props, computedImage) {
   if (props['background-image'] !== undefined || !isLoneGradient(props.background)) return null;
   return isLoneGradient(computedImage) ? computedImage : null;
 }
+
+/** wave 58: may the `background` shorthand of `props` stay as it is? Yes when it holds a picture and the settled page still
+ *  shows one: only the declared text has the bytes of the file, and its position, size and repeat stand beside it. It
+ *  cannot be stale: a page with a script had its declarations read again (post-load-live-bags.mjs). The computed
+ *  `background-color` is written after it and says the same colour. */
+export function keepsPicture(props, computedImage) {
+  return /url\(/i.test(props.background ?? '') && /url\(/i.test(computedImage ?? '');
+}

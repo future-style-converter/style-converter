@@ -46,7 +46,8 @@ extension ColumnsApplier {
                                      gapPx: CGFloat,
                                      childProperties: [IRProperty],
                                      ctx: SpacingContext,
-                                     blockRtl: Bool) -> FragmentPlan? {
+                                     blockRtl: Bool,
+                                     wptCaptureMode: Bool = false) -> FragmentPlan? {
         // Sole-child contract (the caller's generic bail logs the rest).
         guard siblingCount == 1 else { return nil }
         // The post-load bake gate (doc above) — its own log, because this
@@ -90,9 +91,15 @@ extension ColumnsApplier {
         // declined above) is the block extent; otherwise `block-size`.
         let hasPhysicalWidth = childProperties.contains { $0.type == "Width" }
         let blockSlot = hasPhysicalWidth ? childSize.width : childSize.height
-        guard let c = SizeApplierResolve.exact(blockSlot, ctx: ctx,
-                                               parent: 0,
-                                               allowPercent: false) else { return nil }
+        guard let declared = SizeApplierResolve.exact(blockSlot, ctx: ctx,
+                                                      parent: 0,
+                                                      allowPercent: false) else { return nil }
+        // Wave 58: under content-box the declared size is the CONTENT, and the
+        // box that is cut into pieces is wider by its left and right border and
+        // padding (css-sizing-3 §3; css-break borders-007: 250 + 2×10 = 270).
+        let contentBox = SizeApplierMath.effectiveBoxSizing(
+            declared: childSize.boxSizing, wptCaptureMode: wptCaptureMode) == .contentBox
+        let c = contentBox ? declared + verticalBlockBandsPx(childProperties) : declared
         // The shared V-table (fits case included — vertical-rl right-aligns
         // even fitting content; see VerticalFragmentGeometry's doc).
         guard let frags = VerticalFragmentGeometry.fragments(
@@ -110,5 +117,23 @@ extension ColumnsApplier {
                             gapPx: gapPx,
                             vertical: true,
                             verticalBlockRtl: blockRtl)
+    }
+
+    /// Left + right border and padding of a child whose block axis is
+    /// horizontal. The same resolvers MulticolCloneDecoration.bands reads the
+    /// top and bottom with; a padding that is no plain px counts as 0, logged.
+    static func verticalBlockBandsPx(_ properties: [IRProperty]) -> CGFloat {
+        let border = AllBordersConfig.bandInsets(BorderSideExtractor.extract(from: properties))
+        let padding = PaddingExtractor.extract(from: properties)
+        let left = MulticolCloneDecoration.staticPx(padding?.left)
+        let right = MulticolCloneDecoration.staticPx(padding?.right)
+        if left == nil || right == nil {
+            PropertyTracker.logOnce(
+                key: "multicol-vertical-padding-unresolved",
+                message: "vertical multicol: child padding is not a px length — "
+                    + "left out of the fragmented block size")
+        }
+        let paddings = CGFloat((left ?? 0) + (right ?? 0))
+        return border.leading + border.trailing + paddings
     }
 }

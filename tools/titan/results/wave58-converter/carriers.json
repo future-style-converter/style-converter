@@ -1,0 +1,147 @@
+{
+ "U1-text-stroke": {
+  "web": [
+   "wpt__css-text-decor__text-decoration-color"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-background-box": {
+  "web": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-4",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-5"
+  ],
+  "ios": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-4",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-5"
+  ],
+  "android": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-4",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-5"
+  ],
+  "wire": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-4",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-5",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-5"
+  ]
+ },
+ "U3-grid-area-name": {
+  "web": [
+   "wpt__css-anchor-position__anchor-center-002"
+  ],
+  "ios": [
+   "wpt__css-anchor-position__anchor-center-002"
+  ],
+  "android": [
+   "wpt__css-anchor-position__anchor-center-002"
+  ],
+  "wire": [
+   "wpt__css-anchor-position__anchor-center-002"
+  ]
+ },
+ "U4-border-unset": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-view-transitions__dialog-in-top-layer-during-transition-old",
+   "wpt__css-view-transitions__dialog-in-top-layer-during-transition-new"
+  ]
+ },
+ "U5-max-fit-content": {
+  "web": [
+   "wpt__css-position__position-absolute-fit-content"
+  ],
+  "ios": [
+   "wpt__css-position__position-absolute-fit-content"
+  ],
+  "android": [
+   "wpt__css-position__position-absolute-fit-content"
+  ],
+  "wire": []
+ },
+ "U6-auto-fill-fixed": {
+  "web": [
+   "wpt__css-values__calc-size__calc-size-grid-repeat"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U7-continue-collapse": {
+  "web": [
+   "wpt__css-overflow__line-clamp__continue-001"
+  ],
+  "ios": [
+   "wpt__css-overflow__line-clamp__continue-001"
+  ],
+  "android": [],
+  "wire": [
+   "wpt__css-overflow__line-clamp__continue-001"
+  ]
+ },
+ "U8-rule-inset-ends": {
+  "web": [
+   "wpt__css-gaps__flex__flex-gap-decorations-029",
+   "wpt__css-gaps__flex__flex-gap-decorations-030"
+  ],
+  "ios": [
+   "wpt__css-gaps__flex__flex-gap-decorations-014",
+   "wpt__css-gaps__flex__flex-gap-decorations-029",
+   "wpt__css-gaps__flex__flex-gap-decorations-030"
+  ],
+  "android": [
+   "wpt__css-gaps__flex__flex-gap-decorations-014",
+   "wpt__css-gaps__flex__flex-gap-decorations-029",
+   "wpt__css-gaps__flex__flex-gap-decorations-030"
+  ],
+  "wire": [
+   "wpt__css-gaps__flex__flex-gap-decorations-029",
+   "wpt__css-gaps__flex__flex-gap-decorations-030"
+  ]
+ },
+ "U9-initial-keywords": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-position__overlay__author-overlay-top-layer-removal"
+  ]
+ }
+}

@@ -13,9 +13,8 @@
 //  its letters are smaller than the clearance (css-text-decor/text-decoration-
 //  inset-005 and -006).
 //
-//  Only those words are modelled. The short gaps around a "g" or "p" standing
-//  on the baseline need glyph outlines, which neither native text API hands
-//  out; they stay undrawn, as before.
+//  The short gaps around a "g" or "p" standing on the baseline are
+//  DecorationInkGaps's.
 //
 
 import CoreGraphics

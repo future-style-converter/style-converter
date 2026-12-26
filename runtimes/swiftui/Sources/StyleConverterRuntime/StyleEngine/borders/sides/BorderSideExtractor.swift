@@ -127,6 +127,19 @@ enum BorderSideExtractor {
             if start.style == nil  { start.style  = sharedStyle }
         }
 
-        return AllBordersConfig(top: top, end: end, bottom: bottom, start: start)
+        return AllBordersConfig(top: snapWidth(top), end: snapWidth(end),
+                                bottom: snapWidth(bottom), start: snapWidth(start))
+    }
+
+    /// css-backgrounds-3 §3.3 / css-values-4 §6.1.1 "snap a length as a border width": a
+    /// border is a whole number of DEVICE pixels, rounded DOWN, but never thinner than one
+    /// (BorderPixelSnap holds the screen's scale; the WPT pages are drawn at 1).
+    /// WPT css-backgrounds/background-clip-padding-box-001 declares 49.75px and the page
+    /// draws 49px, so the padding box inside it is 102px wide and not 100.5px.
+    static func snapWidth(_ side: BorderSideConfig) -> BorderSideConfig {
+        guard let width = side.width else { return side }
+        var snapped = side
+        snapped.width = BorderPixelSnap.snap(width)
+        return snapped
     }
 }

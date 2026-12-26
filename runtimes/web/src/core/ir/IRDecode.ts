@@ -273,6 +273,10 @@ function translateV1(components: unknown[]): IRDocument {
     if (Array.isArray(c._decorations) && c._decorations.length > 0) {
       meta.decorations = c._decorations as IRMeta['decorations'];
     }
+    // wave-58: `_textStyles` → `meta.textStyles`, the same hop.
+    if (Array.isArray(c._textStyles) && c._textStyles.length > 0) {
+      meta.textStyles = c._textStyles as IRMeta['textStyles'];
+    }
     // wave-32 lane R: `_runs` → `meta.runs`, the same underscore→meta hop
     // as `_decorations` above and for the same reason — this path decodes
     // EXTRACTOR-shaped input directly (spec 04's second column), and
@@ -296,7 +300,7 @@ function translateV1(components: unknown[]): IRDocument {
     }
     if (meta.sourceTag !== undefined || meta.role !== undefined
       || meta.decorations !== undefined || meta.runs !== undefined
-      || meta.lang !== undefined) {
+      || meta.lang !== undefined || meta.textStyles !== undefined) {
       out.meta = meta;
     }
     // Composition: nested position becomes a child-side slot ref; roots

@@ -34,8 +34,8 @@ the full history lives in git history.
 
 | claim | number | source of truth |
 |---|---|---|
-| Registration coverage — triplet exists + claims the IR type (a string-presence facade; not native rendering) | **560 / 560 per platform** (Android 560 / 560 · iOS 560 / 560 · Web 560 / 560) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
-| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 560 · iOS 70 / 560 · Web 518 / 560** | `coverage-audit.mjs` (`real:` line) |
+| Registration coverage — triplet exists + claims the IR type (a string-presence facade; not native rendering) | **575 / 575 per platform** (Android 575 / 575 · iOS 575 / 575 · Web 575 / 575) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
+| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 575 · iOS 70 / 575 · Web 517 / 575** | `coverage-audit.mjs` (`real:` line) |
 | Verified rendering coverage — SSIM ≥ 0.95, every variant, every platform pair | **91 / 550 (~17%)** | converged audit campaign, round 40 (below) |
 
 "Registered" is only a string-presence facade — a triplet exists and
@@ -3263,18 +3263,66 @@ device, because Android measures lines in whole pixels; it was corrected.
 were meant to change. Gate record: `tools/titan/results/wave57-gate/`; plan and
 decisions: `tools/titan/results/wave57-plan/`; open items: `docs/BACKLOG.md`.
 
+**Wave 58 (2026-12-26): 270 planned fixes in 44 lanes, one commit each, then
+repairs.** corpus-v6.24 (`tools/titan/results/corpus-v6-24.json`): web 1394/1421
+98.1%, iOS 1374/1410 97.4%, Android 1363/1410 96.7% (corpus-v6.23: 1344/1373 ·
+1310/1362 · 1295/1362); **39 cells gained (web 2 · iOS 16 · Android 21), 1 lost,
+144 newly measured (48 pages on three platforms, all pass), 0 no longer
+measured** against `wave57-final`. The newly measured pages could not be read
+whole before; their scripts, live values and generated boxes now reach the
+document. They raise totals and denominators together and are not counted as
+gained. There was no opening run: `wave57-final` measured the same code. Run of
+record `wave58-final`, code tree da9ea7f3: 30/30 sections, css-cascade 43/43/43
+and every other section 48/48/48; the fixture net exits 0 on all nine fixtures.
+**The loss, and a rule that does not hold.** `css3-counter-styles-158` Android
+fell from 0.9605 to 0.9481: its list markers now have the word space and digits
+of the list rule, and the reference uses another cut of the Khmer digits. It was
+known from the trial and accepted, but not written into the plan, so the
+adjudicator's rule R1 fails. Rules R2 to R5 hold.
+**What the score hides.** This wave aimed at wrong pictures on passing tests. An
+audit of every test on every platform (`tools/titan/results/wave58-audit/`) had
+found 1172 wrong pictures, 858 of them on passing tests, from 307 causes. Passing
+pictures with a red error mark fell from 106 to 23. Two models read all 183
+gained or newly measured cells: 177 are right, 6 pass with something visibly
+wrong (`tools/titan/results/wave58-gate/final/cell-review.json`). Seven iOS pages
+that pass are a few pixels further from their reference than before: list markers
+now have the fixed-width digits of the browser's list rule, and these references
+are plain text.
+**Predictions.** The plan's cell list was written after the trial drawings, so it
+shows that the closing run equals the trial and is no forecast: 38 of 39 listed
+cells pass; `between-float-and-text` Android does not.
+**What changed.** Reading pages: scripts and live values, `display: contents`,
+closed parents, bold and slanted words inside a sentence, text decorations set by
+scripts. Converter: decimal column counts, `all`, values that were refused. All
+three platforms: `corner-shape`. Both native runtimes: columns inside columns,
+vertical lines and vertical tables, collapsed table borders, text beside floats
+and floats that clear, boxes lifted above the page, clamped text with its
+ellipsis, first letters, underlines, form controls, perspective, fractional
+edges, right-to-left boxes, `calc-size`. A review of the code with documents
+the tests do not contain found 38 defects, among them crashes, endless loops and
+text drawn over text; 37 are fixed and one is fixed on Android only.
+**How the wave ran.** Opus, Fable, Sonnet and Haiku built, and every lane was
+checked by another model than its builder. The joined tree was drawn in full
+without a quiet machine first (web harness, SwiftUI on the Mac, a hidden
+emulator), and every changed picture was looked at. The closing web and Android
+pictures are identical to the reviewed ones. In its first launch the web server
+of the harness reloaded pages in the middle of a run, because macOS delivered
+file events late; captures now run without a file watcher (a8848b0e). Gate
+record: `tools/titan/results/wave58-gate/`; plan: `tools/titan/results/wave58-plan/`;
+open items: `docs/BACKLOG.md`.
+
 
 ## Test suites
 
 | suite | command | tests |
 |---|---|---:|
-| converter (Kotlin) | `./gradlew :converter:test` | 630 |
-| web runtime (vitest) | `npm -w runtimes/web run test` | 1451 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 4033 |
-| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 177 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 2674 |
-| web-harness (vitest) | `npm -w apps/web-harness run test` | 368 |
-| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3289 |
+| converter (Kotlin) | `./gradlew :converter:test` | 648 |
+| web runtime (vitest) | `npm -w runtimes/web run test` | 1547 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 4490 |
+| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 180 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3059 |
+| web-harness (vitest) | `npm -w apps/web-harness run test` | 370 |
+| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3425 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 30 |
 | IR conformance | `node schema/conformance/run.mjs --emit` | 39 goldens (12 v1 + 27 v2) × 4 codebases |
 

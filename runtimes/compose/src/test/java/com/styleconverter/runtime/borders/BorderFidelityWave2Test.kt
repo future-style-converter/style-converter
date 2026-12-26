@@ -188,11 +188,10 @@ class BorderFidelityWave2Test {
     // ── 2b. Dashed intervals (width-conditional on:off rhythm) ──────────
 
     @Test
-    fun `dashed intervals keep the measured 6w-4w tuning at w=2`() {
-        // The thin tuning was calibrated against Chromium at w=2 (12px on,
-        // 8px off) and the committed thin-dash baselines embed it — the
-        // w<3 branch must stay byte-identical to the pre-split behaviour.
-        assertEquals(listOf(12f, 8f), BorderSideApplier.dashedIntervals(2f).toList())
+    fun `dashed intervals are 3w-2w under 3px, as Chrome draws them`() {
+        // Chrome 155: 3 on 2 off at 1px, 6 on 4 off at 2px (BlinkDashRhythm).
+        assertEquals(listOf(3f, 2f), BorderSideApplier.dashedIntervals(1f).toList())
+        assertEquals(listOf(6f, 4f), BorderSideApplier.dashedIntervals(2f).toList())
     }
 
     @Test

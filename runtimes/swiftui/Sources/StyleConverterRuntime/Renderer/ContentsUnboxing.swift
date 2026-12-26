@@ -120,7 +120,8 @@ enum ContentsUnboxing {
                 id: "\(child.id)::contents-text", name: child.name,
                 properties: inherited,
                 selectors: nil, media: nil, children: nil, slot: nil,
-                text: text, pseudos: nil, meta: nil))
+                // With its bold and slanted words.
+                text: text, pseudos: nil, meta: TextRanges.taken(from: child)))
         }
         // Grandchildren become the parent's direct children (THE grid/flex
         // item fix: §2.5 — they participate in the grandparent's
@@ -197,7 +198,8 @@ enum ContentsUnboxing {
                     ? unboxChildren(component.children) : component.children,
                 slot: component.slot,
                 text: component.text, pseudos: component.pseudos,
-                meta: component.meta, variables: component.variables)
+                // Wave 58 (L29 U5) — a control without a box is only its text.
+                meta: UAButtonBox.metaWithoutBox(component), variables: component.variables)
         }
         // Children-only rewrite (withChildren copies every other field).
         guard hasContentsChild else { return component }

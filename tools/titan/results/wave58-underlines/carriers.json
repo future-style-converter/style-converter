@@ -1,0 +1,188 @@
+{
+ "U1-script-lines": {
+  "web": [
+   "wpt__css-text-decor__text-decoration-line-recalc",
+   "wpt__css-text-decor__text-decoration-color-recalc",
+   "wpt__css-text-decor__text-decoration-style-recalc",
+   "wpt__css-text-decor__text-decoration-propagation-dynamic-001",
+   "wpt__selectors__invalidation__any-link-attribute-removal"
+  ],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-line-recalc",
+   "wpt__css-text-decor__text-decoration-color-recalc",
+   "wpt__css-text-decor__text-decoration-style-recalc",
+   "wpt__css-text-decor__text-decoration-propagation-dynamic-001",
+   "wpt__selectors__invalidation__any-link-attribute-removal"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-line-recalc",
+   "wpt__css-text-decor__text-decoration-color-recalc",
+   "wpt__css-text-decor__text-decoration-style-recalc",
+   "wpt__css-text-decor__text-decoration-propagation-dynamic-001",
+   "wpt__selectors__invalidation__any-link-attribute-removal"
+  ],
+  "wire": [
+   "wpt__css-text-decor__text-decoration-line-recalc",
+   "wpt__css-text-decor__text-decoration-color-recalc",
+   "wpt__css-text-decor__text-decoration-style-recalc",
+   "wpt__css-text-decor__text-decoration-propagation-dynamic-001",
+   "wpt__selectors__invalidation__any-link-attribute-removal"
+  ]
+ },
+ "U2-unclosed-parent": {
+  "web": [
+   "wpt__css-text-decor__text-decoration-propagation-04"
+  ],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-propagation-04"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-propagation-04"
+  ],
+  "wire": [
+   "wpt__css-text-decor__text-decoration-propagation-04"
+  ]
+ },
+ "U5-inline-only-parents": {
+  "web": [
+   "wpt__css-text-decor__text-decoration-color"
+  ],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-color"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-color"
+  ],
+  "wire": [
+   "wpt__css-text-decor__text-decoration-color"
+  ]
+ },
+ "U3-line-rules": {
+  "web": [],
+  "ios": [
+   "wpt__css-cascade__all-prop-revert-visited",
+   "wpt__css-cascade__all-prop-unset-visited",
+   "wpt__css-cascade__scope-visited",
+   "wpt__css-color__color-mix-currentcolor-visited",
+   "wpt__css-color__currentcolor-004",
+   "wpt__css-color__currentcolor-visited-fallback",
+   "wpt__css-pseudo__first-line-insert-text-node-dynamic",
+   "wpt__css-text-decor__line-through-vertical",
+   "wpt__css-text-decor__text-decoration-color",
+   "wpt__css-text-decor__text-decoration-color-recalc",
+   "wpt__css-text-decor__text-decoration-color-selection-pseudo-01",
+   "wpt__css-text-decor__text-decoration-inset-001",
+   "wpt__css-text-decor__text-decoration-inset-002",
+   "wpt__css-text-decor__text-decoration-inset-003",
+   "wpt__css-text-decor__text-decoration-inset-004",
+   "wpt__css-text-decor__text-decoration-inset-005",
+   "wpt__css-text-decor__text-decoration-inset-006",
+   "wpt__css-text-decor__text-decoration-inset-009",
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013",
+   "wpt__css-text-decor__text-decoration-inset-014",
+   "wpt__css-text-decor__text-decoration-inset-024",
+   "wpt__css-text-decor__text-decoration-inset-025",
+   "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
+   "wpt__css-text-decor__text-decoration-line",
+   "wpt__css-text-decor__text-decoration-line-recalc",
+   "wpt__css-text-decor__text-decoration-propagation-04",
+   "wpt__css-text-decor__text-decoration-propagation-dynamic-001",
+   "wpt__css-text-decor__text-decoration-skip-spaces-001",
+   "wpt__css-text-decor__text-decoration-skip-spaces-002",
+   "wpt__css-text-decor__text-decoration-skip-spaces-003",
+   "wpt__css-text-decor__text-decoration-skip-spaces-004",
+   "wpt__css-text-decor__text-decoration-style-multiple",
+   "wpt__css-text-decor__text-decoration-style-recalc",
+   "wpt__css-text-decor__text-decoration-subelements-002",
+   "wpt__css-text-decor__text-decoration-subelements-003",
+   "wpt__selectors__caret-color-visited-inheritance",
+   "wpt__selectors__has-visited"
+  ],
+  "android": [
+   "wpt__css-cascade__all-prop-revert-visited",
+   "wpt__css-cascade__all-prop-unset-visited",
+   "wpt__css-cascade__scope-visited",
+   "wpt__css-color__color-mix-currentcolor-visited",
+   "wpt__css-color__currentcolor-004",
+   "wpt__css-color__currentcolor-visited-fallback",
+   "wpt__css-pseudo__first-line-insert-text-node-dynamic",
+   "wpt__css-text-decor__line-through-vertical",
+   "wpt__css-text-decor__text-decoration-color",
+   "wpt__css-text-decor__text-decoration-color-recalc",
+   "wpt__css-text-decor__text-decoration-color-selection-pseudo-01",
+   "wpt__css-text-decor__text-decoration-inset-001",
+   "wpt__css-text-decor__text-decoration-inset-002",
+   "wpt__css-text-decor__text-decoration-inset-003",
+   "wpt__css-text-decor__text-decoration-inset-004",
+   "wpt__css-text-decor__text-decoration-inset-005",
+   "wpt__css-text-decor__text-decoration-inset-006",
+   "wpt__css-text-decor__text-decoration-inset-007",
+   "wpt__css-text-decor__text-decoration-inset-008",
+   "wpt__css-text-decor__text-decoration-inset-009",
+   "wpt__css-text-decor__text-decoration-inset-011",
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013",
+   "wpt__css-text-decor__text-decoration-inset-014",
+   "wpt__css-text-decor__text-decoration-inset-024",
+   "wpt__css-text-decor__text-decoration-inset-025",
+   "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
+   "wpt__css-text-decor__text-decoration-line",
+   "wpt__css-text-decor__text-decoration-line-recalc",
+   "wpt__css-text-decor__text-decoration-propagation-04",
+   "wpt__css-text-decor__text-decoration-propagation-dynamic-001",
+   "wpt__css-text-decor__text-decoration-skip-spaces-001",
+   "wpt__css-text-decor__text-decoration-skip-spaces-002",
+   "wpt__css-text-decor__text-decoration-skip-spaces-003",
+   "wpt__css-text-decor__text-decoration-skip-spaces-004",
+   "wpt__css-text-decor__text-decoration-style-multiple",
+   "wpt__css-text-decor__text-decoration-style-recalc",
+   "wpt__css-text-decor__text-decoration-subelements-002",
+   "wpt__css-text-decor__text-decoration-subelements-003",
+   "wpt__selectors__caret-color-visited-inheritance",
+   "wpt__selectors__has-visited"
+  ],
+  "wire": []
+ },
+ "U4-error-markers": {
+  "web": [],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-line-grammar-error-color-001",
+   "wpt__css-text-decor__text-decoration-line-spelling-error-color-001"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-line-grammar-error-color-001",
+   "wpt__css-text-decor__text-decoration-line-spelling-error-color-001"
+  ],
+  "wire": []
+ },
+ "U8-text-outline": {
+  "web": [],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-color"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-color"
+  ],
+  "wire": []
+ },
+ "U9-ink-shadow": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-masking__clip-path__clip-path-filter-order",
+   "wpt__css-color__currentcolor-003"
+  ],
+  "wire": []
+ },
+ "U10-vertical-underline": {
+  "web": [],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-inset-012"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-inset-012"
+  ],
+  "wire": []
+ }
+}

@@ -22,8 +22,10 @@
 //  are written on the wire before rendering: the row as px, or, for the auto-fit
 //  column, the grid as the plain block it is equal to. One rewrite over the
 //  composed canvas's roots; whatever cannot be proven comes back unchanged.
-//  NOT modelled: more than one item, and an item whose content height is unknown
-//  (css-writing-modes/img-intrinsic-size-contribution-001).
+//  NOT modelled: more than one item, and an item whose content height is unknown.
+//
+//  In a vertical writing mode the COLUMN runs down the page, so there the lone
+//  column takes the height (wave 58, `upright`).
 //
 
 import Foundation
@@ -34,12 +36,59 @@ public enum GridSoleItem {
     /// public: the iOS harness's CaptureCanvas calls it next to RootFloatForest.
     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] { roots.map(deep) }
 
-    /// One subtree. A vertical writing mode is inherited and turns the axes round: nothing below it is touched.
+    /// One subtree. A vertical writing mode is inherited and turns the axes round: `upright` owns all below it.
     private static func deep(_ c: IRComponent) -> IRComponent {
-        guard ["", "HORIZONTAL_TB"].contains(keyword(c, "WritingMode")),
-              let kids = c.children, !kids.isEmpty else { return c }
+        guard let kids = c.children, !kids.isEmpty else { return c }
+        guard ["", "HORIZONTAL_TB"].contains(keyword(c, "WritingMode")) else {
+            return upright(c.withChildren(kids.map(deepUpright)))
+        }
         return resolve(c.withChildren(kids.map(deep)))
     }
+
+    /// The same below a vertical box; a box that turns back to horizontal is left alone, as before.
+    private static func deepUpright(_ c: IRComponent) -> IRComponent {
+        guard keyword(c, "WritingMode") != "HORIZONTAL_TB",
+              let kids = c.children, !kids.isEmpty else { return c }
+        return upright(c.withChildren(kids.map(deepUpright)))
+    }
+
+    /// Wave 58 (L6) — a one-column grid in a VERTICAL mode with a definite height:
+    /// the column's size is a height, a lone `auto` or `fr` column takes all of it
+    /// (css-grid-2 §12.7, §12.8), and `justify-self: normal` stretches the item to
+    /// its column. The orange frame of css-writing-modes/
+    /// img-intrinsic-size-contribution-001 stayed 100 px high in a 148 px column.
+    /// A min-height, because content that is higher makes the column higher.
+    private static func upright(_ grid: IRComponent) -> IRComponent {
+        guard keyword(grid, "Display") == "GRID", plain(grid),
+              !grid.properties.contains(where: { gridBails.contains($0.type) }) else { return grid }
+        let kids = grid.children ?? []
+        let flow = kids.filter { !ComponentRenderer.isOutOfFlow($0) }
+        guard flow.count == 1, let item = flow.first,
+              !item.properties.contains(where: movesOrSizes),
+              // §11.1: an image keeps its own size; a declared height is the used one,
+              // and a declared width would change its meaning with `box-sizing` below.
+              ["Height", "Width", "MinWidth", "MaxWidth"].allSatisfy({ value(item, $0) == nil }), !replaced.contains(item.meta?.sourceTag ?? ""),
+              stretchy.contains(keyword(grid, "JustifyContent")),
+              isOneFlexibleTrack(grid, "GridTemplateColumns") else { return grid }
+        let selfAlign = keyword(item, "JustifySelf")
+        let align = selfAlign.isEmpty || selfAlign == "AUTO" ? keyword(grid, "JustifyItems") : selfAlign
+        guard stretchy.contains(align), let height = definiteHeight(grid), let bands = bands(item),
+              height > bands else { return grid }
+        // The column holds the item's BORDER box; with no width of its own only the height reads this.
+        let fill = [IRProperty(type: "BoxSizing", data: .string("BORDER_BOX")),
+                    IRProperty(type: "MinHeight", data: length(height))]
+        return grid.withChildren(kids.map {
+            ComponentRenderer.isOutOfFlow($0) ? $0 : $0.withProperties($0.properties + fill)
+        })
+    }
+
+    /// A wire of the item that no sum in `upright` covers; its writing mode does not matter there.
+    private static func movesOrSizes(_ p: IRProperty) -> Bool {
+        if p.type.hasPrefix("Margin") { return ValueExtractors.extractPx(p.data) != 0 }
+        return itemBails.contains(p.type) && p.type != "WritingMode"
+    }
+
+    private static let replaced: Set<String> = ["img", "embed", "object", "video", "canvas", "iframe", "svg"]
 
     /// `grid` with its one row (or its one auto-fit column) written out, or `grid` itself.
     static func resolve(_ grid: IRComponent) -> IRComponent {
@@ -92,7 +141,11 @@ public enum GridSoleItem {
 
     /// Is the explicit row list absent, `auto`, or one `fr` of at least 1 (§12.7.1: less takes less)?
     private static func isOneFlexibleRow(_ grid: IRComponent) -> Bool {
-        guard let rows = value(grid, "GridTemplateRows") else { return true }
+        isOneFlexibleTrack(grid, "GridTemplateRows")
+    }
+
+    private static func isOneFlexibleTrack(_ grid: IRComponent, _ template: String) -> Bool {
+        guard let rows = value(grid, template) else { return true }
         if let word = rows.stringValue { return ["auto", "none"].contains(word.lowercased()) }
         guard let list = rows.arrayValue, list.count == 1 else { return false }
         return (list[0]["fr"]?.doubleValue ?? 0) >= 1

@@ -230,6 +230,22 @@
                 "maxProperties": 1,
                 "additionalProperties": false
               }
+            },
+            "textStyles": {
+              "description": "wave-58 bold and slanted ranges of `text` (v2 home of the extractor's `_textStyles`, forwarded verbatim by the converter). A `<strong>` or `<em>` without attributes and without a rule of its own is folded into the text around it; this list keeps what the browser's own style sheet gave its words. Entries are in text order and never overlap. Offsets count UTF-16 code units of `text`, `end` exclusive. `bolder` is relative to the component's own weight (css-fonts-4 §2.2.1). Droppable: a reader that ignores it draws the same words upright and regular (schema/spec/04-metadata-fields.md).",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "start": { "type": "integer", "minimum": 0 },
+                  "end": { "type": "integer", "minimum": 1 },
+                  "fontWeight": { "enum": ["bolder"] },
+                  "fontStyle": { "enum": ["italic"] }
+                },
+                "required": ["start", "end"],
+                "additionalProperties": false
+              }
             }
           },
           "minProperties": 1,

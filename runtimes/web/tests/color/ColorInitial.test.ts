@@ -15,7 +15,7 @@ describe('color: initial', () => {
     expect(css(red, { original: 'initial' })).toEqual({ color: 'initial' });
     expect(css({ original: 'initial' }, red).color).toMatch(/^rgba\(255/);
   });
-  it('leaves `inherit` out: a property that is not declared inherits anyway', () => {
-    expect(css({ original: 'inherit' })).toEqual({});
+  it('emits `inherit`: a link or a control has a browser colour of its own to beat', () => {
+    expect(css({ original: 'inherit' })).toEqual({ color: 'inherit' });
   });
 });

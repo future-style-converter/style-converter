@@ -5,8 +5,9 @@
 // 'circle(closest-corner)'), so emitting the keyword leaves the element
 // unclipped (WPT css-masking/clip-path/clip-path-circle-closest-corner). When
 // the box and the centre are plain px the radius is a plain distance, so it is
-// computed here. When they are not, the keyword is emitted as authored and the
-// browser decides — never a guessed radius.
+// computed here. When they are not (padding, borders, limits, percentages), the
+// keyword is emitted as authored and ClipCornerMeasured.ts resolves it from the
+// laid-out box — never a guessed radius.
 
 import { extractLength } from '../../core/types/LengthValue';                       // shared length parser
 import type { IRPropertyLike } from '../_shared';                                    // {type, data} pair
@@ -15,6 +16,9 @@ import type { IRPropertyLike } from '../_shared';                               
 export const CORNER_KEYWORDS = ['closest-corner', 'farthest-corner'] as const;
 const isCorner = (v: unknown): v is string =>
   typeof v === 'string' && (CORNER_KEYWORDS as readonly string[]).includes(v.toLowerCase());
+
+/** Size of the box the shape is drawn in, px. */
+export interface ReferenceBox { w: number; h: number }
 
 /** Absolute px of an IR length, or undefined for every other kind. */
 function px(raw: unknown): number | undefined {
@@ -30,7 +34,7 @@ const BOX_MODIFIER = /^(Padding|(Min|Max)(Width|Height|InlineSize|BlockSize)$|Bo
  * The element's border box in px, when its own declarations settle it: exact
  * Width and Height and nothing non-zero that would change them.
  */
-function definiteBorderBox(properties: IRPropertyLike[]): { w: number; h: number } | undefined {
+function definiteBorderBox(properties: IRPropertyLike[]): ReferenceBox | undefined {
   let w: number | undefined;
   let h: number | undefined;
   for (const p of properties) {                                                      // later declarations win
@@ -55,16 +59,18 @@ function centre(raw: unknown, edge: unknown, extent: number): number | undefined
 /**
  * `shape` with its corner keywords replaced by `{px}` radii, or `shape` itself
  * when it has none or the box / centre is not known in px. `position` is the
- * shape's `at` bag (undefined without one), as ClipPathExtractor reads it.
+ * shape's `at` bag (undefined without one), as ClipPathExtractor reads it;
+ * `measured` the reference box once the page is laid out.
  */
 export function resolveCornerRadii(
   shape: Record<string, unknown>,
   position: Record<string, unknown> | undefined,
   properties: IRPropertyLike[],
+  measured?: ReferenceBox,
 ): Record<string, unknown> {
   const keys = ['r', 'rx', 'ry'].filter((k) => isCorner(shape[k]));
   if (keys.length === 0) return shape;                                                // the common case
-  const box = definiteBorderBox(properties);
+  const box = measured ?? definiteBorderBox(properties);
   if (!box) return shape;
   const cx = centre(position?.x, position?.xEdge, box.w);
   const cy = centre(position?.y, position?.yEdge, box.h);

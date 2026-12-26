@@ -28,6 +28,30 @@ final class CalcHeightCellsTests: XCTestCase {
         XCTAssertTrue((75..<358).allSatisfy { img.rgb($0, 255) == ComposedRaster.white })
     }
 
+    /// Wave 58 (L7 U8): 26.2 px of Inter per cell, four edges of 1 px, spacing of 2: Chrome's
+    /// table is 68 px wide. Texts rounded up made it 70.
+    @MainActor
+    func testTheColumnsAreAsWideAsTheirText() throws {
+        VerticalDocRaster.inter(true); defer { VerticalDocRaster.inter(false) }
+        let img = try ComposedRaster(try XCTUnwrap(ComposedRaster.roots(Self.CALC_TABLE).last), height: 1100)
+        XCTAssertEqual((0..<120).last { img.rgb($0, 100) != ComposedRaster.white }, 67)
+    }
+
+    /// Wave 58 (L47): the text moves to a box of its own, and its bold word with it.
+    func testABoldWordStaysBoldInTheCentringBox() throws {
+        let bold = [IRTextStyle(start: 0, end: 2, bolder: true)]
+        func styled(_ c: IRComponent) -> IRComponent {
+            let meta = c.text == nil ? c.meta : (c.meta ?? IRMeta()).with { $0.textStyles = bold }
+            return IRComponent(id: c.id, name: c.name, properties: c.properties, selectors: nil, media: nil,
+                               children: c.children?.map(styled), slot: nil, text: c.text, pseudos: nil, meta: meta)
+        }
+        func walk(_ c: IRComponent) -> [IRComponent] { [c] + (c.children ?? []).flatMap(walk) }
+        let table = styled(try XCTUnwrap(ComposedRaster.roots(Self.CALC_TABLE).last))
+        let parts = CalcHeightCells.childBoxes(of: table, table.children ?? [])
+        let boxes = parts.flatMap(walk).filter { CalcHeightCells.isGenerated($0.name) }
+        XCTAssertEqual(boxes.map { $0.meta?.textStyles }, [bold, bold, bold, bold])
+    }
+
     func testPxHeightsKeepTheTable() throws {
         for root in try ComposedRaster.roots(Self.EMPTY_CELL) { XCTAssertFalse(CalcHeightCells.applies(root)) }
     }

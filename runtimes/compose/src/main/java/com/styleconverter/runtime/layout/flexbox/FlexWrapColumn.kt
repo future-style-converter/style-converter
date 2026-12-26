@@ -68,6 +68,9 @@ import com.styleconverter.runtime.layout.IntrinsicChannel
  *        line BLOCK inside the free INLINE space. Null keeps packed
  *        cross-start stacking, which with 0 leftover is byte-identical
  *        to FlowColumn's column packing.
+ * @param reverse `flex-direction: column-reverse` — main-start is the bottom
+ *        edge (css-flexbox-1 §5.1), so every column is mirrored; the lines
+ *        still break in document order and still stand left to right.
  */
 @Composable
 fun FlexWrapColumn(
@@ -78,6 +81,7 @@ fun FlexWrapColumn(
     containerCross: Alignment.Horizontal,
     alignContentStretches: Boolean,
     crossDistribution: FlexWrapLines.CrossDistribution? = null,
+    reverse: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -248,7 +252,8 @@ fun FlexWrapColumn(
                     }
                     // `place`, not `placeRelative`: RTL line ordering is
                     // unmodeled here exactly as in FlexWrapRow.
-                    p.place(x + dx, positions[k])
+                    p.place(x + dx,
+                        if (reverse) FlexWrapLines.mirrored(height, positions[k], p.height) else positions[k])
                 }
             }
         }

@@ -1,0 +1,16 @@
+wpt__css-anchor-position__anchor-function-chain-pseudo-elements
+wpt__css-anchor-position__anchor-name-multicol-003
+wpt__css-anchor-position__anchor-name-multicol-004
+wpt__css-anchor-position__anchor-position-multicol-007
+wpt__css-anchor-position__anchor-position-multicol-008
+wpt__css-anchor-position__anchor-position-multicol-013
+wpt__css-anchor-position__anchor-position-multicol-014
+wpt__css-anchor-position__anchor-position-multicol-015
+wpt__css-anchor-position__anchor-position-multicol-016
+wpt__css-anchor-position__anchor-position-multicol-017
+wpt__css-anchor-position__anchor-position-multicol-nested-001
+wpt__css-anchor-position__anchor-scroll-chained-002
+wpt__css-anchor-position__anchor-scroll-chained-003
+wpt__css-anchor-position__anchor-scroll-chained-004
+wpt__css-multicol__abspos-multicol-in-second-outer-clipped
+wpt__css-tables__collapsed-border-positioned-tr-td

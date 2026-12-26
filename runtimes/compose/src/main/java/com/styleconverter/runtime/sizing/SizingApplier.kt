@@ -141,8 +141,13 @@ object SizingApplier {
         // height would have gone (the slot pair is exclusive: the extractor
         // never fills width AND widthCalc together), so the background
         // chained inside paints at the resolved target.
-        config.widthCalc?.let { r = r.calcSizePreferred(rowAxis = true, spec = it) }
-        config.heightCalc?.let { r = r.calcSizePreferred(rowAxis = false, spec = it) }
+        // Wave 58 (L27): the size `aspect-ratio` transfers from the other,
+        // definite axis is the basis of both calc-size lanes.
+        val ratio = config.aspectRatio?.ratio
+        val ratioW = if (rawW == null || rawW is LengthValue.Auto) CalcSizeMath.ratioPx(ratio, rawH, widthAxis = true) else null
+        val ratioH = if (rawH == null || rawH is LengthValue.Auto) CalcSizeMath.ratioPx(ratio, rawW, widthAxis = false) else null
+        config.widthCalc?.let { r = r.calcSizePreferred(rowAxis = true, spec = it, ratioPx = ratioW) }
+        config.heightCalc?.let { r = r.calcSizePreferred(rowAxis = false, spec = it, ratioPx = ratioH) }
         // Min/max constraints — kept for the case where no explicit
         // width/height was set (then clamp short-circuits to null and
         // widthIn/heightIn carry the intent). Retro R2: an axis the percent
@@ -163,12 +168,12 @@ object SizingApplier {
         config.minWidthCalc?.let {
             r = r.calcSizeMin(rowAxis = true, spec = it,
                 specifiedPx = (rawW as? LengthValue.Exact)?.px?.let { px ->
-                    kotlin.math.round(px).toInt() })
+                    kotlin.math.round(px).toInt() } ?: ratioW, fromRatio = ratioW != null)
         }
         config.minHeightCalc?.let {
             r = r.calcSizeMin(rowAxis = false, spec = it,
                 specifiedPx = (rawH as? LengthValue.Exact)?.px?.let { px ->
-                    kotlin.math.round(px).toInt() })
+                    kotlin.math.round(px).toInt() } ?: ratioH, fromRatio = ratioH != null)
         }
         // aspect-ratio. ratio=0.0 with isAuto means auto-only — skip modifier
         // and let Compose auto-size.
@@ -187,8 +192,12 @@ object SizingApplier {
             // calc-size-aspect-ratio-001 would chain aspectRatio on top of
             // an already fully-sized 50×100 box (harmless today only
             // because tight constraints win; the gate keeps it structural).
-            val wPinned = isDefiniteAxis(rawW) || config.widthCalc != null
-            val hPinned = isDefiniteAxis(rawH) || config.heightCalc != null
+            // Wave 58 (L27): so does a calc-size minimum that took the ratio
+            // size as its preferred size.
+            val wPinned = isDefiniteAxis(rawW) || config.widthCalc != null ||
+                (config.minWidthCalc != null && ratioW != null)
+            val hPinned = isDefiniteAxis(rawH) || config.heightCalc != null ||
+                (config.minHeightCalc != null && ratioH != null)
             if (ar.ratio > 0.0 && !(wPinned && hPinned)) {
                 r = r.aspectRatio(ar.ratio.toFloat())
             }

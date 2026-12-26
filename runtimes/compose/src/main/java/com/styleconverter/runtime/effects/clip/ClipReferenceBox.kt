@@ -118,7 +118,8 @@ object ClipReferenceBox {
      * override the margin step received (null outside a collapsing flow).
      * Shares MarginApplier.resolvedInsets for the positive bands — literally
      * the numbers the margin step padded the node with — and repeats its
-     * two-line negative-remainder arithmetic for the `Modifier.offset` half.
+     * negative-remainder arithmetic for the inline-axis `Modifier.offset`.
+     * A negative BLOCK margin lies outside the clip node (applyBlockPull).
      * KNOWN LIMITS (stated, not hidden): the default SpacingContext (a
      * preserved em/ch/lh margin could resolve on a different basis than the
      * layout step's threaded context — no corpus clip-path carries one), and
@@ -136,10 +137,9 @@ object ClipReferenceBox {
         val ctx = SpacingContext()
         fun len(v: MarginValue?): Dp = (v as? MarginValue.Length)?.let { resolveToDp(it.value, ctx) } ?: 0.dp
         val negX = (len(r.left) - applied.left) - (len(r.right) - applied.right)
-        val negY = (len(r.top) - applied.top) - (len(r.bottom) - applied.bottom)
         return ClipNodeInsets(
             ClipBands(applied.top, applied.right, applied.bottom, applied.left),
-            shiftX = offset.x + negX, shiftY = offset.y + negY,
+            shiftX = offset.x + negX, shiftY = offset.y,
         )
     }
 
@@ -164,7 +164,8 @@ object ClipReferenceBox {
         val border = widenToDeclared(node, geometry.declaredWidth?.roundToPx(), direction)
         // Corner curves of the border box: css-backgrounds-3 §4.1 percent
         // axes against the border box, then the §5.1 overlap scaling.
-        val radii = borderRadii(geometry.radius, border, density)
+        val radii = physical(borderRadii(geometry.radius, border, density),
+            geometry.radius.startIsLeft(direction == LayoutDirection.Ltr))
         val bw = geometry.borderWidths; val pd = geometry.paddings
         when (box) {
             ClipGeometryBox.BORDER_BOX -> frame(border, radii)
@@ -233,6 +234,10 @@ object ClipReferenceBox {
     private fun frame(rect: Rect, radii: Array<CornerRadius>) =
         ClipReferenceFrame(rect, radii[0], radii[1], radii[2], radii[3])
 
+    /** [borderRadii] in the order TL/TR/BR/BL: flow-relative corners turn with a right-to-left box, as on its fill. */
+    internal fun physical(radii: Array<CornerRadius>, startIsLeft: Boolean): Array<CornerRadius> =
+        if (startIsLeft) radii else arrayOf(radii[1], radii[0], radii[3], radii[2])
+
     /**
      * Border-box corner curves in px, order TL / TR / BR / BL. A percent
      * axis (fraction wins over the Dp placeholder, as BorderRadiusConfig
@@ -240,7 +245,7 @@ object ClipReferenceBox {
      * then css-backgrounds-3 §4.5's overlap rule scales ALL radii by the
      * smallest `side / (sum of the two adjacent radii)` ratio below 1.
      */
-    private fun borderRadii(cfg: BorderRadiusConfig, box: Rect, density: Density): Array<CornerRadius> {
+    internal fun borderRadii(cfg: BorderRadiusConfig, box: Rect, density: Density): Array<CornerRadius> {
         fun axis(dp: Dp, fraction: Float?, extent: Float): Float =
             fraction?.let { extent * it } ?: with(density) { dp.toPx() }
         fun corner(pair: Pair<Dp, Dp>, fr: Pair<Float?, Float?>) =

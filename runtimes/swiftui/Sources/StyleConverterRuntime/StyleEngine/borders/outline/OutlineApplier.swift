@@ -49,17 +49,30 @@ struct OutlineApplier: ViewModifier {
         // ink the browser-ref resolves currentcolor to on the white page.
         let colour = cfg.color ?? BorderSideApplier.fallbackInk(
             currentColor: currentColor, wptCaptureMode: wptCaptureMode)
-        // Scale up the original radius by the outer distance so the
-        // outline curve stays parallel to the element's rounded corners.
-        let outlineRadius = grownRadius(radius, by: outer)
+        if let r = radius, r.isShaped, cfg.style == .solid {
+            // Wave 58: around css-borders-4 corner shapes the ring lies
+            // between two edges of the element's own outline.
+            let band = CornerShapeBand(radius: r, from: -cfg.offset - cfg.width, to: -cfg.offset)
+            return AnyView(content.overlay(
+                band.fill(colour, style: FillStyle(eoFill: true)).allowsHitTesting(false)))
+        }
         return AnyView(
             content.overlay(
-                OutlineShape(radius: outlineRadius, style: cfg.style,
-                             strokeWidth: cfg.width, colour: colour)
+                // The reader's size is the element's border box, which the used
+                // radii (percentages, the §5.4 scaling) are taken on.
+                GeometryReader { box in
+                    // The shape below spans the outline's OUTER edge, so its
+                    // corners grow by offset + the whole width (wave 58: half
+                    // the width was missing, which left the inner edge square).
+                    let used = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+                        .usedRadius(in: box.size)
+                    OutlineShape(radius: Self.grownRadius(used, by: outer + cfg.width / 2),
+                                 style: cfg.style, strokeWidth: cfg.width, colour: colour)
                     // Expand the overlay past the element's bounds via a
                     // negative padding — this is the SwiftUI equivalent of
                     // Android's `drawBehind { drawRect(-offset, ...) }`.
                     .padding(-outer - cfg.width / 2)
+                }
                     // Disable hit-testing so the outline never swallows
                     // taps on content behind it.
                     .allowsHitTesting(false)
@@ -69,8 +82,8 @@ struct OutlineApplier: ViewModifier {
 
     // Grow each corner radius by `amount`. A zero base radius stays zero
     // so rectangular elements keep rectangular outlines.
-    private func grownRadius(_ base: BorderRadiusConfig?,
-                             by amount: CGFloat) -> BorderRadiusConfig {
+    static func grownRadius(_ base: BorderRadiusConfig?,
+                            by amount: CGFloat) -> BorderRadiusConfig {
         guard let b = base, b.hasAny else { return BorderRadiusConfig() }
         var r = BorderRadiusConfig()
         let g: (BorderRadiusCorner) -> BorderRadiusCorner = { c in
@@ -93,7 +106,7 @@ private struct OutlineShape: View {
     let colour: Color
 
     var body: some View {
-        // Every path (solid / dashed / dotted / double) uses the same
+        // Every path (solid / dotted / double) uses the same
         // Shape outline so the corner radius is consistent. We vary the
         // stroke style (or double up the stroke) per CSS style keyword.
         //
@@ -123,9 +136,8 @@ private struct OutlineShape: View {
             OutlineShadedRingView(radius: radius, style: style,
                                   width: strokeWidth, colour: colour)
         case .dashed:
-            shape.strokeBorder(colour, style: StrokeStyle(lineWidth: strokeWidth,
-                                                          dash: [strokeWidth * 3,
-                                                                 strokeWidth * 2]))
+            // Wave 58: four fitted sides (or one closed line when rounded).
+            OutlineDashedView(radius: radius, width: strokeWidth, colour: colour)
         case .dotted:
             shape.strokeBorder(colour, style: StrokeStyle(lineWidth: strokeWidth,
                                                           lineCap: .round,

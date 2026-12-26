@@ -64,7 +64,9 @@ data class GapRuleSpec(
     val widthPx: Float? = null,
     val color: Color? = null,
     val breakMode: GapRuleBreak = GapRuleBreak.NORMAL,
-    val insetPx: Float = 0f
+    val insetPx: Float = 0f,
+    /** The per-end longhands; they override [insetPx] end by end. */
+    val ends: GapRuleEndInsets = GapRuleEndInsets()
 ) {
     /**
      * CSS initial `border-width` keyword ladder: `medium` == 3px, the same

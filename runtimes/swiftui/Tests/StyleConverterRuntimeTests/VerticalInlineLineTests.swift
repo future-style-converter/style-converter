@@ -40,7 +40,8 @@ final class VerticalInlineLineTests: XCTestCase {
 
     func testLineReportsTheRoomItTakes() throws {
         let line = try XCTUnwrap(try self.line(Self.checkbox))
-        let sizes = [CGSize(width: 13, height: 13), CGSize(width: 20, height: 80)]
+        // The 80 px label reports 50: its margin-top is -30 px.
+        let sizes = [CGSize(width: 13, height: 13), CGSize(width: 20, height: 50)]
         // Chrome: the next paragraph starts 73.5 px below.
         XCTAssertEqual(line.place(sizes).size, CGSize(width: 21, height: 74))
         let radio = try XCTUnwrap(try self.line(Self.radio))

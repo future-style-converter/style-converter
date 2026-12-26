@@ -323,8 +323,7 @@ final class IOSTextLaneWave5Tests: XCTestCase {
     }
 
     /// Segment geometry (wave-5 gate follow-up rename: DecorationMetrics,
-    /// formerly OverlineMetrics): thickness max(1, round(fontSize/11)) —
-    /// the Chromium-capture rule — one segment per inked line, empties
+    /// formerly OverlineMetrics): one segment per inked line, empties
     /// skipped.
     func testOverlineSegmentGeometry() {
         // 10pt-per-char fake metric, the GreedyLineBreaker test pattern.
@@ -335,12 +334,8 @@ final class IOSTextLaneWave5Tests: XCTestCase {
         // null) but the LINE INDEX is preserved so y stays correct.
         XCTAssertEqual(segs.map(\.index), [0, 2])
         XCTAssertEqual(segs.map(\.width), [30, 20])
-        // 32px font → 3px thickness (round(32/11) = 3, the empirical
-        // Chromium auto rule pinned by the wave-5 gate captures).
-        XCTAssertEqual(segs.map(\.thickness), [3, 3])
-        // Floor: small sizes still paint a visible 1px line.
-        XCTAssertEqual(DecorationMetrics.autoThickness(fontSizePx: 8), 1)
-        XCTAssertEqual(DecorationMetrics.autoThickness(fontSizePx: 16), 1)
+        // 32px font → a tenth of it; the painter drops the fraction.
+        XCTAssertEqual(segs.map(\.thickness), [3.2, 3.2])
     }
 
     /// Executed render proof: with overline declared, decoration pixels

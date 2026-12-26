@@ -67,6 +67,13 @@ enum BorderRadiusExtractor {
             default: break
             }
         }
+        // A shape bends a radius and does nothing without one.
+        cfg.shapes = CornerShapesExtractor.extract(from: properties)
+        // The two sorts of names share the slots, so a box with both keeps the
+        // physical reading.
+        let names = Set(properties.map(\.type))
+        cfg.flowRelative = names.isDisjoint(with: propertyNames.prefix(4))
+            && !names.isDisjoint(with: propertyNames.suffix(4))
         return touched ? cfg : nil
     }
 

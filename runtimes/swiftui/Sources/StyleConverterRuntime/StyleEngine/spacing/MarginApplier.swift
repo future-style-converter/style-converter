@@ -11,9 +11,8 @@
 //  Three asymmetries vs. PaddingApplier:
 //    1. `.auto` on a side → frame-based alignment (centering / pushing),
 //       because CSS `margin: auto` doesn't map to a pixel count.
-//    2. Negative margins → `.offset()` to visually shift the element.
-//       (CSS's sibling-collapse behavior for negative margin requires a
-//       custom Layout and is out of scope — documented as a known gap.)
+//    2. Negative margins: on the block axis a negative `.padding` (wave 58),
+//       on the inline axis an `.offset()` that only shifts the element.
 //    3. Percent margins resolve against parent width → GeometryReader.
 //
 
@@ -106,21 +105,27 @@ struct MarginApplier: ViewModifier {
         let lpx = signedPx(l, parentWidth: parentWidth)
 
         // Split per-side into a non-negative "outer space" (→ `.padding`)
-        // and a possibly-negative "pull" (→ `.offset`). A CSS margin of
-        // `-10px` on the top maps to `.offset(y: -10)` — the element is
-        // pulled upward without reserving space.
+        // and a possibly-negative "pull".
         let outerTop    = max(0, tpx)
         let outerBottom = max(0, bpx)
         let outerLeft   = max(0, lpx)
         let outerRight  = max(0, rpx)
-        // Net vertical pull: negative top pulls up; negative bottom pulls
-        // down (CSS: negative margin-bottom lets following siblings overlap
-        // from below — here only the self-offset is reproduced).
-        let pullY = min(0, tpx) - min(0, bpx)
-        // Net horizontal pull, same logic across the axis.
+        // Block axis (wave 58): the MARGIN box is what a parent stacks (CSS 2.1
+        // §8.1), so a negative margin makes it smaller than the box. The top
+        // one also moves the box up; the bottom one leaves it where it is and
+        // slides the follower over it. css-cascade/unset-val-001's green
+        // underlay, `margin-bottom: -100px`, used to stand 100 px too LOW.
+        // LIMIT: a view cannot be less than 0 high, so a box pulled by more
+        // than its own height keeps the rest from its followers (the page's
+        // roots have no such limit: UABlockMargin.splitPulls).
+        // Twin: Compose NegativeBlockMargin.kt.
+        let pullTop = min(0, tpx)
+        let pullBottom = min(0, bpx)
+        // Net horizontal pull: negative left pulls left, negative right pulls
+        // right; the footprint keeps its width.
         let pullX = min(0, lpx) - min(0, rpx)
         // Skip the `.offset` modifier entirely when all margins are ≥ 0.
-        let hasPull = pullX != 0 || pullY != 0
+        let hasPull = pullX != 0
 
         // Start from content, conditionally chain each modifier. The
         // `if`-branches guard against inserting no-op modifiers which would
@@ -129,10 +134,11 @@ struct MarginApplier: ViewModifier {
             // Outer padding → CSS positive margin (reserves outer space).
             .padding(EdgeInsets(top: outerTop, leading: outerLeft,
                                 bottom: outerBottom, trailing: outerRight))
-            // Negative-margin visual pull. Omitted when unused so we don't
-            // trigger an extra layout pass for the 95% of components that
-            // have non-negative margins.
-            .modifier(OffsetIf(dx: pullX, dy: pullY, active: hasPull))
+            // Negative-margin pulls. Omitted when unused so we don't trigger an
+            // extra layout pass for the 95% of components that have
+            // non-negative margins.
+            .modifier(BlockPullIf(top: pullTop, bottom: pullBottom))
+            .modifier(OffsetIf(dx: pullX, dy: 0, active: hasPull))
             // `margin: auto` → horizontal alignment inside parent's width.
             .modifier(HAutoFrameModifier(mode: hAuto))
             // Vertical `auto` counterpart — `margin: auto 0` etc.
@@ -155,6 +161,18 @@ struct MarginApplier: ViewModifier {
     private func isPercent(_ r: ResolvedLength) -> Bool {
         if case .percent = r { return true }
         return false
+    }
+}
+
+// The negative block margins, as negative padding: the view reports less height
+// than its content, and offers the content that much more than it was offered.
+private struct BlockPullIf: ViewModifier {
+    let top: CGFloat
+    let bottom: CGFloat
+    func body(content: Content) -> some View {
+        if top == 0 && bottom == 0 { content } else {
+            content.padding(EdgeInsets(top: top, leading: 0, bottom: bottom, trailing: 0))
+        }
     }
 }
 

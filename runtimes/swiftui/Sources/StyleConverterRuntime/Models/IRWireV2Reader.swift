@@ -291,9 +291,9 @@ enum IRWireV2Reader {
                 // `runs` is the wave-32 ordered inline-content list (lane R).
                 // `lang` is the wave-37 computed content language (lane W4).
                 let members: Set<String> = ["sourceTag", "role", "attrs", "decorations",
-                                            "markerText", "lang", "runs"]
+                                            "markerText", "lang", "runs", "textStyles"]
                 for k in m.allKeys where !members.contains(k.stringValue) {
-                    throw violation("unknown meta key '\(k.stringValue)' (allowed: sourceTag/role/attrs/decorations/markerText/lang/runs)", path: decoder.codingPath)
+                    throw violation("unknown meta key '\(k.stringValue)' (allowed: sourceTag/role/attrs/decorations/markerText/lang/runs/textStyles)", path: decoder.codingPath)
                 }
                 let tag = try m.decodeIfPresent(String.self, forKey: IRAnyKey("sourceTag"))
                 let role = try m.decodeIfPresent(String.self, forKey: IRAnyKey("role"))
@@ -390,10 +390,10 @@ enum IRWireV2Reader {
                         // A text offset: a whole number, not negative.
                         func offset(_ key: String) throws -> Int? {
                             guard let raw = e[key] else { return nil }
-                            guard let d = raw.doubleValue, d >= 0, d == d.rounded() else {
+                            guard let offset = IRTextStyle.offset(raw) else {
                                 throw violation("meta.decorations '\(key)' must be a text offset", path: decoder.codingPath)
                             }
-                            return Int(d)
+                            return offset
                         }
                         let start = try offset("start")
                         let end = try offset("end")
@@ -459,13 +459,21 @@ enum IRWireV2Reader {
                         return IRRun(child: key)
                     }
                 }
+                // textStyles (wave 58): the reader is beside the model.
+                var textStyles: [IRTextStyle]? = nil
+                if m.contains(IRAnyKey("textStyles")) {
+                    let raw = try m.decode(IRValue.self, forKey: IRAnyKey("textStyles"))
+                    do { textStyles = try IRTextStyle.list(from: raw) } catch let e as IRTextStyle.Malformed {
+                        throw violation(e.reason, path: decoder.codingPath)
+                    }
+                }
                 guard tag != nil || role != nil || attrs != nil || decorations != nil
-                        || markerText != nil || lang != nil || runs != nil else {
+                        || markerText != nil || lang != nil || runs != nil || textStyles != nil else {
                     throw violation("meta present but empty (schema: minProperties 1)", path: decoder.codingPath)
                 }
                 meta = IRMeta(sourceTag: tag, role: role, attrs: attrs,
                               decorations: decorations, markerText: markerText,
-                              lang: lang, runs: runs)
+                              lang: lang, runs: runs, textStyles: textStyles)
             }
             // variables: additive v2 key — "--name" → raw string map
             // (custom-property definitions, css-variables-1 §2). Schema

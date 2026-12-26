@@ -51,7 +51,21 @@ object FloatRowPacking {
         // P14: the §9.5.2 mirror of [clearBreaksLeft] — childless +
         // Float=NONE + Clear ∈ {BOTH, RIGHT, INLINE_END} (ltr).
         val clearBreaksRight: Boolean = false,
+        // Wave 58 (L30, 58.26): a `<br>` marker, whose line box is as high as a
+        // line of text; a cleared empty block has none.
+        val lineBreak: Boolean = false,
+        // Wave 58: a float whose width the unbounded measure of a run cannot
+        // change, see [hasFixedWidth].
+        val fixedWidth: Boolean = false,
     )
+
+    /**
+     * Is the declared width an absolute length? A percentage, a calc() with one, and the
+     * keywords take the containing block's width, which a run does not hand on.
+     */
+    fun hasFixedWidth(properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Boolean =
+        com.styleconverter.runtime.core.types.extractLength(
+            properties.lastOrNull { it.type == "Width" }?.data) is com.styleconverter.runtime.core.types.LengthValue.Exact
 
     /**
      * Derive [ChildFacts] from an extracted [FloatConfig]. Kept pure over
@@ -98,7 +112,7 @@ object FloatRowPacking {
 
     /**
      * One segment of the child list, in sibling order: either a float
-     * RUN (≥2 consecutive same-side floats, rendered side-by-side by the
+     * RUN (≥2 consecutive same-side floats, or one before a `<br clear>`, by the
      * adapter) or a SINGLE child that keeps the block-flow path.
      * [rightRun] defaults false so wave-19 pinned Segment values compare
      * byte-identically.
@@ -106,7 +120,7 @@ object FloatRowPacking {
     data class Segment(
         // Child indices (into the original sibling list) in order.
         val indices: List<Int>,
-        // True for a packable float run (always ≥2 indices then).
+        // True for a packable float run.
         val isRun: Boolean,
         // P2/P6: the sibling immediately after the run is a clear-break
         // marker — the adapter applies the line-box strut to this run.
@@ -135,14 +149,18 @@ object FloatRowPacking {
         // [next] is the index AFTER the streak (or null at the end) —
         // it decides the strut (P2/P14: a trailing same-side clear-break).
         fun flush(next: Int?) {
-            if (streak.size >= 2) {
-                // The strut fires only when the run is terminated by a
-                // SAME-SIDE clear-break sibling (§9.5.2's same-side rule;
-                // the `<br clear>` line box, P6).
-                val strut = next != null && (
-                    if (streakRight) children[next].clearBreaksRight
-                    else children[next].clearBreaksLeft
-                    )
+            // The strut fires only when the run is terminated by a
+            // SAME-SIDE clear-break sibling (§9.5.2's same-side rule;
+            // the `<br clear>` line box, P6).
+            val strut = next != null && (
+                if (streakRight) children[next].clearBreaksRight
+                else children[next].clearBreaksLeft
+                )
+            // Wave 58: the line of a `<br>` is there after ONE float too
+            // (css-grid/abspos/grid-abspos-staticpos-*: one 11-px box, then 20).
+            val loneOnLine = streak.size == 1 && strut && next != null &&
+                children[next].lineBreak && children[streak[0]].fixedWidth
+            if (streak.size >= 2 || loneOnLine) {
                 out.add(Segment(streak.toList(), isRun = true, strutted = strut, rightRun = streakRight))
             } else {
                 // 0 or 1 floats — each keeps the plain block path.

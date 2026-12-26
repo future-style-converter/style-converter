@@ -1,0 +1,31 @@
+{
+  "components": {
+    "CornerShapes_Scoop50": {
+      "properties": { "width": "160px", "height": "160px", "background-color": "green", "border-radius": "50%", "corner-shape": "scoop" }
+    },
+    "CornerShapes_Square": {
+      "properties": { "width": "160px", "height": "80px", "background-color": "#3498db", "border-radius": "30px", "corner-shape": "square" }
+    },
+    "CornerShapes_FourValues": {
+      "properties": { "width": "160px", "height": "100px", "background-color": "#9b59b6", "border-radius": "40px", "corner-shape": "squircle scoop notch bevel" }
+    },
+    "CornerShapes_SuperellipseConvex": {
+      "properties": { "width": "160px", "height": "100px", "background-color": "#1abc9c", "border-radius": "40px / 20px", "corner-shape": "superellipse(0.5) superellipse(3)" }
+    },
+    "CornerShapes_SuperellipseConcave": {
+      "properties": { "width": "160px", "height": "100px", "background-color": "#e74c3c", "border-radius": "40px", "corner-shape": "superellipse(-0.5) superellipse(-3)" }
+    },
+    "CornerShapes_Sides": {
+      "properties": { "width": "160px", "height": "100px", "background-color": "#f39c12", "border-radius": "40px", "corner-top-shape": "scoop bevel", "corner-block-end-shape": "notch" }
+    },
+    "CornerShapes_Border": {
+      "properties": { "width": "160px", "height": "100px", "box-sizing": "border-box", "background-color": "#f1c40f", "border": "12px solid purple", "border-radius": "40px", "corner-shape": "bevel scoop squircle notch" }
+    },
+    "CornerShapes_ShadowSpread": {
+      "properties": { "width": "160px", "height": "100px", "margin": "20px", "background-color": "#2ecc71", "border-radius": "40px", "corner-shape": "bevel scoop squircle notch", "box-shadow": "0 0 0 10px black" }
+    },
+    "CornerShapes_OverflowClip": {
+      "properties": { "width": "160px", "height": "100px", "overflow": "hidden", "border-radius": "40px", "corner-shape": "scoop", "background-color": "#2c3e50" }
+    }
+  }
+}

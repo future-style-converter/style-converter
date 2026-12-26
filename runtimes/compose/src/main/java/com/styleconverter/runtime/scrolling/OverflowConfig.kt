@@ -42,7 +42,10 @@ data class OverflowConfig(
      * measurement already sits at/under this cap (see LineClampCap's
      * SLACK_PX note).
      */
-    val lineClampCapPx: Float? = null
+    val lineClampCapPx: Float? = null,
+    /** Wave 58 (L29 U7) — a resizable scroll container of the WPT capture,
+     *  which shows the browser's resize grip ([StyleApplier] draws it). */
+    val resizeGrip: Boolean = false,
 ) {
     val hasOverflow: Boolean
         get() = overflowX != OverflowBehavior.VISIBLE || overflowY != OverflowBehavior.VISIBLE
@@ -80,6 +83,14 @@ data class OverflowConfig(
      */
     val shouldClip: Boolean
         get() = clipsX || clipsY
+
+    /**
+     * True when the clip follows the border radius. A box that clips one axis only is cut
+     * along two straight edges and its radius does not cut the content at all (WPT
+     * css-overflow/clip-008: a circle that clips sideways lets its child run on below).
+     */
+    val clipsBothAxes: Boolean
+        get() = clipsX && clipsY
 
     val isScrollableX: Boolean
         get() = overflowX == OverflowBehavior.SCROLL || overflowX == OverflowBehavior.AUTO

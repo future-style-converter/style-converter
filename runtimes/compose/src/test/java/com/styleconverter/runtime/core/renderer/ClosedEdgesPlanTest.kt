@@ -1,0 +1,57 @@
+package com.styleconverter.runtime.core.renderer
+
+// Wave 58 (L9 U6, U7) — a container that lets no margin out still has a collapse
+// plan for its children: its own margin does not matter then, and an inline-block
+// is such a container. Twin: swiftui ClosedEdgesPlanTests.swift. Real wire, names
+// shortened, some declarations left out.
+
+import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.spacing.CollapsedMargin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class ClosedEdgesPlanTest {
+
+    private fun plan(rootProps: String, children: String, wpt: Boolean = true) =
+        ComponentRenderer.blockCollapsePlanFor(SlotComposer.compose(IRDocumentDecoder.decode(
+            """{"irVersion":2,"minReaderVersion":2,"components":[
+                {"id":"r","name":"r","properties":[$rootProps]},$children]}"""))[0], wpt)
+
+    private val em = """{"original":{"v":1,"u":"EM"}}"""
+    private val margins = """{"type":"MarginTop","data":$em},{"type":"MarginBottom","data":$em}"""
+    private fun border(edge: String) =
+        """{"type":"Border${edge}Width","data":{"px":1}},{"type":"Border${edge}Style","data":"SOLID"}"""
+
+    /** css-counter-styles/disclosure-styles: a list and a paragraph in a bordered div. */
+    private val prose = """
+        {"id":"u","name":"u","properties":[],"slot":{"parent":"r"},"meta":{"sourceTag":"ul"}},
+        {"id":"l","name":"l","properties":[],"slot":{"parent":"u"},"text":"closed ltr","meta":{"sourceTag":"li"}},
+        {"id":"p","name":"p","properties":[],"slot":{"parent":"r"},"text":"closed ltr","meta":{"sourceTag":"p"}}"""
+
+    @Test
+    fun `a bordered parent's own em margin does not cost the children theirs`() {
+        val plan = requireNotNull(plan("$margins,${border("Top")},${border("Bottom")}", prose).plan)
+        assertEquals(listOf(CollapsedMargin(16f, 0f), CollapsedMargin(16f, 16f)), plan.perChild)
+        assertEquals(0f, plan.hoistTopPx, 0f)
+        assertEquals(0f, plan.hoistBottomPx, 0f)
+    }
+
+    @Test
+    fun `with one open edge the unknown margin still bails`() {
+        val open = plan("$margins,${border("Top")}", prose)
+        assertNull(open.plan)
+        assertNotNull(open.fallbackReason)
+    }
+
+    /** css-cascade/scope-pseudo-element, the third box: a list in an inline-block. */
+    @Test
+    fun `an inline-block keeps its children's margins inside`() {
+        val list = prose.substringBeforeLast(",\n        {\"id\":\"p\"")
+        val plan = requireNotNull(plan("""{"type":"Display","data":"INLINE_BLOCK"}""", list).plan)
+        assertEquals(listOf(CollapsedMargin(16f, 16f)), plan.perChild)
+        assertEquals(0f, plan.hoistTopPx, 0f)
+        assertEquals(0f, plan.hoistBottomPx, 0f)
+    }
+}

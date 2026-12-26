@@ -67,7 +67,7 @@ class DecorationWireTest {
             lines = DecorationColorOps.resolve(lines, false, false, true),
             lineBaseline = { 236f }, lineLeft = { 0f }, lineRight = { 74f }
         )
-        assertEquals(listOf(237f, 219f, 230f), bands.map { it.top })
+        assertEquals(listOf(237, 219, 230), bands.map { Math.round(it.top) })
         assertEquals(listOf(blue, gray, green), bands.map { it.color })
     }
 
@@ -155,5 +155,40 @@ class DecorationWireTest {
             listOf(DecorationLine(LineKind.LINE_THROUGH, blue)),
             DecorationWire.toDecorationLines(listOf(IRDecoration("LINE_THROUGH", "BLUE")))
         )
+    }
+
+    // ---- a run's own lines: a range is refused, as on iOS ----
+
+    @Test
+    fun `a run keeps its plain lines and refuses a wire that carries a range`() {
+        // Synthetic wire: no corpus document reaches this branch (wave-57 corpus
+        // entries with start/end all sit on single-text leaves, not on runs).
+        // A plain entry on a run is kept, in order.
+        assertEquals(
+            listOf(DecorationLine(LineKind.UNDERLINE, blue)),
+            DecorationWire.runLines(listOf(IRDecoration("underline", "blue")), "run-1")
+        )
+        // One entry with a start/end makes the whole wire undrawable on the run,
+        // so the label paints the component's own flags (iOS runLines, RunDecorations.swift).
+        assertNull(DecorationWire.runLines(
+            listOf(IRDecoration("underline", "blue", start = 1, end = 3), IRDecoration("overline")),
+            "run-1"))
+        // Absent stays absent.
+        assertNull(DecorationWire.runLines(null, "run-1"))
+    }
+
+    @Test
+    fun `the renderer's run site reads runLines`() {
+        // RenderComponent is a @Composable this plain JVM suite cannot execute,
+        // so the call site is pinned in source (the SeamWiringTest walk-up).
+        val path = "runtimes/compose/src/main/java/com/styleconverter/runtime/" +
+            "core/renderer/ComponentRenderer.kt"
+        var dir: java.io.File? = java.io.File(System.getProperty("user.dir") ?: ".").absoluteFile
+        while (dir != null && !java.io.File(dir, path).exists()) dir = dir.parentFile
+        val source = java.io.File(requireNotNull(dir) { "repo root not found" }, path)
+            .readText().replace(Regex("\\s+"), " ")
+        val site = "decorations = com.styleconverter.runtime.typography.DecorationWire " +
+            ".runLines(component.decorations, component.id)"
+        assertEquals("the run site's decorations argument", 2, source.split(site).size)
     }
 }

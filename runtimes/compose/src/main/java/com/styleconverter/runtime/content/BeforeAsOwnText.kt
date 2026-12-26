@@ -61,7 +61,10 @@ internal object BeforeAsOwnText {
     /** The heading tags: exactly the block tags with a UA font size. */
     private val HEADINGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
 
-    /** The declarations that change how a line of the element's text looks. */
+    /** The declarations that change how a line of the element's text looks.
+     *  Visibility (wave 58, L25 U6): the ::before inherits it, and the wrapper
+     *  painted the number of a hidden `<li>` (css-lists/
+     *  counter-reset-reversed-display-none). */
     private val FACE_PROPERTIES =
-        setOf("FontSize", "FontWeight", "FontStyle", "FontFamily", "LineHeight")
+        setOf("FontSize", "FontWeight", "FontStyle", "FontFamily", "LineHeight", "Visibility")
 }

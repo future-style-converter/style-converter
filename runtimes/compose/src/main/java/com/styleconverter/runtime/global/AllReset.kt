@@ -43,8 +43,10 @@ import kotlinx.serialization.json.contentOrNull
  * border, …) take the PARENT's value (css-cascade-4 §7.3.2). The inherited
  * channel only carries inherited types (ComponentRenderer
  * .INHERITED_PROPERTY_TYPES), so here those properties fall to their initial
- * value instead — `css-cascade/all-prop-002` (`display: inherit`) is the
- * corpus carrier. Reported once per keyword via [PropertyTracker].
+ * value instead. `display` is the exception: the extraction writes the
+ * parent's one after the `all` (tools/titan/all-inherit-display.mjs, wave 58;
+ * carrier `css-cascade/all-prop-002`). Reported once per keyword via
+ * [PropertyTracker].
  *
  * Pure (no Compose, no android.util.Log) so the JVM suite pins it directly:
  * `src/test/…/global/AllResetTest.kt`.

@@ -78,7 +78,7 @@ enum InheritedText {
         "TextShadow",
         // css-text-4 §5: line-breaking controls all inherit. WordWrap is
         // the legacy alias the parser may emit for `word-wrap`.
-        "OverflowWrap", "WordWrap", "WordBreak", "Hyphens",
+        "OverflowWrap", "WordWrap", "WordBreak", "Hyphens", "HangingPunctuation",
         // css-text-decor-3 §3: all three text-emphasis longhands inherit
         // (emphasis-color defaults to currentColor — the inherited Color
         // above keeps that chain honest).

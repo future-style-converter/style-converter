@@ -52,9 +52,13 @@ export function boxModifierStyle(
 /**
  * Cut `text` at the box edges. Entries come in document order of the source's
  * open tags, so a box is followed by the boxes inside it; siblings start at or
- * after its end.
+ * after its end. `leaf` builds a stretch of text (its offsets, end exclusive);
+ * the default is the bare characters.
  */
-export function decoratedText(text: string, decorations: IRDecoration[], wrap: WrapBox): ReactNode {
+export function decoratedText(
+  text: string, decorations: IRDecoration[], wrap: WrapBox,
+  leaf: (from: number, to: number) => ReactNode[] = (from, to) => [text.slice(from, to)],
+): ReactNode {
   const boxes = decorations.map((entry, key) => ({
     entry,
     key,
@@ -62,11 +66,11 @@ export function decoratedText(text: string, decorations: IRDecoration[], wrap: W
     start: Math.min(entry?.start ?? 0, text.length),
     end: Math.min(entry?.end ?? text.length, text.length),
   }));
-  return pieces(text, 0, text.length, boxes, wrap);
+  return pieces(leaf, 0, text.length, boxes, wrap);
 }
 
-/** The content of text[from, to), with `boxes` built into it. */
-function pieces(text: string, from: number, to: number, boxes: Box[], wrap: WrapBox): ReactNode[] {
+/** The content of the text's [from, to), with `boxes` built into it. */
+function pieces(leaf: (from: number, to: number) => ReactNode[], from: number, to: number, boxes: Box[], wrap: WrapBox): ReactNode[] {
   const out: ReactNode[] = [];
   let at = from;
   let rest = boxes;
@@ -80,11 +84,11 @@ function pieces(text: string, from: number, to: number, boxes: Box[], wrap: Wrap
     rest = others.filter((b) => !inner.includes(b));
     // A box that covers no text has nothing to draw a line under.
     if (end <= start) continue;
-    if (start > at) out.push(text.slice(at, start));
-    out.push(wrap(box.entry, box.key, pieces(text, start, end, inner, wrap)));
+    if (start > at) out.push(...leaf(at, start));
+    out.push(wrap(box.entry, box.key, pieces(leaf, start, end, inner, wrap)));
     at = end;
   }
-  if (at < to) out.push(text.slice(at, to));
+  if (at < to) out.push(...leaf(at, to));
   return out;
 }
 

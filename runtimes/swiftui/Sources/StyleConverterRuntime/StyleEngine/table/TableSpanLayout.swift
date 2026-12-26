@@ -1,15 +1,16 @@
 //
 //  TableSpanLayout.swift
 //  Wave 57 (lane L11, U6) — the SwiftUI adapter over TableSpanGrid: it measures
-//  the cells of a table with spans and places them on the shared tracks. Two
+//  the cells of a table with spans and places them on the shared tracks. Several
 //  layers per cell: a box with the cell's background and borders in the final
-//  size, and the cell's content above it (TableSpanGrid.contentLayer says why).
+//  size, and the cell's content (TableSpanGrid.contentLayer says why;
+//  TableCellLayers has the order).
 //  Twin of the Compose TableSpanLayout.kt.
 //
 
 import SwiftUI
 
-/// Places 2·n subviews: first the n cell boxes, then the n cell contents.
+/// Places one subview per layer, in the order of TableCellLayers.
 @available(iOS 16.0, *)
 struct TableSpanLayout: Layout {
 
@@ -17,44 +18,59 @@ struct TableSpanLayout: Layout {
     let grid: TableSpanGrid.Grid
     /// The used border spacing (§17.6.1); zero after conflict resolution.
     let spacing: TableSeparatedTracks.Spacing
+    /// Which cell and which part of it every subview is.
+    let layers: [TableCellLayers.Layer]
 
     /// Every track of the table, from one measurement of the contents.
     private struct Tracks {
         let xs: [Double], widths: [Double], width: Double
         let ys: [Double], heights: [Double], height: Double
+        let drops: [Double]                                                              // per cell: its content's way down
     }
 
-    private func tracks(_ subviews: Subviews) -> Tracks {
-        let contents = subviews.dropFirst(grid.cells.count)
-        let sizes = contents.map { $0.sizeThatFits(.unspecified) }                       // max-content, as in the row layout
+    private func tracks(_ subviews: Subviews, _ proposal: ProposedViewSize) -> Tracks {
+        var grid = grid
+        // `width: 100%`: the table's own frame proposes the used width.
+        if grid.fills, let used = proposal.width, used.isFinite { grid.tableWidth = Double(used) }
+        var sizes = [CGSize](repeating: .zero, count: grid.cells.count)
+        for (view, layer) in zip(subviews, layers) {
+            if case .content(let i) = layer { sizes[i] = view.sizeThatFits(.unspecified) }  // max-content, as in the row layout
+        }
         let widths = TableSpanGrid.columnWidths(grid, natural: sizes.map { Double($0.width) },
                                                 spacing: spacing.horizontalPx)
-        let heights = TableSpanGrid.rowHeights(grid, natural: sizes.map { Double($0.height) },
-                                               spacing: spacing.verticalPx)
+        let high = sizes.map { Double($0.height) }
+        let heights = TableSpanGrid.rowHeights(grid, natural: high, spacing: spacing.verticalPx)
+        let drops = TableCellLayers.offsets(grid, natural: high, heights: heights, spacing: spacing.verticalPx)
         let x = TableSpanGrid.starts(widths, spacing: spacing.horizontalPx)
         let y = TableSpanGrid.starts(heights, spacing: spacing.verticalPx)
         return Tracks(xs: x.starts, widths: widths, width: x.extent,
-                      ys: y.starts, heights: heights, height: y.extent)
+                      ys: y.starts, heights: heights, height: y.extent, drops: drops)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let t = tracks(subviews)
+        let t = tracks(subviews, proposal)
         return CGSize(width: t.width, height: t.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let t = tracks(subviews)
-        for (i, cell) in grid.cells.enumerated() {
-            let lastCol = cell.col + cell.colSpan - 1, lastRow = cell.row + cell.rowSpan - 1
-            let origin = CGPoint(x: bounds.minX + CGFloat(t.xs[cell.col]),
-                                 y: bounds.minY + CGFloat(t.ys[cell.row]))
-            let right = t.xs[lastCol] + t.widths[lastCol]
-            let bottom = t.ys[lastRow] + t.heights[lastRow]
-            // The box takes the whole area; the content keeps its own size.
-            subviews[i].place(at: origin, anchor: .topLeading,
-                              proposal: ProposedViewSize(width: CGFloat(right - t.xs[cell.col]),
-                                                         height: CGFloat(bottom - t.ys[cell.row])))
-            subviews[i + grid.cells.count].place(at: origin, anchor: .topLeading, proposal: .unspecified)
+        let t = tracks(subviews, proposal)
+        for (view, layer) in zip(subviews, layers) {
+            switch layer {
+            case .content(let i):                                                        // keeps its own size
+                let cell = grid.cells[i]
+                let y = t.ys[cell.row] + t.drops[i]
+                view.place(at: CGPoint(x: bounds.minX + CGFloat(t.xs[cell.col]), y: bounds.minY + CGFloat(y)),
+                           anchor: .topLeading, proposal: .unspecified)
+            case .box(let i), .lines(let i):                                             // takes the whole area
+                let cell = grid.cells[i]
+                let lastCol = cell.col + cell.colSpan - 1, lastRow = cell.row + cell.rowSpan - 1
+                let left = t.xs[cell.col], top = t.ys[cell.row]
+                let width = t.xs[lastCol] + t.widths[lastCol] - left
+                let height = t.ys[lastRow] + t.heights[lastRow] - top
+                view.place(at: CGPoint(x: bounds.minX + CGFloat(left), y: bounds.minY + CGFloat(top)),
+                           anchor: .topLeading,
+                           proposal: ProposedViewSize(width: CGFloat(width), height: CGFloat(height)))
+            }
         }
     }
 }
@@ -62,12 +78,17 @@ struct TableSpanLayout: Layout {
 /// The background and the borders of one cell; fills what it is proposed.
 struct TableCellBox: View {
     let cell: IRComponent
+    /// Collapsed borders are a layer of their own, above the blocks in the cells.
+    var ground = true, borders = true
 
     var body: some View {
         // The builder every component goes through, so colours resolve alike.
         let style = StyleBuilder.build(from: cell.properties)
         Color.clear
-            .engineBackgroundColor(style.color)
-            .engineBorderSides(style.borderSides, radius: style.borderRadius)
+            .engineBackgroundColor(ground ? style.color : nil)
+            .engineBoxShadow(ground ? style.boxShadow : nil, radius: style.borderRadius,
+                             borderBands: AllBordersConfig.bandInsets(style.borderSides))
+            .engineBorderSides(borders ? style.borderSides : nil, radius: style.borderRadius,
+                               currentColor: style.text.color)
     }
 }

@@ -58,8 +58,16 @@ enum DecorationPropagation {
         // No range: the line covers the whole text of whatever child draws it.
         // No size either: a block child's own line box is the decorating box
         // (§2.1), so thickness and position follow the child's font.
-        return received + MemberDecorationLines.declared(tag: component.meta?.sourceTag, properties: properties,
-                                                         style: InlineSpanRing.Style(ink: ink))
+        let own = MemberDecorationLines.declared(tag: component.meta?.sourceTag, properties: properties,
+                                                 style: InlineSpanRing.Style(ink: ink))
+        // Wave 58: a wire line over the whole text carries the box's own
+        // `text-decoration-color` (§2.2); it goes down with the line.
+        let wire = DecorationWire.decorationLines(
+            from: component.meta?.decorations?.filter { $0.start == nil && $0.end == nil }) ?? []
+        return received + own.map { line in
+            guard let color = wire.last(where: { $0.kind == line.kind })?.color else { return line }
+            return DecorationColorOps.DecorationLine(kind: line.kind, color: color, extent: line.extent)
+        }
     }
 }
 

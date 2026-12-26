@@ -62,6 +62,17 @@ test('no space where it would show twice or open a line', () => {
     assert.equal(text(`${TWO} div { display: ${d} }`), 'words', d);
   }
   assert.equal(text(`${TWO} div { display: inline-block }`), ' words');
-  // A box a native runtime may leave out (css-cascade/scope-pseudo-element has such boxes).
+  // A box a native runtime may leave out.
   assert.equal(text('div::before { content: "B"; display: inline-block; width: 5px }'), 'words');
+});
+
+test('scope-pseudo-element: a sized inline-block box is a member of the line too', () => {
+  const box = 'display: inline-block; width: 20px; height: 20px; background-color: tomato';
+  const text = (html, css) => built(html, css).t__0._text;
+  assert.equal(text('<main>\n  Foo\n</main>', `main::before { content: "B"; ${box} }`), ' Foo');
+  assert.equal(text('<main>\n  Foo\n</main>', `main::after { content: "A"; ${box} }`), 'Foo ');
+  // Shapes the natives do not draw on the line: more words, an empty box, or one with a margin.
+  assert.equal(text('<main> Foo </main>', `main::before { content: ""; ${box} }`), 'Foo');
+  assert.equal(text('<main> Foo bar </main>', `main::before { content: "B"; ${box} }`), 'Foo bar');
+  assert.equal(text('<main> Foo </main>', `main::before { content: "B"; margin: 1px; ${box} }`), 'Foo');
 });

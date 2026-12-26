@@ -40,8 +40,7 @@ final class UAWidgetsTests: XCTestCase {
         // The accent-color-visited target: accent box + white check.
         XCTAssertEqual(pins(.init(kind: .checkbox, checked: true)), [
             "fillRRect 0 0 13 13 2 #FF0075FF",
-            "line 3.25 6.75 5.25 8.75 1.6 #FFFFFFFF",
-            "line 5.25 8.75 9.75 4.25 1.6 #FFFFFFFF",
+            "polyline 2.6 6.5 5.2 9.1 10.4 2.6 2 #FFFFFFFF",
         ])
         // accent-color: red — the fill takes the resolved accent.
         XCTAssertEqual(pins(.init(kind: .checkbox, checked: true, accent: 0xFFFF0000)).first,
@@ -56,8 +55,8 @@ final class UAWidgetsTests: XCTestCase {
         ])
         XCTAssertEqual(pins(.init(kind: .radio, checked: true)), [
             "fillCircle 6.5 6.5 6.5 #FF0075FF",
-            "fillCircle 6.5 6.5 4.75 #FFFFFFFF",
-            "fillCircle 6.5 6.5 3 #FF0075FF",
+            "fillCircle 6.5 6.5 5.5 #FFFFFFFF",
+            "fillCircle 6.5 6.5 3.9 #FF0075FF",
         ])
     }
 
@@ -72,19 +71,26 @@ final class UAWidgetsTests: XCTestCase {
         ])
         // 153x21 field with left-aligned value.
         XCTAssertEqual(pins(.init(kind: .textfield, label: "input-text")), [
-            "fillRect 0 0 153 21 #FFFFFFFF",
-            "strokeRect 0.5 0.5 152 20 #FF767676",
+            "fillRRect 0 0 153 21 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 152 20 2 #FF767676",
             "label 'input-text' 4 15 13.33 ua #FF000000",
         ])
         // 183x36 (the wave-22 ref-probed W3 atom box) area + MONOSPACE
-        // content on baseline 15 + the re-fitted resize-grip diagonals
-        // (ref long arm 190.5,71.5 → 196.5,65.5).
+        // content on baseline 15 + the resize grip's ten pixels (wave 58).
         XCTAssertEqual(pins(.init(kind: .textarea, label: "textarea")), [
-            "fillRect 0 0 183 36 #FFFFFFFF",
-            "strokeRect 0.5 0.5 182 35 #FF767676",
+            "fillRRect 0 0 183 36 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 182 35 2 #FF767676",
             "label 'textarea' 3 15 13.33 mono #FF000000",
-            "line 174.5 33.5 180.5 27.5 1 #FF767676",
-            "line 178.5 33.5 180.5 31.5 1 #FF767676",
+            "fillRect 173 32 1 1 #FF666666",
+            "fillRect 174 31 1 1 #FF666666",
+            "fillRect 175 30 1 1 #FF666666",
+            "fillRect 176 29 1 1 #FF666666",
+            "fillRect 177 28 1 1 #FF666666",
+            "fillRect 178 27 1 1 #FF666666",
+            "fillRect 179 26 1 1 #FF666666",
+            "fillRect 177 32 1 1 #FF666666",
+            "fillRect 178 31 1 1 #FF666666",
+            "fillRect 179 30 1 1 #FF666666",
         ])
     }
 
@@ -92,63 +98,62 @@ final class UAWidgetsTests: XCTestCase {
         // A-RC3 — 129x21 atom box now carrying the UA 2px margins, so
         // the track ink sits at (x1,y6) inside it: with the box at abs
         // x18 the ink lands abs x19..146 × y134..142, exactly the ref
-        // bands. f=0.5 → thumb cx = 1 + 8 + 0.5×111 = 64.5, i.e. abs
-        // 82.5 — the ref thumb's measured centre. Accent fill left of
-        // the thumb paints OVER the stroke.
+        // bands. f=0.5 → thumb left = 1 + 0.5×111 = 56.5, on a whole
+        // pixel 57 → centre 65. The half-transparent edge paints OVER
+        // the accent fill (wave 58).
         XCTAssertEqual(pins(.init(kind: .range, fraction: 0.5)), [
             "fillRRect 1 6 127 8 4 #FFEFEFEF",
-            "strokeRRect 1.5 6.5 126 7 4 #FFB2B2B2",
-            "fillRRect 1 6 63.5 8 4 #FF0075FF",
-            "fillCircle 64.5 10 8 #FF0075FF",
+            "fillRRect 1 6 64 8 4 #FF0075FF",
+            "strokeRRect 1.5 6.5 126 7 4 #80767676",
+            "fillCircle 65 10 8 #FF0075FF",
         ])
-        // Progress (160x16 gauge box, ink centered y4) + the fix-4
-        // #B2B2B2 hairline (ref edge rows y159/y166): value=0.5 → 80px
-        // accent chunk covering the stroke; nil → bare stroked track.
+        // Progress (160x16 gauge box, ink centered y4): value=0.5 → 80px
+        // of accent with a square end, the half-transparent edge over it;
+        // nil → bare stroked track.
         XCTAssertEqual(pins(.init(kind: .progress, fraction: 0.5)), [
             "fillRRect 0 4 160 8 4 #FFEFEFEF",
-            "strokeRRect 0.5 4.5 159 7 4 #FFB2B2B2",
-            "fillRRect 0 4 80 8 4 #FF0075FF",
+            "fillRRect 0 4 8 8 4 #FF0075FF",
+            "fillRect 4 4 76 8 #FF0075FF",
+            "strokeRRect 0.5 4.5 159 7 4 #80767676",
         ])
         XCTAssertEqual(pins(.init(kind: .progress)), [
             "fillRRect 0 4 160 8 4 #FFEFEFEF",
-            "strokeRRect 0.5 4.5 159 7 4 #FFB2B2B2",
+            "strokeRRect 0.5 4.5 159 7 4 #80767676",
         ])
-        // Meter is not accent-driven — optimum green in the 80x16 box +
-        // the same hairline as the progress twin (its ref probe).
+        // Meter is not accent-driven — optimum green in the 80x16 box, 1px
+        // inside its own lighter edge.
         XCTAssertEqual(pins(.init(kind: .meter, fraction: 0.5, accent: 0xFFFF0000)), [
             "fillRRect 0 4 80 8 4 #FFEFEFEF",
-            "strokeRRect 0.5 4.5 79 7 4 #FFB2B2B2",
-            "fillRRect 0 4 40 8 4 #FF00AA00",
+            "fillRRect 1 5 6 6 3 #FF107C10",
+            "fillRect 4 5 36 6 #FF107C10",
+            "strokeRRect 0.5 4.5 79 7 4 #FFCBCBCB",
         ])
     }
 
     func testColorMenulistListboxPins() {
-        // 50x27 (the W3 atom box) chrome frame + black swatch. fix 4:
-        // per-axis insets 5.5/6.5 → the ref's 39x14 swatch band
-        // (x209.5..248.5 × y131.5..145.5), not the old 4px/42x19.
+        // 50x27 (the W3 atom box) chrome frame + black 38x13 swatch with
+        // its own 1px edge (wave 58).
         XCTAssertEqual(pins(.init(kind: .color)), [
-            "fillRect 0 0 50 27 #FFEFEFEF",
-            "strokeRect 0.5 0.5 49 26 #FF767676",
-            "fillRect 5.5 6.5 39 14 #FF000000",
+            "fillRRect 0 0 50 27 2 #FFEFEFEF",
+            "strokeRRect 0.5 0.5 49 26 2 #FF767676",
+            "fillRect 5 6 40 15 #FF767676",
+            "fillRect 6 7 38 13 #FF000000",
         ])
-        // Menulist: "select" (42) + 4 + 16 = 62 wide. fix 4: the slab IS
-        // the 19px box (ref borders y132..150) and the arrow is a
-        // STROKED CHEVRON — A-RC4 re-fit: two 1.8px arms from
-        // (w−12.5, 7)/(w−6.5, 7) to the apex (w−9.5, 12), matching the
-        // ref chevron band y138..144; the ref shows white BETWEEN the
-        // arms (a filled triangle would be solid across). Box width is
-        // "select" (6×7 fake) + 5 inset + 17.42 trailing = 64.42.
+        // Menulist: ceil("select" = 42 fake) + 5 inset + 13 arrow band = 60;
+        // the arrow is one mitred 2px stroke that ends 3px from the edge.
         XCTAssertEqual(pins(.init(kind: .menulist, label: "select")), [
-            "fillRRect 0 0 64.42 19 2 #FFFFFFFF",
-            "strokeRRect 0.5 0.5 63.42 18 2 #FF767676",
+            "fillRRect 0 0 60 19 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 59 18 2 #FF767676",
             "label 'select' 5 14 13.33 ua #FF000000",
-            "line 51.92 7 54.92 12 1.8 #FF000000",
-            "line 54.92 12 57.92 7 1.8 #FF000000",
+            "polyline 49 7 53 11 57 7 2 #FF000000",
         ])
+        // The box is as wide as the widest option, not the shown one.
+        let wide = UAWidgetsGeometry.Spec(kind: .menulist, label: "one", options: ["one", "longer"])
+        XCTAssertEqual(UAWidgetsGeometry.intrinsicSize(spec: wide, measure: measure).w, 60)
         // Listbox: widest option + 6; height 70 (W3 box); rows advance 17.
         XCTAssertEqual(pins(.init(kind: .listbox, options: ["aa", "bbbb", "c", "dd", "eee"])), [
-            "fillRect 0 0 34 70 #FFFFFFFF",
-            "strokeRect 0.5 0.5 33 69 #FF767676",
+            "fillRRect 0 0 34 70 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 33 69 1.5 #FF767676",
             "label 'aa' 3 13 13.33 ua #FF000000",
             "label 'bbbb' 3 30 13.33 ua #FF000000",
             "label 'c' 3 47 13.33 ua #FF000000",
@@ -158,18 +163,34 @@ final class UAWidgetsTests: XCTestCase {
 
     func testFileImageHiddenPins() {
         // File: "Choose File" (11×7=77 fake) + 16 = 93 button; status
-        // one FILE_GAP later at 99.
+        // one FILE_GAP later at 97.
         XCTAssertEqual(pins(.init(kind: .file)), [
             "fillRRect 0 0 93 21 2 #FFEFEFEF",
             "strokeRRect 0.5 0.5 92 20 2 #FF767676",
             "label 'Choose File' 8 15 13.33 ua #FF000000",
-            "label 'No file chosen' 99 15 13.33 ua #FF000000",
+            "label 'No file chosen' 97 15 13.33 ua #FF000000",
         ])
-        // Image: alt/value text only; hidden: nothing at all.
-        XCTAssertEqual(pins(.init(kind: .image, label: "def")), ["label 'def' 0 13 13.33 ua #FF000000"])
+        // Image: the broken-image icon, then the alt/value text (wave 58);
+        // hidden: nothing at all.
+        let image = pins(.init(kind: .image, label: "def"))
+        XCTAssertEqual(image.first, "fillRect 0 0 11 1 #FF949494")      // the frame's top edge
+        XCTAssertEqual(image.last, "label 'def' 16 12 13.33 ua #FF000000")
         XCTAssertEqual(pins(.init(kind: .hidden)), [])
         let hidden = UAWidgetsGeometry.intrinsicSize(spec: .init(kind: .hidden), measure: measure)
         XCTAssertEqual(hidden.w, 0); XCTAssertEqual(hidden.h, 0)
+    }
+
+    /// The references of wave 58 in whole pixels: css-ui/appearance-auto-001 has
+    /// the select at x 258..310 (53 wide) and the file input of
+    /// appearance-auto-input-non-widget-001 is 253 wide whatever it says.
+    func testNaturalSizesWithTheRealControlFontAreChromiums() {
+        func size(_ spec: UAWidgetsGeometry.Spec) -> [CGFloat] {
+            let s = UAWidgetsGeometry.intrinsicSize(spec: spec, measure: UAWidgetView.measureLabel)
+            return [s.w, s.h]
+        }
+        XCTAssertEqual(size(.init(kind: .menulist, label: "select", options: ["select"])), [53, 19])
+        XCTAssertEqual(size(.init(kind: .menulist, label: "i", options: ["i", "a longer one"])), [93, 19])
+        XCTAssertEqual(size(.init(kind: .file)), [253, 21])
     }
 
     // MARK: - Widget identity (resolve twin table)
@@ -209,6 +230,19 @@ final class UAWidgetsTests: XCTestCase {
         XCTAssertFalse(UAWidgetsResolve.hasZeroUsedBox([try prop("Width", #""auto""#)]))
         XCTAssertFalse(UAWidgetsResolve.hasZeroUsedBox(
             [try prop("Width", #"{"type":"length","original":{"v":0,"u":"PERCENT"}}"#)]))
+    }
+
+    /// Wave 58 (L2 U11), css-position/containing-block-change-button: a button
+    /// around a green square. Must fail with `holdsBoxes` answering false.
+    func testAButtonWithElementsIsABox() throws {
+        let purple = try prop("BackgroundColor",
+                              #"{"srgb":{"r":0.5,"g":0,"b":0.5},"original":{"r":128,"g":0,"b":128}}"#)
+        let box = try comp(#"{"id":"b","name":"b","meta":{"sourceTag":"button"},"children":[{"id":"o","name":"o"}]}"#)
+        XCTAssertNil(UAWidgetsResolve.resolve(component: box, properties: [purple]))
+        // A label alone, and a button whose look the page leaves open, stay widgets.
+        let label = try comp(#"{"id":"l","name":"l","text":"b","meta":{"sourceTag":"button"}}"#)
+        XCTAssertEqual(UAWidgetsResolve.resolve(component: label, properties: [purple])?.kind, .button)
+        XCTAssertEqual(UAWidgetsResolve.resolve(component: box, properties: [])?.kind, .button)
     }
 
     func testKindTableFromWireShapes() throws {

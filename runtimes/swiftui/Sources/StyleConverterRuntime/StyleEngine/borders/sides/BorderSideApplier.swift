@@ -5,9 +5,9 @@
 //  Paints the border box. Three render paths, cheapest first:
 //
 //    1. No border          → identity.
-//    2. Uniform solid       → SwiftUI `.overlay(RoundedRectangle.stroke)`
-//                             — indistinguishable from `.border()` but
-//                             honours the border-radius overlay chain.
+//    2. Uniform solid       → a stroke of the square box, or the ring
+//                             between the two rounded edges
+//                             (RoundedBorderRing) when a radius is set.
 //    3. Uniform dashed/dotted WITH border-radius
 //                           → continuous strokeBorder perimeter along the
 //                             rounded shape (see usesRoundedDashPerimeter
@@ -25,6 +25,10 @@
 //                             from BOTH web and Android — per-side
 //                             strokes reset the pattern at every corner
 //                             like they do.
+//
+//  Since wave 58 each path can lie behind the content (`behindContent`), its
+//  place in CSS; see StyleBuilder.borderBehindContent for the boxes that keep
+//  the drawing on top.
 //
 //  Border-radius is forwarded via a BorderRadiusConfig so the stroke
 //  follows the rounded shape. Mixed per-side radii on a per-side border
@@ -51,6 +55,10 @@ struct BorderSideApplier: ViewModifier {
     // `.primary` (which painted the dots BLACK on iOS while web/Android
     // rendered them light — borders/003_C04 divergence).
     var currentColor: Color? = nil
+    // Wave 58 — paint the border BEHIND the content (CSS 2.1 Appendix E: a
+    // box's border is step 2, its descendants come later). StyleBuilder sets
+    // it wherever the content may lie over the band (borderBehindContent).
+    var behindContent = false
 
     // RC-B1 (wave 19, lane INK) — the corpus-v4.1 ink mode-split reaches
     // the border bottom-out: on the WPT white canvas a real page's inherit
@@ -83,6 +91,11 @@ struct BorderSideApplier: ViewModifier {
         Self.fallbackInk(currentColor: currentColor, wptCaptureMode: wptCaptureMode)
     }
 
+    /// Attach the border drawing on the side of the content the caller chose.
+    private func attach<Border: View>(_ border: Border, to content: Content) -> AnyView {
+        behindContent ? AnyView(content.background(border)) : AnyView(content.overlay(border))
+    }
+
     func body(content: Content) -> some View {
         // Fast path A — absent or empty.
         guard let cfg = config, cfg.hasAny else { return AnyView(content) }
@@ -97,16 +110,28 @@ struct BorderSideApplier: ViewModifier {
         // `?? .solid` default (retro A11#5: that default painted width-
         // only borders as solid bands on iOS while web/Android painted
         // nothing). Routing is mirrored by paintsAlongRoundedShape below.
-        if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid {
+        // Oval corners go to the ring below: a stroke's inner edge keeps its distance
+        // from the outer one, where css-backgrounds-3 §4.2 wants the oval of the two
+        // smaller radii (wave 58, L28).
+        if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid,
+           radius?.hasOvalCorner != true || radius?.isShaped == true {
             let colour = cfg.top.color ?? inheritedColor
-            return AnyView(
-                content.overlay(
-                    BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
-                        // `.stroke` centres on the path; inset by half so
-                        // the stroke lands on the inside edge (matches CSS).
-                        .strokeBorder(colour, lineWidth: w)
-                )
-            )
+            if let r = radius, r.isShaped {
+                // A corner shape's inner edge is not a stroke's width away
+                // from its outline (wave 58).
+                let band = CornerShapeBand(radius: r, from: 0, to: w)
+                return attach(band.fill(colour, style: FillStyle(eoFill: true)), to: content)
+            }
+            // Wave 58: a rounded band is the space between its two edges, not a
+            // stroke: one large corner leaves no room for the stroke's middle line.
+            if let r = radius, r.hasAny {
+                let ring = RoundedBorderRing(radius: r, width: w)
+                return attach(ring.fill(colour, style: FillStyle(eoFill: true)), to: content)
+            }
+            // `.stroke` centres on the path; inset by half so
+            // the stroke lands on the inside edge (matches CSS).
+            let shape = BorderRadiusShape(radius: BorderRadiusConfig())
+            return attach(shape.strokeBorder(colour, lineWidth: w), to: content)
         }
 
         // Fast path C — uniform dashed/dotted WITH a border-radius:
@@ -125,10 +150,10 @@ struct BorderSideApplier: ViewModifier {
             let colour = cfg.top.color ?? inheritedColor
             let shape = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
             let zoom = usedZoom
-            return AnyView(
-                // Wave 57: the reader gives the box size, which the closed
-                // line's length (and so its dash fit) depends on.
-                content.overlay(GeometryReader { geo in
+            // Wave 57: the reader gives the box size, which the closed
+            // line's length (and so its dash fit) depends on.
+            return attach(
+                GeometryReader { geo in
                     // strokeBorder insets by half the width so the
                     // pattern band sits inside the border box, same
                     // as the solid fast path above.
@@ -136,8 +161,16 @@ struct BorderSideApplier: ViewModifier {
                     let style = Self.roundedDashStrokeStyle(s, width: w, zoom: zoom,
                                                             lineLength: ClosedDashFit.length(of: line))
                     shape.strokeBorder(colour, style: style)
-                })
-            )
+                }, to: content)
+        }
+
+        // Wave 58 (L28): a rounded border, or one whose sides differ, is painted as a
+        // ring that follows the radius, with mitred corners.
+        // It knows quarter ellipses only: a shaped corner stays off it.
+        if radius?.isShaped != true,
+           BorderRingPlan.handles(cfg, rounded: radius?.hasAny == true, ink: inheritedColor) {
+            let edges = BorderRingPlan.edges(cfg, ink: inheritedColor)
+            return attach(BorderRingView(edges: edges, radius: radius), to: content)
         }
 
         // General path — Canvas draws each side independently. Covers
@@ -148,13 +181,10 @@ struct BorderSideApplier: ViewModifier {
         // corners (the pattern never resets), so the three corners after
         // the start drifted vs web/Android — both of which paint
         // per-side patterns that restart at each corner.
-        return AnyView(
-            content.overlay(
-                Canvas { ctx, size in
-                    drawPerSide(ctx: &ctx, size: size, cfg: cfg)
-                }
-            )
-        )
+        return attach(
+            Canvas { ctx, size in
+                drawPerSide(ctx: &ctx, size: size, cfg: cfg)
+            }, to: content)
     }
 
     // TRUE when this applier's OWN stroke already follows the rounded
@@ -162,11 +192,10 @@ struct BorderSideApplier: ViewModifier {
     // to look rounded. This is exactly body()'s routing: fast path B
     // (uniform solid with an explicit width → `strokeBorder` on
     // BorderRadiusShape) or fast path C (uniform dashed/dotted at a
-    // non-zero radius → the rounded strokeBorder perimeter). Everything
-    // else — per-side widths/colours/styles, double/groove/ridge/inset/
-    // outset, and a style-only uniform solid (Canvas path) — paints
-    // STRAIGHT full-length edges that today only look rounded because
-    // BorderRadiusApplier's clip cuts their corners. Consumed by
+    // non-zero radius → the rounded strokeBorder perimeter), or a border the
+    // ring painter draws (wave 58). Only a border that mixes dashed or dotted
+    // sides with others paints STRAIGHT full-length edges that look rounded
+    // because BorderRadiusApplier's clip cuts their corners. Consumed by
     // BorderRadiusApplier.clipsDescendants (retro R4) so the two appliers
     // can never disagree about which borders are self-rounding — the iOS
     // twin of Compose's BorderRadiusApplier.isUniformSolid gate. Internal
@@ -177,6 +206,8 @@ struct BorderSideApplier: ViewModifier {
         guard let cfg = cfg, cfg.hasAny else { return true }
         // Fast path B's exact predicate (explicit width, declared solid).
         if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid { return true }
+        // The ring painter follows the radii (wave 58, L28).
+        if radius?.hasAny == true, radius?.isShaped != true, BorderRingPlan.handles(cfg, rounded: true) { return true }
         // Fast path C's exact predicate (declared dashed/dotted + radius).
         return usesRoundedDashPerimeter(cfg: cfg, radius: radius)
     }
@@ -225,54 +256,19 @@ struct BorderSideApplier: ViewModifier {
         return StrokeStyle(lineWidth: w, dash: dash)
     }
 
-    // Dash intervals [on, off] in points for CSS `border-style: dashed`.
-    // Dashed painting is UA-defined (css-backgrounds-3 §3.2 only says
-    // "square-ended dashes"), so Chromium's painter is the cross-platform
-    // reference, and its on:off rhythm is width-dependent:
-    //   - Thick (w >= 3px): at the dashed fixture's w=5 Chromium paints
-    //     ≈10px on / 5px off (~11 dashes on a 160px edge) — a 2w:1w
-    //     rhythm. A fixed 6w:4w made native dashes 3x too long there.
-    //   - Thin (w < 3px): the 6w:4w tuning was measured against Chromium
-    //     at w=2 (12px on / 8px off ≈ 9 dashes on a 218px edge).
-    // The NOMINAL rhythm every dashed edge starts from — the per-edge
-    // fit below preserves this on:off ratio. `static` internal so
-    // XCTest (@testable) can pin the interval choice; the Android
-    // applier mirrors this rule (BorderSideApplier.kt).
-    // `zoom` (wave 57) is the CSS zoom the drawing is magnified by: the
-    // threshold is one of the USED width, so a 2px border under zoom 5 is a
-    // thick one (filter-effects/backdrop-filter-clip-radius-zoom). A zoom
-    // below 1 keeps the plain reading: the thin rhythm is itself too long
-    // (Chrome 155, the browser of the reference pictures, paints 6px on / 4px
-    // off at w=2), so no box is moved onto it.
+    // Nominal dash intervals [on, off] in points for CSS `border-style: dashed`
+    // — Chrome's rhythm, see BlinkDashRhythm.nominal. `static` internal so
+    // XCTest (@testable) can pin it; the Android applier mirrors it.
+    // `zoom` (wave 57) is the CSS zoom the drawing is magnified by.
     static func dashedIntervals(width w: CGFloat, zoom: CGFloat = 1) -> [CGFloat] {
-        w * max(1, zoom) >= 3 ? [w * 2, w] : [w * 6, w * 4]
+        BlinkDashRhythm.nominal(width: w, zoom: zoom)
     }
 
-    // Fit the nominal dashed rhythm to one edge of length `len` so the
-    // edge starts AND ends on a full dash. Chromium adjusts the
-    // dash/gap pair per edge so an integer number of dashes spans it
-    // exactly; painting the fixed nominal rhythm truncated the final
-    // dash mid-way at three of the four corners (the pattern phase
-    // never reset). n = max(1, round-half-up((len + gap) / (dash +
-    // gap))) full dashes — the numerator adds back the one trailing gap
-    // the last dash does not need — then both intervals scale by the
-    // single factor len / (n·dash + (n-1)·gap) so n dashes + (n-1) gaps
-    // == len exactly. floor(x+0.5) rounding matches the Android helper
-    // (kotlin.math.round is ties-to-even and disagreed on exact halves).
+    // The nominal rhythm fitted to one side of length `len`, so the side starts
+    // AND ends on a dash — see BlinkDashRhythm.fitted.
     static func fittedDashIntervals(length len: CGFloat, width w: CGFloat,
                                     zoom: CGFloat = 1) -> [CGFloat] {
-        // Nominal rhythm for this width — the ratio the fit preserves.
-        let nominal = dashedIntervals(width: w, zoom: zoom)
-        let dash = nominal[0]
-        let gap = nominal[1]
-        // Degenerate edge — nothing to fit against; keep the nominal.
-        guard len > 0 else { return nominal }
-        // Integer dash count closest to the nominal rhythm (min 1: an
-        // edge shorter than one dash paints one full dash, i.e. solid).
-        let n = max(1, Int(((len + gap) / (dash + gap) + 0.5).rounded(.down)))
-        // One shared stretch/shrink factor keeps the on:off proportion.
-        let scale = len / (CGFloat(n) * dash + CGFloat(n - 1) * gap)
-        return [dash * scale, gap * scale]
+        BlinkDashRhythm.fitted(length: len, width: w, zoom: zoom)
     }
 
     // Number of dots Chromium fits on a dotted edge of length `len` with
@@ -316,19 +312,10 @@ struct BorderSideApplier: ViewModifier {
         n > 1 ? (len - w) / CGFloat(n - 1) : 0
     }
 
-    // Blink's Color::Dark()/Light() two-tone palette for the 3D border
-    // styles (groove/ridge/inset/outset) — the arithmetic lives in
-    // BlinkBorderShade (one pure helper per platform, byte-parallel with
-    // Compose's BlinkBorderShade.kt — retro R6, audit A7#2): dark band =
-    // Color::Dark()'s subtractive max-channel model; light band = the
-    // declared colour unless box_border_painter.cc CalculateBorderStyleColor's
-    // contrast gate lifts it via Color::Light(). This entry point stays so
-    // every caller (the per-side Canvas renderer below, grooveRidgeBandColours,
-    // OutlineShadedRing, the XCTest pins) keeps one name for "the border
-    // palette". The pre-retro body lifted pure black only, while the Compose
-    // twin lifted every max-channel ≤ 0.33 base — the two natives DID drift
-    // for 0 < v ≤ 0.33 (the old "cannot drift" claim here was wrong), and
-    // neither matched Blink; both now call the same gate.
+    // Chrome's two tones for the 3D border styles; the rule is in
+    // BlinkBorderShade. This entry point stays so every caller (the per-side
+    // Canvas renderer below, grooveRidgeBandColours, OutlineShadedRing, the
+    // tests) keeps one name for it.
     static func shade(_ base: Color, light: Bool) -> Color {
         BlinkBorderShade.shade(base, light: light)
     }
@@ -542,16 +529,17 @@ struct BorderSideApplier: ViewModifier {
 extension View {
     func engineBorderSides(_ config: AllBordersConfig?,
                            radius: BorderRadiusConfig? = nil,
-                           currentColor: Color? = nil) -> some View {
+                           currentColor: Color? = nil,
+                           behindContent: Bool = false) -> some View {
         modifier(BorderSideApplier(config: config, radius: radius,
-                                   currentColor: currentColor))
+                                   currentColor: currentColor,
+                                   behindContent: behindContent))
     }
 
     /// CSS box model: content sits INSIDE the border band. The border
-    /// itself is painted as an `.overlay` stroke on the border box, so
-    /// without this inset the text/children start at the border box's
-    /// edge and the stroke paints OVER the first `width` points of
-    /// content — web/Android shift content inward by exactly the border
+    /// itself is painted on the border box, so without this inset the
+    /// text/children start at the border box's edge, on top of (or under)
+    /// the band — web/Android shift content inward by exactly the border
     /// width (CSS 2.1 §8.1: content edge = border edge + border width +
     /// padding). Attached innermost in applyStyle (before the CSS
     /// padding) so the total border-box width is unchanged when an

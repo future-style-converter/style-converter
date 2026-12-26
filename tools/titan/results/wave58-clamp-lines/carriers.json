@@ -1,0 +1,8 @@
+{
+  "U1-clamp-slice": {
+    "web": [],
+    "ios": ["wpt__css-overflow__line-clamp__block-ellipsis-004"],
+    "android": ["wpt__css-overflow__line-clamp__block-ellipsis-004"],
+    "wire": []
+  }
+}

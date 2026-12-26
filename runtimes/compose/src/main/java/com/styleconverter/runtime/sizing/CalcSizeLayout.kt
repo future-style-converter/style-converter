@@ -88,6 +88,10 @@ internal fun probeIntrinsics(
 internal class CalcSizePreferredModifier(
     private val rowAxis: Boolean,
     private val spec: CalcSizeValue,
+    // Wave 58 (L27): the size `aspect-ratio` gives this axis when the other one
+    // is definite. Every content size of such a box is that size (css-sizing-4
+    // §5.1), so it replaces the measured ones: calc-size-aspect-ratio-001/002.
+    private val ratioPx: Int? = null,
 ) : LayoutModifier {
 
     override fun MeasureScope.measure(
@@ -107,7 +111,8 @@ internal class CalcSizePreferredModifier(
         // REFUSED ⇒ no basis is knowable: measure with the constraints the
         // parent handed down — byte-for-byte the dropped-declaration
         // geometry this lane replaces (logged once by the probe).
-        val intrinsics = probeIntrinsics(measurable, rowAxis, crossHint, "preferred size")
+        val intrinsics = ratioPx?.let { it to it }
+            ?: probeIntrinsics(measurable, rowAxis, crossHint, "preferred size")
         if (intrinsics == null) {
             val placeable = measurable.measure(constraints)
             return layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
@@ -159,30 +164,30 @@ internal class CalcSizePreferredModifier(
     ): Int = if (!rowAxis) measurable.minIntrinsicWidth(height) // height lane: width passes through
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = true,
-        measurable.minIntrinsicWidth(height), measurable.maxIntrinsicWidth(height)))
+        ratioPx ?: measurable.minIntrinsicWidth(height), ratioPx ?: measurable.maxIntrinsicWidth(height)))
 
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurable: IntrinsicMeasurable, height: Int,
     ): Int = if (!rowAxis) measurable.maxIntrinsicWidth(height)
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = false,
-        measurable.minIntrinsicWidth(height), measurable.maxIntrinsicWidth(height)))
+        ratioPx ?: measurable.minIntrinsicWidth(height), ratioPx ?: measurable.maxIntrinsicWidth(height)))
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurable: IntrinsicMeasurable, width: Int,
     ): Int = if (rowAxis) measurable.minIntrinsicHeight(width) // width lane: height passes through
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = true,
-        measurable.minIntrinsicHeight(width), measurable.maxIntrinsicHeight(width)))
+        ratioPx ?: measurable.minIntrinsicHeight(width), ratioPx ?: measurable.maxIntrinsicHeight(width)))
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurable: IntrinsicMeasurable, width: Int,
     ): Int = if (rowAxis) measurable.maxIntrinsicHeight(width)
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = false,
-        measurable.minIntrinsicHeight(width), measurable.maxIntrinsicHeight(width)))
+        ratioPx ?: measurable.minIntrinsicHeight(width), ratioPx ?: measurable.maxIntrinsicHeight(width)))
 }
 
 /** Factory helper so SizingApplier reads declaratively. */
-internal fun Modifier.calcSizePreferred(rowAxis: Boolean, spec: CalcSizeValue): Modifier =
-    this.then(CalcSizePreferredModifier(rowAxis, spec))
+internal fun Modifier.calcSizePreferred(rowAxis: Boolean, spec: CalcSizeValue, ratioPx: Int? = null): Modifier =
+    this.then(CalcSizePreferredModifier(rowAxis, spec, ratioPx))

@@ -60,11 +60,15 @@ internal fun FloatAvoidLayout(
         // rendering (content, line boxes, height) is what the frozen path drew.
         // Wave 56 (L13 U4): an auto-width flow-root gets the gap instead, and its
         // own §10.3.3 fill then makes the gap its border-box width.
-        val bfcMax = if (shape.bfcFillsGap && constraints.hasBoundedWidth) FloatAvoidAutoBfc.usedWidth(
+        val bfcMax = if (shape.solved != null) (shape.solved.bfcWidthPx * density).roundToInt()
+        else if (shape.bfcFillsGap && constraints.hasBoundedWidth) FloatAvoidAutoBfc.usedWidth(
             containerWidth = shape.containerWidthPx?.let { it * density } ?: constraints.maxWidth.toDouble(),
             floatWidth = floats[0].width.toDouble(), scale = density.toDouble(),
         ).roundToInt() else constraints.maxWidth
-        val bfc = measurables[k].measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = bfcMax))
+        // Wave 58 (L8 U1): an inline box of unbreakable text measures UNBOUNDED, so the plan
+        // can tell whether its one line fits beside the float (CSS 2.1 §9.5) or goes below it.
+        val bfc = if (shape.bfcIsInlineBox) measurables[k].measure(Constraints())
+            else measurables[k].measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = bfcMax))
         // Incoming width: the Column's content width (bounded in block flow);
         // the unbounded fallback is the widest child, like a shrink-to-fit box.
         val incoming = if (constraints.hasBoundedWidth) constraints.maxWidth.toDouble()
@@ -80,6 +84,7 @@ internal fun FloatAvoidLayout(
             incomingWidth = incoming,
             bfcHeight = bfc.height.toDouble(),
             scale = density.toDouble(),
+            bfcInlineSize = if (shape.bfcIsInlineBox) bfc.width.toDouble() else null,
         )
         // Report the content width the Column offered (a block box fills its
         // containing block) and the §10.6.3 height, inside the envelope.

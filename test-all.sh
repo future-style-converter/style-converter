@@ -1181,7 +1181,7 @@ else
     # Launch in its own process group so we can kill the whole tree (npx ->
     # node -> vite -> esbuild helpers) in one `kill -TERM -$PID`. Without
     # this, `kill $VITE_PID` only kills the outer subshell and orphans vite.
-    ( cd "$WEB_DIR" && exec npx vite --port "$WEB_PORT" >/tmp/vite.log 2>&1 ) &
+    ( cd "$WEB_DIR" && HARNESS_NO_WATCH=1 exec npx vite --port "$WEB_PORT" >/tmp/vite.log 2>&1 ) &
     VITE_PID=$!
     # Defensive cleanup on EXIT, SIGINT, SIGTERM, SIGHUP so Ctrl-C or any
     # abnormal termination doesn't leave vite squatting on the port.

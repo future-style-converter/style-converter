@@ -72,12 +72,26 @@ enum UAWidgetBlockLine {
 
     /// The extra space this lane inserts around a block-context widget
     /// replica, in CSS px: `topPx` above the painted border box, `bottomPx`
-    /// below it. The renderer adds both INSIDE the widget component's box,
+    /// below it, `startPx` before it. The renderer adds both INSIDE the widget component's box,
     /// so the block advance becomes wireMarginTop + top + H + bottom +
     /// wireMarginBottom = the line box height.
     struct Lead: Equatable {
         let topPx: Double
         let bottomPx: Double
+        var startPx: Double = 0
+    }
+
+    /// The UA `margin-left` of a lone control (Blink html.css: `margin: 2px`
+    /// on a range, `3px 3px 3px 4px` on a checkbox, `3px 3px 0 5px` on a
+    /// radio). Wave 58: the lead had only the block half of these margins, so
+    /// the three stood at the line's very edge.
+    private static func startMarginPx(_ kind: UAWidgetIntrinsics.Kind) -> Double {
+        switch kind {
+        case .range: return 2
+        case .checkbox: return 4
+        case .radio: return 5
+        default: return 0
+        }
     }
 
     /// `(lineHeightPx, topLeadPx)` for a lone block-context widget, or nil
@@ -115,6 +129,10 @@ enum UAWidgetBlockLine {
         // 20. Ref meter box 349 (ink 353 = box + the plan's 4px inset)
         // against row top 346; progress box 369 against row top 366.
         case .meter, .progress: return (20.0, 3.0)
+        // Wave 58, measured: a 16px icon whose bottom is the text's descent,
+        // and the file input's button on the shared baseline.
+        case .image: return (20.0, 4.0)
+        case .file: return (22.0, 1.0)
         }
     }
 
@@ -154,7 +172,9 @@ enum UAWidgetBlockLine {
                         hasWireHeight: Bool,
                         wireMarginTopPx: Double,
                         wireMarginBottomPx: Double,
-                        horizontalWritingMode: Bool = true) -> Lead? {
+                        horizontalWritingMode: Bool = true,
+                        // Is a `margin-left` on the wire? It then replaces the UA one.
+                        hasWireMarginLeft: Bool = false) -> Lead? {
         // Conservative gate — a wire-pinned box owns its own geometry.
         if hasWireHeight { return nil }
         // AXIS gate (wave-38 lane N1, device-measured). Every constant in
@@ -174,16 +194,10 @@ enum UAWidgetBlockLine {
         // their own line-box lead is REPORTED as unsolved, not guessed at
         // with a horizontal number.
         if !horizontalWritingMode { return nil }
-        // The three input types whose "widget" is deliberately none
-        // (appearance-auto-input-non-widget-001): they paint special
-        // content, not a UA control box, so the control line box does not
-        // describe them. UAWidgetIntrinsics.kind folds them into
-        // .textField (the HTML invalid-type default), which would be the
+        // A hidden input has no box at all. UAWidgetIntrinsics.kind folds it
+        // into .textField (the HTML invalid-type default), which would be the
         // wrong 21px box here — veto explicitly instead of inheriting it.
-        switch typeAttr?.lowercased() {
-        case "hidden", "image", "file": return nil
-        default: break
-        }
+        if typeAttr?.lowercased() == "hidden" { return nil }
         // Identity → kind → the ref-probed line box for that kind.
         let kind = UAWidgetIntrinsics.kind(tag: tag, typeAttr: typeAttr, multiple: multiple)
         guard let box = lineBox(kind) else { return nil }
@@ -201,7 +215,8 @@ enum UAWidgetBlockLine {
         let bottom = max(0.0, box.lineHeightPx - wireMarginTopPx - top - heightPx - wireMarginBottomPx)
         // A zero lead is a no-op for the renderer — report it as nil so the
         // frozen composition stays byte-identical on those rows.
-        if top == 0.0 && bottom == 0.0 { return nil }
-        return Lead(topPx: top, bottomPx: bottom)
+        let start = hasWireMarginLeft ? 0.0 : startMarginPx(kind)
+        if top == 0.0 && bottom == 0.0 && start == 0.0 { return nil }
+        return Lead(topPx: top, bottomPx: bottom, startPx: start)
     }
 }

@@ -1,6 +1,7 @@
 package com.styleconverter.runtime.borders.radius
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,6 +18,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.behindContentBorder
 import com.styleconverter.runtime.borders.sides.AllBordersConfig
+import com.styleconverter.runtime.borders.sides.BorderRingPlan
+import com.styleconverter.runtime.borders.sides.BorderSideApplier
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
 
 /**
@@ -75,11 +78,24 @@ object BorderRadiusApplier {
      * disagree about the corner geometry.
      */
     internal fun shapeFor(config: BorderRadiusConfig): Shape {
+        // css-borders-4 corner shapes: no rounded rectangle, so a path of its own.
+        if (config.isShaped) return CornerShapedBox(config)
         // Circular fast path: the built-in RoundedCornerShape is the cheapest
         // and most-tested Shape; use it whenever every corner is x==y AND no
         // corner carries a paint-time percentage axis (fractions need the
         // custom Shape below to resolve against the laid-out size).
         if (config.isCircular && !config.hasFraction) {
+            // Wave 58 (L44): a RoundedCornerShape swaps its sides under RTL. Physical corners
+            // must not; without a difference between the sides there is nothing to swap.
+            val sidesDiffer = config.topStart != config.topEnd || config.bottomStart != config.bottomEnd
+            if (sidesDiffer && !config.flowRelative) {
+                return AbsoluteRoundedCornerShape(
+                    topLeft = config.topStart.first,
+                    topRight = config.topEnd.first,
+                    bottomRight = config.bottomEnd.first,
+                    bottomLeft = config.bottomStart.first
+                )
+            }
             return RoundedCornerShape(
                 topStart = config.topStart.first,
                 topEnd = config.topEnd.first,
@@ -143,7 +159,8 @@ object BorderRadiusApplier {
         // layer (see the truth-table bullet above); legacy owns that order.
         if (hasPartialOpacity) return false
         // Border must be self-paintable: none, or the uniform-solid band.
-        return !sides.hasBorders || isUniformSolid(sides)
+        // Any border the ring painter draws follows the radii too (wave 58, L28).
+        return !sides.hasBorders || isUniformSolid(sides) || BorderRingPlan.handles(sides, rounded = true)
     }
 
     /**
@@ -203,7 +220,13 @@ object BorderRadiusApplier {
         }
         // Rounded uniform border band, only when the gate proved the border
         // is the uniform-solid kind this primitive renders exactly.
-        if (sides.hasBorders && isUniformSolid(sides)) {
+        // Oval corners go to the ring as well: a stroke's inner edge keeps its distance from the
+        // outer one, where §4.2 wants the oval of the two smaller radii (wave 58, L28).
+        // It knows round corners only: a shaped corner keeps the band of behindContentBorder (CornerShapedBox).
+        val circular = radius.isShaped || (radius.isCircular && !radius.hasFraction)
+        if (sides.hasBorders && !(isUniformSolid(sides) && circular)) {
+            result = BorderSideApplier.applyBorders(result, sides, behindContent = true, radius = radius)
+        } else if (sides.hasBorders && isUniformSolid(sides)) {
             // Same defaults as BorderSideApplier's uniform fast path
             // (width 1px, color black) so mode choice never changes the
             // resolved band; painted behind the content (L6 U1, see kdoc).
@@ -234,10 +257,9 @@ private class EllipticalCornerShape(
         layoutDirection: LayoutDirection,
         density: Density
     ): Outline {
-        // Resolve logical start/end to physical left/right at paint time —
-        // this matches how RoundedCornerShape handles RTL, so our custom
-        // shape behaves consistently with the rest of the style engine.
-        val ltr = layoutDirection == LayoutDirection.Ltr
+        // Resolve start/end to left/right at paint time: physical corners stay
+        // where they are, flow-relative ones swap under RTL.
+        val ltr = config.startIsLeft(layoutDirection == LayoutDirection.Ltr)
 
         // Convert each corner to pixel CornerRadius(x, y). A percentage
         // axis (carried as a 0..1 fraction) resolves against the box's

@@ -142,7 +142,11 @@ object ScriptRunSegmenter {
         while (i < text.length) {
             val cp = text.codePointAt(i)
             val width = Character.charCount(cp)  // 2 for a surrogate pair
-            val s = scriptOf(cp)
+            // Wave 58 (L25 U12): U+200C and U+200D are Inherited (UAX #24), so
+            // they stay in the run they join. A run of their own hid the join
+            // from the shaper, and an Arabic letter before it took its final
+            // form (WPT css-text/hyphens/hyphenate-character-005).
+            val s = if (cp == 0x200C || cp == 0x200D) runScript ?: TextScript.DEFAULT else scriptOf(cp)
             if (runScript == null) {
                 runScript = s
             } else if (s != runScript) {

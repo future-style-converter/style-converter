@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
+import com.styleconverter.runtime.borders.radius.CornerShapedBox
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -80,8 +81,11 @@ internal class BehindContentBorderNode(private var width: Dp, private var brush:
         // androidx `drawContentWithoutBorder`: an invalid width/size paints content only.
         val g = bandGeometry(width.toPx(), width == Dp.Hairline, size)
             ?: return onDrawWithContent { drawContent() }
+        // A corner shape's inner edge is not a stroke's width away from its outline: fill the ring.
+        val ring = (shape as? CornerShapedBox)?.band(size, g.strokePx, layoutDirection, this)
         // The same Outline androidx strokes: shape, size, direction, density.
-        val band = bandPainter(g, brush, shape.createOutline(size, layoutDirection, this))
+        val band: DrawScope.() -> Unit = if (ring != null) ({ drawPath(ring, brush) })
+        else bandPainter(g, brush, shape.createOutline(size, layoutDirection, this))
         // The ONE behavioural change: band first, then the children (§E.2).
         return onDrawWithContent { drawInOrder(band = { band() }, content = { drawContent() }) }
     }

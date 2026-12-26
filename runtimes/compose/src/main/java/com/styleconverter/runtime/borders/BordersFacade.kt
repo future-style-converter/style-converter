@@ -7,6 +7,7 @@ import com.styleconverter.runtime.borders.outline.OutlineExtractor
 import com.styleconverter.runtime.borders.radius.BorderRadiusApplier
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.borders.radius.BorderRadiusExtractor
+import com.styleconverter.runtime.borders.radius.CornerShapesExtractor
 import com.styleconverter.runtime.borders.sides.AllBordersConfig
 import com.styleconverter.runtime.borders.sides.BorderSideApplier
 import com.styleconverter.runtime.borders.sides.BorderSideExtractor
@@ -88,16 +89,17 @@ object BordersFacade {
      * @return Modified modifier with borders and radius applied.
      */
     fun apply(modifier: Modifier, config: BordersConfig, sidesBehindContent: Boolean = false): Modifier {
-        var result = modifier
+        // The outline stands outside the box, so it goes OUTER of the radius clip
+        // (wave 58, L25 U8): inner of it, the clip cut the ring away.
+        var result = OutlineApplier.applyOutline(modifier, config.outline, config.radius)
 
         // Apply radius first (clip)
         result = BorderRadiusApplier.applyRadius(result, config.radius)
 
         // Then apply borders (unless the caller paints them behind content)
-        if (!sidesBehindContent) result = BorderSideApplier.applyBorders(result, config.sides)
-
-        // Apply outline (drawn outside the element)
-        result = OutlineApplier.applyOutline(result, config.outline)
+        // The ring follows the radius the clip above just cut at (wave 58, L28).
+        if (!sidesBehindContent) result = BorderSideApplier.applyBorders(
+            result, config.sides, radius = config.radius, outerIsClipped = config.radius.hasRadius)
 
         return result
     }
@@ -118,7 +120,8 @@ object BordersFacade {
      */
     fun applySidesBehindContent(modifier: Modifier, config: BordersConfig): Modifier =
         // Same side painter, band first (BorderSideApplier's behindContent).
-        BorderSideApplier.applyBorders(modifier, config.sides, behindContent = true)
+        BorderSideApplier.applyBorders(modifier, config.sides, behindContent = true,
+            radius = config.radius, outerIsClipped = config.radius.hasRadius)
 
     /**
      * Check if a property type is a border-related property.
@@ -129,14 +132,12 @@ object BordersFacade {
     fun isBorderProperty(type: String): Boolean {
         // Handle shorthand properties
         if (type == "BorderWidth" || type == "BorderStyle" || type == "BorderColor") return true
-        // L4 corner-shape extensions: `BorderBoundary` (CSS Borders 4)
-        // selects which painted edge the radius clips to (border vs
-        // padding box); `CornerShape` (CSS Borders 4) lets each corner
-        // be a notch / scoop / bevel rather than a round. We claim them
-        // here so the coverage audit sees them as known on Android even
-        // though we currently round them down to the standard rounded
-        // border-box (no spec-shape-aware renderer yet).
-        if (type == "BorderBoundary" || type == "CornerShape") return true
+        // `BorderBoundary` (CSS Borders 4) selects which painted edge the
+        // radius clips to (border vs padding box). We claim it here so the
+        // coverage audit sees it as known on Android; nothing draws it.
+        if (type == "BorderBoundary") return true
+        // The corner shapes are read with the radii (CornerShapesExtractor).
+        if (CornerShapesExtractor.isCornerShape(type)) return true
 
         // Handle outline properties
         if (OutlineExtractor.isOutlineProperty(type)) return true

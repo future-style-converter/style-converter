@@ -142,8 +142,10 @@ object AbsposGridArea {
             // Physical on a horizontal inline axis, start on a vertical one (§4.2).
             "LEFT" -> (if (x && reversed) 1.0 else 0.0) to safe
             "RIGHT" -> (if (x && !reversed) 1.0 else 0.0) to safe
-            // §4.2 fallback of the baseline positions; the pages show the container's end for `last`.
-            "LAST_BASELINE" -> 1.0 to true
+            // §4.2 names `safe end` for `last baseline`, but the static position never
+            // applies the safety: Chrome and the reference pages (a plain `alignEnd`)
+            // let a mark that does not fit pass the start edge.
+            "LAST_BASELINE" -> 1.0 to false
             // start, flex-start, normal, stretch, baseline.
             else -> 0.0 to safe
         }

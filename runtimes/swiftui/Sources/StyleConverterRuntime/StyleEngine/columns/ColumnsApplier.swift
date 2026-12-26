@@ -167,7 +167,8 @@ enum ColumnsApplier {
                                                gapPx: gapPx,
                                                childProperties: childProperties,
                                                ctx: ctx,
-                                               blockRtl: verticalBlockRtl) {
+                                               blockRtl: verticalBlockRtl,
+                                               wptCaptureMode: wptCaptureMode) {
                 return plan
             }
             PropertyTracker.logOnce(

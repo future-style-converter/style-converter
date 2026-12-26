@@ -105,6 +105,15 @@ enum UAWidgetsResolve {
         return ch(a) << 24 | ch(r) << 16 | ch(g) << 8 | ch(b)
     }
 
+    /// Wave 58 (lane L2, U11): is this `<button>` a box with elements in it? The
+    /// widget draws only a label, so the elements were lost (css-position/
+    /// containing-block-change-button). Such a button is drawn as a plain box
+    /// when its own background says how it looks; without one it stays a widget.
+    static func holdsBoxes(_ component: IRComponent, _ properties: [IRProperty]) -> Bool {
+        let hasChildren = !(component.children ?? []).isEmpty
+        return hasChildren && properties.contains { $0.type == "BackgroundColor" }
+    }
+
     /// Full resolve: nil unless (a) the tag+attrs identify a widget AND
     /// (b) appearance computes to a native look (non-widget input types
     /// skip the appearance gate — no widget to devolve). The caller (the
@@ -121,6 +130,7 @@ enum UAWidgetsResolve {
         // not appearance-controlled (see kindFor).
         let special = kind == .hidden || kind == .image || kind == .file
         if !special && !appearanceIsNative(properties) { return nil }
+        if kind == .button && holdsBoxes(component, properties) { return nil }
         // Wave 52 lane L8 (M-G) — the ZERO-BOX gate. css-sizing-3 §5.1 / CSS
         // 2.1 §10.2: a used `width` or `height` of 0px is a real box of zero
         // extent, and a replaced element's content is painted INSIDE that
@@ -268,7 +278,9 @@ enum UAWidgetsResolve {
     ///    the table's lead instead of being added twice.
     /// Twin: Kotlin UAWidgetsResolve.blockLead(component).
     static func blockLead(component: IRComponent,
-                          properties: [IRProperty]) -> UAWidgetBlockLine.Lead? {
+                          properties: [IRProperty],
+                          // Set by UADeclaredControlLead only, which puts the lead outside the box.
+                          heightIsNatural: Bool = false) -> UAWidgetBlockLine.Lead? {
         UAWidgetBlockLine.leadFor(
             tag: component.meta?.sourceTag?.lowercased(),
             typeAttr: component.meta?.attrs?.type,
@@ -276,10 +288,11 @@ enum UAWidgetsResolve {
             // Any Height declaration counts — auto/percentage/calc pin the
             // box just as firmly as a px value once the renderer honours
             // them, and this gate is deliberately the conservative one.
-            hasWireHeight: properties.contains { $0.type == "Height" },
+            hasWireHeight: !heightIsNatural && properties.contains { $0.type == "Height" },
             wireMarginTopPx: wireMarginPx(properties, "MarginTop"),
             wireMarginBottomPx: wireMarginPx(properties, "MarginBottom"),
-            horizontalWritingMode: isHorizontalWritingMode(properties))
+            horizontalWritingMode: isHorizontalWritingMode(properties),
+            hasWireMarginLeft: properties.contains { $0.type == "MarginLeft" || $0.type == "MarginInlineStart" })
     }
 
     /// True when this element's block axis is the y axis — the only case the

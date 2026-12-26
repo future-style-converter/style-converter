@@ -122,7 +122,7 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
         return "OOFCENSUS \(name) flow=\(split.flow.map(\.id)) hoisted=\(split.hoisted.map(\.id)) static=\(statics) keptFixed=\(kept)"
     }
 
-    func testP3TheCorpusMovesInExactlyTheSixOOFiosCarriers() throws {
+    func testP3TheCorpusMovesInExactlyTheFiveOOFiosCarriers() throws {
         let fm = FileManager.default
         // The corpus run of record (CorpusRun.swift: tools/titan/corpus-run-of-record.txt); skipped only where absent.
         try CorpusRun.skipUnlessPresent()
@@ -208,11 +208,45 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
             "wpt__css-view-transitions__auto-name-from-id-shadow.json",
         ]
         XCTAssertEqual(reExtracted57.subtracting(moved.map(String.init)), [], "every one of them still differs from the base")
-        let known = reExtracted.union(toThePage).union(reExtracted57)
+        // Wave 58 (lane L1, U2): `display: contents` makes no box, so `position` does nothing on it (css-display-3 §2.5):
+        // the relative element of these two is no containing block any more.
+        let contentsHosts: Set<String> = [
+            "wpt__css-display__display-contents-oof-001.json", "wpt__css-display__display-contents-oof-002.json",
+        ]
+        XCTAssertEqual(contentsHosts.subtracting(moved.map(String.init)), [], "both still move")
+        // Nor these: wave 58 re-extracted them (scrolled and scripted pages with their live positions, top layers).
+        // On wave57-final's documents, which hold the old form, the same code left all of them alone.
+        let reExtracted58: Set<String> = [
+            "wpt__css-anchor-position__anchor-center-scroll-001.json",
+            "wpt__css-anchor-position__anchor-fieldset-001.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-001.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-002.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-003.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-004.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-fallback.json",
+            "wpt__css-position__overlay__author-overlay-top-layer-removal.json",
+            "wpt__css-position__overlay__overlay-button-appearance.json",
+            "wpt__css-position__overlay__overlay-transition-backdrop-entry.json",
+            "wpt__css-position__overlay__overlay-transition-backdrop.json",
+            "wpt__css-position__overlay__overlay-transition-dialog.json",
+            "wpt__css-pseudo__backdrop-animate-002.json",
+            "wpt__css-pseudo__first-letter-of-html-root-refcrash.json",
+            "wpt__css-text-decor__text-decoration-propagation-04.json",
+            "wpt__css-view-transitions__dialog-in-top-layer-during-transition-new.json",
+            "wpt__css-view-transitions__dialog-in-top-layer-during-transition-old.json",
+            "wpt__css-view-transitions__empty-render-target-capture.json",
+            "wpt__css-view-transitions__escaped-name.json",
+            "wpt__css-view-transitions__hit-test-unpainted-element.json",
+            "wpt__css-view-transitions__hit-test-unrelated-element.json",
+            "wpt__css-view-transitions__inline-child-with-overflow-shadow.json",
+            "wpt__selectors__caret-color-visited-inheritance.json",
+        ]
+        XCTAssertEqual(reExtracted58.subtracting(moved.map(String.init)), [], "every one of them still differs from the base")
+        let known = reExtracted.union(toThePage).union(reExtracted57).union(reExtracted58).union(contentsHosts)
         XCTAssertEqual(moved.map(String.init).filter { !known.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__change-insets-inside-strict-containment-nested.json",
-            "wpt__css-position__position-fixed-scroll-nested-fixed.json",
+            // position-fixed-scroll-nested-fixed was here until wave 58 re-extracted it: its new form decides as the base did.
             "wpt__css-position__position-relative-003.json",
             "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",

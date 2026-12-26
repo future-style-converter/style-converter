@@ -49,14 +49,10 @@ import Foundation
 
 enum ListItemMarkerGate {
 
-    // TODO: FLOW_ROOT_LIST_ITEM (`flow-root list-item`) is a list item too
-    // (css-display-3 §2), but both predicates below compare with LIST_ITEM
-    // only. So such a box paints no marker of its own, and an `<li>` declaring
-    // it LOSES its marker (`displayTakesMarkerAway` returns true). Accept both
-    // keywords here and in the Kotlin twin, with device proof of the marker.
-
-    /// The wire keyword `display: list-item` computes to (schema 02-values).
-    private static let listItemKeyword = "LIST_ITEM"
+    /// The wire keywords of a list-item box (schema 02-values): `list-item`, and
+    /// `flow-root list-item`, the same box with a formatting context of its own
+    /// (css-display-3 §2) — accepted since wave 58 (L9 U5).
+    private static let listItemKeywords: Set<String> = ["LIST_ITEM", "FLOW_ROOT_LIST_ITEM"]
 
     /// Is this box a list item BY ITS OWN `display` (css-lists-3 §3.1)?
     ///
@@ -70,7 +66,7 @@ enum ListItemMarkerGate {
         var listItem = false
         for p in properties where p.type == "Display" {
             guard let keyword = ValueExtractors.extractKeyword(p.data) else { continue }
-            listItem = ValueExtractors.normalize(keyword) == listItemKeyword
+            listItem = listItemKeywords.contains(normalized(keyword))
         }
         return listItem
     }
@@ -110,7 +106,7 @@ enum ListItemMarkerGate {
         var takenAway = false
         for p in properties where p.type == "Display" {
             guard let keyword = ValueExtractors.extractKeyword(p.data) else { continue }
-            takenAway = ValueExtractors.normalize(keyword) != listItemKeyword
+            takenAway = !listItemKeywords.contains(normalized(keyword))
         }
         return takenAway
     }
@@ -200,6 +196,22 @@ enum ListItemMarkerGate {
         guard isListItemDisplay(properties) else { return false }
         guard sourceTag?.lowercased() != "li" else { return false }
         guard ownMarkerConfig(properties).position == .inside else { return false }
+        return !ownMarkerText(properties).isEmpty
+    }
+
+    /// The two-keyword CSS spelling keeps a space that the wire writes as `_`.
+    private static func normalized(_ keyword: String) -> String {
+        ValueExtractors.normalize(keyword).replacingOccurrences(of: " ", with: "_")
+    }
+
+    /// The `outside` half of `rendersOwnLeadingMarker`, wave 58 (L9 U5): this box
+    /// is a list item by its own `display` and its marker hangs before its border
+    /// edge. The conditions that need the whole component (clip, `::marker`
+    /// content, margins) are OwnOutsideMarker's.
+    static func hangsOwnMarker(sourceTag: String?, properties: [IRProperty]) -> Bool {
+        guard isListItemDisplay(properties) else { return false }
+        guard sourceTag?.lowercased() != "li" else { return false }
+        guard ownMarkerConfig(properties).position == .outside else { return false }
         return !ownMarkerText(properties).isEmpty
     }
 

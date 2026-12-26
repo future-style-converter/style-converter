@@ -25,6 +25,9 @@ struct DecorationRunMeasurer {
         self.base = base
     }
 
+    /// The characters of from..<to.
+    func text(_ from: Int, _ to: Int) -> [Character] { Array(chars[from..<to]) }
+
     /// Characters in the drawn string.
     var count: Int { chars.count }
 
@@ -51,6 +54,9 @@ struct DecorationRangeOverlay: View {
     let measurer: DecorationRunMeasurer
     /// The words an underline leaves free.
     let lowered: [DecorationInkSkip.Word]
+    /// The face of the letter at an offset, for the gaps around descenders; nil
+    /// where the line has none.
+    let inkFont: (Int) -> UIFont?
     /// Offsets of the run's text → offsets of the drawn string.
     let mapOffset: (Int) -> Int
     /// Top of each line box in the text's own space.
@@ -98,31 +104,18 @@ struct DecorationRangeOverlay: View {
         }
     }
 
-    private func row(_ band: DecorationRanges.Band, color: Color) -> some View {
-        let width = lineWidth(band.line)
-        // A negative inset draws outside the text and a Canvas clips, so the
-        // canvas is widened by the same amount on both sides.
-        let over = max(0, -band.left, band.left + band.width - width).rounded(.up)
-        let ops = DecorationOps.styleOps(left: band.left + over, top: 0, width: band.width,
-                                         thicknessPx: band.thickness, style: band.style)
-        return Canvas { context, _ in
-            for op in ops { context.fill(Self.path(op), with: .color(color)) }
-        }
-        .frame(width: width + over * 2, height: band.thickness)
-        // The line's own width again: centred, so the extra sticks out evenly.
-        .frame(width: width, height: band.thickness)
-        // The same placement the glyph lines get from `text-align`.
-        .frame(maxWidth: .infinity, alignment: alignment)
-        .offset(y: lineTop(band.line) + band.top)
+    private func gaps(_ band: DecorationRanges.Band) -> [DecorationInkGaps.Edges] {
+        guard band.kind == .underline else { return [] }
+        let start = lines[band.line].start
+        return DecorationInkGaps.gaps(
+            line: measurer.text(start, lines[band.line].to), span: (band.left, band.left + band.width),
+            top: band.top - paragraph.ascentPx.rounded(), thickness: band.thickness, style: band.style,
+            font: { inkFont(start + $0) }, width: { measurer.width(start + $0, start + $1) })
     }
 
-    private static func path(_ op: DecorationOps.Op) -> Path {
-        switch op {
-        case let .band(left, top, width, height):
-            return Path(CGRect(x: left, y: top, width: width, height: height))
-        case let .dot(centerX, centerY, radius):
-            let side = radius * 2
-            return Path(ellipseIn: CGRect(x: centerX - radius, y: centerY - radius, width: side, height: side))
-        }
+    private func row(_ band: DecorationRanges.Band, color: Color) -> some View {
+        DecorationLineCanvas(left: band.left, width: band.width, gaps: gaps(band), top: lineTop(band.line) + band.top,
+                             thickness: band.thickness, style: band.style, kind: band.kind, color: color,
+                             textWidth: lineWidth(band.line), alignment: alignment)
     }
 }

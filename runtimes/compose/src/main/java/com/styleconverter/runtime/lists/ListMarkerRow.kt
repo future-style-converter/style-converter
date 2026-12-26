@@ -139,11 +139,10 @@ object ListMarkerRow {
      * where [sharesSnappedLineGrid] is false and this function is
      * byte-identical to its wave-28 self.
      *
-     * KNOWN LIMIT, stated not silent: an item whose FIRST LINE sits below
-     * its box top (own top padding/margin) would need the baseline claim
-     * even under the grid; no marker row in the corpus has one (the
-     * counter-styles/css-lists items are bare text), and the honest fix
-     * there is the still-deferred B-RC3 part-3 custom layout.
+     * An item whose FIRST LINE sits below its box top needs the baseline
+     * claim even under the grid: the outside hang passes a grid as shared only
+     * when [firstLineIsAtTop] (wave 58). The Row does not ask yet; no `inside`
+     * item of the corpus starts lower.
      *
      * @param itemExposesTextBaseline does the item's principal box carry
      *   a first text baseline at all (see [itemExposesTextBaseline])?
@@ -158,6 +157,34 @@ object ListMarkerRow {
         sharesSnappedLineGrid: Boolean = false
     ): Boolean =
         itemExposesTextBaseline && !sharesSnappedLineGrid
+
+    /**
+     * Does [item]'s first line start at the top edge of its box?
+     *
+     * The marker stands on the item's first line (css-lists-3 §3.5), so a
+     * margin, padding or border above that line takes the marker down with it:
+     * WPT css-lists/change-list-style-type-002 has `<li><p>Two</p></li>` with
+     * the paragraph's 16px margin. Compose keeps that margin inside the item.
+     */
+    fun firstLineIsAtTop(item: IRComponent): Boolean {
+        // Its own padding or border stands above its text and its children.
+        if (hasSpaceAbove(item, TOP_PADDING_AND_BORDER)) return false
+        if (!item._text.isNullOrEmpty()) return true
+        val first = item.children.orEmpty()
+            .firstOrNull { !ComponentRenderer.isOutOfFlowChild(it.properties) } ?: return true
+        // A first box without text (an empty block) has the line below it.
+        return itemExposesTextBaseline(first) && !hasSpaceAbove(first, TOP_MARGIN) && firstLineIsAtTop(first)
+    }
+
+    private val TOP_MARGIN = setOf("MarginTop", "MarginBlockStart")
+    private val TOP_PADDING_AND_BORDER =
+        setOf("PaddingTop", "PaddingBlockStart", "BorderTopWidth", "BorderBlockStartWidth")
+
+    /** Any of [types] is declared other than zero; a length without px (em) counts. */
+    private fun hasSpaceAbove(box: IRComponent, types: Set<String>): Boolean = box.properties.any {
+        it.type in types && com.styleconverter.runtime.core.types.ValueExtractors
+            .extractDp(it.data)?.value != 0f
+    }
 
     /**
      * Does this list item render any IN-FLOW text, i.e. will its box carry

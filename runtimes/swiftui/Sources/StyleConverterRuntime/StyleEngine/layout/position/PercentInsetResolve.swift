@@ -122,17 +122,22 @@ enum PercentInsetResolve {
     /// Returns `legacy` untouched when nothing is a percentage, or when
     /// both channel axes are nil (the case-(b) guard in the header).
     ///
-    /// - TODO(wave-49 A7): the spec-true repair for case (b) is for a
-    ///   non-block-container ancestor to REPUBLISH its own containing
-    ///   block (CSS 2.1 §10.1) instead of writing nil; that lives in the
-    ///   renderer's `.environment(\.containingBlock…)` sites, not here.
+    /// `heightIsAuto` (wave 58, RelativeInsetBasis): the caller knows the block
+    /// container and its height is `auto`, so a vertical percentage is 0 even
+    /// with no width; a horizontal one keeps its old value then.
     static func resolve(legacy: InsetRect?,
                         percents: InsetPercents?,
                         cbWidth: CGFloat?,
-                        cbHeight: CGFloat?) -> InsetRect? {
+                        cbHeight: CGFloat?,
+                        heightIsAuto: Bool = false) -> InsetRect? {
         guard let pct = percents, pct.any else { return legacy }
-        guard cbWidth != nil || cbHeight != nil else { return legacy }
         var out = legacy ?? InsetRect()
+        guard cbWidth != nil || cbHeight != nil else {
+            guard heightIsAuto else { return legacy }
+            if pct.top != nil || pct.blockStart != nil { out.top = 0 }
+            if pct.bottom != nil || pct.blockEnd != nil { out.bottom = 0 }
+            return out
+        }
 
         // CSS 2.1 §9.4.3 axis table: left/right (and the inline logical
         // spellings) scale the containing block's WIDTH, top/bottom (and

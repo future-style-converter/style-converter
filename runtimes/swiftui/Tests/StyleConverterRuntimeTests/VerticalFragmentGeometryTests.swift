@@ -130,6 +130,29 @@ final class VerticalFragmentGeometryTests: XCTestCase {
                        "slot height = colH (470−20)/3")
     }
 
+    /// Wave 58 — css-break/borders-007, the child verbatim: `block-size: 250px`
+    /// is the CONTENT size, so the box cut in three is 270 wide with its two
+    /// 10-px borders. Fails with C = 250 ([-150, -50, 50]).
+    func testAContentBoxChildIsCutWithItsBorders() throws {
+        let sides = ["Top", "Right", "Bottom", "Left"].map { side in
+            """
+            {"type":"Border\(side)Width","data":{"px":10}},{"type":"Border\(side)Style","data":"SOLID"}
+            """
+        }.joined(separator: ",")
+        let block = #"{"type":"BlockSize","data":{"px":250}}"#
+        func widths(_ json: String) throws -> [CGFloat]? {
+            ColumnsApplier.fragmentPlan(
+                columns: threeColumns(), verticalWritingMode: true,
+                siblingCount: 1, contentWidthPx: 100, contentHeightPx: 320,
+                gapPx: 10, childProperties: try props(json),
+                ctx: SpacingContext(), wptCaptureMode: true,
+                verticalBlockRtl: true)?.fragments.map { $0.translate.width }
+        }
+        XCTAssertEqual(try widths("[\(sides),\(block)]"), [-170, -70, 30])
+        let borderBox = #"{"type":"BoxSizing","data":"BORDER_BOX"}"#
+        XCTAssertEqual(try widths("[\(sides),\(block),\(borderBox)]"), [-150, -50, 50])
+    }
+
     /// Outside WPT capture the vertical route keeps the frozen logged bail
     /// (dark-stage protection).
     func testVerticalPlanIsCaptureGated() throws {

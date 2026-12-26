@@ -8,12 +8,13 @@
 //  `.clipShape` hands in — the pre-wave-46 arithmetic, byte for byte.
 //  `fileprivate`→`internal` visibility is the only change from the
 //  in-applier originals.
+//  All of them are PhysicalShapes: right-to-left text mirrors no coordinate.
 //
 
 import SwiftUI
 
 // Bare `<geometry-box>` — the reference box's rounded rectangle.
-struct ReferenceBoxClip: Shape {
+struct ReferenceBoxClip: PhysicalShape {
     let ref: ClipRef
     func path(in rect: CGRect) -> Path {
         ClipReferenceBox.roundedPath(ref.frame(in: rect))
@@ -22,7 +23,7 @@ struct ReferenceBoxClip: Shape {
 
 // Inset — shrinks the reference box by the four CSS sides and optionally
 // rounds the corners uniformly.
-struct InsetShape: Shape {
+struct InsetShape: PhysicalShape {
     let sides: ClipInsetSides
     let cornerRadius: CGFloat
     // CSS percentage `round` value — resolved against the rect at draw
@@ -125,7 +126,7 @@ func cornerDistance(_ c: CGPoint, _ box: CGRect, farthest: Bool) -> CGFloat {
 // before that, `circle(farthest-side)` lost the keyword at parse and
 // silently rendered with a 0-radius fallback. All of it in
 // REFERENCE-BOX space (wave 46): `rect` below is the chosen box.
-struct CircleClip: Shape {
+struct CircleClip: PhysicalShape {
     let radius: CGFloat
     let kind: ShapeRadiusKind
     let cx, cy: ClipAxisPosition    // `at` clause, one value per axis.
@@ -162,7 +163,7 @@ struct CircleClip: Shape {
 // Ellipse clip — per-axis radius resolution. `closest-side` and
 // `farthest-side` resolve axis-locally per CSS Shapes 1 §3.1 (horizontal
 // distances for rx, vertical for ry). Reference-box space as above.
-struct EllipseClip: Shape {
+struct EllipseClip: PhysicalShape {
     let rx, ry: CGFloat
     let rxKind, ryKind: ShapeRadiusKind
     let cx, cy: ClipAxisPosition
@@ -201,7 +202,7 @@ struct EllipseClip: Shape {
 // the reference box or an absolute length from its top-left (css-shapes-1
 // §3.1; WPT clip-path-geometryBox-2 pins the margin-box case). The fill
 // rule is applied by the caller through `.clipShape(_:style:)`.
-struct PolygonClip: Shape {
+struct PolygonClip: PhysicalShape {
     let points: [PolygonPoint]
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
@@ -235,7 +236,7 @@ struct PolygonClip: Shape {
 // string clips NOTHING away (an empty Path would hide the whole element
 // — the wave-45 iOS rendering of clip-path-path-001/002). Fill rule via
 // the caller's FillStyle.
-struct SvgPathClip: Shape {
+struct SvgPathClip: PhysicalShape {
     let data: String
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
@@ -248,7 +249,7 @@ struct SvgPathClip: Shape {
 // CSS `rect(t r b l)` clip-path form — top-left corner at `left, top`,
 // bottom-right at `right, bottom`, all from the reference box's top-left.
 // "auto" components fall back to the box's own edge.
-struct RectClip: Shape {
+struct RectClip: PhysicalShape {
     let top, right, bottom, left: CGFloat?
     let cornerRadius: CGFloat
     let corners: BorderRadiusConfig?    // replaces cornerRadius when present
@@ -268,7 +269,7 @@ struct RectClip: Shape {
 
 // CSS `xywh(x y w h)` — explicit top-left corner + dimensions, from the
 // reference box's top-left.
-struct XywhClip: Shape {
+struct XywhClip: PhysicalShape {
     let x, y, w, h, cornerRadius: CGFloat
     let corners: BorderRadiusConfig?    // replaces cornerRadius when present
     let ref: ClipRef
@@ -283,7 +284,7 @@ struct XywhClip: Shape {
 
 // Legacy `clip: rect(t, r, b, l)` — identical geometry to modern rect(),
 // measured from the border box (CSS 2.1 §11.1.2), which IS the rect here.
-struct LegacyClipRect: Shape {
+struct LegacyClipRect: PhysicalShape {
     // nil = CSS `auto`. Resolved against `rect` here at draw time:
     // top/left auto → 0; bottom/right auto → element's full extent.
     let top, right, bottom, left: CGFloat?

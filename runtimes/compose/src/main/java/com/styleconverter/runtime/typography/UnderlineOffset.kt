@@ -4,9 +4,20 @@ package com.styleconverter.runtime.typography
 
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.text.TextExtractor
+import com.styleconverter.runtime.typography.text.TextOrientationValue
+import com.styleconverter.runtime.typography.text.WritingModeValue
 import java.util.concurrent.atomic.AtomicBoolean
 
 object UnderlineOffset {
+
+    /** Vertical text that is not set sideways: there an `auto` underline lies under the em box
+     *  ([DecorationLineRules.verticalUnderlineGap]). */
+    fun isUnderEmBox(properties: List<IRProperty>): Boolean {
+        val writing = TextExtractor.extractWritingModeConfig(properties.map { it.type to it.data })
+        return writing.textOrientation != TextOrientationValue.SIDEWAYS &&
+            (writing.writingMode == WritingModeValue.VERTICAL_RL || writing.writingMode == WritingModeValue.VERTICAL_LR)
+    }
 
     /** One notice per process: the label recomposes, the log must not repeat. */
     private val dropLogged = AtomicBoolean(false)

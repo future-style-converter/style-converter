@@ -132,14 +132,14 @@ internal object FieldsetBox {
 
     /** The anonymous content box: the fieldset's padding around all the rest. */
     private fun contentBox(c: IRComponent, props: List<IRProperty>, rest: List<IRComponent>, legendName: String) =
-        IRComponent(
+        com.styleconverter.runtime.typography.inline.TextRanges.taken(source = c, box = IRComponent(
             id = c.id + "#content", name = c.name + "#content",
             // A fieldset is a formatting context of its own.
             properties = props.filter { it.type.startsWith("Padding") } + IRProperty("Display", JsonPrimitive("FLOW_ROOT")),
             children = rest.ifEmpty { null }, _text = c._text, _tag = "div",
             runs = c.runs?.filter { it.child != legendName },                   // the legend left the line
             pseudos = c.pseudos,
-        )
+        ))
 
     /** Does the box take its width from its content? */
     private fun shrinks(props: List<IRProperty>): Boolean =

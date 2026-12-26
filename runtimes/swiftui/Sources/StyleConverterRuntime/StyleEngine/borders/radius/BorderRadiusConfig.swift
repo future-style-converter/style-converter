@@ -77,12 +77,26 @@ struct BorderRadiusConfig: Equatable {
     var bottomRight: BorderRadiusCorner = BorderRadiusCorner()
     // South-west corner.
     var bottomLeft: BorderRadiusCorner = BorderRadiusCorner()
+    // css-borders-4 `corner-*-shape`: how each of those corners is bent.
+    var shapes = CornerShapes()
+    /// The corners were declared with the flow-relative names only
+    /// (`border-start-start-radius`): they swap sides in right-to-left text.
+    var flowRelative = false
+    // Some corner is not a quarter ellipse: no rounded rectangle draws the box.
+    var isShaped: Bool { hasAny && !shapes.isRound }
 
     // Derived: true when at least one corner carries a non-zero radius.
     // Lets appliers skip the Shape allocation for the common square case.
     var hasAny: Bool {
         !topLeft.isSquare || !topRight.isSquare
             || !bottomRight.isSquare || !bottomLeft.isSquare
+    }
+
+    // True when a corner is, or may turn out, wider than high or the reverse.
+    var hasOvalCorner: Bool {
+        [topLeft, topRight, bottomRight, bottomLeft].contains {
+            $0.x != $0.y || $0.xPercent != nil || $0.yPercent != nil
+        }
     }
 
     // Largest radius on the box — used by the outline applier for the

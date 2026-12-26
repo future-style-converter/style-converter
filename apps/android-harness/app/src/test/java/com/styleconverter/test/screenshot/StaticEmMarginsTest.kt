@@ -48,11 +48,11 @@ class StaticEmMarginsTest {
     }
 
     @Test
-    fun e1_negativePxEdge_staysOutOfScope() {
-        // E1 floor: §8.3.1's negative-margin rules are NOT emulated by this
-        // lane, so a negative edge bails the whole root (unchanged).
+    fun e1_negativePxEdge_isItself() {
+        // E1: a negative edge is a number like any other. Until wave 58 it
+        // bailed the root, whose followers then kept their place.
         val p = listOf(prop("MarginTop", """{"px":-10}"""), prop("MarginBottom", """{"px":20}"""))
-        assertNull(StaticEmMargin.verticalEdges(p))
+        assertEquals(-10f to 20f, StaticEmMargin.verticalEdges(p))
     }
 
     // ── E2/E3: em resolution ───────────────────────────────────────────────

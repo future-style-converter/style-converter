@@ -52,4 +52,31 @@ class PreBreakPipelineClampHyphenTest {
         // `ab cdef` + marker overflows 7 cells; the latest opportunity that fits is cd|ef.
         assertEquals("ab cd•" + GreedyLineBreaker.BLOCK_ELLIPSIS_MARKER, r.text)
     }
+
+    @Test fun `spaces that hang at the end of the clamped line go before the marker is placed`() {
+        // Wave 58 (L15 U5) — the folded texts of css-overflow/line-clamp/block-ellipsis-032
+        // (`pre-wrap` member of eight spaces, 29ch box, one line). Reference: `left-aligned…`.
+        fun clamp(text: String, cap: Int? = 1) = PreBreakPipeline.preBreak(
+            text, 290f, enabled = true, softWrapAllowed = true, allowMidWordBreak = false,
+            preservesSpaces = false, clampLines = cap, measure = mono)
+        for (word in listOf("left-aligned", "right-aligned", "justified")) {
+            val r = clamp("This text is $word        Clamped")
+            assertTrue(r.fired)
+            assertEquals("This text is $word…", r.text)
+        }
+        // Nothing hangs: the marker follows the last word it has room behind (ClampedRunLines).
+        assertEquals("This text is left-aligned…", clamp("This text is left-aligned and Clamped").text)
+        // Compose keeps the run when no clamp rides, or nothing is hidden,
+        assertEquals(false, clamp("This text is left-aligned        Clamped", null).fired)
+        assertEquals(false, clamp("This text        ends").fired)
+        // and when a preserved run stands in front of the cut: the fold would shorten it.
+        assertEquals(false, clamp("This    text is left-aligned        Clamped").fired)
+    }
+
+    @Test fun `a broken run fills its box only when it is aligned away from the left`() {
+        // The second box of block-ellipsis-032 is `text-align: right`.
+        val align = androidx.compose.ui.text.style.TextAlign.Companion
+        assertEquals(listOf(true, true, true), listOf(align.Right, align.End, align.Center).map(PreBreakPipeline::alignsAwayFromStart))
+        assertEquals(listOf(false, false, false), listOf(align.Left, align.Start, align.Justify).map(PreBreakPipeline::alignsAwayFromStart))
+    }
 }

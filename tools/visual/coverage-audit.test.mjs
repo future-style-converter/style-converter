@@ -35,13 +35,13 @@ test('emits both REGISTERED totals and REAL totals + applierFiles', () => {
   // Registered (string-presence) block — the historical, backward-compatible
   // shape other consumers may read.
   assert.equal(typeof j.totals, 'object');
-  assert.equal(j.totals.ir, 560, 'IR catalogue is 560 properties');
+  assert.equal(j.totals.ir, 575, 'IR catalogue is 575 properties');
   for (const p of ['android', 'ios', 'web']) {
     assert.equal(typeof j.totals[p], 'number', `totals.${p} present`);
   }
   // Real (dedicated-applier-file) block — the honesty signal added here.
   assert.equal(typeof j.realTotals, 'object', 'realTotals present');
-  assert.equal(j.realTotals.ir, 560);
+  assert.equal(j.realTotals.ir, 575);
   for (const p of ['android', 'ios', 'web']) {
     assert.equal(typeof j.realTotals[p], 'number', `realTotals.${p} present`);
   }
@@ -52,12 +52,12 @@ test('emits both REGISTERED totals and REAL totals + applierFiles', () => {
   }
 });
 
-test('every platform is fully REGISTERED (the 560/560 claim)', () => {
+test('every platform is fully REGISTERED (the 575/575 claim)', () => {
   const j = runJson();
   // The registration facade is complete on all three platforms — that is the
   // exact over-count the REAL signal exists to expose.
   for (const p of ['android', 'ios', 'web']) {
-    assert.equal(j.totals[p], 560, `${p} registers all 560`);
+    assert.equal(j.totals[p], 575, `${p} registers all 575`);
   }
   assert.equal(j.passed, true, 'gate passes on the registered signal');
 });
@@ -71,11 +71,11 @@ test('REAL is a strict, honest lower bound below REGISTERED', () => {
       j.realTotals[p] <= j.totals[p],
       `${p}: real (${j.realTotals[p]}) <= registered (${j.totals[p]})`,
     );
-    // And real must be strictly below the 560 facade — the whole point of the
+    // And real must be strictly below the 575 facade — the whole point of the
     // honesty fix is that string-presence over-counts real rendering.
     assert.ok(
-      j.realTotals[p] < 560,
-      `${p}: real (${j.realTotals[p]}) is below the 560 facade`,
+      j.realTotals[p] < 575,
+      `${p}: real (${j.realTotals[p]}) is below the 575 facade`,
     );
     // Some real appliers exist on every platform.
     assert.ok(j.realTotals[p] > 0, `${p}: has at least one real applier`);
@@ -134,12 +134,12 @@ test('the web registry declares exactly the IR catalogue — no phantom names', 
   assert.deepEqual(j.registryPhantoms, [], 'no declared name lacks an IR property class');
 });
 
-test('the web registry declares all 560 catalogue names — none dropped', () => {
+test('the web registry declares all 575 catalogue names — none dropped', () => {
   const j = runJson();
   // Counterpart to the phantom check: the declaration is COMPLETE, so
   // silently deleting a claim (which would demote a rendered property to the
   // legacy StyleBuilder path without any coverage number moving) fails here.
-  assert.equal(j.registryDeclared.web, 560, 'web PropertyRegistry.ts declares 560 IR type names');
+  assert.equal(j.registryDeclared.web, 575, 'web PropertyRegistry.ts declares 575 IR type names');
   // And the declared count is exactly what the platform scrape reports, i.e.
   // every declared name is a real, counted registration.
   assert.equal(j.registryDeclared.web, j.totals.web, 'declared == registered on web');

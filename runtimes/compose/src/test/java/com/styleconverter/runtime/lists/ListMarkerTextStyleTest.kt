@@ -47,6 +47,15 @@ class ListMarkerTextStyleTest {
     )
 
     @Test
+    fun `marker digits have equal width whatever the item asked for`() {
+        // Wave 58 (L15 U2) — css-lists-3 §3.1.1 `::marker { font-variant-numeric: tabular-nums }`:
+        // `31.` in css-lists/counter-list-item hung 2 to 4 px short of `30.`.
+        assertEquals("\"tnum\" 1", ListMarkerTextStyle.forItem(itemStyle).fontFeatureSettings)
+        assertEquals("\"tnum\" 1", ListMarkerTextStyle
+            .forItem(itemStyle.copy(fontFeatureSettings = "\"onum\" 1")).fontFeatureSettings)
+    }
+
+    @Test
     fun `marker inherits the item's font quartet`() {
         // css-lists-3 §3.1.1 — the marker box inherits from its originating
         // element; css-fonts-4 §1.1 makes all four "Inherited: yes". This
@@ -136,7 +145,9 @@ class ListMarkerTextStyleTest {
         assertEquals(
             TextStyle(
                 fontFamily = com.styleconverter.runtime.typography.InterFontFamily,
-                fontSize = 16.sp),
+                fontSize = 16.sp,
+                // Wave 58 (L15 U2): every marker has equal-width digits.
+                fontFeatureSettings = "\"tnum\" 1"),
             marker)
     }
 

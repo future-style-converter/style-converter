@@ -192,8 +192,8 @@ class PercentContentBoxBandTest {
         // The census record (read into the lane note by census.sh).
         File(dir, "runtimes/compose/build/percent-content-box-band-census.now.txt")
             .writeText((listOf("axes ${axes.size} owned ${owned.size}") + owned).joinToString("\n", postfix = "\n"))
-        // 122 percentage axes in the corpus (census B), exactly two owned.
-        assertEquals("percentage axes", 122, axes.size)
+        // 118 percentage axes in the corpus (122 on wave57-final's documents, same code), exactly two owned.
+        assertEquals("percentage axes", 118, axes.size)
         assertEquals("owned axes (${owned.size})", listOf("W", "H").map {
             "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-3.json 0-172 $it 100.0% band 20.0" }, owned)
     }

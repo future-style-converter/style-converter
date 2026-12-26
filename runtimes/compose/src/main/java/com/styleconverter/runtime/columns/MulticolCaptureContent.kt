@@ -3,9 +3,19 @@
 // keeps one call: the decisions belong to the columns folder.
 package com.styleconverter.runtime.columns
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.StyleApplier
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.types.LengthUnit
+import com.styleconverter.runtime.core.types.LengthValue
+import com.styleconverter.runtime.core.types.extractLength
 import com.styleconverter.runtime.core.variables.DynamicValueResolver
+import com.styleconverter.runtime.spacing.ChUnitMetrics
+import com.styleconverter.runtime.spacing.resolveToDp
+import com.styleconverter.runtime.spacing.usesChUnit
+import com.styleconverter.runtime.typography.text.VerticalInlineAxis
 
 /**
  * The container as the columns lay it out.
@@ -49,6 +59,26 @@ internal data class MulticolCaptureContent(
          */
         fun withNormalGap(config: MultiColumnConfig, component: IRComponent, capture: Boolean): MultiColumnConfig =
             if (!capture || config.columnGap != null) config
-            else config.copy(columnGap = DynamicValueResolver.fontSizePxOf(component.properties)?.dp)
+            else config.copy(columnGap = declaredGap(component.properties)
+                ?: DynamicValueResolver.fontSizePxOf(component.properties)?.dp)
+
+        /**
+         * Wave 58 (L25 U7) — a declared gap in a unit the px reader leaves out
+         * (`column-gap: 1ch`), or null for `normal` and for no declaration. WPT
+         * css-overflow/line-clamp/discard/discard-multicol-001…-004: the gap fell
+         * back to 1em and the second and third columns stood too far right.
+         */
+        internal fun declaredGap(properties: List<IRProperty>): Dp? {
+            val gap = extractLength(properties.lastOrNull { it.type == "ColumnGap" }?.data)
+            // A percentage needs the container's width, which this step has not.
+            if (gap !is LengthValue.Relative || gap.unit == LengthUnit.PERCENT) return null
+            val config = StyleApplier.extractConfig(properties.map { it.type to it.data })
+            val base = StyleApplier.buildSpacingContext(config, wptCaptureMode = true)
+            // The builder measures "0" for sizing values only (TableBoxTree does the same).
+            val ctx = if (!usesChUnit(gap)) base else base.copy(chAdvancePx = ChUnitMetrics.measure(
+                config.typography.fontFamily, base.fontSizePx,
+                VerticalInlineAxis.chAdvanceIsVertical(config.writingMode.writingMode, config.writingMode.textOrientation)))
+            return resolveToDp(gap, ctx).takeIf { it.value.isFinite() && it.value >= 0f }
+        }
     }
 }

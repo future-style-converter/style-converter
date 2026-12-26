@@ -11,9 +11,12 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.modifier.modifierLocalConsumer
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.behindContentBorder
 import com.styleconverter.runtime.borders.drawInOrder
+import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.rendering.ModifierLocalUsedZoom
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
 
 /**
@@ -42,25 +45,13 @@ import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
  *                            rule below — so groove is dark-outer/light-
  *                            inner on top/left but LIGHT-outer/dark-
  *                            inner on bottom/right (ridge mirrored).
- *   - inset / outset       — Per-side band shade: inset darkens top/left
- *                            and keeps bottom/right at the declared color
+ *   - inset / outset       — Per-side band shade: inset takes the dark edge at
+ *                            top/left and the light one at bottom/right
  *                            (sunken look); outset is the mirror (raised
  *                            look). This is the canonical CSS 3D shading.
  *
- * The 3D styles use Chromium's two-tone palette (see shade()): the dark
- * band follows Blink Color::Dark()'s subtractive model, and the light band
- * is the declared color UNCHANGED unless it would not read against that
- * dark band — Blink's contrast-ratio gate (lightBandLifts) then lifts it
- * via Color::Light(). 3D painting is UA-defined, so the web reference
- * engine's own arithmetic is the cross-platform contract. The Swift twin
- * is `StyleEngine/borders/sides/BlinkBorderShade.swift` (landed in the
- * 2026-09 retro by R6's seam patch 03; `BorderSideApplier.swift`
- * `shade(_:light:)` delegates to it): the same helpers with byte-parallel
- * bodies, one shared pinned table (BorderShadeBlinkGateTest /
- * BordersTests.testLightBandLiftsBlinkGate) and the same 8-bit input rule
- * (BlinkBorderShade.pack8 — its class banner states the contract). Retro
- * P2e's "no such Swift file / lifts pure black only" wording described the
- * tree BEFORE that seam applied; round-2 F1 re-trued it (skeptics S3, S6).
+ * The two tones of the 3D styles are Chrome's: see [BlinkBorderShade], whose Swift
+ * twin has the same name and is pinned with the same table.
  */
 object BorderSideApplier {
 
@@ -74,8 +65,15 @@ object BorderSideApplier {
      * the band paints BEFORE the content (CSS 2.1 Appendix E §E.2); the
      * default false keeps every other caller's chain exactly as it was.
      */
-    fun applyBorders(modifier: Modifier, config: AllBordersConfig, behindContent: Boolean = false): Modifier {
+    fun applyBorders(
+        modifier: Modifier, config: AllBordersConfig, behindContent: Boolean = false,
+        // Wave 58 (L28): a rounded border, or one whose sides differ, is painted as a ring
+        // that follows [radius] (BorderRingPlan). [outerIsClipped]: the caller cuts at it.
+        radius: BorderRadiusConfig = BorderRadiusConfig.NONE, outerIsClipped: Boolean = false,
+    ): Modifier {
         if (!config.hasBorders) return modifier
+        if (BorderRingPlan.handles(config, radius.hasRadius))
+            return modifier.borderRing(config, radius, outerIsClipped, behindContent)
 
         // Fast path: every side identical + DECLARED SOLID — delegates to
         // Compose's highly optimized native Modifier.border. No `?: SOLID`
@@ -105,7 +103,18 @@ object BorderSideApplier {
         // of the background and lets it survive the cascade. Wave 55 (L6 U2):
         // with [behindContent] the node sits INNER of the background, so the
         // band can paint before the content (band → children, CSS 2.1 E.2).
-        val paintSides: DrawScope.() -> Unit = {
+        // The CSS zoom around this box, read before the first draw (dash rhythm).
+        var usedZoom = 1f
+        val dashed = listOf(config.top, config.end, config.bottom, config.start).any { it.style == LineStyle.DASHED }
+        val target = if (dashed) modifier.modifierLocalConsumer { usedZoom = ModifierLocalUsedZoom.current } else modifier
+        val paintSides: DrawScope.() -> Unit = paint@{
+            if (RoundedDashedBorder.applies(config, radius)) {
+                val width = config.top.width?.toPx() ?: 0f
+                if (width > 0f) with(RoundedDashedBorder) {
+                    strokeRing(width, config.top.color ?: Color.Black, radius!!, usedZoom)
+                }
+                return@paint
+            }
             // Pull each side's width once (absent = no border on that side).
             val topWidth = config.top.width?.toPx() ?: 0f
             val endWidth = config.end.width?.toPx() ?: 0f
@@ -116,23 +125,23 @@ object BorderSideApplier {
             // inset/outset can shade top/bottom differently from left/right.
             paintSide(
                 side = Side.TOP, width = topWidth,
-                style = config.top.style, color = config.top.color
+                style = config.top.style, color = config.top.color, zoom = usedZoom
             )
             paintSide(
                 side = Side.END, width = endWidth,
-                style = config.end.style, color = config.end.color
+                style = config.end.style, color = config.end.color, zoom = usedZoom
             )
             paintSide(
                 side = Side.BOTTOM, width = bottomWidth,
-                style = config.bottom.style, color = config.bottom.color
+                style = config.bottom.style, color = config.bottom.color, zoom = usedZoom
             )
             paintSide(
                 side = Side.START, width = startWidth,
-                style = config.start.style, color = config.start.color
+                style = config.start.style, color = config.start.color, zoom = usedZoom
             )
         }
         // Band then content through the shared drawInOrder (L6 U2), else the legacy content-then-band.
-        return modifier.drawWithContent { if (behindContent) drawInOrder({ paintSides() }, { drawContent() }) else { drawContent(); paintSides() } }
+        return target.drawWithContent { if (behindContent) drawInOrder({ paintSides() }, { drawContent() }) else { drawContent(); paintSides() } }
     }
 
     // Enum identifying which side is currently being painted — drives
@@ -150,7 +159,8 @@ object BorderSideApplier {
         side: Side,
         width: Float,
         style: LineStyle?,
-        color: Color?
+        color: Color?,
+        zoom: Float = 1f
     ) {
         // No border on this side — missing width, or the style is
         // none/hidden or ABSENT. CSS 2.1 §8.5.3: border-style initial is
@@ -170,22 +180,18 @@ object BorderSideApplier {
 
         when (s) {
             LineStyle.SOLID -> drawStrokedLine(c, start, end, width, pathEffect = null)
-            LineStyle.DASHED ->
-                drawStrokedLine(
-                    c, start, end, width,
-                    // Per-edge FITTED intervals — Chromium fits an integer
-                    // dash count to each edge so it starts AND ends on a
-                    // full dash; a fixed rhythm truncated the final dash
-                    // mid-way at the corners. Sides are axis-aligned, so
-                    // |Δx| + |Δy| is the exact edge length.
-                    pathEffect = PathEffect.dashPathEffect(
-                        fittedDashIntervals(
-                            kotlin.math.abs(end.x - start.x) +
-                                kotlin.math.abs(end.y - start.y),
-                            width
-                        )
-                    )
+            LineStyle.DASHED -> {
+                // Per-edge FITTED intervals — Chromium fits an integer dash
+                // count to each edge so it starts AND ends on a full dash.
+                // Sides are axis-aligned, so |Δx| + |Δy| is the edge length.
+                // `1 / density`: the 3px rhythm threshold is one of CSS px.
+                val dash = fittedDashIntervals(
+                    kotlin.math.abs(end.x - start.x) + kotlin.math.abs(end.y - start.y),
+                    width, zoom / density,
                 )
+                // No gap means a side too short to dash: paint it solid.
+                drawStrokedLine(c, start, end, width, if (dash[1] <= 0f) null else PathEffect.dashPathEffect(dash))
+            }
             LineStyle.DOTTED ->
                 // True spaced circles. The previous 1:1 dash + Round cap
                 // did NOT render dots: a Round cap extends each dash by
@@ -336,63 +342,19 @@ object BorderSideApplier {
     }
 
     /**
-     * Dash intervals `[on, off]` in px for CSS `border-style: dashed`.
-     *
-     * Dashed painting is UA-defined (css-backgrounds-3 §3.2 only says
-     * "square-ended dashes"), so Chromium's painter is our cross-platform
-     * reference, and its on:off rhythm is width-dependent:
-     *   - Thick borders (w >= 3px): at the dashed fixture's w=5 Chromium
-     *     paints ≈10px on / 5px off (~11 dashes on a 160px edge) — a
-     *     2w:1w rhythm. A fixed 6w:4w made native dashes 3x too long
-     *     there, so thick widths use [2w, w].
-     *   - Thin borders (w < 3px): the 6w:4w tuning was measured against
-     *     Chromium at w=2 (12px on / 8px off ≈ 9 dashes on a 218px edge).
-     * These are the NOMINAL intervals only — the painter always runs them
-     * through fittedDashIntervals() so each edge starts and ends on a
-     * full dash (the fit preserves this on:off ratio). Internal (not
-     * private) so JVM tests can pin the interval choice — the iOS
-     * applier mirrors this helper (BorderSideApplier.swift) so both
-     * natives derive intervals from one shared rule per platform.
+     * Nominal dash intervals `[on, off]` in px for CSS `border-style: dashed`
+     * — Chrome's rhythm, see [BlinkDashRhythm.nominal]. Internal so JVM tests
+     * can pin it; the iOS applier mirrors it.
      */
-    internal fun dashedIntervals(width: Float): FloatArray =
-        if (width >= 3f) floatArrayOf(width * 2, width) // thick → Chromium's ~2w:1w
-        else floatArrayOf(width * 6, width * 4)         // thin → measured w=2 tuning
+    internal fun dashedIntervals(width: Float, zoom: Float = 1f): FloatArray =
+        BlinkDashRhythm.nominal(width, zoom)
 
     /**
-     * Fit the nominal dashed rhythm to one edge of length [len] so the
-     * edge starts AND ends on a full dash. Chromium's dashed painter
-     * adjusts the dash/gap pair per edge so an integer number of dashes
-     * spans it exactly; painting the fixed nominal rhythm instead
-     * truncated the final dash mid-way at three of the four corners
-     * (the phase never resets, so only the starting corner lined up).
-     *
-     * n = max(1, round-half-up((len + gap) / (dash + gap))) full dashes
-     * — the numerator adds back the ONE trailing gap the last dash does
-     * not need — then both intervals scale by the single factor
-     * len / (n·dash + (n-1)·gap), preserving the nominal on:off ratio
-     * while making n dashes + (n-1) gaps == len exactly. Rounding is
-     * floor(x+0.5), not kotlin.math.round (rint/ties-to-even), for the
-     * same exact-half reason documented on dottedDotCount. Internal so
-     * JVM tests can pin the fit; the iOS applier mirrors this helper
-     * (BorderSideApplier.swift) so the natives share one rule.
+     * The nominal rhythm fitted to one side of length [len], so the side starts
+     * AND ends on a dash — see [BlinkDashRhythm.fitted].
      */
-    internal fun fittedDashIntervals(len: Float, width: Float): FloatArray {
-        // Nominal rhythm for this width — the ratio the fit preserves.
-        val nominal = dashedIntervals(width)
-        val dash = nominal[0]
-        val gap = nominal[1]
-        // Degenerate edge — nothing to fit against; keep the nominal.
-        if (len <= 0f) return nominal
-        // Integer dash count closest to the nominal rhythm (min 1: an
-        // edge shorter than one nominal dash paints as a single full
-        // dash, i.e. solid — same degenerate outcome as Chromium).
-        val n = kotlin.math.max(
-            1, kotlin.math.floor((len + gap) / (dash + gap) + 0.5f).toInt()
-        )
-        // One shared stretch/shrink factor keeps the on:off proportion.
-        val scale = len / (n * dash + (n - 1) * gap)
-        return floatArrayOf(dash * scale, gap * scale)
-    }
+    internal fun fittedDashIntervals(len: Float, width: Float, zoom: Float = 1f): FloatArray =
+        BlinkDashRhythm.fitted(len, width, zoom)
 
     /**
      * Render CSS `border-style: dotted` as a row of filled circles along
@@ -628,20 +590,9 @@ object BorderSideApplier {
             shade(base, lighten = isLightBand(side, inset = !groove))
 
     /**
-     * Chromium's two-tone palette for the 3D border styles
-     * (groove/ridge/inset/outset) — Blink Color::Dark()/Color::Light()
-     * gated by box_border_painter.cc CalculateBorderStyleColor. The
-     * arithmetic lives in [BlinkBorderShade] (retro R6, audit A7#2); its iOS
-     * twin is `StyleEngine/borders/sides/BlinkBorderShade.swift`, which
-     * `BorderSideApplier.swift` `shade(_:light:)` delegates to — byte-parallel
-     * bodies, one shared pinned table, one 8-bit input rule (pack8). Retro
-     * P2e (BACKLOG queue entry (f)) had rewritten this KDoc to "a Swift
-     * `BlinkBorderShade.swift` that has never existed" — correct until R6's
-     * seam patch 03 landed that very file in the integrated tree, stale
-     * after it; round-2 F1 re-trued it (skeptics S3 defect 3, S6 defect 4).
-     * This entry point stays so every caller (the side painters above,
-     * OutlineApplier, the fidelity pins) keeps one name for "the border
-     * palette". Alpha is untouched throughout.
+     * Chrome's two tones for the 3D border styles; the rule is in
+     * [BlinkBorderShade]. This entry point stays so every caller (the side
+     * painters above, OutlineApplier, the tests) keeps one name for it.
      */
     internal fun shade(base: Color, lighten: Boolean): Color = BlinkBorderShade.shade(base, lighten)
 }

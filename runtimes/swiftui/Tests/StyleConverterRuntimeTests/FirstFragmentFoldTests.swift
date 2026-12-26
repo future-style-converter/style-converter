@@ -52,13 +52,15 @@ final class FirstFragmentFoldTests: XCTestCase {
         XCTAssertNil(fold(try host(asItem)))
     }
 
-    func testAnImageBehindTheLetterIsANamedLossNotABrokenLine() throws {
+    func testAnImageOfOnePixelBehindTheLetterIsAColouredBox() throws {
         let folded = try XCTUnwrap(fold(try host(FirstFragmentDocs.backgroundImage)))
         XCTAssertEqual(folded.text, "A letter")
         let one = try span(folded)
         XCTAssertEqual(one.text, "A")
         XCTAssertEqual(one.ink, [0, 1, 0])
-        XCTAssertEqual(folded.spans[0].statedLossTypes, ["background-image"])
+        // Wave 58 (L11 U7): a repeated picture of one pixel is a lime box.
+        XCTAssertEqual(folded.spans[0].style.background, InlineSpanRing.Ink(r: 0, g: 1, b: 0, a: 1))
+        XCTAssertEqual(folded.spans[0].statedLossTypes, [])
     }
 
     func testTextTransformNoneOnTheHostRewritesNothing() throws {

@@ -91,7 +91,7 @@ object PseudoBoxFold {
      * a generated box carries no `::before`/`::after` bucket of its own.
      * That also makes the fold structurally non-recursive.
      */
-    private fun boxComponent(
+    internal fun boxComponent(
         host: IRComponent,
         role: String,
         claim: PseudoGeneratedBox.Claim,

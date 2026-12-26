@@ -1,0 +1,5 @@
+{
+  "U1-corner-shape wire": {"web": ["wpt__filter-effects__backdrop-filter-corner-shape-change"], "ios": [], "android": [], "wire": ["wpt__filter-effects__backdrop-filter-corner-shape-change"]},
+  "U2-corner-shape Compose": {"web": [], "ios": [], "android": ["wpt__filter-effects__backdrop-filter-corner-shape-change"], "wire": []},
+  "U3-corner-shape SwiftUI": {"web": [], "ios": ["wpt__filter-effects__backdrop-filter-corner-shape-change"], "android": [], "wire": []}
+}

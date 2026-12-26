@@ -30,8 +30,8 @@ package com.styleconverter.runtime.transforms
  * PositionApplier.resolvedOffset, literally the value form of the step-4
  * modifier (the pattern EffectsFacade's backdrop/shadow/blend consumers
  * already use for the same "step 2/3 is OUTER of step 4" geometry). The
- * two cannot disagree about how far the box moved. Two known limits,
- * named (skeptic S2, retro round 2), neither with a wave49-final carrier:
+ * two cannot disagree about how far the box moved. Known limits
+ * (skeptic S2, retro round 2), without a wave49-final carrier:
  *  - PERCENTAGE insets. resolvedOffset returns PositionConfig.offsetX/Y,
  *    which hold the bare percentage NUMBER read as dp, while the layout
  *    step routes such a box through PositionApplier.percentInsetPositioned
@@ -42,17 +42,8 @@ package com.styleconverter.runtime.transforms
  *    S2/scan.py finds zero percent-inset + transform components in the
  *    1435 wave49-final docs. The fix is to thread the resolved offset out
  *    of the composed lane (layout/position owns it, not this folder).
- *  - MARGIN bands. LayoutFacade chains margin (absolutePadding, or
- *    Modifier.offset for a negative margin) INSIDE this transform node
- *    too, so the node's `size` is the MARGIN box: an asymmetric margin
- *    moves the border-box centre by ((mR − mL)/2, (mB − mT)/2) that this
- *    pivot does not see, and a negative margin is an offset exactly like
- *    the abspos one (MarginApplier.resolvedInsets is the value form the
- *    effects consumers already thread). Only corpus carrier: backface-
- *    visibility-hidden-005 (margin-top −100, rotateY(180deg) + hidden),
- *    which the degree rule culls, so no gate cell moves. Pre-existing
- *    (wave 49 and earlier); follow-up: conjugate by resolvedInsets and pin
- *    it with an asymmetric-margin row in transform-abspos-pivot.json.
+ *  - MARGIN bands: closed in wave 58 — TransformMarginBox corrects the
+ *    origin and the shift before any route reads them.
  */
 object TransformPivot {
 

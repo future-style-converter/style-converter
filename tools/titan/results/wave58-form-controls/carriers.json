@@ -1,0 +1,184 @@
+{
+ "U1": {
+  "web": [],
+  "ios": [
+   "wpt__css-cascade__revert-layer-015",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-input",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other",
+   "wpt__css-pseudo__first-line-and-placeholder",
+   "wpt__css-ui__accent-color-parent-currentcolor",
+   "wpt__css-ui__accent-color-visited",
+   "wpt__css-ui__appearance-auto-001",
+   "wpt__css-ui__appearance-auto-input-non-widget-001",
+   "wpt__css-ui__appearance-button-001",
+   "wpt__css-ui__appearance-checkbox-001",
+   "wpt__css-ui__appearance-listbox-001",
+   "wpt__css-ui__appearance-menulist-001",
+   "wpt__css-ui__appearance-menulist-button-001",
+   "wpt__css-ui__appearance-meter-001",
+   "wpt__css-ui__appearance-progress-bar-001",
+   "wpt__css-ui__appearance-progress-bar-002",
+   "wpt__css-ui__appearance-radio-001",
+   "wpt__css-ui__appearance-revert-001.tentative",
+   "wpt__css-ui__appearance-searchfield-001",
+   "wpt__css-ui__appearance-textarea-001",
+   "wpt__css-ui__appearance-textfield-001",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__input-range-zero-inline-size",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional"
+  ],
+  "android": [
+   "wpt__css-cascade__revert-layer-015",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-input",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other",
+   "wpt__css-pseudo__first-line-and-placeholder",
+   "wpt__css-ui__accent-color-parent-currentcolor",
+   "wpt__css-ui__accent-color-visited",
+   "wpt__css-ui__appearance-auto-001",
+   "wpt__css-ui__appearance-auto-input-non-widget-001",
+   "wpt__css-ui__appearance-button-001",
+   "wpt__css-ui__appearance-checkbox-001",
+   "wpt__css-ui__appearance-listbox-001",
+   "wpt__css-ui__appearance-menulist-001",
+   "wpt__css-ui__appearance-menulist-button-001",
+   "wpt__css-ui__appearance-meter-001",
+   "wpt__css-ui__appearance-progress-bar-001",
+   "wpt__css-ui__appearance-progress-bar-002",
+   "wpt__css-ui__appearance-radio-001",
+   "wpt__css-ui__appearance-revert-001.tentative",
+   "wpt__css-ui__appearance-searchfield-001",
+   "wpt__css-ui__appearance-textarea-001",
+   "wpt__css-ui__appearance-textfield-001",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__input-range-zero-inline-size",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional"
+  ],
+  "wire": []
+ },
+ "U2": {
+  "web": [],
+  "ios": [
+   "wpt__css-gaps__flex__flex-gap-decorations-023",
+   "wpt__css-position__containing-block-change-button",
+   "wpt__css-ui__accent-color-parent-currentcolor",
+   "wpt__css-ui__accent-color-visited",
+   "wpt__css-ui__appearance-auto-001",
+   "wpt__css-ui__appearance-auto-input-non-widget-001",
+   "wpt__css-ui__appearance-button-001",
+   "wpt__css-ui__appearance-checkbox-001",
+   "wpt__css-ui__appearance-listbox-001",
+   "wpt__css-ui__appearance-menulist-001",
+   "wpt__css-ui__appearance-menulist-button-001",
+   "wpt__css-ui__appearance-meter-001",
+   "wpt__css-ui__appearance-progress-bar-001",
+   "wpt__css-ui__appearance-progress-bar-002",
+   "wpt__css-ui__appearance-radio-001",
+   "wpt__css-ui__appearance-revert-001.tentative",
+   "wpt__css-ui__appearance-searchfield-001",
+   "wpt__css-ui__appearance-textarea-001",
+   "wpt__css-ui__appearance-textfield-001",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional"
+  ],
+  "android": [
+   "wpt__css-gaps__flex__flex-gap-decorations-023",
+   "wpt__css-position__containing-block-change-button",
+   "wpt__css-ui__accent-color-parent-currentcolor",
+   "wpt__css-ui__accent-color-visited",
+   "wpt__css-ui__appearance-auto-001",
+   "wpt__css-ui__appearance-auto-input-non-widget-001",
+   "wpt__css-ui__appearance-button-001",
+   "wpt__css-ui__appearance-checkbox-001",
+   "wpt__css-ui__appearance-listbox-001",
+   "wpt__css-ui__appearance-menulist-001",
+   "wpt__css-ui__appearance-menulist-button-001",
+   "wpt__css-ui__appearance-meter-001",
+   "wpt__css-ui__appearance-progress-bar-001",
+   "wpt__css-ui__appearance-progress-bar-002",
+   "wpt__css-ui__appearance-radio-001",
+   "wpt__css-ui__appearance-revert-001.tentative",
+   "wpt__css-ui__appearance-searchfield-001",
+   "wpt__css-ui__appearance-textarea-001",
+   "wpt__css-ui__appearance-textfield-001",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional"
+  ],
+  "wire": []
+ },
+ "U3": {
+  "web": [],
+  "ios": [
+   "wpt__css-ui__accent-color-parent-currentcolor"
+  ],
+  "android": [
+   "wpt__css-ui__accent-color-parent-currentcolor"
+  ],
+  "wire": []
+ },
+ "U4": {
+  "web": [],
+  "ios": [
+   "wpt__css-position__overlay__overlay-button-appearance",
+   "wpt__css-ui__appearance-auto-input-non-widget-001"
+  ],
+  "android": [
+   "wpt__css-position__overlay__overlay-button-appearance",
+   "wpt__css-ui__appearance-auto-input-non-widget-001"
+  ],
+  "wire": []
+ },
+ "U5": {
+  "web": [],
+  "ios": [
+   "wpt__css-display__display-contents-button",
+   "wpt__css-gaps__flex__flex-gap-decorations-023",
+   "wpt__css-position__containing-block-change-button"
+  ],
+  "android": [
+   "wpt__css-display__display-contents-button",
+   "wpt__css-gaps__flex__flex-gap-decorations-023",
+   "wpt__css-position__containing-block-change-button"
+  ],
+  "wire": []
+ },
+ "U7": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-fixed-pos-descendant"
+  ],
+  "android": [
+   "wpt__css-anchor-position__anchor-fixed-pos-descendant"
+  ],
+  "wire": []
+ },
+ "U8": {
+  "web": [],
+  "ios": [
+   "wpt__css-position__position-absolute-semi-replaced-stretch-input",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other",
+   "wpt__css-ui__appearance-auto-001",
+   "wpt__css-ui__appearance-button-001",
+   "wpt__css-ui__appearance-checkbox-001",
+   "wpt__css-ui__appearance-listbox-001",
+   "wpt__css-ui__appearance-menulist-001",
+   "wpt__css-ui__appearance-menulist-button-001",
+   "wpt__css-ui__appearance-meter-001",
+   "wpt__css-ui__appearance-progress-bar-001",
+   "wpt__css-ui__appearance-radio-001",
+   "wpt__css-ui__appearance-revert-001.tentative",
+   "wpt__css-ui__appearance-searchfield-001",
+   "wpt__css-ui__appearance-textarea-001",
+   "wpt__css-ui__appearance-textfield-001"
+  ],
+  "android": [],
+  "wire": []
+ }
+}

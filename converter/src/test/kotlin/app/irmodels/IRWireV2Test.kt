@@ -279,6 +279,22 @@ class IRWireV2Test {
         assertEquals(payload, IRWireV2.decodeDocument(obj).components[0].runs)
     }
 
+    // ---- wave-58: meta.textStyles (bold and slanted ranges of the text) ----
+
+    @Test
+    fun `textStyles alone emits the meta group and round-trips verbatim`() {
+        val payload = buildJsonArray {
+            add(buildJsonObject { put("start", 50); put("end", 56); put("fontWeight", "bolder") })
+        }
+        val obj = IRWireV2.encodeDocument(IRDocument(listOf(comp("a").copy(textStyles = payload))))
+        val c = obj["components"]!!.jsonArray[0].jsonObject
+        assertEquals(payload, c["meta"]!!.jsonObject["textStyles"]!!.jsonArray)
+        assertEquals(payload, IRWireV2.decodeDocument(obj).components[0].textStyles)
+        // Absent stays off the wire: every older document keeps its bytes.
+        val bare = IRWireV2.encodeDocument(IRDocument(listOf(comp("a"))))
+        assertFalse("meta" in bare["components"]!!.jsonArray[0].jsonObject)
+    }
+
     // ---- wave-37 lane W4: meta.lang (the computed content language) ----
 
     @Test

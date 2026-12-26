@@ -46,6 +46,7 @@ import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRLog
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.core.variables.CssVariableResolver
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -242,7 +243,10 @@ object PseudoGeneratedBox {
      * vocabulary, never a second table).
      */
     private fun colorProperty(value: String): IRProperty? {
-        val c = ValueExtractors.parseCssColorLiteral(value) ?: return null
+        val c = ValueExtractors.parseCssColorLiteral(value)
+            // Wave 58 (L9 U3): that parser knows the basic names only; this one
+            // has the whole list of css-color-4 §6.1 (`tomato`), like the Swift twin.
+            ?: CssVariableResolver.parseColorValue(value) ?: return null
         return IRProperty(type = "BackgroundColor", data = buildJsonObject {
             put("srgb", buildJsonObject {
                 put("r", c.red.toDouble()); put("g", c.green.toDouble())

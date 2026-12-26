@@ -18,6 +18,7 @@
 import { extractLength as extractLengthRaw, toCssLength } from './core/types/LengthValue';
 import { extractColor as extractColorRaw } from './core/types/ColorValue';
 import { colorToCss } from './color/DynamicColorCss';
+import { tagOnlyKeyword } from './core/types/WireObjectCss';
 
 // Minimal IR shape — kept decoupled from IRModels so engine doesn't pin a version.
 export interface IRPropertyLike { type: string; data: unknown; }
@@ -65,7 +66,20 @@ export function keywordOrRaw(data: unknown): string | undefined {
     const t = o.type.toLowerCase();
     if (t === 'none' || t === 'auto' || t === 'normal') return t;
   }
-  return undefined;
+  // Every other Kotlin `data object` ({type:'bottom'}): the tag is the value.
+  return tagOnlyKeyword(o);
+}
+
+// First parser that recognises the payload; keywordOrRaw closes the list, so an
+// extractor only names the object shapes its own property adds.
+export function firstOf(...parsers: Array<(data: unknown) => string | undefined>) {
+  return (data: unknown): string | undefined => {
+    for (const parse of parsers) {
+      const v = parse(data);
+      if (v !== undefined) return v;
+    }
+    return keywordOrRaw(data);
+  };
 }
 
 // Length-or-keyword: lengths come through as {original:{v,u}} or {px}; we

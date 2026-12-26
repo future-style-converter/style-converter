@@ -6,7 +6,7 @@ package com.styleconverter.runtime.typography.wrapping
  *
  * `hyphens: auto` text whose dictionary breaks Minikin would get wrong.
  * Compose has a switch for the dictionary and nothing else: it cannot be told
- * the author's `hyphenate-limit-chars`, and where even the first syllable is
+ * the author's `hyphenate-limit-chars` or `hyphenate-character`, and where even the first syllable is
  * wider than the box Minikin cuts between letters, although css-text-3 §5.5
  * lets the syllable overflow (WPT css-text/hyphens/hyphenate-limit-chars-001:
  * `ex-`, `am-`, `ple` in a 1ch box, drawn as one letter per line).
@@ -48,6 +48,10 @@ object DictionaryCuts {
             val allowed = limits?.admitted(all, word) ?: all
             // Minikin would break where the author forbade it…
             if (allowed != all) minikinIsWrong = true
+            // …or paint its own hyphen where the author wrote another string, or none
+            // (`hyphenate-character: ""`, css-text-4 §6.3)…
+            if (allowed.isNotEmpty() && hyphenChar !in MINIKIN_HYPHENS)
+                minikinIsWrong = true
             // …or between letters, because not even the first head fits. The box
             // arrives in whole pixels, so a head that fills it exactly would read up
             // to one pixel too wide. A safety margin: no corpus document has such a
@@ -63,6 +67,9 @@ object DictionaryCuts {
 
     /** A run of anything but the separators the fold splits on. */
     private val WORD = Regex("[^ \\n]+")
+
+    /** What Minikin paints at a break: U+2010, or `-` in a face without it. */
+    private val MINIKIN_HYPHENS = setOf(WordBreakOpportunities.DEFAULT_HYPHEN_CHARACTER, "-")
 
     /** U+00AD SOFT HYPHEN. */
     private const val SHY = "\u00AD"

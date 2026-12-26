@@ -56,7 +56,15 @@ export function applyLineClamp(config: LineClampConfig): LineClampStyles {
     // the wrong box costs the whole test.
     out.lineClamp = n;                                              // standards key, for engines that ship it
     out.maxHeight = `${n}lh`;                                       // clamp point: N whole line boxes
-    out.overflow = 'hidden';                                        // cut what starts after the clamp point
+    // wave 58 L20 — cut below the clamp point only: a clamp hides lines, not
+    // the end of a word wider than the box (line-clamp/block-ellipsis-023).
+    // `visible` keeps its value beside `clip` (css-overflow-3 §3.1), but the
+    // pair makes no formatting context, which a clamped box is (css-overflow-4
+    // §5.1). Written for a plain block; `clampedBoxStyle` below, which knows
+    // the element and the author's `display`, corrects it for every other box.
+    out.overflowX = 'visible';
+    out.overflowY = 'clip';
+    out.display = 'flow-root';
     return out as LineClampStyles;
   }
   const v = config.value;                                             // ready string/number
@@ -69,6 +77,47 @@ export function applyLineClamp(config: LineClampConfig): LineClampStyles {
     (out as Record<string, string | number>)['WebkitBoxOrient'] = 'vertical'; // required axis
     (out as Record<string, string | number>)['WebkitLineClamp'] = v as string | number; // legacy key
     out.overflow = 'hidden';                                          // required for clamp to take effect
+    // The end of the last line is corrected after layout: LineClampPlacement.ts.
   }
   return out as LineClampStyles;
+}
+
+// Elements the browser lays out as a plain block (HTML §15.3).
+const PLAIN_BLOCK = /^(div|p|h[1-6]|ul|ol|dl|dt|dd|menu|blockquote|pre|address|center|figure|figcaption|section|article|nav|header|footer|main|aside|hgroup|search|form|details|body)$/;
+
+/**
+ * Correction for the clamp without a marker once the element is known, or null.
+ * `flow-root` may replace `block` only: on a list item it would take the marker
+ * away, on a cell or a caption the place in the table, and an inline box would
+ * become a block. Those boxes keep their type and the `overflow: hidden` they
+ * had before wave 58, which cuts a wide word at the side too.
+ */
+export function clampedBoxStyle(
+  elementName: string, style: Record<string, unknown>, properties: Array<{ type: string }>,
+): CSSProperties | null {
+  const geometry = style.overflowX === 'visible' && style.overflowY === 'clip' && /lh$/.test(String(style.maxHeight));
+  if (!geometry || !properties.some((p) => p.type === 'LineClamp')) return null;
+  const authored = properties.some((p) => p.type === 'Display') ? style.display : undefined;
+  const display = authored ?? (elementName === 'li' ? 'list-item' : PLAIN_BLOCK.test(elementName) ? 'block' : undefined);
+  if (display === 'block' || display === 'flow-root') return { display: 'flow-root' };
+  if (display === 'list-item') return { display: 'flow-root list-item' };
+  return { display: authored as CSSProperties['display'], overflowX: 'hidden', overflowY: 'hidden' };
+}
+
+/**
+ * wave 58 — line clamping applies to every block container (css-overflow-4
+ * §5.1), so `display: block` beside a clamp does not switch it off. The legacy
+ * property only acts in a `-webkit-box` whose overflow is hidden, and an
+ * explicit `Display: BLOCK` / `Overflow: VISIBLE` on the wire (the extractor
+ * writes both on pages it measures in a browser) used to overwrite that box:
+ * css-overflow/line-clamp/block-ellipsis-007 showed its second line and no "…".
+ * Any other display (flex, grid, inline…) is no block container and stays.
+ */
+export function keepClampBox(styles: Record<string, unknown>): void {
+  if (typeof styles.WebkitLineClamp !== 'number') return;             // no fixed-count clamp here
+  if (styles.display === 'block' || styles.display === 'flow-root') styles.display = '-webkit-box';
+  if (styles.display !== '-webkit-box') return;                       // the clamp does not apply
+  for (const axis of ['overflow', 'overflowX', 'overflowY']) {        // `visible` would paint the cut lines
+    if (styles[axis] === 'visible') styles[axis] = 'hidden';
+  }
 }

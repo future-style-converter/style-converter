@@ -89,6 +89,15 @@ test('shorthand parts and computed-value drops are table B', () => {
   assert.deepEqual(blocks[0].drops, [['B', 'border: 1px wat (part ignored: wat)'], ['B', 'color: attr(x)'], ['B', 'background: attr(*|x)']]);
 });
 
+test('what `all` overrides is no drop, an invalid `all` is one', () => {
+  const { blocks } = parseConvertLog([
+    "[CSS Parser] 'all: revert' overrides background-color, border-top-color",   // AllShorthandReset.kt (wave 58)
+    "[CSS Parser] 'all: attr(x)' is invalid at computed-value time — computes to `unset` — why",
+    '[CSS Parser] Parsed 0 properties (0 generic)',
+  ].join('\n'));
+  assert.deepEqual(blocks, [{ count: 0, generic: 0, drops: [['B', 'all: attr(x)']] }]);
+});
+
 test('a value with line breaks is one entry and one row', () => {
   // Shaped like the one value the real log prints over several lines, the
   // background of css-images/cross-fade-target-alpha (read in full there, a drop here).

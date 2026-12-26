@@ -62,12 +62,18 @@ class NestedHoistChainTest {
         assertNotNull(r.fallbackReason)
     }
 
-    /** Nothing solid inside: outer margins may meet across it, still refused. */
+    /**
+     * Nothing solid inside: the paragraph's bottom margin collapses through the
+     * empty chain and leaves at the open bottom edge (CSS 2.1 §8.3.1; wave 58, L14).
+     */
     @Test
-    fun `an empty nested chain still bails`() {
+    fun `an empty nested chain lets the paragraph margin out at the bottom`() {
         val r = ComponentRenderer.blockCollapsePlanFor(
             withNested("""{"id":"x","name":"x","properties":[],"slot":{"parent":"n"}}"""), true)
-        assertNull(r.plan)
+        val plan = requireNotNull(r.plan)
+        assertEquals(16f, plan.hoistTopPx, 0f)
+        assertEquals(16f, plan.hoistBottomPx, 0f)
+        assertEquals(CollapsedMargin(0f, 0f), plan.perChild[1])
     }
 
     /** A solid first box shields the margin behind it on that edge only. */

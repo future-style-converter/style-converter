@@ -14,16 +14,16 @@ const src = await fs.readFile(new URL('./gen-applier-worklist.mjs', import.meta.
 const worklist = JSON.parse(await fs.readFile(new URL('./applier-worklist.json', import.meta.url), 'utf8'));
 
 test('kebab rule: the generator handles the ZIndex consecutive-capitals case', () => {
-  // The ONLY name in the 550-catalogue with consecutive capitals. If the
+  // The ONLY name in the 575-catalogue with consecutive capitals. If the
   // second replace (uppercase followed by uppercase-then-lowercase) is
   // dropped, ZIndex → "zindex" and the z-index fixture silently unmaps.
   assert.match(src, /\(\[A-Z\]\)\(\[A-Z\]\[a-z\]\)/, 'consecutive-capitals kebab rule dropped');
 });
 
-test('committed worklist: 550 rows, buckets sum, tracker counts intact', () => {
-  assert.equal(worklist.properties.length, 550);
+test('committed worklist: 575 rows, buckets sum, tracker counts intact', () => {
+  assert.equal(worklist.properties.length, 575);
   const sum = Object.values(worklist.summary.byBucket).reduce((a, b) => a + b, 0);
-  assert.equal(sum, 550, 'bucket counts must partition the catalogue');
+  assert.equal(sum, 575, 'bucket counts must partition the catalogue');
   // The recovered tracker's converged headline is the worklist's spine:
   // verified 91 and failing 3 must never drift silently (wontfix absorbs
   // from blocked/exhausted, so those two are the invariant pair).
@@ -31,12 +31,23 @@ test('committed worklist: 550 rows, buckets sum, tracker counts intact', () => {
   assert.equal(worklist.summary.byBucket['failing-real-divergence'], 3);
 });
 
+test('committed worklist: one row per property of the catalogue', async () => {
+  // The count alone does not see a renamed property: wave 58 replaced
+  // CornerShape by eight longhands and the list kept the old name.
+  const root = new URL('../../converter/src/main/kotlin/app/irmodels/properties/', import.meta.url);
+  const files = await fs.readdir(root, { recursive: true });
+  const names = files.map((f) => f.split('/').pop())
+    .filter((f) => f.endsWith('Property.kt') && f !== 'IRProperty.kt')
+    .map((f) => f.slice(0, -'Property.kt'.length));
+  assert.deepEqual(worklist.properties.map((p) => p.name).sort(), names.sort());
+});
+
 test('committed worklist: real-applier floor matches coverage-audit', () => {
   // Same rule, independently computed — if these drift, one of the two
   // scanners changed its matching rules without the other.
-  assert.equal(worklist.summary.realApplier.android, 18);
-  assert.equal(worklist.summary.realApplier.ios, 73);
-  assert.equal(worklist.summary.realApplier.web, 508);
+  assert.equal(worklist.summary.realApplier.android, 16);
+  assert.equal(worklist.summary.realApplier.ios, 70);
+  assert.equal(worklist.summary.realApplier.web, 517);
 });
 
 test('reverify-wave0 snapshot: 94 rows, bands partition, summary consistent', async () => {

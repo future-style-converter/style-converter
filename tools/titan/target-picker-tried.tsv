@@ -104,3 +104,26 @@ css/css-text/hyphens/hyphens-auto-last-word-001.html	android	2026-12-26	wall	wav
 css/css-text-decor/text-decoration-inset-025.html	web	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference page uses the property under test, which its browser ignores
 css/css-text-decor/text-decoration-inset-025.html	ios	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference page uses the property under test, which its browser ignores
 css/css-text-decor/text-decoration-inset-025.html	android	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference page uses the property under test, which its browser ignores
+css/css-text-decor/text-decoration-dotted-001.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-text-decor/text-decoration-dotted-002.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-text-decor/text-decoration-inset-007.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-text-decor/text-decoration-inset-008.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-lists/counter-004.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-writing-modes/available-size-011.html	ios	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-writing-modes/available-size-011.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-writing-modes/bidi-plaintext-br-001.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-pseudo/first-line-line-height-001.html	ios	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-pseudo/first-line-line-height-001.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-counter-styles/cambodian/css3-counter-styles-158.html	android	2026-12-26	wall	wave 58 item 59.44	docs/BACKLOG.md	the platform has no such typeface; words and line heights differ
+css/css-view-transitions/element-with-overflow.html	web	2026-12-26	wall	wave 58 item 59.47	docs/BACKLOG.md	a still picture cannot show it, or the snapshot is refused by design
+css/css-view-transitions/element-with-overflow.html	ios	2026-12-26	wall	wave 58 item 59.47	docs/BACKLOG.md	a still picture cannot show it, or the snapshot is refused by design
+css/css-view-transitions/element-with-overflow.html	android	2026-12-26	wall	wave 58 item 59.47	docs/BACKLOG.md	a still picture cannot show it, or the snapshot is refused by design
+css/css-transforms/backface-visibility-hidden-003.html	web	2026-12-26	wall	wave 58 item 59.48	docs/BACKLOG.md	accepted since wave 56: the old pass was a false one
+css/css-position/position-absolute-root-element-flex.html	web	2026-12-26	wall	wave 58 item 59.49	docs/BACKLOG.md	the reference or the harness is at fault, see the item
+css/css-position/position-absolute-root-element-flex.html	ios	2026-12-26	wall	wave 58 item 59.49	docs/BACKLOG.md	the reference or the harness is at fault, see the item
+css/css-position/position-absolute-root-element-flex.html	android	2026-12-26	wall	wave 58 item 59.49	docs/BACKLOG.md	the reference or the harness is at fault, see the item
+css/css-position/position-absolute-root-element-grid.html	web	2026-12-26	wall	wave 58 item 59.49	docs/BACKLOG.md	the reference or the harness is at fault, see the item
+css/css-position/position-absolute-root-element-grid.html	ios	2026-12-26	wall	wave 58 item 59.49	docs/BACKLOG.md	the reference or the harness is at fault, see the item
+css/css-position/position-absolute-root-element-grid.html	android	2026-12-26	wall	wave 58 item 59.49	docs/BACKLOG.md	the reference or the harness is at fault, see the item
+css/css-text-decor/text-decoration-dotted-001.html	web	2026-12-26	wall	wave 58 item 59.57	docs/BACKLOG.md	the reference or the harness is at fault, see the item
+css/CSS2/abspos/between-float-and-text.html	android	2026-12-26	missed	wave 58 lane L14	tools/titan/results/wave58-gate/final/adjudicate-final.txt	rose to 0.9541, a red bar still shows

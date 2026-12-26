@@ -36,13 +36,15 @@ class BorderFidelityWave3Test {
     // ── 1. Chromium 3D shade palette ─────────────────────────────────────
 
     @Test
-    fun `light band is the declared color unchanged`() {
-        // Chromium keeps the declared color for the light band of any
-        // normal (max channel > 0.33) base — any blend toward white
-        // diverges from the capture. (Near-black bases take the
-        // Color::Light() lift instead — pinned in Wave4.)
-        val base = Color(239 / 255f, 100 / 255f, 50 / 255f, 0.8f)
-        assertEquals(base, BorderSideApplier.shade(base, lighten = true))
+    fun `light band is lifted by 0_33 of full scale`() {
+        // Wave 58 (L7 U5): Chrome 155 lifts the light band of every colour up to
+        // the luminance of grey 235; it kept the declared colour before.
+        // v = 0.937: multiplier min(1, 1.267)/0.937 = 1.067.
+        val light = BorderSideApplier.shade(Color(239 / 255f, 100 / 255f, 50 / 255f, 0.8f), lighten = true)
+        assertEquals(255f, light.red * 255f, 1f)
+        assertEquals(106.7f, light.green * 255f, 1f)
+        assertEquals(53.3f, light.blue * 255f, 1f)
+        assertEquals(0.8f, light.alpha, 0.01f)
     }
 
     @Test
@@ -77,25 +79,36 @@ class BorderFidelityWave3Test {
     }
 
     @Test
-    fun `a non-exact edge shrinks both intervals by one factor`() {
-        // 97px edge at w=5: n = round-half-up(102/15) = 7 dashes; the
-        // nominal 7·10 + 6·5 = 100 shrinks by 0.97 → [9.7, 4.85].
+    fun `a non-exact edge keeps the dash and stretches only the gap`() {
+        // 97px at w=5: 7 dashes of 10 and 6 gaps of 4.5 (Blink SelectBestDashGap).
         val fitted = BorderSideApplier.fittedDashIntervals(97f, 5f)
-        assertEquals(9.7f, fitted[0], 0.001f)
-        assertEquals(4.85f, fitted[1], 0.001f)
-        // The invariant the fit exists for: 7 dashes + 6 gaps == the edge,
-        // so the edge starts AND ends on a full dash.
+        assertEquals(10f, fitted[0], 0.001f)
+        assertEquals(4.5f, fitted[1], 0.001f)
         assertEquals(97f, 7 * fitted[0] + 6 * fitted[1], 0.001f)
     }
 
     @Test
-    fun `thin widths fit with their own 6w-4w nominal ratio`() {
-        // 218px edge at w=2 (nominal [12, 8]): n = round-half-up(226/20)
-        // = 11 dashes; scale 218/212 stretches both intervals equally.
+    fun `thin widths fit with their own 3w-2w rhythm`() {
+        // 218px at w=2: 22 dashes of 6 and 21 gaps of 4.095, the runs Chrome 155 paints.
         val fitted = BorderSideApplier.fittedDashIntervals(218f, 2f)
-        assertEquals(218f, 11 * fitted[0] + 10 * fitted[1], 0.001f)
-        // The on:off ratio stays the nominal 12:8 = 1.5.
-        assertEquals(1.5f, fitted[0] / fitted[1], 0.001f)
+        assertEquals(6f, fitted[0], 0.001f)
+        assertEquals(4.095f, fitted[1], 0.001f)
+    }
+
+    @Test
+    fun `the 1px frame of inline-box-orthogonal-child-with-margins`() {
+        // css-writing-modes: a 1px dashed blue frame, 200px tall — 40 dashes of 3.
+        val fitted = BorderSideApplier.fittedDashIntervals(200f, 1f)
+        assertEquals(3f, fitted[0], 0.001f)
+        assertEquals(2.0513f, fitted[1], 0.001f)
+    }
+
+    @Test
+    fun `short sides are solid or shrunk, as measured`() {
+        // Chrome 155, 40px sides: 10px wide is solid; 8px wide is 16-8-16.
+        assertEquals(listOf(40f, 0f), BorderSideApplier.fittedDashIntervals(40f, 10f).toList())
+        assertEquals(listOf(16f, 8f), BorderSideApplier.fittedDashIntervals(40f, 8f).toList())
+        assertEquals(listOf(12f, 2f), BorderSideApplier.fittedDashIntervals(40f, 6f).toList())
     }
 
     @Test

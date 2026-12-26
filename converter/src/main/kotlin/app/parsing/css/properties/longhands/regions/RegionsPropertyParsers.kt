@@ -37,6 +37,7 @@ object ContinuePropertyParser : PropertyParser {
             "auto" -> ContinueValue.AUTO
             "discard" -> ContinueValue.DISCARD
             "overflow" -> ContinueValue.OVERFLOW
+            "collapse" -> ContinueValue.COLLAPSE
             else -> return null
         }
         return ContinueProperty(v)

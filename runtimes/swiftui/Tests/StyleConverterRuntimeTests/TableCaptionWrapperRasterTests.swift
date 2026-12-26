@@ -58,7 +58,7 @@ final class TableCaptionWrapperRasterTests: XCTestCase {
     @MainActor
     func testABottomCaptionLeavesTheGridAtTheTop() throws {
         // The caption's 10 px margin stands below, not above, and the grid is
-        // 20 px high: the 35 px box less its -15 px margin (NegativeTopInCell).
+        // 20 px high: the 35 px box less its -15 px margin (MarginApplier).
         XCTAssertEqual(try VerticalDocRaster.box(bottomCaption, VerticalDocRaster.isBlack),
                        CGRect(x: 0, y: 0, width: 20, height: 20))
         XCTAssertEqual(try VerticalDocRaster.box(bottomCaption, isRed), .zero)
@@ -67,14 +67,15 @@ final class TableCaptionWrapperRasterTests: XCTestCase {
     @MainActor
     func testTheOtherNegativeMarginsOfTheFamilyLookTheSame() throws {
         // s-11-1-1b-003: no caption, `overflow: auto`, a 20 px box pulled up by
-        // 15. Its cell shrinks to 5 px; the 5 px that show are the same ones.
+        // 15. Its cell shrinks to 5 px. Wave 58 (L7 U6): `auto` does not clip a
+        // table, so all 15 px on the stage show, as in Chrome; 5 px did before.
         let scroller = topCaption
             .replacingOccurrences(of: "\"HIDDEN\"", with: "\"AUTO\"")
             .replacingOccurrences(of: "\"type\":\"BorderTopWidth\",\"data\":{\"px\":10}",
                                   with: "\"type\":\"BorderTopWidth\",\"data\":{\"px\":0}")
             .replacingOccurrences(of: "\"px\":25", with: "\"px\":20")
         XCTAssertEqual(try VerticalDocRaster.box(scroller, VerticalDocRaster.isBlack),
-                       CGRect(x: 0, y: 10, width: 20, height: 5))
+                       CGRect(x: 0, y: 0, width: 20, height: 15))
     }
 
     @MainActor

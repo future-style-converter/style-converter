@@ -189,7 +189,8 @@ class FloatRowPackingTest {
     // Minimal IRComponent shells matching the live wire shapes.
     private fun floatChild(id: String) = IRComponent(
         id = id, name = id,
-        properties = listOf(kw("Float", "LEFT"), kw("Width", "IGNORED")),
+        properties = listOf(kw("Float", "LEFT"), com.styleconverter.runtime.core.ir.IRProperty("Width",
+            kotlinx.serialization.json.Json.parseToJsonElement("""{"type":"length","px":15}"""))),
     )
     private fun brChild(id: String) = IRComponent(
         id = id, name = id, properties = listOf(kw("Clear", "BOTH")),
@@ -210,6 +211,24 @@ class FloatRowPackingTest {
                 listOf(plainChild("a"), floatChild("lone"), brChild("br"))
             )
         )
+    }
+
+    /** Wave 58: the line of a `<br>` after ONE float. Only an absolute width is known to the
+     *  unbounded measure of a run. The wires are the converter's (Swift twin: the same rows). */
+    @Test
+    fun `a single float before a br needs an absolute width`() {
+        val rows = listOf(
+            """{"type":"length","px":22}""" to true,
+            """{"type":"percentage","value":50}""" to false,
+            """{"type":"expression","expr":"calc(10px + 5%)"}""" to false,
+            "\"auto\"" to false,
+        )
+        for ((wire, fixed) in rows) {
+            val float = IRComponent(id = "f", name = "f", properties = listOf(kw("Float", "LEFT"),
+                com.styleconverter.runtime.core.ir.IRProperty("Width", kotlinx.serialization.json.Json.parseToJsonElement(wire))))
+            val plan = ComponentRenderer.blockFloatSegments(listOf(float, brChild("br").copy(role = "line-break")))
+            assertEquals(wire, fixed, plan != null)
+        }
     }
 
     // ── Wave-20 W3 — right/inline-end float runs (P10-P14) ──
@@ -358,5 +377,22 @@ class FloatRowPackingTest {
         )
         assertTrue(rtlPlan!![0].isRun)
         assertTrue(rtlPlan[0].rightRun)
+    }
+
+    // ── wave 58 (L30, 58.26): one float before a <br clear> ──
+
+    /** grid-abspos-staticpos-align-self-001's small baseline row: one box, then a `<br>`. */
+    @Test
+    fun `the line of a br is there after a single float too`() {
+        val marker = IRComponent("br", "br", listOf(kw("Clear", "BOTH")), role = "line-break")
+        val plan = ComponentRenderer.blockFloatSegments(listOf(floatChild("a"), marker))!!
+        assertEquals(FloatRowPacking.Segment(listOf(0), isRun = true, strutted = true), plan[0])
+        // 11 px of box, 20 px of line: the next row starts 20 px down.
+        assertEquals(20.0, FloatRowPacking.layout(listOf(15.0), listOf(11.0),
+            Double.POSITIVE_INFINITY, FloatRowPacking.STRUT_PX).height, 0.0)
+        // A cleared empty block has no line, and a float without a width is not measured unbounded.
+        assertNull(ComponentRenderer.blockFloatSegments(listOf(floatChild("a"), brChild("b"))))
+        assertNull(ComponentRenderer.blockFloatSegments(
+            listOf(IRComponent("a", "a", listOf(kw("Float", "LEFT"))), marker)))
     }
 }

@@ -79,7 +79,7 @@ class FilterBlurUnboundedLayerTest {
         val names = elementNames(FilterApplier.applyForegroundFilters(Modifier, cfg))
         assertEquals(names.joinToString(), 3, names.size)
         assertTrue(names[0].contains("DrawWithCache"))     // blur layer
-        assertTrue(names[1].contains("DrawBehind"))        // drop-shadow silhouette
+        assertTrue(names[1].contains("DrawWithCache"))     // drop-shadow of the ink (wave 58)
         assertTrue(names[2].contains("DrawWithContent"))   // opacity group
     }
 }

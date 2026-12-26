@@ -44,6 +44,21 @@ final class DecorationPropagationTests: XCTestCase {
         XCTAssertEqual(drawn(try root(Self.propagation05)), ["This should be underlined": ["underline -"]])
     }
 
+    /// Wave 58: text-decoration-inset-orthogonal-block-001's shape with a green line.
+    func testTheColourOfAWireLineOverTheWholeTextGoesDownWithIt() throws {
+        func u(_ range: String) throws -> [String]? {
+            drawn(try root(#"""
+            {"irVersion":2,"minReaderVersion":2,"components":[
+            {"id":"u","name":"u","properties":[],"text":"ab","meta":{"sourceTag":"u",
+             "decorations":[{"line":"underline","color":"green"\#(range)}],"runs":[{"text":"ab"},{"child":"d"}]}},
+            {"id":"d","name":"d","properties":[],"slot":{"parent":"u"},"text":"kid"}]}
+            """#))["kid"]
+        }
+        XCTAssertEqual(try u(""), ["underline 0.0 0.5 0.0"])
+        // A line over a part of the text says nothing about the child's colour.
+        XCTAssertEqual(try u(#","start":0,"end":1"#), ["underline -"])
+    }
+
     func testPropagation02NoLineEntersAnInlineFlexBox() throws {
         XCTAssertEqual(drawn(try root(Self.propagation02)), ["This text must not be underlined.": []])
     }

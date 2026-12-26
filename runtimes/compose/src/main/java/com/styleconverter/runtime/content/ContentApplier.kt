@@ -148,11 +148,14 @@ object ContentApplier {
      * @param config The before/after configuration
      * @param counters Current counter state for counter() content
      * @param quoteLevel Current quote nesting level
+     * @param beforeOnFirstLine wave 58 (L9 U8): align ::before and content by
+     *   baseline instead of by their tops (PseudoFirstLine)
      * @param content The main content composable
      */
     @Composable
     fun ContentWithPseudoElements(
         config: BeforeAfterConfig,
+        beforeOnFirstLine: Boolean = false,
         counters: CounterState = LocalCounterState.current,
         quoteLevel: Int = 0,
         content: @Composable () -> Unit
@@ -170,17 +173,20 @@ object ContentApplier {
                 // ::before element
                 config.before?.let { beforeConfig ->
                     if (beforeConfig.hasContent) {
-                        PseudoElement(
-                            config = beforeConfig,
-                            counters = counters,
-                            quotesConfig = quotesConfig,
-                            quoteLevel = quoteLevel
-                        )
+                        val before: @Composable () -> Unit = {
+                            PseudoElement(
+                                config = beforeConfig,
+                                counters = counters,
+                                quotesConfig = quotesConfig,
+                                quoteLevel = quoteLevel
+                            )
+                        }
+                        if (beforeOnFirstLine) Box(Modifier.alignByBaseline()) { before() } else before()
                     }
                 }
 
                 // Main content
-                content()
+                if (beforeOnFirstLine) Box(Modifier.alignByBaseline()) { content() } else content()
 
                 // ::after element
                 config.after?.let { afterConfig ->
@@ -256,13 +262,16 @@ object ContentApplier {
         // CompositionLocal.current is a composable read (Compose forbids
         // composable calls inside try blocks). Null when no ancestor
         // styles font-size → the extractor's honest 16sp browser default.
+        val elementProperties = com.styleconverter.runtime.core.renderer.ComponentRenderer
+            .LocalInheritedProperties.current
         val inheritedFontSizeSp = com.styleconverter.runtime.core.variables.DynamicValueResolver
-            .fontSizePxOf(
-                com.styleconverter.runtime.core.renderer.ComponentRenderer
-                    .LocalInheritedProperties.current
-            )
+            .fontSizePxOf(elementProperties)
+        // Wave 58 (L15 U9): the element's own text properties reach its generated text.
+        val textProperties = PseudoTextMetrics.withInherited(
+            config.properties, elementProperties,
+            com.styleconverter.runtime.core.renderer.LocalWptCaptureMode.current)
         val textStyle = try {
-            TextStyleApplier.extractTextStyle(config.properties, inheritedFontSizeSp)
+            TextStyleApplier.extractTextStyle(textProperties, inheritedFontSizeSp)
         } catch (e: Exception) {
             TextStyle.Default
         }
@@ -283,7 +292,7 @@ object ContentApplier {
             // css-fonts-4 §4.3: a DECLARED `normal` keeps the face's own
             // metrics — same three-state input the marker resolution takes.
             declaredNormal = com.styleconverter.runtime.typography
-                .LineHeightNormal.isDeclaredNormal(config.properties),
+                .LineHeightNormal.isDeclaredNormal(textProperties),
             wptCapture = wptCapture,
             composedWpt = composedWpt
         )
@@ -320,12 +329,13 @@ object ContentApplier {
                 // `toPx()` THROWS on a non-Sp TextUnit, so both conversions
                 // are isSp-guarded — the same guard the marker site carries.
                 translationY = if (ml == null || ml.lineCount <= 0) 0f
-                else com.styleconverter.runtime.typography.HalfLeadingBaseline.deltaY(
+                else com.styleconverter.runtime.typography.SystemFaceLine.deltaY(
+                    ml,
                     fontSizePx = if (effectiveStyle.fontSize.isSp) effectiveStyle.fontSize.toPx()
                     else com.styleconverter.runtime.lists.ListMarkerLineBox.DEFAULT_FONT_SIZE_SP,
                     lineHeightPx = if (effectiveStyle.lineHeight.isSp)
                         effectiveStyle.lineHeight.toPx() else 0f,
-                    platformBaselineFromLineTopPx = ml.getLineBaseline(0) - ml.getLineTop(0)
+                    centred = false,
                 )
             }
         } else Modifier

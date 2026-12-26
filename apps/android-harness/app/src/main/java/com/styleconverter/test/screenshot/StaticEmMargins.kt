@@ -115,14 +115,13 @@ object StaticEmMargin {
     }
 
     /**
-     * One margin edge → non-negative px, resolving `em` against [emBasePx].
+     * One margin edge → px (negative since wave 58), resolving `em` against [emBasePx].
      * Null = not statically resolvable ⇒ the caller bails the whole root.
      *
      * Rule table (shared with the Swift twin, pins E1–E5):
-     *  E1 absolute px ≥ 0 → itself (identical to
-     *     BlockMarginCollapse.plainPxOrNull's Exact branch — the same
-     *     non-negativity floor, since §8.3.1's negative-margin rules are
-     *     not emulated by this lane).
+     *  E1 absolute px → itself. Wave 58: a negative one too — the root
+     *     stack's fold deducts it (§8.3.1), where the block-child classifier
+     *     (BlockMarginCollapse.plainPxOrNull) still bails on it.
      *  E2 `em` with a resolved pxFallback → that px (the converter emits
      *     `{"px":N,"original":{"v":…,"u":"EM"}}` when it could pre-resolve;
      *     the pre-resolved value is authoritative over re-multiplying).
@@ -136,7 +135,7 @@ object StaticEmMargin {
      *     monospace quirk or the 16px default), so E4 fires only for a
      *     DECLARED-but-relative/`var()`/`calc()` size (F2), where the base
      *     is genuinely unknowable without the inheritance channel.
-     *  E5 anything else (auto, negative, %, vw, calc, unknown) → null.
+     *  E5 anything else (auto, %, vw, calc, unknown) → null.
      */
     fun edgePx(v: MarginValue?, emBasePx: Float?): Float? = when (v) {
         // Unset side — the CSS initial value 0 (a zero adjoining margin),
@@ -147,7 +146,7 @@ object StaticEmMargin {
         MarginValue.Auto -> null
         is MarginValue.Length -> when (val len = v.value) {
             // E1 — the absolute-px lane, unchanged from the narrow classifier.
-            is LengthValue.Exact -> if (len.px >= 0.0) len.px.toFloat() else null
+            is LengthValue.Exact -> len.px.toFloat()
             is LengthValue.Relative -> {
                 // E5 (part) — only `em` continues; %/vw/cq*/rem/ex/ch need a
                 // context this pure classifier cannot see (file header).
@@ -159,8 +158,7 @@ object StaticEmMargin {
                     // against the component's own font size, or E4's bail.
                     val px = len.pxFallback
                         ?: emBasePx?.let { base -> len.value * base.toDouble() }
-                    // Negatives stay out of the §8.3.1 emulation's scope.
-                    if (px != null && px >= 0.0) px.toFloat() else null
+                    px?.toFloat()
                 }
             }
             // E5 — Auto/Intrinsic/Fraction/Calc/None/Unknown are never a

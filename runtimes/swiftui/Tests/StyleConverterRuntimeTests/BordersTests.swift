@@ -34,14 +34,24 @@ final class BordersTests: XCTestCase {
     // pairs as the Android test (BorderFidelityWave2Test) so the two
     // natives cannot diverge without a test failing on each side.
     func testDashedIntervals() {
-        // Thin branch (w < 3): the w=2 Chromium-measured tuning must stay
-        // byte-identical so committed thin-dash baselines don't shift.
-        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2), [12, 8])
+        // Under 3px Chrome draws 3w on 2w off (BlinkDashRhythm).
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 1), [3, 2])
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2), [6, 4])
         // Thick branch: at the fixture's w=5 Chromium paints ~10px on /
         // 5px off (~11 dashes on a 160px edge) — a 2w:1w rhythm.
         XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 5), [10, 5])
         // Boundary: w=3 (CSS `medium`) is the first thick width — 2w:1w.
         XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 3), [6, 3])
+    }
+
+    // A dashed outline's sides span the whole outer rectangle, like a border's.
+    func testDashedOutlineSides() {
+        let sides = OutlineDashedView.sides(in: CGSize(width: 114, height: 54), width: 5)
+        // Top, right, bottom, left, each half a line inside its edge.
+        let starts = [CGPoint(x: 0, y: 2.5), CGPoint(x: 111.5, y: 0), CGPoint(x: 0, y: 51.5), CGPoint(x: 2.5, y: 0)]
+        let ends = [CGPoint(x: 114, y: 2.5), CGPoint(x: 111.5, y: 54), CGPoint(x: 114, y: 51.5), CGPoint(x: 2.5, y: 54)]
+        XCTAssertEqual(sides.map(\.0), starts)
+        XCTAssertEqual(sides.map(\.1), ends)
     }
 
     // Per-edge dash fitting — the edge must start AND end on a full dash
@@ -53,13 +63,18 @@ final class BordersTests: XCTestCase {
         // Exact fit: 160pt edge at w=5 → 11 dashes + 10 gaps = 160
         // exactly with the nominal [10, 5]; scale stays 1.0.
         XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 160, width: 5), [10, 5])
-        // Non-exact: 97pt edge at w=5 → n = round-half-up(102/15) = 7
-        // dashes; nominal span 100 shrinks by 0.97 → [9.7, 4.85].
+        // Non-exact: the dash keeps its length, only the gap stretches.
         let fitted = BorderSideApplier.fittedDashIntervals(length: 97, width: 5)
-        XCTAssertEqual(fitted[0], 9.7, accuracy: 0.001)
-        XCTAssertEqual(fitted[1], 4.85, accuracy: 0.001)
-        // The invariant the fit exists for: 7 dashes + 6 gaps == edge.
-        XCTAssertEqual(7 * fitted[0] + 6 * fitted[1], 97, accuracy: 0.001)
+        XCTAssertEqual(fitted[0], 10, accuracy: 0.001)
+        XCTAssertEqual(fitted[1], 4.5, accuracy: 0.001)
+        // css-writing-modes/inline-box-orthogonal-child-with-margins: the 1px
+        // dashed frame, 200px tall, is 40 dashes of 3.
+        let frame = BorderSideApplier.fittedDashIntervals(length: 200, width: 1)
+        XCTAssertEqual(frame[0], 3, accuracy: 0.001)
+        XCTAssertEqual(frame[1], 2.0513, accuracy: 0.001)
+        // Short sides, as Chrome 155 paints them.
+        XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 40, width: 10), [40, 0])
+        XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 40, width: 8), [16, 8])
         // Edge shorter than one dash → the lone dash spans it (solid).
         XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 8, width: 5)[0],
                        8, accuracy: 0.001)
@@ -138,15 +153,13 @@ final class BordersTests: XCTestCase {
 
     // Blink Dark()/Light() 3D palette (color.cc) — dark band scales
     // every channel by the SUBTRACTIVE multiplier max(0, (v−0.33)/v)
-    // with v = max channel; light band is the declared colour except
-    // black, which falls back to Blink's kLightenedBlack rgb(84,84,84).
+    // with v = max channel; the light band gains 0.33 instead (wave 58
+    // L7 U5; testBlinkBorderPalette has the limits of both rules).
     // Mirrors the Android shade() test so the groove/ridge/inset/outset
     // bands stay identical across natives.
     func testShadePalette() {
         let base = Color(red: 239.0 / 255.0, green: 100.0 / 255.0,
                          blue: 50.0 / 255.0, opacity: 0.8)
-        // Light band: exactly the declared colour, no blend.
-        XCTAssertEqual(BorderSideApplier.shade(base, light: true), base)
         // Dark band: read back components via UIColor bridging (same
         // conversion the applier itself uses). v = 239/255 here, so the
         // multiplier is (0.937−0.33)/0.937 = 0.648 — the point the old
@@ -158,12 +171,17 @@ final class BordersTests: XCTestCase {
         XCTAssertEqual(g * 255, 65, accuracy: 1)    // 100 × 0.648 ≈ 65
         XCTAssertEqual(b * 255, 32.5, accuracy: 1)  // 50 × 0.648 ≈ 32.4
         XCTAssertEqual(a, 0.8, accuracy: 0.001)     // alpha untouched
+        // Light band: min(1, 0.937 + 0.33)/0.937 = 1.067.
+        XCTAssertTrue(UIColor(BorderSideApplier.shade(base, light: true))
+            .getRed(&r, green: &g, blue: &b, alpha: &a))
+        XCTAssertEqual(r * 255, 255, accuracy: 1)
+        XCTAssertEqual(g * 255, 106.7, accuracy: 1)
+        XCTAssertEqual(b * 255, 53.3, accuracy: 1)
     }
 
     // The two points where Blink's model DIVERGES from the old flat
     // ×0.65 — a mid grey (subtractive shift darkens it twice as hard)
-    // and black (light band falls back to kLightenedBlack instead of
-    // collapsing both bands to black).
+    // and black (both bands are lifted instead of collapsing to black).
     func testShadeBlinkModelDivergesFromFlatMultiplier() {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         // Mid grey 0.5: Dark() = 0.5 − 0.33 = 0.17 (flat ×0.65 gave 0.325).
@@ -173,18 +191,17 @@ final class BordersTests: XCTestCase {
         XCTAssertEqual(r, 0.17, accuracy: 0.005)
         XCTAssertEqual(g, 0.17, accuracy: 0.005)
         XCTAssertEqual(b, 0.17, accuracy: 0.005)
-        // Black: dark band clamps at black (max(0, ·))…
+        // Black has nothing to darken: Light() = rgb(84,84,84) is its dark
+        // band, and that colour lifted once more, 168, its light one.
         let black = Color(red: 0, green: 0, blue: 0, opacity: 1)
         XCTAssertTrue(UIColor(BorderSideApplier.shade(black, light: false))
             .getRed(&r, green: &g, blue: &b, alpha: &a))
-        XCTAssertEqual(r, 0, accuracy: 0.001)
-        // …and the LIGHT band lifts to rgb(84,84,84) so `groove black`
-        // still shows two bands (Blink Color::Light() black fast path).
+        XCTAssertEqual(r * 255, 84, accuracy: 1)
         XCTAssertTrue(UIColor(BorderSideApplier.shade(black, light: true))
             .getRed(&r, green: &g, blue: &b, alpha: &a))
-        XCTAssertEqual(r * 255, 84, accuracy: 1)
-        XCTAssertEqual(g * 255, 84, accuracy: 1)
-        XCTAssertEqual(b * 255, 84, accuracy: 1)
+        XCTAssertEqual(r * 255, 168, accuracy: 1)
+        XCTAssertEqual(g * 255, 168, accuracy: 1)
+        XCTAssertEqual(b * 255, 168, accuracy: 1)
     }
 
     // Blink per-side 3D band order for groove/ridge: each half is a
@@ -495,16 +512,14 @@ final class BordersTests: XCTestCase {
         return f
     }
 
-    // MARK: - Misc (box-decoration-break, corner-shape, border-boundary)
+    // MARK: - Misc (box-decoration-break, border-boundary)
 
     private static func runMiscChecks() -> [String] {
         var f: [String] = []
         let m = BorderMiscExtractor.extract(from: props([
             ("BoxDecorationBreak", .string("CLONE")),
-            ("CornerShape",        .string("BEVEL")),
         ]))
         if m?.decorationBreak != .clone { f.append("Misc: decoration-break CLONE") }
-        if m?.cornerShape != .bevel { f.append("Misc: corner-shape BEVEL") }
         // Absent → nil.
         if BorderMiscExtractor.extract(from: props([])) != nil {
             f.append("Misc: absent should be nil")
@@ -512,106 +527,44 @@ final class BordersTests: XCTestCase {
         return f
     }
 
-    // Retro R6 (audit A7#2) — Blink's light-edge gate for the 3D border
-    // styles, pinned with the SAME table the Compose twin pins
-    // (BorderShadeBlinkGateTest), so the natives cannot drift again:
-    // box_border_painter.cc CalculateBorderStyleColor lightens via
-    // Color::Light() iff color_utils::GetContrastRatio(color, color.Dark())
-    // < kMinimumBorderEdgeContrastRatio (1.75f), after an early-out for
-    // red ≥ 150/255 or green ≥ 92/255; Dark() is 8-bit-quantised by
-    // TRUNCATION first. The v = 0.33 grey is the divergence witness: the old
-    // Compose gate lifted it (→ 0.66), the old iOS gate never lifted a 0.1 or
-    // 0.2 grey; Blink lifts 0.1/0.2 (contrast 1.20/1.66) and keeps 0.33
-    // (2.78). Proven able to fail: restoring the black-only rule in shade()
-    // fails the 0.1 / 0.2 rows; dropping the early-out changes nothing in
-    // this table (it is a shortcut of the gate) — the boundary is pinned by
-    // the 0.33 row instead.
-    func testLightBandLiftsBlinkGate() {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        func rgb(_ c: Color) -> (CGFloat, CGFloat, CGFloat) {
-            XCTAssertTrue(UIColor(c).getRed(&r, green: &g, blue: &b, alpha: &a))
-            return (r, g, b)
+    /// The palette of the 3D border styles, pinned with the SAME table as the
+    /// Compose twin (BorderShadeBlinkGateTest). Wave 58 (lane L7, U5) replaced the
+    /// former table, a port of an older Chromium: the corpus references show the new
+    /// palette. The rows are pixels of Chrome 155: the top (light) and the bottom
+    /// (dark) edge of an `outset` border.
+    func testBlinkBorderPalette() {
+        func grey(_ v: Int) -> [Int] { [v, v, v] }
+        func shaded(_ c: [Int], light: Bool) -> [Int] {
+            let base = Color(red: Double(c[0]) / 255, green: Double(c[1]) / 255, blue: Double(c[2]) / 255, opacity: 1)
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            XCTAssertTrue(UIColor(BorderSideApplier.shade(base, light: light)).getRed(&r, green: &g, blue: &b, alpha: &a))
+            return [r, g, b].map { Int(($0 * 255).rounded()) }
         }
-        func grey(_ v: CGFloat) -> Color { Color(red: v, green: v, blue: v, opacity: 1) }
-        // ── the shared table: greys v = 0, 0.1, 0.2, 0.33, 0.463, 0.937 ──
-        // v = 0: contrast 1.00 → lifts to kLightenedBlack; dark band black.
-        XCTAssertTrue(BlinkBorderShade.lightBandLifts(r: 0, g: 0, b: 0))
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0), light: true)).0 * 255, 84, accuracy: 0.5)
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0), light: false)).0, 0, accuracy: 0.001)
-        // v = 0.1: contrast(0.1 grey, black) = 1.20 < 1.75 → Light():
-        // min(1, 0.43)/0.1 = 4.3 → 0.43.
-        XCTAssertTrue(BlinkBorderShade.lightBandLifts(r: 0.1, g: 0.1, b: 0.1))
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.1), light: true)).0, 0.43, accuracy: 0.004)
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.1), light: false)).0, 0, accuracy: 0.001)
-        // v = 0.2: contrast 1.66 < 1.75 → 0.53.
-        XCTAssertTrue(BlinkBorderShade.lightBandLifts(r: 0.2, g: 0.2, b: 0.2))
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.2), light: true)).0, 0.53, accuracy: 0.004)
-        // v = 0.33: dark band is black yet contrast 2.78 ≥ 1.75 → NOT lifted
-        // (the divergence witness).
-        XCTAssertFalse(BlinkBorderShade.lightBandLifts(r: 0.33, g: 0.33, b: 0.33))
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.33), light: true)).0, 0.33, accuracy: 0.004)
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.33), light: false)).0, 0, accuracy: 0.001)
-        // v = 0.463 (revert-layer-015's rgb(118,118,118)): contrast 3.51 →
-        // no lift; dark = 0.463 − 0.33 = 0.133.
-        XCTAssertFalse(BlinkBorderShade.lightBandLifts(r: 0.463, g: 0.463, b: 0.463))
-        XCTAssertEqual(BorderSideApplier.shade(grey(0.463), light: true), grey(0.463))
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.463), light: false)).0, 0.133, accuracy: 0.004)
-        // v = 0.937 (the fieldset groove #efefef carrier): contrast 2.42 →
-        // no lift; dark 0.607.
-        XCTAssertFalse(BlinkBorderShade.lightBandLifts(r: 0.937, g: 0.937, b: 0.937))
-        XCTAssertEqual(BorderSideApplier.shade(grey(0.937), light: true), grey(0.937))
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.937), light: false)).0, 0.607, accuracy: 0.004)
-        // ── coloured rows ──
-        // Dark blue (0.1, 0.1, 0.5): dark = ×0.34 → (0.034, 0.034, 0.17),
-        // contrast 1.38 < 1.75 → Light(): min(1, 0.83)/0.5 = 1.66 →
-        // (0.166, 0.166, 0.83). The old iOS gate returned the base here.
-        XCTAssertTrue(BlinkBorderShade.lightBandLifts(r: 0.1, g: 0.1, b: 0.5))
-        let blue = rgb(BorderSideApplier.shade(Color(red: 0.1, green: 0.1, blue: 0.5, opacity: 1), light: true))
-        XCTAssertEqual(blue.0, 0.166, accuracy: 0.004)
-        XCTAssertEqual(blue.1, 0.166, accuracy: 0.004)
-        XCTAssertEqual(blue.2, 0.83, accuracy: 0.004)
-        // currentColor green (0, 0.502, 0): early-out (green ≥ 92/255), and
-        // the contrast (3.01) agrees; crimson rgb(220,20,60): early-out
-        // (red ≥ 150/255), contrast 1.98; the wave-3 palette base
-        // (239,100,50): early-out, contrast 2.07.
-        XCTAssertFalse(BlinkBorderShade.lightBandLifts(r: 0, g: 0.5019608, b: 0))
-        XCTAssertFalse(BlinkBorderShade.lightBandLifts(r: 220.0 / 255.0, g: 20.0 / 255.0, b: 60.0 / 255.0))
-        XCTAssertFalse(BlinkBorderShade.lightBandLifts(r: 239.0 / 255.0, g: 100.0 / 255.0, b: 50.0 / 255.0))
-        // ── the 8-bit-input flip row (retro round-2 F2 / F1, skeptic S3 defect 2) ──
-        // v = 0.2137 grey — the ONE grey window where the raw and the packed
-        // verdicts differ: on the raw floats the gate says NO (Dark() is black,
-        // contrast (L(0.2137) + 0.05) / 0.05 = 1.7507 ≥ 1.75) but Compose
-        // packs the channel to 54/255 = 0.2118 at construction, where the
-        // contrast is 1.7378 < 1.75 → LIFT. Before the contract iOS returned
-        // the base (0.2137) and Compose 0.5418 — 84/255 apart. Both natives
-        // now take the PACKED verdict: light band = 54/255 + 0.33 = 0.54176
-        // (Compose stores 138/255 = 0.5412, within the 0.5-LSB tolerance).
-        // The Kotlin twin pins the identical row (BorderShadeBlinkGateTest,
-        // round-2 F1) so the two tables cannot drift apart.
-        let rawL = BlinkBorderShade.relativeLuminance(0.2137, 0.2137, 0.2137)
-        XCTAssertGreaterThanOrEqual(BlinkBorderShade.contrastRatio(rawL, 0), 1.75, "raw floats: the gate would NOT lift")
-        let packedL = BlinkBorderShade.relativeLuminance(54.0 / 255.0, 54.0 / 255.0, 54.0 / 255.0)
-        XCTAssertLessThan(BlinkBorderShade.contrastRatio(packedL, 0), 1.75, "packed 54/255: the gate lifts")
-        // pack8 is Compose's round-half-up store: 0.2137 · 255 = 54.49 → 54.
-        XCTAssertEqual(BlinkBorderShade.pack8(0.2137), 54.0 / 255.0, accuracy: 1e-12)
-        XCTAssertTrue(BlinkBorderShade.lightBandLifts(r: 0.2137, g: 0.2137, b: 0.2137), "the gate takes the packed verdict")
-        // Tolerance 0.001 (¼ LSB) on purpose: it separates the packed Light()
-        // input (54/255 + 0.33 = 0.54176) from a raw-input lift (0.2137 + 0.33
-        // = 0.5437), so the pack in `shade` is pinned, not only the gate's.
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.2137), light: true)).0, 54.0 / 255.0 + 0.33, accuracy: 0.001)
-        XCTAssertEqual(rgb(BorderSideApplier.shade(grey(0.2137), light: false)).0, 0, accuracy: 0.001)
-        // ── the ported Chromium primitives ──
-        // QuantizeTo8Bit truncates: 0.5 × nextafterf(256, 0) = 127.99999 →
-        // 127 (rounding would give 128); 1.0 → 255; 0 → 0.
-        XCTAssertEqual(BlinkBorderShade.quantizeTo8Bit(0.5), 127.0 / 255.0, accuracy: 1e-9)
-        XCTAssertEqual(BlinkBorderShade.quantizeTo8Bit(1.0), 1.0, accuracy: 1e-9)
-        XCTAssertEqual(BlinkBorderShade.quantizeTo8Bit(0.0), 0.0)
-        // WCAG endpoints: white 1, black 0, contrast 21; symmetric; the
-        // 0.04045 knee (Chromium's, not WCAG 2.0's 0.03928).
-        XCTAssertEqual(BlinkBorderShade.relativeLuminance(1, 1, 1), 1.0, accuracy: 1e-6)
-        XCTAssertEqual(BlinkBorderShade.relativeLuminance(0, 0, 0), 0.0)
-        XCTAssertEqual(BlinkBorderShade.contrastRatio(1, 0), 21.0, accuracy: 1e-6)
-        XCTAssertEqual(BlinkBorderShade.contrastRatio(0.2, 0.05), BlinkBorderShade.contrastRatio(0.05, 0.2))
+        let measured: [(colour: [Int], light: [Int], dark: [Int])] = [
+            // css-values/calc-height-table-1: the reference's two greys around `<table border>`.
+            (grey(0), grey(168), grey(84)),
+            ([40, 0, 0], [208, 0, 0], [124, 0, 0]),
+            ([10, 20, 5], [94, 188, 47], [52, 104, 26]),
+            (grey(54), grey(138), grey(0)),
+            ([25, 25, 128], [41, 41, 212], [8, 8, 44]),
+            // css-color/border-color-currentcolor: the reference's two greens.
+            ([0, 128, 0], [0, 212, 0], [0, 44, 0]),
+            // css-images/gradient/gradient-hue-direction (#eee): the light edge stays.
+            (grey(238), grey(238), grey(154)),
+            ([255, 0, 0], [255, 0, 0], [171, 0, 0]),
+        ]
+        for row in measured {
+            let got = shaded(row.colour, light: true) + shaded(row.colour, light: false)
+            // One step of 255: Blink truncates where this rounds.
+            let off = zip(got, row.light + row.dark).map { abs($0 - $1) }.max() ?? 0
+            XCTAssertLessThanOrEqual(off, 1, "\(row.colour): \(got)")
+        }
+        // The limits are the luminances of grey 32 and grey 235.
+        XCTAssertEqual(shaded(grey(32), light: false), grey(116))
+        XCTAssertEqual(shaded(grey(33), light: false), grey(0))
+        XCTAssertEqual(shaded(grey(235), light: true), grey(255))
+        XCTAssertEqual(shaded(grey(236), light: true), grey(236))
+        // The 0.04045 knee of the luminance.
         XCTAssertEqual(BlinkBorderShade.relativeLuminance(0.04, 0.04, 0.04), 0.04 / 12.92, accuracy: 1e-9)
         XCTAssertEqual(BlinkBorderShade.relativeLuminance(0.05, 0.05, 0.05), pow((0.05 + 0.055) / 1.055, 2.4), accuracy: 1e-9)
     }

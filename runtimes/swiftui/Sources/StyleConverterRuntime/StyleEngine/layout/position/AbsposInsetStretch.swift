@@ -277,6 +277,15 @@ enum AbsposInsetStretch {
             default: return (true, nil)
             }
         }
+        // css-sizing-3 §5.1: an intrinsic max-size caps a box its insets would
+        // stretch at its content size, so that axis is not stretched.
+        // LIMIT: the stretched size should still bound it (used size = min(stretch, content));
+        // content taller or wider than the inset area grows past that area here.
+        func contentCapped(_ v: LengthValue?) -> Bool {
+            guard case .intrinsic(let kind)? = v else { return false }
+            if case .fitContent(let bound) = kind { return bound == nil }
+            return true
+        }
         let w = classify(size.width)
         let h = classify(size.height)
         // Ratio via the shared aspect-ratio primitive (0 = auto-only).
@@ -288,7 +297,8 @@ enum AbsposInsetStretch {
             top: (inset?.top).map(Double.init),
             bottom: (inset?.bottom).map(Double.init),
             explicitW: w.px, explicitH: h.px,
-            hasExplicitW: w.has, hasExplicitH: h.has,
+            hasExplicitW: w.has || contentCapped(size.maxWidth),
+            hasExplicitH: h.has || contentCapped(size.maxHeight),
             ratio: ratio,
             // S5 — the css-tables-3 available-space ceiling applies to
             // table boxes only; every other box keeps S1 verbatim.

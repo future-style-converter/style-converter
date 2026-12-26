@@ -16,7 +16,7 @@
 //      the whole baseline corpus is byte-untouched.
 //    • .gapDecorations(config:mainHorizontal:) — attached to the flex
 //      container; resolves the anchors, calls the pure segment builder,
-//      and overlays the painter. It then RESETS the preference so a
+//      and lays the painter behind the items. It then RESETS the preference so a
 //      nested decorated container can never see its ancestor's items.
 //
 //  The INK half — the segment-list → pixels painter and its stroke
@@ -61,36 +61,43 @@ extension View {
     }
 
     /// Paint this flex container's gap decorations. Nil / inactive config
-    /// returns the container unchanged.
+    /// returns the container unchanged. `reversed`: the items are placed from
+    /// the end edge (a wrapping column-reverse container, wave 58 L30 U4).
     @ViewBuilder
     func gapDecorations(_ config: GapDecorationsConfig?,
-                        mainHorizontal: Bool) -> some View {
+                        mainHorizontal: Bool, reversed: Bool = false) -> some View {
         if let cfg = config, cfg.isActive {
-            modifier(GapDecorationsOverlay(config: cfg, mainHorizontal: mainHorizontal))
+            modifier(GapDecorationsOverlay(config: cfg, mainHorizontal: mainHorizontal, reversed: reversed))
         } else {
             self
         }
     }
 }
 
-/// Resolves the child anchors and overlays the painter.
+/// Resolves the child anchors and draws the painter behind the items.
 struct GapDecorationsOverlay: ViewModifier {
     /// The container's resolved gap-decorations state.
     let config: GapDecorationsConfig
     /// True for flex-direction row/row-reverse.
     let mainHorizontal: Bool
+    /// The line grouping reads items forwards along the main axis.
+    let reversed: Bool
 
     func body(content: Content) -> some View {
         content
-            // overlayPreferenceValue sees exactly the preferences raised
-            // by `content` — i.e. this container's own children.
-            .overlayPreferenceValue(GapItemFramesKey.self) { anchors in
+            // backgroundPreferenceValue sees exactly the preferences raised
+            // by `content` — i.e. this container's own children. BEHIND them
+            // since wave 58: css-gaps-1 §5 paints gap decorations like column
+            // rules, just above the container's border and below its items
+            // (the Compose painter draws them before drawContent() too).
+            .backgroundPreferenceValue(GapItemFramesKey.self) { anchors in
                 GeometryReader { proxy in
                     // proxy's space IS the container's content box: the
                     // outer style chain applies padding/border further
                     // out, so (0,0) here is the CSS content origin —
                     // the space every ref coordinate is quoted in.
-                    let frames = anchors.keys.sorted().map { proxy[anchors[$0]!] }
+                    let inOrder = anchors.keys.sorted().map { proxy[anchors[$0]!] }
+                    let frames = reversed ? inOrder.reversed() : inOrder
                     GapDecorationsPainter(
                         segments: GapDecorationSegments.build(
                             items: frames,

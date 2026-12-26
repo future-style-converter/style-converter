@@ -91,7 +91,7 @@ object GridRowExpander : ShorthandExpander {
         val parts = value.split("/").map { it.trim() }
 
         return when (parts.size) {
-            1 -> mapOf("grid-row-start" to parts[0])
+            1 -> gridLines("grid-row-start" to parts[0], "grid-row-end" to omittedLine(parts[0]))
             2 -> mapOf(
                 "grid-row-start" to parts[0],
                 "grid-row-end" to parts[1]
@@ -116,7 +116,7 @@ object GridColumnExpander : ShorthandExpander {
         val parts = value.split("/").map { it.trim() }
 
         return when (parts.size) {
-            1 -> mapOf("grid-column-start" to parts[0])
+            1 -> gridLines("grid-column-start" to parts[0], "grid-column-end" to omittedLine(parts[0]))
             2 -> mapOf(
                 "grid-column-start" to parts[0],
                 "grid-column-end" to parts[1]
@@ -139,28 +139,33 @@ object GridColumnExpander : ShorthandExpander {
 object GridAreaExpander : ShorthandExpander {
     override fun expand(value: String): Map<String, String> {
         val parts = value.split("/").map { it.trim() }
+        if (parts.size !in 1..4) return emptyMap()
 
-        return when (parts.size) {
-            1 -> mapOf("grid-row-start" to parts[0])
-            2 -> mapOf(
-                "grid-row-start" to parts[0],
-                "grid-column-start" to parts[1]
-            )
-            3 -> mapOf(
-                "grid-row-start" to parts[0],
-                "grid-column-start" to parts[1],
-                "grid-row-end" to parts[2]
-            )
-            4 -> mapOf(
-                "grid-row-start" to parts[0],
-                "grid-column-start" to parts[1],
-                "grid-row-end" to parts[2],
-                "grid-column-end" to parts[3]
-            )
-            else -> emptyMap()
-        }
+        // css-grid-2 §8.4: an omitted line copies its opposite when that one is a
+        // <custom-ident> (`grid-area: header` names all four lines), else it is auto.
+        val rowStart = parts[0]
+        val columnStart = parts.getOrNull(1) ?: omittedLine(rowStart)
+        return gridLines(
+            "grid-row-start" to rowStart,
+            "grid-column-start" to columnStart,
+            "grid-row-end" to (parts.getOrNull(2) ?: omittedLine(rowStart)),
+            "grid-column-end" to (parts.getOrNull(3) ?: columnStart?.let(::omittedLine))
+        )
     }
 }
+
+/** The value of a line left out beside [opposite]: the same name, or null (`auto`, the initial). */
+private fun omittedLine(opposite: String): String? =
+    opposite.takeIf { CUSTOM_IDENT.matches(it) && it.lowercase() !in NOT_A_LINE_NAME }
+
+/** The written lines only; an omitted `auto` stays off the wire. */
+private fun gridLines(vararg lines: Pair<String, String?>): Map<String, String> =
+    lines.mapNotNull { (name, value) -> value?.let { name to it } }.toMap()
+
+private val CUSTOM_IDENT = Regex("""-?[A-Za-z_\u0080-\uFFFF][-\w\u0080-\uFFFF]*|--[-\w\u0080-\uFFFF]+""")
+
+/** Words that fit the ident grammar and are still not a line name (css-values-4 §4.2). */
+private val NOT_A_LINE_NAME = setOf("auto", "span", "inherit", "initial", "unset", "revert", "revert-layer")
 
 /**
  * Expands the `grid-template` shorthand property.

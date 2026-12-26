@@ -37,8 +37,11 @@ final class MonoPinDocumentFaceTests: XCTestCase {
     /// `<base>/_mono-pin/<name>` — the pilot's sandbox corner, copied from a
     /// real installed monospace face so CoreText has genuine bytes to name.
     private func makePinTree(name: String = "DejaVuSansMono.ttf") throws -> (base: URL, src: String)? {
-        let candidates = ["/System/Library/Fonts/Supplemental/Courier New.ttf",
-                          "/System/Library/Fonts/Supplemental/Andale Mono.ttf",
+        // Andale Mono first: a copy keeps its PostScript name, and once the test has deleted
+        // the file that name can still lead there and give nonsense advances. No other test
+        // measures Andale Mono; InstalledNamedFontsTests does measure Courier New.
+        let candidates = ["/System/Library/Fonts/Supplemental/Andale Mono.ttf",
+                          "/System/Library/Fonts/Supplemental/Courier New.ttf",
                           "/System/Library/Fonts/Supplemental/Arial.ttf"]
         guard let source = candidates.first(where: { FileManager.default.fileExists(atPath: $0) })
         else { return nil }

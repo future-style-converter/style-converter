@@ -2,11 +2,13 @@ package com.styleconverter.runtime.columns
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.math.roundToInt
 
 /**
  * Extracts multi-column configuration from IR properties.
@@ -20,6 +22,7 @@ object MultiColumnExtractor {
         var ruleWidth: androidx.compose.ui.unit.Dp? = null
         var ruleStyle = ColumnRuleStyle.NONE
         var ruleColor: Color? = null
+        var textColor: Color? = null
         var span = ColumnSpan.NONE
         var fill = ColumnFill.BALANCE
         var continueDiscard = false
@@ -35,6 +38,7 @@ object MultiColumnExtractor {
                 "ColumnRuleWidth" -> ruleWidth = extractRuleWidth(data)
                 "ColumnRuleStyle" -> ruleStyle = extractRuleStyle(data)
                 "ColumnRuleColor" -> ruleColor = ValueExtractors.extractColor(data)
+                "Color" -> textColor = ValueExtractors.extractColor(data)
                 "ColumnSpan" -> span = extractColumnSpan(data)
                 "ColumnFill" -> fill = extractColumnFill(data)
                 // Same wire shape as column-width: "auto" or a length object.
@@ -60,9 +64,11 @@ object MultiColumnExtractor {
             columnCount = columnCount,
             columnWidth = columnWidth,
             columnGap = columnGap,
-            ruleWidth = ruleWidth,
+            // css-multicol-1 §4.3: the initial rule width is `medium`, 3px.
+            ruleWidth = ruleWidth ?: if (ruleStyle == ColumnRuleStyle.NONE) null else 3.dp,
             ruleStyle = ruleStyle,
-            ruleColor = ruleColor,
+            // css-multicol-1 §4.2: the initial rule colour is `currentColor`.
+            ruleColor = ruleColor ?: textColor,
             span = span,
             fill = fill,
             // Wave-42: `continue: discard` rides the config into the
@@ -86,6 +92,21 @@ object MultiColumnExtractor {
         )
     }
 
+    /**
+     * Is a block with [properties] a multi-column container? css-multicol-1 §2:
+     * only when `column-width` or `column-count` is not `auto`. A page read back
+     * after its script writes both initial values out, and the one column it then
+     * got cut its absolute children at the content box (WPT css-backgrounds/
+     * background-attachment-local/attachment-local-positioning-5). A column height
+     * counts too, also alone (css-multicol-2; Chrome 155 cuts six 20px lines in a
+     * 50px `column-height` into rows of two).
+     */
+    fun makesColumns(properties: List<IRProperty>): Boolean =
+        properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" } &&
+            properties.any { it.type in COLUMN_SIZES && ValueExtractors.extractKeyword(it.data)?.lowercase() != "auto" }
+
+    private val COLUMN_SIZES = setOf("ColumnCount", "ColumnWidth", "ColumnHeight")
+
     private fun extractColumnCount(data: JsonElement?): Int? {
         if (data == null) return null
 
@@ -95,15 +116,19 @@ object MultiColumnExtractor {
         val obj = data as? JsonObject
         if (obj != null) {
             obj["count"]?.jsonPrimitive?.let { prim ->
-                return prim.content.toIntOrNull()
+                return wholeNumber(prim.content)
             }
             obj["value"]?.jsonPrimitive?.let { prim ->
-                return prim.content.toIntOrNull()
+                return wholeNumber(prim.content)
             }
         }
 
-        return data.jsonPrimitive?.content?.toIntOrNull()
+        return wholeNumber(data.jsonPrimitive?.content)
     }
+
+    /** The converter writes every number as a decimal: a count of two is `2.0`. */
+    private fun wholeNumber(text: String?): Int? =
+        text?.toDoubleOrNull()?.takeIf { it.isFinite() }?.roundToInt()
 
     private fun extractColumnWidth(data: JsonElement?): androidx.compose.ui.unit.Dp? {
         val keyword = ValueExtractors.extractKeyword(data)?.lowercase()

@@ -53,9 +53,8 @@
 //      bottom/right keep the declared colour (BorderSideApplier's
 //      `.inset` branch: `dark = side == .top || side == .left`).
 //      Dark(#EEE) = 238 × max(0,(0.93333−0.33)/0.93333) = 153.8 → 154;
-//      the light band does not lift because
-//      BlinkBorderShade.lightBandLifts early-outs on red ≥ 150 (238 ≥
-//      150), so the bottom row stays 238. That is exactly the
+//      the light band does not lift because the colour is brighter than
+//      grey 235 (BlinkBorderShade), so the bottom row stays 238. That is exactly the
 //      rgb(154) over rgb(238) pair B7 read off the ref.
 //
 //  MEASURED (Catalyst, wave 50 fix lane F2, this file unmodified):
@@ -211,8 +210,8 @@ final class UaHrSeparatorRuleRasterTests: XCTestCase {
 
     /// The band's SHADING: Blink's two-tone `inset` palette. The top row
     /// is Dark(#EEE) = 154 and the bottom row is the declared 238 (the
-    /// light band does not lift — red 238 ≥ 150 early-outs
-    /// BlinkBorderShade.lightBandLifts). Sampled mid-span so the corner
+    /// light band does not lift — brighter than grey 235,
+    /// BlinkBorderShade). Sampled mid-span so the corner
     /// mitres, where the left and right edges meet these rows, are out of
     /// frame. ±3 per channel covers stroke antialiasing against white.
     @MainActor
@@ -227,7 +226,7 @@ final class UaHrSeparatorRuleRasterTests: XCTestCase {
                        + "max(0,(0.93333−0.33)/0.93333) = 154")
         XCTAssertEqual(bottom.r, 238, accuracy: 3,
                        "bottom edge \(bottom): inset's light band is the declared "
-                       + "#EEE unchanged (the contrast gate early-outs at red ≥ 150)")
+                       + "#EEE unchanged (brighter than grey 235)")
         // Grey in, grey out — a hue shift would mean the shade ran on the
         // wrong channel model.
         XCTAssertEqual(top.g, top.r, accuracy: 2, "dark band is not neutral grey")

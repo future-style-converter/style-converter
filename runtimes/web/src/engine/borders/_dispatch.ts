@@ -77,6 +77,8 @@ import { extractBorderEndStartRadius }    from './radius/BorderEndStartRadiusExt
 import { applyBorderEndStartRadius }      from './radius/BorderEndStartRadiusApplier';
 import { extractBorderEndEndRadius }      from './radius/BorderEndEndRadiusExtractor';
 import { applyBorderEndEndRadius }        from './radius/BorderEndEndRadiusApplier';
+import { extractCornerShapes }            from './radius/CornerShapesExtractor';
+import { applyCornerShapes }              from './radius/CornerShapesApplier';
 
 // Image — 5 properties.
 import { extractBorderImageSource } from './image/BorderImageSourceExtractor';
@@ -103,8 +105,6 @@ import { applyOutlineOffset }   from './outline/OutlineOffsetApplier';
 // Misc — 3 properties at the top of the borders/ folder.
 import { extractBoxDecorationBreak } from './BoxDecorationBreakExtractor';
 import { applyBoxDecorationBreak }   from './BoxDecorationBreakApplier';
-import { extractCornerShape }        from './CornerShapeExtractor';
-import { applyCornerShape }          from './CornerShapeApplier';
 import { extractBorderBoundary }     from './BorderBoundaryExtractor';
 import { applyBorderBoundary }       from './BorderBoundaryApplier';
 
@@ -162,6 +162,8 @@ export function applyBordersPhase5(properties: IRPropertyLike[]): Partial<CSSPro
   Object.assign(out, applyBorderImageWidth(extractBorderImageWidth(properties)));
   Object.assign(out, applyBorderImageOutset(extractBorderImageOutset(properties)));
   Object.assign(out, applyBorderImageRepeat(extractBorderImageRepeat(properties)));
+  // Corner shapes
+  Object.assign(out, applyCornerShapes(extractCornerShapes(properties)));
   // Outline
   Object.assign(out, applyOutlineWidth(extractOutlineWidth(properties)));
   Object.assign(out, applyOutlineStyle(extractOutlineStyle(properties)));
@@ -169,7 +171,6 @@ export function applyBordersPhase5(properties: IRPropertyLike[]): Partial<CSSPro
   Object.assign(out, applyOutlineOffset(extractOutlineOffset(properties)));
   // Misc
   Object.assign(out, applyBoxDecorationBreak(extractBoxDecorationBreak(properties)));
-  Object.assign(out, applyCornerShape(extractCornerShape(properties)));
   Object.assign(out, applyBorderBoundary(extractBorderBoundary(properties)));
   // Cross-property pass (needs style AND colour of a side): Chromium paints a
   // currentColor-derived colour grey on 3D styles — see ThreeDCurrentColor.ts.

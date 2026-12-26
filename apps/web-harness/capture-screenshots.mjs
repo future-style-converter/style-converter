@@ -204,12 +204,17 @@ try {
   // that come from `ComponentRenderer.tsx` setting kebab-case style props
   // (an unrelated web-renderer issue that we don't own in this script).
   // Anything else is logged so real problems surface.
+  // Warnings are kept too: the runtime's console.warn lines (InlineRuns,
+  // NodeRenderer, Composer) name the values the web runtime drops, and the
+  // capture log is the only place they are read. Logging only; no pixel path.
   const ignoredRE = /Unsupported style property|Failed to load resource:.*404/;
   page.on('console', (msg) => {
-    if (msg.type() !== 'error') return;
+    const kind = msg.type();
+    if (kind !== 'error' && kind !== 'warn') return;
     const text = msg.text();
     if (ignoredRE.test(text)) return;
-    console.error('[console error]', text);
+    if (kind === 'error') console.error('[console error]', text);
+    else console.warn('[console warning]', text);
   });
 
   // WPT mode flag — when set, the capture URL gets `?wpt=1` so that

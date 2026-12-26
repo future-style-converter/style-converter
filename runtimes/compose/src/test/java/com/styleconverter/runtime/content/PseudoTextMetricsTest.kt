@@ -66,4 +66,21 @@ class PseudoTextMetricsTest {
             TextStyle(), declaredNormal = true, wptCapture = true, composedWpt = true)
         assertEquals(TextUnit.Unspecified, out.lineHeight)
     }
+
+    @Test
+    fun `generated text uses the face and the inherited text properties of its element`() {
+        // Wave 58 (L15 U9) — `li::before { content: counter(list-item) " " }` of
+        // css-lists/counter-list-item: `30 ` was Roboto beside an Inter `a 30`.
+        val out = PseudoTextMetrics.parityStyle(
+            TextStyle(), declaredNormal = false, wptCapture = true, composedWpt = true)
+        assertEquals(com.styleconverter.runtime.typography.InterFontFamily, out.fontFamily)
+        fun prop(type: String, value: String) =
+            com.styleconverter.runtime.core.ir.IRProperty(type, kotlinx.serialization.json.JsonPrimitive(value))
+        val own = listOf(prop("Color", "own"))
+        val element = listOf(prop("Color", "element"), prop("FontStyle", "ITALIC"), prop("TextAlign", "CENTER"))
+        // The text's own colour wins; the slant comes in; alignment belongs to the line.
+        assertEquals(listOf(prop("FontStyle", "ITALIC"), prop("Color", "own")),
+            PseudoTextMetrics.withInherited(own, element, wptCapture = true))
+        assertSame(own, PseudoTextMetrics.withInherited(own, element, wptCapture = false))
+    }
 }

@@ -28,9 +28,12 @@ import { defaultMapTag, VOID_ELEMENTS } from './TagMapping';
 // wave-20 W1: the wire `meta.attrs` → DOM-prop policy (checked/value/
 // multiple/… onto real widget elements; no-op for non-widget elements).
 import { widgetDomProps } from './WidgetAttrs';
+import { reversedListStart } from './ReversedListStart';
+import { inertAppearance } from '../engine/appearance/InertAppearance';
 // wave-22 lane DECOR: the wire `meta.decorations` → nested decorating-box
 // spans (per-line colours a single element cannot express).
 import { decorationHostStyle, rangedDecorationText, withDecorationSpans } from './DecorationSpans';
+import { styledText } from './TextStyles';
 // Pseudo-element span rendering, split out for file size (wave-20 W1);
 // styleFromRawDeclarations is RE-EXPORTED below so existing import sites
 // (tests, downstream tooling) keep resolving through this module.
@@ -43,7 +46,9 @@ import { rootPseudoPlacementStyle, rootWritingModeSuppression } from './RootPseu
 // wave-32 lane R: the wire `meta.runs` → an ordered render plan over the
 // composed children (the inline anonymous-run box) — see InlineRuns.ts.
 import { resolveRuns } from './InlineRuns';
-import { discardOverflowRef, needsOverflowDiscard } from '../engine/regions/ContinueDiscard';
+import { uprightDirection, type InlineFlow } from '../engine/typography/UprightDirection';
+import { measuredPassProps } from './MeasuredPasses';
+import { clampedBoxStyle } from '../engine/typography/LineClampApplier';
 // wave-52 lane L6 (T3): the wire `meta.markerText` → a `<string>`
 // list-style-type (or, inside + childless, a leading inline box) for the
 // two shapes Chrome's own ::marker gets wrong — see the rule and its
@@ -76,6 +81,8 @@ export interface NodeRendererProps {
    *  it picks the baked marker's form (bakedMarkerPlan). Never reaches the
    *  DOM. */
   inheritedListStylePosition?: string;
+  /** wave 58 L20: the parent's writing mode, text orientation and direction (UprightDirection.ts). */
+  inheritedFlow?: InlineFlow;
 }
 
 /**
@@ -84,7 +91,7 @@ export interface NodeRendererProps {
  * uniformly at every composition depth.
  */
 export function NodeRenderer(
-  { node, depth = 0, options, inheritedListStyleType, inheritedListStylePosition }: NodeRendererProps,
+  { node, depth = 0, options, inheritedListStyleType, inheritedListStylePosition, inheritedFlow }: NodeRendererProps,
 ): ReactElement | null {
   // The component under render — the only wire input besides children.
   const component = node.component;
@@ -153,6 +160,8 @@ export function NodeRenderer(
     // Last of all: a removed marker beats whatever type the item resolves to.
     ...(markerSuppression(component.pseudos?.marker, styles.display, component.meta?.sourceTag) ?? {}),
   } as CSSProperties;
+  const upright = uprightDirection(styleProp as Record<string, unknown>, inheritedFlow);
+  if (upright.style) Object.assign(styleProp, upright.style);
 
   // Element choice: lowercase the trusted wire tag, then let the skin
   // (or the production default policy) map it to an element name.
@@ -161,6 +170,8 @@ export function NodeRenderer(
     ? sourceTag.toLowerCase()
     : null;
   const elementName = (options?.mapTag ?? defaultMapTag)(rawTag, ctx);
+  // wave 58 L20: a clamp without a marker must not cost an <li> or a cell its box type.
+  Object.assign(styleProp, clampedBoxStyle(elementName, styleProp as Record<string, unknown>, component.properties));
 
   // Rule target + optional forced-state activation (spec 06 §6).
   const className = componentClassName(component.id)
@@ -216,6 +227,7 @@ export function NodeRenderer(
     Object.assign(voidProps, widgetDomProps(elementName, component.meta?.attrs));
     // Same style pipeline as every other element.
     voidProps.style = styleProp;
+    Object.assign(voidProps, measuredPassProps(styleProp as Record<string, unknown>, component.properties, elementName));
     // Skin's last word on the props (harness: inert widgets in WPT mode).
     return createElement(
       elementName,
@@ -295,9 +307,11 @@ export function NodeRenderer(
     // approximation, still the default because it is what the `text`
     // string alone can say. `meta.runs` (below) supersedes it whenever the
     // producer measured a real interleave. Default is a bare text node.
-    textSlot = hasText
-      ? (options?.renderText ? options.renderText(text as string, ctx) : text)
-      : null;
+    // wave-58: a text with bold or slanted words brings its own span.
+    const textStyles = component.meta?.textStyles;
+    textSlot = !hasText ? null
+      : textStyles?.length ? createElement('span', { key: 'styled-text' }, ...styledText(text as string, textStyles, 0, (text as string).length))
+        : options?.renderText ? options.renderText(text as string, ctx) : text;
     // Composed children recurse in flat-array sibling order (spec 03),
     // carrying the SAME options so the skin applies at every depth.
     const renderChild = (index: number) => {
@@ -312,6 +326,7 @@ export function NodeRenderer(
         // inherited).
         inheritedListStyleType: effectiveListStyleType,
         inheritedListStylePosition: effectiveListStylePosition,
+        inheritedFlow: upright.flow,
       });
     };
     // ── wave-32 lane R: the inline anonymous-run box ────────────────────
@@ -406,7 +421,8 @@ export function NodeRenderer(
     // default: the text itself, or nothing — an empty element).
     // wave-57 lane L3: a decoration that covers part of the text is built
     // into the text here; the skin receives the finished content on the ctx.
-    rangedText = rangedDecorationText(text, decorations, decorated);
+    // wave-58: so are its bold and slanted words.
+    rangedText = rangedDecorationText(text, decorations, decorated, component.meta?.textStyles);
     textSlot = options?.renderEmptyContent
       ? options.renderEmptyContent(rangedText === null ? ctx : { ...ctx, textContent: rangedText })
       : (rangedText ?? (hasText ? text : null));
@@ -432,10 +448,13 @@ export function NodeRenderer(
     'data-component-name': component.name,
     className,
     ...widgetDomProps(elementName, component.meta?.attrs),
-    style: styleProp,
-    // wave-56 L7-U6: `continue: discard` needs a measured pass (the browser
-    // has no such property); absent for every other box, so no prop appears.
-    ...(needsOverflowDiscard(styleProp as Record<string, unknown>) ? { ref: discardOverflowRef } : {}),
+    // wave 58 L20: the css-lists number of a reversed list whose items set the counter.
+    ...reversedListStart(elementName, node),
+    // wave 58 L20: `appearance: auto` off a control says nothing, and costs an <li> its marker in Chrome.
+    style: { ...styleProp, ...(inertAppearance(elementName, styles.appearance) ?? {}) },
+    // `continue: discard` and `line-clamp`: passes over the laid-out page, for
+    // what the browser lacks; absent for every other box, so no prop appears.
+    ...measuredPassProps(styleProp as Record<string, unknown>, component.properties, elementName),
   };
   return createElement(
     elementName,

@@ -49,8 +49,8 @@ class EffectsClipFilterOrderTest {
         // GraphicsLayerElement's private `clip` field, read reflectively (OpacityApplierTest idiom).
         e.javaClass.getDeclaredField("clip").apply { isAccessible = true }.getBoolean(e)
 
-    /** True for the drop-shadow node FilterApplier.applyDropShadow installs. */
-    private fun isShadow(e: Modifier.Element) = e.javaClass.simpleName == "DrawBehindElement"
+    /** True for the drop-shadow node DropShadowLayerNode installs. */
+    private fun isShadow(e: Modifier.Element) = e.javaClass.simpleName == "DrawWithCacheElement"
 
     /** Asserts one clip layer and one shadow node, the clip FIRST (outer). */
     private fun assertClipOuterOfShadow(chain: List<Modifier.Element>) {

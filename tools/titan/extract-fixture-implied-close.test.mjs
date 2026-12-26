@@ -112,3 +112,22 @@ test('N1: counter-reset-reversed-nested extracts NESTED with 3. 2. 11. 9. 8. 1.'
   const kids = Object.values(twoCmp.children ?? {});
   assert.deepEqual(kids.map((k) => k._tag), ['ol']);
 });
+
+// ── wave 58 L17: the parts of a table stop at an inner table ─────────────────
+
+test('absolute-tables-006: the serialized inner table stays in its cell', () => {
+  // The page after its script set `outerCell.innerHTML`, as the live pass serializes it.
+  const html = '<body><table class="outerTable"><tbody><tr><td id="outerCell">'
+    + '<table class="innerTable"><tbody><tr><td>some text</td></tr></tbody></table></td></tr></tbody></table></body>';
+  const { components } = EF.buildComponents(html, [], 't');
+  let c = components.t__0;
+  const tags = [];
+  while (c) { tags.push(c._tag); assert.ok(Object.keys(c.children ?? {}).length <= 1); c = Object.values(c.children ?? {})[0]; }
+  assert.deepEqual(tags, ['table', 'tbody', 'tr', 'td', 'table', 'tbody', 'tr', 'td']);
+});
+
+test('without an inner table the omitted end tags work as before', () => {
+  const { components } = EF.buildComponents('<body><table><tr><td>a<td>b<tr><td>c</table></body>', [], 't');
+  const rows = Object.values(components.t__0.children);
+  assert.deepEqual(rows.map((r) => Object.values(r.children).map((d) => d._text)), [['a', 'b'], ['c']]);
+});

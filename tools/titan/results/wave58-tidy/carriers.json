@@ -1,0 +1,26 @@
+{
+  "U1-tidy-names": {
+    "web": [],
+    "ios": [],
+    "android": [],
+    "wire": []
+  },
+  "U2-tidy-rule-text": {
+    "web": [],
+    "ios": [],
+    "android": [],
+    "wire": []
+  },
+  "U3-web-log-warnings": {
+    "web": [],
+    "ios": [],
+    "android": [],
+    "wire": []
+  },
+  "U4-compose-run-range-guard": {
+    "web": [],
+    "ios": [],
+    "android": [],
+    "wire": []
+  }
+}

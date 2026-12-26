@@ -1,5 +1,7 @@
 package com.styleconverter.runtime.effects.shadow
 
+import com.styleconverter.runtime.borders.radius.RoundedBox
+
 // Retro round-2 F1 (skeptic S3 must-fix) — the box-shadow painters' MARGIN-box
 // correction. StyleApplier installs the effects step (3) OUTER of the layout
 // step (4), whose MarginApplier emits positive margins as `absolutePadding`,
@@ -141,10 +143,10 @@ class ShadowMarginBoxTest {
     fun `corner radius percentages resolve against the border box dimension`() {
         // css-backgrounds-3 §4.1: `border-radius: 50%` on the 10px border box
         // is 5px, grown by the 20px spread → 25 — NOT 50% of the 58px node.
-        assertEquals(25f, ShadowGeometry.cornerRadiusPx(0f, 0.5f, 10f, 20f), 0f)
+        assertEquals(25f, RoundedBox.grown(ShadowGeometry.cornerRadiusPx(0f, 0.5f, 10f), 20f, coverage = 1f), 0f)
         // A Dp radius is already resolved; the fraction wins when present.
-        assertEquals(8f, ShadowGeometry.cornerRadiusPx(8f, null, 10f, 0f), 0f)
-        assertEquals(5f, ShadowGeometry.cornerRadiusPx(8f, 0.5f, 10f, 0f), 0f)
+        assertEquals(8f, ShadowGeometry.cornerRadiusPx(8f, null, 10f), 0f)
+        assertEquals(5f, ShadowGeometry.cornerRadiusPx(8f, 0.5f, 10f), 0f)
     }
 
     // ── (2) facade → painter threading ────────────────────────────────────
@@ -162,7 +164,22 @@ class ShadowMarginBoxTest {
     fun `facade threads the margin bands into the inset painter's draw node`() {
         val cfg = EffectsFacade.EffectsConfig(shadows = ShadowConfig(listOf(ShadowData(blurRadius = 6.dp, inset = true))))
         val threaded = EffectsFacade.apply(Modifier, cfg, marginInsets = m24)
-        assertEquals(listOf(m24), capturedMarginInsets(threaded))
+        // The second one is the border band (wave 58, L7 U1): none here.
+        assertEquals(listOf(m24, MarginInsets.NONE), capturedMarginInsets(threaded))
+    }
+
+    /** css-tables/box-shadow-001, the cell: a 20 px border on every side and an inset shadow. */
+    @Test
+    fun `the live chain hands the inset painter the border band`() {
+        fun side(s: String) = listOf("Border${s}Width" to """{"px":20}""", "Border${s}Style" to "\"SOLID\"",
+            "Border${s}Color" to """{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}""")
+        val cell = listOf("Top", "Right", "Bottom", "Left").flatMap(::side) + ("BoxShadow" to
+            """[{"x":{"px":60},"y":{"px":0},"c":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"},"inset":true}]""")
+        val config = StyleApplier.extractConfig(
+            cell.map { (type, data) -> type to Json.parseToJsonElement(data) }, wptCaptureMode = true)
+        val captured = capturedMarginInsets(StyleApplier.applyConfig(Modifier, config, wptCaptureMode = true))
+        // css-backgrounds-3 §6.1.1: an inset shadow is drawn inside the padding box.
+        assertTrue(captured.toString(), MarginInsets(20.dp, 20.dp, 20.dp, 20.dp) in captured)
     }
 
     @Test

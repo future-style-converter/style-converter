@@ -52,6 +52,12 @@ struct VerticalBlockFlowLayout: Layout {
     /// true = vertical-rl / sideways-rl: the FIRST child sits at the
     /// container's RIGHT edge (block-start, §6.4) and flow walks leftward.
     let blockRtl: Bool
+    /// Wave 58 (L5 U7): `sideways-lr` lines run upwards, from the bottom edge.
+    /// Such a flow is as tall as its tallest child (css-writing-modes-4 §7.3)
+    /// unless the author gave a height: "the bottom" is then the content's.
+    var fromBottom = false
+    /// The box declares its own height; only read with `fromBottom`.
+    var hasOwnHeight = false
 
     /// Per-subview proposal: ideal width (nil = "whatever you want", the
     /// box's own block size), the container's proposed height as the
@@ -71,6 +77,7 @@ struct VerticalBlockFlowLayout: Layout {
         let sizes = subviews.map { $0.sizeThatFits(childProposal(proposal)) }
         let total = sizes.reduce(CGFloat(0)) { $0 + $1.width }
         let maxH = sizes.map(\.height).max() ?? 0
+        if fromBottom && !hasOwnHeight { return CGSize(width: total, height: maxH) }
         return CGSize(width: total, height: proposal.height ?? maxH)
     }
 
@@ -94,7 +101,7 @@ struct VerticalBlockFlowLayout: Layout {
             // In-flow block boxes share the container's inline-start
             // (top) edge; each keeps its own measured size.
             subview.place(
-                at: CGPoint(x: x, y: bounds.minY),
+                at: CGPoint(x: x, y: fromBottom ? bounds.maxY - sizes[index].height : bounds.minY),
                 anchor: .topLeading,
                 proposal: ProposedViewSize(width: w, height: sizes[index].height))
             if !blockRtl { x += w }
@@ -113,13 +120,18 @@ struct VerticalBlockFlowLayout: Layout {
 struct VerticalBlockFlow<Content: View>: View {
     /// See `VerticalBlockFlowLayout.blockRtl`.
     let blockRtl: Bool
+    /// See `VerticalBlockFlowLayout.fromBottom`.
+    var fromBottom = false
+    /// See `VerticalBlockFlowLayout.hasOwnHeight`.
+    var hasOwnHeight = false
     /// The container's in-flow children.
     @ViewBuilder var content: () -> Content
     /// The ambient direction, handed back to the children.
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        VerticalBlockFlowLayout(blockRtl: blockRtl) {
+        VerticalBlockFlowLayout(blockRtl: blockRtl, fromBottom: fromBottom,
+                                hasOwnHeight: hasOwnHeight) {
             content().environment(\.layoutDirection, direction)
         }
         .environment(\.layoutDirection, .leftToRight)

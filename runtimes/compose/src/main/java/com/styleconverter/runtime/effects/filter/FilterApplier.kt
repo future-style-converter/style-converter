@@ -1,12 +1,12 @@
 package com.styleconverter.runtime.effects.filter
 
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 // `filter: blur()` records the subtree into a clip-sized GraphicsLayer (retro
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 // Android-only extension property (ui-graphics) that hands back the
 // android.graphics.Paint behind a Compose Paint. It replaces the common
@@ -127,8 +127,8 @@ object FilterApplier {
         }
 
         // Apply drop shadows
-        dropShadowFilters.forEach { shadow ->
-            result = applyDropShadow(result, shadow)
+        outermostFirst(dropShadowFilters).forEach { shadow ->
+            result = DropShadowLayerNode.apply(result, shadow) { drawBoxShadow(shadow) }
         }
 
         // Apply opacity last (the pre-existing by-type order of this chain).
@@ -155,6 +155,13 @@ object FilterApplier {
 
         return result
     }
+
+    /**
+     * The drop-shadows in the order a modifier chain wants them. filter-effects-1 §5 applies the list left to right,
+     * so the second one shadows the first one's shadow too: it goes around it, and the outer modifier comes first.
+     */
+    internal fun outermostFirst(shadows: List<FilterFunction.DropShadow>): List<FilterFunction.DropShadow> =
+        shadows.asReversed()
 
     /**
      * Check if a filter function is ColorMatrix-based.
@@ -379,9 +386,6 @@ object FilterApplier {
     }
 
     /**
-     * Apply drop shadow effect using drawBehind.
-     */
-    /**
      * Convert a CSS drop-shadow <blur-radius> (px) into the radius
      * parameter [android.graphics.BlurMaskFilter] needs to reproduce the
      * spec's Gaussian.
@@ -423,53 +427,52 @@ object FilterApplier {
     internal fun dropShadowMaskRadius(blurPx: Float): Float =
         (((blurPx / 2f) - 0.5f) / 0.57735f).coerceAtLeast(0.1f)
 
-    private fun applyDropShadow(modifier: Modifier, shadow: FilterFunction.DropShadow): Modifier {
-        return modifier.drawBehind {
-            val offsetX = shadow.offsetX.toPx()
-            val offsetY = shadow.offsetY.toPx()
-            val blur = shadow.blurRadius.toPx()
+    /** The shadow of the element's box: what [DropShadowLayerNode] falls back to below API 31. */
+    private fun DrawScope.drawBoxShadow(shadow: FilterFunction.DropShadow) {
+        val offsetX = shadow.offsetX.toPx()
+        val offsetY = shadow.offsetY.toPx()
+        val blur = shadow.blurRadius.toPx()
 
-            drawIntoCanvas { canvas ->
-                // The previous implementation drew a FULL-SIZE rect at
-                // (0,0) and relied on Paint.setShadowLayer for the offset
-                // shadow. On a hardware-accelerated canvas (every Compose
-                // RenderNode) setShadowLayer only applies to TEXT draws —
-                // for rects it's silently ignored, so no shadow ever
-                // rendered (filter-functions 016/017: web showed the
-                // offset shadow, Android showed none) and the full-size
-                // rect itself hid exactly under the content.
-                //
-                // Instead, draw the shadow silhouette directly: a rect
-                // offset by (dx, dy) in the shadow colour, blurred with a
-                // BlurMaskFilter (supported on hardware canvases since the
-                // Skia-backed HWUI in Android P). Filter Effects 1 §10.1:
-                // drop-shadow's <blur-radius> r means a Gaussian with
-                // σ = r/2. BlurMaskFilter(radius) maps its radius to
-                // σ ≈ radius·0.57735 + 0.5, so we invert that to hit the
-                // spec's σ.
-                val paint = Paint().apply {
-                    color = shadow.color
-                    if (blur > 0f) {
-                        // Compose's Paint has no mask-filter property, so set
-                        // it on the android.graphics.Paint underneath, reached
-                        // through ui-graphics' Paint.nativePaint. It is the live
-                        // object, not a copy, so the drawRect below sees the blur
-                        // (android.graphics.Paint#setMaskFilter).
-                        nativePaint.maskFilter =
-                            android.graphics.BlurMaskFilter(
-                                dropShadowMaskRadius(blur),
-                                android.graphics.BlurMaskFilter.Blur.NORMAL)
-                    }
+        drawIntoCanvas { canvas ->
+            // The previous implementation drew a FULL-SIZE rect at
+            // (0,0) and relied on Paint.setShadowLayer for the offset
+            // shadow. On a hardware-accelerated canvas (every Compose
+            // RenderNode) setShadowLayer only applies to TEXT draws —
+            // for rects it's silently ignored, so no shadow ever
+            // rendered (filter-functions 016/017: web showed the
+            // offset shadow, Android showed none) and the full-size
+            // rect itself hid exactly under the content.
+            //
+            // Instead, draw the shadow silhouette directly: a rect
+            // offset by (dx, dy) in the shadow colour, blurred with a
+            // BlurMaskFilter (supported on hardware canvases since the
+            // Skia-backed HWUI in Android P). Filter Effects 1 §10.1:
+            // drop-shadow's <blur-radius> r means a Gaussian with
+            // σ = r/2. BlurMaskFilter(radius) maps its radius to
+            // σ ≈ radius·0.57735 + 0.5, so we invert that to hit the
+            // spec's σ.
+            val paint = Paint().apply {
+                color = shadow.color
+                if (blur > 0f) {
+                    // Compose's Paint has no mask-filter property, so set
+                    // it on the android.graphics.Paint underneath, reached
+                    // through ui-graphics' Paint.nativePaint. It is the live
+                    // object, not a copy, so the drawRect below sees the blur
+                    // (android.graphics.Paint#setMaskFilter).
+                    nativePaint.maskFilter =
+                        android.graphics.BlurMaskFilter(
+                            dropShadowMaskRadius(blur),
+                            android.graphics.BlurMaskFilter.Blur.NORMAL)
                 }
-
-                canvas.drawRect(
-                    left = offsetX,
-                    top = offsetY,
-                    right = offsetX + size.width,
-                    bottom = offsetY + size.height,
-                    paint = paint
-                )
             }
+
+            canvas.drawRect(
+                left = offsetX,
+                top = offsetY,
+                right = offsetX + size.width,
+                bottom = offsetY + size.height,
+                paint = paint
+            )
         }
     }
 

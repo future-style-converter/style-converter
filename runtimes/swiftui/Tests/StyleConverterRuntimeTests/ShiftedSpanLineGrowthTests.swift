@@ -50,6 +50,18 @@ final class ShiftedSpanLineGrowthTests: XCTestCase {
         XCTAssertEqual(try edges(scales: false)[0].top, 10.6667, accuracy: 0.001)
     }
 
+    /// block-ellipsis-007: a 24 px word makes its 20 px line 30 px high.
+    /// Strut 16 / 4; the word floor(23 + (30 − 29) / 2) = 23 / 7 (wave 58, L11 U8).
+    func testABiggerMemberGrowsItsLine() {
+        var big = InlineSpanRing.Style()
+        big.fontSizePx = 24
+        let edges = ShiftedSpanLineGrowth.perLine(
+            displayText: "Line 1\nLine 2", original: "Line 1 Line 2",
+            spans: [InlineRunFlow.Span(start: 0, end: 6, style: big, statedLossTypes: [])],
+            fontSizePx: 16, lineHeightPx: 20, lineHeightScales: true)
+        XCTAssertEqual(edges, [ShiftedSpanLineGrowth.Edge(top: 7, bottom: 3), ShiftedSpanLineGrowth.Edge()])
+    }
+
     func testNothingGrowsWithoutAShiftedMemberOrALineBox() throws {
         let f = try folded()
         XCTAssertEqual(ShiftedSpanLineGrowth.perLine(

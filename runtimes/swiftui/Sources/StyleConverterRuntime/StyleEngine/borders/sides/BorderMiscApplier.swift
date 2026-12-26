@@ -2,10 +2,9 @@
 //  BorderMiscApplier.swift
 //  StyleEngine/borders/sides — Phase 5.
 //
-//  Identity modifier for the three keyword-only miscellaneous border
+//  Identity modifier for the two keyword-only miscellaneous border
 //  properties. We capture them in the config so the coverage report
-//  stays honest, but iOS has no rendering obligation for any of the
-//  three:
+//  stays honest, but iOS has no rendering obligation for either:
 //    - `box-decoration-break` has no MODIFIER form — but it is not
 //      unrendered: retro P2e replaced "a pagination hint; SwiftUI doesn't
 //      fragment elements across pages", which stopped being the whole
@@ -16,8 +15,6 @@
 //      re-declaring the child at each fragment's size — instead of the
 //      §5.4 `slice` default FragmentGeometry paints. Page/print
 //      fragmentation genuinely has no path.
-//    - `corner-shape` is a draft spec that would need a bespoke Shape
-//      per corner — deferred to a follow-up phase once the draft lands.
 //    - `border-boundary` is proposal-stage; nothing to do even on Web.
 //
 //  The applier emits a single log line per component so fixtures make
@@ -38,7 +35,6 @@ struct BorderMiscApplier: ViewModifier {
         #if DEBUG
         print("[BorderMisc] deferred keywords captured: "
               + "decorationBreak=\(cfg.decorationBreak?.rawValue ?? "-") "
-              + "cornerShape=\(cfg.cornerShape?.rawValue ?? "-") "
               + "borderBoundary=\(cfg.borderBoundary ?? "-")")
         #endif
         return AnyView(content)

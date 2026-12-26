@@ -1,0 +1,21 @@
+package com.styleconverter.runtime.layout.position
+
+import com.styleconverter.runtime.core.ir.IRComponent
+
+/**
+ * What the composed page settles about out-of-flow boxes BEFORE it lifts them
+ * ([CanvasRootHoist]). The lift moves a box out of its tree, and the tree is
+ * where its static position, its browser margin, its paint order and the clips
+ * around it can be read. Each step is a pure rewrite of the roots and leaves a
+ * document it does not concern as it is. Twin: SwiftUI PagePlacement.swift.
+ */
+object PagePlacement {
+    /** Called on the document's own roots, before the canvas takes the body's margins. */
+    fun rewrite(roots: List<IRComponent>): List<IRComponent> {
+        var out = LiftedBoxStart.rewrite(roots)
+        out = PaintAfterLift.rewrite(out)
+        out = ClipEscape.rewrite(out)
+        out = FixedFirstInScroller.rewrite(out)
+        return StaticAfterInlineStart.rewrite(out)
+    }
+}

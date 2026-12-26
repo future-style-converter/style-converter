@@ -7,12 +7,15 @@ package com.styleconverter.runtime.table
 // css-tables/colspan-004 was 5 px too wide.
 //
 // Pure: numbers in, numbers out. TableSpanLayout measures and places.
-// Only a table with a real span gets a plan; every other table keeps its path.
+// Only a table with a real span gets a plan, and since wave 58 a collapsing table
+// whose borders CollapsedBorderConflict resolved; every other table keeps its path.
 // Twin of the iOS TableSpanGrid.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -28,7 +31,17 @@ object TableSpanGrid {
     )
 
     /** The slot table of HTML §4.9.12. [tableWidth] is the declared px width, if any. */
-    data class Grid(val cells: List<Cell>, val rows: Int, val cols: Int, val tableWidth: Double?)
+    data class Grid(
+        val cells: List<Cell>, val rows: Int, val cols: Int, val tableWidth: Double?,
+        /** Rows, row groups and columns with borders of their own (§17.6.2.1). */
+        val bands: CollapsedTableBands = CollapsedTableBands(),
+        /** CollapsedBorderConflict resolved this table: its borders are whole lines painted in the background phase. */
+        val resolved: Boolean = false,
+        /** The width is a percentage: only the layout knows it, from its constraints. */
+        val fills: Boolean = false,
+        /** The table says or inherits `white-space: nowrap` or `pre`; its rows and cells inherit it. */
+        val noWrap: Boolean = false,
+    )
 
     /** HTML §4.9.11: a colspan above 1000 counts as 1000. */
     private const val MAX_SPAN = 1000
@@ -53,38 +66,74 @@ object TableSpanGrid {
     }
 
     /** A box the slot table can take as it stands: in flow, with no paint or size of its own. */
-    private fun isPlainTrack(c: IRComponent) = c.properties.isEmpty() && c.selectors.isEmpty() && c.media.isEmpty()
+    private fun isPlainTrack(c: IRComponent) =
+        c.properties.all { it.type == "Display" } && c.selectors.isEmpty() && c.media.isEmpty()
 
-    /** An out-of-flow or floated "cell" is no cell (CSS 2.1 §9.7); an image is no plain colour (contentLayer). */
+    /**
+     * An out-of-flow or floated "cell" is no cell (CSS 2.1 §9.7); an image or a
+     * clipped fill is no plain colour (contentLayer).
+     */
     private fun isPlainCell(c: IRComponent) = role(c) == TableBoxTree.Role.CELL &&
-        c.properties.none { it.type == "BackgroundImage" } &&
+        c.properties.none { it.type == "BackgroundImage" || it.type == "BackgroundClip" } &&
         keyword(c, "Position") !in setOf("ABSOLUTE", "FIXED") &&
         (keyword(c, "Float") ?: "NONE") == "NONE"
 
-    /** The slot table of [table], or null: no span, or a shape this path does not model. */
-    fun of(table: IRComponent): Grid? {
+    /** The slot table of [table], or null: no span and no resolved borders, or a shape this path does not model.
+     *  [inherited]: what the table hands down to its children, its own declarations and those above it. */
+    fun of(table: IRComponent, inherited: List<IRProperty> = emptyList()): Grid? {
+        // The cheap tests first: nearly every box asked has neither.
         val children = table.children ?: return null
-        // The cheap test first: nearly every box asked has no span below it.
-        if (!spansBelow(children) || role(table) != TableBoxTree.Role.TABLE) return null
+        val resolved = CollapsedBorderConflict.isResolved(table)
+        if (!resolved && !spansBelow(children)) return null
+        val grid = slots(table, ::isPlainTrack) ?: return null
+        // `colspan="1"` everywhere is an ordinary table: leave it to its path.
+        if (!resolved && !hasSpan(grid)) return null
+        return grid.copy(resolved = resolved, fills = isPercentage(table.properties.lastOrNull { it.type == "Width" || it.type == "InlineSize" }),
+            noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)))
+    }
+
+    /** The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number. */
+    private fun isPercentage(p: IRProperty?): Boolean = when (val d = p?.data) {
+        is JsonObject -> (d["type"] as? JsonPrimitive)?.content == "percentage"
+        is JsonPrimitive -> p.type == "InlineSize" && !d.isString && d.content.toDoubleOrNull() != null
+        else -> false
+    }
+
+    /** Does a cell of [grid] cover more than one slot? */
+    fun hasSpan(grid: Grid): Boolean = grid.cells.any { it.rowSpan > 1 || it.colSpan > 1 }
+
+    /**
+     * The slot table of any horizontal table whose rows, groups and columns
+     * [accepts] takes; null for every other shape.
+     */
+    fun slots(table: IRComponent, accepts: (IRComponent) -> Boolean): Grid? {
+        val children = table.children ?: return null
+        if (role(table) != TableBoxTree.Role.TABLE) return null
         // Mirrored or sideways tracks are not modelled here.
         if (keyword(table, "Direction") == "RTL" ||
             (keyword(table, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB") return null
         val rows = mutableListOf<IRComponent>()
         val groupEnd = mutableListOf<Int>()                             // per row: one past its group's last row
+        val bands = CollapsedTableBands()
         val close = { while (groupEnd.size < rows.size) groupEnd += rows.size }
         for (child in children) when (role(child)) {
             TableBoxTree.Role.ROW -> rows += child                      // neighbouring bare rows: one group
             TableBoxTree.Role.ROW_GROUP -> {
-                if (!isPlainTrack(child)) return null                   // its paint would be lost
+                if (!accepts(child)) return null                        // its paint would be lost
                 close()
+                val first = rows.size
                 rows += child.children.orEmpty()
+                bands.groups += CollapsedTableBands.Band(child, first until rows.size)
                 close()                                                 // a rowspan stops here
             }
-            else -> return null                                         // caption, column, stray box
+            // A column box counts for its borders only (§17.3); a stray box is not modelled.
+            TableBoxTree.Role.NONE -> if (!bands.addColumns(child, accepts)) return null
+            else -> return null                                         // a caption stands outside the grid (TableCaptionWrapper)
         }
         close()
-        if (rows.any { role(it) != TableBoxTree.Role.ROW || !isPlainTrack(it) }) return null
-        return place(rows, groupEnd, widthPx(table))
+        if (rows.isEmpty() || rows.any { role(it) != TableBoxTree.Role.ROW || !accepts(it) }) return null
+        rows.forEachIndexed { i, row -> bands.rows += CollapsedTableBands.Band(row, i..i) }
+        return place(rows, groupEnd, widthPx(table), bands)
     }
 
     /** Does any cell below declare a span? Groups are one level deeper. */
@@ -96,7 +145,7 @@ object TableSpanGrid {
     }
 
     /** HTML §4.9.12: each cell takes the first free slot of its row. */
-    private fun place(rows: List<IRComponent>, groupEnd: List<Int>, tableWidth: Double?): Grid? {
+    private fun place(rows: List<IRComponent>, groupEnd: List<Int>, tableWidth: Double?, bands: CollapsedTableBands): Grid? {
         val taken = HashSet<Pair<Int, Int>>()
         val cells = mutableListOf<Cell>()
         for ((r, row) in rows.withIndex()) {
@@ -111,9 +160,8 @@ object TableSpanGrid {
                 c += cs
             }
         }
-        // `colspan="1"` everywhere is an ordinary table: leave it to its path.
-        if (cells.none { it.rowSpan > 1 || it.colSpan > 1 }) return null
-        return Grid(cells, rows.size, cells.maxOf { it.col + it.colSpan }, tableWidth)
+        if (cells.isEmpty()) return null
+        return Grid(cells, rows.size, cells.maxOf { it.col + it.colSpan }, tableWidth, bands)
     }
 
     /**
@@ -138,6 +186,28 @@ object TableSpanGrid {
         }
         grid.tableWidth?.let { widen(w, fixed, 0 until grid.cols, it - w.sum() - spacing * (grid.cols + 1)) }
         return w.toList()
+    }
+
+    /**
+     * CSS 2.1 §17.5.2.2: a table is no wider than [available], but every column keeps its
+     * min-content width ([least], per cell: TableLeastWidths). [widths] are the max-content ones. How the room
+     * is shared is left open there: here a column that wants no more than an equal share
+     * gets what it wants, the wide ones divide the rest, and none takes the room that the
+     * others need for their least width.
+     */
+    fun fitted(grid: Grid, widths: List<Double>, least: List<Double>, available: Double, spacing: Double): List<Double> {
+        var room = available - spacing * (grid.cols + 1)
+        if (widths.sum() <= room) return widths
+        val min = columnWidths(grid.copy(tableWidth = null), least, spacing)
+        val out = DoubleArray(grid.cols)
+        var needed = min.sum()                                          // by the columns not done yet
+        widths.indices.sortedBy { widths[it] }.forEachIndexed { n, c ->
+            needed -= min[c]
+            // The least width wins: a spanning cell may ask more of a column than the column's own cells want.
+            out[c] = maxOf(min[c], minOf(widths[c], room / (grid.cols - n), room - needed))
+            room -= out[c]
+        }
+        return out.toList()
     }
 
     /** Share [lack] between the columns of [cols] that have no width, else all of them. */
@@ -178,7 +248,9 @@ object TableSpanGrid {
      * and the content keeps only their room.
      */
     fun contentLayer(cell: IRComponent): IRComponent = cell.copy(
-        properties = cell.properties.filterNot { it.type == "BackgroundColor" || BORDER_COLOR.matches(it.type) } +
+        // Wave 58: an inset shadow lies on the background too (css-backgrounds-3 §6.1).
+        properties = cell.properties.filterNot {
+            it.type == "BackgroundColor" || it.type == "BoxShadow" || BORDER_COLOR.matches(it.type) } +
             listOf("Top", "Right", "Bottom", "Left")
                 .filter { side -> cell.properties.any { it.type == "Border${side}Style" } }
                 .map { IRProperty("Border${it}Color", TRANSPARENT) }

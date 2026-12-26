@@ -1,0 +1,1036 @@
+{
+ "_": "Wave 58: the lanes that built this wave and their units (one commit each). Predictions are the scores of pictures drawn before the closing run: the real web harness, iOS drawn on this Mac, Android from a private emulator.",
+ "L1-page-lift": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-inset-basis": [
+    "L1-page-lift.U1-inset-basis.h"
+   ],
+   "U2-contents-position": [
+    "L1-page-lift.U2-contents-position.h"
+   ],
+   "U3-lifted-box-start": [
+    "L1-page-lift.U3-lifted-box-start.h"
+   ],
+   "U4-paint-after-lift": [
+    "L1-page-lift.U4-paint-after-lift.h"
+   ],
+   "U5-clip-escape": [
+    "L1-page-lift.U5-clip-escape.h"
+   ],
+   "U6-fixed-in-scroller": [
+    "L1-page-lift.U6-fixed-in-scroller.h"
+   ],
+   "U7-static-after-inline-start": [
+    "L1-page-lift.U7-static-after-inline-start.h"
+   ]
+  }
+ },
+ "L2-android-heights": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-zero-height-absolute-child": [
+    "L2-android-heights.U1-zero-height-absolute-child.h"
+   ],
+   "U2-absolute-child-adds-no-height": [
+    "L2-android-heights.U2-absolute-child-adds-no-height.h"
+   ],
+   "U3-content-higher-than-its-box": [
+    "L2-android-heights.U3-content-higher-than-its-box.h"
+   ],
+   "U4-fractional-edges": [
+    "L2-android-heights.U4-fractional-edges.h"
+   ],
+   "U5-contents-pseudo-text": [
+    "L2-android-heights.U5-contents-pseudo-text.h"
+   ],
+   "U6-ltr-text-in-rtl": [
+    "L2-android-heights.U6-ltr-text-in-rtl.h"
+   ],
+   "U7-ratio-calc-size": [
+    "L2-android-heights.U7-ratio-calc-size.h"
+   ],
+   "U8-evenodd-path": [
+    "L2-android-heights.U8-evenodd-path.h"
+   ],
+   "U9-clipping-boxes": [
+    "L2-android-heights.U9-clipping-boxes.h"
+   ],
+   "U10-insets-from-padding-box": [
+    "L2-android-heights.U10-insets-from-padding-box.h"
+   ],
+   "U11-button-with-elements": [
+    "L2-android-heights.U11-button-with-elements.h"
+   ]
+  }
+ },
+ "L3-nested-columns": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-nested-rows": [
+    "L3-nested-columns.U1-nested-rows.h"
+   ],
+   "U2-positioned-flow-stack": [
+    "L3-nested-columns.U2-positioned-flow-stack.h"
+   ],
+   "U3-nested-rows-compose": [
+    "L3-nested-columns.U3-nested-rows-compose.h"
+   ]
+  }
+ },
+ "L4-column-rows": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-count-decimal": [
+    "L4-column-rows.U1-count-decimal.h"
+   ],
+   "U2-rule-initial-values": [
+    "L4-column-rows.U2-rule-initial-values.h"
+   ],
+   "U3-box-flow": [
+    "L4-column-rows.U3-box-flow.h"
+   ],
+   "U5-columns-in-columns": [
+    "L4-column-rows.U5-columns-in-columns.h"
+   ]
+  }
+ },
+ "L5-vertical-line": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-vertical-box-line": [
+    "L5-vertical-line.U1-vertical-box-line.h"
+   ],
+   "U2-forced-break": [
+    "L5-vertical-line.U2-forced-break.h"
+   ],
+   "U3-declared-limit": [
+    "L5-vertical-line.U3-declared-limit.h"
+   ],
+   "U4-ch-lengths": [
+    "L5-vertical-line.U4-ch-lengths.h"
+   ],
+   "U5-soft-hyphen": [
+    "L5-vertical-line.U5-soft-hyphen.h"
+   ],
+   "U6-own-limit": [
+    "L5-vertical-line.U6-own-limit.h"
+   ],
+   "U7-text-among-blocks": [
+    "L5-vertical-line.U7-text-among-blocks.h"
+   ]
+  }
+ },
+ "L6-vertical-tables": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-last-baseline-overflow": [
+    "L6-vertical-tables.U1-last-baseline-overflow.h"
+   ],
+   "U3-vertical-grid-column": [
+    "L6-vertical-tables.U3-vertical-grid-column.h"
+   ],
+   "U4-devolved-select": [
+    "L6-vertical-tables.U4-devolved-select.h"
+   ],
+   "U5-vertical-table-tracks": [
+    "L6-vertical-tables.U5-vertical-table-tracks.h"
+   ],
+   "U6-devolved-text-field": [
+    "L6-vertical-tables.U6-devolved-text-field.h"
+   ],
+   "U7-flow-borders": [
+    "L6-vertical-tables.U7-flow-borders.h"
+   ]
+  }
+ },
+ "L7-tables": {
+  "from": "queue and picture audit",
+  "units": {
+   "U5-border-palette": [
+    "L7-tables.U5-border-palette.h"
+   ],
+   "U2-collapsed-borders": [
+    "L7-tables.U2-collapsed-borders.h"
+   ],
+   "U1-inset-shadow": [
+    "L7-tables.U1-inset-shadow.h"
+   ],
+   "U3-floated-tables": [
+    "L7-tables.U3-floated-tables.h"
+   ],
+   "U4-absolute-table-width": [
+    "L7-tables.U4-absolute-table-width.h"
+   ],
+   "U6-table-contents": [
+    "L7-tables.U6-table-contents.h"
+   ],
+   "U7-auto-cells": [
+    "L7-tables.U7-auto-cells.h"
+   ],
+   "U8-text-column": [
+    "L7-tables.U8-text-column.h"
+   ]
+  }
+ },
+ "L8-floats": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-inline-beside-float": [
+    "L8-floats.U1-inline-beside-float.h"
+   ],
+   "U2-float-carriers": [
+    "L8-floats.U2-float-carriers.h",
+    "L8-floats.U2-float-carriers.m"
+   ],
+   "U3-float-overhang": [
+    "L8-floats.U3-float-overhang.h"
+   ]
+  }
+ },
+ "L9-generated-boxes": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-pseudo-percentages": [
+    "L9-generated-boxes.U1-pseudo-percentages.h"
+   ],
+   "U2-position-area": [
+    "L9-generated-boxes.U2-position-area.h"
+   ],
+   "U3-inline-box": [
+    "L9-generated-boxes.U3-inline-box.h"
+   ],
+   "U4-zero-height-abspos": [
+    "L9-generated-boxes.U4-zero-height-abspos.h"
+   ],
+   "U5-own-outside-marker": [
+    "L9-generated-boxes.U5-own-outside-marker.h"
+   ],
+   "U6-closed-parent-margin": [
+    "L9-generated-boxes.U6-closed-parent-margin.h"
+   ],
+   "U7-inline-block-margins": [
+    "L9-generated-boxes.U7-inline-block-margins.h"
+   ],
+   "U8-disclosure-triangles": [
+    "L9-generated-boxes.U8-disclosure-triangles.h"
+   ]
+  }
+ },
+ "L10-inline-members": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-member-boxes": [
+    "L10-inline-members.U1-member-boxes.h"
+   ],
+   "U2-wrapper-chains": [
+    "L10-inline-members.U2-wrapper-chains.h"
+   ]
+  }
+ },
+ "L11-first-letter": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-web-clamp-box": [
+    "L11-first-letter.U1-web-clamp-box.h"
+   ],
+   "U2-clamped-height": [
+    "L11-first-letter.U2-clamped-height.h"
+   ],
+   "U3-current-color-layers": [
+    "L11-first-letter.U3-current-color-layers.h"
+   ],
+   "U4-clamp-cut": [
+    "L11-first-letter.U4-clamp-cut.h"
+   ],
+   "U5-lone-inline-box": [
+    "L11-first-letter.U5-lone-inline-box.h"
+   ],
+   "U6-exact-fit": [
+    "L11-first-letter.U6-exact-fit.h"
+   ],
+   "U7-one-pixel-picture": [
+    "L11-first-letter.U7-one-pixel-picture.h"
+   ],
+   "U8-bigger-word": [
+    "L11-first-letter.U8-bigger-word.h"
+   ],
+   "U9-break-inside-element": [
+    "L11-first-letter.U9-break-inside-element.h"
+   ],
+   "U10-continue-collapse": [
+    "L11-first-letter.U10-continue-collapse.h"
+   ],
+   "U11-outline-no-shadow": [
+    "L11-first-letter.U11-outline-no-shadow.h"
+   ],
+   "U12-ogham-space": [
+    "L11-first-letter.U12-ogham-space.h"
+   ],
+   "U13-android-clamp-details": [
+    "L11-first-letter.U13-android-clamp-details.h"
+   ]
+  }
+ },
+ "L12-underlines": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-script-lines": [
+    "L12-underlines.U1-script-lines.h"
+   ],
+   "U2-unclosed-parent": [
+    "L12-underlines.U2-unclosed-parent.h"
+   ],
+   "U5-inline-only-parents": [
+    "L12-underlines.U5-inline-only-parents.h"
+   ],
+   "U3-line-rules": [
+    "L12-underlines.U3-line-rules.h"
+   ],
+   "U4-error-markers": [
+    "L12-underlines.U4-error-markers.h"
+   ],
+   "U8-text-outline": [
+    "L12-underlines.U8-text-outline.h"
+   ],
+   "U9-ink-shadow": [
+    "L12-underlines.U9-ink-shadow.h"
+   ],
+   "U10-vertical-underline": [
+    "L12-underlines.U10-vertical-underline.h"
+   ]
+  }
+ },
+ "L13-borders-zoom": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-dash-rhythm": [
+    "L13-borders-zoom.U1-dash-rhythm.h"
+   ],
+   "U2-dashed-outline": [
+    "L13-borders-zoom.U2-dashed-outline.h"
+   ],
+   "U3-android-zoom": [
+    "L13-borders-zoom.U3-android-zoom.h"
+   ]
+  }
+ },
+ "L14-margins": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-root-gaps": [
+    "L14-margins.U1-root-gaps.h",
+    "L14-margins.U1-root-gaps.m"
+   ],
+   "U2-box-height": [
+    "L14-margins.U2-box-height.h"
+   ],
+   "U3-empty-boxes": [
+    "L14-margins.U3-empty-boxes.h"
+   ],
+   "U4-local-attachment": [
+    "L14-margins.U4-local-attachment.h"
+   ],
+   "U5-inline-fragments": [
+    "L14-margins.U5-inline-fragments.h"
+   ],
+   "U6-table-overflow": [
+    "L14-margins.U6-table-overflow.h"
+   ]
+  }
+ },
+ "L15-lists-text": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-contents-counters": [
+    "L15-lists-text.U1-contents-counters.h"
+   ],
+   "U2-marker-digits": [
+    "L15-lists-text.U2-marker-digits.h"
+   ],
+   "U3-inside-marker-first-line": [
+    "L15-lists-text.U3-inside-marker-first-line.h"
+   ],
+   "U4-reversed-start": [
+    "L15-lists-text.U4-reversed-start.h"
+   ],
+   "U5-clamp-hanging-space": [
+    "L15-lists-text.U5-clamp-hanging-space.h"
+   ],
+   "U6-text-cut": [
+    "L15-lists-text.U6-text-cut.h"
+   ],
+   "U7-link-strip": [
+    "L15-lists-text.U7-link-strip.h"
+   ],
+   "U8-hyphenate-character": [
+    "L15-lists-text.U8-hyphenate-character.h"
+   ],
+   "U9-generated-text-style": [
+    "L15-lists-text.U9-generated-text-style.h"
+   ],
+   "U10-calendar-markers": [
+    "L15-lists-text.U10-calendar-markers.h"
+   ],
+   "U11-inside-marker-text": [
+    "L15-lists-text.U11-inside-marker-text.h"
+   ]
+  }
+ },
+ "L16-colours-bold": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-link-and-currentcolor-ink": [
+    "L16-colours-bold.U1-link-and-currentcolor-ink.h"
+   ],
+   "U2-bold-and-slanted-words": [
+    "L16-colours-bold.U2-bold-and-slanted-words.h"
+   ],
+   "U3-phrase-element-face": [
+    "L16-colours-bold.U3-phrase-element-face.h"
+   ]
+  }
+ },
+ "L17-extract-dom": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-table-scope": [
+    "L17-extract-dom.U1-table-scope.h"
+   ],
+   "U2-attribute-selectors": [
+    "L17-extract-dom.U2-attribute-selectors.h"
+   ],
+   "U3-nested-rules": [
+    "L17-extract-dom.U3-nested-rules.h"
+   ],
+   "U4-constant-keyframes": [
+    "L17-extract-dom.U4-constant-keyframes.h"
+   ],
+   "U5-anchor-painted-places": [
+    "L17-extract-dom.U5-anchor-painted-places.h"
+   ],
+   "U6-body-gone": [
+    "L17-extract-dom.U6-body-gone.h"
+   ],
+   "U7-br-line-box": [
+    "L17-extract-dom.U7-br-line-box.h"
+   ],
+   "U8-pre-line": [
+    "L17-extract-dom.U8-pre-line.h"
+   ],
+   "U9-header-cell": [
+    "L17-extract-dom.U9-header-cell.h"
+   ],
+   "U10-empty-p": [
+    "L17-extract-dom.U10-empty-p.h"
+   ],
+   "U11-clearing-break": [
+    "L17-extract-dom.U11-clearing-break.h"
+   ],
+   "U12-float-rows": [
+    "L17-extract-dom.U12-float-rows.h"
+   ]
+  }
+ },
+ "L18-extract-scripts": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-live-declarations": [
+    "L18-extract-scripts.U1-live-declarations.h"
+   ],
+   "U2-obeyed-insets": [
+    "L18-extract-scripts.U2-obeyed-insets.h"
+   ],
+   "U3-bare-button": [
+    "L18-extract-scripts.U3-bare-button.h"
+   ],
+   "U4-selection-ink": [
+    "L18-extract-scripts.U4-selection-ink.h"
+   ],
+   "U5-over-page": [
+    "L18-extract-scripts.U5-over-page.h"
+   ],
+   "U6-leading-overflow": [
+    "L18-extract-scripts.U6-leading-overflow.h"
+   ],
+   "U7-scrolled-boxes": [
+    "L18-extract-scripts.U7-scrolled-boxes.h"
+   ],
+   "U8-held-margin": [
+    "L18-extract-scripts.U8-held-margin.h"
+   ],
+   "U9-top-layer": [
+    "L18-extract-scripts.U9-top-layer.h"
+   ],
+   "U10-line-caret": [
+    "L18-extract-scripts.U10-line-caret.h"
+   ],
+   "U11-depth-flatten": [
+    "L18-extract-scripts.U11-depth-flatten.h"
+   ]
+  }
+ },
+ "L19-converter": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-text-stroke": [
+    "L19-converter.U1-text-stroke.h"
+   ],
+   "U2-background-box": [
+    "L19-converter.U2-background-box.h"
+   ],
+   "U3-grid-area-name": [
+    "L19-converter.U3-grid-area-name.h"
+   ],
+   "U4-border-unset": [
+    "L19-converter.U4-border-unset.h"
+   ],
+   "U5-max-fit-content": [
+    "L19-converter.U5-max-fit-content.h"
+   ],
+   "U6-auto-fill-fixed": [
+    "L19-converter.U6-auto-fill-fixed.h"
+   ],
+   "U7-continue-collapse": [
+    "L19-converter.U7-continue-collapse.h"
+   ],
+   "U8-rule-inset-ends": [
+    "L19-converter.U8-rule-inset-ends.h"
+   ],
+   "U9-initial-keywords": [
+    "L19-converter.U9-initial-keywords.h"
+   ]
+  }
+ },
+ "L20-web": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-wire-objects": [
+    "L20-web.U1-wire-objects.h"
+   ],
+   "U2-summary-text": [
+    "L20-web.U2-summary-text.h"
+   ],
+   "U3-reversed-start": [
+    "L20-web.U3-reversed-start.h"
+   ],
+   "U4-no-placeholder-picture": [
+    "L20-web.U4-no-placeholder-picture.h"
+   ],
+   "U5-line-clamp-end": [
+    "L20-web.U5-line-clamp-end.h"
+   ],
+   "U6-discard-text": [
+    "L20-web.U6-discard-text.h"
+   ],
+   "U7-upright-direction": [
+    "L20-web.U7-upright-direction.h",
+    "L20-web.U7-upright-direction.m"
+   ],
+   "U8-measured-corner": [
+    "L20-web.U8-measured-corner.h"
+   ],
+   "U9-inherited-3d-colour": [
+    "L20-web.U9-inherited-3d-colour.h"
+   ]
+  }
+ },
+ "L21-corner-shape": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-corner-shape-wire": [
+    "L21-corner-shape.U1-corner-shape-wire.h"
+   ],
+   "U2-corner-shape-Compose": [
+    "L21-corner-shape.U2-corner-shape-Compose.h"
+   ],
+   "U3-corner-shape-SwiftUI": [
+    "L21-corner-shape.U3-corner-shape-SwiftUI.h"
+   ]
+  }
+ },
+ "L22-markers": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-cjk-branch-stem": [
+    "L22-markers.U1-cjk-branch-stem.h"
+   ],
+   "U2-extends-bullet": [
+    "L22-markers.U2-extends-bullet.h"
+   ],
+   "U3-mono-hyphen": [
+    "L22-markers.U3-mono-hyphen.h"
+   ]
+  }
+ },
+ "L23-tidy": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-tidy-names": [
+    "L23-tidy.U1-tidy-names.h"
+   ],
+   "U2-tidy-rule-text": [
+    "L23-tidy.U2-tidy-rule-text.h"
+   ],
+   "U3-web-log-warnings": [
+    "L23-tidy.U3-web-log-warnings.h"
+   ],
+   "U4-compose-run-range-guard": [
+    "L23-tidy.U4-compose-run-range-guard.h"
+   ]
+  }
+ },
+ "L24-android-boxes": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1": [
+    "L24-android-boxes.U1.h"
+   ],
+   "U2": [
+    "L24-android-boxes.U2.h"
+   ],
+   "U3": [
+    "L24-android-boxes.U3.h"
+   ],
+   "U4": [
+    "L24-android-boxes.U4.h"
+   ],
+   "U5": [
+    "L24-android-boxes.U5.h"
+   ],
+   "U6": [
+    "L24-android-boxes.U6.h"
+   ],
+   "U7": [
+    "L24-android-boxes.U7.h"
+   ],
+   "U8": [
+    "L24-android-boxes.U8.h"
+   ],
+   "U9": [
+    "L24-android-boxes.U9.h"
+   ]
+  }
+ },
+ "L25-android-text-flex": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1": [
+    "L25-android-text-flex.U1.h"
+   ],
+   "U2": [
+    "L25-android-text-flex.U2.h"
+   ],
+   "U3": [
+    "L25-android-text-flex.U3.h"
+   ],
+   "U4": [
+    "L25-android-text-flex.U4.h"
+   ],
+   "U5": [
+    "L25-android-text-flex.U5.h"
+   ],
+   "U6": [
+    "L25-android-text-flex.U6.h"
+   ],
+   "U7": [
+    "L25-android-text-flex.U7.h"
+   ],
+   "U8": [
+    "L25-android-text-flex.U8.h"
+   ],
+   "U9": [
+    "L25-android-text-flex.U9.h"
+   ],
+   "U10": [
+    "L25-android-text-flex.U10.h"
+   ],
+   "U11": [
+    "L25-android-text-flex.U11.h"
+   ],
+   "U12": [
+    "L25-android-text-flex.U12.h"
+   ],
+   "U13": [
+    "L25-android-text-flex.U13.h"
+   ]
+  }
+ },
+ "L26-ios-boxes": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1": [
+    "L26-ios-boxes.U1.h"
+   ],
+   "U2": [
+    "L26-ios-boxes.U2.h"
+   ],
+   "U3": [
+    "L26-ios-boxes.U3.h"
+   ],
+   "U4": [
+    "L26-ios-boxes.U4.h"
+   ],
+   "U5": [
+    "L26-ios-boxes.U5.h"
+   ],
+   "U6": [
+    "L26-ios-boxes.U6.h"
+   ],
+   "U7": [
+    "L26-ios-boxes.U7.h"
+   ],
+   "U8": [
+    "L26-ios-boxes.U8.h"
+   ],
+   "U9": [
+    "L26-ios-boxes.U9.h"
+   ],
+   "U10": [
+    "L26-ios-boxes.U10.h"
+   ]
+  }
+ },
+ "L27-ios-text-calc": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-android-calc-size": [
+    "L27-ios-text-calc.U1-android-calc-size.h"
+   ],
+   "U2-android-hanging-punctuation": [
+    "L27-ios-text-calc.U2-android-hanging-punctuation.h"
+   ],
+   "U3-ios-hyphenate-with-punctuation": [
+    "L27-ios-text-calc.U3-ios-hyphenate-with-punctuation.h"
+   ],
+   "U4-ios-calc-size": [
+    "L27-ios-text-calc.U4-ios-calc-size.h"
+   ],
+   "U5-ios-lines-without-spaces": [
+    "L27-ios-text-calc.U5-ios-lines-without-spaces.h"
+   ],
+   "U6-ios-justify": [
+    "L27-ios-text-calc.U6-ios-justify.h"
+   ],
+   "U7-ios-text-columns": [
+    "L27-ios-text-calc.U7-ios-text-columns.h"
+   ]
+  }
+ },
+ "L28-borders-clips": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-border-width-snap": [
+    "L28-borders-clips.U1-border-width-snap.h"
+   ],
+   "U2-one-axis-clip": [
+    "L28-borders-clips.U2-one-axis-clip.h"
+   ],
+   "U3-table-overflow": [
+    "L28-borders-clips.U3-table-overflow.h"
+   ],
+   "U4-3D-shades": [
+    "L28-borders-clips.U4-3D-shades.h"
+   ],
+   "U5-gap-rules-in-3D": [
+    "L28-borders-clips.U5-gap-rules-in-3D.h"
+   ],
+   "U6-shadow-corners": [
+    "L28-borders-clips.U6-shadow-corners.h"
+   ],
+   "U7-background-clip-box": [
+    "L28-borders-clips.U7-background-clip-box.h"
+   ],
+   "U8-border-rings": [
+    "L28-borders-clips.U8-border-rings.h"
+   ],
+   "U9-paint-containment": [
+    "L28-borders-clips.U9-paint-containment.h"
+   ]
+  }
+ },
+ "L29-form-controls": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1": [
+    "L29-form-controls.U1.h"
+   ],
+   "U2": [
+    "L29-form-controls.U2.h"
+   ],
+   "U3": [
+    "L29-form-controls.U3.h"
+   ],
+   "U4": [
+    "L29-form-controls.U4.h"
+   ],
+   "U5": [
+    "L29-form-controls.U5.h"
+   ],
+   "U7": [
+    "L29-form-controls.U7.h"
+   ],
+   "U8": [
+    "L29-form-controls.U8.h"
+   ]
+  }
+ },
+ "L30-ratio-contents": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-ratio-box": [
+    "L30-ratio-contents.U1-ratio-box.h"
+   ],
+   "U2-contents-rules": [
+    "L30-ratio-contents.U2-contents-rules.h"
+   ],
+   "U3-abspos-static-centre": [
+    "L30-ratio-contents.U3-abspos-static-centre.h"
+   ],
+   "U4-column-reverse-wrap": [
+    "L30-ratio-contents.U4-column-reverse-wrap.h"
+   ],
+   "U5-all-inherit": [
+    "L30-ratio-contents.U5-all-inherit.h"
+   ],
+   "U6-grid-abspos-measured": [
+    "L30-ratio-contents.U6-grid-abspos-measured.h"
+   ],
+   "U7-br-after-float": [
+    "L30-ratio-contents.U7-br-after-float.h"
+   ],
+   "U8-float-only-roots": [
+    "L30-ratio-contents.U8-float-only-roots.h"
+   ],
+   "U9-border-under-content": [
+    "L30-ratio-contents.U9-border-under-content.h"
+   ]
+  }
+ },
+ "L31-clamp-ellipsis": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-clamped-run": [
+    "L31-clamp-ellipsis.U1-clamped-run.h"
+   ],
+   "U2-unbroken-piece": [
+    "L31-clamp-ellipsis.U2-unbroken-piece.h"
+   ],
+   "U3-clamp-handoff": [
+    "L31-clamp-ellipsis.U3-clamp-handoff.h"
+   ]
+  }
+ },
+ "L32-3d": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-inline-not-transformable": [
+    "L32-3d.U1-inline-not-transformable.h"
+   ],
+   "U2-parent-perspective": [
+    "L32-3d.U2-parent-perspective.h"
+   ]
+  }
+ },
+ "L33-float-clear": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-clearance-chain": [
+    "L33-float-clear.U1-clearance-chain.h"
+   ],
+   "U2-float-clear-stack": [
+    "L33-float-clear.U2-float-clear-stack.h"
+   ]
+  }
+ },
+ "L34-bidi-fonts": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-all-overrides-on-the-wire": [
+    "L34-bidi-fonts.U1-all-overrides-on-the-wire.h"
+   ],
+   "U2-courier-new": [
+    "L34-bidi-fonts.U2-courier-new.h"
+   ]
+  }
+ },
+ "L37-ios-regressions": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-relative-left-rtl": [
+    "L37-ios-regressions.U1-relative-left-rtl.h"
+   ],
+   "U2-overlay-clip-box": [
+    "L37-ios-regressions.U2-overlay-clip-box.h"
+   ],
+   "U3-comma-marker-text": [
+    "L37-ios-regressions.U3-comma-marker-text.h"
+   ]
+  }
+ },
+ "L40-android-regressions": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-currentcolor-text-list": [
+    "L40-android-regressions.U1-currentcolor-text-list.h"
+   ],
+   "U2-margins-need-room": [
+    "L40-android-regressions.U2-margins-need-room.h"
+   ],
+   "U3-system-face-baseline": [
+    "L40-android-regressions.U3-system-face-baseline.h"
+   ],
+   "U4-auto-makes-no-columns": [
+    "L40-android-regressions.U4-auto-makes-no-columns.h"
+   ],
+   "U5-span-fills": [
+    "L40-android-regressions.U5-span-fills.h"
+   ],
+   "U6-see-through-border": [
+    "L40-android-regressions.U6-see-through-border.h"
+   ],
+   "U7-text-shadow-blur": [
+    "L40-android-regressions.U7-text-shadow-blur.h"
+   ]
+  }
+ },
+ "L41-android-regressions-2": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-one-letter-syllable": [
+    "L41-android-regressions-2.U1-one-letter-syllable.h"
+   ]
+  }
+ },
+ "L43-clamp-lines": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-clamp-slice": [
+    "L43-clamp-lines.U1-clamp-slice.h"
+   ]
+  }
+ },
+ "L44-rtl-boxes": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-relative-insets-android": [
+    "L44-rtl-boxes.U1-relative-insets-android.h"
+   ],
+   "U2-relative-insets-ios": [
+    "L44-rtl-boxes.U2-relative-insets-ios.h"
+   ],
+   "U3-physical-shapes-ios": [
+    "L44-rtl-boxes.U3-physical-shapes-ios.h"
+   ],
+   "U4-physical-corners-android": [
+    "L44-rtl-boxes.U4-physical-corners-android.h"
+   ],
+   "U5-absolute-left-android": [
+    "L44-rtl-boxes.U5-absolute-left-android.h"
+   ]
+  }
+ },
+ "L46-guards-layout": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-rehome-guards": [
+    "L46-guards-layout.U1-rehome-guards.h"
+   ],
+   "U2-multicol-zero-rows": [
+    "L46-guards-layout.U2-multicol-zero-rows.h"
+   ],
+   "U3-margin-bound": [
+    "L46-guards-layout.U3-margin-bound.h"
+   ],
+   "U4-line-intrinsics": [
+    "L46-guards-layout.U4-line-intrinsics.h"
+   ],
+   "U5-pulled-root-z": [
+    "L46-guards-layout.U5-pulled-root-z.h"
+   ]
+  }
+ },
+ "L47-guards-text": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-pixel-picture": [
+    "L47-guards-text.U1-pixel-picture.h"
+   ],
+   "U2-offset-range": [
+    "L47-guards-text.U2-offset-range.h"
+   ],
+   "U3-justified-counts": [
+    "L47-guards-text.U3-justified-counts.h"
+   ],
+   "U4-box-variables": [
+    "L47-guards-text.U4-box-variables.h"
+   ],
+   "U5-ink-gaps": [
+    "L47-guards-text.U5-ink-gaps.h"
+   ],
+   "U6-marker-log": [
+    "L47-guards-text.U6-marker-log.h"
+   ],
+   "U7-text-ranges": [
+    "L47-guards-text.U7-text-ranges.h"
+   ]
+  }
+ },
+ "L48-guards-paint": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-item-transforms": [
+    "L48-guards-paint.U1-item-transforms.h"
+   ],
+   "U2-corner-guards": [
+    "L48-guards-paint.U2-corner-guards.h"
+   ],
+   "U3-shadow-once": [
+    "L48-guards-paint.U3-shadow-once.h"
+   ],
+   "U4-shadow-order": [
+    "L48-guards-paint.U4-shadow-order.h"
+   ],
+   "U5-rounded-rings": [
+    "L48-guards-paint.U5-rounded-rings.h"
+   ],
+   "U6-device-pixels": [
+    "L48-guards-paint.U6-device-pixels.h"
+   ]
+  }
+ },
+ "L49-guards-tables-web": {
+  "from": "queue and picture audit",
+  "units": {
+   "U1-clamp-discard-guards": [
+    "L49-guards-tables-web.U1-clamp-discard-guards.h"
+   ],
+   "U2-pre-line-runs": [
+    "L49-guards-tables-web.U2-pre-line-runs.h"
+   ],
+   "U3-mac-replay": [
+    "L49-guards-tables-web.U3-mac-replay.h"
+   ],
+   "U4-table-lookups": [
+    "L49-guards-tables-web.U4-table-lookups.h"
+   ],
+   "U5-vertical-ground": [
+    "L49-guards-tables-web.U5-vertical-ground.h"
+   ],
+   "U6-table-contents": [
+    "L49-guards-tables-web.U6-table-contents.h"
+   ],
+   "U7-percent-width": [
+    "L49-guards-tables-web.U7-percent-width.h"
+   ]
+  }
+ },
+ "L0-joined": {
+  "from": "pictures and documents that several lanes changed together",
+  "units": {
+   "U1-together": [
+    "L0-joined.U1-together.h"
+   ]
+  }
+ }
+}

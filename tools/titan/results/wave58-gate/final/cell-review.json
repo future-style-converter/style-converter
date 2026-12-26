@@ -1,0 +1,1009 @@
+{
+ "run": "wave58-final",
+ "against": "wave57-final",
+ "_": "All 39 gained (`gained`) and 144 newly measured (`newlyMeasured`) cells of wave58-final, read by Fable 5.2 and Opus 5.6 independently from side-by-side sheets (reference, wave57-final, now). The words are Fable's unless the stricter label is Opus's. The 71 changed iOS pictures that differ from the Catalyst drawings reviewed at the join, or moved away from the reference, were read the same way: `iosRead` has the ones a reader did not call FAITHFUL or called worse.",
+ "gained": {
+  "CSS2/borders/border-conflict-style-107.html android": {
+   "label": "FAITHFUL",
+   "what": "One filled 200px green square, no red, same place as reference; only text glyph weight differs. Wave 57 was a tall red/green striped column."
+  },
+  "CSS2/borders/border-conflict-style-107.html ios": {
+   "label": "FAITHFUL",
+   "what": "One filled 200px green square, no red, matching reference; only text glyph weight differs. Wave 57 showed a long red/green column."
+  },
+  "CSS2/css21-errata/s-11-1-1b-005.html android": {
+   "label": "FAITHFUL",
+   "what": "Sentence and 20px black square below it at the reference position; wave 57 had no square and text shifted up-left."
+  },
+  "CSS2/css21-errata/s-11-1-1b-005.html ios": {
+   "label": "FAITHFUL",
+   "what": "Sentence and 20px black square below it at the reference position; wave 57 had no square and text shifted up-left."
+  },
+  "css-anchor-position/anchor-function-chain-pseudo-elements.html android": {
+   "label": "FAITHFUL",
+   "what": "Row of five green boxes in increasing shade inside the frame, as in the reference; wave 57 showed none."
+  },
+  "css-anchor-position/anchor-position-multicol-nested-001.html android": {
+   "label": "DEGENERATE",
+   "what": "Green shapes near reference places but thin red strips show at three spots; one small square and the right bar are about 3px off."
+  },
+  "css-backgrounds/background-attachment-350.html android": {
+   "label": "FAITHFUL",
+   "what": "Only the sentence with bold 'no red'; the red square from wave 57 is gone."
+  },
+  "css-backgrounds/background-attachment-350.html ios": {
+   "label": "FAITHFUL",
+   "what": "Only the sentence with bold 'no red'; the red square from wave 57 is gone."
+  },
+  "css-color/currentcolor-003.html android": {
+   "label": "FAITHFUL",
+   "what": "Three rows green/red/green with boxes, blurred shadows and coloured shadow text all placed right; shadow text slightly thinner. Wave 57 overlapped and grey."
+  },
+  "css-color/currentcolor-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green/red/green rows, box shadows and coloured shadow text match; shadow text slightly lighter. Wave 57 had grey shadows and overlapping tall boxes."
+  },
+  "css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android": {
+   "label": "DEGENERATE",
+   "what": "Markers now flow in a row, but extra spaces after each list marker widen it; the last \"あ、\" wraps to line 2 instead of ending line 1."
+  },
+  "css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios": {
+   "label": "DEGENERATE",
+   "what": "Markers in a row now, but extra gaps after list markers; last \"あ、\" starts line 2 instead of ending line 1; counter text sits about 2 px lower."
+  },
+  "css-display/display-contents-dynamic-fieldset-legend-001.html android": {
+   "label": "FAITHFUL",
+   "what": "All fieldset boxes, legends and NOT LEGEND rows match the reference in position and size; wave 57 drifted a few px downwards."
+  },
+  "css-display/display-contents-fieldset-002.html android": {
+   "label": "FAITHFUL",
+   "what": "All fieldsets, green squares, ::before/::after texts and static legend boxes match the reference; wave 57 had missing text and a large gap."
+  },
+  "css-display/display-contents-fieldset-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "All rows match the reference, including ::after texts and borderless legend rows that wave 57 lacked or drew with black borders."
+  },
+  "css-lists/counter-list-item.html android": {
+   "label": "FAITHFUL",
+   "what": "All list numbers, bullets and generated counters match the reference; marker alignment for one-digit items is now right."
+  },
+  "css-multicol/column-balancing-with-span-and-oof-001.html android": {
+   "label": "FAITHFUL",
+   "what": "A filled 100 px green square as in the reference; wave 57 showed a 50x200 green column."
+  },
+  "css-multicol/column-height-009.html android": {
+   "label": "FAITHFUL",
+   "what": "Three wrapped rows of columns with cyan boxes and rules; rules in rows 2-3 sit 8 px left/up of the reference's, whose own absolute rules look misplaced."
+  },
+  "css-multicol/column-height-009.html ios": {
+   "label": "FAITHFUL",
+   "what": "Three wrapped column rows with letters and rules; rules in rows 2-3 are 8 px left/up of the reference's, which appear offset by the reference page itself."
+  },
+  "css-overflow/line-clamp/block-ellipsis-032.tentative.html android": {
+   "label": "FAITHFUL",
+   "what": "Three clamped lines with green text and ellipsis aligned left, right and justified as in the reference; no red left."
+  },
+  "css-tables/collapsed-border-sideways-rl-rtl-overflow.html android": {
+   "label": "FAITHFUL",
+   "what": "Orange table with two white cells and blue two-cell outline at right top, matching reference; before the blue boxes were small and low."
+  },
+  "css-tables/collapsed-border-sideways-rl-rtl-overflow.html ios": {
+   "label": "FAITHFUL",
+   "what": "Orange table and blue outline boxes on its right match reference; before the blue boxes were on the left and the table too tall."
+  },
+  "css-tables/collapsed-border-vertical-lr-rtl-overflow.html android": {
+   "label": "FAITHFUL",
+   "what": "Blue outline boxes left of orange table, sizes and positions as reference; before blue boxes were small and at the bottom."
+  },
+  "css-tables/collapsed-border-vertical-lr-rtl-overflow.html ios": {
+   "label": "FAITHFUL",
+   "what": "Blue outline boxes left of orange table as in reference; before they sat on the wrong (right) side and table was too tall."
+  },
+  "css-tables/collapsed-border-vertical-rtl-overflow.html android": {
+   "label": "FAITHFUL",
+   "what": "Orange table with blue outline boxes on the right, aligned to top as reference; before blue boxes were small and low."
+  },
+  "css-tables/collapsed-border-vertical-rtl-overflow.html ios": {
+   "label": "FAITHFUL",
+   "what": "Orange table and right-side blue outline boxes match reference; before the blue boxes were on the left and table too tall."
+  },
+  "css-text-decor/text-decoration-inset-orthogonal-block-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Sideways 'vertical' and clipped 'horizont' with underlines of same extents as reference; vertical underline 1px thinner, glyphs 1-2px off."
+  },
+  "css-text-decor/text-decoration-inset-orthogonal-block-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Sideways 'vertical' plus clipped 'horizont', underline extents equal reference within 1px; wave 57 drew three horizontal lines."
+  },
+  "css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green bordered box with three Japanese lines, full stop hanging outside the right border as reference; before box was clipped and text misplaced."
+  },
+  "css-text/hanging-punctuation/hanging-punctuation-inline-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Blue and orange lines laid out identically on one line each, like reference; before the orange line wrapped to two lines."
+  },
+  "css-values/calc-height-table-1.html ios": {
+   "label": "FAITHFUL",
+   "what": "Tall two-by-two table with thin grey borders and four 'cell' labels, same sizes as reference; before borders were black and columns slightly wider."
+  },
+  "css-writing-modes/direction-upright-002.html web": {
+   "label": "DEGENERATE",
+   "what": "Both rows now agree and borders are right, but the flex item B sits about 20 px from Chrome's place (gap after A) in every box."
+  },
+  "filter-effects/backdrop-filter-border-radius-change.html android": {
+   "label": "DEGENERATE",
+   "what": "Circle and split inline pill are right, but the blurred patch over the bold 'd' beside 'Hello' is missing; the 'd' stays sharp.",
+   "reader": "The two readers disagree (Fable: FAITHFUL); the stricter label is kept."
+  },
+  "filter-effects/backdrop-filter-border-radius-change.html ios": {
+   "label": "DEGENERATE",
+   "what": "Circle and split inline pill are right, but the blurred patch over the bold 'd' beside 'Hello' is missing; the 'd' stays sharp.",
+   "reader": "The two readers disagree (Fable: FAITHFUL); the stricter label is kept."
+  },
+  "filter-effects/backdrop-filter-corner-shape-change.html android": {
+   "label": "FAITHFUL",
+   "what": "Four-pointed green star and scooped inline fragments match reference; horizontal star tips fade a few pixels early; wave 57 drew a circle."
+  },
+  "filter-effects/backdrop-filter-corner-shape-change.html ios": {
+   "label": "FAITHFUL",
+   "what": "Four-pointed green star and scooped inline fragments match reference positions and shapes; wave 57 drew a circle and shifted the lower text."
+  },
+  "filter-effects/backdrop-filter-corner-shape-change.html web": {
+   "label": "FAITHFUL",
+   "what": "Four-pointed green star and scooped inline fragments match reference; wave 57 had a circle and rounded instead of scooped corners."
+  },
+  "filter-effects/backdrop-filter-fixed-clip.html android": {
+   "label": "FAITHFUL",
+   "what": "Green box, overlapping pink box, and light cyan inner square clipped to the green box match reference; wave 57 inner square was pinkish red."
+  },
+  "filter-effects/backdrop-filter-fixed-clip.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green box, translucent red box and inset light-cyan square all match the reference in position, size and colour; cyan stays clipped inside green."
+  }
+ },
+ "newlyMeasured": {
+  "CSS2/floats-clear/clear-on-parent-and-child.html android": {
+   "label": "FAITHFUL",
+   "what": "Full green 200px square, no red, matches reference; wave 57 had the top three quarters red."
+  },
+  "CSS2/floats-clear/clear-on-parent-and-child.html ios": {
+   "label": "FAITHFUL",
+   "what": "Full green 200px square, no red, matches reference; wave 57 had the top three quarters red."
+  },
+  "CSS2/floats-clear/clear-on-parent-and-child.html web": {
+   "label": "FAITHFUL",
+   "what": "Full green 200px square, no red, pixel-identical to reference; wave 57 had the top half red."
+  },
+  "css-anchor-position/anchor-center-overflow-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Twelve containers in 4 rows of 3, each with four anchors and four coloured anchored boxes, pixel-identical to reference; wave 57 had one row, boxes missing."
+  },
+  "css-anchor-position/anchor-center-overflow-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Twelve containers in 4 rows of 3 with all four coloured anchored boxes each, pixel-identical to reference; wave 57 showed only orange boxes in two rows."
+  },
+  "css-anchor-position/anchor-center-overflow-001.html web": {
+   "label": "FAITHFUL",
+   "what": "Twelve containers in 4 rows of 3 with all anchored boxes, pixel-identical to reference; wave 57 had wrong rows and stretched boxes."
+  },
+  "css-anchor-position/anchor-center-overflow-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Twelve containers, 4 rows of 3, each with four offset large coloured boxes and four anchors, pixel-identical to reference; wave 57 showed only orange boxes."
+  },
+  "css-anchor-position/anchor-center-overflow-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Twelve containers, 4 rows of 3, with four overlapping coloured boxes each, pixel-identical to reference; wave 57 had only orange boxes in two rows."
+  },
+  "css-anchor-position/anchor-center-overflow-002.html web": {
+   "label": "FAITHFUL",
+   "what": "Twelve containers, 4 rows of 3, with four overlapping coloured boxes each, pixel-identical to reference; wave 57 had two rows and missing box colours."
+  },
+  "css-anchor-position/anchor-center-overflow-003.html android": {
+   "label": "FAITHFUL",
+   "what": "Twelve grey containers with offset lilac frames in the reference's alternating directions and four anchors each, pixel-identical; wave 57 had two rows, missing anchors."
+  },
+  "css-anchor-position/anchor-center-overflow-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "4x3 grid of grey boxes with lilac anchored outlines and four coloured dots each, offsets match reference; wave 57 was two rows with wide boxes."
+  },
+  "css-anchor-position/anchor-center-overflow-003.html web": {
+   "label": "FAITHFUL",
+   "what": "All twelve boxes in four rows with lilac outlines offset as in reference; wave 57 showed only two rows running off the right."
+  },
+  "css-anchor-position/anchor-center-overflow-004.html android": {
+   "label": "FAITHFUL",
+   "what": "Twelve grey boxes each with blue, cyan, magenta, orange outlined squares at the corners, matching reference; wave 57 had only orange squares."
+  },
+  "css-anchor-position/anchor-center-overflow-004.html ios": {
+   "label": "FAITHFUL",
+   "what": "Twelve grey boxes with four coloured corner squares each, same positions as reference; wave 57 had two rows and only orange squares."
+  },
+  "css-anchor-position/anchor-center-overflow-004.html web": {
+   "label": "FAITHFUL",
+   "what": "Full 4x3 grid with all four coloured squares per box as in reference; wave 57 had misplaced squares and two rows."
+  },
+  "css-anchor-position/anchor-center-overflow-005.html android": {
+   "label": "FAITHFUL",
+   "what": "Eight bordered boxes with purple squares and pink corner anchors placed as in reference; wave 57 had all purple squares at top-left."
+  },
+  "css-anchor-position/anchor-center-overflow-005.html ios": {
+   "label": "FAITHFUL",
+   "what": "Purple squares and pink anchors sit in the same spots as reference in all eight boxes; wave 57 had them all at top-left."
+  },
+  "css-anchor-position/anchor-center-overflow-005.html web": {
+   "label": "FAITHFUL",
+   "what": "Purple squares stay inside boxes at reference positions with pink anchors in right corners; wave 57 had squares overflowing box tops."
+  },
+  "css-anchor-position/anchor-center-safe-rtl.html android": {
+   "label": "FAITHFUL",
+   "what": "Green 'Anchor' box top-right and one pale justify-self box below it, right-aligned as in reference; text slightly lighter weight."
+  },
+  "css-anchor-position/anchor-center-safe-rtl.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green anchor top-right, single pale box with one-line text below, same position and size as reference; lighter font weight only."
+  },
+  "css-anchor-position/anchor-center-safe-rtl.html web": {
+   "label": "FAITHFUL",
+   "what": "Green anchor and pale justify-self box match reference positions; wave 57 lacked the anchor and showed an extra align-self box."
+  },
+  "css-anchor-position/anchor-center-scroll-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Pink square at top-left of orange area with purple square on its left edge, vertically centred, as in reference."
+  },
+  "css-anchor-position/anchor-center-scroll-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Pink anchor scrolled to top-left with purple square centred on it vertically, identical to reference; wave 57 had both unscrolled and apart."
+  },
+  "css-anchor-position/anchor-center-scroll-001.html web": {
+   "label": "FAITHFUL",
+   "what": "Pink square at top-left of orange box, purple square centred against it, same as reference; wave 57 showed them 100px lower."
+  },
+  "css-anchor-position/anchor-center-scroll-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Green 100px square at the reference position, no red; text wraps the same, only lighter font weight."
+  },
+  "css-anchor-position/anchor-center-scroll-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green square in the reference position, no red; wave 57 showed a red square there."
+  },
+  "css-anchor-position/anchor-center-scroll-002.html web": {
+   "label": "FAITHFUL",
+   "what": "Green square matches the reference exactly, no red; wave 57 was red."
+  },
+  "css-anchor-position/anchor-center-scroll-003.html android": {
+   "label": "FAITHFUL",
+   "what": "Green 100px square at the reference place, no red; wave 57 had a narrow red box shifted right."
+  },
+  "css-anchor-position/anchor-center-scroll-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green square matches the reference, no red; wave 57 had a small red square far down and right."
+  },
+  "css-anchor-position/anchor-center-scroll-003.html web": {
+   "label": "FAITHFUL",
+   "what": "Green square matches the reference, no red; wave 57 had a small misplaced red square."
+  },
+  "css-anchor-position/anchor-center-visibility-change.html android": {
+   "label": "FAITHFUL",
+   "what": "Blue, lime, magenta and cyan boxes all sit as in the reference inside the black frame; wave 57 lacked blue and cyan."
+  },
+  "css-anchor-position/anchor-center-visibility-change.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four coloured boxes match the reference positions; wave 57 lacked blue and cyan and misplaced magenta."
+  },
+  "css-anchor-position/anchor-center-visibility-change.html web": {
+   "label": "FAITHFUL",
+   "what": "All four coloured boxes match the reference; wave 57 lacked blue and cyan and had magenta too low."
+  },
+  "css-anchor-position/anchor-scope-scroll.html android": {
+   "label": "FAITHFUL",
+   "what": "Grey band with sky-blue box at its right end, mid-frame, as in the reference; wave 57 had it at the bottom, mirrored."
+  },
+  "css-anchor-position/anchor-scope-scroll.html ios": {
+   "label": "FAITHFUL",
+   "what": "Grey band and blue box at right match the reference; wave 57 had them at the bottom with blue on the left."
+  },
+  "css-anchor-position/anchor-scope-scroll.html web": {
+   "label": "FAITHFUL",
+   "what": "Grey band and blue box at right match the reference; wave 57 had them at the bottom with blue on the left."
+  },
+  "css-anchor-position/anchor-scroll-chained-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Orange strip, dark green square and lime square stacked exactly as reference (pixel-identical); wave 57 showed only a lime square."
+  },
+  "css-anchor-position/anchor-scroll-chained-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Orange strip, green square, lime square stacked, pixel-identical to reference; wave 57 had only a misplaced lime square."
+  },
+  "css-anchor-position/anchor-scroll-chained-001.html web": {
+   "label": "FAITHFUL",
+   "what": "Orange strip, green square, lime square stacked, pixel-identical to reference; wave 57 had only a misplaced lime square."
+  },
+  "css-anchor-position/anchor-scroll-chained-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, lime stack matches reference pixel for pixel; wave 57 had green and lime squares apart, no orange."
+  },
+  "css-anchor-position/anchor-scroll-chained-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, lime stack matches reference pixel for pixel; wave 57 had green and lime squares apart, no orange."
+  },
+  "css-anchor-position/anchor-scroll-chained-002.html web": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, lime stack matches reference pixel for pixel; wave 57 showed only a lime square far below."
+  },
+  "css-anchor-position/anchor-scroll-chained-003.html android": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, lime stack identical to reference; wave 57 showed only a lime square at the top."
+  },
+  "css-anchor-position/anchor-scroll-chained-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, lime stack identical to reference; wave 57 showed only a lime square at the top."
+  },
+  "css-anchor-position/anchor-scroll-chained-003.html web": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, lime stack identical to reference; wave 57 showed only a dark green square at the top."
+  },
+  "css-anchor-position/anchor-scroll-chained-004.html android": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, cyan strips and lime square stacked identically to reference; wave 57 had separated green and lime squares only."
+  },
+  "css-anchor-position/anchor-scroll-chained-004.html ios": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, cyan strips and lime square stacked identically to reference; wave 57 had separated green and lime squares only."
+  },
+  "css-anchor-position/anchor-scroll-chained-004.html web": {
+   "label": "FAITHFUL",
+   "what": "Orange, green, cyan strips and lime square stacked identically to reference; wave 57 showed only a lime square."
+  },
+  "css-anchor-position/anchor-scroll-chained-fallback.html android": {
+   "label": "FAITHFUL",
+   "what": "Orange square, green to its right, lime below green, identical to reference; wave 57 showed only a lime square low down."
+  },
+  "css-anchor-position/anchor-scroll-chained-fallback.html ios": {
+   "label": "FAITHFUL",
+   "what": "Orange square, green to its right, lime below green, identical to reference; wave 57 had orange strip over lime, no green."
+  },
+  "css-anchor-position/anchor-scroll-chained-fallback.html web": {
+   "label": "FAITHFUL",
+   "what": "Orange anchor, dark green box to its right and lime box below it, all at reference positions; wave 57 lacked the green box and was shifted."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-1.html android": {
+   "label": "FAITHFUL",
+   "what": "Green padding box inside black dashed border with white gaps, 'Test' at reference height; wave 57 had green under the dashes and text 15px low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-1.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green padding box inside black dashed border with white gaps, 'Test' at reference height; wave 57 had green gaps and text 15px low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-1.html web": {
+   "label": "FAITHFUL",
+   "what": "Green box with dashed border and white gaps matches; 'Test' now at the scrolled position, was 15px low in wave 57."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-2.html android": {
+   "label": "FAITHFUL",
+   "what": "Green box inside dashed border with white gaps, 'Test' at reference position; wave 57 had green dash gaps and text 15px low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-2.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green box inside dashed border with white gaps, 'Test' at reference position; wave 57 had green dash gaps and text 15px low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-2.html web": {
+   "label": "FAITHFUL",
+   "what": "Green box with dashed border matches the reference; 'Test' now at the scrolled position, was 15px low in wave 57."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-3.html android": {
+   "label": "FAITHFUL",
+   "what": "Green limited to the scrolled content box with white padding ring inside the dashed border, text overlapping its top-left as in reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-3.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green limited to the scrolled content box with white padding ring inside the dashed border, text placed as in reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-3.html web": {
+   "label": "FAITHFUL",
+   "what": "Green content-box rectangle with white padding ring and dashed border matches the reference; wave 57 filled the whole padding box."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-4.html android": {
+   "label": "FAITHFUL",
+   "what": "Green disc with round double border ring and 'Test' as in reference; wave 57 showed square border lines cut by the circle."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-4.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green disc with round double border ring and 'Test' as in reference; wave 57 drew a square double border around the disc."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-4.html web": {
+   "label": "FAITHFUL",
+   "what": "Green disc inside double circular border, 'Test' at the scrolled position as in reference; wave 57 had text 15 px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-5.html android": {
+   "label": "FAITHFUL",
+   "what": "Green disc inside round double border with white gap, text position matches; wave 57 had green covering border and square border fragments."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-5.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green disc inside round double border, text position matches; wave 57 drew a square double border around the disc."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-5.html web": {
+   "label": "FAITHFUL",
+   "what": "Green disc inside round double border, 'Test' now at reference height; wave 57 text was 15 px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-6.html android": {
+   "label": "FAITHFUL",
+   "what": "Green content-box rectangle clipped by the round double border, text matches; wave 57 filled the whole disc with broken border."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-6.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green content-box rectangle inside round double border, text matches; wave 57 had full green disc and square border."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-color-6.html web": {
+   "label": "FAITHFUL",
+   "what": "Green content-box rectangle inside round double border matches reference; wave 57 filled the whole disc and text was low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-1.html android": {
+   "label": "FAITHFUL",
+   "what": "Tiled aqua/yellow image within dashed border, tile phase and text match reference; wave 57 pattern was unscrolled and bled under border."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-1.html ios": {
+   "label": "FAITHFUL",
+   "what": "Tiled image inside dashed border with tile phase and text as reference; wave 57 pattern unscrolled and under the border."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-1.html web": {
+   "label": "FAITHFUL",
+   "what": "Pixel-identical to reference: scrolled tile pattern inside dashed border; wave 57 pattern and text were 15 px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-2.html android": {
+   "label": "FAITHFUL",
+   "what": "Tiled image in padding box inside dashed border, phase and text match; wave 57 pattern unscrolled and bled under border."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-2.html ios": {
+   "label": "FAITHFUL",
+   "what": "Tiled image in padding box inside dashed border, phase and text match; wave 57 pattern unscrolled and under border."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-2.html web": {
+   "label": "FAITHFUL",
+   "what": "Pixel-identical to reference: scrolled tile pattern inside dashed border; wave 57 pattern and text were 15 px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-3.html android": {
+   "label": "FAITHFUL",
+   "what": "Tiled image confined to content box inside dashed border, text matches; wave 57 filled the whole box including border."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-3.html ios": {
+   "label": "FAITHFUL",
+   "what": "Dashed border box with the tiled image confined to the inset padding area and 'Test' at top-left, matching the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-3.html web": {
+   "label": "FAITHFUL",
+   "what": "Dashed border box, tiled image limited to the inner 200px area with 'Test' in place; matches the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-4.html android": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle filled with the tiled pattern clipped to the round inner edge, 'Test' at the same spot; text slightly lighter."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-4.html ios": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle with pattern clipped inside and 'Test' in place; the earlier square border is gone."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-4.html web": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle with pattern clipped inside; tile phase and 'Test' position now match the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-5.html android": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle filled with the tiled pattern clipped to the curve, 'Test' at the right spot; text slightly lighter."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-5.html ios": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle with pattern clipped inside and 'Test' in place; the earlier square border is gone."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-5.html web": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle with pattern clipped inside; tile phase and 'Test' position match the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-6.html android": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle with the pattern confined to a 200px-wide column clipped by the curve at the bottom; matches the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-6.html ios": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle with the pattern as a centred column clipped by the curve at the bottom; matches the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-clipping-image-6.html web": {
+   "label": "FAITHFUL",
+   "what": "Double-ring circle with the pattern as a centred column clipped by the curve; matches the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-2.html android": {
+   "label": "FAITHFUL",
+   "what": "Scrolled box shows 'n ipsum dolor sit amet' at the top and the small tile clipped in the bottom-right corner, as in the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-2.html ios": {
+   "label": "FAITHFUL",
+   "what": "Scrolled box with cut-off text line at the top and the small tile at the bottom-right corner, matching the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-2.html web": {
+   "label": "FAITHFUL",
+   "what": "Scrolled text line at the top and the small corner tile at bottom-right now present; matches the reference."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-3.html android": {
+   "label": "FAITHFUL",
+   "what": "Bordered box, text at top and clipped tile in bottom-right corner match; wave 57 had text 100px low and tile unclipped."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-3.html ios": {
+   "label": "FAITHFUL",
+   "what": "Box, text line and partly clipped bottom-right tile match the reference; wave 57 showed the full tile shifted up-left."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-3.html web": {
+   "label": "FAITHFUL",
+   "what": "Box, text and clipped bottom-right tile identical to reference; wave 57 had text 1px lower only."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-4.html android": {
+   "label": "FAITHFUL",
+   "what": "Tile clipped at top-left corner and text at right height match; wave 57 had full tile and text 100px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-4.html ios": {
+   "label": "FAITHFUL",
+   "what": "Top-left tile now scrolled and clipped like reference, text in place; wave 57 showed the whole unscrolled tile."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-4.html web": {
+   "label": "FAITHFUL",
+   "what": "Top-left tile clipped as in reference, text in place; wave 57 showed the whole unscrolled tile."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-5.html android": {
+   "label": "FAITHFUL",
+   "what": "Tile and 'Test' text at reference positions; wave 57 had both about 15px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-5.html ios": {
+   "label": "FAITHFUL",
+   "what": "Tile and 'Test' text at reference positions; wave 57 had both about 15px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-local-positioning-5.html web": {
+   "label": "FAITHFUL",
+   "what": "Tile and 'Test' text identical to reference; wave 57 had both about 15px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-scroll-positioning-1.html android": {
+   "label": "FAITHFUL",
+   "what": "'Test' above the tile at reference position; wave 57 had the text 60px too low beside the tile."
+  },
+  "css-backgrounds/background-attachment-local/attachment-scroll-positioning-1.html ios": {
+   "label": "FAITHFUL",
+   "what": "'Test' above the tile at reference position; wave 57 had the text 60px too low."
+  },
+  "css-backgrounds/background-attachment-local/attachment-scroll-positioning-1.html web": {
+   "label": "FAITHFUL",
+   "what": "'Test' and tile identical to reference; wave 57 had the text 60px too low."
+  },
+  "css-overflow/column-style-change-triggers-relayout.html android": {
+   "label": "FAITHFUL",
+   "what": "Filled green 100 px square, no red, bold \"no red\"; wave 57 showed a red top half."
+  },
+  "css-overflow/column-style-change-triggers-relayout.html ios": {
+   "label": "FAITHFUL",
+   "what": "Filled green square and no red, text matches; wave 57 was a fully red square."
+  },
+  "css-overflow/column-style-change-triggers-relayout.html web": {
+   "label": "FAITHFUL",
+   "what": "Filled green square and no red, identical to the reference; wave 57 was a fully red square."
+  },
+  "css-position/containing-block-change-scrollframe.html android": {
+   "label": "FAITHFUL",
+   "what": "Purple box with green square at top left and green band at the bottom, identical to the reference; wave 57 was all purple."
+  },
+  "css-position/containing-block-change-scrollframe.html ios": {
+   "label": "FAITHFUL",
+   "what": "Purple box scrolled, green 100px square top-left and green bottom band, matching reference; wave 57 was plain purple."
+  },
+  "css-position/containing-block-change-scrollframe.html web": {
+   "label": "FAITHFUL",
+   "what": "Purple box with green square top-left and green bottom band, same as reference; wave 57 was plain purple."
+  },
+  "css-position/overlay/author-overlay-top-layer-removal.html android": {
+   "label": "FAITHFUL",
+   "what": "Bordered popover box centred with green zindex box over its top-left, texts at reference positions; wave 57 had no popover box."
+  },
+  "css-position/overlay/author-overlay-top-layer-removal.html ios": {
+   "label": "FAITHFUL",
+   "what": "Bordered popover centred with green zindex overlapping, text lines placed as in reference; wave 57 lacked the popover box."
+  },
+  "css-position/overlay/author-overlay-top-layer-removal.html web": {
+   "label": "FAITHFUL",
+   "what": "Bordered popover centred with green zindex overlapping, matches reference; wave 57 showed no border and wrong place."
+  },
+  "css-position/overlay/overlay-button-appearance.html android": {
+   "label": "FAITHFUL",
+   "what": "Two buttons side by side at reference positions, hidden popover not shown; wave 57 stacked buttons and showed popover text."
+  },
+  "css-position/overlay/overlay-button-appearance.html ios": {
+   "label": "FAITHFUL",
+   "what": "Buttons one and two on one row as in reference, no popover text; wave 57 stacked them and showed popover."
+  },
+  "css-position/overlay/overlay-button-appearance.html web": {
+   "label": "FAITHFUL",
+   "what": "Buttons one and two on one row, no popover text; wave 57 wrongly showed the popover text."
+  },
+  "css-position/overlay/overlay-transition-backdrop-entry.html android": {
+   "label": "FAITHFUL",
+   "what": "Whole page green like the reference, no blue backdrop; unchanged from wave 57."
+  },
+  "css-position/overlay/overlay-transition-backdrop-entry.html ios": {
+   "label": "FAITHFUL",
+   "what": "Whole page green like the reference, no blue backdrop; unchanged from wave 57."
+  },
+  "css-position/overlay/overlay-transition-backdrop-entry.html web": {
+   "label": "FAITHFUL",
+   "what": "Whole page green like the reference, no blue backdrop; unchanged from wave 57."
+  },
+  "css-position/overlay/overlay-transition-backdrop.html android": {
+   "label": "FAITHFUL",
+   "what": "Full-page green backdrop as in reference; wave 57 was a blank white page."
+  },
+  "css-position/overlay/overlay-transition-backdrop.html ios": {
+   "label": "FAITHFUL",
+   "what": "Full-page green backdrop as in reference; wave 57 was a blank white page."
+  },
+  "css-position/overlay/overlay-transition-backdrop.html web": {
+   "label": "FAITHFUL",
+   "what": "Full-page green backdrop as in reference; wave 57 was a blank white page."
+  },
+  "css-position/overlay/overlay-transition-dialog.html android": {
+   "label": "FAITHFUL",
+   "what": "Centred bordered 'dialog' box on grey backdrop, same place and size as reference; wave 57 had plain text on white."
+  },
+  "css-position/overlay/overlay-transition-dialog.html ios": {
+   "label": "FAITHFUL",
+   "what": "Centred bordered 'dialog' box on grey backdrop matches reference; wave 57 showed unstyled text top-left on white."
+  },
+  "css-position/overlay/overlay-transition-dialog.html web": {
+   "label": "FAITHFUL",
+   "what": "Centred bordered 'dialog' box on grey backdrop matches reference; wave 57 showed unstyled text top-left on white."
+  },
+  "css-position/position-fixed-scroll-nested-fixed.html android": {
+   "label": "FAITHFUL",
+   "what": "Green 200x100 rectangle at top-left, no red, matches reference; wave 57 was clipped to 100 px wide."
+  },
+  "css-position/position-fixed-scroll-nested-fixed.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green 200x100 rectangle at top-left, no red, matches reference; wave 57 was clipped to 100 px wide."
+  },
+  "css-position/position-fixed-scroll-nested-fixed.html web": {
+   "label": "FAITHFUL",
+   "what": "Green 200x100 rectangle at top-left, no red; identical to reference and to wave 57."
+  },
+  "css-pseudo/backdrop-animate-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Centred dialog with blue focus ring on pale green backdrop matches; only the ring corners are square instead of slightly rounded."
+  },
+  "css-pseudo/backdrop-animate-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Centred dialog with blue focus ring on pale green backdrop matches; only the ring corners are square instead of slightly rounded."
+  },
+  "css-pseudo/backdrop-animate-002.html web": {
+   "label": "FAITHFUL",
+   "what": "Centred dialog with blue focus ring on pale green backdrop matches; only the ring corners are square instead of slightly rounded."
+  },
+  "css-pseudo/first-letter-of-html-root-refcrash.html android": {
+   "label": "FAITHFUL",
+   "what": "'PASS' text at top-left as in reference, slightly lighter weight; wave 57 was a blank page."
+  },
+  "css-pseudo/first-letter-of-html-root-refcrash.html ios": {
+   "label": "FAITHFUL",
+   "what": "'PASS' text at top-left as in reference; wave 57 was a blank page."
+  },
+  "css-pseudo/first-letter-of-html-root-refcrash.html web": {
+   "label": "FAITHFUL",
+   "what": "'PASS' text at top-left as in reference; wave 57 was a blank page."
+  },
+  "css-tables/absolute-tables-006.html android": {
+   "label": "FAITHFUL",
+   "what": "Sentence plus filled green 100 px square below it, same position as reference; wave 57 had no square."
+  },
+  "css-tables/absolute-tables-006.html ios": {
+   "label": "FAITHFUL",
+   "what": "Sentence plus filled green 100 px square below it, same position as reference; wave 57 had no square."
+  },
+  "css-tables/absolute-tables-006.html web": {
+   "label": "FAITHFUL",
+   "what": "Green 100px square now present under the text, same place and size as reference; wave 57 had no square."
+  },
+  "css-view-transitions/dialog-in-top-layer-during-transition-new.html android": {
+   "label": "FAITHFUL",
+   "what": "Light green square above a grey 100px square, matching reference; before it was light blue with a tiny grey box."
+  },
+  "css-view-transitions/dialog-in-top-layer-during-transition-new.html ios": {
+   "label": "FAITHFUL",
+   "what": "Light green square above a grey 100px square, matching reference; before it was light blue with a tiny grey box."
+  },
+  "css-view-transitions/dialog-in-top-layer-during-transition-new.html web": {
+   "label": "FAITHFUL",
+   "what": "Light green square above grey square, same positions and sizes as reference; wave 57 had a blue square and a tiny grey one."
+  },
+  "css-view-transitions/dialog-in-top-layer-during-transition-old.html android": {
+   "label": "FAITHFUL",
+   "what": "Light green square above full-size grey square, matching reference; wave 57 showed the grey box collapsed to a tiny square."
+  },
+  "css-view-transitions/dialog-in-top-layer-during-transition-old.html ios": {
+   "label": "FAITHFUL",
+   "what": "Light green square above full-size grey square, matching reference; wave 57 showed the grey box collapsed to a tiny square."
+  },
+  "css-view-transitions/dialog-in-top-layer-during-transition-old.html web": {
+   "label": "FAITHFUL",
+   "what": "Light green square above full-size grey square, matching reference; wave 57 showed the grey box collapsed to a tiny square."
+  },
+  "filter-effects/backdrop-filter-edge-behavior.html android": {
+   "label": "FAITHFUL",
+   "what": "Black-outlined box at top-left of red frame with red blur fading in at its top, as in reference; wave 57 had it at bottom without red."
+  },
+  "filter-effects/backdrop-filter-edge-behavior.html ios": {
+   "label": "FAITHFUL",
+   "what": "Black-outlined box at top-left of red frame with red blur at its top edge, as reference; wave 57 placed it at the bottom."
+  },
+  "filter-effects/backdrop-filter-edge-behavior.html web": {
+   "label": "FAITHFUL",
+   "what": "Black-outlined box at top-left of red frame with red blur at its top edge, as reference; wave 57 placed it at the bottom."
+  }
+ },
+ "iosRead": {
+  "CSS2/css21-errata/s-11-1-1b-003.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Black 20px square is now whole (wave 57 showed a 5px sliver) but sits about 25px higher than in the reference, tight under the text."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Whole 20px black square now shows (was a clipped 5px bar), but sits 25px higher than the reference, touching the text line."
+   }
+  },
+  "CSS2/css21-errata/s-11-1-1b-004.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Black square is now whole instead of a clipped sliver, but about 25px higher than the reference, touching the text line."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Whole 20px black square now shows (was a clipped 5px bar), but sits 25px higher than the reference, touching the text line."
+   }
+  },
+  "css-break/borders-004.html ios": {
+   "fable": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "same",
+    "what": "Two side-by-side fragments with square cut edges instead of one tall rounded pink-bordered yellow box; unchanged from wave 57."
+   },
+   "opus": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "same",
+    "what": "Box split into side-by-side columns, second cut at the right edge, no rounded end; reference shows one complete 290px tall rounded box."
+   }
+  },
+  "css-counter-styles/counter-style-at-rule/descriptor-suffix.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "All 15 rows right, but marker digits now sit about 1-2px apart from the minus sign (\"- 2,\"), a gap wave 57 lacked."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "Marker digits now fixed-width: visible gap after the minus, footed 1, and text after markers shifted right 4-7 px on the -2, -1 and 1 rows."
+   }
+  },
+  "css-counter-styles/counter-style-at-rule/disclosure-styles.html ios": {
+   "fable": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "better",
+    "what": "Top box now matches reference spacing, but both vertical boxes are laid out wrong: text and triangles misplaced, oversized triangles, box narrower."
+   },
+   "opus": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "better",
+    "what": "Both vertical boxes wrong: triangles misplaced, wrong direction or oversized, labels at wrong ends. The horizontal box now has right paragraph gaps but is 12 px too tall."
+   }
+  },
+  "css-counter-styles/cssom/cssom-negative-setter-invalid.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Markers (3). (2). (1). present and placed right; the digit 1 is now a wider tabular glyph, marker ends 1 px further right."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "(3). (2). (1). all present, but the last row uses a wide footed '1', pushing its ')' and period 4 px right."
+   }
+  },
+  "css-counter-styles/cssom/cssom-negative-setter.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Markers (3). (2). (1). correct; digit 1 now wider (tabular), closing parenthesis and dot sit 1 px right of reference."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "(3). (2). (1). all present, but the last row uses a wide footed '1', pushing its ')' and period 4 px right."
+   }
+  },
+  "css-counter-styles/cssom/cssom-pad-setter-invalid.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Markers 001. 002. 003. correct; digits about 1 px wider in total than reference, wave 57 matched exactly."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "001. 002. 003. present, but the '1' in 001 is a wide footed digit, pushing its period 4 px right; other rows 1 px."
+   }
+  },
+  "css-counter-styles/cssom/cssom-pad-setter.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Markers 001. 002. 003. correct; the trailing dot sits 1 px right of reference, wave 57 matched exactly."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "001. 002. 003. present, but the '1' in 001 is a wide footed digit, pushing its period 4 px right; other rows 1 px."
+   }
+  },
+  "css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Markers (A) (B) (C) correct; letters sit 1 px right of reference after the opening parenthesis."
+   },
+   "opus": {
+    "label": "FAITHFUL",
+    "vsWave57": "same",
+    "what": "(A) (B) (C) in the right places; letters within 1 px of the reference."
+   }
+  },
+  "css-counter-styles/cssom/cssom-prefix-suffix-setter.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Markers (A) (B) (C) correct; letters sit 1 px right of reference after the opening parenthesis."
+   },
+   "opus": {
+    "label": "FAITHFUL",
+    "vsWave57": "same",
+    "what": "(A) (B) (C) in the right places; letters within 1 px of the reference."
+   }
+  },
+  "css-lists/content-property/marker-text-matches-decimal-leading-zero.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "Inside marker 01. now drawn with wide tabular digits, pushing 'Filler Text' 4 px right of reference; wave 57 matched."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "Marker '01.' uses a wide footed '1', so the period and all of 'Filler Text' sit 4 px too far right; WAVE 57 matched."
+   }
+  },
+  "css-lists/content-property/marker-text-matches-decimal.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "Inside marker 1. drawn with a wide tabular digit, 'Filler Text' sits 3 px right of reference; wave 57 matched."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "worse",
+    "what": "Marker '1.' uses a wide footed '1', so 'Filler Text' sits 3 px and the period 4 px too far right; WAVE 57 matched."
+   }
+  },
+  "css-masking/clip-path/clip-path-borderBox-1e.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "same",
+    "what": "Green circle of the right size at the reference position, no red."
+   },
+   "opus": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Green circle, right size and place; the anti-aliased edge pixels now carry a faint reddish tint from the clipped red outline, almost absent in WAVE 57."
+   }
+  },
+  "css-overflow/line-clamp/block-ellipsis-004.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Text and ellipsis right, but the blue border around Line 3 shows only its left edge; top and bottom edges are missing."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Text, teal ellipsis and left blue border are right, but the span's top and bottom blue borders are missing."
+   }
+  },
+  "css-overflow/line-clamp/block-ellipsis-005.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Text and ellipsis right, but the blue box around Line 3 has only left and right edges; top and bottom edges missing."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Only left and right blue bars around Line 3; the top and bottom borders of the box are missing."
+   }
+  },
+  "css-overflow/line-clamp/block-ellipsis-006.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Text and ellipsis right, but the blue box around Line 3 has only left and right edges; top and bottom edges missing."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Only left and right blue bars around Line 3; the top and bottom borders of the box are missing."
+   }
+  },
+  "css-text-decor/line-through-vertical.html ios": {
+   "fable": {
+    "label": "FAITHFUL",
+    "vsWave57": "same",
+    "what": "Vertical ABC ABC with continuous line-through; glyphs and line sit 2 px left of reference, text 3 px shorter."
+   },
+   "opus": {
+    "label": "FAITHFUL",
+    "vsWave57": "worse",
+    "what": "Vertical 'ABC ABC' with continuous strike line; line now sits about 2.5 px left of the reference, wave 57 was within 1 px."
+   }
+  },
+  "css-text/boundary-shaping/boundary-shaping-006.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "'office' on one line with raised unligated f, but whole line sits 7 px higher than reference."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "'office' is on one line with the raised f, but the whole word sits 7 px too high."
+   }
+  },
+  "css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios": {
+   "fable": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "better",
+    "what": "One tall green box with four wrapped lines instead of three separate bordered line fragments; line breaks wrong."
+   },
+   "opus": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "better",
+    "what": "One large bordered green box with four wrongly broken lines instead of three separate line strips; text is at least no longer cut off."
+   }
+  },
+  "css-text/hyphens/hyphenate-character-002.html ios": {
+   "fable": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "No hyphens shown, but breaks wrong: 'tati/on' instead of 'ta/tion' and 'atio/n' instead of 'ation'; bold text now right."
+   },
+   "opus": {
+    "label": "DEGENERATE",
+    "vsWave57": "better",
+    "what": "Wrong breaks remain: 'tati/on' instead of 'ta/tion' and 'atio/n' instead of 'ation'; the bold intro words are now right."
+   }
+  },
+  "css-writing-modes/direction-upright-002.html ios": {
+   "fable": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "better",
+    "what": "Boxes stack vertically instead of floating in rows, third box far too wide with no column colours, ruby not annotated; column backgrounds now painted elsewhere."
+   },
+   "opus": {
+    "label": "HONEST_FAIL",
+    "vsWave57": "better",
+    "what": "Boxes stack in one column instead of floating, ruby letters are full-size inline, third box is far too wide; border colours and fuchsia/purple cells now right."
+   }
+  }
+ }
+}

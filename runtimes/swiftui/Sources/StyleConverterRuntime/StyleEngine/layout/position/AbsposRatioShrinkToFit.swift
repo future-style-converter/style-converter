@@ -208,17 +208,17 @@ enum AbsposRatioShrinkToFit {
     }
 
     /// Last declaration of `type` (the converter emits post-cascade lists).
-    private static func last(_ p: [IRProperty], _ type: String) -> IRValue? {
+    static func last(_ p: [IRProperty], _ type: String) -> IRValue? {
         p.last(where: { $0.type == type })?.data
     }
 
     /// The declaration as an UPPER-CASE keyword, or nil.
-    private static func keyword(_ p: [IRProperty], _ type: String) -> String? {
+    static func keyword(_ p: [IRProperty], _ type: String) -> String? {
         last(p, type)?.stringValue?.uppercased().replacingOccurrences(of: "-", with: "_")
     }
 
     /// Absent or the `auto` keyword, bare or wrapped (as AbsposInsetStretch reads it).
-    private static func isAuto(_ p: [IRProperty], _ type: String) -> Bool {
+    static func isAuto(_ p: [IRProperty], _ type: String) -> Bool {
         guard let d = last(p, type) else { return true }
         if case .object(let o) = d { return o["keyword"]?.stringValue?.lowercased() == "auto" }
         return d.stringValue?.lowercased() == "auto"

@@ -58,13 +58,10 @@ enum SizeExtractor {
             // that left calc-size-min-max-sizes-001..006 painting a ~20px
             // sliver against the ref's 100px square, ssim 0.9619 FAIL ×6).
             //
-            // Min*/Max* calc-size is DELIBERATELY left on the extractLength
-            // path: `.unknown` resolves to nil (no constraint) in
-            // SizeApplierResolve — byte-identical to the pre-typed-wire
-            // behavior under which all six calc-size-flex cells PASS on
-            // iOS (0.9751..0.9819, the item renders its content-based
-            // minimum). A floor lane here would be an unmeasured change to
-            // passing cells; this comment is the non-silent record.
+            // Wave 58 (L27): Min* calc-size has its own slots too. Until then
+            // it was dropped, and the calc-size-flex cells passed with an item
+            // of 80px where the browser paints 100. Max* calc-size stays on the
+            // extractLength path: `.unknown` = no constraint, as on Compose.
             case "Width":
                 if let calc = CalcSizeValue.decode(p.data) {
                     cfg.widthCalc = calc
@@ -78,11 +75,19 @@ enum SizeExtractor {
                     cfg.height = extractLength(p.data)
                 }
             case "MinWidth":
-                cfg.minWidth = extractLength(p.data)
+                if let calc = CalcSizeValue.decode(p.data) {
+                    cfg.minWidthCalc = calc
+                } else {
+                    cfg.minWidth = extractLength(p.data)
+                }
             case "MaxWidth":
                 cfg.maxWidth = extractLength(p.data)
             case "MinHeight":
-                cfg.minHeight = extractLength(p.data)
+                if let calc = CalcSizeValue.decode(p.data) {
+                    cfg.minHeightCalc = calc
+                } else {
+                    cfg.minHeight = extractLength(p.data)
+                }
             case "MaxHeight":
                 cfg.maxHeight = extractLength(p.data)
 

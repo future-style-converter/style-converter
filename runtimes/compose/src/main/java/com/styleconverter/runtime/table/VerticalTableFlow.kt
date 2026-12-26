@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import com.styleconverter.runtime.layout.position.CanvasRootHoist
 import com.styleconverter.runtime.typography.text.VerticalFlowSides
@@ -38,6 +39,17 @@ internal object VerticalTableFlow {
             sizes.map(Int::toDouble), spacing.toDouble(), band.toDouble()).map { it.roundToInt() }
         // … and mirrored when that side is the right or the bottom one.
         return if (fromEnd) starts.mapIndexed { i, s -> extent - s - sizes[i] } else starts
+    }
+
+    /**
+     * What the box of [component] paints itself: [properties] without the border
+     * when it is a collapsing vertical table, whose border VerticalTableLines draws.
+     * The same instance for everything else.
+     */
+    fun paintedByTheBox(component: IRComponent, properties: List<IRProperty>): List<IRProperty> {
+        if (VerticalTableGrid.keyword(properties, "BorderCollapse") != "COLLAPSE") return properties
+        val grid = VerticalTableGrid.of(component, properties)
+        return if (grid == null) properties else VerticalTableLines.withoutBorder(properties)
     }
 
     /**
@@ -63,6 +75,18 @@ internal object VerticalTableFlow {
         // mirror ComponentRenderer.RenderTableContent keeps.
         val established = CanvasRootHoist.LocalHasPositionedAncestor.current ||
             TableBoxTree.establishesContainingBlock(component)
+        // Wave 58 (L6): shared row and column sizes; what follows is the fallback
+        // for shapes VerticalTableGrid does not model.
+        val grid = VerticalTableGrid.of(component, component.properties)
+        if (grid != null) {
+            VerticalTableLayout.Content(component, grid, inlineSpacing, blockSpacing, modifier) { cell, content ->
+                val positioned = established || TableBoxTree.establishesContainingBlock(grid.rowBoxes[cell.row])
+                CompositionLocalProvider(CanvasRootHoist.LocalHasPositionedAncestor provides positioned) {
+                    ComponentRenderer.RenderComponent(content)
+                }
+            }
+            return
+        }
         Tracks(horizontal = true, sides, blockSpacing, inlineSpacing, modifier) {
             rows.forEach { row ->
                 val positioned = established || TableBoxTree.establishesContainingBlock(row)

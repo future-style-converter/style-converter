@@ -64,7 +64,8 @@ object FlexNowrapLine {
     }
 
     /**
-     * MarginApplier's paint shift (`negX = min(0,L) − min(0,R)`, same for y), IR px —
+     * MarginApplier's paint shift (`negX = min(0,L) − min(0,R)`), IR px. None on y: a
+     * negative top or bottom margin is in the slot itself (NegativeBlockMargin).
      * GapDecorationHook moves the item's slot by it to find the painted box. RTL (the
      * container's [inheritedRtl] or the item's own `direction`) mirrors x: Dp `Modifier.offset` is RTL-aware.
      */
@@ -75,7 +76,7 @@ object FlexNowrapLine {
         // The item's own RTL provider (ComponentRenderer) mirrors its offset too.
         val rtl = inheritedRtl || keyword(props, "Direction") == "RTL"
         // `0f - x`, not `-x`: never a −0f that Pair.equals tells from 0f.
-        return (if (rtl) 0f - x else x) to (neg("MarginTop") - neg("MarginBottom"))
+        return (if (rtl) 0f - x else x) to 0f
     }
 
     /**

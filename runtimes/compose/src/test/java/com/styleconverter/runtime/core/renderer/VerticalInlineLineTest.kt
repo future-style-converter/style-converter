@@ -23,8 +23,9 @@ class VerticalInlineLineTest {
     /** The label's painted top left and the line's size; [length] its height. */
     private fun label(wire: String, length: Double): List<Int> {
         val line = VerticalInlineLine.of(box(wire))!!
-        val at = VerticalInlineLine.place(line, listOf(13.0, 20.0), listOf(13.0, length))
-        // The label's own margin modifier draws it 30 px above its place.
+        val at = VerticalInlineLine.place(line, listOf(13.0, 20.0), listOf(13.0, length - 30))
+        // `margin-top: -30px`: the label reports 30 px less and is drawn 30 px
+        // above its place (NegativeBlockMargin).
         return listOf(at.x[1], at.y[1] - 30, at.width, at.height)
     }
 

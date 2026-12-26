@@ -91,15 +91,6 @@ object TransformApplier {
             return applyTransformsWithSkew(modifier, config, pivotShift)
         }
 
-        // Check if we have matrix transforms - these need decomposition.
-        // (Matrix3d never reaches here any more — takesMatrixPath claims it;
-        // kept in the predicate so a future gate change cannot silently send
-        // a 4x4 literal through the 2D decomposition that used to drop it.)
-        val hasMatrix = config.functions.any { it is TransformFunction.Matrix || it is TransformFunction.Matrix3d }
-        if (hasMatrix) {
-            return applyTransformsWithMatrix(modifier, config, pivotShift)
-        }
-
         // If we have transform functions, use graphicsLayer for combined transforms
         return if (config.functions.isNotEmpty()) {
             // Wave 48 (lane W6) — compose the function list in CSS order.
@@ -232,16 +223,8 @@ object TransformApplier {
                 is TransformFunction.Perspective -> {
                     cameraDistance = fn.distance.value
                 }
-                is TransformFunction.Matrix -> {
-                    // Decompose matrix and add to transforms
-                    val decomposed = decomposeMatrix2D(fn.values)
-                    translateX += decomposed.translateX
-                    translateY += decomposed.translateY
-                    rotation += decomposed.rotation
-                    scaleX *= decomposed.scaleX
-                    scaleY *= decomposed.scaleY
-                    skewX += decomposed.skewX
-                }
+                // Claimed by the exact matrix route (takesMatrixPath, wave 58).
+                is TransformFunction.Matrix -> com.styleconverter.runtime.PropertyTracker.markUnhandled("Transform")
                 is TransformFunction.Matrix3d -> { /* Complex - skip for now */ }
                 // retro R1: a diagonal-axis rotate3d is claimed by the 4x4 route
                 // before this function is reached (takesMatrixPath). If a gate
@@ -381,74 +364,6 @@ object TransformApplier {
             }
         }
     }
-
-    /**
-     * Apply transforms that include matrix functions.
-     */
-    private fun applyTransformsWithMatrix(modifier: Modifier, config: TransformConfig, pivotShift: DpOffset): Modifier {
-        // For matrix transforms, we decompose and apply as regular transforms
-        // This uses the skew path since decomposed matrices often include skew
-        // (retro R1: the pivot shift rides through unchanged — A11#0).
-        return applyTransformsWithSkew(modifier, config, pivotShift)
-    }
-
-    /**
-     * Decompose a 2D CSS matrix into component transforms.
-     *
-     * CSS matrix(a, b, c, d, tx, ty) where:
-     * | a  c  tx |
-     * | b  d  ty |
-     * | 0  0  1  |
-     */
-    private fun decomposeMatrix2D(values: List<Float>): DecomposedMatrix {
-        if (values.size < 6) {
-            return DecomposedMatrix()
-        }
-
-        val a = values[0]
-        val b = values[1]
-        val c = values[2]
-        val d = values[3]
-        val tx = values[4]
-        val ty = values[5]
-
-        // Calculate scale
-        var scaleX = kotlin.math.sqrt(a * a + b * b)
-        var scaleY = kotlin.math.sqrt(c * c + d * d)
-
-        // Check for negative scale (reflection)
-        val det = a * d - b * c
-        if (det < 0) {
-            scaleX = -scaleX
-        }
-
-        // Calculate rotation
-        val rotation = Math.toDegrees(kotlin.math.atan2(b.toDouble(), a.toDouble())).toFloat()
-
-        // Calculate skew
-        val skewX = Math.toDegrees(kotlin.math.atan2((a * c + b * d).toDouble(), (scaleX * scaleY).toDouble())).toFloat()
-
-        return DecomposedMatrix(
-            translateX = tx,
-            translateY = ty,
-            rotation = rotation,
-            scaleX = scaleX,
-            scaleY = scaleY,
-            skewX = skewX
-        )
-    }
-
-    /**
-     * Decomposed matrix components.
-     */
-    private data class DecomposedMatrix(
-        val translateX: Float = 0f,
-        val translateY: Float = 0f,
-        val rotation: Float = 0f,
-        val scaleX: Float = 1f,
-        val scaleY: Float = 1f,
-        val skewX: Float = 0f
-    )
 
     /**
      * Ordered-list route, graphicsLayer flavor (wave 48, lane W6).

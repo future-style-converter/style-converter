@@ -164,11 +164,15 @@ class WptBoxSizingDefaultTest {
         // the css-sizing-3 §3 mode flag whose split SizingApplier pins above.
         // Asserted individually so a failure names the missing argument.
         for (argument in listOf(
-            "effectiveProperties", "collapsedMargin", "wptCaptureModeForSizing",
+            // Wave 58 (L14): `effectiveProperties`, less what an inline box's text paints itself.
+            "ownPaint", "collapsedMargin", "wptCaptureModeForSizing",
         )) {
             assertTrue(
                 "applyProperties must receive $argument — got: $applyArgs",
                 applyArgs!!.contains(argument))
         }
+        // Wave 58 (L32): and less the transform of a box that takes none.
+        assertTrue(rendererSource.contains("InlineNotTransformable.strip(component, effectiveProperties)"))
+        assertTrue(rendererSource.contains("withoutOwnPaint(transformable)"))
     }
 }

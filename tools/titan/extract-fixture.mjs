@@ -90,7 +90,7 @@ import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
 // calc() inside a media feature's length.
 import { calcLengthPx } from './mq-calc.mjs';
 // Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
-import { adoptsUnclosedText, skipStrayEndTag } from './unclosed-tags.mjs';
+import { adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -105,6 +105,16 @@ import {
 // Wave 56 L3 U3: the UA's own view-transition keyframes, and the value of an
 // animation that is over before any picture is taken.
 import { framesFor, settledAnimationBake } from './settled-animation.mjs';
+import { assignSampled, constantAnimationBake, revertedFrames } from './settled-constant.mjs';
+// wave 58 (L17): `[type=range]` in selectors, and rules nested in rules.
+import { attributeSelectorMatches, readAttributeSelector } from './selector-attributes.mjs';
+import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
+// wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
+import { collapseSpaces, dropFinalBreaks, trimEnd, trimStart, whiteSpaceMode } from './white-space-modes.mjs';
+import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
+import { hoistClearingBreaks } from './clearing-break.mjs';
+import { placeWrappedFloats } from './settled-float-rows.mjs';
+import { uaHeaderCellProps } from './ua-header-cell.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
@@ -113,6 +123,8 @@ import { framesFor, settledAnimationBake } from './settled-animation.mjs';
 import * as counterBake from './counter-style-bake.mjs';
 // wave-56 L6 (U3): a root or body with a visible border holds the content.
 import { bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
+// wave-58 L1: <html> as a table and <body> as its cell are two boxes.
+import { tableRootWithCellBody } from './root-table-body.mjs';
 // wave-57 L14: a root `zoom` multiplies into the body's children, which the wire makes its siblings.
 import { ROOT_ZOOM_REASON, rootZoomFor, scrollsThePage } from './root-zoom-bake.mjs';
 // wave-36 lane M3 THE GENERATED-CONTENT TEXT BAKE: a pseudo bag's `content`
@@ -138,8 +150,11 @@ import * as counterTreeBake from './counter-bake.mjs';
 import { foldCounterSpans } from './counter-span-fold.mjs';
 // wave-57 L2 U4: texts of `display: contents` elements join the line around them.
 import { joinContentsTexts } from './contents-texts.mjs';
+import { inheritDisplays } from './all-inherit-display.mjs'; // wave-58 L30
 // wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
 import { wrapBodyRuns } from './body-runs.mjs';
+// wave-58 L12 U5: inline children without text of the parent between them share one line too.
+import { markInlineOnlyParents } from './inline-only-runs.mjs';
 import { noteTextEdges, passTextEdges } from './text-edges.mjs';
 // wave-57 probe repair: the word space between ::before / ::after text and the element's own text.
 import { keepGeneratedSpaces } from './generated-space.mjs';
@@ -177,6 +192,10 @@ import {
 import { withRootInlineStyles } from './root-inline-style.mjs';
 // wave57 L8: the depth limit every body walk shares, and the note for a page that is deeper than it.
 import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
+// wave 58: a text colour worked out from currentcolor needs the browser.
+import { inkNeedsBrowser } from './ink-colours.mjs';
+// wave 58: the bold and slanted words of a folded text.
+import { noteTextStyles, phraseStyles, settleTextStyles } from './phrase-styles.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -1384,7 +1403,16 @@ export function parseCss(css) {
         else if (ch === '}') depth--;
         i++;
       }
-      const body = src.slice(bodyStart, i - 1);
+      // Rules nested in this one follow it, written out for each parent selector (nested-rules.mjs).
+      const { own: body, nested } = splitNestedRules(src.slice(bodyStart, i - 1));
+      const scanNested = () => {
+        for (const rule of nested) {
+          for (const parent of selectorList.split(',').map((s) => s.trim()).filter(Boolean)) {
+            const list = rule.selectors.split(',').map((s) => nestedSelector(s, parent)).filter(Boolean);
+            if (list.length) scanRules(`${list.join(', ')} { ${rule.body} }`, ctx);
+          }
+        }
+      };
       // Parse declarations.
       const props = {};
       // Which of them carried `!important`. Recorded (not just stripped)
@@ -1420,7 +1448,7 @@ export function parseCss(css) {
         // propsForElement is the one with a carrier).
         collapseDeclaration(props, important, k, v, bang);
       }
-      if (Object.keys(props).length === 0) continue;
+      if (Object.keys(props).length === 0) { scanNested(); continue; }
       const hasImportant = Object.keys(important).length > 0;
       const layerName = ctx.layerPath.length ? ctx.layerPath.join('.') : null;
       // One rule per selector in the comma-list, so each element maps cleanly
@@ -1441,6 +1469,7 @@ export function parseCss(css) {
         if (hasImportant) rule.important = important;
         rules.push(rule);
       }
+      scanNested();
     }
   }
 }
@@ -1917,6 +1946,8 @@ function walkChildren(html, opts = {}) {
           cursor = c.index + c[0].length;
         }
       }
+      // wave 58 — fewer end tags than start tags: the last one ends a child, this element runs on.
+      if (!triggers && endTagIsTheChilds(depth, lastCloseStart)) cursor = lastCloseStart = n;
       // Bug 2b: if an implicit-close trigger appears before any real close
       // (or the real close is the parent's, which never showed up at this
       // depth=1 frame), prefer the implicit position. lastCloseStart === -1
@@ -2036,7 +2067,16 @@ function walkChildren(html, opts = {}) {
 // (tools/titan/results/wave53-plan/nested-list-extractor.census.mjs, all 1435
 // corpus tests) found 0 carriers of that shape; `dt`/`dd` likewise keep the
 // first-match (0 carriers).
-const IMPLIED_CLOSE_SCOPE = { li: ['ol', 'ul', 'menu', 'dir'] };
+//
+// wave 58 (L17): the parts of a table end only inside their own table — an
+// inner `<table>` opens a new stack context (§13.2.6.4.9 "in table"; every
+// `have an element in table scope` stops at `table`). Without it the inner
+// `<tr>` of css-tables/absolute-tables-006 ended the outer cell.
+const TABLE_PART_SCOPE = ['table'];
+const IMPLIED_CLOSE_SCOPE = {
+  li: ['ol', 'ul', 'menu', 'dir'],
+  thead: TABLE_PART_SCOPE, tbody: TABLE_PART_SCOPE, tr: TABLE_PART_SCOPE, td: TABLE_PART_SCOPE, th: TABLE_PART_SCOPE,
+};
 
 /** The index of the first auto-close trigger opener for a `tagName` element
  *  whose open tag ends at `from - 1`, skipping triggers nested inside a scope
@@ -2045,7 +2085,7 @@ const IMPLIED_CLOSE_SCOPE = { li: ['ol', 'ul', 'menu', 'dir'] };
  *  trigger positions (the wave-50 B4 agreement). Exported for the pins in
  *  tools/titan/extract-fixture-implied-close.test.mjs. */
 export function findImpliedClose(html, from, tagName, triggers) {
-  // The boundary tags for this element (none for every tag but `li`).
+  // The boundary tags for this element (none for most).
   const boundary = IMPLIED_CLOSE_SCOPE[tagName] ?? [];
   // One combined opener/closer regex over triggers ∪ boundaries, walked once.
   const names = [...new Set([...triggers, ...boundary])];
@@ -3045,10 +3085,7 @@ export function flattenInlineText(html, preserveWhitespace = false) {
     i = close < 0 ? n : close + 1;
   }
   const decoded = decodeCharacterReferences(buf);
-  if (preserveWhitespace) return decoded;
-  return decoded
-    .replace(/[ \t\n\r\f]+/g, ' ')
-    .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
+  return trimEnd(trimStart(collapseSpaces(decoded, preserveWhitespace), preserveWhitespace), preserveWhitespace);
 }
 
 /**
@@ -3210,7 +3247,7 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
       // text to this run's. That text was trimmed, so a leading space the
       // sub-chain keeps here is stepped over.
       const at = ranges?.[l.element];
-      const lead = at && text[at.start] === ' ' && !preserveWhitespace ? 1 : 0;
+      const lead = at && text[at.start] === ' ' && preserveWhitespace !== true ? 1 : 0;
       for (const e of l.preBoxes) {
         boxes.push(at ? { ...e, start: at.start + lead + e.start, end: at.start + lead + e.end }
           : { ...e, start: 0, end: text.length });
@@ -3451,11 +3488,9 @@ export function decodeCharacterReferences(text) {
 //
 // `white-space` values whose CSS Text §4.1.1 "Phase I" rules PRESERVE
 // segment breaks and preserve spaces/tabs — text under these must NOT go
-// through the collapse at the bottom of the scanners. `pre-line` is
-// deliberately absent: it preserves newlines but still collapses
-// spaces/tabs, which our binary collapse/preserve switch cannot express —
-// pre-line text takes the collapse path (documented approximation; zero
-// pre-line uses in the current css-text bidi family).
+// through the collapse at the bottom of the scanners. Elements also know
+// `pre-line` (white-space-modes.mjs, wave 58); text directly in the body
+// under it still takes the collapse path (no such page in the corpus).
 const WHITESPACE_PRESERVING = new Set(['pre', 'pre-wrap', 'break-spaces']);
 
 /**
@@ -3686,6 +3721,8 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
         cursor = c.index + c[0].length;
       }
     }
+    // wave 58 — the same rule as in walkChildren, or this scan would read the child's tail as the parent's own text.
+    if (!AUTO_CLOSE_TRIGGERS[tagName] && endTagIsTheChilds(depth, lastCloseStart)) cursor = lastCloseStart = n;
     // ── wave-50 lane B4: the SECOND half of the same agreement ────────────
     //
     // walkChildren has honoured HTML's OPTIONAL END TAGS (HTML Living
@@ -3879,9 +3916,7 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
   // `text` is `decodedBuf` there and `collapsed` is never consulted; the
   // single expression below keeps the two paths' own-text answer in ONE
   // place, which is what the interleave test needs to read.
-  const collapsed = preserveWhitespace ? decodedBuf : decodedBuf
-    .replace(/[ \t\n\r\f]+/g, ' ')
-    .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
+  const collapsed = trimEnd(trimStart(collapseSpaces(decodedBuf, preserveWhitespace), preserveWhitespace), preserveWhitespace);
   // wave-34 lane R: the widened gate (see the banner above). Computed AFTER
   // the normalisation because "has own text" is a fact about the SHIPPED
   // `_text`, not about the raw buffer — a component whose only own text is
@@ -3929,15 +3964,15 @@ export function buildRunProto(segments, preserveWhitespace = false) {
   const normalised = segments.map((seg) => {
     if (seg.t !== 'text') return seg;
     const decoded = decodeCharacterReferences(seg.raw);
-    return { t: 'text', raw: preserveWhitespace ? decoded : decoded.replace(/[ \t\n\r\f]+/g, ' ') };
+    return { t: 'text', raw: collapseSpaces(decoded, preserveWhitespace) };
   });
   // Step 3b: the OUTER trim. Same ASCII class as the whole-buffer trim; the
   // pre family is exempt for the same reason it skips the collapse.
-  if (!preserveWhitespace) {
+  if (preserveWhitespace !== true) {
     const first = normalised[0];
-    if (first && first.t === 'text') first.raw = first.raw.replace(/^[ \t\n\r\f]+/, '');
+    if (first && first.t === 'text') first.raw = trimStart(first.raw, preserveWhitespace);
     const last = normalised[normalised.length - 1];
-    if (last && last.t === 'text') last.raw = last.raw.replace(/[ \t\n\r\f]+$/, '');
+    if (last && last.t === 'text') last.raw = trimEnd(last.raw, preserveWhitespace);
   }
   // Emit, numbering the element entries in scan order so alignRuns can key
   // them against the tree walker's kept-children array.
@@ -4462,7 +4497,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // built above ownText now (harmless reorder — pos never depended on
       // the text; only its isEmpty patch below does).
       const preserve = mergeCtx?.resolveWhiteSpace
-        ? WHITESPACE_PRESERVING.has(mergeCtx.resolveWhiteSpace(k.tag, k.attrs, ancestors, pos))
+        ? whiteSpaceMode(mergeCtx.resolveWhiteSpace(k.tag, k.attrs, ancestors, pos))
         : false;
       // wave-12: with merging on, ownText absorbs this element's pure-
       // inline children in reading order (extractOwnTextMerged); the
@@ -4612,6 +4647,10 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         if (collapsed.declDropped) node.inlineChainDeclDropped = true;
         // The node is no longer empty (:empty must not match it).
         pos.isEmpty = false;
+      }
+      // wave-58: which words of the folded text were bold or slanted (phrase-styles.mjs).
+      if (node.children.length === 0 && (node.inlineMerged || collapsed)) {
+        node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
       }
       out.push(node);
     });
@@ -5614,8 +5653,8 @@ const LEGACY_ONE_COLON_PSEUDO_ELEMENTS = new Set([
  * Parse a single compound selector into a structured form. Returns
  * `{ needTag, needId, needClasses, pseudos: [{name, arg?}],
  *    pseudoElement: 'before'|'after'|'marker'|null, unsupported }`.
- * `unsupported === true` means the compound contains attr-syntax (`[…]`) or
- * a pseudo not in the allow-list above — callers should treat the rule as
+ * `unsupported === true` means the compound contains an attribute selector we
+ * cannot decide or a pseudo not in the allow-list above — callers should treat the rule as
  * non-matching (NOT bail-and-include, which would inflate matches).
  *
  * `pseudoElement` (swarm-003 Bug 1): when set, the compound's selector
@@ -5627,14 +5666,9 @@ const LEGACY_ONE_COLON_PSEUDO_ELEMENTS = new Set([
  */
 function parseCompound(compound, isSubject = true) {
   const out = {
-    needTag: null, needId: null, needClasses: [],
+    needTag: null, needId: null, needClasses: [], needAttributes: [],
     pseudos: [], pseudoElement: null, unsupported: false,
   };
-  // Attribute selectors (`[attr]`, `[attr=value]`) stay unsupported. We
-  // deliberately reject them rather than no-op because they tend to be
-  // value-bearing (e.g. `[hidden]` toggles display); a silent match would
-  // produce wrong results, a silent skip just leaves the rule out.
-  if (compound.includes('[')) { out.unsupported = true; return out; }
   // Walk the compound left-to-right. Tokens: tag, .class, #id, *, or
   // :pseudo (optionally with `(...)` argument).
   let i = 0;
@@ -5879,6 +5913,14 @@ function parseCompound(compound, isSubject = true) {
       continue;
     }
     if (ch === '*') { i++; continue; } // universal — no constraint
+    if (ch === '[') {
+      // Selectors-4 §6 (wave 58, selector-attributes.mjs); one we cannot decide still drops the rule.
+      const attribute = readAttributeSelector(compound, i);
+      if (!attribute) { out.unsupported = true; return out; }
+      out.needAttributes.push(attribute);
+      i = attribute.end;
+      continue;
+    }
     if (/[A-Za-z]/.test(ch)) {
       // Tag selector. May only appear once at the front per CSS spec;
       // tolerate trailing tags by last-write-wins (matches browser leniency).
@@ -5949,8 +5991,8 @@ export function splitCompounds(sel) {
   let depth = 0;
   for (let i = 0; i < sel.length; i++) {
     const c = sel[i];
-    if (c === '(') { depth++; buf += c; continue; }
-    if (c === ')') { depth--; buf += c; continue; }
+    if (c === '(' || c === '[') { depth++; buf += c; continue; }
+    if (c === ')' || c === ']') { depth--; buf += c; continue; }
     if (/\s/.test(c) && depth === 0) {
       if (buf) { out.push(buf); buf = ''; }
       continue;
@@ -6028,8 +6070,9 @@ export function splitSelectorChain(sel) {
   };
   for (let i = 0; i < sel.length; i++) {
     const c = sel[i];
-    if (c === '(') { depth++; buf += c; continue; }
-    if (c === ')') { depth--; buf += c; continue; }
+    // `[class~="a b"]` holds combinator characters and spaces too.
+    if (c === '(' || c === '[') { depth++; buf += c; continue; }
+    if (c === ')' || c === ']') { depth--; buf += c; continue; }
     if (depth > 0) { buf += c; continue; } // inside a functional pseudo arg
     if (EXPLICIT_COMBINATORS.has(c)) {
       // Explicit combinator between compounds. Flush whatever compound was
@@ -6519,7 +6562,7 @@ function evalPseudo(pseudo, pos, tag = null, attrs = null, ctx = {}, ancestors =
  * Match a single compound selector (no whitespace) against tag/attrs and
  * (optionally) position metadata. Returns true iff the compound's tag, id,
  * all classes, AND all pseudos match. Returns null if the compound contains
- * unsupported syntax (attr selectors, pseudo-elements, unknown pseudos).
+ * unsupported syntax (pseudo-elements, unknown pseudos).
  *
  * `pos` is optional; when omitted, pseudo-checks degrade to "true if the
  * carve-out applies, false otherwise" — i.e. we only resolve `:root` /
@@ -6554,6 +6597,7 @@ function compoundMatches(compound, tag, attrs, pos = null, ctx = {}, ancestors =
     const have = new Set((attrs.class || '').split(/\s+/).filter(Boolean));
     for (const c of parsed.needClasses) if (!have.has(c)) return false;
   }
+  if (!parsed.needAttributes.every((a) => attributeSelectorMatches(a, attrs))) return false;
   // Pseudo evaluation. Each pseudo must pass; first that fails → no match.
   // When `pos` is null we can still answer `:root` (false) and the
   // child-indexed ones (false unless we can prove otherwise) — the safe
@@ -6589,8 +6633,7 @@ function compoundMatches(compound, tag, attrs, pos = null, ctx = {}, ancestors =
  *     the subject's `pos.siblings` list. Same no-legacy-fallback rule as
  *     `>`: without an ancestor chain the rule never matches.
  *
- * Attribute selectors are unsupported — when they appear anywhere in the
- * selector we skip the rule.
+ *   - attribute selectors: `[type=range]` (wave 58, selector-attributes.mjs)
  *
  * Returns boolean. For pseudo-element-aware matching (`::before`/`::after`/
  * `::marker` rules that should attach to a synthetic child bucket) use
@@ -6794,7 +6837,9 @@ export function countUnsupportedRules(rules) {
     // static pass really applies (that agreement is the whole contract of
     // this function's "ONE definition" docstring).
     const lastIdx = chain.compounds.length - 1;
-    if (chain.compounds.some((c, ci) => parseCompound(c, ci === lastIdx).unsupported)) n++;
+    // Wave 58: an attribute selector is matched now, but still counts here. Attributes are what scripts change, and
+    // the live page these tests have always been checked against tells the state after them.
+    if (chain.compounds.some((c, ci) => c.includes('[') || parseCompound(c, ci === lastIdx).unsupported)) n++;
   }
   return n;
 }
@@ -6978,7 +7023,9 @@ export function propsForElement(rules, tag, attrs, ancestors = null, pos = null,
     // A pseudo-element bucket has no style attribute of its own.
     pseudo[m] = resolveLayeredCascade(rs.map(toGroup), layerCount);
   }
-  return { props, matchedRules: matchedRules.length, pseudo };
+  // The names an `!important` declaration decided: animations must not write over them (assignSampled).
+  const important = Object.keys(props).filter((name) => inlineImportant[name] || buckets[''].some((r) => r.important?.[name]));
+  return { props, matchedRules: matchedRules.length, pseudo, important };
 }
 
 /**
@@ -7286,7 +7333,8 @@ export function propsForBodyRoot(rules) {
   if (pseudo.marker && !isListItemDisplay(props.display)) delete pseudo.marker;
   // wave-56 L6 (U3): `bodyDisplay` is the display <body> ITSELF declares — the
   // merged bag cannot say which of the two elements a `display` came from.
-  return { props, matchedRules, pseudo, bodyDisplay: scoped.body.display };
+  // wave-58 L1: `scopes` for tableRootWithCellBody, which needs the two apart.
+  return { props, matchedRules, pseudo, bodyDisplay: scoped.body.display, scopes: scoped };
 }
 
 /**
@@ -8342,9 +8390,13 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
   const anim = parseAnimationDecl(props);          // resolve shorthand+longhands
   if (!anim) return null;                          // unparseable / multi-animation — boundary
   if (!anim.name || anim.name.toLowerCase() === 'none') return null; // no keyframes to run
-  const frames = framesFor(anim.name, keyframesMap); // the author's @keyframes block, else the UA's
-  if (!frames || frames.length === 0) return null; // undeclared / empty name — boundary
+  const declared = framesFor(anim.name, keyframesMap); // the author's @keyframes block, else the UA's
+  if (!declared || declared.length === 0) return null; // undeclared / empty name — boundary
+  const frames = revertedFrames(declared, props);  // `revert-layer` → the element's own value (settled-constant.mjs)
   if (!(anim.durationMs > 0)) return null;         // zero/negative duration never advances
+  // wave 58: every keyframe says the same, so time does not matter (settled-constant.mjs).
+  const constant = constantAnimationBake(anim, frames, KEYFRAME_NON_ANIMATABLE, CAPTURE_WINDOW_MS, props);
+  if (constant) return { baked: constant, dropped: animKeys };
   if (anim.direction !== 'normal') return null;    // directed-progress mapping — boundary
   const elementTf = parseTimingFunction(anim.easing); // element-level easing (may be null)
 
@@ -8392,11 +8444,11 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
  *  downstream can execute them) and merge the baked values in. Returns
  *  true iff a sample was baked so the caller can append the
  *  'sampled-animation' lossy note — the LOUD marker this change rides. */
-function bakeSampledAnimation(props, keyframesMap) {
+function bakeSampledAnimation(props, keyframesMap, important = []) {
   const s = sampleKeyframesAnimation(props, keyframesMap); // scope-check + sample
   if (!s) return false;                            // out of scope — props untouched (verbatim path)
   for (const k of s.dropped) delete props[k];      // drop the un-executable animation-* decls
-  Object.assign(props, s.baked);                   // bake the statically sampled values
+  assignSampled(props, s.baked, important);        // bake the sampled values; `!important` ones stay on top
   return true;                                     // tell the caller to add the lossy note
 }
 
@@ -9309,7 +9361,8 @@ export async function extractFixture(testRel, opts = {}) {
   // reads it to widen its activation gate; see shouldPostLoadExtract.
   return {
     fixture, refFixture, refRel, section, stem,
-    unsupportedRules: countUnsupportedRules(rules),
+    // wave-58: a `color` worked out from currentcolor is a gap of the same kind.
+    unsupportedRules: countUnsupportedRules(rules) + (inkNeedsBrowser(fixture.components) ? 1 : 0),
   };
 }
 
@@ -11301,17 +11354,28 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // BOTH an emitted body-root component (the trigger is moot without a parent
   // to slot into) and the SIZED-body geometry trigger pinned in
   // shouldSlotBodyChildren.
-  const bodyCmp = components[`${idPrefix}__body`];
+  let bodyCmp = components[`${idPrefix}__body`];
+  // wave-58 L1 (U3): a table <html> keeps the body-root; its cell <body> follows as
+  // a box of its own and is what the children nest in, whatever its size.
+  const tableRoot = bodyCmp === undefined ? null : tableRootWithCellBody(root);
+  if (tableRoot) {
+    bodyCmp.properties = tableRoot.table;
+    // The two are siblings on the wire, so what the cell inherits is copied, as for any other child below.
+    bodyCmp = { ...bodyCmp, properties: Object.assign(tableRoot.cell, rootInheritedBakeProps(tableRoot.table, tableRoot.cell)) };
+    delete bodyCmp._role;
+    delete bodyCmp._pseudo;
+    components[`${idPrefix}__body_cell`] = bodyCmp;
+  }
   // wave-56 L6 (U3): the second arm, a visible root-scope BORDER — a painted box
   // the content must sit inside (body-border-slot.mjs has the six carriers and
   // why the trigger is no wider). Only that arm rewrites the box's own bag.
-  const borderSlot = bodyCmp !== undefined && !shouldSlotBodyChildren(root.props)
+  const borderSlot = bodyCmp !== undefined && !tableRoot && !shouldSlotBodyChildren(root.props)
     && bodyDeclaresVisibleBorder(root.props);
   if (borderSlot) {
     bodyCmp.properties = borderedBodyBox(root.props, root.bodyDisplay, MQ_VIEWPORT_HEIGHT_PX);
   }
   const slotIntoBody = bodyCmp !== undefined
-    && (borderSlot || shouldSlotBodyChildren(root.props));
+    && (tableRoot !== null || borderSlot || shouldSlotBodyChildren(root.props));
 
   // wave-30 A4 (reworked): the ROOT-INHERITANCE bake-down. Same decision
   // point, same once-per-document evaluation, but it delivers VALUES instead
@@ -11483,8 +11547,15 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // INLINE_LEVEL_TAGS banner for the rule + the two measured wave-21
   // regressions it repairs). null (recursion-less callers, e.g. unit
   // fixtures) keeps the wave-21 B-RC1 behaviour for line-start brs.
+  /** An element's ancestors as `{ tag, bag }`, nearest first and the page's root last (br-line-box.mjs). */
+  function boxChain(ancestors) {
+    const chain = (ancestors ?? []).map((a, i) => ({ tag: a.tag,
+      bag: rootPropsWithFontShorthand(mergeCtx.resolveProps(a.tag, a.attrs, ancestors.slice(0, i), a.pos ?? null).props) }));
+    return [...chain.reverse(), { tag: 'body', bag: rootPropsWithFontShorthand(root.props) }];
+  }
+
   function buildNode(node, id, lineCtx = null) {
-    const { props, matchedRules, pseudo } = propsForElement(
+    const { props, matchedRules, pseudo, important } = propsForElement(
       rules, node.tag, node.attrs, node.ancestors, node.pos ?? null, effectiveCtx,
     );
     // wave-22 EX2 B-RC4a: fold a collapsed inline chain's declarations into
@@ -11525,6 +11596,8 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // branch below, which is the whole repair.
     const uaHr = uaHrProps(node.tag, props);
     if (uaHr?.props) Object.assign(props, uaHr.props);
+    // wave 58 (L17): the browser's bold and centred header cell (ua-header-cell.mjs).
+    if (node.tag === 'th') Object.assign(props, uaHeaderCellProps(node.tag, props, boxChain(node.ancestors).map((b) => b.bag)));
     // wave-36 M6: HTML §15.3.3 table presentational attributes (see the
     // htmlTablePresentationProps banner). Folded in the SAME slot and for
     // the same reason as the two UA bakes above — before every later pass —
@@ -11574,7 +11647,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // wave-13 KEYFRAMES-SAMPLER: element path (e.g. the `.container` divs
     // of the css-backgrounds animation family). Before the lossy scan for
     // the same reason as the body-root call site above.
-    const sampled = bakeSampledAnimation(props, keyframes);
+    const sampled = bakeSampledAnimation(props, keyframes, important);
     const reasons = lossyReasonsFor(props);
     // wave-12: nodes whose ownText absorbed pure-inline runs are lossy —
     // the merge is an honest approximation (default bold/italic weight of
@@ -11692,17 +11765,22 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       // Width stays 0 and BOTH dimensions stay explicit in every case so
       // the 100x100 empty-node placeholder below can never claim a br.
       const brEndsInlineLine = lineCtx?.hasInline === true;
-      const brIsClearMarker = 'clear' in props;
+      const clearHint = brClearHint(node.attrs, props); // wave 58 (L17): `<br clear="all">` (br-line-box.mjs)
+      if (clearHint) props.clear = clearHint;
+      // …and the second of two clearing breaks is an empty line: the first has already left the floats behind.
+      const brIsClearMarker = 'clear' in props && lineCtx?.clearedBreak !== true;
       // wave-54 lane L3 U3b — a LINE-START br inside a host that declares
       // line-height ON ITSELF (the longhand, or the `font` shorthand, which
       // resets it — css-fonts-4 §4.3) is a blank line of THAT line box (CSS
       // 2.1 §10.8: the strut of the host's line-height), not the 20px
       // REF_LINE_HEIGHT: hyphenate-character-001's `font: 16px monospace`
-      // host draws 1.2 × 16 = 19.2px blank lines in the ref. An INHERITED
-      // line-height does not trigger it (the radius stays the 4 measured
-      // documents; css-multicol/baseline-002/-007 keep 20). null → 20px.
-      const brHeight = (brEndsInlineLine || brIsClearMarker) ? '0px' : (lineCtx?.hostLineBox ?? '20px');
-      cmp.properties = { width: '0px', height: brHeight, ...props };
+      // host draws 1.2 × 16 = 19.2px blank lines in the ref. Wave 58 (L17):
+      // an INHERITED line-height counts too (br-line-box.mjs). null → 20px.
+      const emptyLine = !brEndsInlineLine && !brIsClearMarker;
+      const chain = emptyLine ? boxChain(node.ancestors) : [];
+      const brHeight = emptyLine ? (lineCtx?.hostLineBox ?? inheritedLineBoxPx(chain) ?? '20px') : '0px';
+      cmp.properties = { width: '0px', height: brHeight, ...(standsInColumns(chain) ? { 'break-inside': 'avoid' } : {}), ...props };
+      if (lineCtx) lineCtx.clearedBreak = 'clear' in props;
       // meta.role wire: `_role` → IR v2 `meta.role` (same channel as
       // 'body-root') so renderers can special-case the break if needed.
       cmp._role = 'line-break';
@@ -11713,6 +11791,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
                && !(node.children && node.children.length > 0)
                && !NON_BOX_GENERATING_TAGS.has(node.tag)
                && !LIST_ITEM_TAGS.has(node.tag)
+               && node.tag !== 'p' // an empty paragraph is an empty block, 0 px high (wave 58 L17)
                && !(INTRINSIC_WIDGET_TAGS.has(node.tag)
                     && !(node.attrs && FOREIGN_NS_MARKER_ATTR in node.attrs))) {
       // wave-24 B-RC2: the `!node.children` guard above keeps rule-less
@@ -11753,6 +11832,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // consumed by the br height rule above. Document order is guaranteed —
     // both sibling loops build strictly in sequence.
     if (lineCtx && node.tag !== 'br') {
+      lineCtx.clearedBreak = false; // something came between: a new line, or a float to clear
       // Computed overrides beat tag defaults, mirroring the used-value
       // rules the engines apply: a floated or absolutely-positioned box is
       // out of flow (CSS 2.1 §9.7 — it neither joins nor ends the line;
@@ -11845,6 +11925,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // §17.2.1 turns each repeat into a phantom anonymous cell.
     const tableDupText = isDuplicatedTableText(node);
     if (node.ownText && !tableDupText) cmp._text = node.ownText;
+    noteTextStyles(node, cmp);
     passTextEdges(node, cmp);
     // wave-22 EX2 B-RC4a: the merged decoration list for a collapsed
     // inline chain — `_decorations` on the fixture wire, forwarded by the
@@ -12085,6 +12166,10 @@ export function dropStaleRuns(fixture) {
 }
 
 export async function writeFixturePair({ fixture, refFixture, section, stem }) {
+  // wave-58: styled ranges of a text that a later pass replaced are given up, not guessed.
+  if (settleTextStyles(fixture?.components) + settleTextStyles(refFixture?.components) > 0) {
+    console.warn(`text-styles: ${stem}: bold or slanted words lost with a rewritten text`);
+  }
   const dir = join(OUT_ROOT, section);
   await fs.mkdir(dir, { recursive: true });
   const testPath = join(dir, `${stem}.json`);
@@ -12346,8 +12431,8 @@ async function main() {
         const tree = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
         // wave-57 L1: a page whose first letters or lines are written as elements is delivered whole, like a flat tree.
         const piece = firstFragment && !tree ? await firstFragment.firstFragmentFixture(result.fixture, rel) : null;
-        const flat = tree ?? piece;
-        const flattened = flat?.status === 'flattened' || flat?.status === 'baked';
+        let flat = tree ?? piece;
+        let flattened = flat?.status === 'flattened' || flat?.status === 'baked';
         if (tree) postLoadNote = ` [shadow: ${tree.status}${tree.reason ? ` — ${tree.reason}` : ''}]`;
         if (piece) postLoadNote = ` [first-fragment: ${piece.status}${piece.reason ? ` — ${piece.reason}` : ''}]`;
         // wave-30 A3: activation now has TWO routes — the bucketer's
@@ -12363,8 +12448,10 @@ async function main() {
           // N generated-content bags that the class/attribute mutation moved
           // and that would otherwise have shipped at their pre-mutation
           // value inside a fixture stamped "delivered".
+          if (outcome.rewritten) { flat = outcome; flattened = true; } // wave 58: scrolled boxes (scroll-bake.mjs)
           postLoadNote += ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
             `${outcome.pseudoRederived ? `+pseudo(${outcome.pseudoRederived})` : ''}` +
+            `${outcome.bagsNote ? `+${outcome.bagsNote}` : ''}` + // wave 58
             // wave-56: a baked (or declined) block caret is named, never silent.
             `${outcome.caret?.note ? `+${outcome.caret.note}` : ''}` +
             `${outcome.reason ? ` — ${outcome.reason}` : ''}]`;
@@ -12413,12 +12500,21 @@ async function main() {
             `${counterOutcome.reason ? ` (${counterOutcome.reason})` : ''}]`;
         // wave-57 L2: line joins. They move components, so they run after every
         // pass that finds a component by its path in the page.
+        const displaysInherited = inheritDisplays(result.fixture); // first: the joins read `display`
         const bodyWrapped = wrapBodyRuns(result.fixture);
         const contentsJoined = joinContentsTexts(result.fixture);
         const spacesKept = keepGeneratedSpaces(result.fixture.components);
-        const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
+        dropFinalBreaks(result.fixture.components);                           // wave 58 (L17): white-space-modes.mjs
+        const breaksHoisted = hoistClearingBreaks(result.fixture.components); // wave 58 (L17): clearing-break.mjs
+        const floatsPlaced = placeWrappedFloats(result.fixture.components);   // wave 58 (L17): settled-float-rows.mjs
+        const inlineOnly = markInlineOnlyParents(result.fixture.components);
+        const joinNote = (displaysInherited ? ` [all: inherit displays: ${displaysInherited}]` : '')
+          + (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
-          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '');
+          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')
+          + (breaksHoisted ? ` [clearing breaks moved to a box: ${breaksHoisted}]` : '')
+          + (floatsPlaced ? ` [float rows placed: ${floatsPlaced}]` : '')
+          + (inlineOnly ? ` [inline-only parents: ${inlineOnly}]` : '');
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's

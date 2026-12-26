@@ -33,10 +33,11 @@ class DecorationRangesTest {
     private fun byName(name: String) = golden.flatMap(::all).first { it.name == name }
 
     /** Bands over [text] broken after the given offsets; 20 px per line, the
-     *  baseline at 15, 22 px font (automatic thickness 2). */
+     *  baseline at 15, 22 px font (automatic thickness 2.2). */
     private fun place(
         lines: List<DecorationColorOps.DecorationLine>, text: String, breaks: List<Int> = emptyList(),
         fontPx: Float = 22f, rtl: Boolean = false, lowered: List<DecorationInkSkip.Word> = emptyList(),
+        members: List<DecorationMembers.Member> = emptyList(),
     ): List<DecorationRanges.StyledBand> {
         val edges = listOf(0) + breaks + text.length
         val visual = edges.zipWithNext().mapIndexed { i, (a, b) ->
@@ -45,8 +46,7 @@ class DecorationRangesTest {
         }
         return DecorationRanges.bands(
             lines, visual,
-            DecorationRanges.Paragraph(fontPx, 10f, DecorationOps.LineStyle.SOLID, null, null,
-                TextStyleApplier::decorationThicknessPx),
+            DecorationRanges.Paragraph(fontPx, 10f, DecorationOps.LineStyle.SOLID, null, null, members),
             text.length, { it },
             { i, from, to -> (from - edges[i]) * 10f to (to - edges[i]) * 10f },
             { rtl },
@@ -104,6 +104,27 @@ class DecorationRangesTest {
     }
 
     @Test
+    fun `an overline and a line-through follow the raised and the lowered word`() {
+        // inset-005's heading with the two lines Chrome 155 moves along (text-decoration-color has them on a sub and a sup).
+        val folded = fold("text-decoration-inset-005__1__0")
+        val members = DecorationMembers.of(folded.text, folded.text, folded.spans, 22f)
+        fun tops(kind: LineKind) = place(folded.lines.map { it.copy(kind = kind) }, folded.text, members = members)
+            .map { Triple(it.band.left, it.band.left + it.band.width, it.band.top) }
+        val strike = tops(LineKind.LINE_THROUGH)
+        val over = tops(LineKind.OVERLINE)
+        // `ultra-quick b`, `row`, `n` and the raised word: the outer ends keep the inset, the parts touch.
+        assertEquals(34.5f, strike.first().first, 0.01f)
+        assertEquals(215.5f, strike.last().second, 0.01f)
+        strike.zipWithNext { a, b -> assertEquals(a.second, b.first, 0.01f) }
+        // The baseline is 15, Inter's ascent 21: 6.9 on the box's own letters. A 18.33 px word (ascent 18) is raised by
+        // 8 rows or lowered by 5.
+        assertEquals(setOf(6.9f, 1.9f, 14.9f), strike.map { Math.round(it.third * 10) / 10f }.toSet())
+        assertEquals(setOf(-8f, -13f, 0f), over.map { it.third }.toSet())
+        // The underline stays level.
+        assertEquals(1, place(folded.lines, folded.text, members = members).size)
+    }
+
+    @Test
     fun `inset-005 the line leaves the lowered word free, not the raised one`() {
         val folded = fold("text-decoration-inset-005__1__0")
         // What the label asks, for its lines and the text it draws.
@@ -136,11 +157,11 @@ class DecorationRangesTest {
         val plan = InlineRunPlan.resolve(host.runs, host.children.orEmpty())!!
         val run = InlineRunFold.fold(plan.entries, host.children.orEmpty(), host.properties, null)
             as InlineRunFold.Outcome.Folded
-        // The word's own line sits 2 rows under its baseline (thickness 2 at
-        // these sizes). 32 px: 32/3 + 1 = 11.67, painted 12 rows up; 22.5 px:
+        // The word's own line sits 2 rows under its baseline at 32 px (the
+        // word has 26.7) and 1 row at 22.5 px (18.75). 32 px: 32/3 + 1 = 11.67, painted 12 rows up; 22.5 px:
         // 8.5, painted 9 rows up. Baseline 15.
         val tops = listOf(32f, 22.5f).map { px -> place(run.lines, run.text, fontPx = px).single().band }
-        assertEquals(listOf(15f - 12, 15f - 9), tops.map { it.top - it.thickness })
+        assertEquals(listOf(15f - 12 + 2, 15f - 9 + 1), tops.map { it.top })
     }
 
     private fun line(start: Int, end: Int, inset: Float = 0f, clone: Boolean = false) =

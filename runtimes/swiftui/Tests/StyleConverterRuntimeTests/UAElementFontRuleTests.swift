@@ -77,8 +77,8 @@ final class UAElementFontRuleTests: XCTestCase {
         XCTAssertTrue(UAElementFontRule.isBold(forTag: "h6"))
     }
 
-    /// The tags deliberately left OUT (see the header's scope note): widening
-    /// the table to `b`/`strong` would put currently-passing cells at risk.
+    /// Tags without a UA size or `bold`; `b` / `strong` are `bolder`, which
+    /// UAPhraseFace owns (wave 58).
     func testUntabledTagsAreInert() {
         XCTAssertNil(UAElementFontRule.sizeMultiplier(forTag: "b"))
         XCTAssertNil(UAElementFontRule.sizeMultiplier(forTag: "span"))

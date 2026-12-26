@@ -209,7 +209,7 @@ object MultiColumnApplier {
      * suite exercises the pure geometry and this layout math without
      * Robolectric, where Log.i throws "not mocked").
      */
-    private fun logFragmentationFallbackOnce(reason: String) {
+    internal fun logFragmentationFallbackOnce(reason: String) {
         // add() is atomic on the synchronized set — first caller wins the log.
         if (fragmentationFallbacksLogged.add(reason)) {
             runCatching {
@@ -489,7 +489,8 @@ object MultiColumnApplier {
         containerBlockAxisDefiniteVertical: Boolean = false,
         content: @Composable () -> Unit
     ) {
-        val ruleColor = config.ruleColor ?: Color.Gray
+        // The extractor falls back to the text colour; black is its initial value.
+        val ruleColor = config.ruleColor ?: Color.Black
         val ruleWidth = config.ruleWidth ?: 1.dp
         val ruleStyle = config.ruleStyle
 
@@ -638,6 +639,8 @@ object MultiColumnApplier {
         val fragmentsState = remember { mutableStateOf<List<FragmentGeometry.Fragment>>(emptyList()) }
         // Wave 57: the container's own config, for its column-height (MulticolColumnHeight).
         val rowConfig = LocalMultiColumnConfig.current
+        // Wave 58 (L3 U3): set when an outer column edge cuts this container.
+        val nestedRows = MulticolNestedRows.LocalInput.current
         Layout(
             content = content,
             modifier = modifier
@@ -983,7 +986,10 @@ object MultiColumnApplier {
                     // the wave-41 discard-multicol captures). The snap
                     // declines (null) for anything that is not a line stack,
                     // keeping the raw geometry (LS-table pinned).
-                    val fragments = MulticolLineSnap.snappedFragments(
+                    // Wave 58 (L3 U3): cut by an outer edge, rows of columns.
+                    val fragments = nestedRows?.let {
+                        MulticolNestedRows.fragments(it, density, columnBlockSize, columnWidth, gapPx, used.count)
+                    } ?: MulticolLineSnap.snappedFragments(
                         childBlockSizePx = placeable.height,
                         columnBlockSizePx = columnBlockSize,
                         lineBoxPx = lineBoxPx,

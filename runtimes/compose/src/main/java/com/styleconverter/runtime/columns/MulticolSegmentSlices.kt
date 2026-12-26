@@ -125,6 +125,17 @@ internal object MulticolSegmentSlices {
         return if (cut) Plan(offsets, fragments, top) else null
     }
 
+    /** The first baseline of the container (css-align-3 §9.1): that of the first
+     *  child with a line, where the replay shows it. [baselines] are the children's
+     *  own, null without a line. The strip's positions are not the painted ones, so
+     *  Compose's inherited value would be wrong (WPT css-multicol/baseline-006). */
+    fun firstBaseline(plan: Plan, baselines: List<Int?>): Int? {
+        val index = baselines.indexOfFirst { it != null }.takeIf { it >= 0 } ?: return null
+        val y = plan.stripOffsetsPx[index] + baselines[index]!!
+        val band = plan.fragments.firstOrNull { y + it.translateY in it.clipTop until it.clipTop + it.clipHeight }
+        return band?.let { y + it.translateY }
+    }
+
     /** True when a child of height [h] at [y] spans a multiple of [columnHeight]. */
     private fun crosses(y: Int, h: Int, columnHeight: Int): Boolean =
         // Column of the first pixel against column of the last one.

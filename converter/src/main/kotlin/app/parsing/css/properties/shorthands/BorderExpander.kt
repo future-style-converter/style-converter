@@ -73,6 +73,14 @@ object BorderExpander : ShorthandExpander {
         val tokens = TokenizationUtils.tokenizeByWhitespace(value.trim())
         val result = mutableMapOf<String, String>()
 
+        // `border: unset` / `initial` reset all three longhands, not only the colour the
+        // bare-ident branch below would claim: the border longhands do not inherit, so both
+        // words mean the initial values (css-cascade-4 §7.3, css-backgrounds-3 §4). `inherit`
+        // stays as it was: it needs the parent's values, which one declaration does not have.
+        if (value.trim().lowercase() in setOf("initial", "unset")) {
+            return mapOf("width" to "medium", "style" to "none", "color" to "currentcolor")
+        }
+
         for (token in tokens) {
             val lower = token.lowercase()
             // Function name for a `name(...)` token; "" when there is no paren.

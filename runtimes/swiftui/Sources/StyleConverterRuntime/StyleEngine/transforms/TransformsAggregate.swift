@@ -80,6 +80,9 @@ struct PerspectiveValue: Equatable {
     var distancePx: CGFloat? = nil
     // Origin in unit-space (matches TransformOriginValue.unit).
     var origin: UnitPoint = .center
+    // A <length> origin component in px; wins over the fraction on its axis.
+    var originXPx: CGFloat? = nil
+    var originYPx: CGFloat? = nil
 }
 
 /// Rolled-up transforms state. Every extractor contributes fields here.

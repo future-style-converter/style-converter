@@ -96,7 +96,7 @@ class VerticalFlowStartTest {
     @Test
     fun `the positioned branch mounts it`() {
         val src = source("core/renderer/ComponentRenderer.kt")
-        assertTrue(src.contains("RenderAbsoluteChild(child, verticalFlowStart)"))
+        assertTrue(src.contains("RenderAbsoluteChild(child, verticalFlowStart,"))
         assertTrue(src.contains("VerticalFlowStart.mount(flowStart)"))
         // Physical placement: an rtl container must not mirror it again.
         assertFalse(source("layout/position/VerticalFlowStart.kt").contains("placeRelative"))

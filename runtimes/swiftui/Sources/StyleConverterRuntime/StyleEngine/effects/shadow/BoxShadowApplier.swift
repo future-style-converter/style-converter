@@ -31,6 +31,9 @@ struct BoxShadowApplier: ViewModifier {
     /// of a view, cast the border-box shadow css-backgrounds-3 §6.1 asks
     /// for. False sends every outer layer through the silhouette path.
     var opaqueFill: Bool = true
+    /// Wave 58 (L7 U1): the painted border widths. An inset shadow is "drawn
+    /// inside the padding edge only" (css-backgrounds-3 §6.1.1).
+    var borderBands: EdgeInsets = EdgeInsets()
 
     func body(content: Content) -> some View {
         guard let cfg = config, cfg.hasAny else { return AnyView(content) }
@@ -110,8 +113,9 @@ struct BoxShadowApplier: ViewModifier {
                     ZStack {
                         // The spread-expanded silhouette, blurred and
                         // offset per the layer (blur ≈ CSS/2, see header).
-                        BorderRadiusShape(radius: cornerRadius)
-                            .inset(by: -layer.spread)
+                        // Its corners grow by the rule of RoundedBox.grown
+                        // (wave 58, L28): a sharp corner stays sharp.
+                        ShadowEdgeShape(radius: cornerRadius, spreadIn: -layer.spread)
                             .fill(colour)
                             .blur(radius: radius)
                             .offset(x: layer.x, y: layer.y)
@@ -140,18 +144,46 @@ struct BoxShadowApplier: ViewModifier {
         // InsetShadow below): a colour slab with the offset/inset border
         // box subtracted, blurred so the edge leaks into the interior.
         if !inset.isEmpty {
-            let shape = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+            let outer = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+            // §5.2: the padding edge's corner is the outer radius less the border.
+            // One number for unequal borders: the thinnest side, plus the rest as padding.
+            let thin = min(min(borderBands.top, borderBands.bottom), min(borderBands.leading, borderBands.trailing))
+            let shape = thin > 0 ? outer.inset(by: thin) : outer
             v = AnyView(v.overlay(
                 ZStack {
                     ForEach(Array(inset.enumerated()), id: \.offset) { _, layer in
                         InsetShadow(layer: layer, shape: shape)
                     }
                 }
+                .physicalPadding(EdgeInsets(top: borderBands.top - thin, leading: borderBands.leading - thin,
+                                            bottom: borderBands.bottom - thin, trailing: borderBands.trailing - thin))
                 .allowsHitTesting(false)
             ))
         }
         return v
     }
+}
+
+/// The edge of a shadow: `spreadIn` px inside (negative: outside) the box that lies
+/// `edge` px inside the border box — 0 for an outer shadow, the border for an inset
+/// one. Two steps, because the spread rule of css-backgrounds-3 §6.1.1 looks at the
+/// corner of the box that casts the shadow: a padding edge that is sharp stays sharp.
+struct ShadowEdgeShape: Shape {
+    let radius: BorderRadiusConfig
+    var edge: CGFloat = 0
+    let spreadIn: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        // css-borders-4 corner shapes have an outline of their own.
+        if radius.isShaped { return BorderRadiusShape(radius: radius, inset: edge + spreadIn).path(in: rect) }
+        return RoundedBox.borderBox(rect, radius: radius).inset(Self.all(edge)).inset(Self.all(spreadIn)).path()
+    }
+
+    private static func all(_ px: CGFloat) -> EdgeBands { EdgeBands(top: px, right: px, bottom: px, left: px) }
+
+    /// Left is left in right-to-left text too, as in the box that casts it.
+    @available(iOS 17.0, macCatalyst 17.0, *)
+    var layoutDirectionBehavior: LayoutDirectionBehavior { radius.layoutDirectionBehavior }
 }
 
 // Private helper — one inset layer, drawn with punched-hole geometry
@@ -170,12 +202,16 @@ struct BoxShadowApplier: ViewModifier {
 private struct InsetShadow: View {
     let layer: BoxShadowLayer
     let shape: BorderRadiusShape
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         // Nil colour → CSS `currentColor` fallback, matching the outset
         // path's default translucent black.
         let colour = layer.color ?? .black.opacity(0.35)
-        InsetShadowShape(box: shape, layer: layer)
+        // The hole is not mirrored (its offset is physical), so it takes corners
+        // that are already on their sides; the mask below turns by itself.
+        let corners = shape.radius.physical(isRTL: direction == .rightToLeft)
+        InsetShadowShape(box: BorderRadiusShape(radius: corners, inset: shape.inset), layer: layer)
             // Even-odd fill is what turns the two subpaths (outer rect +
             // offset/inset hole) into "everything BUT the hole".
             .fill(colour, style: FillStyle(eoFill: true))
@@ -190,7 +226,7 @@ private struct InsetShadow: View {
 
 // The punched-hole path. Internal (not private) so XCTests can exercise
 // path(in:) point-membership directly.
-struct InsetShadowShape: Shape {
+struct InsetShadowShape: PhysicalShape {
     // The element's border-box shape — supplies the rounded hole outline.
     let box: BorderRadiusShape
     // The inset layer whose offset/spread/blur drive the geometry.
@@ -205,11 +241,13 @@ struct InsetShadowShape: Shape {
         // outer edge (Android uses the same blur+spread+50 padding).
         p.addRect(g.outerRect)
         // Subpath 2 — the hole: the border-box shape shifted by the CSS
-        // offset and shrunk by spread. BorderRadiusShape.inset(by:) also
+        // offset and shrunk by spread. The shape of the smaller box also
         // shrinks each corner radius (clamped at 0), matching Android's
         // `(radius - spread).coerceAtLeast(0)` hole corners; a NEGATIVE
         // spread grows the hole outward the same way.
-        p.addPath(box.inset(by: g.holeInset).path(in: g.holeRect))
+        // (wave 58, L28: grows as RoundedBox.grown does, a square hole stays square.)
+        // `box.inset` is the border the hole starts inside of (wave 58, L7).
+        p.addPath(ShadowEdgeShape(radius: box.radius, edge: box.inset, spreadIn: g.holeInset).path(in: g.holeRect))
         return p
     }
 }
@@ -256,8 +294,9 @@ struct InsetShadowGeometry: Equatable {
 extension View {
     func engineBoxShadow(_ config: BoxShadowConfig?,
                          radius: BorderRadiusConfig? = nil,
-                         opaqueFill: Bool = true) -> some View {
+                         opaqueFill: Bool = true,
+                         borderBands: EdgeInsets = EdgeInsets()) -> some View {
         modifier(BoxShadowApplier(config: config, radius: radius,
-                                  opaqueFill: opaqueFill))
+                                  opaqueFill: opaqueFill, borderBands: borderBands))
     }
 }

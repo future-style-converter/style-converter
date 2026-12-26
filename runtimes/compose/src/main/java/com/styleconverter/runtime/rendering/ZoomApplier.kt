@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
 
@@ -72,7 +73,12 @@ object ZoomApplier {
      * borders, padding band, sizing frame, margin — has to sit inside this
      * node for the used-value multiplication to cover it.
      */
-    fun applyZoom(modifier: Modifier, config: ZoomConfig): Modifier {
+    fun applyZoom(
+        modifier: Modifier,
+        config: ZoomConfig,
+        /** The element's declared size, so the divided room never cuts it. */
+        declared: ZoomDeclaredBox? = null,
+    ): Modifier {
         if (!config.hasZoom) return modifier
         val f = config.zoom
         // Belt-and-braces: the extractor already rejects <= 0 / non-finite
@@ -81,14 +87,19 @@ object ZoomApplier {
         if (!f.isFinite() || f <= 0f) return modifier
 
         return modifier
+            // Tells the dash painters inside how much they are magnified.
+            .then(UsedZoomProvider(f))
             .layout { measurable, constraints ->
                 // Step 1 — de-scale. Infinity must survive as Infinity:
                 // dividing Int.MAX_VALUE by 0.75 overflows to a value
                 // Constraints() rejects, and an intrinsic/unbounded pass
                 // (Column height, scrollable content) legitimately hands
                 // us unbounded constraints.
-                val maxW = descale(constraints.maxWidth, f)
-                val maxH = descale(constraints.maxHeight, f)
+                // A declared size larger than the divided room keeps its size.
+                val roomW = descale(constraints.maxWidth, f)
+                val roomH = descale(constraints.maxHeight, f)
+                val maxW = atLeast(roomW, declared?.width?.let { it.roundToPx() })
+                val maxH = atLeast(roomH, declared?.height?.let { it.roundToPx() })
                 // Mins are de-scaled the same way, then clamped under the
                 // max so integer rounding can never invert the pair (a
                 // Constraints with minWidth > maxWidth throws).
@@ -106,8 +117,13 @@ object ZoomApplier {
                 // Step 3 — report the scaled slot. Rounded (not truncated)
                 // so a 30dp floor at 0.75 reports 23, matching the
                 // browser's 22.5 → 23 device-pixel snap on the same box.
-                val w = (placeable.width * f).roundToInt().coerceAtLeast(0)
-                val h = (placeable.height * f).roundToInt().coerceAtLeast(0)
+                var w = (placeable.width * f).roundToInt().coerceAtLeast(0)
+                var h = (placeable.height * f).roundToInt().coerceAtLeast(0)
+                // A box lifted past its room overflows from the top left: a
+                // reported size beyond the constraints would be CENTRED by
+                // Compose and push the box's left end off the page.
+                if (maxW > roomW) w = w.coerceAtMost(constraints.maxWidth)
+                if (maxH > roomH) h = h.coerceAtMost(constraints.maxHeight)
                 layout(w, h) {
                     // Origin-anchored: the child's own top-left coincides
                     // with the slot's, and step 4 grows the paint from
@@ -133,6 +149,11 @@ object ZoomApplier {
                 clip = false
             }
     }
+
+    /** [room], but never under a declared size of [px] (null = none declared). */
+    internal fun atLeast(room: Int, px: Int?): Int =
+        if (px == null || room == Constraints.Infinity) room
+        else maxOf(room, px.coerceAtMost(Constraints.Infinity - 1))
 
     /**
      * `value / factor`, preserving [Constraints.Infinity] and staying
