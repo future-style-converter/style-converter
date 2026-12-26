@@ -69,6 +69,42 @@ final class AbsposStaticRehomeTests: XCTestCase {
         XCTAssertFalse(moves([IRProperty(type: "AlignContent", data: .string("CENTER"))]))
     }
 
+    /// Wave 58 review: the rewrite runs before media and selector buckets are
+    /// folded in, so a box that has one, a generated box, or a size limit keeps
+    /// the live layout. MUST FAIL without `fixed` / `sizeLimits` in flexSpans.
+    func testAConditionalOrGeneratedBoxOrASizeLimitKeepsTheTreeAsItIs() throws {
+        let composed = try host(Self.center3)
+        let boxes = try XCTUnwrap(composed.children)
+        let none = IRMedia(query: "(max-width: 600px)",
+                           properties: [IRProperty(type: "Display", data: .string("NONE"))])
+        let hover = IRSelector(condition: ":hover", properties: [IRProperty(type: "Width", data: .string("AUTO"))])
+        let limit = IRProperty(type: "MaxWidth", data: .object(["type": .string("percentage"), "value": .double(100)]))
+        enum Change { case none, media, selectors, limit }
+        func copy(_ c: IRComponent, _ change: Change, _ properties: [IRProperty], _ children: [IRComponent]) -> IRComponent {
+            IRComponent(id: c.id, name: c.name, properties: change == .limit ? properties + [limit] : properties,
+                        selectors: change == .selectors ? [hover] : c.selectors,
+                        media: change == .media ? [none] : c.media,
+                        children: children, slot: c.slot, text: c.text, pseudos: c.pseudos, meta: c.meta)
+        }
+        /// The 003 tree before the rewrite, with one change on the host, the flex box or the badge.
+        func moves(host: Change = .none, flex: Change = .none, box: Change = .none) -> Bool {
+            let own = boxes[2].properties.filter { $0.type != "Left" && $0.type != "Top" }
+            let inner = copy(boxes[2], box, own, [])
+            let middle = copy(boxes[1], flex, boxes[1].properties, [inner])
+            let tree = copy(composed, host, composed.properties, [boxes[0], middle])
+            return AbsposStaticRehome.applied(tree).children?.count == 3
+        }
+        XCTAssertTrue(moves())                              // control
+        // The flex box is hidden by a media bucket: the badge would stay visible beside it.
+        XCTAssertFalse(moves(flex: .media))
+        XCTAssertFalse(moves(host: .media))
+        XCTAssertFalse(moves(flex: .selectors))
+        XCTAssertFalse(moves(box: .selectors))
+        XCTAssertFalse(moves(box: .media))
+        // `width: 100px; max-width: 100%`: the used width is not the declared one.
+        XCTAssertFalse(moves(host: .limit))
+    }
+
     /// wave57-final per-test IR, verbatim.
     private static let center1 = #"""
     {"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-position__position-absolute-center-001__1-040","name":"wpt__css-position__position-absolute-center-001__1","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"Display","data":"FLEX"},{"type":"FlexDirection","data":"ROW"}]},{"id":"position-absolute-center-001__1__0-041","name":"position-absolute-center-001__1__0","properties":[{"type":"FlexGrow","data":{"value":{"type":"app.irmodels.properties.layout.flexbox.FlexGrowProperty.FlexGrowValue.Number","value":1},"normalizedValue":1}},{"type":"Display","data":"FLEX"},{"type":"JustifyContent","data":"CENTER"},{"type":"MarginTop","data":{"px":10}},{"type":"MarginRight","data":{"px":10}},{"type":"MarginBottom","data":{"px":10}},{"type":"MarginLeft","data":{"px":10}},{"type":"Height","data":{"type":"length","px":100}}],"slot":{"parent":"wpt__css-position__position-absolute-center-001__1-040"},"meta":{"role":"ws-after"}},{"id":"position-absolute-center-001__1__0__0-042","name":"position-absolute-center-001__1__0__0","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":0}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"position-absolute-center-001__1__0-041"}},{"id":"position-absolute-center-001__1__0__0__0-043","name":"position-absolute-center-001__1__0__0__0","properties":[{"type":"Display","data":"INLINE_BLOCK"},{"type":"InlineSize","data":{"px":50}},{"type":"BlockSize","data":{"px":10}}],"slot":{"parent":"position-absolute-center-001__1__0__0-042"},"meta":{"sourceTag":"span","role":"ws-after"}},{"id":"position-absolute-center-001__1__0__0__1-044","name":"position-absolute-center-001__1__0__0__1","properties":[{"type":"Display","data":"INLINE_BLOCK"},{"type":"InlineSize","data":{"px":50}},{"type":"BlockSize","data":{"px":10}}],"slot":{"parent":"position-absolute-center-001__1__0__0-042"},"meta":{"sourceTag":"span"}},{"id":"position-absolute-center-001__1__1-045","name":"position-absolute-center-001__1__1","properties":[{"type":"FlexGrow","data":{"value":{"type":"app.irmodels.properties.layout.flexbox.FlexGrowProperty.FlexGrowValue.Number","value":1},"normalizedValue":1}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"wpt__css-position__position-absolute-center-001__1-040"}}]}

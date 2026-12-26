@@ -100,6 +100,11 @@ object AbsposStaticRehome {
         if (flex.children.orEmpty().none { isAbsolute(it) }) return null
         if (p.any { it.type !in READ && it.type !in ComponentRenderer.INHERITED_PROPERTY_TYPES }) return null
         if (keyword(p, "Position") !in setOf(null, "STATIC")) return null
+        // The numbers are baked before media and selector buckets are folded in,
+        // and a generated box is an item the line below does not count.
+        if (!fixed(host) || host.runs != null || host.children.orEmpty().any { !fixed(it) }) return null
+        // A minimum or maximum, or a logical size, can make the used size another one.
+        if (host.properties.any { it.type in SIZE_LIMITS }) return null
         if (!host._text.isNullOrBlank() || host.properties.any { it.type.startsWith("Padding") }) return null
         val flow = host.children.orEmpty().filterNot(::isAbsolute)
         return when (keyword(host.properties, "Display")) {
@@ -154,7 +159,7 @@ object AbsposStaticRehome {
 
     /** [box] as a child of [host] with px insets, or null when it stays where it is. */
     private fun rehomed(box: IRComponent, flex: IRComponent, host: IRComponent, spans: Pair<Span, Span>): IRComponent? {
-        if (keyword(box.properties, "Position") != "ABSOLUTE") return null
+        if (keyword(box.properties, "Position") != "ABSOLUTE" || !fixed(box)) return null
         val p = box.properties
         if (p.any { it.type in UNREAD_BOX || it.type.startsWith("Padding") || it.type.startsWith("Border") }) return null
         val column = keyword(flex.properties, "FlexDirection") == "COLUMN"
@@ -203,7 +208,7 @@ object AbsposStaticRehome {
         val vertical = keyword(box.properties, "WritingMode") !in setOf(null, "HORIZONTAL_TB")
         if (horizontal == vertical || !box._text.isNullOrBlank()) return null    // the block axis needs layout
         val sizes = box.children.orEmpty().map { atom ->
-            if (keyword(atom.properties, "Display") != "INLINE_BLOCK" || !atom._text.isNullOrBlank() ||
+            if (keyword(atom.properties, "Display") != "INLINE_BLOCK" || !atom._text.isNullOrBlank() || !fixed(atom) ||
                 atom.properties.any { it.type !in ATOM }) return null
             px(atom.properties, "InlineSize") ?: px(atom.properties, if (vertical) "Height" else "Width") ?: return null
         }
@@ -221,6 +226,14 @@ object AbsposStaticRehome {
         "FLEX_END", "END" -> 1.0
         else -> null
     }
+
+    /**
+     * Nothing conditional or generated: a `media` or `selectors` bucket changes
+     * the properties after this rewrite, and a pseudo-element or a marker is a
+     * box the solver does not see. The same refusal as MulticolBoxTree.plain.
+     */
+    private fun fixed(c: IRComponent) =
+        c.selectors.isEmpty() && c.media.isEmpty() && c.pseudos == null && c.markerText == null
 
     private fun isAbsolute(c: IRComponent) = keyword(c.properties, "Position") in setOf("ABSOLUTE", "FIXED")
 
@@ -245,5 +258,7 @@ object AbsposStaticRehome {
     private val UNREAD_CONTAINER = setOf("FlexWrap", "JustifyContent", "AlignItems", "AlignContent", "RowGap", "ColumnGap")
     private val UNREAD_BOX = setOf("AlignSelf", "JustifySelf", "InlineSize", "BlockSize", "AspectRatio",
         "InsetBlockStart", "InsetBlockEnd", "InsetInlineStart", "InsetInlineEnd", "MinWidth", "MaxWidth", "MinHeight", "MaxHeight")
+    private val SIZE_LIMITS = setOf("MinWidth", "MaxWidth", "MinHeight", "MaxHeight",
+        "MinInlineSize", "MaxInlineSize", "MinBlockSize", "MaxBlockSize", "InlineSize", "BlockSize")
     private val ATOM = setOf("Display", "InlineSize", "BlockSize", "Width", "Height", "BackgroundColor")
 }
