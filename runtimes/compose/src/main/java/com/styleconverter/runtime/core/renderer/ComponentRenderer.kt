@@ -3001,10 +3001,14 @@ object ComponentRenderer {
                     com.styleconverter.runtime.columns.MulticolCaptureContent.of(component, multicolCapture)
                 }
                 val multicolComponent = multicolContent.component
-                // Wave 58 (L3 U1): columns inside these columns get no nested rows here yet — said once.
-                androidx.compose.runtime.remember(component) {
-                    com.styleconverter.runtime.columns.MulticolNestedNote.note(component)
-                }
+                // Wave 58 (L3 U3): cut by an outer column edge, the columns come in
+                // rows; and this container tells the ones inside where it cuts them.
+                val nestedRows = com.styleconverter.runtime.columns.MulticolNestedRows
+                CompositionLocalProvider(
+                    nestedRows.LocalInput provides
+                        nestedRows.inputFor(multicolComponent, nestedRows.LocalCuts.current[component.id]),
+                    nestedRows.LocalCuts provides nestedRows.cutsOf(multicolComponent),
+                ) {
                 MultiColumnApplier.MultiColumnLayout(
                     config = com.styleconverter.runtime.columns.MulticolCaptureContent
                         .withNormalGap(columnConfig, component, multicolCapture),
@@ -3036,6 +3040,7 @@ object ComponentRenderer {
                     } else {
                         RenderContent(multicolComponent, textColor, displayConfig)
                     }
+                }
                 }
             }
             DisplayType.INLINE -> {
