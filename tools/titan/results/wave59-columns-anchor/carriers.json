@@ -1,0 +1,138 @@
+{
+ "U1-anchored-places-in-columns": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-position-multicol-007",
+   "wpt__css-anchor-position__anchor-position-multicol-013",
+   "wpt__css-anchor-position__anchor-position-multicol-014",
+   "wpt__css-anchor-position__anchor-position-multicol-015",
+   "wpt__css-anchor-position__anchor-position-multicol-016",
+   "wpt__css-anchor-position__anchor-position-multicol-017",
+   "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-anchor-position__anchor-position-multicol-004",
+   "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "wpt__css-anchor-position__anchor-position-grid-001"
+  ],
+  "android": [
+   "wpt__css-anchor-position__anchor-position-multicol-007",
+   "wpt__css-anchor-position__anchor-position-multicol-013",
+   "wpt__css-anchor-position__anchor-position-multicol-014",
+   "wpt__css-anchor-position__anchor-position-multicol-015",
+   "wpt__css-anchor-position__anchor-position-multicol-016",
+   "wpt__css-anchor-position__anchor-position-multicol-017",
+   "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-anchor-position__anchor-position-multicol-004",
+   "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "wpt__css-anchor-position__anchor-position-grid-001"
+  ],
+  "wire": [
+   "wpt__css-anchor-position__anchor-position-multicol-007",
+   "wpt__css-anchor-position__anchor-position-multicol-013",
+   "wpt__css-anchor-position__anchor-position-multicol-014",
+   "wpt__css-anchor-position__anchor-position-multicol-015",
+   "wpt__css-anchor-position__anchor-position-multicol-016",
+   "wpt__css-anchor-position__anchor-position-multicol-017",
+   "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-anchor-position__anchor-position-multicol-004",
+   "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "wpt__css-anchor-position__anchor-position-grid-001"
+  ]
+ },
+ "U2-placed-boxes-in-columns-ios": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-anchor-position__anchor-position-multicol-004",
+   "wpt__css-anchor-position__anchor-position-multicol-007",
+   "wpt__css-anchor-position__anchor-position-multicol-008",
+   "wpt__css-anchor-position__anchor-position-multicol-012",
+   "wpt__css-anchor-position__anchor-position-multicol-013",
+   "wpt__css-anchor-position__anchor-position-multicol-014",
+   "wpt__css-anchor-position__anchor-position-multicol-015",
+   "wpt__css-anchor-position__anchor-position-multicol-016",
+   "wpt__css-anchor-position__anchor-position-multicol-017",
+   "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+   "wpt__css-anchor-position__anchor-position-grid-001",
+   "wpt__css-anchor-position__anchor-name-multicol-003",
+   "wpt__css-anchor-position__anchor-name-multicol-004",
+   "wpt__css-break__block-end-aligned-abspos-nested"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U3-placed-boxes-in-columns-android": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-anchor-position__anchor-position-multicol-004",
+   "wpt__css-anchor-position__anchor-position-multicol-007",
+   "wpt__css-anchor-position__anchor-position-multicol-008",
+   "wpt__css-anchor-position__anchor-position-multicol-012",
+   "wpt__css-anchor-position__anchor-position-multicol-013",
+   "wpt__css-anchor-position__anchor-position-multicol-014",
+   "wpt__css-anchor-position__anchor-position-multicol-015",
+   "wpt__css-anchor-position__anchor-position-multicol-016",
+   "wpt__css-anchor-position__anchor-position-multicol-017",
+   "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+   "wpt__css-anchor-position__anchor-position-grid-001",
+   "wpt__css-anchor-position__anchor-name-multicol-003",
+   "wpt__css-anchor-position__anchor-name-multicol-004",
+   "wpt__css-break__block-end-aligned-abspos-nested"
+  ],
+  "wire": []
+ },
+ "U4-overlays-of-static-multicol": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-multicol__column-height-003",
+   "wpt__css-multicol__column-height-004"
+  ],
+  "android": [
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-multicol__column-height-003",
+   "wpt__css-multicol__column-height-004"
+  ],
+  "wire": []
+ },
+ "U5-negative-z-padding-edge-ios": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-position-multicol-002"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U6-lifted-box-inherits-android": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-anchor-position__anchor-position-multicol-008"
+  ],
+  "wire": []
+ },
+ "U7-fixed-under-transform-android": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-anchor-position__anchor-position-multicol-002"
+  ],
+  "wire": []
+ },
+ "fix-1-box-past-a-spanner": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "fix-2-box-without-columns": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

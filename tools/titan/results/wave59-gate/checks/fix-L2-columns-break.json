@@ -1,0 +1,19 @@
+{
+ "lane": "L2-columns-break",
+ "fixed": [
+  "Defect 1, absolute box behind an uncuttable box that runs out of its column: laid out as Chrome does (fix-1, 76e254a1f, both twins). Drawn on Android and Mac replay, matches Chrome.",
+  "Defect 2, nested borders round a box taller than its column: borders stay in column 1 as in Chrome (fix-1). Drawn on Android and Mac replay, matches Chrome.",
+  "Defect 3, float in a bordered box in balanced columns: NOT laid out right, refused by the gate (fix-2, 91c54dbeb). The page is back on the old path, which does not balance; that picture is further from Chrome than the 73px columns the checker saw.",
+  "Defect 4, float holding an uncuttable box beside a tall uncuttable sibling: refused by the gate, old path kept (fix-2).",
+  "Defect 5, forced breaks: a break before a first child is a break before its parent, and a break always goes to the next column (fix-1; also repairs most of the wave 58 break errors). The three reported rows are Chrome's now. Refused where not known: an absolute box beside a forced break in balanced columns, a break beside a spanner or in a box that avoids breaks (fix-2).",
+  "Defect 6, border alone at the end of a column moves with its content (fix-1). Both reported rows are Chrome's now.",
+  "Defect 7, header of MulticolBoxFlow: no longer says a plan is always the browser's; names what can still differ (fix-1).",
+  "Defect 8, header of MulticolGridRows: now says that a row taller than the balanced column stays whole though a browser cuts it; wave label of the call sites corrected (fix-3, b77d1da1f). Comment only, the limit itself remains. Not reproduced again here; it rests on the checker's Chrome picture and the code.",
+  "Accepted pages alike/different: checker's rows 7951/232 -> 8355/52; new seeds 65637/1328 -> 67435/243 and 24937/777 -> 26146/182. Nearly all that is left is Chrome counting absolute insets from the border edge of a cut containing block (planner follows CSS 2.1 10.1); otherwise about 1 planned page in 8000. Cost: 754 of 24937 formerly right random pages now have no plan.",
+  "Corpus: all 50 planned containers keep their plan (block-in-inline-013 differs in unpainted boxes only, same picture). Carrier pictures have the same pixel counts as before the repair on both runtimes; carriers.json needed no change."
+ ],
+ "refuted": [],
+ "droppedUnits": [],
+ "suites": "Compose runtime.columns.* 329 tests, 0 failures. SwiftUI (Mac Catalyst) MulticolBoxFlow/Frame/Tree/GridRows tests 27, 0 failures. New: 17 Chrome rows in B1 (85 rows) and test B5, same rows in both twins. Seen failing in Compose with the planner before (B1 and B5). Swift test class was not run against the old code; the old Swift planner compiled alone fails 16 of the 17 rows (the 17th guards a page that was already right). Kotlin and Swift planners agree on 115,947 rows.",
+ "treeClean": true
+}

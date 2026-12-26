@@ -1,0 +1,13 @@
+{
+  "U1-after-the-line": {"web": [], "ios": ["wpt__CSS2__abspos__between-float-and-text", "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line"], "android": ["wpt__CSS2__abspos__between-float-and-text", "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line"], "wire": []},
+  "U2-flex-auto-margins": {"web": [], "ios": [], "android": [], "wire": []},
+  "U3-table-column-text": {"web": [], "ios": [], "android": ["wpt__css-values__calc-height-table-1"], "wire": []},
+  "U4-known-float-context": {"web": [], "ios": ["wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003"], "android": ["wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003"], "wire": []},
+  "U5-grid-stretch-width": {"web": [], "ios": ["wpt__css-grid__abspos__descendant-static-position-002", "wpt__css-grid__abspos__descendant-static-position-004"], "android": [], "wire": []},
+  "U6-fewest-auto-fill": {"web": [], "ios": ["wpt__css-values__calc-size__calc-size-grid-repeat"], "android": ["wpt__css-values__calc-size__calc-size-grid-repeat"], "wire": []},
+  "U7-abspos-grid-tracks": {"web": [], "ios": [], "android": [], "wire": []},
+  "U8-shared-table-columns": {"web": [], "ios": [], "android": [], "wire": []},
+  "fix-1-free-space": {"web": [], "ios": [], "android": [], "wire": []},
+  "fix-2-auto-fill-minimum": {"web": [], "ios": [], "android": [], "wire": []},
+  "fix-3-pins": {"web": [], "ios": [], "android": [], "wire": []}
+}

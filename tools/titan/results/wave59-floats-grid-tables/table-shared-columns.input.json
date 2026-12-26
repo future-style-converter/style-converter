@@ -1,0 +1,6 @@
+{"components":{
+"TSC_Rows":{"properties":{"display":"table","border-spacing":"0"},"children":{
+ "r1":{"properties":{"display":"table-row"},"children":{"a":{"properties":{"display":"table-cell","background-color":"#ef4444"},"children":{"x":{"properties":{"width":"40px","height":"20px"}}}},"b":{"properties":{"display":"table-cell","background-color":"#3b82f6"},"children":{"x":{"properties":{"width":"90px","height":"20px"}}}}}},
+ "r2":{"properties":{"display":"table-row"},"children":{"a":{"properties":{"display":"table-cell","background-color":"#f59e0b"},"children":{"x":{"properties":{"width":"120px","height":"20px"}}}},"b":{"properties":{"display":"table-cell","background-color":"#10b981"},"children":{"x":{"properties":{"width":"30px","height":"20px"}}}}}},
+ "r3":{"properties":{"display":"table-row"},"children":{"a":{"properties":{"display":"table-cell","background-color":"#8b5cf6"},"_text":"Name"},"b":{"properties":{"display":"table-cell","background-color":"#e5e7eb"},"_text":"A longer value"}}}}}
+}}

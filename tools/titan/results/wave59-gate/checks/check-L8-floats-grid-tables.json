@@ -1,0 +1,73 @@
+{
+ "lane": "L8-floats-grid-tables",
+ "verdicts": [
+  {
+   "unit": "U1-after-the-line",
+   "verdict": "HOLDS",
+   "executed": "Five hand-written variants of the corpus shape, hidden Chrome as judge, drawn with lane and base code on the Mac replay and the lab emulator (u1-5way.png). Visible text + abs + float; host margin-top -10 with float margin 5; two-line text + abs; host margin-left 30 with float before abs: all equal Chrome on both natives, all wrong at base. Page with three floats, clear and an abs with top: refused, byte-equal to base on both. Scorer on my drawings: between-float-and-text ios 0.9237 fail -> 0.9990 pass (Mac replay), android 0.9541 fail -> 0.9981 pass; hypothetical-inline ios 0.9922 -> 0.9987, android 0.9852 -> 0.9975. Red proof seen in the builder's kt-red.log / sw-red.log (call removed in PagePlacement)."
+  },
+  {
+   "unit": "U2-flex-auto-margins",
+   "verdict": "DEFECT",
+   "executed": "37 own cases in three documents (u2/, b2/u2b, b3/u2c), Chrome judge, lane and base on both natives. Right on both and wrong at base: display:none sibling, gap, space-between, flex-end, fixed margin on the other side, cross axis (one side, both, no stretch, align-items centre, auto-height row), column, column+rtl, rtl row both sides, abs sibling, nested flex. Worse than base: float flex (both), inline-flex (iOS), max-width flex (Android). Corpus scan of 1435 documents: 0 carriers, as the note says. Mutation: Compose call sites removed, FlexAutoMarginsTest stays green."
+  },
+  {
+   "unit": "U3-table-column-text",
+   "verdict": "HOLDS",
+   "executed": "Corpus cell only: calc-height-table-1 android drawn by me, scorer 0.9189 fail -> 0.9996 pass, 8426 -> 230 pixels unlike the reference, picture opened; iOS byte-equal. Swift twin CalcHeightCells.ColumnText exists (wave 58). Mutation: with the call in ComponentRenderer.kt removed CalcHeightCellsTest stays green (the builder's red proof changed the rounding inside ColumnText.kt)."
+  },
+  {
+   "unit": "U4-known-float-context",
+   "verdict": "HOLDS",
+   "executed": "Three hand-written documents in the corpus shape (left+right float, clearing block, later float, clear both, abs at bottom right; nested top margins with a bottom margin; two floats that do not fit side by side): box positions equal Chrome's getBoundingClientRect on both natives, all changed against base (u4-3way.png). Scorer: -003 ios 0.9605 -> 0.9990, android 0.9828 -> 0.9981; neighbours adjoining-float-nested-forced-clearance and adjoining-float-new-fc byte-equal on both."
+  },
+  {
+   "unit": "U5-grid-stretch-width",
+   "verdict": "HOLDS",
+   "executed": "Own grid document (b3/u5): bordered empty item, item with margin-left, item spanning two columns over a gap, justify-self start, rtl grid, justify-items centre with one stretch item: iOS lane equals Chrome (u5-3.png). descendant-static-position-002/-004 ios 0.9955/0.9970 -> 0.9995/0.9995, 323 -> 243 pixels. Android unchanged by the unit."
+  },
+  {
+   "unit": "U6-fewest-auto-fill",
+   "verdict": "DEFECT",
+   "executed": "Seven own cases (b2/u6), Chrome judge, lane and base on both natives. Grid size right on both for one track, two tracks with gap, padding in a min-content box, max-content (50x80, 70x44, 80 wide; base: Android grid as wide as the page, iOS grid not drawn). Grid min-width 120: refused, unchanged. Box with min-width: wrong (must-fix). calc-size-grid-repeat ios 0.9751 -> 0.9992, android 0.9743 -> 0.9984. Scan: one corpus document with auto-fill."
+  },
+  {
+   "unit": "U7-abspos-grid-tracks",
+   "verdict": "HOLDS",
+   "executed": "13 own grids (b2/u7, b3/u7b), Chrome judge, lane and base on both. Equal Chrome on both natives, wrong at base: repeat(2,1fr) 40px with gaps and padding, 0.5fr 100px, auto 1fr auto with auto rows, named areas incl. an unknown name, auto-width grids with fr (also with padding). Unchanged from base and still wrong: justify-content centre with auto tracks, minmax(), fr track with a wider item (the note names the last). The two css-contain carriers byte-equal on both. Mutation: with GridRenderer.kt at base only the source pin in AbsposGridAreaTest fails."
+  },
+  {
+   "unit": "U8-shared-table-columns",
+   "verdict": "HOLDS",
+   "executed": "Own table document (b3/u8): three columns with border-spacing 4, cell padding, a row with fewer cells, table border and background, one-row table, vertical-align: Android lane equals Chrome (u8-2.png). Scan: calc-height-table-1 is the only corpus table of that shape; it scores 0.9996 on Android. iOS not part of the unit."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U2-flex-auto-margins",
+   "defect": "Auto margins now spread the items of a flex box that the runtime draws wider than its content (boxes that shrink to fit in Chrome). At base the items stood at Chrome's places; with the lane the item with the auto margin and those after it move to the far end of the too-wide box. The free space the unit shares out is not real there.",
+   "repro": "(lost with the restart) check-L8-floats-grid-tables/b3/u2c/fixture.json, converted and drawn under a corpus stem with mac.sh / droid.sh, lane and base; Chrome from b3/u2c/chrome.html. Children 50 px, 50 px with margin-left:auto, 50 px in a 300 px block. L04 `float:left; display:flex`: Chrome 0/50/100, base 0/50/100, lane 0/200/250 on iOS and Android. L01 `display:inline-flex`: iOS lane 0/200/250 (base 0/50/100, Android right). L06 `display:flex; max-width:200px`: Chrome 0/100/150, Android lane 0/200/250 (base 0/50/100, iOS right). Pictures Chrome | base | lane: u2c-base-ios.png, u2c-base-droid.png.",
+   "where": "runtimes/compose/.../layout/flexbox/FlexAutoMargins.kt (horizontal/vertical: totalSize of the Row) and runtimes/swiftui/.../layout/flexbox/FlexAutoMargins.swift mainOffsets (available) with CSSFlexLayout.swift plan"
+  },
+  {
+   "unit": "U6-fewest-auto-fill",
+   "defect": "GridFewestRepeat fixes the grid at one repetition and a px width although the fit-content box has a minimum width of its own, so the grid has a definite width to fill. The comment 'the width a fit-content box gets from such a grid is known before layout: one repetition' is false for such a box. The picture was wrong at base too, differently (Android: grid as wide as the page; iOS: grid not drawn).",
+   "repro": "(lost with the restart) check-L8-floats-grid-tables/b2/u6/fixture.json F03 (`width:fit-content; min-width:200px` around `display:grid; grid-template-columns:repeat(auto-fill, 50px)`, four items) and F07 (`min-width:100%` in a 260 px parent). Chrome (b2/u6/chrome.png): grid 200 px, four columns in one row; 260 px, five columns. Lane on both natives: grid 50 px wide and 80 px high, one column. Pictures: u6-3.png, u6-base-ios.png, u6-base-droid.png.",
+   "where": "runtimes/compose/.../layout/grid/GridFewestRepeat.kt resolve() and runtimes/swiftui/.../layout/grid/GridFewestRepeat.swift: the box is tested for Width only, not for MinWidth / MinInlineSize"
+  }
+ ],
+ "shouldKnow": [
+  "Scores, harness scorer (diffComposedVsRef) on my own drawings, no veto fired: the three claimed cells pass: between-float-and-text ios 0.9990 and android 0.9981, calc-height-table-1 android 0.9996. The iOS numbers come from the Mac replay, not from a simulator.",
+  "The note's 'every repair taken out at its call' is not exact: the builder's red.py disabled U2, U3, U7 and U8 inside the helper files. Executed: with ComponentRenderer.kt and GridRenderer.kt put back to base, FlexAutoMarginsTest, CalcHeightCellsTest and AbsposGridTracksTest stay green; only the source pin of AbsposGridAreaTest fails. No Compose test guards the renderer wiring of U2 and U3.",
+  "U2 twin difference: in a column with min-height and no height, Android gives the free space to margin-top:auto (as Chrome), iOS does not (b3/u2c L08, unchanged from base on iOS).",
+  "U2: Android ignores row-reverse and column-reverse with or without auto margins (same at base); wrapping lines keep the old rule on both, as the note says.",
+  "U7: with justify-content:center and auto tracks without items the child still stands at the grid's corner on both natives (b2/u7 G03, same picture as base): the tracks become 0 px but the offset of the content is not applied.",
+  "U7 twin difference: an fr row in a grid of automatic height is resolved on Android (measured size) and not on iOS (b2/u7 G06, b3/u7b H03: Android equals Chrome, iOS child at the top or not visible, as at base).",
+  "U5's comment 'Compose's GridRenderer fills the cell already' does not hold for my document b3/u5: on Android empty bordered items are as wide as their borders and empty items with a background are not drawn (same at base), while iOS is right with the lane.",
+  "U5 and U8 run in capture mode only; a host app does not get them.",
+  "In my U6 and U5 documents empty grid items with `width:auto` are not painted on Android (and in U6 on iOS) at base and with the lane, so U6 was judged by the size of the grid, not by its items.",
+  "Blast radius by my own scans over 1435 documents agrees with carriers.json: U2 none, U7 two (byte-equal on both platforms), U6 one, automatic tables one. Fixtures with a flex item with an auto margin: spacing-all, spacing/margin-basic, spacing/audit-phase12, layout/flex-parent-with-margin-children.",
+  "No scratchpad path, stray file or test-specific code in the diff. Report: (lost with the restart) check-L8-floats-grid-tables/report.md"
+ ],
+ "treeClean": true
+}

@@ -1,0 +1,67 @@
+{
+ "lane": "L1-columns-anchor",
+ "verdicts": [
+  {
+   "unit": "U1-anchored-places-in-columns",
+   "verdict": "HOLDS",
+   "executed": "11 own anchored pages in hidden Chrome (u1/probe.mjs: cut and uncut containing blocks, borders, padding, margins, position-area, vertical-rl, vertical-lr, a grid item): the reader's insets written back as plain insets give the same rectangles in 9; in 2 it keeps the reported insets. Test 1 goes red with the block-end rule removed. Removing the two call sites turns no unit test red. Source scan: 18 corpus tests have columns plus anchors, all in the builder's list."
+  },
+  {
+   "unit": "U2-placed-boxes-in-columns-ios",
+   "verdict": "DEFECT",
+   "executed": "Swift planner compiled alone, random pages against getClientRects in hidden Chrome. No spanner and no border/padding: 6000 pages, 2294 accepted, 0 differ (all three writing modes, negative insets, 300px boxes). Spanner pages: 173 accepted, 134 differ. Plain vertical absolute block: 475 accepted, 39 differ. Holders with border/padding: 396 accepted, 69 differ. End to end on the Mac, lane against base: D3 and D4 right, D1, D2, S1, S2 wrong. On wave58-final documents the planner engages on 7 pages, all in carriers.json."
+  },
+  {
+   "unit": "U3-placed-boxes-in-columns-android",
+   "verdict": "DEFECT",
+   "executed": "Kotlin planner through a temporary unit test: 9000 of 9000 rows give the same plan or the same refusal reason as Swift. Lab emulator pictures of D1-D4 and S1-S3 are the same as the lane's iOS pictures, so the same two defects. MulticolPlacedBoxesTest 8 green on the clean tree; not run with the planner off."
+  },
+  {
+   "unit": "U4-overlays-of-static-multicol",
+   "verdict": "HOLDS",
+   "executed": "Own document M1 (absolute child of a static multicol inside a padded, bordered relative box): lane right on iOS and Android, base iOS wrong. Kotlin hook is inside the capture-mode branch. MulticolOverlayLiftTest: 2 of 3 red with the lift off, 3 green clean. Swift test not re-run."
+  },
+  {
+   "unit": "U5-negative-z-padding-edge-ios",
+   "verdict": "HOLDS",
+   "executed": "Own ordinary pages, lane against base on the Mac (e2e3/mac-P.png, e2e/mac-N1.png): top/left, bottom/right, all four insets and unequal borders are right with the lane and were off by the border before. No picture got worse. Scan of 1435 documents: only multicol-002 has a negative z-index child of a bordered box. Swift test not re-run."
+  },
+  {
+   "unit": "U6-lifted-box-inherits-android",
+   "verdict": "HOLDS",
+   "executed": "The lane's own collectCanvasHoisted run over the 87 corpus documents where an out-of-flow box has ancestors with inheritable declarations: only multicol-008 gets one (WritingMode). HoistedInheritanceTest: 1 of 2 red with the carrying off, green clean."
+  },
+  {
+   "unit": "U7-fixed-under-transform-android",
+   "verdict": "HOLDS",
+   "executed": "Own pages on the lab emulator: fixed box with top/left 0 and with bottom/right 0 in a transformed, padded, bordered box match Chrome and iOS; a fixed box without a transform is unchanged. Scan: only multicol-002 has a fixed child of a transform-like box with padding. PaddingBoxOriginTest: the new case red with the change removed, 4 green clean."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U2/U3 planner (both twins)",
+   "defect": "A spanner together with an absolute box that reaches past the content before the spanner is accepted and drawn wrong: the box is cut off at the spanner or disappears, and the spanner stands too high. 134 of 173 accepted spanner pages differ from Chrome. The file header's claim that the reader refuses what is not known to the pixel, and the note's claim that spanners are handled, are false for this shape.",
+   "repro": "D1: div `column-count:2; column-gap:0; column-fill:auto; width:120px; height:150px` > div `position:relative` > div `position:absolute; top:20px; left:0; width:60px; height:100px`, then div `column-span:all; width:120px; height:40px`. Chrome: the box in two columns of 60px, spanner at y=60. Lane on iOS and Android: no box at all, spanner at y=0; base iOS still drew the box. D2 (balance, 120x120, relative 80px holding an absolute 20x300, then the spanner): 40px of the 300px box are drawn. Picture: (lost with the restart) check-L1-columns-anchor/e2e/mac-D1.png. Counts: `python3 cmp.py r1.jsonl` in the check folder.",
+   "where": "MulticolPlacedBoxes.swift / .kt, rows(): the check \"a box past balanced columns\" only runs for the last row; pieces() stops a box at the row's end. A row of no length before a spanner gets no pieces at all."
+  },
+  {
+   "unit": "U2/U3 planner (both twins)",
+   "defect": "The entry for a plain absolute vertical block (no columns) breaks its content although the code says \"one column that never breaks\": a child longer than its parent's declared size gets a second piece 76px further on (60px plus the 16px default gap). 39 of 60 accepted pages with such a child differ from Chrome. A picture that was right at the base is wrong now.",
+   "repro": "S2: div `position:relative; width:200px; height:120px` > div `position:absolute; top:10px; left:20px; width:100px; height:60px; writing-mode:vertical-lr` > div `width:30px` > div `width:130px; background:blue`. Chrome and base iOS: one blue box 130x60. Lane on iOS and Android: 100x60 plus a stray 30x60 piece below the box. S1 is the same with vertical-rl. Picture: (lost with the restart) check-L1-columns-anchor/e2e2/mac-S.png. Counts: `python3 cmp.py r3.jsonl`.",
+   "where": "MulticolPlacedReader.swift / .kt, strip(): `single` only compares the top-level length with the room; `overflows` is let through because fillAuto is true for a single column, and cut() then makes more columns."
+  }
+ ],
+ "shouldKnow": [
+  "Report: (lost with the restart) check-L1-columns-anchor/report.md. Sheets (Chrome, iOS base, iOS lane, Android lane): e2e/mac-D1.png, e2e/mac-N1.png, e2e/mac-F1.png, e2e2/mac-S.png, e2e3/mac-P.png in the same folder.",
+  "Outside the two defects the planner is not fitted to the anchor pages: 2294 accepted random pages without spanner or border/padding, 0 differ from Chrome.",
+  "A containing block with a border or padding that a column cuts: Chrome counts `top` from the border edge, the planner from the padding edge. 69 of 396 accepted pages with such a holder differ (for example Chrome y=25, planner y=35). Wrong before as well, so not listed as must-fix.",
+  "U5 leftovers that were wrong before and still are: a container with a margin (the box counts from the margin edge), a negative z-index box without insets, and a negative z-index child of a stacking context with a background, which both natives paint behind that background.",
+  "A fixed box without insets under a transform stands at the top of the content box instead of after the content before it, on both natives. Not from this lane.",
+  "Kotlin exempts every inheritable type name from the container's allow-list (INHERITED_PROPERTY_TYPES is the whole set, not what was inherited), Swift checks the container's own list. None of my 9000 rows separates them.",
+  "Not done: Swift unit tests were not re-run with the fixes removed (Kotlin ones were, for U4, U6, U7); the planner tests were not run with the planner off; no web probe was run, so the note's web numbers and its claim that 9 other documents are unchanged are unchecked.",
+  "The builder's draw logs match the note's pixel table. I opened only the 004, 014 and 015 rows of the builder's two final sheets, not nested-001, grid-001 or colspan-003.",
+  "My pictures use hand-made documents under borrowed stems, so the \"pixels unlike the reference\" lines in my draw logs mean nothing.",
+  "No scratchpad path, stray file or test-specific code in the diff. MulticolPlacedReader is 283 / 268 lines, as the note says."
+ ],
+ "treeClean": true
+}

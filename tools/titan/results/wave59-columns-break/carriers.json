@@ -1,0 +1,36 @@
+{
+ "U1-boxes-out-of-flow-in-columns": {
+  "web": [],
+  "ios": [
+   "wpt__css-break__abspos-in-opacity-000",
+   "wpt__css-break__abspos-in-opacity-001",
+   "wpt__css-break__abspos-in-opacity-002",
+   "wpt__css-break__abspos-in-opacity-003",
+   "wpt__css-break__block-end-aligned-abspos-with-overflow",
+   "wpt__css-break__block-in-inline-000",
+   "wpt__css-break__block-in-inline-011",
+   "wpt__css-break__block-max-height-004"
+  ],
+  "android": [
+   "wpt__css-break__abspos-in-opacity-000",
+   "wpt__css-break__abspos-in-opacity-001",
+   "wpt__css-break__abspos-in-opacity-002",
+   "wpt__css-break__abspos-in-opacity-003",
+   "wpt__css-break__block-end-aligned-abspos-with-overflow",
+   "wpt__css-break__block-in-inline-000",
+   "wpt__css-break__block-in-inline-011",
+   "wpt__css-break__block-max-height-004"
+  ],
+  "wire": []
+ },
+ "U2-grid-rows-in-columns": {
+  "web": [],
+  "ios": [
+   "wpt__css-multicol__balance-grid-container"
+  ],
+  "android": [
+   "wpt__css-multicol__balance-grid-container"
+  ],
+  "wire": []
+ }
+}

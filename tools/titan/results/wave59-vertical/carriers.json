@@ -1,0 +1,14 @@
+{
+  "U1-disclosure-styles": {
+    "web": [],
+    "ios": ["wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"],
+    "android": ["wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"],
+    "wire": []
+  },
+  "U2-direction-upright": {
+    "web": [],
+    "ios": ["wpt__css-writing-modes__direction-upright-001"],
+    "android": ["wpt__css-writing-modes__direction-upright-001"],
+    "wire": []
+  }
+}

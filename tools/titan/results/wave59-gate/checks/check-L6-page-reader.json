@@ -1,0 +1,124 @@
+{
+ "lane": "L6-page-reader",
+ "verdicts": [
+  {
+   "unit": "U1-contained-counters",
+   "verdict": "HOLDS",
+   "executed": "Own page pages/zz-counters.html (nested contain:style, contain:content, contain:strict, counter-set, reset inside): 13 of 14 baked rows equal hidden Chrome; the 14th (row k, Chrome 102/13.102, lane 1/13.1, base 53/53) is the older nested-pop of the scope model, not this unit. Corpus: contain-content-011 web 967 -> 0 px unlike the reference, android 1781 -> 1054, ios 1485 -> 788, '17' seen. Test: 6 of 7 fail with the change reversed."
+  },
+  {
+   "unit": "U2-joined-arabic-runs",
+   "verdict": "DEFECT",
+   "executed": "Corpus: 009 web 3259 -> 922 px, 010 web 1397 -> 0; android 009 15890 -> 16734 and the picture is nearer (rows 5-8 join, no overlap; wider font shifts them ~17 px). Own pages zz-rtl2/3/4: joins and gaps right against Chrome, but a span with visibility:hidden or opacity loses it when its letters are pulled into the joined run (hidden letters painted red). Test fails with the change reversed."
+  },
+  {
+   "unit": "U8-unclosed-div",
+   "verdict": "HOLDS",
+   "executed": "Own pages zz-unclosed.html and zz-unclosed2.html: an unclosed div at the end of the body and one inside a section now own their text and plain span/em (centred, green, italic word kept), as Chrome. A div followed by a list stays on the old gate (unchanged, wrong before too). Only boundary-shaping-010 changes in 1435 pages. Test: 1 of 9 fails with the change reversed."
+  },
+  {
+   "unit": "U3-closed-details",
+   "verdict": "DEFECT",
+   "executed": "Corpus: details-001 android 754 -> 152, ios 780 -> 36; appearance-auto-details-list-item android 1465 -> 298, ios 1496 -> 90; triangles seen; web identical base/lane. Own pages zz-details*.html: top-level cases right (late summary, no summary, list-style none, display block, styled body); a closed details nested in a div, li, section or an open details is NOT closed and nothing is logged; a right-to-left baked summary on Android gets a stray glyph row and its text one row lower. Test fails with the change reversed."
+  },
+  {
+   "unit": "U4-transition-paint-order",
+   "verdict": "HOLDS",
+   "executed": "Corpus only, no page of my own: 4 view-transition fixtures change out of 1435, as carriers.json says; css-tags-paint-order and -with-entry 7500 -> 5000 px on web, android and ios; shared-element and dialog-in-top-layer 0 -> 0, pictures unchanged. vt-auto-names.test.mjs with POST_LOAD_E2E=1: 9 pass, fails with the change reversed. Code read: only reorders, groups unknown to the browser list go behind."
+  },
+  {
+   "unit": "U5-flex-children-are-items",
+   "verdict": "DEFECT",
+   "executed": "Own page zz-flex.html (flex, grid, column, inline-flex, text between spans): web and Android equal Chrome; iOS draws 'A C  B  D' for `A <span>B</span> C <b>D</b>` where the base document gave 'A B C D' (letters out of order, no SwiftUI twin of FlexOwnTextItems). Corpus: direction-upright-002 web 1662 -> 0; ios 39122 -> 39556, android 40031 -> 39985. Test: 1 of 8 fails with the change reversed."
+  },
+  {
+   "unit": "U6-inline-box-in-body-line",
+   "verdict": "HOLDS",
+   "executed": "Corpus: before-after-003 'PASS' on one line on web (2099 -> 1735 px), android (2056 -> 1928), ios (2101 -> 1948), seen. Own page zz-inlinebox.html: web equals Chrome; natives stack the non-word boxes as before (base and lane pictures alike, Android text pieces gain a leading space). WordBox census: also reaches line-clamp/block-ellipsis-022, Android picture unchanged. Test: 2 of 8 fail with the change reversed."
+  },
+  {
+   "unit": "U7-nested-floats-wrap",
+   "verdict": "HOLDS",
+   "executed": "Census by script: 26 documents with a nested run of left floats; drawn with base and lane harness (base reproduces wave58-final to the pixel): only align-self-016 (20000 -> 0 px) and floats-bfc-003 (5000 red px -> 0) change. Own page zz-floats.html: three nested cases now equal Chrome at 390 px; a top-level box with a declared width is still wrong as before."
+  },
+  {
+   "unit": "U9-inserted-body-text",
+   "verdict": "HOLDS",
+   "executed": "Own pages zz-insert.html (text inserted before, between and after blocks) and zz-insert2.html (text before a span and before a display:contents box): lane documents carry the text in the right order, web and Android equal Chrome ('Start midPASS end'); base dropped it. Corpus: dynamic-pseudo-insertion-001 web 279 -> 0, android 274 -> 96, ios 273 -> 5. Test: 3 of 6 fail with the change reversed."
+  },
+  {
+   "unit": "U10-pseudo-inset",
+   "verdict": "DEFECT",
+   "executed": "Corpus: anchor-fixed-pos-descendant 200 -> 0 px on android and ios. Temporary tests in the tree (restored): `inset:0; bottom:10px` -> Kotlin bottom 10, Swift bottom 0; `top:7px; inset:0` -> Kotlin top 0, Swift top 7. Twins differ in both orders and the note's limit is stated wrongly. Three other documents with 'inset' unchanged on Android."
+  },
+  {
+   "unit": "U11-column-wrap-item-height",
+   "verdict": "DEFECT",
+   "executed": "Corpus: align-self-016 android 20691 -> 691, ios 20504 -> 504; 7 other wrapping-column pages unchanged on Android. Own page zz-colwrap.html, drawn on Android with rule T5 on and off and on iOS: align-self:start case right (120x40); a stretching item gets 120x40 where Chrome has 200x40 (before 120x20, so nearer but the written width is wrong); twins agree."
+  },
+  {
+   "unit": "U12-slanted-word-beside-br",
+   "verdict": "HOLDS",
+   "executed": "Own page zz-embr.html: slanted words in three lines and an <em> that spans a <br> are slanted on web and Android as in Chrome (base: upright); a paragraph with a bold word loses its slanted word too, logged. Corpus: skip-spaces-001 web 534 -> 0, android 4813 -> 4473, ios 3240 -> 2830. Test: 1 of 9 fails with the change reversed."
+  },
+  {
+   "unit": "U13-empty-image-source",
+   "verdict": "HOLDS",
+   "executed": "Corpus: block-max-height-004 web 252 -> 0 px; android 3639 -> 3639 and ios 3022 -> 3022, pictures unchanged. Own page zz-img.html checked at document level only: `src=\"\"` now on the wire for <img>, absent for <img> without src; no picture of my own judged, because the reference pipeline pins image sizes. Test: 1 of 15 fails with the change reversed."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U5-flex-children-are-items",
+   "defect": "On iOS a flex or grid box with text after or between element children is drawn out of order: the own text is painted as one piece first. The base document drew the right order.",
+   "repro": "pages/zz-flex.html, `<div style=\"display:flex;gap:20px\">A <span>B</span> C <b>D</b></div>`: zx.sh + conv.sh, then mac.sh with lane and base documents. Chrome and Android 'A B C D'; iOS base 'A B C D'; iOS lane 'A C  B  D' (grid and column rows likewise). Sheet s-ios-flex.png.",
+   "where": "tools/titan/extract-fixture.mjs holdsInlineItems (the split); missing SwiftUI twin of runtimes/compose/.../layout/flexbox/FlexOwnTextItems.kt"
+  },
+  {
+   "unit": "U2-joined-arabic-runs",
+   "defect": "joinTouchingRuns moves the letters of an inline box that has its own component into the joined run and keeps only the colour, so visibility:hidden letters are painted and opacity is lost.",
+   "repro": "pages/zz-rtl4.html `<div dir=rtl>\u0627\u0628<span style=\"color:red;visibility:hidden\">\u062c\u062f</span></div>`: Chrome and base show only '\u0627\u0628', lane paints '\u062c\u062f' in red (s-rtl4.png). pages/zz-rtl3.html row 2, `opacity:.3`: Chrome and base faint, lane full red (s-rtl3.png).",
+   "where": "tools/titan/bidi-joined-runs.mjs `touches` / joinTouchingRuns (parts of another owner are joined on font and colour alone)"
+  },
+  {
+   "unit": "U10-pseudo-inset",
+   "defect": "Swift reads the declarations in sorted key order, so `inset` and a side longhand resolve differently from Kotlin and from CSS; the note's limit ('a longhand always beats inset') is false for `bottom`.",
+   "repro": "Temporary tests added to PositionedPseudoTest.kt and PositionedPseudoTests.swift, run through the queue, then restored: `inset:0; bottom:10px` -> Kotlin Bottom 10, Swift bottom 0; `top:7px; inset:0` -> Kotlin Top 0, Swift top 7. Logs kt-inset.log, sw-inset.log.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/content/PseudoBoxBridge.swift (`for prop in decls.keys.sorted()`, case \"inset\"); _note.md U10 'Limit'"
+  },
+  {
+   "unit": "U3-closed-details",
+   "defect": "A closed <details> that is not a top-level component is not closed and nothing is logged; the comment says every closed one is reduced. Its hidden content is still drawn on both natives.",
+   "repro": "pages/zz-details2.html (details in a div, an li, a section, an open details): lane fixture keeps 'hidden A'..'hidden D', log has no '[closed details]'. pages/zz-details.html: Android and iOS draw 'hidden three' under 'InnerClosed' (s-ios.png); Chrome hides it.",
+   "where": "tools/titan/closed-details.mjs (WeakSet of noted components) against extract-fixture.mjs child copies `{ id: childId, ...childCmp }`"
+  },
+  {
+   "unit": "U3-closed-details",
+   "defect": "A right-to-left closed summary (bidi-baked) on Android: a small glyph on a row of its own at the left, and the summary text one row lower than before. iOS keeps the text on its row; Chrome has the triangle at the right.",
+   "repro": "pages/zz-details.html last line `<details dir=\"rtl\"><summary>Rtl</summary>hidden eight</details>`: droid.sh with base and lane documents, sheet s-a-details-low.png; iOS in s-ios.png.",
+   "where": "tools/titan/closed-details.mjs closeOne (list-item declarations put on a summary the bidi bake already positioned); Compose marker path for a summary without own text"
+  },
+  {
+   "unit": "U11-column-wrap-item-height",
+   "defect": "Low: the rule writes Width = fit-content of the line also for an item that stretches, where the used width is the line's; `AlignSelf` is listed under 'change no size here'. Not worse than before, but the written width is wrong.",
+   "repro": "pages/zz-colwrap.html row 1 (item without align-self, two 60x20 left floats, other item 200 wide, container 100): Chrome 200x40; Android and iOS lane 120x40; Android with T5 switched off 120x20. Sheet s-colwrap3.png.",
+   "where": "runtimes/compose/.../layout/flexbox/ColumnWrapItemSize.kt `resolved` and PAINT; twin ColumnWrapItemSize.swift"
+  }
+ ],
+ "shouldKnow": [
+  "Blast radius re-derived: all 1435 pages extracted with base and lane code in my own mirrors; 14 test fixtures differ, exactly the wire list of carriers.json. A 15th difference (css-transforms/backface-visibility-hidden-animated-001) is a flaky base bail under load, identical in two reruns per arm.",
+  "Five reference fixtures change too (one of a non-carrier, css-pseudo/before-as-flex-container__ref); reference fixtures do not enter the documents, so no picture moves.",
+  "The note's native numbers reproduce exactly on my own droid.sh and mac.sh runs for all 16 native carriers.",
+  "boundary-shaping-009 on Android: the picture is really nearer to the reference although the score fell. Rows 5-8 now join and no longer overlap; the wider Android Arabic font makes the joined word about 17 px longer to the right. Rows 1-4 unchanged.",
+  "direction-upright-002 on the natives, what a repair needs: the own-text pieces of a flex box made items before the axes are turned (VerticalFlexAxes.turned returns early for a box with own text), a SwiftUI twin of FlexOwnTextItems, the writing mode read as inherited from the parent, and text-orientation: upright forcing the used direction to ltr.",
+  "WordBox also reaches css-overflow/line-clamp/block-ellipsis-022, which is not on carriers.json; its Android picture is unchanged, iOS not drawn by me.",
+  "Older defect seen, not this lane: a counter reset nested inside a container gives '1 / 13.1' where Chrome gives '102 / 13.102' (base gives 53); the nested-pop of the scope model.",
+  "Older defect seen, not this lane: a lam-alef ligature over a component boundary loses its alef in the bidi bake (word drawn '\u0627\u0644\u0633\u0644\u0645'), base and lane alike.",
+  "U6: the extractor now wraps every inline-block, inline-flex and inline-grid box into the body line, but the natives fold only a one-word box without style; other boxes stack as before, on Android with a 4 px leading space before the text pieces.",
+  "U7: a top-level box with a declared width still gets the max-content wrapper on web (Chrome wraps its floats, the harness does not), as before the lane.",
+  "U4 and U13 were checked on corpus documents, pictures and tests only; no counter-example page of my own was judged for them.",
+  "No scratchpad path, stray file or test-specific code found in the diff; every unit's node test fails with that unit's tooling change reversed.",
+  "Report: (lost with the restart) check-L6-page-reader/report.md"
+ ],
+ "treeClean": true
+}

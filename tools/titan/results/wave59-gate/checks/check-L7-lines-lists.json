@@ -1,0 +1,89 @@
+{
+ "lane": "L7-lines-lists",
+ "verdicts": [
+  {
+   "unit": "U1 hyphen points (iOS)",
+   "verdict": "DEFECT",
+   "executed": "16 own words in a 4.5ch box with hyphens:auto (documents wpt__zz__hyph, hyph2, hyph3), drawn by the Mac replay with the base code and with the lane code, hidden Chrome as judge. 9 words identical in all three; 5 improved (strengths, understanding, communication, responsibility, representative lose the nonsense cuts); 2 that were equal to Chrome are now wrong (international, extraordinary). Dictionary asked directly (hy3.swift): international -> [2], extraordinary -> [2], ternational -> [3,5,9]."
+  },
+  {
+   "unit": "U2 raised letter (iOS + Android)",
+   "verdict": "HOLDS",
+   "executed": "Android carriers redrawn on the private emulator: text-decoration-color 15778 -> 5214 pixels unlike the reference, exactly the note's number; 5 sup/sub pages unchanged. Both twins read. Kotlin InlineSpanContentTest and ShiftedSpanLineGrowth tests pass with the corpus present. One comment claims more than the code does (see shouldKnow)."
+  },
+  {
+   "unit": "U3 line strut (both)",
+   "verdict": "HOLDS",
+   "executed": "Chrome probe: empty inline-block 1x50 gives a 55 px line with baseline at 50, a 10 px one grows nothing. 5 own documents (struts of 10, 30, 70 px, none, two on one line) on iOS replay and Android against Chrome: 4 exact on both, base code did not grow the line. Two struts on one line: not grown on either platform, same as before the lane."
+  },
+  {
+   "unit": "U4 marker ends line (both)",
+   "verdict": "HOLDS",
+   "executed": "Chrome measured: an empty floated inside-item is as wide as '1.' without the trailing space, a string marker 'x ' is 8 px, a disc 22 px, which is what both twins compute. 8 cssom pages and counter pages unchanged on Android (21 risky passing pages redrawn, 0 changed). name-case-sensitivity 2131 -> 1842 reproduced. Picture opened."
+  },
+  {
+   "unit": "U5 item fills its list (iOS)",
+   "verdict": "HOLDS",
+   "executed": "Own full replay of all documents on the final code: no list page outside carriers.json changes. Carrier picture opened and compared with the reference. Code read (ListMarkerRow.takesWidth)."
+  },
+  {
+   "unit": "U6 baseline row: rule and Mac replay",
+   "verdict": "HOLDS",
+   "executed": "Chromium rule checked in hidden Chrome on 48 size x line-height x font cases: 0 differences from floor(rounded ascent + half-leading). Own document of 12 fractional size / line-height blocks with underlines: 30 of 30 rows equal Chrome with the lane, 17 of 30 off by 1-2 rows with the base code. Own full replay: 102 pictures change, nothing worse than the base replay except line-clamp-001..004 (+28..40 px), discard-multicol-003 (+6), display-inline-dynamic-001 (+4), contain-content-004 (+1). LineBaselineTests pass."
+  },
+  {
+   "unit": "U6 on the simulator",
+   "verdict": "NOT-CHECKED",
+   "executed": "Cannot be run (simulator is banned). By reading plus a logging build (removed again): the step reads plain layout arithmetic (25 px in 31.25 -> 24.625, 24 in 30 -> 23.5, 84 in 105 -> 84.5), nothing in it depends on the Mac, so the step is expected to fire on the simulator on the same labels, including the about 35 replay-only pages. Row-by-row comparison of 6 pages (rows-lists.txt) shows device and Mac draw the same fractional baseline on different rows for plain labels. Replaying the base code at display scale 2 and 3 moves the pictures further from the device (armenian-007: 4000 -> 5774 pixels), so no replay setting imitates it. Outcome on the device not established; below even odds that the 31.25 px list pages stay untouched."
+  },
+  {
+   "unit": "U7 root margin fraction (iOS)",
+   "verdict": "HOLDS",
+   "executed": "Own headings h1, h2, h4, h5, h6, a short h3 and two h3 in a row on the replay against Chrome: the first underline row below the heading equals Chrome in all 7; base code was one row off for h5 (110 vs 111) and for the double h3 (184 vs 183). UABlockMarginFontBasisTests pass. Simulator effect shares the open question of U6."
+  },
+  {
+   "unit": "U8 monospace CJK baseline (Android)",
+   "verdict": "HOLDS",
+   "executed": "Carrier hanging-punctuation-block-bound-001 redrawn: 11820 -> 5069, the note's number. SystemFaceLineTest passes. Code read (MONOSPACE 1901/2048 and 483/2048 in SystemFaceLine.firstFont). No own counter-example: local Chrome has no pinned monospace face to judge with."
+  },
+  {
+   "unit": "U9 heading root end (Android harness)",
+   "verdict": "HOLDS",
+   "executed": "Six own headings (h1, h2, h4, h5, h6, short h3) on the emulator: first row below equals Chrome. Two h3 in a row: 182 against Chrome's 183 (base would give 184), so one row high instead of one row low. HeadingRootEndTest and UaBlockMarginsTest pass. 21 risky passing pages unchanged."
+  },
+  {
+   "unit": "U10 exact font size (iOS)",
+   "verdict": "HOLDS",
+   "executed": "Own probe test, 5 fonts x 12 fractional sizes plus wrapped cases (widths.txt): .custom(name, size:) rounds (18.72 drawn as 19: 560 px against 551.4 measured), Font.css draws the measured width within the 1 px ceiling, and a frame of ceil(measured) keeps one line in every case. Own document of 4 wrapped fractional-size paragraphs: every line breaks where Chrome breaks, rows equal; base code 1-4 px off. ExactFontSizeTests pass."
+  },
+  {
+   "unit": "Swift tests that need the corpus",
+   "verdict": "HOLDS",
+   "executed": "wave58-final copied (cp -cR) into the tree, whole Swift suite on Catalyst through the queue: 3069 tests, 1 skipped, 1 failed: BackgroundImageURLTests.testPercentEncodedDataURIDecodes (cache identity assertion, code the lane does not touch). Corpus-dependent tests ran and pass. A rerun of the failing class was queued and given up before it ran, so 'flaky' is a reading, not a result. Kotlin lane tests with the corpus: BUILD SUCCESSFUL."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U1 hyphen points (iOS)",
+   "defect": "A regression: a long word for which the system dictionary gives only the first break point now overflows unbroken after that point. Before the lane the rest of a cut word was looked up again and broke as in Chrome. 'international': Chrome in/ter/na/tion/al, base code the same, lane 'in' + 'ternational' running out of the box. 'extraordinary': Chrome ex/tra/ordi/nary, base the same, lane 'ex' + 'traordinary'. The dictionary returns [2] for both whole words and [3,5,9] for 'ternational'; the lane never asks for the rest. The same change repairs 5 other words, so the fix must keep that (for example: use the whole-word points, and look the rest up only when the whole word gave none past the cut).",
+   "repro": "bash (lost with the restart) mac.sh (lost with the restart) trees/L7-lines-lists <out> (lost with the restart) check-L7-lines-lists/hy-stems.txt (lost with the restart) check-L7-lines-lists/ir ; the same with ~/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf as the tree. Documents: (lost with the restart) check-L7-lines-lists/ir/per-test-ir/wpt__zz__hyph.json, wpt__zz__hyph2.json, wpt__zz__hyph3.json. Chrome | base | lane side by side: (lost with the restart) check-L7-lines-lists/hyph-sheet.png and (lost with the restart) check-L7-lines-lists/hyph-sheet2.png. Dictionary answers: swift (lost with the restart) check-L7-lines-lists/hy3.swift",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/GreedyLineBreaker.swift, split (the !word.isRest guard), with WordBreakOpportunities.tail"
+  }
+ ],
+ "shouldKnow": [
+  "U6/U7 on the simulator is the open risk of this lane. The note says 'on the device nothing should move' on the about 35 replay-only pages; nothing measured supports that. The number the step reads is layout arithmetic that is the same on Mac and simulator, so the step should fire there too (-0.625 px on every 25 px list item, -0.5 on 24 px in 30 and on the 84 px lines). A label that starts on a whole pixel lands exactly on Chromium's row afterwards (safe). A label that starts on a fraction (list items after the first in 31.25 px lists, anything below a root margin U7 now keeps fractional) keeps a fractional baseline 0.5-0.6 px higher than today; the device pictures behave as if the simulator cuts such fractions off, in which case two of every four list items go one row HIGH on pages that pass today. Probe on the simulator before the gate: css-counter-styles/armenian/css3-counter-styles-007 (items 3, 4, 7, 8), block-ellipsis-003, text-decoration-dotted-001, counter-list-item. Font files are not the risk: the Mac has no Inter of its own and the replay registers the app's files.",
+  "U9 (Android): two headings one after the other get the correction twice, so what follows stands one row high (own document: 182 against Chrome's 183; before the unit it was one row low). The corpus has no such page.",
+  "U3: two struts on one line are not handled on either native (own document: text at row 19, Chrome 83). Unchanged from before the lane; the twins agree.",
+  "U10 covers the label's own font only. ScriptFallbackFonts.font(for:size:), TypographyApplier (declared face), ListMarkerSymbol and UAWidgetView still use .custom(name, size:), which rounds: a CJK or Armenian run inside an 18.72 px heading is still drawn at 19 px. Not new, but the commit title says more than the code does. The branch for a non-default text size is untested and cannot be tested on Catalyst, as the note says.",
+  "Comment claims more than the code (U2, Android InlineSpanContent): the removed 'named limitation' said the raise is wrong for hosts in system serif or monospace and for script-fallback faces; that is still true, because only document fonts are looked up and everything else gets Inter's ascent. The new comment says 'of the face the paragraph is drawn in'.",
+  "Stale comment: UABlockMargin.swift says 'The Kotlin harness table still rounds'; after U9 rootStackMargin no longer rounds (only uaBlockMargins does).",
+  "Own full replay of the final code: 102 pictures change (note says 108). 8 of them are not in carriers.json and are replay noise (gradients, appearance, backdrop-filter-clip-rect, nth-child-of-attr-largedom; no visible difference). No carrier is missing.",
+  "Replay scores of line-clamp-001..007, inset-orthogonal-block-001 and block-ellipsis-032 are lower than the device's because the Mac's serif lines are 33 px apart and the device's 32; opened line-clamp-002, first line is on Chrome's row. Not a lane defect, but these numbers cannot be read as a forecast.",
+  "I did not remove fixes to watch tests fail: the note states for every unit that this was seen. The whole Compose suite with the corpus was not run (only the lane's classes).",
+  "One Swift test outside the lane failed once in the whole-suite run (BackgroundImageURLTests.testPercentEncodedDataURIDecodes, 'same object from the cache'); not rerun.",
+  "No scratchpad path, stray file or test-specific branch found in the diff; corpus page names occur only in comments and test fixtures.",
+  "The build queue refused jobs for a few minutes around 16:35 with 'only 12 GB free'; disk was back at 29 GB at 16:42. Other lanes may have lost builds in that window.",
+  "Report: (lost with the restart) check-L7-lines-lists/report.md. Row tables: (lost with the restart) check-L7-lines-lists/rows-lists.txt. Scale experiment: (lost with the restart) check-L7-lines-lists/ds-table.txt."
+ ],
+ "treeClean": true
+}
