@@ -45,6 +45,7 @@ import { rootPseudoPlacementStyle, rootWritingModeSuppression } from './RootPseu
 // wave-32 lane R: the wire `meta.runs` → an ordered render plan over the
 // composed children (the inline anonymous-run box) — see InlineRuns.ts.
 import { resolveRuns } from './InlineRuns';
+import { uprightDirection, type InlineFlow } from '../engine/typography/UprightDirection';
 import { measuredPassProps } from './MeasuredPasses';
 import { clampedBoxStyle } from '../engine/typography/LineClampApplier';
 // wave-52 lane L6 (T3): the wire `meta.markerText` → a `<string>`
@@ -79,6 +80,8 @@ export interface NodeRendererProps {
    *  it picks the baked marker's form (bakedMarkerPlan). Never reaches the
    *  DOM. */
   inheritedListStylePosition?: string;
+  /** wave 58 L20: the parent's writing mode, text orientation and direction (UprightDirection.ts). */
+  inheritedFlow?: InlineFlow;
 }
 
 /**
@@ -87,7 +90,7 @@ export interface NodeRendererProps {
  * uniformly at every composition depth.
  */
 export function NodeRenderer(
-  { node, depth = 0, options, inheritedListStyleType, inheritedListStylePosition }: NodeRendererProps,
+  { node, depth = 0, options, inheritedListStyleType, inheritedListStylePosition, inheritedFlow }: NodeRendererProps,
 ): ReactElement | null {
   // The component under render — the only wire input besides children.
   const component = node.component;
@@ -156,6 +159,8 @@ export function NodeRenderer(
     // Last of all: a removed marker beats whatever type the item resolves to.
     ...(markerSuppression(component.pseudos?.marker, styles.display, component.meta?.sourceTag) ?? {}),
   } as CSSProperties;
+  const upright = uprightDirection(styleProp as Record<string, unknown>, inheritedFlow);
+  if (upright.style) Object.assign(styleProp, upright.style);
 
   // Element choice: lowercase the trusted wire tag, then let the skin
   // (or the production default policy) map it to an element name.
@@ -317,6 +322,7 @@ export function NodeRenderer(
         // inherited).
         inheritedListStyleType: effectiveListStyleType,
         inheritedListStylePosition: effectiveListStylePosition,
+        inheritedFlow: upright.flow,
       });
     };
     // ── wave-32 lane R: the inline anonymous-run box ────────────────────
