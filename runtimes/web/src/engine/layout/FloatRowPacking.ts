@@ -169,6 +169,9 @@ export function floatRunWrapperStyle(strutted: boolean): CSSProperties {
   return {
     display: 'flow-root',                                            // contain own floats (§10.6.7)
     width: 'max-content',                                            // never wrap mid-run (P4)
+    // Wave 59 (L9): the run is a LEFT one; in a right-to-left block a narrow block
+    // stands at the right (CSS 2.1 §10.3.3). Without effect left-to-right.
+    marginRight: 'auto',
     ...(strutted ? { minHeight: `${FLOAT_ROW_STRUT_PX}px` } : {}),   // br line-box strut (P6)
   };
 }

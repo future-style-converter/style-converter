@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -52,6 +53,8 @@ internal fun FloatRowLayout(
     strutted: Boolean,
     rightPacked: Boolean = false,
     wrapAtContainer: Boolean = false,
+    /** Wave 59: which members float right, when both sides are there (FloatMixedRow). */
+    rights: List<Boolean> = emptyList(),
     content: @Composable () -> Unit,
 ) {
     Layout(content = content, modifier = Modifier) { measurables, constraints ->
@@ -73,8 +76,11 @@ internal fun FloatRowLayout(
         val available =
             if (wrapAtContainer && constraints.hasBoundedWidth) constraints.maxWidth.toDouble()
             else Double.POSITIVE_INFINITY
+        val mixed = rights.any { it }
         val plan =
-            if (rightPacked) FloatRowPacking.layoutEnd(widths, heights, available, strutPx)
+            if (mixed) FloatMixedRow.layout(rights, widths, heights,
+                line = if (constraints.hasBoundedWidth) constraints.maxWidth.toDouble() else null, strutPx)
+            else if (rightPacked) FloatRowPacking.layoutEnd(widths, heights, available, strutPx)
             else FloatRowPacking.layout(widths, heights, available, strutPx)
         // Report a size the parent block flow can live with (the exact
         // absposReportedAxis coercion): the flow geometry of following
@@ -86,8 +92,10 @@ internal fun FloatRowLayout(
         // plan extent, offset below) anchor at the containing block's
         // right edge (§9.5.1 rule 1 mirrored); left runs and unbounded
         // right runs keep the bare-extent report byte-identically.
+        // Wave 59 (L9): so does a left run in a right-to-left block, whose own
+        // start edge is the right one.
         val reportedW =
-            if (rightPacked && constraints.hasBoundedWidth) constraints.maxWidth
+            if ((rightPacked || layoutDirection == LayoutDirection.Rtl) && constraints.hasBoundedWidth) constraints.maxWidth
             else plan.width.roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth)
         val reportedH = plan.height.roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
         layout(reportedW, reportedH) {

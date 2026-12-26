@@ -51,7 +51,7 @@ internal fun ClearanceZeroFlow(content: @Composable () -> Unit) {
             .coerceIn(constraints.minWidth, constraints.maxWidth)
         layout(width, 0.coerceAtLeast(constraints.minHeight)) {
             // Place at the flow slot's origin; a float:right child's own
-            // TopEnd alignment wrapper (floatEndAlignment) already parks
+            // TopEnd alignment wrapper (FloatSide) already parks
             // its ink at the right edge inside the measured box.
             placeables.forEach { it.place(0, 0) }
         }

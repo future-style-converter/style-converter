@@ -53,6 +53,10 @@ enum FloatRowPacking {
         /// Wave 58: a float whose width the unbounded measure of a run cannot
         /// change, see `hasFixedWidth`.
         var fixedWidth = false
+        /// Wave 59: a declared width that needs the containing block (FloatMixedRow).
+        var relativeWidth = false
+        /// Wave 59: what stops two sides from sharing a row (FloatMixedRow.clearing).
+        var clearing = FloatMixedRow.Clearing.none
 
         // Explicit init with wave-20 defaults so every wave-19 call site
         // (and its pinned constructors) is byte-compatible — Swift's
@@ -147,6 +151,8 @@ enum FloatRowPacking {
         // P11: true when the run packs right-to-left from the containing
         // block's right edge (§9.5.1 rule 1 mirrored, wave-20 W3).
         let rightRun: Bool
+        // Wave 59: the right floats of a run that has both sides (FloatMixedRow).
+        var rights: Set<Int> = []
 
         // Explicit init with a wave-20 default so wave-19 pinned Segment
         // constructions stay source- and value-compatible.

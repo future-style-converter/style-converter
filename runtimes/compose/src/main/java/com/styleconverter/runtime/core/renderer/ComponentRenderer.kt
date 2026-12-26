@@ -2483,7 +2483,10 @@ object ComponentRenderer {
                 // A-w 0.406/55% px; PW_Layout_Typography_04 A-w 0.356 —
                 // iOS shared the same at-left gap, i-A 0.95). float:left/
                 // inline-start is the block default → no wrapper needed.
-                ?: floatEndAlignment(effectiveProperties)
+                // Wave 59 (L9): its own sides in a right-to-left block (FloatSide).
+                ?: com.styleconverter.runtime.layout.FloatSide.alignment(effectiveProperties,
+                    rtl = (if (direction == TextStyleApplier.DirectionMode.RTL) layoutDirection
+                        else LocalLayoutDirection.current) == LayoutDirection.Rtl)
         }
         val selfAlignedContent: @Composable () -> Unit =
             if (blockSelfAlignment != null) {
@@ -3862,7 +3865,8 @@ object ComponentRenderer {
                 // side-effect-free), so the suppression decision above and the
                 // consumption decision further down can never disagree.
                 if (LocalWptCaptureMode.current) {
-                    if (blockFloatSegments(component.children, component.properties) != null) return@run null
+                    if (blockFloatSegments(component.children, component.properties, com.styleconverter.runtime.layout
+                            .LocalFloatClearancePlan.current) != null) return@run null
                     if (blockInlineAtomSegments(component.children) != null) return@run null
                 }
                 // Wave 57 (L9 U7): the space between two blocks makes no line.
@@ -4322,7 +4326,8 @@ object ComponentRenderer {
                 // so its block child loop stays byte-identical.
                 val floatSegments =
                     if (LocalWptCaptureMode.current)
-                        blockFloatSegments(component.children, component.properties)
+                        blockFloatSegments(component.children, component.properties,
+                            com.styleconverter.runtime.layout.LocalFloatClearancePlan.current)
                     else null
                 // Wave-20 W3 — inline-level atom flow (css-ui widget rows):
                 // only consulted when no float plan exists, same capture
@@ -4349,6 +4354,7 @@ object ComponentRenderer {
                                 // P12/P13 — right runs take the mirrored
                                 // packing + right-edge anchoring.
                                 rightPacked = seg.rightRun,
+                                rights = seg.indices.map { it in seg.rights },
                                 // Wave 56 (L13 U2) — the body's own float row
                                 // wraps at the body width (§9.5.1 rule 7).
                                 wrapAtContainer = com.styleconverter.runtime.layout
@@ -4360,13 +4366,14 @@ object ComponentRenderer {
                                 // chains; the adapter owns geometry.
                                 // Wave-20 W3: placement is the PACKER's —
                                 // suppress the per-child block self-
-                                // alignment wrapper (floatEndAlignment's
+                                // alignment wrapper (FloatSide's
                                 // TopEnd fallback, ~2280 below) for RIGHT
                                 // run members so the box is never aligned
                                 // twice. Left runs keep the wave-19
                                 // composition byte-identically (their
                                 // fallback is null anyway).
-                                if (seg.rightRun) {
+                                // (Wave 59: not in a right-to-left block, FloatSide.)
+                                if (seg.rightRun || seg.rights.isNotEmpty() || LocalLayoutDirection.current == LayoutDirection.Rtl) {
                                     CompositionLocalProvider(
                                         LocalSelfAlignmentHandled provides true
                                     ) {
@@ -5915,34 +5922,19 @@ object ComponentRenderer {
     }
 
     /**
-     * CSS 2.1 §9.5 float → block-level end alignment, or null when the box
-     * doesn't float rightward. Pure + internal for the JVM pinning suite.
-     * Reads the Float longhand through FloatExtractor (the single owner of
-     * float/clear keyword parsing) so `right` and the logical `inline-end`
-     * (LTR → right, css-logical-1 §2.1) share one mapping.
-     */
-    internal fun floatEndAlignment(properties: List<IRProperty>): Alignment? {
-        val cfg = com.styleconverter.runtime.layout.FloatExtractor
-            .extractFloatConfig(properties.map { it.type to it.data })
-        return when (cfg.float) {
-            com.styleconverter.runtime.layout.FloatValue.RIGHT,
-            com.styleconverter.runtime.layout.FloatValue.INLINE_END -> Alignment.TopEnd
-            else -> null
-        }
-    }
-
-    /**
      * Wave-19 lane FLOAT — the block child loop's float-run plan, or
      * null when the sibling list contains no packable run (the common
      * case: the caller then keeps the frozen per-child loop verbatim).
      * Pure over the IR + internal for the JVM pinning suite. Facts come
      * from FloatExtractor (the single owner of float/clear keyword
-     * parsing — same reader floatEndAlignment uses) and feed the shared
+     * parsing — same reader FloatSide uses) and feed the shared
      * FloatRowPacking.segment twin (pins P1/P2).
      */
     internal fun blockFloatSegments(
         children: List<IRComponent>,
-        containerProperties: List<IRProperty> = emptyList()
+        containerProperties: List<IRProperty> = emptyList(),
+        // Wave 59: a clearance plan places these floats itself (a multicol strip, §9.5.2).
+        clearance: com.styleconverter.runtime.layout.FloatClearancePlan? = null,
     ): List<com.styleconverter.runtime.layout.FloatRowPacking.Segment>? {
         // Wave-20 W3: the container's own Direction keyword decides how
         // the LOGICAL float/clear members map to physical sides
@@ -5964,11 +5956,18 @@ object ComponentRenderer {
                 hasChildren = !child.children.isNullOrEmpty(),
                 // css-logical mapping per the container's direction.
                 rtl = rtl,
-            ).copy(lineBreak = child.role == "line-break", fixedWidth = com.styleconverter.runtime.layout.FloatRowPacking.hasFixedWidth(child.properties))
+            ).let {
+                val fixed = com.styleconverter.runtime.layout.FloatRowPacking.hasFixedWidth(child.properties)
+                it.copy(lineBreak = child.role == "line-break", fixedWidth = fixed,
+                    relativeWidth = !fixed && child.properties.any { p -> p.type == "Width" },
+                    clearing = com.styleconverter.runtime.layout.FloatMixedRow.clearing(child))
+            }
         }
         // Segment once; only return a plan when a run actually exists so
         // run-free containers never leave the frozen loop.
-        val segments = com.styleconverter.runtime.layout.FloatRowPacking.segment(facts)
+        val oneSided = com.styleconverter.runtime.layout.FloatRowPacking.segment(facts)
+        val planned = children.any { clearance?.adjustments?.containsKey(it.id) == true }
+        val segments = if (planned) oneSided else com.styleconverter.runtime.layout.FloatMixedRow.joined(oneSided, facts)
         return if (segments.any { it.isRun }) segments else null
     }
 

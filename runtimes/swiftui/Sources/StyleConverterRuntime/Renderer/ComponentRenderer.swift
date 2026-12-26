@@ -46,6 +46,8 @@ public struct ComponentRenderer: View {
     // ContainingBlock.swift for the full rationale.
     @Environment(\.containingBlockWidth) private var containingBlockWidth
     /// Wave 58 (L3 U1): where an outer multicol's column edges cut this box.
+    /// The direction of the box around this one (its own applies inside applyStyle).
+    @Environment(\.layoutDirection) private var outerDirection
     @Environment(\.multicolNestedCuts) private var multicolNestedCuts
 
     // Wave 9 — the HEIGHT twin of the channel above (CSS 2.1 §10.5):
@@ -1636,15 +1638,15 @@ public struct ComponentRenderer: View {
             // scale half of float semantics (no sibling wrap-around).
             // left/inline-start floats already sit at the left edge in
             // this block-flow renderer, so they need no wrap.
-            let fl = style.layout7?.float
             // Wave 7 (#33) — attach the interaction listeners on the
             // finished box. Gated per condition: a component without
             // hover/active/focus buckets attaches NOTHING (identity
             // branches inside InteractionBridge), keeping the
             // pre-wave-7 view hierarchy for the whole static corpus.
             Group {
-                if fl == .right || fl == .inlineEnd {
-                    positioned.frame(maxWidth: .infinity, alignment: .topTrailing)
+                // Wave 59 (L9): in a right-to-left block the left float needs it (FloatSide).
+                if let side = FloatSide.alignment(style.layout7?.float, rtl: outerDirection == .rightToLeft) {
+                    positioned.frame(maxWidth: .infinity, alignment: side)
                 } else {
                     positioned
                 }
@@ -3679,10 +3681,16 @@ public struct ComponentRenderer: View {
                                              rtl: rtl)
             fact.lineBreak = child.meta?.role == "line-break"
             fact.fixedWidth = FloatRowPacking.hasFixedWidth(child.properties)
+            fact.relativeWidth = !fact.fixedWidth && child.properties.contains { $0.type == "Width" }
+            fact.clearing = FloatMixedRow.clearing(child)
             return fact
         }
         // Segment once; only a plan with an actual run leaves the VStack.
-        let segments = FloatRowPacking.segment(facts)
+        let oneSided = FloatRowPacking.segment(facts)
+        // Wave 59: a clearance plan places these floats itself (a multicol strip, §9.5.2).
+        let placed = clearanceScopePlan?.adjustments ?? [:]
+        let planned = children.contains { placed[$0.id] != nil }
+        let segments = planned ? oneSided : FloatMixedRow.joined(oneSided, facts: facts)
         return segments.contains(where: { $0.isRun }) ? segments : nil
     }
 
