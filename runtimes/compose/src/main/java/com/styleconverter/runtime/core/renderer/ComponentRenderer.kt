@@ -1165,6 +1165,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.layout.TextControlLine::resolve)
                     // Wave 58 (L29 U5) — the native look, or the box the author styled.
                     .let(com.styleconverter.runtime.widgets.UAButtonBox::resolve)
+                    // Wave 59 (L1) — an absolute child of a multicol child belongs to this box.
+                    .let(com.styleconverter.runtime.columns.MulticolOverlayLift::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
@@ -2561,6 +2563,20 @@ object ComponentRenderer {
             com.styleconverter.runtime.columns.MulticolBoxFlowLayout.Render(
                 boxFlow, columnConfig, modifier, render = { RenderComponent(it) },
                 positioned = { RenderContent(component.copy(children = boxFlow.positioned), textColor, displayConfig) })
+            return
+        }
+        // Wave 59 (L1): absolute boxes in columns, cut with their containing block.
+        val placedPlan = com.styleconverter.runtime.columns.MulticolPlacedLayout
+            .rememberPlan(component, LocalWptCaptureMode.current)
+        if (placedPlan != null) {
+            val overlays = component.children.orEmpty().filter {
+                com.styleconverter.runtime.columns.MulticolPlacedValues(it.properties).isAbsolute
+            }
+            com.styleconverter.runtime.columns.MulticolPlacedLayout.Render(
+                placedPlan, modifier, render = { RenderComponent(it) },
+                positioned = if (overlays.isEmpty()) null else {
+                    { RenderContent(component.copy(children = overlays), textColor, displayConfig) }
+                })
             return
         }
         // Empty-container demotion — mirrors the web harness rule in

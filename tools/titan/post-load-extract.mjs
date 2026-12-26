@@ -170,6 +170,7 @@ import { authorStyleUrls } from './live-style-urls.mjs';
 import { layCaret } from './line-caret-bake.mjs';            // wave 58: a bar or underscore caret
 import { readLinkInk } from './ink-colours.mjs'; // wave 58: the colours a visited link is painted in
 import { dropAnchorAlignment, placeAnchoredBoxes } from './anchor-painted-places.mjs'; // wave 58 (L17)
+import { placeCutAnchoredBoxes } from './anchor-strip-places.mjs'; // wave 59: anchored boxes in columns
 import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -718,6 +719,7 @@ function inPageWalker(params) {
       // retro-bail shipped work on an untested premise.
       let anchorInsetDelta = null;
       const oof = cs.position === 'absolute' || cs.position === 'fixed';
+      if (oof) (window.__outOfFlow ??= {})[path.join('.')] = el;   // wave 59: anchor-strip-places.mjs measures some
       const anchorAligned = /anchor/i.test(cs.alignSelf) || /anchor/i.test(cs.justifySelf);
       // wave 58 (L17): a plain `justify-self: end` box is measured too, for a page that has a displaced anchored box
       // (anchor-painted-places.mjs). It never makes the page bail; a grid area is no padding edge, so none there.
@@ -1138,6 +1140,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   if (anchorGap3 && !placeAnchoredBoxes(snap3.records)) {
     return { status: 'bailed', reason: `anchor-inset-undeliverable (${anchorGap3})` };
   }
+  await placeCutAnchoredBoxes(page, snap3.records);
   // 5. Adopt the post-script tree, then bake the post-script state onto it —
   //    both structure AND state are now from the same settled live page.
   await readLinkInk(page, snap3.records);
@@ -2007,6 +2010,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     if (pseudo.status === 'bailed') {
       return { status: 'bailed', reason: pseudo.reason };
     }
+    await placeCutAnchoredBoxes(page, snap2.records);
     // Delivered — overlay + stamp. wave-21 collision fix: componentAtPath
     // reconstructs ids as `<stem>__N…`, so the stem must be the SAME
     // subdir-encoded fixtureStem() the fixture's ids were built from.

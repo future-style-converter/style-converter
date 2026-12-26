@@ -48,4 +48,6 @@ export function placeAnchoredBoxes(records) {
 export function dropAnchorAlignment(cmp, record) {
   if (!record.anchorPlaced) return;
   for (const name of ALIGNING) delete cmp.properties[name];
+  // wave 59: `block-size: 100%` of an anchor's area is another size in the ordinary containing block; the px is written.
+  if (record.stripPlaced) for (const name of ['inline-size', 'block-size']) delete cmp.properties[name];
 }

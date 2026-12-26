@@ -944,6 +944,9 @@ public struct ComponentRenderer: View {
         if wptCaptureMode, let unbroken = UnbrokenMembers.resolve(component) {
             // Wave 58 (L31) — a `nowrap` / `pre` piece of a line is unbreakable text.
             ComponentRenderer(component: unbroken)
+        } else if wptCaptureMode, let whole = MulticolOverlayLift.resolve(component) {
+            // Wave 59 (L1) — an absolute child of a multicol child belongs to this box.
+            ComponentRenderer(component: whole)
         } else if wptCaptureMode, let handed = ClampHandoff.resolve(component) {
             // (L31) — the block that holds a clamp's first lines draws its marker.
             ComponentRenderer(component: handed)
@@ -1583,6 +1586,8 @@ public struct ComponentRenderer: View {
                             positionedChildren(style: style,
                                                children: negativeZChildren)
                         }
+                        // Wave 59 (L1): from the padding edge, like the overlay (css-position-3 §3.1).
+                        .physicalPadding(AllBordersConfig.bandInsets(style.borderSides))
                     })
             // Lane IOS-COLLAPSE (CSS 2.1 §8.3.1) — the hoisted bands: a
             // first-top / last-bottom child margin that collapses THROUGH
@@ -1750,6 +1755,16 @@ public struct ComponentRenderer: View {
                 // The column is the containing block, not a box further out with a `max-height`.
                 .environment(\.verticalWrapLimit, nil)
                 .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
+        } else if let plan = multicolPlaced {
+            // Wave 59 (L1): absolute boxes cut with their containing block; the pieces are plain px boxes.
+            MulticolPlacedView(plan: plan)
+                .environment(\.gridStretchHeight, nil)
+                .environment(\.flexStretchWidth, nil)
+                .environment(\.wptBlockFlowFillWidth, nil)
+                .environment(\.marginCollapseOverride, nil)
+                .environment(\.containingBlockWidth, plan.width)
+                .environment(\.containingBlockHeight, nil)
+                .environment(\.verticalWrapLimit, nil)
         } else if let kind = gridKind {
             // Grid path — LazyVGrid / LazyHGrid / iOS 16 Grid.
             gridContainer(kind: kind, style: style, gap: gap)
@@ -3386,6 +3401,15 @@ public struct ComponentRenderer: View {
         else { return nil }
         return MulticolBoxTree.of(component, inherited: inheritedTextProperties) {
             PropertyTracker.logOnce(key: "multicol-box-flow-" + $0, message: "multicol: no box plan, " + $0)
+        }
+    }
+
+    /// Wave 59 (L1) — this container's columns when they hold absolute boxes that are cut with a box in them;
+    /// WPT capture only. A container that an outer column edge cuts keeps its rows of columns.
+    private var multicolPlaced: MulticolPlacedBoxes.Plan? {
+        guard wptCaptureMode, multicolNestedCuts[component.id] == nil else { return nil }
+        return MulticolPlacedBoxes.plan(component, inherited: inheritedTextProperties) {
+            PropertyTracker.logOnce(key: "multicol-placed-" + $0, message: "multicol: no plan for absolute boxes, " + $0)
         }
     }
 
