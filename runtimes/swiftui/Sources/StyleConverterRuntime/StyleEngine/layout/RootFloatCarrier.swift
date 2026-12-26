@@ -33,7 +33,19 @@ enum RootFloatCarrier {
         if keyword(kid, "Display") == "NONE" { return false }
         if let clear = keyword(kid, "Clear"), clear != "NONE" { return false }
         if kid.properties.contains(where: { sizes.contains($0.type) && percent($0.data) }) { return false }
-        return !kid.properties.contains(where: { axes.contains($0.type) })
+        return axisIsPlain(kid)
+    }
+
+    /// A float is placed by its CONTAINING BLOCK's writing mode (css-writing-modes-4 §7.5), so its own Direction does not
+    /// matter here. A vertical WritingMode makes an auto size a question of line length: both sizes must be known, the
+    /// rule RootFloatForest.hasOwnSize has.
+    private static func axisIsPlain(_ kid: IRComponent) -> Bool {
+        if (keyword(kid, "WritingMode") ?? "HORIZONTAL_TB") == "HORIZONTAL_TB" { return true }
+        return (length(kid, "InlineSize") && length(kid, "BlockSize")) || (length(kid, "Width") && length(kid, "Height"))
+    }
+
+    private static func length(_ c: IRComponent, _ type: String) -> Bool {
+        c.properties.last(where: { $0.type == type })?.data["px"]?.doubleValue != nil
     }
 
     /// One past the last root of the run of carriers and `isFloat` roots that starts at `from`;
@@ -92,7 +104,4 @@ enum RootFloatCarrier {
         "BoxSizing": ["CONTENT_BOX", "BORDER_BOX"], "OverflowX": ["VISIBLE"], "OverflowY": ["VISIBLE"],
     ]
     private static let sizes: Set<String> = ["Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize"]
-    /// Own axis wires. CSS places a float by its CONTAINING BLOCK's writing mode, so this is a
-    /// refusal of what is not modelled (the float's own content axis), not the CSS rule.
-    private static let axes: Set<String> = ["WritingMode", "Direction"]
 }

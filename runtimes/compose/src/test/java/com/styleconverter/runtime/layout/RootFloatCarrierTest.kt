@@ -2,8 +2,11 @@ package com.styleconverter.runtime.layout
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import com.styleconverter.runtime.core.renderer.SlotComposer
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -13,12 +16,13 @@ import org.junit.Test
 
 /**
  * Wave 58 (lane L8, U2) — pins for [RootFloatCarrier], RootFloatForest's shape
- * D: page-level boxes that only carry a float share the body's float line
+ * E: page-level boxes that only carry a float share the body's float line
  * (CSS 2.1 §9.5.1, §10.6.3). Swift twin: RootFloatCarrierTests.swift. Payloads
  * are VERBATIM wave57-final documents (key order and spacing aside).
  *
- * SEEN RED (this class alone, source restored after): the shape-D branch
- * dropped from RootFloatForest.rewrite → both "one float row" pins.
+ * SEEN RED (this class alone, source restored after): the shape-E branch
+ * dropped from RootFloatForest.rewrite → the name-case-sensitivity pin
+ * (last-baseline-001 is held by shape D, boxes without a property of their own).
  */
 class RootFloatCarrierTest {
 
@@ -49,6 +53,20 @@ class RootFloatCarrierTest {
         val block = RootFloatForest.rewrite(before).single()
         assertTrue(RootFloatForest.isFloatRow(block))
         assertEquals(2, block.children!!.size)
+    }
+
+    @Test
+    fun `the direction and writing mode of the float itself do not matter when its size is known`() {
+        // Chrome 155: rtl or vertical floats of ltr lists stand side by side. No corpus page has the shape: axis wires added.
+        fun with(vararg own: IRProperty) = roots(NAME_CASE).map { r ->
+            if (!RootFloatCarrier.carries(r)) r else r.copy(children = r.children!!.map { it.copy(properties = it.properties + own) })
+        }
+        val rtl = IRProperty("Direction", JsonPrimitive("RTL")); val vertical = IRProperty("WritingMode", JsonPrimitive("VERTICAL_RL"))
+        val size = listOf("Width", "Height").map { IRProperty(it, JsonObject(mapOf("px" to JsonPrimitive(40)))) }
+        assertEquals(1, RootFloatForest.rewrite(with(rtl)).size)
+        assertEquals(1, RootFloatForest.rewrite(with(vertical, *size.toTypedArray())).size)
+        // A vertical float of unknown size: refused, the lists stay stacked.
+        assertFalse(RootFloatCarrier.carries(with(vertical)[0]))
     }
 
     @Test

@@ -1,12 +1,13 @@
 //
 //  RootFloatCarrierTests.swift
 //  Wave 58 (lane L8, U2) — pins for RootFloatCarrier, RootFloatForest's shape
-//  D: page-level boxes that only carry a float share the body's float line
+//  E: page-level boxes that only carry a float share the body's float line
 //  (CSS 2.1 §9.5.1, §10.6.3). Kotlin twin: RootFloatCarrierTest.kt. Payloads are
 //  VERBATIM wave57-final documents (key order and spacing aside).
 //
-//  SEEN RED (these tests alone, source restored after): the shape-D branch
-//  dropped from RootFloatForest.rewrite → both "one float row" pins.
+//  SEEN RED (these tests alone, source restored after): the shape-E branch
+//  dropped from RootFloatForest.rewrite → the name-case-sensitivity pin
+//  (last-baseline-001 is held by shape D, boxes without a property of their own).
 //
 
 import XCTest
@@ -41,6 +42,23 @@ final class RootFloatCarrierTests: XCTestCase {
         XCTAssertEqual(out.count, 1)
         XCTAssertTrue(RootFloatForest.isFloatRow(out[0]))
         XCTAssertEqual(out[0].children?.count, 2)
+    }
+
+    /// Chrome 155: rtl or vertical floats of ltr lists stand side by side. No corpus page has the shape: axis wires added.
+    func testTheAxesOfTheFloatItselfDoNotMatterWhenItsSizeIsKnown() throws {
+        let page = try roots(Self.nameCase)
+        func with(_ own: [IRProperty]) -> [IRComponent] {
+            page.map { r in
+                guard RootFloatCarrier.carries(r) else { return r }
+                return r.withChildren((r.children ?? []).map { $0.withProperties($0.properties + own) })
+            }
+        }
+        let vertical = IRProperty(type: "WritingMode", data: .string("VERTICAL_RL"))
+        let size = ["Width", "Height"].map { IRProperty(type: $0, data: .object(["px": .double(40)])) }
+        XCTAssertEqual(RootFloatForest.rewrite(with([IRProperty(type: "Direction", data: .string("RTL"))])).count, 1)
+        XCTAssertEqual(RootFloatForest.rewrite(with([vertical] + size)).count, 1)
+        // A vertical float of unknown size: refused, the lists stay stacked.
+        XCTAssertFalse(RootFloatCarrier.carries(with([vertical])[0]))
     }
 
     func testASingleCarrierStaysAsItIs() throws {

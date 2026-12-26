@@ -38,8 +38,20 @@ object RootFloatCarrier {
         if (!quiet(kid) || keyword(kid, "Float") != "LEFT" || keyword(kid, "Position") !in STATIC) return false
         if (keyword(kid, "Display") == "NONE" || keyword(kid, "Clear").let { it != null && it != "NONE" }) return false
         return kid.properties.none { it.type in SIZES && percent(it.data) } &&
-            kid.properties.none { it.type in AXES }
+            axisIsPlain(kid)
     }
+
+    /**
+     * A float is placed by its CONTAINING BLOCK's writing mode (css-writing-modes-4 §7.5), so its own Direction does not
+     * matter here. A vertical WritingMode makes an auto size a question of line length: both sizes must be known, the
+     * rule RootFloatForest.hasOwnSize has.
+     */
+    private fun axisIsPlain(kid: IRComponent): Boolean =
+        (keyword(kid, "WritingMode") ?: "HORIZONTAL_TB") == "HORIZONTAL_TB" ||
+            (length(kid, "InlineSize") && length(kid, "BlockSize")) || (length(kid, "Width") && length(kid, "Height"))
+
+    private fun length(c: IRComponent, type: String): Boolean =
+        ((c.properties.lastOrNull { it.type == type }?.data as? JsonObject)?.get("px") as? JsonPrimitive)?.doubleOrNull != null
 
     /**
      * One past the last root of the run of carriers and [isFloat] roots that starts at [from];
@@ -97,7 +109,4 @@ object RootFloatCarrier {
         "BoxSizing" to setOf("CONTENT_BOX", "BORDER_BOX"), "OverflowX" to setOf("VISIBLE"), "OverflowY" to setOf("VISIBLE"),
     )
     private val SIZES = setOf("Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize")
-    /** Own axis wires. CSS places a float by its CONTAINING BLOCK's writing mode, so this is a
-     *  refusal of what is not modelled (the float's own content axis), not the CSS rule. */
-    private val AXES = setOf("WritingMode", "Direction")
 }
