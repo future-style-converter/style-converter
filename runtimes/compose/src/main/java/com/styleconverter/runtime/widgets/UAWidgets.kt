@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 object UAWidgets {
 
     /** Packed-ARGB → Compose color (the plan speaks Long for pin parity). */
-    private fun argb(v: Long): Color = Color(v.toInt())
+    internal fun argb(v: Long): Color = Color(v.toInt())
 
     /**
      * A-RC2 — the two UA control faces, chosen for METRIC proximity to

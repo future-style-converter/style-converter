@@ -229,6 +229,8 @@ struct ComponentStyle {
     var outline: OutlineConfig?           = nil
     var boxShadow: BoxShadowConfig?       = nil
     var borderMisc: BorderMiscConfig?     = nil
+    // Wave 58 (L29 U7) — a resizable scroll container (UAResizeGrip).
+    var resizeGrip = false
 
     // Phase 6 — typography aggregate. Populated once by
     // TypographyExtractor; consumed by TypographyApplier attached in
@@ -359,6 +361,7 @@ enum StyleBuilder {
         s.borderImage  = BorderImageExtractor.extract(from: properties)
         s.boxShadow    = BoxShadowExtractor.extract(from: properties)
         s.borderMisc   = BorderMiscExtractor.extract(from: properties)
+        s.resizeGrip   = UAResizeGrip.isShown(properties)
 
         // Phase 6 — typography. TypographyExtractor calls every triplet
         // extractor, folds results into a single TypographyAggregate, and
@@ -1273,6 +1276,8 @@ extension View {
                            radius: style.borderRadius,
                            currentColor: style.text.color)
             .engineBorderMisc(style.borderMisc)
+            // Wave 58 (L29 U7) — the browser's grip on a resizable box.
+            .modifier(UAResizeGripModifier(shown: style.resizeGrip, borders: style.borderSides))
             // A box that is not opaque needs the drawn silhouette: SwiftUI's
             // `.shadow` only sees opaque pixels (wave 56, L10 U8).
             .engineBoxShadow(style.boxShadow, radius: style.borderRadius,

@@ -75,7 +75,7 @@ struct UAWidgetView: View {
     }
 
     /// One-op executor — GraphicsContext calls only, no decisions.
-    private static func draw(_ op: UAWidgetOp, in ctx: inout GraphicsContext) {
+    static func draw(_ op: UAWidgetOp, in ctx: inout GraphicsContext) {
         switch op {
         // Plain fill — field interiors, color swatch, chrome slabs.
         case let .fillRect(x, y, w, h, c):
