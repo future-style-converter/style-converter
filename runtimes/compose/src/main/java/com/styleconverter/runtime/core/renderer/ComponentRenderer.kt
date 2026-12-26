@@ -1089,6 +1089,8 @@ object ComponentRenderer {
                     com.styleconverter.runtime.table.CollapsedBorderConflict.resolve(
                         com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(
                             com.styleconverter.runtime.table.TableCaptionWrapper.resolve(folded))))
+                    // Wave 58 (L31) — a `nowrap` / `pre` piece of a line is unbreakable text.
+                    .let(com.styleconverter.runtime.typography.inline.UnbrokenMembers::resolve)
                     // Wave 57 (L10 U1) — a fixed table hands its definite box to its cells.
                     .let(com.styleconverter.runtime.table.FixedTableTracks::resolve)
                     // (L10 U5) — a scroller in an auto-height cell is as high as its min-height.

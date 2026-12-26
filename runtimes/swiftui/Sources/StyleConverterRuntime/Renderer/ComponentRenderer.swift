@@ -920,7 +920,10 @@ public struct ComponentRenderer: View {
         // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
         // legend cut into the top border. FieldsetBox rewrites the element,
         // FieldsetFrame draws the part it generates; all others pass through.
-        if wptCaptureMode, FieldsetBox.isFrame(component) {
+        if wptCaptureMode, let unbroken = UnbrokenMembers.resolve(component) {
+            // Wave 58 (L31) — a `nowrap` / `pre` piece of a line is unbreakable text.
+            ComponentRenderer(component: unbroken)
+        } else if wptCaptureMode, FieldsetBox.isFrame(component) {
             FieldsetFrame(component: component)
         } else if wptCaptureMode, let boxed = FieldsetBox.resolve(component, hasBox: hasOwnBox) {
             ComponentRenderer(component: boxed)
