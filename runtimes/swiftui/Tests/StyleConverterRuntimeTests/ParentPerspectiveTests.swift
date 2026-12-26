@@ -144,7 +144,7 @@ final class ParentPerspectiveTests: XCTestCase {
     }
 
     func testPerspectiveOriginIsReadFromTheConvertersOutput() throws {
-        // The four payloads below are the converter's output for `left top`,
+        // The five payloads below are the converter's output for `left top`,
         // `0px 20px`, `25% 75%`, `top left` and `bottom`, verbatim.
         let keywords = try origin(#"{"x":{"type":"left"},"y":{"type":"top"}}"#)
         XCTAssertEqual(keywords.origin, UnitPoint(x: 0, y: 0))
@@ -157,8 +157,8 @@ final class ParentPerspectiveTests: XCTestCase {
         // A reordered pair names its axes: `right top` written `top right`.
         let reordered = try origin(#"{"x":{"type":"top"},"y":{"type":"right"}}"#)
         XCTAssertEqual(reordered.origin, UnitPoint(x: 1, y: 0))
-        // A lone vertical keyword in the first slot is `center bottom`.
-        let lone = try origin(#"{"x":{"type":"bottom"},"y":{"type":"center"}}"#)
+        // A lone vertical keyword stands in both slots: `center bottom`.
+        let lone = try origin(#"{"x":{"type":"bottom"},"y":{"type":"bottom"}}"#)
         XCTAssertEqual(lone.origin, UnitPoint(x: 0.5, y: 1))
         // The length wins on its axis when the camera is placed: 200x200 box.
         let box = ParentPerspectiveBox()

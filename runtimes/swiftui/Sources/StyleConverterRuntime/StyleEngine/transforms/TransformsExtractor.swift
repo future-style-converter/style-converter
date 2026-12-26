@@ -368,30 +368,6 @@ enum TransformsExtractor {
         agg.touched = true
     }
 
-    // Maps one CSS axis value to (fraction, optional pixel override).
-    // `isY` swaps the meaning of `top`/`bottom` vs `left`/`right` keywords.
-    private static func parseOriginAxis(_ v: IRValue, isY: Bool,
-                                        frac: inout CGFloat, px: inout CGFloat?) {
-        guard case .object(let o) = v else { return }
-        switch o["type"]?.stringValue {
-        case "keyword":
-            switch o["value"]?.stringValue?.uppercased() {
-            case "LEFT":   frac = 0.0
-            case "RIGHT":  frac = 1.0
-            case "TOP":    frac = 0.0   // on Y axis
-            case "BOTTOM": frac = 1.0
-            case "CENTER": frac = 0.5
-            default:       frac = 0.5
-            }
-        case "percentage":
-            if let p = o["percentage"]?.doubleValue { frac = CGFloat(p / 100.0) }
-        case "length":
-            if let p = o["px"]?.doubleValue { px = CGFloat(p) }
-        default: break
-        }
-        _ = isY  // Consumed via the caller's channel.
-    }
-
     // MARK: - TransformBox / Style / Backface
 
     private static func applyBox(_ data: IRValue, into agg: inout TransformsAggregate) {

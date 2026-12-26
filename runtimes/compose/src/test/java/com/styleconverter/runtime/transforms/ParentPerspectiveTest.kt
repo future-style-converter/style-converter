@@ -125,8 +125,8 @@ class ParentPerspectiveTest {
         val reordered = origin("""{"x":{"type":"top"},"y":{"type":"right"}}""")
         assertEquals(1f, reordered.originXFraction, 0f)
         assertEquals(0f, reordered.originYFraction, 0f)
-        // A lone vertical keyword in the first slot is `center bottom`.
-        val lone = origin("""{"x":{"type":"bottom"},"y":{"type":"center"}}""")
+        // A lone vertical keyword stands in both slots: `center bottom`.
+        val lone = origin("""{"x":{"type":"bottom"},"y":{"type":"bottom"}}""")
         assertEquals(0.5f, lone.originXFraction, 0f)
         assertEquals(1f, lone.originYFraction, 0f)
     }

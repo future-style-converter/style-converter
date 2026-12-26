@@ -8,7 +8,7 @@
 //  THE DEFECT. css-transforms-1 §4 renders every transform function as
 //  T(origin) · F · T(−origin), and §4 lets each axis of `transform-origin`
 //  be a keyword, a percentage, OR a length. The extractor already models
-//  that split faithfully — `TransformsExtractor.parseOriginAxis` writes a
+//  that split faithfully — `TransformOriginResolver` writes a
 //  fraction for keyword/percentage axes and an EXPLICIT PIXEL value into
 //  `TransformOriginValue.xPx / .yPx` for length axes, leaving the fraction
 //  at its 0.5 default because a length cannot be turned into a fraction
