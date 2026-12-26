@@ -123,6 +123,35 @@ class VerticalBoxLineTest {
     }
 
     @Test
+    fun `a word breaks at its soft hyphen and shows a hyphen there`() {
+        // css-text/hyphens/hyphens-vertical-001, first box: "hyphen&shy;ation".
+        val box = SlotComposer.compose(IRDocumentDecoder.decode(
+            """{"irVersion":2,"minReaderVersion":2,"components":[$HYPHENS_SOFT]}""")).first()
+        val line = VerticalBoxLine.rewrite(box)!!
+        assertEquals(listOf("hyphen", "\u2010", "ation"), line.children!!.take(3).map { it._text })
+        val atoms = VerticalBoxLine.plan(line)!!
+        val h = listOf(58.0, 10.0, 48.0)
+        val w = List(3) { 19.0 }
+        // 86 px hold "hyphen" and its hyphen, not the whole word (106 px).
+        val broken = VerticalBoxLine.place(atoms, w, h, 10.0, 86.0, rightToLeft = true)
+        assertEquals(listOf(19, 58), listOf(broken.x[1], broken.y[1]))
+        assertEquals(listOf(0, 0), listOf(broken.x[2], broken.y[2]))
+        assertTrue(broken.hidden.isEmpty())
+        // Room for the word: one line, no hyphen.
+        val whole = VerticalBoxLine.place(atoms, w, h, 10.0, 110.0, rightToLeft = true)
+        assertEquals(listOf(0, 58), listOf(whole.x[2], whole.y[2]))
+        assertEquals(setOf(1), whole.hidden)
+        // A second piece that would fit alone, but not with its hyphen, goes down.
+        val three = VerticalBoxLine.atoms(listOf(IRRun(text = "a\u00ADb\u00ADc")))
+        val at = VerticalBoxLine.place(three, List(5) { 19.0 }, listOf(20.0, 10.0, 20.0, 10.0, 20.0),
+            10.0, 45.0, rightToLeft = false)
+        assertEquals(listOf(19, 0, 19, 20), listOf(at.x[2], at.y[2], at.x[4], at.y[4]))
+        // `hyphens: none`: no break opportunity (css-text-3 §5.3).
+        assertNull(VerticalBoxLine.rewrite(box.copy(properties = box.properties.filter { it.type != "Hyphens" } +
+            IRProperty("Hyphens", JsonPrimitive("NONE")))))
+    }
+
+    @Test
     fun `a forced break starts a new line`() {
         // css-text/hyphens/hyphens-vertical-001, second box: "hyphen‐<br>ation".
         val box = SlotComposer.compose(IRDocumentDecoder.decode(
@@ -176,6 +205,10 @@ class VerticalBoxLineTest {
 {"id":"available-size-004__1__1-363","name":"available-size-004__1__1","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}}],"slot":{"parent":"wpt__css-writing-modes__available-size-004__1-361"}},
 {"id":"available-size-004__1__1__0-364","name":"available-size-004__1__1__0","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}},{"type":"WritingMode","data":"VERTICAL_RL"}],"slot":{"parent":"available-size-004__1__1-363"},"text":"0 0 0 0 0 0 0","meta":{"runs":[{"text":"0 0 0 0 "},{"child":"available-size-004__1__1__0__0"},{"text":" 0 0 0"}]}},
 {"id":"available-size-004__1__1__0__0-365","name":"available-size-004__1__1__0__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1},"original":"white"}},{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"available-size-004__1__1__0-364"},"text":"0","meta":{"sourceTag":"span"}}
+"""
+        /** The first box of the same document. */
+        const val HYPHENS_SOFT = """
+{"id":"wpt__css-text__hyphens__hyphens-vertical-001__1-385","name":"wpt__css-text__hyphens__hyphens-vertical-001__1","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["monospace"]},{"type":"LineHeight","data":{"multiplier":1.2,"original":"normal"}},{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderRightColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"MarginTop","data":{"px":10}},{"type":"MarginRight","data":{"px":10}},{"type":"MarginBottom","data":{"px":10}},{"type":"MarginLeft","data":{"px":10}},{"type":"PaddingTop","data":{"px":2}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":2}},{"type":"PaddingLeft","data":{"px":2}},{"type":"Hyphens","data":"MANUAL"},{"type":"Width","data":{"type":"length","original":{"v":3,"u":"EM"}}},{"type":"Height","data":{"type":"length","original":{"v":9,"u":"CH"}}}],"text":"hyphen\u00adation","meta":{"role":"ws-after"}}
 """
         const val HYPHENS_BR = """
 {"id":"wpt__css-text__hyphens__hyphens-vertical-001__2-386","name":"wpt__css-text__hyphens__hyphens-vertical-001__2","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["monospace"]},{"type":"LineHeight","data":{"multiplier":1.2,"original":"normal"}},{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderRightColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"MarginTop","data":{"px":10}},{"type":"MarginRight","data":{"px":10}},{"type":"MarginBottom","data":{"px":10}},{"type":"MarginLeft","data":{"px":10}},{"type":"PaddingTop","data":{"px":2}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":2}},{"type":"PaddingLeft","data":{"px":2}},{"type":"Hyphens","data":"MANUAL"},{"type":"Width","data":{"type":"length","original":{"v":3,"u":"EM"}}},{"type":"Height","data":{"type":"length","original":{"v":9,"u":"CH"}}}],"text":"hyphen\u2010ation","meta":{"runs":[{"text":"hyphen\u2010"},{"child":"hyphens__hyphens-vertical-001__2__0"},{"text":"ation"}]}},
