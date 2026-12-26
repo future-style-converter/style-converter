@@ -32,6 +32,26 @@ enum DecorationLineRules {
     /// §2.5 `auto`: the space between the baseline and the underline.
     static func underlineGap(_ thickness: CGFloat) -> CGFloat { max(1, (thickness / 2).rounded(.up)) }
 
+    /// §2.6 `text-underline-position: auto` in vertical text: the underline lies
+    /// under the EM BOX, whatever its thickness. Vertical text is centred on its
+    /// line, so that edge is half an em from the middle of ascent and descent;
+    /// Chrome adds 1 px (16, 22, 32, 50 and 64 px; `sideways-*` keeps
+    /// `underlineGap`). The bundled face's metrics, as in the twin.
+    static func verticalUnderlineGap(fontSizePx: CGFloat) -> CGFloat {
+        let ascent = (fontSizePx * 1984 / 2048).rounded()
+        let descent = (fontSizePx * 494 / 2048).rounded()
+        return ((fontSizePx - (ascent - descent)) / 2).rounded(.down) + 1
+    }
+
+    /// Vertical text that is not set sideways: `verticalUnderlineGap` holds.
+    static func isUnderEmBox(_ properties: [IRProperty]) -> Bool {
+        let mode = WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb
+        guard mode == .verticalRl || mode == .verticalLr else { return false }
+        let turned = properties.last { $0.type == TextOrientationProperty.name }
+            .flatMap { ValueExtractors.extractKeyword($0.data)?.lowercased() }
+        return turned != "sideways"
+    }
+
     /// Top of the line of `kind`, downwards from the baseline. `ascentPx` is
     /// the face's ascent in whole pixels. The strike is centred a third of the
     /// ascent above the baseline and keeps its fraction: the painters round it,

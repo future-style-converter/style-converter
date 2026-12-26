@@ -28,6 +28,8 @@ object DecorationRanges {
         val underlineOffsetPx: Float?,
         /** The words an overline and a line-through follow. */
         val members: List<DecorationMembers.Member> = emptyList(),
+        /** The line stands on its side: [UnderlineOffset.isUnderEmBox]. */
+        val underEmBox: Boolean = false,
     )
 
     /** A band together with the style it is drawn in. */
@@ -77,8 +79,11 @@ object DecorationRanges {
         val declared = if (x.thickness == null) paragraph.thicknessPx
             else x.thickness.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
         val thickness = declared?.let(DecorationLineRules::declaredThickness) ?: DecorationLineRules.autoThickness(size)
-        val offset = if (x.underlineOffset == null) paragraph.underlineOffsetPx
-            else x.underlineOffset.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
+        val offset = (if (x.underlineOffset == null) paragraph.underlineOffsetPx
+            else x.underlineOffset.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx))
+            // The browser's marker is no `auto` line: it stays 1 px away.
+            ?: if (paragraph.underEmBox && x.style != DecorationOps.LineStyle.ERROR_MARKER)
+                DecorationLineRules.verticalUnderlineGap(size) else null
         // Positive raises, and y grows downwards. The rows the word itself is
         // painted on, so that line and letters round the same way.
         val rise = x.shift?.let {

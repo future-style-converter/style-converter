@@ -197,6 +197,8 @@ struct TextConfig {
     var decorationThicknessPx: CGFloat? = nil
     // `text-underline-offset` as a length (wave 56, lane L18); nil = auto.
     var underlineOffsetPx: CGFloat? = nil
+    // Wave 58: an `auto` underline lies under the em box (DecorationLineRules).
+    var underlineUnderEmBox: Bool = false
     // `text-decoration-skip-ink` (wave 57); false = declared `none`.
     var decorationSkipsInk: Bool = true
     // `-webkit-text-stroke` / `-webkit-text-fill-color` (wave 58); nil = none.
@@ -538,6 +540,7 @@ enum StyleBuilder {
             s.text.decorationThicknessPx = agg.decorationThicknessPx
             // Wave 56 (lane L18): css-text-decor-4 §2.5, read by the same overlay.
             s.text.underlineOffsetPx = agg.underlineOffsetPx
+            s.text.underlineUnderEmBox = DecorationLineRules.isUnderEmBox(properties)
             // Wave 57: css-text-decor-4 §2.8, read by the same overlay.
             s.text.decorationSkipsInk = DecorationInkSkip.isOn(properties)
             s.text.glyphInk = GlyphInk.of(properties, fontSizePx: s.text.fontSize ?? 16)

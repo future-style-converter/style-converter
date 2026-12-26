@@ -45,6 +45,8 @@ enum DecorationRanges {
         let underlineOffsetPx: CGFloat?
         /// The words an overline and a line-through follow.
         var members: [DecorationMembers.Member] = []
+        /// The line stands on its side: DecorationLineRules.isUnderEmBox.
+        var underEmBox = false
     }
 
     /// One line to draw; `top` counts from the top of its line box and `left`
@@ -136,7 +138,10 @@ enum DecorationRanges {
         // paragraph's declaration.
         let explicit = x.thickness.map { $0.isAuto ? nil : px($0) } ?? paragraph.thicknessPx
         let thickness = DecorationMetrics.thickness(fontSizePx: size, explicitPx: explicit)
-        let offset = x.underlineOffset.map { $0.isAuto ? nil : px($0) } ?? paragraph.underlineOffsetPx
+        let declaredOffset = x.underlineOffset.map { $0.isAuto ? nil : px($0) } ?? paragraph.underlineOffsetPx
+        // The browser's marker is no `auto` line: it stays 1 px away.
+        let turned = paragraph.underEmBox && x.style != .errorMarker
+        let offset = declaredOffset ?? (turned ? DecorationLineRules.verticalUnderlineGap(fontSizePx: size) : nil)
         // The box's own baseline, and its own ascent above it.
         let boxAscent = (paragraph.ascentPx * size / paragraph.fontSizePx).rounded()
         let rise = x.shift.map { InlineSpanRing.shiftPx($0, paragraphFontSizePx: paragraph.fontSizePx) } ?? 0

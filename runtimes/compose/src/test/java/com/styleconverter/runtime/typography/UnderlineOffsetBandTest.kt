@@ -65,6 +65,25 @@ class UnderlineOffsetBandTest {
         assertEquals(offsetPx, UnderlineOffset.forRanges(properties, ranged)!!, 0f)
     }
 
+    /** text-decoration-inset-012: 32 px letters in vertical text. Chrome's line starts 5 px under their baseline, at any
+     *  thickness; at 16, 22, 50 and 64 px 3, 4, 8 and 9 px. */
+    @Test
+    fun verticalTextIsUnderlinedUnderTheEmBox() {
+        val gaps = listOf(16f, 22f, 32f, 50f, 64f).map(DecorationLineRules::verticalUnderlineGap)
+        assertEquals(listOf(3f, 4f, 5f, 8f, 9f), gaps)
+        fun top(thickness: Float?, offset: Float?) = DecorationColorOps.bands(
+            lineCount = 1, fontSizePx = 32f, autoThicknessPx = 3.2f, explicitThicknessPx = thickness,
+            lines = listOf(DecorationLine(LineKind.UNDERLINE, null)), lineBaseline = { 160f }, lineLeft = { 16f },
+            lineRight = { 268f }, underlineOffsetPx = offset, underEmBox = true).single().top
+        assertEquals(listOf(165f, 165f, 170f), listOf(top(null, null), top(10f, null), top(null, 10f)))
+        fun flow(vararg p: Pair<String, String>) =
+            UnderlineOffset.isUnderEmBox(p.map { IRProperty(it.first, Json.parseToJsonElement("\"${it.second}\"")) })
+        assertTrue(flow("WritingMode" to "VERTICAL_RL"))
+        assertEquals(false, flow("WritingMode" to "SIDEWAYS_RL"))
+        assertEquals(false, flow("WritingMode" to "VERTICAL_LR", "TextOrientation" to "SIDEWAYS"))
+        assertEquals(false, flow())
+    }
+
     /** The label hands the property to the band painter (source-level pin: a
      *  composable cannot run in this JVM suite). */
     @Test

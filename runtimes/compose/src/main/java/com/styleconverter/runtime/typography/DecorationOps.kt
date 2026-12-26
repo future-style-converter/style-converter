@@ -286,6 +286,9 @@ object DecorationOps {
     /** Inter's ascent in em: every row above the baseline hangs on it. */
     internal const val ASCENT_EM = 1984f / 2048f
 
+    /** Inter's descent in em. */
+    internal const val DESCENT_EM = 494f / 2048f
+
     // ---- unbreakable-run detection (B-RC7, UAX #14 approximation) ----
 
     /**

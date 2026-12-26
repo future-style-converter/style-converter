@@ -8010,6 +8010,7 @@ object ComponentRenderer {
             // null keeps the thickness-derived gap.
             val underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset
                 .forLabel(properties, decorationRequests)
+            val underEmBox = com.styleconverter.runtime.typography.UnderlineOffset.isUnderEmBox(properties)
             // Wave 57 (lane L3) — boxes that cover part of the text, or bring
             // their own inset, offset, thickness or style. Null (no such box)
             // keeps the whole-paragraph pass below as it was.
@@ -8032,6 +8033,7 @@ object ComponentRenderer {
                     thicknessPx = explicitThicknessPx,
                     underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset.forRanges(properties, decorationRequests),
                     members = decorationMembers,
+                    underEmBox = underEmBox,
                 )
             Modifier.drawWithContent {
                 drawContent()
@@ -8091,7 +8093,8 @@ object ComponentRenderer {
                     // spacers-only line = the zero-extent drop above.
                     lineLeft = { trimmedExtent(it)?.first ?: layout.getLineLeft(it) },
                     lineRight = { trimmedExtent(it)?.second ?: layout.getLineLeft(it) },
-                    underlineOffsetPx = underlineOffsetPx
+                    underlineOffsetPx = underlineOffsetPx,
+                    underEmBox = underEmBox,
                 )
                 bands.forEach { band ->
                     // §2.2: a null wire color means `currentColor` → the

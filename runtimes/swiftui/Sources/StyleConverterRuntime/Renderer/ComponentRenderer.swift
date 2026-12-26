@@ -6733,6 +6733,8 @@ private struct PlaceholderLabel: View {
             // Wave 56 (lane L18) — the declared `text-underline-offset`.
             let underlineOffset = DecorationMetrics.ownedUnderlineOffset(
                 textConfig.underlineOffsetPx, requests: requests)
+                ?? (textConfig.underlineUnderEmBox
+                    ? DecorationLineRules.verticalUnderlineGap(fontSizePx: textConfig.fontSize ?? 16) : nil)
             let opStyle = ownedDecorationStyle
             ZStack(alignment: .topLeading) {
                 ForEach(segs, id: \.index) { seg in
@@ -6883,7 +6885,8 @@ private struct PlaceholderLabel: View {
                 underlineOffsetPx: DecorationMetrics.rangedUnderlineOffset(
                     textConfig.underlineOffsetPx, requests: decorationRequests),
                 members: DecorationMembers.of(original: original, drawn: displayText, spans: inlineSpans ?? [],
-                                              fontSizePx: size)),
+                                              fontSizePx: size),
+                underEmBox: textConfig.underlineUnderEmBox),
             measurer: DecorationRunMeasurer(drawn: displayText, pieces: pieces, base: baseMeasure),
             lowered: lowered,
             inkFont: inkFont,

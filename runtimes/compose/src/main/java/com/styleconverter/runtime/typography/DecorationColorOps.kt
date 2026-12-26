@@ -268,7 +268,9 @@ object DecorationColorOps {
         lineBaseline: (Int) -> Float,
         lineLeft: (Int) -> Float,
         lineRight: (Int) -> Float,
-        underlineOffsetPx: Float? = null
+        underlineOffsetPx: Float? = null,
+        /** The line stands on its side: [UnderlineOffset.isUnderEmBox]. */
+        underEmBox: Boolean = false,
     ): List<ColoredBand> {
         // Nothing requested → nothing owned (total, no caller surprises).
         if (lines.isEmpty()) return emptyList()
@@ -276,6 +278,7 @@ object DecorationColorOps {
         val thickness = explicitThicknessPx?.let(DecorationLineRules::declaredThickness) ?: autoThicknessPx
         // §2.5: only an offset that can be attributed to its line is used.
         val offset = ownedUnderlineOffset(underlineOffsetPx, lines)
+            ?: if (underEmBox) DecorationLineRules.verticalUnderlineGap(fontSizePx) else null
         return (0 until lineCount).flatMap { i ->
             // This visual line's inked extent.
             val left = lineLeft(i)

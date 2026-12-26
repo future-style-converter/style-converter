@@ -26,6 +26,15 @@ object DecorationLineRules {
     /** §2.5 `auto`: the space between the baseline and the underline. */
     fun underlineGap(thickness: Float): Float = max(1f, ceil(thickness / 2f))
 
+    /** §2.6 `text-underline-position: auto` in vertical text: the underline lies under the EM BOX, whatever its thickness.
+     *  Vertical text is centred on its line, so that edge is half an em from the middle of ascent and descent; Chrome adds
+     *  1 px (16, 22, 32, 50 and 64 px; `sideways-*` keeps [underlineGap]). */
+    fun verticalUnderlineGap(fontSizePx: Float): Float {
+        val ascent = Math.round(fontSizePx * DecorationOps.ASCENT_EM)
+        val descent = Math.round(fontSizePx * DecorationOps.DESCENT_EM)
+        return floor((fontSizePx - (ascent - descent)) / 2f) + 1f
+    }
+
     /**
      * Top of the line of [kind], downwards from the baseline. [ascentPx] is the face's ascent in whole pixels. The strike
      * is centred a third of the ascent above the baseline and keeps its fraction: the painters round it, each its way.

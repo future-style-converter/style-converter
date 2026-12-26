@@ -96,4 +96,21 @@ final class DecorationLineRulesTests: XCTestCase {
         XCTAssertEqual(try sizes.map { try wave($0, .overline).centerY }, [-19.5, -27.5, -37.5, -58.5])
         XCTAssertEqual(try sizes.map { try wave($0, .lineThrough).centerY }, [-5.5, -8.5, -11.5, -17.5])
     }
+
+    /// text-decoration-inset-012: 32 px letters in vertical text. Chrome's line
+    /// starts 5 px under their baseline, at any thickness.
+    func testVerticalTextIsUnderlinedUnderTheEmBox() throws {
+        let sizes: [CGFloat] = [16, 22, 32, 50, 64]
+        XCTAssertEqual(sizes.map { DecorationLineRules.verticalUnderlineGap(fontSizePx: $0) }, [3, 4, 5, 8, 9])
+        func flow(_ declarations: [(String, String)]) throws -> Bool {
+            DecorationLineRules.isUnderEmBox(try declarations.map { type, value in
+                let json = #"{"type":"\#(type)","data":"\#(value)"}"#
+                return try JSONDecoder().decode(IRProperty.self, from: Data(json.utf8))
+            })
+        }
+        XCTAssertTrue(try flow([("WritingMode", "VERTICAL_RL")]))
+        XCTAssertFalse(try flow([("WritingMode", "SIDEWAYS_RL")]))
+        XCTAssertFalse(try flow([("WritingMode", "VERTICAL_LR"), ("TextOrientation", "SIDEWAYS")]))
+        XCTAssertFalse(try flow([]))
+    }
 }
