@@ -100,7 +100,7 @@ object ContentsUnboxing {
      * box to apply to and is dropped (border, background, size, margin,
      * padding, Display itself, `All`, …).
      */
-    private fun inheritableSubset(properties: List<IRProperty>): List<IRProperty> =
+    internal fun inheritableSubset(properties: List<IRProperty>): List<IRProperty> =
         properties.filter { it.type in ComponentRenderer.INHERITED_PROPERTY_TYPES }
 
     /**
