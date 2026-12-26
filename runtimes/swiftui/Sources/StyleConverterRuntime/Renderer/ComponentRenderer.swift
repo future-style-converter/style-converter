@@ -982,7 +982,9 @@ public struct ComponentRenderer: View {
         // the IR declared no explicit height — an explicit height always
         // wins per css-align-3 §9's "auto block size" precondition).
         let style: ComponentStyle = {
-            var s = StyleBuilder.build(from: flowProperties(displayProperties(now: now)))
+            // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow(), gradients.
+            var s = StyleBuilder.build(from: CurrentColorLayers.resolved(
+                flowProperties(displayProperties(now: now))))
             // Wave 56 (lane L18) — a named installed family (Arial, Times New
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
             InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),

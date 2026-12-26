@@ -1432,7 +1432,7 @@ object ComponentRenderer {
         // Sole carrier: css-transforms/css-transform-inherit-scale (android
         // f 0.9965 — the child's own scale(2) was dropped, 100×100 green
         // centred on the 200×200 red instead of covering it).
-        val effectiveProperties =
+        val keywordInkProperties =
             if (com.styleconverter.runtime.transforms.TransformInheritance
                     .carriesInherit(effectivePropertiesBeforeTransformInherit)) {
                 // Read the channel ONLY on the keyword's carrier: an
@@ -1446,6 +1446,9 @@ object ComponentRenderer {
                     com.styleconverter.runtime.transforms.TransformInheritance.LocalInheritedTransform.current,
                 )
             } else effectivePropertiesBeforeTransformInherit
+        // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow() and gradients.
+        val effectiveProperties = com.styleconverter.runtime.color.CurrentColorLayers
+            .resolve(keywordInkProperties)
 
         // Extract property pairs for extractors
         val propertyPairs = effectiveProperties.map { it.type to it.data }
@@ -2091,7 +2094,7 @@ object ComponentRenderer {
         // parent's COMPUTED FontSize px (css-cascade-4 §7.3: inherited
         // values are computed values) — a parent `font-size: 1.5em` hands
         // 24px down, never the raw em that would compound per level.
-        val inheritableForChildren = effectiveProperties.filter {
+        val inheritableForChildren = keywordInkProperties.filter {
             it.type in INHERITED_PROPERTY_TYPES
         }.map { p ->
             // css-color-4 §6.4: the COMPUTED value of `color: currentColor`
