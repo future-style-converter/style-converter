@@ -179,17 +179,22 @@ object TableSpanGrid {
     }
 
     /**
-     * CSS 2.1 §17.5.2.2: a table is no wider than [available], but every column keeps
-     * its min-content width ([least], per cell). [widths] are the max-content ones; what
-     * is left above the minimum is shared by what each column would like to have more.
+     * CSS 2.1 §17.5.2.2: a table is no wider than [available], but every column keeps its
+     * min-content width ([least], per cell). [widths] are the max-content ones. How the room
+     * is shared is left open there: here a column that wants no more than an equal share
+     * gets what it wants, the wide ones divide the rest. ([least] cannot decide it: a text
+     * under this renderer's break-word shim answers one em, not its longest word.)
      */
     fun fitted(grid: Grid, widths: List<Double>, least: List<Double>, available: Double, spacing: Double): List<Double> {
-        val room = available - spacing * (grid.cols + 1)
-        val min = columnWidths(grid.copy(tableWidth = null), least, spacing).mapIndexed { i, w -> minOf(w, widths[i]) }
-        val (least1, most) = min.sum() to widths.sum()
-        if (most <= room || most <= least1) return widths
-        val part = maxOf(0.0, room - least1) / (most - least1)
-        return min.mapIndexed { i, w -> w + (widths[i] - w) * part }
+        var room = available - spacing * (grid.cols + 1)
+        if (widths.sum() <= room) return widths
+        val min = columnWidths(grid.copy(tableWidth = null), least, spacing)
+        val out = DoubleArray(grid.cols)
+        widths.indices.sortedBy { widths[it] }.forEachIndexed { n, c ->
+            out[c] = minOf(widths[c], maxOf(min[c], room / (grid.cols - n)))
+            room -= out[c]
+        }
+        return out.toList()
     }
 
     /** Share [lack] between the columns of [cols] that have no width, else all of them. */

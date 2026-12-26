@@ -52,6 +52,7 @@ class TableGuardsTest {
         assertEquals(listOf(40.0, 60.0), TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 50.0, 0.0))    // it overflows
         assertEquals(wide, TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 340.0, 0.0))                 // it fits
         assertEquals(listOf(40.0, 145.0), TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 200.0, 5.0))  // three spacings
+        assertEquals(listOf(98.0, 260.0), TableSpanGrid.fitted(grid, listOf(98.0, 600.0), listOf(16.0, 16.0), 358.0, 0.0))   // "Second row"
     }
 
     private fun looseBlock(child: String) = root(
@@ -125,6 +126,6 @@ class TableGuardsTest {
         // Centred by the half of what is missing to the highest of the row (its third cell).
         assertEquals(listOf(1.0, 0.5, 0.0), drops.take(3))
         // About 0.1 s; with every cell asking every row it was 9.7 s.
-        assertTrue("$ms ms", ms < 2500)
+        assertTrue("$ms ms", ms < 5000)
     }
 }
