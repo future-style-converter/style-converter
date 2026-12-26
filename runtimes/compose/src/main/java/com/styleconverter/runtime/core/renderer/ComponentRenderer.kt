@@ -1109,6 +1109,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.table.CalcHeightCells::resolve)
                     // Wave 58 (L29 U3) — a text run and the checkbox after it.
                     .let(com.styleconverter.runtime.layout.TextControlLine::resolve)
+                    // Wave 58 (L29 U5) — the native look, or the box the author styled.
+                    .let(com.styleconverter.runtime.widgets.UAButtonBox::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)

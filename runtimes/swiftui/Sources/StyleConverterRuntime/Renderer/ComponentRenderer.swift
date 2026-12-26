@@ -927,6 +927,9 @@ public struct ComponentRenderer: View {
         } else if wptCaptureMode, let line = TextControlLine.resolve(component) {
             // Wave 58 (L29 U3) — a text run and the checkbox after it.
             ComponentRenderer(component: line)
+        } else if wptCaptureMode, let button = UAButtonBox.resolve(component) {
+            // Wave 58 (L29 U5) — the native look, or the box the author styled.
+            ComponentRenderer(component: button)
         } else if wptCaptureMode, !inlineAtomRunMember, let lead = UADeclaredControlLead.of(component) {
             // Wave 58 (L29 U2) — the line space around a control with a baked size.
             ComponentRenderer(component: component)

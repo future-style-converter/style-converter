@@ -202,6 +202,8 @@ object ContentsUnboxing {
             component.copy(
                 properties = inheritableSubset(component.properties),
                 children = splicedChildren,
+                // Wave 58 (L29 U5) — a control without a box is only its text.
+                _tag = com.styleconverter.runtime.widgets.UAButtonBox.tagWithoutBox(component),
             )
         } else if (splicedChildren !== component.children) {
             // Children-only rewrite.
