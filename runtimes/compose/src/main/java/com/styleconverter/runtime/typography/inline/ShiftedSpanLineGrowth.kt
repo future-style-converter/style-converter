@@ -21,10 +21,11 @@ import kotlin.math.floor
  * (pure arithmetic, twin of ShiftedSpanLineGrowth.swift — the two pin the same
  * numbers) and turns it into the per-line draw plan ComposedLinePitch models.
  *
- * Scope, stated: only spans that carry a [InlineSpanRing.VerticalShift] are
- * counted (a merely bigger member also grows a line; no corpus document needs
- * it and it would move passing block-ellipsis captures), and only the bundled
- * Inter face's metrics are known here — the caller skips any other face.
+ * Scope, stated: spans that carry a [InlineSpanRing.VerticalShift], and since
+ * wave 58 (lane L11, U8) spans of another font size: a 24 px word in a 16 px line
+ * of `line-height: 1.25` makes it 30 px high (css-overflow/line-clamp/block-
+ * ellipsis-007). Only the bundled Inter face's metrics are known here — the
+ * caller skips any other face.
  */
 object ShiftedSpanLineGrowth {
 
@@ -84,15 +85,13 @@ object ShiftedSpanLineGrowth {
         var top = 0f
         var bottom = 0f
         for (style in styles) {
-            // Unshifted members are out of scope (header).
-            val shift = style.shift ?: continue
             // The member's used size, the same rule InlineSpanContent paints with.
             val size = style.fontSizePx ?: ((style.fontSizeEm ?: 1f) * fontSizePx)
             // The member's own line-height, by the inheritance rule above.
             val own = if (lineHeightScales) lineHeightPx / fontSizePx * size else lineHeightPx
             val (up, down) = box(size, own)
             // Positive = raised: the box top climbs and its bottom climbs with it.
-            val raise = InlineSpanRing.shiftPx(shift, fontSizePx)
+            val raise = style.shift?.let { InlineSpanRing.shiftPx(it, fontSizePx) } ?: 0f
             // Only what passes the strut's edge counts, and the tallest wins.
             top = maxOf(top, up + raise - strutUp)
             bottom = maxOf(bottom, down - raise - strutDown)
@@ -140,14 +139,14 @@ object ShiftedSpanLineGrowth {
     }
 
     /**
-     * The fold's shifted members mapped into the final string, or an empty
-     * list when none is shifted. An unalignable rewrite also answers empty —
+     * The fold's shifted or resized members mapped into the final string, or an empty
+     * list when there is none. An unalignable rewrite also answers empty —
      * InlineSpanContent logged it and drew the run without any member style,
      * so nothing is raised and nothing grows.
      */
     fun ranges(original: String, final: String, spans: List<InlineRunFold.Span>): List<Range> {
-        // Unshifted members never grow a line here (scope, header).
-        val shifted = spans.filter { it.style.shift != null }
+        // Any other member has the line box of the host and never grows a line (scope, header).
+        val shifted = spans.filter { it.style.shift != null || it.style.fontSizePx != null || it.style.fontSizeEm != null }
         if (shifted.isEmpty()) return emptyList()
         // Spans index the folded text; text-transform and line breaking may
         // have changed it, so their ends go through the ring's own index map.

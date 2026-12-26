@@ -16,10 +16,11 @@
 //  face: 5-6 px high). The pin adds this growth. The owned decoration overlay
 //  counts line tops itself, so it adds the growth above each baseline too.
 //
-//  Scope, stated: only spans that carry a VerticalShift are counted (a merely
-//  bigger member also grows a line; no corpus document needs it and it would
-//  move passing block-ellipsis captures), and only the bundled Inter face's
-//  metrics are known here — the caller skips any other face.
+//  Scope, stated: spans that carry a VerticalShift, and since wave 58 (lane
+//  L11, U8) spans of another font size: a 24 px word in a 16 px line of
+//  `line-height: 1.25` makes it 30 px high (css-overflow/line-clamp/block-
+//  ellipsis-007). Only the bundled Inter face's metrics are known here — the
+//  caller skips any other face.
 //
 
 import Foundation
@@ -65,15 +66,13 @@ enum ShiftedSpanLineGrowth {
         // 0 = nothing sticks out; members can only make the line taller.
         var out = Edge()
         for style in styles {
-            // Unshifted members are out of scope (header).
-            guard let shift = style.shift else { continue }
             // The member's used size, the rule segmentConfig paints with.
             let size = style.fontSizePx ?? (style.fontSizeEm ?? 1) * fontSizePx
             // Its own line-height, by the inheritance rule above.
             let own = box(size: size, lineHeight: lineHeightScales
                           ? lineHeightPx / fontSizePx * size : lineHeightPx)
             // Positive = raised: the box top climbs, its bottom with it.
-            let raise = InlineSpanRing.shiftPx(shift, paragraphFontSizePx: fontSizePx)
+            let raise = style.shift.map { InlineSpanRing.shiftPx($0, paragraphFontSizePx: fontSizePx) } ?? 0
             // Only what passes the strut's edge counts, and the tallest wins.
             out.top = max(out.top, own.up + raise - strut.up)
             out.bottom = max(out.bottom, own.down - raise - strut.down)
@@ -81,8 +80,13 @@ enum ShiftedSpanLineGrowth {
         return out
     }
 
+    /// Any other member has the line box of the host (scope, header).
+    private static func canGrow(_ style: InlineSpanRing.Style) -> Bool {
+        style.shift != nil || style.fontSizePx != nil || style.fontSizeEm != nil
+    }
+
     /// One Edge per hard line of `displayText`, or [] when nothing grows (no
-    /// shifted member, or no line-height) — callers then keep their untouched
+    /// such member, or no line-height) — callers then keep their untouched
     /// arithmetic. An unalignable rewrite also answers []: styledSpanText
     /// logged it and drew the run without member styles, so nothing is raised.
     static func perLine(displayText: String, original: String?,
@@ -91,7 +95,7 @@ enum ShiftedSpanLineGrowth {
         // Spans index the folded text; text-transform and line breaking may
         // have changed it, so their ends go through the ring's own index map.
         guard let original, let lineHeightPx,
-              let shifted = spans?.filter({ $0.style.shift != nil }), !shifted.isEmpty,
+              let shifted = spans?.filter({ canGrow($0.style) }), !shifted.isEmpty,
               let map = InlineSpanRing.alignment(original: original, transformed: displayText)
         else { return [] }
         var edges: [Edge] = []
