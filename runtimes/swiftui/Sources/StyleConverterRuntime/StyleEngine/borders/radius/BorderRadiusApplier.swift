@@ -94,9 +94,9 @@ struct BorderRadiusApplier: ViewModifier {
     ///    the same documented residual Compose carries ("children under
     ///    gradient+radius stay clipped until the layer painter learns
     ///    shapes");
-    ///  - the border does not paint along the shape by itself —
-    ///    per-side / 3D / double / style-only borders take the straight-
-    ///    edge Canvas path (BorderSideApplier.paintsAlongRoundedShape).
+    ///  - the border does not paint along the shape by itself — sides that
+    ///    mix dashed or dotted with other styles take the straight-edge
+    ///    Canvas path (BorderSideApplier.paintsAlongRoundedShape).
     /// Differences from the Compose table, both deliberate: no
     /// `hasClipInsets` bullet (ColorApplier's inset fill is still the
     /// BorderRadiusShape, so it keeps its rounding without the clip) and no

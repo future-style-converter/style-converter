@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.behindContentBorder
 import com.styleconverter.runtime.borders.drawInOrder
+import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
 
 /**
@@ -74,8 +75,15 @@ object BorderSideApplier {
      * the band paints BEFORE the content (CSS 2.1 Appendix E §E.2); the
      * default false keeps every other caller's chain exactly as it was.
      */
-    fun applyBorders(modifier: Modifier, config: AllBordersConfig, behindContent: Boolean = false): Modifier {
+    fun applyBorders(
+        modifier: Modifier, config: AllBordersConfig, behindContent: Boolean = false,
+        // Wave 58 (L28): a rounded border, or one whose sides differ, is painted as a ring
+        // that follows [radius] (BorderRingPlan). [outerIsClipped]: the caller cuts at it.
+        radius: BorderRadiusConfig = BorderRadiusConfig.NONE, outerIsClipped: Boolean = false,
+    ): Modifier {
         if (!config.hasBorders) return modifier
+        if (BorderRingPlan.handles(config, radius.hasRadius))
+            return modifier.borderRing(config, radius, outerIsClipped, behindContent)
 
         // Fast path: every side identical + DECLARED SOLID — delegates to
         // Compose's highly optimized native Modifier.border. No `?: SOLID`

@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -161,6 +162,11 @@ internal data class RoundedBox(val rect: Rect, val corners: BoxCorners) {
         private fun ratio(side: Float, sum: Float): Float = if (sum > 0f) side / sum else Float.MAX_VALUE
     }
 }
+
+/** The common area of [parts] (see [RoundedBox.parts]) as one path. */
+internal fun commonPath(parts: List<RoundRect>): Path = parts
+    .map { part -> Path().apply { addRoundRect(part) } }
+    .reduce { common, next -> Path().apply { op(common, next, PathOperation.Intersect) } }
 
 /** Runs [block] with everything outside [box] cut away. */
 internal fun DrawScope.clipToBox(box: RoundedBox, block: DrawScope.() -> Unit) {

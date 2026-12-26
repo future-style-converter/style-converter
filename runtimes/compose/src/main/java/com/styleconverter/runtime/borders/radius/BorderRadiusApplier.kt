@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.behindContentBorder
 import com.styleconverter.runtime.borders.sides.AllBordersConfig
+import com.styleconverter.runtime.borders.sides.BorderRingPlan
+import com.styleconverter.runtime.borders.sides.BorderSideApplier
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
 
 /**
@@ -143,7 +145,8 @@ object BorderRadiusApplier {
         // layer (see the truth-table bullet above); legacy owns that order.
         if (hasPartialOpacity) return false
         // Border must be self-paintable: none, or the uniform-solid band.
-        return !sides.hasBorders || isUniformSolid(sides)
+        // Any border the ring painter draws follows the radii too (wave 58, L28).
+        return !sides.hasBorders || isUniformSolid(sides) || BorderRingPlan.handles(sides, rounded = true)
     }
 
     /**
@@ -203,7 +206,12 @@ object BorderRadiusApplier {
         }
         // Rounded uniform border band, only when the gate proved the border
         // is the uniform-solid kind this primitive renders exactly.
-        if (sides.hasBorders && isUniformSolid(sides)) {
+        // Oval corners go to the ring as well: a stroke's inner edge keeps its distance from the
+        // outer one, where §4.2 wants the oval of the two smaller radii (wave 58, L28).
+        val circular = radius.isCircular && !radius.hasFraction
+        if (sides.hasBorders && !(isUniformSolid(sides) && circular)) {
+            result = BorderSideApplier.applyBorders(result, sides, behindContent = true, radius = radius)
+        } else if (sides.hasBorders && isUniformSolid(sides)) {
             // Same defaults as BorderSideApplier's uniform fast path
             // (width 1px, color black) so mode choice never changes the
             // resolved band; painted behind the content (L6 U1, see kdoc).

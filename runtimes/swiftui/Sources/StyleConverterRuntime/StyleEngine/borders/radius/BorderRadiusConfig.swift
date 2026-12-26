@@ -85,6 +85,13 @@ struct BorderRadiusConfig: Equatable {
             || !bottomRight.isSquare || !bottomLeft.isSquare
     }
 
+    // True when a corner is, or may turn out, wider than high or the reverse.
+    var hasOvalCorner: Bool {
+        [topLeft, topRight, bottomRight, bottomLeft].contains {
+            $0.x != $0.y || $0.xPercent != nil || $0.yPercent != nil
+        }
+    }
+
     // Largest radius on the box — used by the outline applier for the
     // outset-follow-radius case. Percent axes are not resolvable here
     // (no box size in scope) and contribute their raw px component (0);
