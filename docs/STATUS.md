@@ -3285,8 +3285,9 @@ found 1172 wrong pictures, 858 of them on passing tests, from 307 causes. Passin
 pictures with a red error mark fell from 106 to 23. Two models read all 183
 gained or newly measured cells: 177 are right, 6 pass with something visibly
 wrong (`tools/titan/results/wave58-gate/final/cell-review.json`). Seven iOS pages
-that pass are a few pixels worse than before, all through wider digits in list
-markers.
+that pass are a few pixels further from their reference than before: list markers
+now have the fixed-width digits of the browser's list rule, and these references
+are plain text.
 **Predictions.** The plan's cell list was written after the trial drawings, so it
 shows that the closing run equals the trial and is no forecast: 38 of 39 listed
 cells pass; `between-float-and-text` Android does not.
