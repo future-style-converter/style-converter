@@ -21,6 +21,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.InlineRunPlan
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.inline.TextRanges
 
 object FlexOwnTextItems {
 
@@ -44,7 +45,7 @@ object FlexOwnTextItems {
         if (keyword(component.properties, "Display") !in ITEM_CONTAINERS) return component
         // Without runs the text leads, the order every other box gives it.
         val plan = InlineRunPlan.resolve(component.runs, children)
-        val items = if (plan == null) listOf(textItem(component, 0, component._text)) + children
+        val items = if (plan == null) listOf(ownTextItem(component, component._text)) + children
         else plan.entries.mapIndexedNotNull { at, entry ->
             when (entry) {
                 is InlineRunPlan.Entry.Child -> children[entry.index]
@@ -72,6 +73,14 @@ object FlexOwnTextItems {
     /** §4: a run of white space alone is not rendered, unless it is preserved. */
     private fun makesAnItem(run: String, properties: List<IRProperty>) =
         run.isNotBlank() || (run.isNotEmpty() && keyword(properties, "WhiteSpace") in PRESERVING)
+
+    /** The item of the whole [text]: the bold words and ranged lines count from its trimmed start. */
+    private fun ownTextItem(container: IRComponent, text: String): IRComponent {
+        val item = textItem(container, 0, text)
+        val lead = text.indexOf(item._text!!)
+        val ranged = TextRanges.moved(item.copy(textStyles = container.textStyles), -lead)
+        return TextRanges.cut(ranged, item._text.length)
+    }
 
     /** The anonymous item: no style of its own (css-flexbox-1 §4 — it inherits). */
     private fun textItem(container: IRComponent, at: Int, run: String) = IRComponent(

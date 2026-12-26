@@ -21,6 +21,7 @@ package com.styleconverter.runtime.table
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.inline.TextRanges
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.floatOrNull
@@ -34,7 +35,7 @@ object TableContentsFixup {
         val flat = table.withoutInapplicable()
         if (kids.isEmpty() && !table._text.isNullOrBlank() && table.runs == null && table.pseudos == null)
             return flat.copy(_text = null, children = listOf(anonymous(table, "#row", "TABLE_ROW", listOf(
-                anonymous(table, "#cell", "TABLE_CELL", null).copy(_text = table._text)))))
+                TextRanges.taken(anonymous(table, "#cell", "TABLE_CELL", null).copy(_text = table._text), table)))))
         // `<td>`s without a row: ContentsUnboxing took it away (no HTML parser leaves one there).
         // Cells by `display` alone keep their path: a row as high as the highest of them is not
         // modelled for percentage heights (percentage-sizing-of-table-cell-children-006).
@@ -81,16 +82,22 @@ object TableContentsFixup {
     private fun rowOf(row: IRComponent, column: Double): IRComponent {
         val out = mutableListOf<IRComponent>()
         val text = StringBuilder()
+        // The bold words and ranged lines of the joined texts, on a box that only carries them.
+        var ranges = IRComponent(id = "", name = "", decorations = emptyList(), textStyles = emptyList())
         val blocks = mutableListOf<IRComponent>()
         fun close() {
             val cell = anonymous(row, "#cell${out.size}", "TABLE_CELL", null)
-            if (text.isNotEmpty()) out += cell.copy(_text = text.toString())
+            if (text.isNotEmpty()) out += TextRanges.taken(cell.copy(_text = text.toString()), ranges, to = text.length)
             if (blocks.isNotEmpty()) out += cell.copy(children = oneMargin(row, blocks, column) ?: blocks.toList())
             text.clear(); blocks.clear()
+            ranges = ranges.copy(decorations = emptyList(), textStyles = emptyList())
         }
         for (kid in spliced(row.children.orEmpty())) when {
             isContents(kid) && hasNoOwnStyle(kid) && kid.children.isNullOrEmpty() && kid.pseudos == null -> {
                 if (blocks.isNotEmpty()) close()
+                val more = TextRanges.moved(TextRanges.taken(ranges.copy(decorations = null, textStyles = null), kid), text.length)
+                ranges = ranges.copy(decorations = ranges.decorations.orEmpty() + more.decorations.orEmpty(),
+                    textStyles = ranges.textStyles.orEmpty() + more.textStyles.orEmpty())
                 text.append(kid._text.orEmpty())
             }
             isBlock(kid) -> { if (text.isNotEmpty()) close(); blocks += kid }

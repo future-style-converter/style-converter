@@ -165,10 +165,8 @@ enum VerticalBoxLine {
         let codes = list.map(code).joined()
         parts.append(leaf(component, "\(probeMark)0:\(codes)", "n n", hidden: true))
         parts.append(leaf(component, "\(probeMark)1", "nn", hidden: true))
-        let old = component.meta
         // No `runs` and no `text`: the children are the whole content now.
-        let meta = IRMeta(sourceTag: old?.sourceTag, role: old?.role, attrs: old?.attrs,
-                          markerText: old?.markerText, lang: old?.lang)
+        let meta = component.meta?.with { ($0.runs, $0.textStyles) = (nil, nil) }
         return IRComponent(id: component.id, name: component.name, properties: component.properties,
                            selectors: component.selectors, media: component.media, children: parts,
                            slot: component.slot, text: nil, pseudos: nil, meta: meta,

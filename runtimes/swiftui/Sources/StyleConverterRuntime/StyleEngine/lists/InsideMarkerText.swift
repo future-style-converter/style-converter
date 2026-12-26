@@ -52,17 +52,18 @@ enum InsideMarkerText {
             guard let keyword = declared.flatMap({ ValueExtractors.extractKeyword($0.data) }),
                   !decimal.contains(ValueExtractors.normalize(keyword)) else { return nil }
         }
-        let joined = marker + separator(after: marker) + text
+        let prefix = marker + separator(after: marker)
         // The marker is spent: neither the tag nor `display: list-item` may make another.
         let own = item.properties.map { property -> IRProperty in
             guard property.type == "Display" else { return property }
             return IRProperty(type: "Display", data: .string("BLOCK"))
         }
+        // The bold and slanted words stand behind the marker now.
+        let spent = TextRanges.moved(meta, behind: prefix)?.with { $0.sourceTag = nil; $0.markerText = nil }
         return IRComponent(id: item.id, name: item.name, properties: own,
                            selectors: item.selectors, media: item.media,
-                           children: nil, slot: item.slot, text: joined, pseudos: nil,
-                           meta: IRMeta(role: meta.role, attrs: meta.attrs, lang: meta.lang),
-                           variables: item.variables)
+                           children: nil, slot: item.slot, text: prefix + text, pseudos: nil,
+                           meta: spent, variables: item.variables)
     }
 
     /// What stands between the marker and the text. The bake cut the space of the suffix

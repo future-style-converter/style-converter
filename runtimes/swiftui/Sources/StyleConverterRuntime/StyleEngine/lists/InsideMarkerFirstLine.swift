@@ -78,7 +78,9 @@ enum InsideMarkerFirstLine {
         return IRComponent(id: item.id, name: item.name, properties: own,
                            selectors: item.selectors, media: item.media,
                            children: [list] + children, slot: item.slot, text: nil, pseudos: nil,
-                           meta: IRMeta(role: item.meta?.role, attrs: item.meta?.attrs, lang: lang),
+                           meta: item.meta?.with {
+                               ($0.sourceTag, $0.markerText, $0.runs, $0.textStyles) = (nil, nil, nil, nil)
+                           },
                            variables: item.variables)
     }
 

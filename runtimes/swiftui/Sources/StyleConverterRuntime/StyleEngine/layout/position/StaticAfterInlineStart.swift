@@ -58,8 +58,7 @@ enum StaticAfterInlineStart {
         let emptied = IRComponent(
             id: line.id, name: line.name, properties: line.properties, selectors: line.selectors, media: line.media,
             children: rest.isEmpty ? nil : rest, slot: line.slot, text: line.text, pseudos: line.pseudos,
-            meta: IRMeta(sourceTag: meta.sourceTag, role: meta.role, attrs: meta.attrs, decorations: meta.decorations,
-                         markerText: meta.markerText, lang: meta.lang, runs: runs.isEmpty ? nil : runs),
+            meta: meta.with { $0.runs = runs.isEmpty ? nil : runs },
             variables: line.variables)
         return [box.withProperties(properties), block.withChildren([emptied])]
     }

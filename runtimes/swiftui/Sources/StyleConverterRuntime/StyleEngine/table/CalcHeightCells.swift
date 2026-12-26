@@ -133,7 +133,7 @@ enum CalcHeightCells {
                          IRProperty(type: "AlignItems", data: .string("CENTER")),
                          IRProperty(type: "Height", data: height)],
             selectors: nil, media: nil, children: nil, slot: nil,
-            text: cell.text, pseudos: nil, meta: nil)
+            text: cell.text, pseudos: nil, meta: TextRanges.taken(from: cell))
         return IRComponent(id: cell.id, name: cell.name,
                            properties: cell.properties.filter { $0.type != "Height" },
                            selectors: cell.selectors, media: cell.media, children: [box], slot: cell.slot,

@@ -1,5 +1,6 @@
 package com.styleconverter.runtime.table
 
+import com.styleconverter.runtime.core.ir.IRTextStyle
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.renderer.SlotComposer
@@ -30,6 +31,15 @@ class CalcHeightCellsTest {
             com.styleconverter.runtime.layout.flexbox.ChildlessFlexText.crossPlace(it, it.properties)) }
         // No group, row or cell keeps a height of its own.
         assertEquals(boxes.size, walk(table).count { c -> c.properties.any { it.type == "Height" } })
+    }
+
+    /** Wave 58 (L47): the text moves to a box of its own, and its bold word with it. */
+    @Test
+    fun `a bold word stays bold in the centring box`() {
+        val bold = listOf(IRTextStyle(0, 2, bolder = true))
+        fun styled(c: IRComponent): IRComponent = c.copy(children = c.children?.map(::styled), textStyles = c._text?.let { bold })
+        val boxes = walk(CalcHeightCells.resolve(styled(roots(CALC_TABLE).last()))).filter { it.id.endsWith("#middle") }
+        assertEquals(List(4) { bold }, boxes.map { it.textStyles })
     }
 
     @Test

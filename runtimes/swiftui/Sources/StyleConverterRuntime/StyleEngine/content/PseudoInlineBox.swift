@@ -56,7 +56,7 @@ enum PseudoInlineBox {
         let kept = text.replacingOccurrences(of: " ", with: "\u{00A0}")
         let word = IRComponent(id: "\(host.id)::text", name: "\(host.name)::text", properties: [],
                                selectors: nil, media: nil, children: nil, slot: nil,
-                               text: kept, pseudos: nil, meta: nil)
+                               text: kept, pseudos: nil, meta: TextRanges.taken(from: host))
         var properties = host.properties.filter { $0.type != "Display" }
         let row = display == "INLINE_BLOCK" ? "INLINE_FLEX" : "FLEX"
         properties.append(IRProperty(type: "Display", data: .string(row)))

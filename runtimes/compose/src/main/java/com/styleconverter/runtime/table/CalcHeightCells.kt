@@ -91,9 +91,10 @@ object CalcHeightCells {
     /** Rule 3: the text in a centring box of the cell's height; the cell wraps that box. */
     private fun withMiddleText(cell: IRComponent): IRComponent {
         val height: JsonElement = JsonObject(mapOf("type" to JsonPrimitive("length"), "px" to JsonPrimitive(calcPx(cell))))
-        val box = IRComponent(id = cell.id + SUFFIX, name = cell.name + SUFFIX, _text = cell._text,
+        val box = com.styleconverter.runtime.typography.inline.TextRanges.taken(source = cell, box = IRComponent(
+            id = cell.id + SUFFIX, name = cell.name + SUFFIX, _text = cell._text,
             properties = listOf(IRProperty("Display", JsonPrimitive("FLEX")),
-                IRProperty("AlignItems", JsonPrimitive("CENTER")), IRProperty("Height", height)))
+                IRProperty("AlignItems", JsonPrimitive("CENTER")), IRProperty("Height", height))))
         return cell.copy(_text = null, children = listOf(box),
             properties = cell.properties.filterNot { it.type == "Height" })
     }

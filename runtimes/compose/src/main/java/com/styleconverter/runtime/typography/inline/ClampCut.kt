@@ -167,7 +167,8 @@ internal class ClampCut private constructor(
             add(marker)
         }
         val whole = texts.mapNotNull { it.text }.joinToString("")
-        val cut = c.copy(_text = whole.ifEmpty { null }, children = kids.ifEmpty { null }, runs = if (kids.isEmpty()) null else texts,
+        val own = whole.length - if (depth == at.path.size) marker.length else 0    // "…" is never bold
+        val cut = TextRanges.cut(c, own).copy(_text = whole.ifEmpty { null }, children = kids.ifEmpty { null }, runs = if (kids.isEmpty()) null else texts,
             // The marker is written here: a clamp that ClampHandoff gave to a block on the way would draw a second one.
             properties = c.properties.filterNot { it.type == "LineClamp" })
         // The marker shares the line with an element: only a folded paragraph draws that (InlineRunFold).
@@ -183,7 +184,7 @@ internal class ClampCut private constructor(
         // (L43) A box that goes on behind the clamp has no end edge on this line.
         if (kid.children.isNullOrEmpty()) {
             val text = kid._text!!
-            return ClampSlice.open(kid.copy(_text = text.take(keep)), kid, rtl, text.drop(keep), breaks = false)
+            return ClampSlice.open(TextRanges.cut(kid, keep).copy(_text = text.take(keep)), kid, rtl, text.drop(keep), breaks = false)
         }
         // It holds breaks: line N must end in front of the first one, for a break inside an element does not fold.
         val pieces = ClampReads.piecesOf(kid)
@@ -192,7 +193,7 @@ internal class ClampCut private constructor(
         // Behind the break: another one, or text. With neither, the end tag closes the box in front of the break.
         val behind = pieces.drop(2)
         val rest = behind.joinToString("") { (it as? InlineRunPlan.Entry.Text)?.text.orEmpty() }
-        return ClampSlice.open(kid.copy(_text = first.take(keep), children = null, runs = null), kid, rtl, rest,
+        return ClampSlice.open(TextRanges.cut(kid, keep).copy(_text = first.take(keep), children = null, runs = null), kid, rtl, rest,
             breaks = behind.any { it is InlineRunPlan.Entry.Child })
     }
 

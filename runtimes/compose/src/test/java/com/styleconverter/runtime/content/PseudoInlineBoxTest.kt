@@ -4,6 +4,7 @@ package com.styleconverter.runtime.content
 // text line. Buckets as in the per-test IR of css-cascade/scope-pseudo-element.
 // Twin: PseudoInlineBoxTests.swift, same rows.
 
+import com.styleconverter.runtime.core.ir.IRTextStyle
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.renderer.SlotComposer
@@ -39,6 +40,14 @@ class PseudoInlineBoxTest {
         val after = host("", boxed("after", "A", "Foo "))
         assertEquals(listOf("Foo\u00A0", "A"), after.children!!.map { it._text })
         assertNull(after._text)
+    }
+
+    /** Wave 58 (L47): the word becomes a box of its own and stays bold. */
+    @Test
+    fun `a bold word stays bold beside the box`() {
+        val meta = ""","meta":{"textStyles":[{"start":0,"end":3,"fontWeight":"bolder"}]}"""
+        val after = host("", boxed("after", "A", "Foo ") + meta)
+        assertEquals(listOf(IRTextStyle(0, 3, bolder = true)), after.children!![0].textStyles)
     }
 
     @Test

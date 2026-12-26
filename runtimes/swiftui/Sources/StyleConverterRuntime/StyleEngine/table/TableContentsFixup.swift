@@ -29,7 +29,7 @@ enum TableContentsFixup {
         let cleaned = withoutInapplicable(table)
         let flat = cleaned ?? table
         if kids.isEmpty, hasText(table), table.meta?.runs == nil, table.pseudos == nil {
-            let cell = anonymous(table, "#cell", "TABLE_CELL", nil, text: table.text)
+            let cell = anonymous(table, "#cell", "TABLE_CELL", nil, text: table.text, meta: TextRanges.taken(from: table))
             let row = anonymous(table, "#row", "TABLE_ROW", [cell])
             return IRComponent(id: table.id, name: table.name, properties: flat.properties,
                                selectors: table.selectors, media: table.media, children: [row], slot: table.slot,
@@ -92,17 +92,21 @@ enum TableContentsFixup {
     private static func rowOf(_ row: IRComponent, _ column: Double) -> IRComponent {
         var out: [IRComponent] = []
         var text = ""
+        // The bold words and ranged lines of the joined texts.
+        var ranges: IRMeta?
         var blocks: [IRComponent] = []
         func close() {
-            if !text.isEmpty { out.append(anonymous(row, "#cell\(out.count)", "TABLE_CELL", nil, text: text)) }
+            if !text.isEmpty { out.append(anonymous(row, "#cell\(out.count)", "TABLE_CELL", nil, text: text, meta: ranges)) }
             if !blocks.isEmpty { out.append(anonymous(row, "#cell\(out.count)", "TABLE_CELL", oneMargin(row, blocks, column) ?? blocks)) }
             text = ""
+            ranges = nil
             blocks = []
         }
         for kid in spliced(row.children ?? []) {
             let isText = isContents(kid) && hasNoOwnStyle(kid) && (kid.children ?? []).isEmpty && kid.pseudos == nil
             if isText {
                 if !blocks.isEmpty { close() }
+                ranges = TextRanges.joined(ranges, TextRanges.moved(TextRanges.taken(from: kid), behind: text))
                 text += kid.text ?? ""
             } else if isBlock(kid) {
                 if !text.isEmpty { close() }
@@ -198,10 +202,10 @@ enum TableContentsFixup {
 
     /// One generated box: no tag, no role.
     private static func anonymous(_ parent: IRComponent, _ suffix: String, _ display: String,
-                                  _ kids: [IRComponent]?, text: String? = nil) -> IRComponent {
+                                  _ kids: [IRComponent]?, text: String? = nil, meta: IRMeta? = nil) -> IRComponent {
         IRComponent(id: parent.id + suffix, name: parent.name + suffix,
                     properties: [IRProperty(type: "Display", data: .string(display))],
                     selectors: nil, media: nil, children: kids, slot: nil,
-                    text: text, pseudos: nil, meta: nil)
+                    text: text, pseudos: nil, meta: meta)
     }
 }

@@ -31,6 +31,25 @@ final class OwnOutsideMarkerTests: XCTestCase {
         XCTAssertEqual(try mark(item + columns, #","text":"y""#)?.alignsByBaseline, false)
     }
 
+    /// Wave 58 (L47) — SEEN FAILING without the log lines.
+    func testAMarkerThatIsNotDrawnSaysWhy() throws {
+        func isLogged(_ why: String, _ props: String, _ rest: String = "") throws -> Bool {
+            PropertyTracker._resetForTests()
+            XCTAssertNil(try mark(props, rest))
+            return !PropertyTracker.logOnce(key: "own-outside-marker:\(why)", message: "dup")
+        }
+        func em(_ type: String) -> String { #"{"type":"\#(type)","data":{"original":{"v":2,"u":"EM"}}}"# }
+        // <div style="display:list-item; margin-left:2em">
+        for type in ["MarginLeft", "MarginTop", "PaddingTop", "PaddingLeft"] {
+            XCTAssertTrue(try isLogged(type, item + "," + em(type)), type)
+        }
+        XCTAssertTrue(try isLogged("all", #"{"type":"All","data":"INITIAL"},"# + item))
+        XCTAssertTrue(try isLogged("out-of-flow", item + #",{"type":"Position","data":"ABSOLUTE"}"#))
+        XCTAssertTrue(try isLogged("content", item, ##","pseudos":{"marker":{"properties":{"content":"\"x\""}}}"##))
+        // Here CSS has no marker either.
+        XCTAssertFalse(try isLogged("content", item, #","pseudos":{"marker":{"properties":{"content":"none"}}}"#))
+    }
+
     func testEveryBoxWithoutAMarkerOfThisKindIsLeftAlone() throws {
         XCTAssertNil(try mark(#"{"type":"Display","data":"BLOCK"}"#))
         // An <li> in a list is marked by its list.

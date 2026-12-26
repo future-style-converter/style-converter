@@ -44,26 +44,37 @@ enum OwnOutsideMarker {
         // string would replace the text, which no path here can paint.
         // TODO: paint an authored ::marker content string.
         if case .string(let content)? = component.pseudos?["marker"]?["properties"]?["content"],
-           content.trimmingCharacters(in: .whitespaces) != "normal" { return nil }
+           content.trimmingCharacters(in: .whitespaces) != "normal" {
+            return content.trimmingCharacters(in: .whitespaces) == "none" ? nil : refused("content")
+        }
         // `all` resets what comes before it, and the natives do not apply it, so
         // the `display` read above may not be the used one.
-        if component.properties.contains(where: { $0.type == "All" }) { return nil }
+        if component.properties.contains(where: { $0.type == "All" }) { return refused("all") }
         // The item's own clip cuts off everything outside its padding box, marker included.
         if component.properties.contains(where: { overflow.contains($0.type) && !isVisible($0) }) {
             return nil
         }
         // TODO: an out-of-flow item is placed by its insets on another path.
-        if ComponentRenderer.isOutOfFlow(component) { return nil }
+        if ComponentRenderer.isOutOfFlow(component) { return refused("out-of-flow") }
         // Twin of Compose, which must know the border edge: no auto or % margin.
-        guard px(component, rtl ? "MarginRight" : "MarginLeft") != nil,
-              px(component, "MarginTop") != nil, px(component, "PaddingTop") != nil,
-              let border = px(component, rtl ? "BorderRightWidth" : "BorderLeftWidth"),
-              let padding = px(component, rtl ? "PaddingRight" : "PaddingLeft") else { return nil }
+        let side = rtl ? "Right" : "Left"
+        for type in ["Margin\(side)", "MarginTop", "PaddingTop"] where px(component, type) == nil {
+            return refused(type)
+        }
+        guard let border = px(component, "Border\(side)Width") else { return refused("Border\(side)Width") }
+        guard let padding = px(component, "Padding\(side)") else { return refused("Padding\(side)") }
         return Mark(text: ListItemMarkerGate.ownMarkerText(properties),
                     type: ListItemMarkerGate.ownMarkerConfig(properties).type,
                     insetStart: border + padding,
                     alignsByBaseline: ListMarkerRow.itemExposesTextBaseline(component)
                         && !isMulticol(component))
+    }
+
+    /// No marker although CSS has one; `why` names what is not covered here.
+    private static func refused(_ why: String) -> Mark? {
+        _ = PropertyTracker.logOnce(key: "own-outside-marker:\(why)",
+                                    message: "display: list-item — outside marker not drawn: \(why)")
+        return nil
     }
 
     /// Does `component` set up columns (css-multicol-1 §3)? Its first text may be in

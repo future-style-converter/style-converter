@@ -138,9 +138,7 @@ enum UnbrokenMembers {
         let onlyText = !joined.contains(where: { $0.child != nil })
         // Only text left: the host is a plain text box again.
         let text = onlyText ? joined.compactMap(\.text).joined() : host.text
-        let meta = IRMeta(sourceTag: host.meta?.sourceTag, role: host.meta?.role, attrs: host.meta?.attrs,
-                          decorations: host.meta?.decorations, markerText: host.meta?.markerText,
-                          lang: host.meta?.lang, runs: onlyText ? nil : joined)
+        let meta = host.meta?.with { $0.runs = onlyText ? nil : joined }
         return IRComponent(id: host.id, name: host.name, properties: host.properties,
                            selectors: host.selectors, media: host.media,
                            children: left.isEmpty ? nil : left, slot: host.slot, text: text,

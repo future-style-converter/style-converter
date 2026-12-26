@@ -58,10 +58,10 @@ final class PhraseStylesTests: XCTestCase {
 
     func testAGeneratedPrefixMovesTheRanges() {
         let meta = IRMeta(sourceTag: "p", textStyles: [IRTextStyle(start: 0, end: 2, italic: true)])
-        let moved = PhraseStyles.moved(meta, behind: "1. ")
+        let moved = TextRanges.moved(meta, behind: "1. ")
         XCTAssertEqual(moved?.textStyles, [IRTextStyle(start: 3, end: 5, italic: true)])
         XCTAssertEqual(moved?.sourceTag, "p")
-        XCTAssertEqual(PhraseStyles.moved(meta, behind: nil), meta)
+        XCTAssertEqual(TextRanges.moved(meta, behind: nil), meta)
     }
 
     func testTheReaderRefusesWhatNoProducerMayWrite() {
@@ -71,6 +71,18 @@ final class PhraseStylesTests: XCTestCase {
                     "[{\"start\":0,\"end\":2,\"fontWeight\":700}]", "[{\"start\":0,\"end\":2,\"color\":\"red\"}]"] {
             XCTAssertThrowsError(try decode(bad), bad)
         }
+    }
+
+    /// `Int(1e30)` traps, which no `try` catches: without the fix this test ends the process.
+    func testAnOffsetNoTextCanHaveIsADecodeError() {
+        for list in [#""textStyles":[{"start":0,"end":1e30,"fontWeight":"bolder"}]"#,
+                     #""textStyles":[{"start":0,"end":9223372036854775000,"fontWeight":"bolder"}]"#,
+                     #""decorations":[{"line":"underline","start":0,"end":1e30}]"#] {
+            let json = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"a","name":"a","properties":[],"text":"x","meta":{\#(list)}}]}"#
+            XCTAssertThrowsError(try JSONDecoder().decode(IRDocument.self, from: Data(json.utf8)), list)
+        }
+        XCTAssertNil(IRValue.double(1e30).intValue)
+        XCTAssertEqual(IRValue.double(-2.5).intValue, -2)
     }
 
     private func decode(_ list: String) throws -> IRDocument {

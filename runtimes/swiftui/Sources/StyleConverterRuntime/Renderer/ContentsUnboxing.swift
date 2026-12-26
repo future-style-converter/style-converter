@@ -120,7 +120,8 @@ enum ContentsUnboxing {
                 id: "\(child.id)::contents-text", name: child.name,
                 properties: inherited,
                 selectors: nil, media: nil, children: nil, slot: nil,
-                text: text, pseudos: nil, meta: nil))
+                // With its bold and slanted words.
+                text: text, pseudos: nil, meta: TextRanges.taken(from: child)))
         }
         // Grandchildren become the parent's direct children (THE grid/flex
         // item fix: §2.5 — they participate in the grandparent's

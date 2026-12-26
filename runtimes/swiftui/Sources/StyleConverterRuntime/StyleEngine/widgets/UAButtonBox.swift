@@ -50,8 +50,7 @@ enum UAButtonBox {
     /// without a box has no native look (css-display-3 §2.5).
     static func metaWithoutBox(_ component: IRComponent) -> IRMeta? {
         guard kind(component) != nil, let m = component.meta else { return component.meta }
-        return IRMeta(sourceTag: nil, role: m.role, attrs: m.attrs, decorations: m.decorations,
-                      markerText: m.markerText, lang: m.lang, runs: m.runs)
+        return m.with { $0.sourceTag = nil }
     }
 
     private static func kind(_ c: IRComponent) -> UAWidgetsGeometry.Kind? {

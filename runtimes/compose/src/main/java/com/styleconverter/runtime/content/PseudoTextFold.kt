@@ -266,7 +266,7 @@ object PseudoTextFold {
         // The fold: the ::before text leads the first run AND `_text`, and
         // `before` leaves `pseudos` so the Row wrapper cannot paint it again
         // (the map stays non-null: `pseudos != null` gates elsewhere read it).
-        return component.copy(
+        return com.styleconverter.runtime.typography.inline.TextRanges.moved(component, run.text.length).copy(
             _text = run.text + (component._text ?: ""),
             runs = listOf(IRRun(text = run.text + lead)) + runs.drop(1),
             pseudos = JsonObject(pseudos - "before")

@@ -13,13 +13,13 @@ import androidx.compose.ui.text.TextLayoutResult
 
 object DecorationOpPaint {
 
-    /** One [band] in its [style], with the gaps around descenders when it [skipsInk]. */
+    /** One [band] in its [style], with the gaps around descenders kept in [gaps]; null: it runs through. */
     fun DrawScope.drawBand(
-        layout: TextLayoutResult, band: DecorationColorOps.ColoredBand, style: DecorationOps.LineStyle, color: Color, skipsInk: Boolean,
+        layout: TextLayoutResult, band: DecorationColorOps.ColoredBand, style: DecorationOps.LineStyle, color: Color, gaps: DecorationInkGaps.Cache?,
     ) {
         val ops = DecorationOps.styleOps(band.left, band.top, band.width, band.thickness, style, band.kind)
-        val gaps = if (skipsInk) DecorationInkGaps.gaps(layout, band, style) else emptyList()
-        with(DecorationInkGaps) { cutOut(gaps, band) { ops.forEach { drawDecorationOp(it, color) } } }
+        val free = gaps?.gaps(layout, band, style) { DecorationInkGaps.gaps(layout, band, style) }.orEmpty()
+        with(DecorationInkGaps) { cutOut(free, band) { ops.forEach { drawDecorationOp(it, color) } } }
     }
 
     private fun DrawScope.drawDecorationOp(op: DecorationOps.Op, color: Color) = when (op) {

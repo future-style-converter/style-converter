@@ -66,7 +66,8 @@ object ComposedTreeRules {
     private fun opened(box: IRComponent): List<IRComponent> {
         val atoms = box.children.orEmpty()
         val bare = display(box) == "INLINE" && box.properties.all { it.type == "Display" || it.type == "All" } &&
-            box._text.isNullOrBlank() && box.role == null && box.pseudos == null && box.selectors.isEmpty() && box.media.isEmpty()
+            box._text.isNullOrBlank() && box.role == null && box.pseudos == null && box.selectors.isEmpty() && box.media.isEmpty() &&
+            box.variables.isNullOrEmpty()                      // its custom properties are for the children
         return if (bare && atoms.isNotEmpty() && atoms.all { display(it) == "INLINE_BLOCK" }) atoms else listOf(box)
     }
 

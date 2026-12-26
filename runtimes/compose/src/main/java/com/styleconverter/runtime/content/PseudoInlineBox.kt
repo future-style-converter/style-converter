@@ -61,8 +61,9 @@ internal object PseudoInlineBox {
         val claim = claim(pseudos[role] as? JsonObject, role, host.role) ?: return host
         val box = PseudoBoxFold.boxComponent(host, role, claim)
         // No-break spaces: a runtime may trim the ordinary ones off an item's edge.
-        val word = IRComponent(id = "${host.id}::text", name = "${host.name}::text",
-            properties = emptyList(), _text = text.replace(' ', '\u00A0'))
+        val word = com.styleconverter.runtime.typography.inline.TextRanges.taken(source = host, box = IRComponent(
+            id = "${host.id}::text", name = "${host.name}::text",
+            properties = emptyList(), _text = text.replace(' ', '\u00A0')))
         return host.copy(
             properties = host.properties.filter { it.type != "Display" } + listOf(
                 IRProperty("Display", JsonPrimitive(if (display == "INLINE_BLOCK") "INLINE_FLEX" else "FLEX")),

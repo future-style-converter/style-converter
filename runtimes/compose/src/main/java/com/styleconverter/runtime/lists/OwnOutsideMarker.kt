@@ -19,6 +19,7 @@ package com.styleconverter.runtime.lists
 // text may be in a later column (css-anchor-position/anchor-position-multicol-011).
 
 import androidx.compose.runtime.compositionLocalOf
+import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
@@ -48,19 +49,25 @@ object OwnOutsideMarker {
         // TODO: paint an authored ::marker content string.
         val marker = (component.pseudos?.get("marker") as? JsonObject)?.get("properties") as? JsonObject
         val content = (marker?.get("content") as? JsonPrimitive)?.contentOrNull
-        if (content != null && content.trim() != "normal") return null
+        if (content != null && content.trim() != "normal") return if (content.trim() == "none") null else refused("content")
         // `all` resets what comes before it, and the natives do not apply it, so
         // the `display` read above may not be the used one.
-        if (component.properties.any { it.type == "All" }) return null
+        if (component.properties.any { it.type == "All" }) return refused("all")
         // The item's own clip cuts off everything outside its padding box, marker included.
         if (component.properties.any { it.type in OVERFLOW && !isVisible(it) }) return null
         // TODO: an out-of-flow item is placed by its insets on another path.
-        if (ComponentRenderer.isOutOfFlowChild(component.properties)) return null
+        if (ComponentRenderer.isOutOfFlowChild(component.properties)) return refused("out-of-flow")
         // An auto margin is only known after layout; do not guess the border edge.
         val startSide = if (rtl) "MarginRight" else "MarginLeft"
-        val start = px(component, startSide) ?: return null
-        val top = listOf("MarginTop", "BorderTopWidth", "PaddingTop").map { px(component, it) ?: return null }
+        val start = px(component, startSide) ?: return refused(startSide)
+        val top = listOf("MarginTop", "BorderTopWidth", "PaddingTop").map { px(component, it) ?: return refused(it) }
         return Insets(start, top.sum(), onText = !isMulticol(component))
+    }
+
+    /** No marker although CSS has one; [why] names what is not covered here. */
+    private fun refused(why: String): Insets? {
+        PropertyTracker.markUnhandled("OwnOutsideMarker::$why")
+        return null
     }
 
     /** Does [component] set up columns (css-multicol-1 §3)? */

@@ -30,6 +30,13 @@ enum PseudoTextBidi {
         return ListMarkerBidi.painted(text, itemIsRTL: ListStyleUaRule.isRtl(properties))
     }
 
+    /// `component.meta` for the `painted` text: an isolate in front of it moves the
+    /// bold words and ranged lines by one (either isolate is one UTF-16 unit).
+    static func meta(_ component: IRComponent, painted: String?) -> IRMeta? {
+        guard painted != component.text else { return component.meta }
+        return TextRanges.moved(component.meta, behind: ListMarkerBidi.lri)
+    }
+
     /// Does either bucket carry baked text (`_text`), the part the fold reads?
     private static func holdsGeneratedText(_ component: IRComponent) -> Bool {
         ["before", "after"].contains { role in

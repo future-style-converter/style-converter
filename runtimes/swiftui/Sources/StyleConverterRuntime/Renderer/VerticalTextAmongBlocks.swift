@@ -59,8 +59,7 @@ enum VerticalTextAmongBlocks {
                                     message: "text-decoration-inset beside a block child is not applied")
         }
         // No `runs` and no `text`: the children are the whole content now.
-        let meta = IRMeta(sourceTag: old?.sourceTag, role: old?.role, attrs: old?.attrs,
-                          decorations: old?.decorations, markerText: old?.markerText, lang: old?.lang)
+        let meta = old?.with { ($0.runs, $0.textStyles) = (nil, nil) }
         return IRComponent(id: component.id, name: component.name, properties: component.properties,
                            selectors: component.selectors, media: component.media, children: parts,
                            slot: component.slot, text: nil, pseudos: nil, meta: meta,

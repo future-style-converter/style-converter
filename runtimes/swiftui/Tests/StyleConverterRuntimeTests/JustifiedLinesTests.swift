@@ -32,6 +32,31 @@ final class JustifiedLinesTests: XCTestCase {
         XCTAssertEqual(all, [2: 40, 11: 40, 17: 40])
     }
 
+    /// Wave 58 (L47): the lines are counted in the faces they are drawn in. With bold words measured as regular ones
+    /// the count was a line short at some widths, and the real last line was stretched.
+    @MainActor
+    func testTheLastLineOfATextWithBoldWordsIsNotStretched() throws {
+        VerticalDocRaster.inter(true); defer { VerticalDocRaster.inter(false) }
+        // Short narrow words: several of them go over to the last line in bold, and only a line with a space stretches.
+        let words = Array(repeating: "till", count: 40).joined(separator: " ")
+        let bold = #"{"start":0,"end":\#(words.count),"fontWeight":"bolder"}"#
+        func lastLineEnd(_ align: String, _ width: Int) throws -> Int? {
+            let props = #"{"type":"Width","data":{"type":"length","px":\#(width)}},{"type":"TextAlign","data":"\#(align)"}"#
+            let json = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"a","name":"a","properties":[\#(props)],"text":"\#(words)","meta":{"textStyles":[\#(bold)]}}]}"#
+            let raster = try ComposedRaster(try XCTUnwrap(ComposedRaster.roots(json).first), height: 240)
+            func isInk(_ x: Int, _ y: Int) -> Bool { raster.rgb(x, y)[0] < 128 }
+            let rows = (0..<240).filter { y in (0..<raster.width).contains { isInk($0, y) } }
+            // The last line: up from its last row for less than one line box.
+            guard let bottom = rows.last else { return nil }
+            return (0..<raster.width).last { x in (max(0, bottom - 11)...bottom).contains { isInk(x, $0) } }
+        }
+        for width in stride(from: 150, through: 340, by: 10) {
+            let plain = try XCTUnwrap(lastLineEnd("START", width))
+            let justified = try XCTUnwrap(lastLineEnd("JUSTIFY", width))
+            XCTAssertEqual(justified, plain, accuracy: 1, "\(width) px")
+        }
+    }
+
     func testTextJustifyNoneTurnsItOff() {
         let align = IRProperty(type: "TextAlign", data: .string("JUSTIFY"))
         let none = IRProperty(type: "TextJustify", data: .string("NONE"))
