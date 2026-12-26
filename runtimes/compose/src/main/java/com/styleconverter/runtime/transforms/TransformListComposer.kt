@@ -256,7 +256,7 @@ object TransformListComposer {
                 is TransformFunction.ScaleX -> steps += Step.Scale(fn.x, 1f)
                 is TransformFunction.ScaleY -> steps += Step.Scale(1f, fn.y)
                 // matrix()/matrix3d() stay on the legacy decomposition path
-                // (applyTransformsWithMatrix); `none` carries reset
+                // (TransformMatrixPathApplier); `none` carries reset
                 // semantics the accumulator implements. Anything else 2D
                 // was excluded by hasSkew/has3DTransform above — refusing
                 // here keeps this whitelist honest instead of guessing.
@@ -324,7 +324,7 @@ object TransformListComposer {
      * instead. Never approximates: a recomposition check guards against
      * feeding graphicsLayer anything but the true matrix.
      *
-     * NOTE deliberately NOT reusing TransformApplier.decomposeMatrix2D:
+     * NOTE deliberately NOT the matrix() decomposition TransformApplier had until wave 58:
      * that helper negates scaleX on a negative determinant WITHOUT
      * flipping the rotation basis, so a pure reflection matrix(-1,0,0,1,
      * 0,0) round-trips to diag(1,-1) — the wrong axis. Here sy carries
