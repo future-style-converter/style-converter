@@ -3298,10 +3298,10 @@ test('A-RC1 :not() — tag / class arguments negate correctly', () => {
 });
 
 test('A-RC1 :not() — an UNSUPPORTED inner selector drops the whole rule (no false match)', () => {
-  // Attribute syntax, selector lists, combinators and nested :not() are all
-  // outside the supported single-compound subset. Each must DROP the rule,
+  // An attribute selector we cannot read (wave 58 reads `[hidden]`), selector lists,
+  // combinators and nested :not() are all outside the supported single-compound subset. Each must DROP the rule,
   // never negate to a blanket match — the "no silent fallthrough" rule.
-  for (const sel of ['p:not([hidden])', 'p:not(.a, .b)', 'p:not(div p)', 'p:not(:not(.x))', 'p:not(::before)', 'p:not()']) {
+  for (const sel of ['p:not([hidden=1])', 'p:not(.a, .b)', 'p:not(div p)', 'p:not(:not(.x))', 'p:not(::before)', 'p:not()']) {
     assert.deepEqual(
       propsForElement(parseCss(`${sel} { color: red }`), 'p', {}, [], null).props, {},
       `${sel} must not match`);

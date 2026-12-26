@@ -105,6 +105,8 @@ import {
 // Wave 56 L3 U3: the UA's own view-transition keyframes, and the value of an
 // animation that is over before any picture is taken.
 import { framesFor, settledAnimationBake } from './settled-animation.mjs';
+// wave 58 (L17): `[type=range]` in selectors, and rules nested in rules.
+import { attributeSelectorMatches, readAttributeSelector } from './selector-attributes.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
@@ -5623,8 +5625,8 @@ const LEGACY_ONE_COLON_PSEUDO_ELEMENTS = new Set([
  * Parse a single compound selector into a structured form. Returns
  * `{ needTag, needId, needClasses, pseudos: [{name, arg?}],
  *    pseudoElement: 'before'|'after'|'marker'|null, unsupported }`.
- * `unsupported === true` means the compound contains attr-syntax (`[…]`) or
- * a pseudo not in the allow-list above — callers should treat the rule as
+ * `unsupported === true` means the compound contains an attribute selector we
+ * cannot decide or a pseudo not in the allow-list above — callers should treat the rule as
  * non-matching (NOT bail-and-include, which would inflate matches).
  *
  * `pseudoElement` (swarm-003 Bug 1): when set, the compound's selector
@@ -5636,14 +5638,9 @@ const LEGACY_ONE_COLON_PSEUDO_ELEMENTS = new Set([
  */
 function parseCompound(compound, isSubject = true) {
   const out = {
-    needTag: null, needId: null, needClasses: [],
+    needTag: null, needId: null, needClasses: [], needAttributes: [],
     pseudos: [], pseudoElement: null, unsupported: false,
   };
-  // Attribute selectors (`[attr]`, `[attr=value]`) stay unsupported. We
-  // deliberately reject them rather than no-op because they tend to be
-  // value-bearing (e.g. `[hidden]` toggles display); a silent match would
-  // produce wrong results, a silent skip just leaves the rule out.
-  if (compound.includes('[')) { out.unsupported = true; return out; }
   // Walk the compound left-to-right. Tokens: tag, .class, #id, *, or
   // :pseudo (optionally with `(...)` argument).
   let i = 0;
@@ -5888,6 +5885,14 @@ function parseCompound(compound, isSubject = true) {
       continue;
     }
     if (ch === '*') { i++; continue; } // universal — no constraint
+    if (ch === '[') {
+      // Selectors-4 §6 (wave 58, selector-attributes.mjs); one we cannot decide still drops the rule.
+      const attribute = readAttributeSelector(compound, i);
+      if (!attribute) { out.unsupported = true; return out; }
+      out.needAttributes.push(attribute);
+      i = attribute.end;
+      continue;
+    }
     if (/[A-Za-z]/.test(ch)) {
       // Tag selector. May only appear once at the front per CSS spec;
       // tolerate trailing tags by last-write-wins (matches browser leniency).
@@ -5958,8 +5963,8 @@ export function splitCompounds(sel) {
   let depth = 0;
   for (let i = 0; i < sel.length; i++) {
     const c = sel[i];
-    if (c === '(') { depth++; buf += c; continue; }
-    if (c === ')') { depth--; buf += c; continue; }
+    if (c === '(' || c === '[') { depth++; buf += c; continue; }
+    if (c === ')' || c === ']') { depth--; buf += c; continue; }
     if (/\s/.test(c) && depth === 0) {
       if (buf) { out.push(buf); buf = ''; }
       continue;
@@ -6037,8 +6042,9 @@ export function splitSelectorChain(sel) {
   };
   for (let i = 0; i < sel.length; i++) {
     const c = sel[i];
-    if (c === '(') { depth++; buf += c; continue; }
-    if (c === ')') { depth--; buf += c; continue; }
+    // `[class~="a b"]` holds combinator characters and spaces too.
+    if (c === '(' || c === '[') { depth++; buf += c; continue; }
+    if (c === ')' || c === ']') { depth--; buf += c; continue; }
     if (depth > 0) { buf += c; continue; } // inside a functional pseudo arg
     if (EXPLICIT_COMBINATORS.has(c)) {
       // Explicit combinator between compounds. Flush whatever compound was
@@ -6528,7 +6534,7 @@ function evalPseudo(pseudo, pos, tag = null, attrs = null, ctx = {}, ancestors =
  * Match a single compound selector (no whitespace) against tag/attrs and
  * (optionally) position metadata. Returns true iff the compound's tag, id,
  * all classes, AND all pseudos match. Returns null if the compound contains
- * unsupported syntax (attr selectors, pseudo-elements, unknown pseudos).
+ * unsupported syntax (pseudo-elements, unknown pseudos).
  *
  * `pos` is optional; when omitted, pseudo-checks degrade to "true if the
  * carve-out applies, false otherwise" — i.e. we only resolve `:root` /
@@ -6563,6 +6569,7 @@ function compoundMatches(compound, tag, attrs, pos = null, ctx = {}, ancestors =
     const have = new Set((attrs.class || '').split(/\s+/).filter(Boolean));
     for (const c of parsed.needClasses) if (!have.has(c)) return false;
   }
+  if (!parsed.needAttributes.every((a) => attributeSelectorMatches(a, attrs))) return false;
   // Pseudo evaluation. Each pseudo must pass; first that fails → no match.
   // When `pos` is null we can still answer `:root` (false) and the
   // child-indexed ones (false unless we can prove otherwise) — the safe
@@ -6598,8 +6605,7 @@ function compoundMatches(compound, tag, attrs, pos = null, ctx = {}, ancestors =
  *     the subject's `pos.siblings` list. Same no-legacy-fallback rule as
  *     `>`: without an ancestor chain the rule never matches.
  *
- * Attribute selectors are unsupported — when they appear anywhere in the
- * selector we skip the rule.
+ *   - attribute selectors: `[type=range]` (wave 58, selector-attributes.mjs)
  *
  * Returns boolean. For pseudo-element-aware matching (`::before`/`::after`/
  * `::marker` rules that should attach to a synthetic child bucket) use
@@ -6803,7 +6809,9 @@ export function countUnsupportedRules(rules) {
     // static pass really applies (that agreement is the whole contract of
     // this function's "ONE definition" docstring).
     const lastIdx = chain.compounds.length - 1;
-    if (chain.compounds.some((c, ci) => parseCompound(c, ci === lastIdx).unsupported)) n++;
+    // Wave 58: an attribute selector is matched now, but still counts here. Attributes are what scripts change, and
+    // the live page these tests have always been checked against tells the state after them.
+    if (chain.compounds.some((c, ci) => c.includes('[') || parseCompound(c, ci === lastIdx).unsupported)) n++;
   }
   return n;
 }
