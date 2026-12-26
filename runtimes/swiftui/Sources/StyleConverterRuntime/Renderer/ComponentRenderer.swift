@@ -6538,7 +6538,10 @@ private struct PlaceholderLabel: View {
                         shift, paragraphFontSizePx: textConfig.fontSize ?? 16))
                 }
             }
+            // Wave 58 (L10): the member's side strips, in line order.
+            for strip in style?.lead ?? [] { result = result + MemberSideSpace.text(strip) }
             result = result + t
+            for strip in style?.trail ?? [] { result = result + MemberSideSpace.text(strip) }
         }
         return result
     }

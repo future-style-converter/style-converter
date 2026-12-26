@@ -95,6 +95,11 @@ object InlineSpanRing {
         /** Else the parent's size as a factor of the paragraph's resolved
          *  size (1.0 for a direct member — its parent IS the paragraph). */
         val parentEm: Float = 1f,
+        /** Wave 58 (L10): a declared `vertical-align` LENGTH in px (positive
+         *  raises), or null. Replaces the keyword rule in [shiftPx]. */
+        val lengthPx: Float? = null,
+        /** Else the declared length as a factor of the paragraph's size. */
+        val lengthEm: Float? = null,
     )
 
     /** One member's admitted span attribution. Every field null/false =
@@ -198,6 +203,10 @@ object InlineSpanRing {
         properties: List<IRProperty>,
         hostProperties: List<IRProperty>,
         glyphless: Boolean = false,
+        // Wave 58 (L10): true when the caller is the fold's own member arm,
+        // which answers for side space (MemberSideSpace) and `unicode-bidi`
+        // (MemberBidi) itself. Nested members keep the refusal.
+        foldOwned: Boolean = false,
     ): Admission {
         // The UA <u> underline (HTML rendering §15.3.3) seeds the style.
         var ink: Ink? = null
@@ -221,6 +230,8 @@ object InlineSpanRing {
         // beats the sup/sub UA `font-size: smaller` seed (cascade origin
         // order, css-cascade-4 §6.1: author over user agent).
         var declaredFontSize = false
+        // Wave 58 (L10): the member's declared `vertical-align`, if any.
+        var align: MemberVerticalAlign.Value? = null
         // Wave 50 (lane B9) — a GLYPH-LESS member's own background band.
         var background: Ink? = null
         // Border longhands seen — reported as ONE stated loss when any
@@ -373,6 +384,21 @@ object InlineSpanRing {
             // STATED loss, like the border: the refusal broke the line in two
             // (css-pseudo/first-letter-background-image).
             "BackgroundImage" -> imageBehind = true
+            // Wave 58 (L10): a declared `vertical-align`; resolved after the
+            // loop, once the member's own size is known.
+            "VerticalAlign" -> {
+                align = MemberVerticalAlign.of(prop.data)
+                    ?: return Admission.Refused("member-prop:VerticalAlign")
+            }
+            // Wave 58 (L10): the fold's member arm answers for these itself.
+            "UnicodeBidi" -> {
+                if (!foldOwned || !MemberBidi.isOrderNeutral(prop.data)) {
+                    return Admission.Refused("member-prop:UnicodeBidi")
+                }
+            }
+            in MemberSideSpace.OWNED_TYPES -> {
+                if (!foldOwned) return Admission.Refused("member-prop:${prop.type}")
+            }
             // Everything else is outside the ring — the fold bails with
             // the property named, the wave-44 contract.
             else -> return Admission.Refused("member-prop:${prop.type}")
@@ -382,6 +408,8 @@ object InlineSpanRing {
         // FontSizeFunctions::SmallerFontSize), the ring's existing
         // `smaller` factor — unless the author declared a size (§6.1).
         if (tag in UA_SHIFT_TAGS && !declaredFontSize) sizeEm = 1f / 1.2f
+        // Wave 58 (L10): a declaration replaces the tag's shift.
+        align?.let { shift = MemberVerticalAlign.shift(it, sizePx, sizeEm) }
         // A styleless border never paints (css-backgrounds-3 §3.2) — only
         // report the loss when a style keyword makes the box real.
         val stated = buildList {
@@ -437,10 +465,18 @@ object InlineSpanRing {
         // The nested shift's PARENT is the outer member — rewrite the
         // seed's paragraph-relative parent with the outer's size encoding
         // (see VerticalShift's banner for the Blink px rule it feeds).
-        val shift = nested.shift?.copy(
-            parentPx = outer.fontSizePx,
-            parentEm = outer.fontSizeEm ?: 1f,
-        ) ?: outer.shift
+        // Wave 58 (L10): a length kept as a factor was one of the nested
+        // member's PARENT size; restate it in px or paragraph sizes.
+        val shift = nested.shift?.let { own ->
+            val outerPx = outer.fontSizePx
+            val ownEm = own.lengthEm
+            own.copy(
+                parentPx = outerPx,
+                parentEm = outer.fontSizeEm ?: 1f,
+                lengthPx = own.lengthPx ?: if (outerPx != null && ownEm != null) ownEm * outerPx else null,
+                lengthEm = if (outerPx != null || ownEm == null) null else ownEm * (outer.fontSizeEm ?: 1f),
+            )
+        } ?: outer.shift
         return Style(
             ink = nested.ink ?: outer.ink,
             fontSizePx = sizePx,
@@ -500,6 +536,10 @@ object InlineSpanRing {
     fun shiftPx(shift: VerticalShift, paragraphFontSizePx: Float): Float {
         // The PARENT box's resolved size: absolute when the enclosing
         // member declared px, else its factor against the paragraph.
+        // Wave 58 (L10): a declared length is the distance itself (CSS 2.1
+        // §10.8.1), px or a factor of the paragraph's size.
+        shift.lengthPx?.let { return it }
+        shift.lengthEm?.let { return it * paragraphFontSizePx }
         val parentPx = shift.parentPx ?: (shift.parentEm * paragraphFontSizePx)
         // Blink's keyword resolution — the direction carries the sign
         // (positive raises, matching Text.baselineOffset and the positive

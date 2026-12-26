@@ -317,6 +317,25 @@ object InlineRunFold {
         // fallback puts the two lines on one line instead.
         hostIsRow: Boolean = false,
     ): Outcome {
+        // Wave 58 (L10): border strips and member lines cannot share a line
+        // (see the check after the walk). Such a line folded before, with the
+        // border as a stated loss, and still does: the second pass leaves the
+        // border strips out.
+        val first = foldPass(entries, children, hostProperties, hostEffectiveLang, hostIsRow, borderStrips = true)
+        if (first != Outcome.Bailed("member-spacing-with-lines")) return first
+        return foldPass(entries, children, hostProperties, hostEffectiveLang, hostIsRow, borderStrips = false)
+    }
+
+    /** One walk of [fold]; [borderStrips] false keeps a member's side
+     *  borders the stated loss they were before wave 58. */
+    private fun foldPass(
+        entries: List<InlineRunPlan.Entry>,
+        children: List<IRComponent>,
+        hostProperties: List<IRProperty>,
+        hostEffectiveLang: String?,
+        hostIsRow: Boolean,
+        borderStrips: Boolean,
+    ): Outcome {
         // Host gate 1 — text-transform rewrites the string downstream
         // (PlaceholderContent applies it to the WHOLE merged text); a
         // length-changing transform would move member boundaries, and no
@@ -354,6 +373,9 @@ object InlineRunFold {
         val lines = mutableListOf<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>()
         var breakMembers = 0
         var glyphMembers = 0
+        // Wave 58 (L10): members with side strips, and with `unicode-bidi`.
+        var spacedMembers = 0
+        var isolatedMembers = 0
         // The css-text-3 §5.3 adoption walk, shared by the EMPTY and the
         // glyph member arms (a lambda so `adopted` threads through both).
         // Returns the bail reason, or null when the member's declaration
@@ -504,11 +526,35 @@ object InlineRunFold {
                     // glyphs live in nodes this test cannot see.
                     val glyphless = !hasNested && text != null && text.isNotEmpty() && text.isBlank()
                     val admission =
-                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless)
+                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless, foldOwned = true)
                     if (admission is InlineSpanRing.Admission.Refused) {
                         return Outcome.Bailed(admission.reason)
                     }
                     val admitted = admission as InlineSpanRing.Admission.Admitted
+                    // Wave 58 (L10): the member's side margin, border and
+                    // padding ride as transparent or painted strips, each one
+                    // atom before or after its glyphs (MemberSideSpace).
+                    // Strips stand before and after a member as a whole. A
+                    // member with pieces of its own (the SwiftUI twin writes
+                    // strips per piece) keeps what it had: margin or padding
+                    // refuses, a border stays the ring's stated loss.
+                    val space = if (hasNested) {
+                        if (MemberSideSpace.declares(child.properties)) return Outcome.Bailed("member-spacing-nested")
+                        MemberSideSpace.NONE
+                    } else when (val side = MemberSideSpace.of(child.properties, hostProperties, borderStrips)) {
+                        is MemberSideSpace.Result.Refused -> return Outcome.Bailed(side.reason)
+                        is MemberSideSpace.Result.Admitted -> side.space
+                    }
+                    if (!space.isEmpty) spacedMembers++
+                    // `unicode-bidi` on the member: see the check after the walk.
+                    if (child.properties.any { it.type == "UnicodeBidi" && MemberBidi.opensLevel(it.data) }) isolatedMembers++
+                    // An isolated member is shaped apart from its neighbours.
+                    val isolated = child.properties.any { it.type == "UnicodeBidi" && MemberBidi.isolates(it.data) }
+                    if (isolated) sb.append(MemberBidi.BREAK)
+                    for (strip in space.lead) {
+                        sb.append(InlineAtomRing.MARKER)
+                        atoms += Atom(entry.index, MemberSideSpace.atom(strip))
+                    }
                     // Hyphens contribution (class banner's adoption rules).
                     adoptMemberHyphens(child)?.let { return Outcome.Bailed(it) }
                     // Contribute the member's glyphs — flattening a nested
@@ -549,6 +595,11 @@ object InlineRunFold {
                         }
                     }
                     lines += MemberDecorationLines.of(child, admitted.style, start, sb.length) + inner
+                    if (isolated) sb.append(MemberBidi.BREAK)
+                    for (strip in space.trail) {
+                        sb.append(InlineAtomRing.MARKER)
+                        atoms += Atom(entry.index, MemberSideSpace.atom(strip))
+                    }
                     glyphMembers++
                 }
             }
@@ -574,6 +625,16 @@ object InlineRunFold {
         if (breakMembers > 0 && glyphMembers == 0 && !hostIsRow) {
             return Outcome.Bailed("br-stacked-equivalent")
         }
+        // Wave 58 (L10): a member's line is drawn from measured glyph
+        // ranges; the SwiftUI twin's strips are not in that measure, so a
+        // line that has both strips and member lines stays stacked on both.
+        if (spacedMembers > 0 && lines.isNotEmpty()) return Outcome.Bailed("member-spacing-with-lines")
+        // Wave 58 (L10): `unicode-bidi` only reorders or isolates when the
+        // line has right-to-left content (UAX 9 X1-X8: with every level
+        // even nothing moves). Any such content keeps the refusal.
+        if (isolatedMembers > 0 &&
+            (MemberSideSpace.isRightToLeft(hostProperties) || MemberBidi.hasRightToLeft(sb))
+        ) return Outcome.Bailed("member-unicode-bidi-rtl")
         // Host gate 3 — tab-size expansion downstream rewrites '\t' into
         // spaces and would shift boundaries; no victim carries tabs.
         if (sb.indexOf("\t") >= 0) return Outcome.Bailed("contains-tab")
