@@ -244,6 +244,8 @@ enum PositionApplier {
         @Environment(\.containingBlockHeight) private var cbHeight
         /// Only the WPT capture lane takes the resolved value (see above).
         @Environment(\.wptCaptureMode) private var wptCaptureMode
+        /// Wave 58 (L1): the block a relative box really counts from.
+        @Environment(\.relativeInsetBasis) private var relativeBasis
 
         let kind: PositionKind
         let legacyRect: InsetRect?
@@ -252,11 +254,14 @@ enum PositionApplier {
         let rtlOrigin: PositionedRtlOrigin
 
         func body(content: Content) -> some View {
+            // An out-of-flow box has a containing block of its own kind (§10.1).
+            let basis = kind == .relative ? relativeBasis : nil
             let rect = wptCaptureMode
                 ? PercentInsetResolve.resolve(legacy: legacyRect,
                                               percents: percents,
-                                              cbWidth: cbWidth,
-                                              cbHeight: cbHeight)
+                                              cbWidth: basis?.width ?? cbWidth,
+                                              cbHeight: basis?.height ?? (basis == nil ? cbHeight : nil),
+                                              heightIsAuto: basis != nil && basis?.height == nil)
                 : legacyRect
             return PositionApplier.insetGeometry(AnyView(content), kind: kind, rect: rect,
                                                  rtlOrigin: rtlOrigin)
