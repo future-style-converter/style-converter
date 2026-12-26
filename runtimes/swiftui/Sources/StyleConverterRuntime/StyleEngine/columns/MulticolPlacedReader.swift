@@ -12,8 +12,8 @@ struct MulticolPlacedReader {
     typealias Refused = MulticolPlacedBoxes.Refused
     typealias Placed = MulticolPlacedBoxes.Placed
 
-    /// The padding box that `top: 0` and its like count from.
-    private struct Holder { var start: Double, room: Double, line: Double, width: Double }
+    /// The padding box that `top: 0` and its like count from; `run`: how many spanners stand before it.
+    private struct Holder { var start: Double, room: Double, line: Double, width: Double, run: Int }
 
     /// What a box knows of the boxes around it.
     private struct Around {
@@ -23,6 +23,8 @@ struct MulticolPlacedReader {
         var splits = true
         /// The box is a grid item.
         var isItem = false
+        /// The containing block of an absolute box.
+        func holder(_ v: Values) -> Holder? { v.word("Position") == "FIXED" ? fixed : absolute }
     }
 
     private static let sides = ["Top", "Right", "Bottom", "Left"]
@@ -52,6 +54,7 @@ struct MulticolPlacedReader {
     private var spanners: [MulticolPlacedBoxes.Spanner] = []
     private var bands: [ClosedRange<Double>] = []
     private var overflows = false
+    private var runs = MulticolPlacedRuns()
 
     private init(axes: MulticolPlacedBoxes.Axes) { self.axes = axes }
 
@@ -95,7 +98,8 @@ struct MulticolPlacedReader {
         // `normal` is 1em in a multicol container (css-align-3 §8).
         let em = try v.px("FontSize") ?? outer.px("FontSize") ?? defaultFontPx
         var strip = MulticolPlacedBoxes.Strip(axes: axes, roomPx: room, linePx: line, count: Int(count.rounded()),
-                                              gapPx: try v.px("ColumnGap") ?? em, fillAuto: single || v.word("ColumnFill") == "AUTO")
+                                              gapPx: try v.px("ColumnGap") ?? em, fillAuto: single || v.word("ColumnFill") == "AUTO",
+                                              breaks: !single)
         var reader = MulticolPlacedReader(axes: axes)
         // An absolute child of the container is not in its columns: the overlay path draws it.
         for child in container.children ?? [] {
@@ -111,6 +115,7 @@ struct MulticolPlacedReader {
         }
         strip.spanners = reader.spanners
         strip.bands = reader.bands
+        try reader.runs.check(reader.spanners.map(\.at))
         // Content out of a box of a declared height: known where nothing is balanced.
         if reader.overflows && (!strip.fillAuto || !strip.spanners.isEmpty) { throw Refused(reason: "overflow") }
         return strip
@@ -161,6 +166,9 @@ struct MulticolPlacedReader {
         let fullWidth = try own + v.bandsPx(axes.lineStart, axes.lineEnd)
         let at = try corner(c, v, start: start, line: line, full: full, width: fullWidth, around)
         if at.start < -1e-6 { throw Refused(reason: "\(c.name): above the first column") }
+        if v.isAbsolute, let first = around.holder(v)?.run {
+            runs.hang(c.name, from: at.start, to: at.start + full, in: first...spanners.count)
+        }
 
         var flow: [Placed] = [], above: [Placed] = []
         let bordered = try Self.sides.contains { try v.borderPx($0) > 0 }
@@ -179,7 +187,7 @@ struct MulticolPlacedReader {
         let holder = try Holder(start: at.start + v.borderPx(axes.blockStart),
                                 room: full - v.borderPx(axes.blockStart) - v.borderPx(axes.blockEnd),
                                 line: at.line + v.borderPx(axes.lineStart),
-                                width: fullWidth - v.borderPx(axes.lineStart) - v.borderPx(axes.lineEnd))
+                                width: fullWidth - v.borderPx(axes.lineStart) - v.borderPx(axes.lineEnd), run: spanners.count)
         if v.isPositioned { inside.absolute = holder }
         if v.isTransformed { inside.fixed = holder }
 
@@ -192,7 +200,8 @@ struct MulticolPlacedReader {
             if isGrid {
                 // An absolute item hangs on its area (css-grid-1 §9).
                 let cell = cells[index]
-                let area = Holder(start: at.start + cell.y, room: cell.height, line: innerLine + cell.x, width: cell.width)
+                let area = Holder(start: at.start + cell.y, room: cell.height, line: innerLine + cell.x,
+                                  width: cell.width, run: holder.run)
                 var placed = inside
                 if v.isPositioned { placed.absolute = area }
                 if v.isTransformed { placed.fixed = area }
@@ -233,7 +242,7 @@ struct MulticolPlacedReader {
             }
             return (start, line + left)
         }
-        guard let holder = v.word("Position") == "FIXED" ? around.fixed : around.absolute else {
+        guard let holder = around.holder(v) else {
             throw Refused(reason: "\(c.name): containing block outside the columns")
         }
         // CSS 2.1 §10.6.4: with a px size the start inset wins; without any the box stays at its static place.

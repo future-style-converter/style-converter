@@ -18,8 +18,11 @@ import kotlin.math.ceil
  * `slice`: the box is painted as if whole and cut). The strip has an axis, not a
  * direction, so vertical columns are the same thing turned.
  *
- * [MulticolPlacedReader] makes the strip from the document (and refuses what is
- * not known to the pixel), this file cuts it, [MulticolPlacedLayout] draws it.
+ * [MulticolPlacedReader] makes the strip from the document and refuses shapes it
+ * does not know, this file cuts it, [MulticolPlacedLayout] draws it. Not as Chrome
+ * has it: an inset from the start of a border or padding whose box a column edge
+ * cuts (Chrome counts from the border edge there), and the height of balanced
+ * columns after a spanner inside the containing block (Chrome counts the box in).
  * Plain in-flow boxes stay with [MulticolBoxFlow]. SwiftUI twin:
  * MulticolPlacedBoxes.swift, same test rows.
  */
@@ -70,7 +73,9 @@ internal object MulticolPlacedBoxes {
          * Borders and paddings around content, (start, end): a column edge in one is
          * refused, because a browser does not cut there but moves things.
          */
-        val bands: List<Pair<Double, Double>>
+        val bands: List<Pair<Double, Double>>,
+        /** False for a box without columns: nothing is cut, content that is too long sticks out. */
+        val breaks: Boolean = true
     ) {
         val columnPx: Double get() = (linePx - (count - 1) * gapPx) / count
     }
@@ -114,7 +119,7 @@ internal object MulticolPlacedBoxes {
 
     fun cut(strip: Strip): Plan {
         val rows = rows(strip)
-        strip.bands.forEach { check(it, rows) }
+        if (strip.breaks) strip.bands.forEach { check(it, rows) }
         val pieces = ArrayList<Piece>()
         strip.flow.forEach { pieces += pieces(it, rows, strip) }
         var before = 0.0
@@ -140,7 +145,8 @@ internal object MulticolPlacedBoxes {
         val deepest = (strip.flow + strip.above).maxOfOrNull { it.end } ?: 0.0
         (strip.spanners.map { it.at } + strip.lengthPx).forEachIndexed { index, end ->
             val isLast = index == strip.spanners.size
-            if (end - from > EPS || (isLast && index == 0)) {
+            // Without content in flow there are columns only when a box hangs in them.
+            if (end - from > EPS || (isLast && (index == 0 || deepest > end + EPS))) {
                 val left = strip.roomPx - at
                 if (left <= EPS) throw Refused("no room for columns")
                 val balance = !(isLast && strip.fillAuto)
@@ -169,6 +175,9 @@ internal object MulticolPlacedBoxes {
     }
 
     private fun pieces(box: Placed, rows: List<Row>, strip: Strip): List<Piece> {
+        val full = box.end - box.start
+        if (!strip.breaks) return listOf(piece(box.component, strip, block = box.start, line = box.line, shown = full,
+            offset = 0.0, full = full, width = box.width))
         val out = ArrayList<Piece>()
         for (row in rows) {
             var column = 0
@@ -181,7 +190,7 @@ internal object MulticolPlacedBoxes {
                 if (end - start > EPS) {
                     out += piece(box.component, strip, block = row.at + start - top,
                         line = column * (strip.columnPx + strip.gapPx) + box.line, shown = end - start,
-                        offset = start - box.start, full = box.end - box.start, width = box.width)
+                        offset = start - box.start, full = full, width = box.width)
                 }
                 if (++column > MAX_COLUMNS) throw Refused("more than $MAX_COLUMNS columns")
             }

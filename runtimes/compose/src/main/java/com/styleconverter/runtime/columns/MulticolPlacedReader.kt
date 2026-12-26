@@ -18,7 +18,11 @@ import com.styleconverter.runtime.columns.MulticolPlacedValues as Values
 internal class MulticolPlacedReader private constructor(private val axes: Axes) {
 
     /** The padding box that `top: 0` and its like count from. */
-    private data class Holder(val start: Double, val room: Double, val line: Double, val width: Double)
+    private data class Holder(
+        val start: Double, val room: Double, val line: Double, val width: Double,
+        /** How many spanners stand before it. */
+        val run: Int
+    )
 
     /** What a box knows of the boxes around it. */
     private data class Around(
@@ -28,13 +32,17 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
         val splits: Boolean = true,
         /** The box is a grid item. */
         val isItem: Boolean = false
-    )
+    ) {
+        /** The containing block of an absolute box. */
+        fun holder(v: Values): Holder? = if (v.word("Position") == "FIXED") fixed else absolute
+    }
 
     private class Laid(val size: Double, val flow: List<Placed>, val above: List<Placed>)
 
     private val spanners = ArrayList<Spanner>()
     private val bands = ArrayList<Pair<Double, Double>>()
     private var overflows = false
+    private val runs = MulticolPlacedRuns()
 
     /**
      * [c] with its content. [start] and [line] are the corner of its margin box in
@@ -62,6 +70,7 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
         val fullWidth = own + lineBands
         val (top, left) = corner(c, v, start, line, full, fullWidth, around)
         if (top < -EPS) throw Refused("${c.name}: above the first column")
+        if (v.isAbsolute) around.holder(v)?.let { runs.hang(c.name, top, top + full, it.run..spanners.size) }
 
         val flow = ArrayList<Placed>()
         val above = ArrayList<Placed>()
@@ -76,7 +85,8 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
         }
         val holder = Holder(top + v.borderPx(axes.blockStart),
             full - v.borderPx(axes.blockStart) - v.borderPx(axes.blockEnd),
-            left + v.borderPx(axes.lineStart), fullWidth - v.borderPx(axes.lineStart) - v.borderPx(axes.lineEnd))
+            left + v.borderPx(axes.lineStart), fullWidth - v.borderPx(axes.lineStart) - v.borderPx(axes.lineEnd),
+            spanners.size)
         val inside = Around(
             absolute = if (v.isPositioned) holder else around.absolute,
             fixed = if (v.isTransformed) holder else around.fixed,
@@ -90,7 +100,7 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
             val laid = if (isGrid) {
                 // An absolute item hangs on its area (css-grid-1 §9).
                 val cell = cells[index]
-                val area = Holder(top + cell.y, cell.height, innerLine + cell.x, cell.width)
+                val area = Holder(top + cell.y, cell.height, innerLine + cell.x, cell.width, holder.run)
                 box(child, area.start, area.line, cell.width, inside.copy(
                     absolute = if (v.isPositioned) area else inside.absolute,
                     fixed = if (v.isTransformed) area else inside.fixed))
@@ -127,7 +137,7 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
             }
             return start to line + left
         }
-        val holder = (if (v.word("Position") == "FIXED") around.fixed else around.absolute)
+        val holder = around.holder(v)
             ?: throw Refused("${c.name}: containing block outside the columns")
         // CSS 2.1 §10.6.4: with a px size the start inset wins; without any the box stays at its static place.
         val block = v.px(axes.blockStart)?.let { holder.start + it + before }
@@ -230,7 +240,7 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
             // `normal` is 1em in a multicol container (css-align-3 §8).
             val gap = v.px("ColumnGap") ?: v.px("FontSize") ?: DEFAULT_FONT_PX
             val empty = Strip(axes, room, line, count.roundToInt(), gap, single || v.word("ColumnFill") == "AUTO",
-                0.0, emptyList(), emptyList(), emptyList(), emptyList())
+                0.0, emptyList(), emptyList(), emptyList(), emptyList(), breaks = !single)
             val reader = MulticolPlacedReader(axes)
             val flow = ArrayList<Placed>()
             val above = ArrayList<Placed>()
@@ -246,6 +256,7 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
             }
             if (single && (length > room + EPS || reader.spanners.isNotEmpty() || above.isNotEmpty()))
                 throw Refused("more than one plain column")
+            reader.runs.check(reader.spanners.map { it.at })
             // Content out of a box of a declared height: known where nothing is balanced.
             if (reader.overflows && (!empty.fillAuto || reader.spanners.isNotEmpty())) throw Refused("overflow")
             return empty.copy(lengthPx = length, flow = flow, above = above, spanners = reader.spanners, bands = reader.bands)

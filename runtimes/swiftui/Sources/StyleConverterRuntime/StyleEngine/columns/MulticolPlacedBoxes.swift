@@ -15,8 +15,11 @@
 //  (§5.4 `slice`: the box is painted as if whole and cut). The strip has an
 //  axis, not a direction, so vertical columns are the same thing turned.
 //
-//  MulticolPlacedReader makes the strip from the document (and refuses what is
-//  not known to the pixel), this file cuts it, MulticolPlacedView draws it.
+//  MulticolPlacedReader makes the strip from the document and refuses shapes it
+//  does not know, this file cuts it, MulticolPlacedView draws it. Not as Chrome
+//  has it: an inset from the start of a border or padding whose box a column edge
+//  cuts (Chrome counts from the border edge there), and the height of balanced
+//  columns after a spanner inside the containing block (Chrome counts the box in).
 //  Plain in-flow boxes stay with MulticolBoxFlow. Compose twin:
 //  MulticolPlacedBoxes.kt, same test rows.
 //
@@ -62,6 +65,8 @@ enum MulticolPlacedBoxes {
         /// The content box of the container on the two axes.
         var roomPx: Double, linePx: Double
         var count: Int, gapPx: Double, fillAuto: Bool
+        /// False for a box without columns: nothing is cut, content that is too long sticks out.
+        var breaks = true
         /// How long the in-flow content is.
         var lengthPx = 0.0
         /// In paint order (CSS 2.1 Appendix E): boxes in flow, then positioned ones.
@@ -114,7 +119,7 @@ enum MulticolPlacedBoxes {
 
     static func cut(_ strip: Strip) throws -> Plan {
         let rows = try rows(strip)
-        for band in strip.bands { try check(band, rows) }
+        if strip.breaks { for band in strip.bands { try check(band, rows) } }
         var pieces: [Piece] = []
         for box in strip.flow { pieces += try self.pieces(of: box, rows, strip) }
         for (box, at) in zip(strip.spanners, spannerPlaces(strip, rows)) {
@@ -136,7 +141,8 @@ enum MulticolPlacedBoxes {
         let deepest = (strip.flow + strip.above).map(\.end).max() ?? 0
         for (index, end) in (strip.spanners.map(\.at) + [strip.lengthPx]).enumerated() {
             let isLast = index == strip.spanners.count
-            if end - from > eps || (isLast && index == 0) {
+            // Without content in flow there are columns only when a box hangs in them.
+            if end - from > eps || (isLast && (index == 0 || deepest > end + eps)) {
                 let left = strip.roomPx - at
                 if left <= eps { throw Refused(reason: "no room for columns") }
                 let balance = !(isLast && strip.fillAuto)
@@ -174,6 +180,11 @@ enum MulticolPlacedBoxes {
     }
 
     private static func pieces(of box: Placed, _ rows: [Row], _ strip: Strip) throws -> [Piece] {
+        let full = box.end - box.start
+        guard strip.breaks else {
+            return [piece(box.component, strip, block: box.start, line: box.line, shown: full,
+                          offset: 0, full: full, width: box.width)]
+        }
         var out: [Piece] = []
         for row in rows {
             var column = 0
@@ -185,7 +196,7 @@ enum MulticolPlacedBoxes {
                 if end - start > eps {
                     let line = Double(column) * (strip.columnPx + strip.gapPx) + box.line
                     out.append(piece(box.component, strip, block: row.at + start - top, line: line, shown: end - start,
-                                     offset: start - box.start, full: box.end - box.start, width: box.width))
+                                     offset: start - box.start, full: full, width: box.width))
                 }
                 column += 1
                 if column > maxColumns { throw Refused(reason: "more than \(maxColumns) columns") }
