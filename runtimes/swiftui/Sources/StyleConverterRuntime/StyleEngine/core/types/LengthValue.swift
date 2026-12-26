@@ -159,6 +159,14 @@ private func lengthFromObject(_ o: [String: IRValue]) -> LengthValue {
     // the same logic handles both the raw `{ "px": N }` and the wrapped form.
     if let typeTag = o["type"]?.stringValue {
         switch typeTag.lowercased() {
+        // The Max*/Min* sizing serializer's spelling of fit-content:
+        // `{"type":"fit-content","maxSize":<length>|null}`; null = no argument.
+        case "fit-content":
+            let bound = o["maxSize"].map { extractLength($0) }
+            switch bound {
+            case nil, .some(.unknown): return .intrinsic(kind: .fitContent(bound: nil))
+            default: return .intrinsic(kind: .fitContent(bound: bound))
+            }
         case "length":
             // Wrapper. Inner fields sit alongside "type". Recurse on minus-type copy.
             var inner = o

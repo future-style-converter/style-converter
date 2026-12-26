@@ -292,6 +292,14 @@ object AbsposInsetStretch {
         val (hasW, wPx) = sizeOf("Width", "InlineSize")
         val (hasH, hPx) = sizeOf("Height", "BlockSize")
         // Ratio via the shared aspect-ratio primitive (0.0 = auto-only).
+        // css-sizing-3 §5.1: an intrinsic max-size caps a box its insets would stretch at its
+        // content size, so that axis is not stretched and the box sizes to its content.
+        // LIMIT: the stretched size should still bound it (used size = min(stretch, content)); content
+        // taller or wider than the inset area grows past that area here.
+        fun contentCapped(vararg types: String): Boolean = types.any { t ->
+            val v = properties.lastOrNull { it.type == t }?.data?.let { extractLength(it) }
+            v is LengthValue.Intrinsic && v.bound == null
+        }
         val ratio = properties.firstOrNull { it.type == "AspectRatio" }
             ?.let { extractAspectRatio(it.data) }
             ?.ratio?.takeIf { it > 0.0 }
@@ -305,7 +313,8 @@ object AbsposInsetStretch {
             top = strictSidePx(properties, "Top", "InsetBlockStart"),
             bottom = strictSidePx(properties, "Bottom", "InsetBlockEnd"),
             explicitW = wPx, explicitH = hPx,
-            hasExplicitW = hasW, hasExplicitH = hasH,
+            hasExplicitW = hasW || contentCapped("MaxWidth", "MaxInlineSize"),
+            hasExplicitH = hasH || contentCapped("MaxHeight", "MaxBlockSize"),
             ratio = ratio,
             // S5 — the css-tables-3 available-space ceiling applies to
             // table boxes only; every other box keeps S1 verbatim.

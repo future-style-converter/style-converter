@@ -116,6 +116,13 @@ export function extractLength(data: unknown): LengthValue {
   // max-width/max-height "none" (examples: MaxWidth_None, MaxHeight_None).
   if (obj.type === 'none') return { kind: 'none' };
 
+  // The Max*/Min* sizing serializer's spelling of fit-content:
+  // {"type":"fit-content","maxSize":<length>|null}; null means no argument.
+  if (obj.type === 'fit-content') {
+    const bound = obj.maxSize == null ? undefined : extractLength(obj.maxSize);
+    return { kind: 'intrinsic', intrinsicKind: 'fit-content', bound };
+  }
+
   // Bounded fit-content: {"fit-content": <LengthValue-shape>} — IR emits this
   // for the CSS `fit-content(<length>)` functional form (width-intrinsic fixture).
   if ('fit-content' in obj) {
