@@ -175,12 +175,19 @@ final class LineBoxPinTests: XCTestCase {
         let split = LineBoxMetrics.leading(lineHeightPx: box,
                                            fontSizePx: 16,
                                            design: .default)
+        // The split is what the measured content area leaves of the line box.
+        // Core Text can keep Inter for a while after another test unregistered
+        // it, and Catalyst rounds that face's lineHeight up to 20 where a
+        // device (and the table) gives 19.359375: both answers are right here.
+        let measured = LineBoxMetrics.contentHeight(fontSizePx: 16, design: .default)
+        XCTAssertTrue([content, content.rounded(.up)].contains(measured), "\(measured)")
+        XCTAssertEqual(split.spacing, box - measured, accuracy: 0.000001)
         // The leading the label pads with, and the rounding the platform
         // text engine applies to the same content area, are the SAME number
         // here — which is why the box came out one full leading too tall.
-        XCTAssertEqual(split.spacing, 0.640625, accuracy: 0.000001)
-        XCTAssertEqual(box - content, split.spacing, accuracy: 0.000001)
-        XCTAssertEqual(content.rounded(.up) + split.spacing, 20.640625,
+        let leading = box - content
+        XCTAssertEqual(leading, 0.640625, accuracy: 0.000001)
+        XCTAssertEqual(content.rounded(.up) + leading, 20.640625,
                        accuracy: 0.000001)
         // …and the pin replaces that whole expression with the line box.
         XCTAssertEqual(

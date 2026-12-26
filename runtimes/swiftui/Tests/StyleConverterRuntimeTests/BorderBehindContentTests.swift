@@ -48,8 +48,12 @@ final class BorderBehindContentTests: XCTestCase {
         XCTAssertTrue(try behind(""))
         // CSS keeps the clipped content off the band; this clip does not.
         XCTAssertFalse(try behind(#",{"type":"OverflowX","data":"HIDDEN"}"#))
-        // One solid side beside a radius is cut round by the subtree clip.
-        XCTAssertFalse(try behind(#",{"type":"BorderTopLeftRadius","data":{"px":9}}"#))
+        // One solid side beside a radius follows the curve by itself (L28 U8), so nothing clips the content.
+        let radius = #",{"type":"BorderTopLeftRadius","data":{"px":9}}"#
+        XCTAssertTrue(try behind(radius))
+        // Dashed beside solid is still drawn straight and cut round by the subtree clip.
+        let dashed = #",{"type":"BorderLeftWidth","data":{"px":2}},{"type":"BorderLeftStyle","data":"DASHED"}"#
+        XCTAssertFalse(try behind(radius + dashed))
     }
 
     // css-tables/collapsed-border-paint-phase-001 (border-right 50 red, a 100-px

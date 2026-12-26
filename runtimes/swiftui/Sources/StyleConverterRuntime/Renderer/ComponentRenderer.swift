@@ -1724,6 +1724,8 @@ public struct ComponentRenderer: View {
                 .environment(\.marginCollapseOverride, nil)
                 .environment(\.containingBlockWidth, flow.size.width)
                 .environment(\.containingBlockHeight, nil)
+                // The column is the containing block, not a box further out with a `max-height`.
+                .environment(\.verticalWrapLimit, nil)
                 .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
         } else if let kind = gridKind {
             // Grid path — LazyVGrid / LazyHGrid / iOS 16 Grid.
