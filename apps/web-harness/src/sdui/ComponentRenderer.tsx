@@ -1122,6 +1122,10 @@ const HARNESS_OPTIONS: RendererOptions = {
   planChildRuns: (children, ctx) => {
     // P8 — WPT capture only; every other flow keeps the pure default.
     if (!WPT_MODE) return null;
+    // Wave 59 L6 — top-level containers only: it is the root frame whose width is
+    // not the page's. A nested one has its real width, and its floats must wrap in
+    // it: css-flexbox/align-self-016 measures an item by floats stacked at 100px.
+    if (ctx.depth > 0) return null;
     // Block flow only — flex/grid children are items, not floats
     // (css-flexbox-1 §3 / css-grid-1 §6: float has no effect on them).
     const d = ctx.styles.display;
