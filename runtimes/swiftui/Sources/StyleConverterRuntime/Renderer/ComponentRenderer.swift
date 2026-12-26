@@ -1231,6 +1231,9 @@ public struct ComponentRenderer: View {
             s.size.clampsFitContentWidth = (component.children ?? []).contains { child in
                 child.properties.contains { $0.type == "Width" && CalcSizeValue.decode($0.data) != nil }
             }
+            // Wave 58 (L30 U1) — a ratio box with padding, or with content larger
+            // than its ratio size (css-sizing-4 §4), before any stretch below.
+            s.size = RatioUsedSize.filling(s, component: component)
             if let h = gridStretchHeight, s.size.height == nil {
                 // The injected row height is a border-box FRAME extent
                 // from the parent's stretch plan (css-align-3 §9 sizes
@@ -1763,7 +1766,9 @@ public struct ComponentRenderer: View {
                     ? style.size.height != nil
                     : style.size.width != nil,
                 // Wave 48: transpose every step onto the column axis.
-                vertical: verticalWrap
+                vertical: verticalWrap,
+                // Wave 58 (L30 U4): column-reverse mirrors each column.
+                reverse: verticalWrap && layoutAgg.flexDirection == .columnReverse
             ) {
                 contentOrPlaceholder(style: style)
             }
@@ -1775,7 +1780,8 @@ public struct ComponentRenderer: View {
             // the committed corpus.
             .gapDecorations(gapDecorationsConfig,
                             mainHorizontal: !(layoutAgg.flexDirection == .column
-                                                || layoutAgg.flexDirection == .columnReverse))
+                                                || layoutAgg.flexDirection == .columnReverse),
+                            reversed: verticalWrap && layoutAgg.flexDirection == .columnReverse)
         } else {
         switch style.layout.display {
         case .flexRow:
@@ -2614,6 +2620,9 @@ public struct ComponentRenderer: View {
                         containerProperties: resolvedProperties,
                         childProperties: child.properties,
                         containerH: flexContentSize(style: style, vertical: true))))
+                // Wave 58 (L30, 58.26): the same for a grid child of unknown size.
+                .modifier(AbsposGridMeasuredAlign(plan: AbsposGridMeasured.plan(
+                    parentStyle: style, containerProperties: resolvedProperties, childProperties: child.properties)))
                 // The static-position offset — applied on the HOST so
                 // the child's own PositionApplier (which only runs for
                 // explicit insets, gated off above) never composes
@@ -3632,10 +3641,13 @@ public struct ComponentRenderer: View {
         }
         // Per-sibling facts: float side + the `<br clear>` break shape
         // (childless Clear-only marker — pin P2).
-        let facts = children.map {
-            FloatRowPacking.facts(from: $0.properties,
-                                  hasChildren: $0.children?.isEmpty == false,
-                                  rtl: rtl)
+        let facts = children.map { child -> FloatRowPacking.ChildFacts in
+            var fact = FloatRowPacking.facts(from: child.properties,
+                                             hasChildren: child.children?.isEmpty == false,
+                                             rtl: rtl)
+            fact.lineBreak = child.meta?.role == "line-break"
+            fact.fixedWidth = child.properties.contains { $0.type == "Width" }
+            return fact
         }
         // Segment once; only a plan with an actual run leaves the VStack.
         let segments = FloatRowPacking.segment(facts)

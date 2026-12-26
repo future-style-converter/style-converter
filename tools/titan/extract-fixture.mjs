@@ -150,6 +150,7 @@ import * as counterTreeBake from './counter-bake.mjs';
 import { foldCounterSpans } from './counter-span-fold.mjs';
 // wave-57 L2 U4: texts of `display: contents` elements join the line around them.
 import { joinContentsTexts } from './contents-texts.mjs';
+import { inheritDisplays } from './all-inherit-display.mjs'; // wave-58 L30
 // wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
 import { wrapBodyRuns } from './body-runs.mjs';
 // wave-58 L12 U5: inline children without text of the parent between them share one line too.
@@ -12502,6 +12503,7 @@ async function main() {
             `${counterOutcome.reason ? ` (${counterOutcome.reason})` : ''}]`;
         // wave-57 L2: line joins. They move components, so they run after every
         // pass that finds a component by its path in the page.
+        const displaysInherited = inheritDisplays(result.fixture); // first: the joins read `display`
         const bodyWrapped = wrapBodyRuns(result.fixture);
         const contentsJoined = joinContentsTexts(result.fixture);
         const spacesKept = keepGeneratedSpaces(result.fixture.components);
@@ -12509,7 +12511,8 @@ async function main() {
         const breaksHoisted = hoistClearingBreaks(result.fixture.components); // wave 58 (L17): clearing-break.mjs
         const floatsPlaced = placeWrappedFloats(result.fixture.components);   // wave 58 (L17): settled-float-rows.mjs
         const inlineOnly = markInlineOnlyParents(result.fixture.components);
-        const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
+        const joinNote = (displaysInherited ? ` [all: inherit displays: ${displaysInherited}]` : '')
+          + (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
           + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')
           + (breaksHoisted ? ` [clearing breaks moved to a box: ${breaksHoisted}]` : '')

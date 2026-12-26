@@ -65,8 +65,10 @@ enum GlobalExtractor {
     /// seam patch) — the only point that still sees own and inherited apart.
     /// Identity (the same arrays) for every All-free own list.
     /// KNOWN GAP (logged once): `all: inherit` should also hand NON-inherited
-    /// properties the parent's value (§7.3.2 — all-prop-002's display); the
-    /// channel cannot carry them, so they fall to their initial value.
+    /// properties the parent's value (§7.3.2); the channel cannot carry them,
+    /// so they fall to their initial value. `display` is the exception: the
+    /// extraction writes the parent's one after the `all` (tools/titan/
+    /// all-inherit-display.mjs, wave 58; carrier all-prop-002).
     static func applyingAllReset(own: [IRProperty],
                                  inherited: [IRProperty]) -> (own: [IRProperty], inherited: [IRProperty]) {
         // Step 1 — the governing `all` is the last keyword one.

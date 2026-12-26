@@ -369,4 +369,25 @@ final class FloatRowPackingTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - wave 58 (L30, 58.26): one float before a <br clear>
+
+    /// grid-abspos-staticpos-align-self-001's small baseline row: one box,
+    /// then a `<br>`. Same rows as the Compose twin.
+    func testTheLineOfABrIsThereAfterASingleFloatToo() {
+        var box = FloatRowPacking.ChildFacts(floatsLeft: true, clearBreaksLeft: false)
+        box.fixedWidth = true
+        var br = FloatRowPacking.ChildFacts(floatsLeft: false, clearBreaksLeft: true)
+        let block = br
+        br.lineBreak = true
+        XCTAssertEqual(FloatRowPacking.segment([box, br])[0],
+                       FloatRowPacking.Segment(indices: [0], isRun: true, strutted: true))
+        // 11 px of box, 20 px of line: the next row starts 20 px down.
+        XCTAssertEqual(FloatRowPacking.layout(widths: [15], heights: [11], availableWidth: .infinity,
+                                              strutPx: FloatRowPacking.strutPx).height, 20)
+        // A cleared empty block has no line, and a float without a width is not measured unbounded.
+        XCTAssertFalse(FloatRowPacking.segment([box, block])[0].isRun)
+        let auto = FloatRowPacking.ChildFacts(floatsLeft: true, clearBreaksLeft: false)
+        XCTAssertFalse(FloatRowPacking.segment([auto, br])[0].isRun)
+    }
 }

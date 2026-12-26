@@ -216,7 +216,7 @@ object SizingExtractor {
      *     gate, so a side with `border-style: none` has used width 0
      *     (CSS 2.1 §8.5.3) and does not inflate, matching web layout.
      */
-    private fun contentBoxInflation(
+    internal fun contentBoxInflation(
         properties: List<Pair<String, JsonElement?>>
     ): Pair<Float, Float> {
         // Padding, resolved exactly like PaddingApplier will resolve it —

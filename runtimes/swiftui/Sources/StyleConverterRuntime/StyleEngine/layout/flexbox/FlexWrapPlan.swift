@@ -47,6 +47,12 @@ enum FlexWrapPlan {
         var count: Int { last - first + 1 }
     }
 
+    /// Wave 58 (L30 U4) — a main position counted from the END edge, for
+    /// `flex-direction: *-reverse` (css-flexbox-1 §5.1). Twin: FlexWrapLines.mirrored.
+    static func mirrored(container: CGFloat, start: CGFloat, size: CGFloat) -> CGFloat {
+        container - start - size
+    }
+
     /// §9.3 — greedy line collection along the main axis.
     ///
     /// - Parameters:

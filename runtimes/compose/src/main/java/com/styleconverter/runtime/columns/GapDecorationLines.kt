@@ -127,12 +127,9 @@ object GapDecorationLines {
             // fully reversed report order. [groupIntoLines]'s backtrack
             // signal fires first and splits every item of a reversed line
             // into its own line, so nothing reaches here to be sorted. The
-            // draw hook reports item rects in DOCUMENT order, which equals
-            // placement order only while the renderer ignores
-            // FlexDecision.reverse (it does today — `reverse` is carried on
-            // the decision but never applied). If row-reverse/column-reverse
-            // placement ever lands, groupIntoLines must be taught to accept
-            // a reversed run BEFORE this sort can matter.
+            // draw hook therefore hands the items over in PLACEMENT order: the
+            // one container placed backwards, a wrapping column-reverse
+            // (wave 58 L30), reverses its children in rememberGapDecorationSink.
             val ordered = line.sortedBy { mainOf(it, mainHorizontal).start }
             val gaps = mutableListOf<GapInterval>()
             for (i in 0 until ordered.size - 1) {

@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.layout.flexbox.FlexWrapLines
 
 /**
  * Collection point for one decorated flex container.
@@ -127,7 +129,7 @@ fun rememberGapDecorationSink(
     // Decode once per component identity; extraction is cheap but this
     // also keeps the sink (and its rect map) stable across recomposition.
     val sink = remember(component.id, isFlex, mainHorizontal, rtl) {
-        val children = component.children.orEmpty()
+        val children = placementOrder(component)
         // Fewer than two items opens no gap, so nothing could be painted.
         if (!isFlex || children.size < 2) return@remember null
         val config = GapDecorationExtractor.extract(component.properties.map { it.type to it.data })
@@ -148,6 +150,19 @@ fun rememberGapDecorationSink(
         onDispose { sink?.childIds?.forEach { sinkByChildId.remove(it) } }
     }
     return sink
+}
+
+/**
+ * The children in the order they stand along the main axis, which is what the
+ * line grouping reads: a wrapping column-reverse container (FlexWrapColumn)
+ * places them upwards (wave 58, L30 U4).
+ */
+internal fun placementOrder(component: IRComponent): List<IRComponent> {
+    val children = component.children.orEmpty()
+    val wraps = component.properties.any {
+        it.type == "FlexWrap" && ValueExtractors.extractKeyword(it.data)?.uppercase() == "WRAP"
+    }
+    return if (wraps && FlexWrapLines.isColumnReverse(component.properties)) children.reversed() else children
 }
 
 /**

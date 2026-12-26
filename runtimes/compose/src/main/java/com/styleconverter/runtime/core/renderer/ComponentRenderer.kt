@@ -1413,7 +1413,7 @@ object ComponentRenderer {
         // additionally identity whenever nothing stretches).
         val wptCaptureModeForStretch = LocalWptCaptureMode.current
         val effectivePropertiesBeforeTransformInherit =
-            if (isOutOfFlowChild(animatedProperties)) {
+            (if (isOutOfFlowChild(animatedProperties)) {
                 // Wave-33 lane C — the ABSPOS view of the containing block.
                 // css-position-3 §3.1 makes an out-of-flow box's containing
                 // block the positioned ancestor's PADDING box, and CSS 2.2
@@ -1470,7 +1470,11 @@ object ComponentRenderer {
                     com.styleconverter.runtime.layout.position.AbsposAutoMargin
                         .inject(stretched, absposCb)
                 } else pctResolved
-            } else animatedProperties
+            } else animatedProperties).let {
+                // Wave 58 (L30 U1) — a ratio box with padding, or with content
+                // larger than its ratio size (css-sizing-4 §4).
+                com.styleconverter.runtime.sizing.RatioUsedSize.inject(it, component, wptCaptureModeForStretch)
+            }
         // Wave 52 (lane L4, native-near-misses T7) — `transform: inherit`
         // (css-cascade-4 §7.3.2: the child's computed value IS the parent's
         // computed value). The extractor is a pure function of one list and
@@ -2822,7 +2826,10 @@ object ComponentRenderer {
                             // into STRETCH) — same gate as the row twin.
                             alignContentStretches =
                                 displayConfig.alignContent == AlignContent.STRETCH,
-                            crossDistribution = colCrossDistribution
+                            crossDistribution = colCrossDistribution,
+                            // Wave 58 (L30 U4): the raw keyword; displayConfig folds it to COLUMN.
+                            reverse = com.styleconverter.runtime.layout.flexbox.FlexWrapLines
+                                .isColumnReverse(component.properties)
                         ) {
                             // One measurable per flex item, index-aligned
                             // with the plan — identical child emission to
@@ -5875,7 +5882,7 @@ object ComponentRenderer {
                 hasChildren = !child.children.isNullOrEmpty(),
                 // css-logical mapping per the container's direction.
                 rtl = rtl,
-            )
+            ).copy(lineBreak = child.role == "line-break", fixedWidth = child.properties.any { it.type == "Width" })
         }
         // Segment once; only return a plan when a run actually exists so
         // run-free containers never leave the frozen loop.

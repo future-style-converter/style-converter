@@ -44,6 +44,9 @@ object SlotComposer {
         }
             // Wave 58 (L2 U5): so is generated text beside other content.
             .map(com.styleconverter.runtime.content.ContentsPseudoText::mounted)
+            // Wave 58 (L30): the box-tree rules, then the absolute boxes of plain flex boxes.
+            .map(ComposedTreeRules::applied)
+            .map(com.styleconverter.runtime.layout.position.AbsposStaticRehome::applied)
 
     /** The slot half: flat entries to trees (see [compose]). */
     private fun composeSlots(document: IRDocument): List<IRComponent> {

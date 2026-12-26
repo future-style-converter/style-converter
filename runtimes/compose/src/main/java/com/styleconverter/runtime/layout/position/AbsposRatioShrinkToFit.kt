@@ -208,14 +208,14 @@ object AbsposRatioShrinkToFit {
     }
 
     /** Last declaration of [type] (the converter emits post-cascade lists). */
-    private fun last(p: List<IRProperty>, type: String) = p.lastOrNull { it.type == type }?.data
+    internal fun last(p: List<IRProperty>, type: String) = p.lastOrNull { it.type == type }?.data
 
     /** The declaration as an UPPER-CASE keyword, or null. */
-    private fun keyword(p: List<IRProperty>, type: String): String? =
+    internal fun keyword(p: List<IRProperty>, type: String): String? =
         (last(p, type) as? JsonPrimitive)?.takeIf { it.isString }?.content?.uppercase()?.replace('-', '_')
 
     /** Absent or the `auto` keyword, bare or wrapped (as AbsposInsetStretch reads it). */
-    private fun isAuto(p: List<IRProperty>, type: String): Boolean {
+    internal fun isAuto(p: List<IRProperty>, type: String): Boolean {
         val d = last(p, type) ?: return true
         val kw = (d as? JsonPrimitive)?.contentOrNull
             ?: ((d as? JsonObject)?.get("keyword") as? JsonPrimitive)?.contentOrNull

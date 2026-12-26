@@ -35,6 +35,7 @@ package com.styleconverter.runtime.table
 import androidx.compose.runtime.compositionLocalOf                  // the per-table hug switch
 import androidx.compose.ui.Modifier                                    // hugColumn's receiver
 import com.styleconverter.runtime.core.ir.IRComponent                  // chrome's input (the TABLE-routed box)
+import com.styleconverter.runtime.core.renderer.ComposedTreeRules      // the shared row of loose cells
 import com.styleconverter.runtime.layout.IntrinsicChannel              // the guarded max-content read
 
 object TableCellHug {
@@ -74,7 +75,8 @@ object TableCellHug {
             stroke = fabricatedDefault && !anonymous,
             // D2: §17.5.2.2 — its columns take their max-content widths.
             // Wave 57 (L10 U6): so do those of a table CalcHeightCells rewrote.
-            hug = anonymous || CalcHeightCells.isRewritten(component) ||
+            // Wave 58 (L30 U2): and of one whose loose cells got a shared row.
+            hug = anonymous || CalcHeightCells.isRewritten(component) || ComposedTreeRules.hasSharedRow(component) ||
                 (!fabricatedDefault && isAutoRow(component)),
         )
     }

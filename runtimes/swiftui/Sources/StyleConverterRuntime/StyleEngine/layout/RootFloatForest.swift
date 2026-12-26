@@ -17,14 +17,18 @@
 //  under a float that takes no block space at all.
 //
 //  The rewrite gives such roots one synthetic, property-less block as parent and
-//  lets the existing machinery lay it out. Three shapes, every other list comes
+//  lets the existing machinery lay it out. The shapes, every other list comes
 //  back unchanged:
 //    A. a maximal run of ≥2 consecutive `float: left` roots → one float row
 //       (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7);
 //    B. a single floated root + the root after it, only when FloatClearance
 //       proves a §9.5.2 clearance plan for the pair;
 //    C. a floated text root + a BFC root of known width, the last two roots of
-//       the page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
+//       the page → side by side (FloatAvoidTextPair, wave 57 L10 U2);
+//    D. a member of shape A may also be a plain root that holds nothing but such
+//       floats (wave 58 L30, 58.26): it is 0 high and no formatting context of its
+//       own, so its floats stand in the body's row (CSS 2.1 §9.5). css-grid/abspos/
+//       grid-abspos-staticpos-*-last-baseline-*: the small box, right of the big one.
 //  NOT modelled: in-flow roots after a row still start BELOW the row (today's
 //  geometry for a lone float), and right-floated runs stay stacked.
 //
@@ -42,7 +46,7 @@ public enum RootFloatForest {
     /// `roots` with floated body children regrouped, or `roots` unchanged when nothing qualifies.
     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] {
         // Cheap pre-gate: almost every document has no floated root at all.
-        guard roots.contains(where: { sideOf($0) != nil }) else { return roots }
+        guard roots.contains(where: { sideOf($0) != nil || isFloatsOnly($0) }) else { return roots }
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
         if roots.contains(where: { $0.meta?.role == "body-root"
             && (keyword($0, "WritingMode") ?? horizontal) != horizontal }) { return roots }
@@ -53,11 +57,13 @@ public enum RootFloatForest {
             if end - i >= 2 {
                 // A — a run counts only when EVERY member's size is provable without
                 // the container; packing half of a run would misplace the other half.
+                let run = Array(roots[i..<end])
                 // Wave 58 (L7 U3): a floated table of empty cells gets its size in px.
-                let run = roots[i..<end].map { FloatedTableSize.measured($0) ?? $0 }
-                if run.allSatisfy(hasOwnSize) {
-                    out.append(block(run, "#floats", floatRowRole))
-                } else { out += roots[i..<end] }                             // unprovable: exactly as it was (stacked)
+                let floats = run.flatMap { isFloatsOnly($0) ? $0.children ?? [] : [$0] }
+                    .map { FloatedTableSize.measured($0) ?? $0 }
+                if floats.allSatisfy(hasOwnSize) {
+                    out.append(block(floats, "#floats", floatRowRole))
+                } else { out += run }                             // unprovable: exactly as it was (stacked)
                 i = end
             } else if i + 1 < roots.count, sideOf(roots[i]) != nil, clears(roots[i], roots[i + 1]) {
                 // B — one float and the root it shares the body's formatting context with.
@@ -79,8 +85,16 @@ public enum RootFloatForest {
     /// One past the last root of the `float: left` run that starts at `from` (`from` itself if none).
     private static func floatRunEnd(_ roots: [IRComponent], _ from: Int) -> Int {
         var e = from
-        while e < roots.count, sideOf(roots[e]) == "LEFT" { e += 1 }
+        while e < roots.count, sideOf(roots[e]) == "LEFT" || isFloatsOnly(roots[e]) { e += 1 }
         return e
+    }
+
+    /// Shape D: a root that declares nothing and holds only left floats.
+    private static func isFloatsOnly(_ c: IRComponent) -> Bool {
+        guard c.properties.isEmpty, c.meta?.role != "body-root", (c.text ?? "").allSatisfy(\.isWhitespace),
+              c.pseudos == nil, let children = c.children, !children.isEmpty else { return false }
+        if let tag = c.meta?.sourceTag, tag.lowercased() != "div" { return false }
+        return children.allSatisfy { sideOf($0) == "LEFT" }
     }
 
     /// The physical side an IN-FLOW root floats to, or nil (absolute/fixed and `none` boxes do not float, §9.7).

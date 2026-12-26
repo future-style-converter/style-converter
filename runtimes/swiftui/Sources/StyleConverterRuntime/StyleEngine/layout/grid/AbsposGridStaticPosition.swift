@@ -137,19 +137,17 @@ enum AbsposGridStaticPosition {
     /// The declared child px is read as the FRAME extent (border-box status
     /// quo). A child or container without a definite extent cannot be aligned
     /// ahead of measurement (an image has no declared size): it stands at the
-    /// start edge of its area.
+    /// start edge of its area, and AbsposGridMeasured adds the rest in layout.
     static func staticOffset(parentStyle: ComponentStyle,
                              containerProperties: [IRProperty],
                              childProperties: [IRProperty]) -> CGSize {
         guard parentStyle.layout7?.display == .grid else { return .zero }
-        let gap = GapApplier.resolve(parentStyle.spacing.gap, context: parentStyle.spacing.context)
-        let plan = AbsposGridArea.plan(container: containerProperties, child: childProperties,
-                                       columnGap: Double(gap.column), rowGap: Double(gap.row))
+        let plan = areaPlan(parentStyle: parentStyle, containerProperties: containerProperties,
+                            childProperties: childProperties)
         let size = SizeExtractor.extract(from: childProperties)
         // SwiftUI mirrors the overlay under `direction: rtl`: its leading edge
         // is the right one, and an x offset runs to the left.
-        let mirrored = containerProperties.last(where: { $0.type == "Direction" })?
-            .data.stringValue?.uppercased() == "RTL"
+        let mirrored = isMirrored(containerProperties)
         let dx = shift(plan.x, child: exactPx(size.width), mirrored: mirrored,
                        content: contentExtent(parentStyle, vertical: false).map(Double.init),
                        padding: Double(paddingEdge(parentStyle, mirrored ? \.right : \.left)))
@@ -159,8 +157,21 @@ enum AbsposGridStaticPosition {
         return CGSize(width: dx, height: dy)
     }
 
+    /// The child's area and alignment, with the container's own gaps.
+    static func areaPlan(parentStyle: ComponentStyle, containerProperties: [IRProperty],
+                         childProperties: [IRProperty]) -> AbsposGridArea.Plan {
+        let gap = GapApplier.resolve(parentStyle.spacing.gap, context: parentStyle.spacing.context)
+        return AbsposGridArea.plan(container: containerProperties, child: childProperties,
+                                   columnGap: Double(gap.column), rowGap: Double(gap.row))
+    }
+
+    /// Does the container's `direction: rtl` mirror the overlay?
+    static func isMirrored(_ containerProperties: [IRProperty]) -> Bool {
+        containerProperties.last(where: { $0.type == "Direction" })?.data.stringValue?.uppercased() == "RTL"
+    }
+
     /// One axis of the shift, from the anchor edge of the padding box.
-    private static func shift(_ axis: AbsposGridArea.Axis, child: Double?, mirrored: Bool,
+    static func shift(_ axis: AbsposGridArea.Axis, child: Double?, mirrored: Bool,
                               content: Double?, padding: Double) -> Double {
         if axis.insetOwned { return axis.insetAnchor.map { padding + $0 } ?? 0 }
         guard let child, let content else {
