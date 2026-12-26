@@ -2434,6 +2434,17 @@ object ComponentRenderer {
             // display: none — suppress rendering entirely.
             return
         }
+        // Wave 58 (L4): a multicol container whose boxes are known to the pixel
+        // is drawn by a fragmentation plan; null for every other component.
+        val boxFlow = com.styleconverter.runtime.columns.MulticolBoxFlowLayout
+            .rememberTree(component, LocalWptCaptureMode.current)
+        if (boxFlow != null) {
+            val columnConfig = MultiColumnExtractor.extractMultiColumnConfig(component.properties.map { it.type to it.data })
+            com.styleconverter.runtime.columns.MulticolBoxFlowLayout.Render(
+                boxFlow, columnConfig, modifier, render = { RenderComponent(it) },
+                positioned = { RenderContent(component.copy(children = boxFlow.positioned), textColor, displayConfig) })
+            return
+        }
         // Empty-container demotion — mirrors the web harness rule in
         // apps/web-harness/src/sdui/ComponentRenderer.tsx ("Render children
         // or placeholder" block): a grid/flex container with ZERO children

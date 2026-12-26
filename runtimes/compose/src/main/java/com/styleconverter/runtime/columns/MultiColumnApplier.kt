@@ -209,7 +209,7 @@ object MultiColumnApplier {
      * suite exercises the pure geometry and this layout math without
      * Robolectric, where Log.i throws "not mocked").
      */
-    private fun logFragmentationFallbackOnce(reason: String) {
+    internal fun logFragmentationFallbackOnce(reason: String) {
         // add() is atomic on the synchronized set — first caller wins the log.
         if (fragmentationFallbacksLogged.add(reason)) {
             runCatching {
