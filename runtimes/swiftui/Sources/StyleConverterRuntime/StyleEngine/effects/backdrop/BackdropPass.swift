@@ -56,6 +56,9 @@ public struct BackdropPlate {
     /// Where the space the elements are measured in starts on this plate: the
     /// canvas corner, or the place of the backdrop root the plate belongs to.
     let origin: CGPoint
+    /// False for the picture of a scaled or turned root: it starts where the page
+    /// does, without the frame around it (BackdropRootPlace.swift).
+    let onPage: Bool
 
     /// The space the elements below are measured in.
     var spaceName: String { opaque ? BackdropCanvas.spaceName : BackdropCanvas.rootSpaceName }
@@ -66,11 +69,12 @@ public struct BackdropPlate {
         self.init(image: image, scale: scale, opaque: true)
     }
 
-    init(image: CGImage, scale: CGFloat, opaque: Bool, origin: CGPoint = .zero) {
+    init(image: CGImage, scale: CGFloat, opaque: Bool, origin: CGPoint = .zero, onPage: Bool = true) {
         self.image = image
         self.scale = scale
         self.opaque = opaque
         self.origin = origin
+        self.onPage = onPage
     }
 }
 

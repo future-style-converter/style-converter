@@ -157,7 +157,8 @@ object EffectsFacade {
         collapsed: com.styleconverter.runtime.spacing.CollapsedMargin? = null,
         // Wave 59 (L4) — where a transformed element with a backdrop filter
         // stands on the page (BackdropSlot), and whether this element is the
-        // backdrop root of its descendants (BackdropRoot.establishes).
+        // backdrop root of its descendants (BackdropRoot.establishes) by one
+        // of the effects of this step alone.
         backdropSlot: com.styleconverter.runtime.effects.backdrop.BackdropSlot? = null,
         isBackdropRoot: Boolean = false,
     ): Modifier {
@@ -240,6 +241,7 @@ object EffectsFacade {
 
         // Innermost: the picture the descendants' backdrop filters read has
         // none of this element's own effects in it (filter-effects-2 §2.1).
+        // Its `opacity` is still further in: StyleApplier then asks ColorApplier.
         if (isBackdropRoot) {
             result = com.styleconverter.runtime.effects.backdrop.BackdropRoot.mark(
                 result, com.styleconverter.runtime.effects.backdrop.BackdropPassCoordinator.current,

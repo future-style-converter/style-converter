@@ -66,23 +66,28 @@ class BackdropSlot internal constructor(
 
     /**
      * The draw node's plane on the plate: the canvas, or the picture of [root]
-     * (which lies on the canvas at the root's place). Null before layout.
+     * (BackdropRootPlace). Null before layout.
      * LIMIT, named: a `perspective` of the parent (ParentPerspective) is not in it.
      */
     internal fun mapping(scope: DrawScope, coordinator: BackdropPassCoordinator, root: BackdropRootSlot?): BackdropMapping? {
         val own = coordinates?.takeIf { it.isAttached } ?: return null
         val above = root?.coordinates?.takeIf { it.isAttached }
-        val shift = if (above == null) -coordinator.canvasOriginInWindow
-            else root.windowPosition - coordinator.canvasOriginInWindow
+        val place = root?.place
         val w = scope.size.width
         val h = scope.size.height
         val q = DoubleArray(8)
         listOf(Offset.Zero, Offset(w, 0f), Offset(0f, h), Offset(w, h)).forEachIndexed { i, corner ->
             // localToWindow and not boundsInWindow: the latter CUTS at the
             // window, and the canvas is routinely taller than the 844 px window.
-            val p = (if (above != null) above.localPositionOf(own, corner) else own.localToWindow(corner)) + shift
-            q[i * 2] = p.x.toDouble()
-            q[i * 2 + 1] = p.y.toDouble()
+            if (above != null && place != null) {
+                val p = above.localPositionOf(own, corner)
+                q[i * 2] = (p.x + place.left) * place.scale
+                q[i * 2 + 1] = (p.y + place.top) * place.scale
+            } else {
+                val p = own.localToWindow(corner) - coordinator.canvasOriginInWindow
+                q[i * 2] = p.x.toDouble()
+                q[i * 2 + 1] = p.y.toDouble()
+            }
         }
         val outer = BackdropMapping.fromCorners(w.toDouble(), h.toDouble(), q) ?: return null
         val config = transform ?: return outer
@@ -225,7 +230,8 @@ internal fun Modifier.backdropFilterTwoPass(
                     backdrop = backdrop,
                     elemLeftPx = Math.round((at?.get(0) ?: 0.0).toFloat()),
                     elemTopPx = Math.round((at?.get(1) ?: 0.0).toFloat()),
-                    framePx = coordinator.framePx,
+                    // The picture of a turned root starts where the page does, without the frame.
+                    framePx = if (root?.place?.onPage == false) 0 else coordinator.framePx,
                     mapping = if (moved) null else mapping,
                     box = box,
                     chain = chain,

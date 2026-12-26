@@ -4,8 +4,10 @@ package com.styleconverter.runtime.typography.inline
 // per-test IR of filter-effects/backdrop-filter-backdrop-root-clip-path-2, verbatim. Twin: EmptyInlineBoxTests.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.typography.inline.FirstLetterLaneDocs as Docs
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -42,6 +44,49 @@ class EmptyInlineBoxTest {
         same(box.copy(_text = "x"))
         same(box.copy(children = listOf(box.children!!.single().let { a -> a.copy(properties = a.properties.filterNot { it.type == "Position" }) })))
         same(box.copy(properties = box.properties.filterNot { it.type == "Display" }))
+    }
+
+    /** The document's box without its edges on the given sides. */
+    private fun without(vararg sides: String): IRComponent {
+        val root = Docs.root(CLIP_PATH_2)
+        val box = root.children!!.single()
+        return root.copy(children = listOf(box.copy(properties = box.properties.filterNot { p -> sides.any { p.type == "Padding$it" } })))
+    }
+
+    @Test fun `edges above and below alone make no line and draw nothing`() {
+        val box = EmptyInlineBox.resolve(without("Left", "Right"), emptyList(), face).children!!.single()
+        assertEquals(0f, px(box, "Height"))
+        assertEquals(0f, px(box, "Width"))
+        assertTrue(box.properties.none { it.type.startsWith("Padding") || it.type == "BackgroundColor" })
+        // Its absolute child is still there, and it is still the box that child is placed in.
+        assertEquals(1, box.children!!.size)
+        assertEquals("relative", LineBoxChildMetrics.keyword(box.properties, "Position"))
+    }
+
+    @Test fun `an absolute child the box does not hold stands before it, where the line starts`() {
+        val root = Docs.root(CLIP_PATH_2)
+        val box = root.children!!.single()
+        val font = IRProperty("FontSize", Json.parseToJsonElement("""{"px":16}"""))
+        val plain = box.copy(properties = box.properties.filterNot { it.type == "Position" || it.type == "ClipPath" } + font)
+        val line = EmptyInlineBox.resolve(root.copy(children = listOf(plain)), emptyList(), face).children!!.single()
+        // The box is pulled up by 100 px; its child must not go with it.
+        assertEquals(listOf(box.children!!.single().id, box.id), line.children!!.map { it.id })
+        assertEquals(null, line.children!!.last().children)
+        assertTrue("what the child inherits from the box", font in line.properties)
+        // Without an inset it stays in the block, and is painted over the box that comes after it.
+        val child = box.children!!.single().let { c -> c.copy(properties = c.properties.filterNot { it.type in setOf("Top", "Left") }) }
+        val stays = EmptyInlineBox.resolve(root.copy(children = listOf(plain.copy(children = listOf(child)))), emptyList(), face)
+        assertTrue(stays.children!!.single().children!!.first().properties.any { it.type == "ZIndex" })
+    }
+
+    @Test fun `one edge along the line makes the line, be it a margin`() {
+        val left = EmptyInlineBox.resolve(without("Top", "Bottom", "Right"), emptyList(), face).children!!.single().children!!.single()
+        assertEquals(20f, px(left, "Height"))
+        val none = without("Top", "Bottom", "Left", "Right")
+        val margin = IRProperty("MarginLeft", Json.parseToJsonElement("""{"px":30}"""))
+        val moved = none.copy(children = none.children!!.map { it.copy(properties = it.properties + margin) })
+        val line = EmptyInlineBox.resolve(moved, emptyList(), face).children!!.single()
+        assertEquals(20f, px(line.children!!.single(), "Height"))
     }
 
     private companion object {

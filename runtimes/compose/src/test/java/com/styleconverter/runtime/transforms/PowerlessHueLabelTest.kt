@@ -63,8 +63,8 @@ class PowerlessHueLabelTest {
     }
 
     @Test fun `a percentage counts under backdrop-filter too`() {
-        // filter-effects/backdrop-filter-image-size-filter-size-mismatch: held back until wave 59,
-        // when the backdrop learned where the page ends (TranslatePercent).
+        // filter-effects/backdrop-filter-image-size-filter-size-mismatch. Held at 0 until wave 59, because the blur
+        // then read the frame beside the page; the backdrop ends at the page now (BackdropSampleGeometry).
         val moved = functions(listOf(
             p("BackdropFilter", """[{"fn":"blur","r":{"px":10}}]"""),
             p("Transform", """{"type":"functions","list":[{"fn":"translate","x":{"original":{"v":-25,"u":"PERCENT"}},"y":{"px":0}}]}"""),

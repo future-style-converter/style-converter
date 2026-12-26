@@ -6,9 +6,11 @@ package com.styleconverter.runtime.effects.backdrop
 // backdrop-filter-transform, -image-size-filter-size-mismatch and
 // -backdrop-root-clip-path-2, verbatim. Twin: BackdropPlaceTests.swift.
 
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.StyleApplier
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.renderer.SlotComposer
@@ -18,6 +20,8 @@ import com.styleconverter.runtime.sizing.SizingExtractor
 import com.styleconverter.runtime.transforms.TransformExtractor
 import com.styleconverter.runtime.transforms.TransformFunction
 import com.styleconverter.runtime.transforms.TransformMatrixComposer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -108,6 +112,59 @@ class BackdropPlaceTest {
         assertFalse(isRoot(magenta.children!!.single()))
         // `will-change: backdrop-filter` (the wrapper of the other document) makes one as well.
         assertTrue(isRoot(roots(MISMATCH)[1]))
+    }
+
+    @Test fun `the picture of a scaled or turned root lies upright in the space of its own box`() {
+        fun place(m: BackdropMapping?, w: Double, h: Double, x: Double, y: Double) =
+            BackdropRootPlace.of(m, w, h, x, y, 390, 600, 16.0)
+        // A root that only stands somewhere is drawn at its place on the canvas, frame included.
+        val still = place(BackdropMapping.translate(100.0, 140.0), 100.0, 100.0, 100.0, 140.0)
+        assertTrue(still.onPage)
+        assertEquals(listOf(100.0, 140.0, 1.0, 390, 600), listOf(still.left, still.top, still.scale, still.width, still.height))
+        // Twice as large about its middle (150, 190): the box starts at (50, 90). The page, from the end of
+        // the frame at 16, is 187 x 292 px in the space of the box, at the page's own fineness.
+        val twice = place(BackdropMapping(doubleArrayOf(2.0, 0.0, 50.0, 0.0, 2.0, 90.0, 0.0, 0.0, 1.0)), 100.0, 100.0, 50.0, 90.0)
+        assertFalse(twice.onPage)
+        assertEquals(listOf(17.0, 37.0, 2.0, 374, 584), listOf(twice.left, twice.top, twice.scale, twice.width, twice.height))
+        // Turned: every point of the page has a place on the picture.
+        val m = turned()
+        val t = place(m, 100.0, 100.0, 0.0, 0.0)
+        assertEquals(1.0, t.scale, 1e-6)
+        for ((x, y) in listOf(16.0 to 16.0, 390.0 to 16.0, 16.0 to 600.0, 390.0 to 600.0)) {
+            val p = m.inverse()!!.map(x, y)!!
+            assertTrue(p[0] + t.left in -1e-6..t.width + 1e-6 && p[1] + t.top in -1e-6..t.height + 1e-6)
+        }
+        // No area, or seen edge-on: as if it stood on the page.
+        assertTrue(place(null, 0.0, 0.0, 5.0, 6.0).onPage)
+    }
+
+    /** The modifiers StyleApplier chains for an element while a backdrop document is drawn, outer first. */
+    private fun chain(properties: List<Pair<String, JsonElement?>>): List<String> {
+        val coordinator = BackdropPassCoordinator.current
+        coordinator.beginDocument(declaresBackdropFilter = true)
+        try {
+            val config = StyleApplier.extractConfig(properties)
+            return StyleApplier.applyConfig(
+                Modifier, config, isBackdropRoot = BackdropRoot.establishes(properties, config.effects),
+            ).foldIn(listOf<String>()) { acc, e -> acc + e.javaClass.simpleName }
+        } finally {
+            coordinator.reset()
+        }
+    }
+
+    @Test fun `a root by opacity keeps its picture inside its opacity group`() {
+        val magenta = pairs(roots(CLIPPED).single().children!!.single())
+        val picture = "DrawWithCacheElement"
+        // By its clip-path alone the picture is taken in the step of the effects, outside the background.
+        val clipped = chain(magenta)
+        assertEquals(1, clipped.count { it == picture })
+        assertTrue("$clipped", clipped.indexOf(picture) < clipped.indexOf("BackgroundElement"))
+        // With an opacity: once, after the group (a DrawWithContent node) and before the background.
+        val faded = chain(magenta + ("Opacity" to Json.parseToJsonElement("""{"alpha":0.8}""")))
+        assertEquals("$faded", 1, faded.count { it == picture })
+        val at = faded.indexOf(picture)
+        assertEquals("$faded", at - 2, faded.indexOf("DrawWithContentElement"))
+        assertTrue("$faded", at < faded.indexOf("BackgroundElement"))
     }
 
     private companion object {
