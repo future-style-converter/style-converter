@@ -16,6 +16,7 @@ public enum PagePlacement {
         var out = ContentsPosition.rewrite(roots)
         out = LiftedBoxStart.rewrite(out)
         out = PaintAfterLift.rewrite(out)
+        out = ClipEscape.rewrite(out)
         return out
     }
 }
