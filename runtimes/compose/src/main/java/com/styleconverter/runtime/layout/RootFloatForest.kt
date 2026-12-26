@@ -27,6 +27,7 @@ package com.styleconverter.runtime.layout
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.table.FloatedTableSize
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -54,8 +55,9 @@ object RootFloatForest {
             when {
                 // A — a run counts only when EVERY member's size is provable without
                 // the container; packing half of a run would misplace the other half.
-                end - i >= 2 && (i until end).all { hasOwnSize(roots[it]) } -> {
-                    out += block(roots.subList(i, end).toList(), "#floats", FLOAT_ROW_ROLE)
+                // Wave 58 (L7 U3): a floated table of empty cells gets its size in px.
+                end - i >= 2 && (i until end).all { hasOwnSize(sized(roots[it])) } -> {
+                    out += block(roots.subList(i, end).map(::sized), "#floats", FLOAT_ROW_ROLE)
                     i = end
                 }
                 // An unprovable run stays exactly as it was (stacked).
@@ -78,6 +80,9 @@ object RootFloatForest {
         return if (out.size == roots.size) roots else out
     }
 
+    /** [c], or the same table with the size of its empty cells (FloatedTableSize). */
+    private fun sized(c: IRComponent): IRComponent = FloatedTableSize.measured(c) ?: c
+
     /** One past the last root of the `float: left` run that starts at [from] ([from] itself if none). */
     private fun floatRunEnd(roots: List<IRComponent>, from: Int): Int {
         var e = from
@@ -95,6 +100,7 @@ object RootFloatForest {
 
     /** Shape A's member rule: a plain box that measures the same without its container. */
     private fun hasOwnSize(c: IRComponent): Boolean {
+        if (FloatedTableSize.isMeasured(c)) return true                          // its size is in px now
         if (c._tag != null && c._tag.lowercase() != "div") return false          // UA margins / table sizing
         if (keyword(c, "Clear").let { it != null && it != "NONE" }) return false // clears earlier floats: new row
         if (SIZE_TYPES.any { t -> isPercent(c, t) }) return false                // % needs the containing block

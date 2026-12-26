@@ -124,4 +124,15 @@ final class CollapsedTablePaintTests: XCTestCase {
         ])
     }
 
+    func testFloatedTablesOfKnownSizeShareARow() throws {
+        let rows = RootFloatForest.rewrite(try roots(floated))
+        XCTAssertEqual(rows.count, 1)
+        let sizes = (rows.first?.children ?? []).map { table in
+            ["Width", "Height"].map { type in
+                ValueExtractors.extractPx(table.properties.last(where: { $0.type == type })?.data) ?? 0
+            }
+        }
+        XCTAssertEqual(sizes, [[50, 50], [50, 50], [50, 50], [50, 50]])
+    }
+
 }

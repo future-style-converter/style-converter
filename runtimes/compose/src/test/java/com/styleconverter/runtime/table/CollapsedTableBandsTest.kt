@@ -6,6 +6,7 @@ import com.styleconverter.runtime.core.renderer.SlotComposer
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.effects.shadow.ShadowExtractor
 import com.styleconverter.runtime.borders.BordersFacade
+import com.styleconverter.runtime.layout.RootFloatForest
 import com.styleconverter.runtime.table.TableCellLayers.Layer
 import com.styleconverter.runtime.table.TableCellLayers.Part.BOX
 import com.styleconverter.runtime.table.TableCellLayers.Part.CONTENT
@@ -139,6 +140,12 @@ class CollapsedTableBandsTest {
                 }
             }.joinToString()
         })
+    }
+
+    @Test
+    fun `floated tables of known size share a row`() {
+        val row = RootFloatForest.rewrite(roots(floated)).single()
+        assertEquals(List(4) { 50f to 50f }, row.children!!.map { px(it, "Width") to px(it, "Height") })
     }
 
     @Test
