@@ -112,6 +112,7 @@ import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
 // wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
 import { collapseSpaces, dropFinalBreaks, trimEnd, trimStart, whiteSpaceMode } from './white-space-modes.mjs';
 import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
+import { hoistClearingBreaks } from './clearing-break.mjs';
 import { uaHeaderCellProps } from './ua-header-cell.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
@@ -12468,9 +12469,11 @@ async function main() {
         const contentsJoined = joinContentsTexts(result.fixture);
         const spacesKept = keepGeneratedSpaces(result.fixture.components);
         dropFinalBreaks(result.fixture.components);                           // wave 58 (L17): white-space-modes.mjs
+        const breaksHoisted = hoistClearingBreaks(result.fixture.components); // wave 58 (L17): clearing-break.mjs
         const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
-          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '');
+          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')
+          + (breaksHoisted ? ` [clearing breaks moved to a box: ${breaksHoisted}]` : '');
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's
