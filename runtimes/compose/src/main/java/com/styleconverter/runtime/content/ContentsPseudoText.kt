@@ -21,6 +21,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.renderer.ContentsUnboxing
 import com.styleconverter.runtime.layout.position.PositionExtractor
 import com.styleconverter.runtime.layout.position.PositionType
+import com.styleconverter.runtime.typography.inline.TextRanges
 import kotlinx.serialization.json.JsonObject
 
 internal object ContentsPseudoText {
@@ -43,8 +44,10 @@ internal object ContentsPseudoText {
         if (!(if (boxless) unpositioned(host) else fitsInBox(host, text))) return host
         val own = (text["before"] ?: "") + (host._text ?: "")
         val after = text["after"] ?: ""
-        if (host.children.isNullOrEmpty()) return host.copy(_text = own + after, pseudos = null)
-        return host.copy(
+        // Ranges of the element's own text stand behind the ::before now.
+        val moved = TextRanges.moved(host, text["before"]?.length ?: 0)
+        if (host.children.isNullOrEmpty()) return moved.copy(_text = own + after, pseudos = null)
+        return moved.copy(
             _text = own.ifEmpty { null }, pseudos = null,
             children = if (after.isEmpty()) host.children else trailing(host.children, after, host),
         )

@@ -5,6 +5,7 @@ import androidx.compose.ui.layout.Layout
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.inline.TextRanges
 import kotlin.math.abs
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -50,8 +51,10 @@ object InsideMarkerText {
             ?: listProperties.lastOrNull { it.first == TYPE }?.second
         if (marker.any { it in '0'..'9' } &&
             type?.let { ValueExtractors.extractKeyword(it) }?.lowercase()?.replace('_', '-') in DECIMAL) return null
-        return item.copy(
-            _text = marker + separatorAfter(marker) + text, _tag = null, markerText = null,
+        val prefix = marker + separatorAfter(marker)
+        // The bold and slanted words stand behind the marker now.
+        return TextRanges.moved(item, prefix.length).copy(
+            _text = prefix + text, _tag = null, markerText = null,
             // The marker is spent: `display: list-item` may not make another.
             properties = item.properties.map {
                 if (it.type == "Display") IRProperty("Display", JsonPrimitive("BLOCK")) else it

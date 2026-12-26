@@ -49,10 +49,7 @@ enum TextControlLine {
         properties.append(IRProperty(type: "Display", data: .string("FLEX")))
         properties.append(IRProperty(type: "FlexWrap", data: .string("WRAP")))
         properties.append(IRProperty(type: "AlignItems", data: .string("FLEX_START")))
-        let meta = host.meta.map { m in
-            IRMeta(sourceTag: m.sourceTag, role: m.role, attrs: m.attrs, decorations: m.decorations,
-                   markerText: m.markerText, lang: m.lang, runs: nil)
-        }
+        let meta = host.meta?.with { ($0.runs, $0.textStyles) = (nil, nil) }
         return IRComponent(id: host.id, name: host.name, properties: properties,
                            selectors: host.selectors, media: host.media, children: [label, kids[0]],
                            slot: host.slot, text: nil, pseudos: nil, meta: meta, variables: host.variables)

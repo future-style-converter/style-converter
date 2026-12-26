@@ -71,9 +71,7 @@ enum FieldsetBox {
 
     /// The same element with other declarations; its tag says "already done".
     private static func plain(_ c: IRComponent, _ props: [IRProperty]) -> IRComponent {
-        let meta = IRMeta(sourceTag: "div", role: c.meta?.role, attrs: c.meta?.attrs,
-                          decorations: c.meta?.decorations, markerText: c.meta?.markerText,
-                          lang: c.meta?.lang, runs: c.meta?.runs, textStyles: c.meta?.textStyles)
+        let meta = (c.meta ?? IRMeta()).with { $0.sourceTag = "div" }
         return IRComponent(id: c.id, name: c.name, properties: props, selectors: nil, media: nil,
                            children: c.children, slot: c.slot, text: c.text, pseudos: c.pseudos,
                            meta: meta, variables: c.variables)
@@ -115,7 +113,9 @@ enum FieldsetBox {
                                    text: nil, pseudos: nil, meta: IRMeta(role: frameRole))
         return IRComponent(id: c.id, name: c.name, properties: box, selectors: nil, media: nil,
                            children: [frameBox], slot: c.slot, text: nil, pseudos: nil,
-                           meta: IRMeta(sourceTag: "div", role: c.meta?.role, lang: c.meta?.lang),
+                           meta: (c.meta ?? IRMeta()).with {
+                               ($0.sourceTag, $0.runs, $0.textStyles) = ("div", nil, nil)
+                           },
                            variables: c.variables)
     }
 
@@ -143,7 +143,8 @@ enum FieldsetBox {
         let runs = c.meta?.runs?.filter { $0.child != legendName }               // the legend left the line
         return IRComponent(id: c.id + "#content", name: c.name + "#content", properties: own,
                            selectors: nil, media: nil, children: rest.isEmpty ? nil : rest, slot: nil,
-                           text: c.text, pseudos: c.pseudos, meta: IRMeta(sourceTag: "div", runs: runs))
+                           text: c.text, pseudos: c.pseudos,
+                           meta: TextRanges.taken(IRMeta(sourceTag: "div", runs: runs), from: c))
     }
 
     /// Does the box take its width from its content?

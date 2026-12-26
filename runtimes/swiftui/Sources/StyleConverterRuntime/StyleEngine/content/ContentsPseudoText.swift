@@ -27,7 +27,7 @@ enum ContentsPseudoText {
         // Most trees carry no bucket: hand the same value back.
         guard PositionedPseudo.carriesPseudos(root) else { return root }
         let children = root.children.map { $0.map(mounted) }
-        let host = copy(root, text: root.text, children: children, pseudos: root.pseudos)
+        let host = copy(root, text: root.text, children: children, pseudos: root.pseudos, meta: root.meta)
         guard let pseudos = host.pseudos?.objectValue, !pseudos.isEmpty else { return host }
         // `meta.runs` names the content already; the root has its own path.
         guard host.meta?.runs == nil, host.meta?.role != "body-root" else { return host }
@@ -43,11 +43,13 @@ enum ContentsPseudoText {
         guard boxless ? unpositioned(host) : fitsInBox(host, text) else { return host }
         let own = (text["before"] ?? "") + (host.text ?? "")
         let after = text["after"] ?? ""
+        // Ranges of the element's own text stand behind the ::before now.
+        let meta = TextRanges.moved(host.meta, behind: text["before"])
         guard let kids = host.children, !kids.isEmpty else {
-            return copy(host, text: own + after, children: host.children, pseudos: nil)
+            return copy(host, text: own + after, children: host.children, pseudos: nil, meta: meta)
         }
         let placed = after.isEmpty ? kids : trailing(kids, after, host)
-        return copy(host, text: own.isEmpty ? nil : own, children: placed, pseudos: nil)
+        return copy(host, text: own.isEmpty ? nil : own, children: placed, pseudos: nil, meta: meta)
     }
 
     /// The text of a bucket without a box or a style of its own, else nil.
@@ -87,7 +89,7 @@ enum ContentsPseudoText {
     private static func trailing(_ children: [IRComponent], _ after: String, _ host: IRComponent) -> [IRComponent] {
         // One uniform run, so nothing the text would inherit may differ.
         if let last = children.last, isBoxlessText(last), InheritedText.inheritable(from: last.properties).isEmpty {
-            let longer = copy(last, text: (last.text ?? "") + after, children: last.children, pseudos: nil)
+            let longer = copy(last, text: (last.text ?? "") + after, children: last.children, pseudos: nil, meta: last.meta)
             return Array(children.dropLast()) + [longer]
         }
         let line = IRComponent(id: "\(host.id)::after", name: "\(host.name)::after",
@@ -96,12 +98,13 @@ enum ContentsPseudoText {
         return children + [line]
     }
 
-    /// `c` with other text, children and buckets, every other field verbatim.
-    private static func copy(_ c: IRComponent, text: String?, children: [IRComponent]?, pseudos: IRValue?) -> IRComponent {
+    /// `c` with other text, children, buckets and meta, every other field verbatim.
+    private static func copy(_ c: IRComponent, text: String?, children: [IRComponent]?, pseudos: IRValue?,
+                             meta: IRMeta?) -> IRComponent {
         IRComponent(id: c.id, name: c.name, properties: c.properties,
                     selectors: c.selectors, media: c.media,
                     children: children, slot: c.slot,
-                    text: text, pseudos: pseudos, meta: c.meta,
+                    text: text, pseudos: pseudos, meta: meta,
                     variables: c.variables)
     }
 }

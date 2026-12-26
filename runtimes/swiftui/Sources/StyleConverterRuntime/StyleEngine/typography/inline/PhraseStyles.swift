@@ -13,7 +13,7 @@ import Foundation
 enum PhraseStyles {
     /// The spans of `styles`, or nil when there are none to draw.
     /// - Parameters:
-    ///   - text: the component's text; a range past its end is dropped.
+    ///   - text: the component's text; a range past its end is dropped, and that is logged.
     ///   - weight: the component's computed font weight, which `bolder` counts from.
     ///   - shifted: the label puts a list marker before the text, so the offsets
     ///     would name other letters: the words stay plain, and that is logged.
@@ -28,7 +28,12 @@ enum PhraseStyles {
         }
         let spans = styles.compactMap { s -> InlineRunFlow.Span? in
             guard let start = characterOffset(s.start, in: text),
-                  let end = characterOffset(s.end, in: text), start < end else { return nil }
+                  let end = characterOffset(s.end, in: text), start < end else {
+                _ = PropertyTracker.logOnce(
+                    key: "text-styles:range-past-text",
+                    message: "meta.textStyles: a range past the text, or inside one character — its words stay plain")
+                return nil
+            }
             var style = InlineSpanRing.Style()
             if s.bolder { style.fontWeight = bolder(weight ?? 400) }
             style.italic = s.italic
@@ -42,19 +47,6 @@ enum PhraseStyles {
         if inherited < 350 { return 400 }
         if inherited < 550 { return 700 }
         return max(inherited, 900)
-    }
-
-    /// `meta` for a component whose text got `prefix` in front of it
-    /// (PseudoTextFold): the ranges move along with the words.
-    static func moved(_ meta: IRMeta?, behind prefix: String?) -> IRMeta? {
-        guard let m = meta, let styles = m.textStyles, let prefix, !prefix.isEmpty else { return meta }
-        let by = prefix.utf16.count
-        let moved = styles.map {
-            IRTextStyle(start: $0.start + by, end: $0.end + by, bolder: $0.bolder, italic: $0.italic)
-        }
-        return IRMeta(sourceTag: m.sourceTag, role: m.role, attrs: m.attrs,
-                      decorations: m.decorations, markerText: m.markerText,
-                      lang: m.lang, runs: m.runs, textStyles: moved)
     }
 
     /// The wire counts UTF-16 units, the label's spans count characters.

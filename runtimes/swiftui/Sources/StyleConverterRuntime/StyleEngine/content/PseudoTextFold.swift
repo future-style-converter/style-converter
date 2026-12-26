@@ -170,7 +170,7 @@ enum PseudoTextFold {
                            slot: component.slot,
                            text: resolvedText,
                            pseudos: component.pseudos,
-                           meta: PhraseStyles.moved(component.meta, behind: before?.text),
+                           meta: TextRanges.moved(component.meta, behind: before?.text),
                            variables: component.variables)
     }
 
@@ -227,12 +227,7 @@ enum PseudoTextFold {
         }
         // The fold: the ::before text leads the first run AND the text slot.
         let folded = [IRRun(text: run.text + lead)] + runs.dropFirst()
-        // Field-for-field copy of meta with only `runs` rewritten.
-        let m = component.meta
-        let meta = IRMeta(sourceTag: m?.sourceTag, role: m?.role, attrs: m?.attrs,
-                          decorations: m?.decorations, markerText: m?.markerText,
-                          lang: m?.lang, runs: folded,
-                          textStyles: PhraseStyles.moved(m, behind: run.text)?.textStyles)
+        let meta = (TextRanges.moved(component.meta, behind: run.text) ?? IRMeta()).with { $0.runs = folded }
         // `pseudos` is KEPT, as on the text-only path (consuming ≠ erasing).
         return IRComponent(id: component.id, name: component.name,
                            properties: component.properties,

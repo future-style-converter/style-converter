@@ -35,6 +35,13 @@ final class PseudoInlineBoxTests: XCTestCase {
         XCTAssertNil(after.text)
     }
 
+    /// Wave 58 (L47): the word becomes a box of its own and stays bold.
+    func testABoldWordStaysBoldBesideTheBox() throws {
+        let meta = #","meta":{"textStyles":[{"start":0,"end":3,"fontWeight":"bolder"}]}"#
+        let after = try host("", boxed("after", "A", "Foo ") + meta)
+        XCTAssertEqual(after.children?.first?.meta?.textStyles, [IRTextStyle(start: 0, end: 3, bolder: true)])
+    }
+
     func testALineTheRowCannotReproduceKeepsItsText() throws {
         // Two words break inside the text; a flex item cannot follow.
         XCTAssertNil(try host("", boxed("before", "B", "Foo bar")).children)

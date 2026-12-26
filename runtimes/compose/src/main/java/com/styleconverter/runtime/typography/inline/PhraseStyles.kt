@@ -14,7 +14,7 @@ internal object PhraseStyles {
     /**
      * The spans of [styles], or null when there are none to draw.
      *
-     * @param text the component's text; a range past its end is dropped.
+     * @param text the component's text; a range past its end is dropped, and that is logged.
      * @param properties the component's declarations, for the weight `bolder` counts from.
      * @param shifted true when the label puts a list marker before the text: the offsets would
      *   then name other letters, so the words stay plain and that is logged.
@@ -33,7 +33,10 @@ internal object PhraseStyles {
         val weight = ValueExtractors.extractFontWeight(
             properties.lastOrNull { it.type == "FontWeight" }?.data) ?: 400
         return styles.mapIndexedNotNull { index, s ->
-            if (s.end > text.length) return@mapIndexedNotNull null
+            if (s.end > text.length) {
+                PropertyTracker.markUnhandled("TextStyles::range-past-text")
+                return@mapIndexedNotNull null
+            }
             val style = InlineSpanRing.Style(
                 fontWeight = if (s.bolder) bolder(weight) else null,
                 italic = s.italic,

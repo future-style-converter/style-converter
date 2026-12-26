@@ -58,10 +58,10 @@ final class PhraseStylesTests: XCTestCase {
 
     func testAGeneratedPrefixMovesTheRanges() {
         let meta = IRMeta(sourceTag: "p", textStyles: [IRTextStyle(start: 0, end: 2, italic: true)])
-        let moved = PhraseStyles.moved(meta, behind: "1. ")
+        let moved = TextRanges.moved(meta, behind: "1. ")
         XCTAssertEqual(moved?.textStyles, [IRTextStyle(start: 3, end: 5, italic: true)])
         XCTAssertEqual(moved?.sourceTag, "p")
-        XCTAssertEqual(PhraseStyles.moved(meta, behind: nil), meta)
+        XCTAssertEqual(TextRanges.moved(meta, behind: nil), meta)
     }
 
     func testTheReaderRefusesWhatNoProducerMayWrite() {

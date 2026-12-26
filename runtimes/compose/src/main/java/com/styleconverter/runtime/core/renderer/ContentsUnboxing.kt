@@ -121,31 +121,23 @@ object ContentsUnboxing {
         val inherited = inheritableSubset(child.properties)
         // The text run carrier — id-suffixed so debug output stays traceable.
         if (!child._text.isNullOrEmpty()) {
-            add(IRComponent(
+            // With its bold and slanted words (TextRanges).
+            add(com.styleconverter.runtime.typography.inline.TextRanges.taken(source = child, box = IRComponent(
                 id = "${child.id}::contents-text",
                 name = child.name,
                 properties = inherited,
                 _text = child._text,
-            ))
+            )))
         }
         // Grandchildren become the parent's direct children (THE grid/flex
         // item fix: css-display-3 §2.5 — they participate in the grand-
         // parent's formatting context as if the wrapper never existed).
         unboxChildren(child.children)?.forEach { grandchild ->
-            add(IRComponent(
-                id = grandchild.id,
-                name = grandchild.name,
+            // A copy: field by field, its runs, ranges, marker and language were lost.
+            add(grandchild.copy(
                 // Grandchild declarations win; the wrapper's inheritable
                 // set fills the gaps (mergeInherited's documented order).
                 properties = ComponentRenderer.mergeInherited(grandchild.properties, inherited),
-                selectors = grandchild.selectors,
-                media = grandchild.media,
-                children = grandchild.children,
-                _text = grandchild._text,
-                _tag = grandchild._tag,
-                slot = grandchild.slot,
-                pseudos = grandchild.pseudos,
-                role = grandchild.role,
                 // Wrapper scope under the grandchild's own (element wins).
                 variables = mergeVariables(child.variables, grandchild.variables),
             ))

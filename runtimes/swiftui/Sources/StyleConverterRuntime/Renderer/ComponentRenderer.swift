@@ -5040,11 +5040,13 @@ public struct ComponentRenderer: View {
                 budgetPx: VerticalUprightGate.budgetPx(
                     style: style, parentLimitPx: verticalWrapLimit,
                     viewport: styleViewport, wptCaptureMode: wptCaptureMode))
+            // Wave 58 (L9 U8): a folded ::before / ::after stands in the
+            // element's direction, and the ranges of the text with it.
+            let painted = PseudoTextBidi.painted(component, properties: resolvedProperties)
+            let paintedMeta = PseudoTextBidi.meta(component, painted: painted)
             PlaceholderLabel(
                 name: component.name,
-                // Wave 58 (L9 U8): a folded ::before / ::after stands in the
-                // element's direction (PseudoTextBidi).
-                rawText: PseudoTextBidi.painted(component, properties: resolvedProperties),
+                rawText: painted,
                 // Wave 56 (R1) — a list item's own `inside` marker shares the line.
                 leadingMarker: ownMarkerPrefix,
                 // Wave-5 gate follow-up — a currentColor declaration
@@ -5099,9 +5101,9 @@ public struct ComponentRenderer: View {
                 // childless text component). `meta.decorations` reaches the
                 // per-line overlay from here.
                 decorations: DecorationWire.decorationLines(
-                    from: component.meta?.decorations, text: component.text),
+                    from: paintedMeta?.decorations, text: painted),
                 // Wave 58 — the bold / slanted words of the sentence.
-                inlineSpans: PhraseStyles.spans(component.meta?.textStyles, text: component.text,
+                inlineSpans: PhraseStyles.spans(paintedMeta?.textStyles, text: painted,
                                                 weight: style.text.fontWeightNumeric,
                                                 shifted: !ownMarkerPrefix.isEmpty),
                 // Wave 57 (lane L3) — the lines of the boxes around this one.

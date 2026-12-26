@@ -59,16 +59,19 @@ enum ClampRebuild {
                                      containerProperties: c.properties, containerLang: c.meta?.lang) != nil
             else { throw ClampRefused("a line that does not fold") }
         }
+        // "…" is never bold.
+        let own = whole.utf16.count - (here ? marker.utf16.count : 0)
         // The marker is written here: a clamp that ClampHandoff gave to a block on the way would draw a second one.
         let rest = c.properties.filter { $0.type != "LineClamp" }
         return c.withContent(text: whole.isEmpty ? nil : whole, children: kids.isEmpty ? nil : kids,
-                             runs: kids.isEmpty ? nil : runs).withProperties(rest)
+                             runs: kids.isEmpty ? nil : runs, keeping: own).withProperties(rest)
     }
 
     /// The first `keep` characters of an inline element with the text `text`.
     private static func head(_ kid: IRComponent, _ text: String, _ keep: Int, rtl: Bool) throws -> IRComponent {
         if (kid.children ?? []).isEmpty {
-            let kept = kid.withContent(text: String(text.prefix(keep)), children: kid.children, runs: kid.meta?.runs)
+            let head = String(text.prefix(keep))
+            let kept = kid.withContent(text: head, children: kid.children, runs: kid.meta?.runs, keeping: head.utf16.count)
             // (L43) A box that goes on behind the clamp has no end edge on this line.
             return ClampSlice.open(kept, kid: kid, rtl: rtl, rest: String(text.dropFirst(keep)), breaks: false)
         }
@@ -76,7 +79,8 @@ enum ClampRebuild {
         let pieces = try ClampReads.pieces(of: kid)
         guard case .text(let first)? = pieces.first, keep <= first.count
         else { throw ClampRefused("a break inside an inline element") }
-        let kept = kid.withContent(text: String(first.prefix(keep)), children: nil, runs: nil)
+        let head = String(first.prefix(keep))
+        let kept = kid.withContent(text: head, children: nil, runs: nil, keeping: head.utf16.count)
         // Behind the break: another one, or text. With neither, the end tag closes the box in front of the break.
         let behind = pieces.dropFirst(2)
         let again = behind.contains { if case .child = $0 { return true } else { return false } }

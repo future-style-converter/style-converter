@@ -359,8 +359,8 @@ public struct IRDecoration: Equatable {
     public let color: String?
     /// Wave 57 (lane L3): the part of the component's text this box covers, in
     /// UTF-16 offsets, end exclusive; both nil = all of it.
-    public let start: Int?
-    public let end: Int?
+    public internal(set) var start: Int?
+    public internal(set) var end: Int?
     /// The box's own values as authored; nil = the component's flat ones
     /// (`inset` has no flat form: nil = 0).
     public let inset: String?
@@ -420,19 +420,19 @@ public struct IRRun: Equatable {
 public struct IRMeta: Equatable {
     /// Originating HTML tag, lowercase ('ol', 'li', …) — v2 `sourceTag`,
     /// v1 `_tag`. Drives list-marker generation in ComponentRenderer.
-    public let sourceTag: String?
+    public internal(set) var sourceTag: String?
     /// Role marker (today only "body-root") — v2 `role`, v1 `_role`
     /// (which the old Swift model silently dropped; now translated).
-    public let role: String?
+    public internal(set) var role: String?
     /// Wave-20 widget-identity capsule (`meta.attrs`, the `_tag`
     /// precedent) — nil for v1 documents and non-widget components.
-    public let attrs: IRAttrs?
+    public internal(set) var attrs: IRAttrs?
     /// Wave-22 per-line decoration list (`meta.decorations`, same additive
     /// meta channel) — nil for v1 documents and for every run the
     /// extractor did not collapse. An EMPTY array never reaches here (the
     /// schema pins minItems 1); emptiness only arises AFTER the paint-time
     /// keyword filter, and it stays authoritative there.
-    public let decorations: [IRDecoration]?
+    public internal(set) var decorations: [IRDecoration]?
     /// Wave-27 RESOLVED list-marker string for one `<li>` (`meta.markerText`,
     /// same additive meta channel as `attrs`). The extractor's counter-style
     /// bake owns the whole css-counter-styles-3 §6 resolution — predefined
@@ -442,7 +442,7 @@ public struct IRMeta: Equatable {
     /// never as well. nil for v1 documents, non-`<li>` components, and every
     /// marker family the bake leaves to this runtime (§6.1 bullets, `none`,
     /// unmodelled counter styles).
-    public let markerText: String?
+    public internal(set) var markerText: String?
     /// Wave-37 COMPUTED content language of this component's source element
     /// (`meta.lang`, same additive meta channel as `attrs`). ALREADY
     /// RESOLVED by the producer through HTML §3.2.6.2's own-lang →
@@ -454,7 +454,7 @@ public struct IRMeta: Equatable {
     /// which is the "use the default locale" state every pre-wave-37
     /// document is in. Droppable: ignoring it costs LOCALE fidelity (CLDR
     /// quote pairs, generic-family font fallback), never correctness.
-    public let lang: String?
+    public internal(set) var lang: String?
     /// Wave-32 ORDERED inline-content list (`meta.runs`, same additive meta
     /// channel as `decorations`) — the component's own text and its kept
     /// children INTERLEAVED in document order. AUTHORITATIVE when present:
@@ -462,9 +462,9 @@ public struct IRMeta: Equatable {
     /// `text`, and does NOT paint a referenced child a second time. nil for
     /// v1 documents and for every component whose text does not glue across
     /// a child. See `IRRun` and schema/spec/03-children.md §4.1.
-    public let runs: [IRRun]?
+    public internal(set) var runs: [IRRun]?
     /// Wave 58 — the bold / slanted ranges of `text` (IRTextStyle.swift).
-    public let textStyles: [IRTextStyle]?
+    public internal(set) var textStyles: [IRTextStyle]?
 
     // internal: constructed by the decode paths and by tests. The attrs /
     // decorations / markerText / lang / runs defaults keep every earlier
@@ -481,6 +481,14 @@ public struct IRMeta: Equatable {
         self.lang = lang
         self.runs = runs
         self.textStyles = textStyles
+    }
+
+    /// A copy with changes. A rewrite that names every field forgets the next
+    /// one (wave 58: `textStyles`); here a field nobody names stays.
+    func with(_ change: (inout IRMeta) -> Void) -> IRMeta {
+        var copy = self
+        change(&copy)
+        return copy
     }
 }
 
@@ -583,11 +591,10 @@ public struct IRComponent: Decodable {
     }
 
     /// Copy with other content (text, children and their order), everything else verbatim.
-    func withContent(text: String?, children: [IRComponent]?, runs: [IRRun]?) -> IRComponent {
-        let kept = meta.map {
-            IRMeta(sourceTag: $0.sourceTag, role: $0.role, attrs: $0.attrs, decorations: $0.decorations,
-                   markerText: $0.markerText, lang: $0.lang, runs: runs)
-        }
+    /// `keeping`: only so many UTF-16 units of the old text are left in the new one (TextRanges).
+    func withContent(text: String?, children: [IRComponent]?, runs: [IRRun]?, keeping: Int? = nil) -> IRComponent {
+        let ranged = keeping.map { TextRanges.cut(meta, to: $0) } ?? meta
+        let kept = ranged?.with { $0.runs = runs }
         return IRComponent(id: id, name: name, properties: properties,
                            selectors: selectors, media: media,
                            children: children, slot: slot,
@@ -639,7 +646,13 @@ public struct IRComponent: Decodable {
                           // errors), and `line` is the only required part.
                           decorations: rawMeta.decorations?.arrayValue?.compactMap { entry in
                               guard let line = entry["line"]?.stringValue else { return nil }
-                              return IRDecoration(line: line, color: entry["color"]?.stringValue)
+                              return IRDecoration(line: line, color: entry["color"]?.stringValue,
+                                                  start: IRTextStyle.offset(entry["start"]),
+                                                  end: IRTextStyle.offset(entry["end"]),
+                                                  inset: entry["inset"]?.stringValue,
+                                                  offset: entry["offset"]?.stringValue,
+                                                  thickness: entry["thickness"]?.stringValue,
+                                                  style: entry["style"]?.stringValue)
                           },
                           // Wave-27: the baked list-marker string rides the
                           // lenient path too — a plain string, no coercion.
