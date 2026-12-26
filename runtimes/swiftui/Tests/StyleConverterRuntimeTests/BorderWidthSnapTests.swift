@@ -4,6 +4,7 @@
 //  §3.3). Fails without `snapWidth`. Kotlin twin: BorderWidthSnapTest.kt.
 //
 
+import SwiftUI
 import XCTest
 @testable import StyleConverterRuntime
 
@@ -23,6 +24,34 @@ final class BorderWidthSnapTests: XCTestCase {
             BorderSideExtractor.snapWidth(BorderSideConfig(width: w, color: nil, style: .solid)).width
         }
         XCTAssertEqual(snapped, [1, 1, 2, 3, 0])
+    }
+
+    /// On a dense screen the whole pixels are the screen's.
+    func testADenseScreenSnapsToItsOwnPixels() {
+        // 0.5px on a 3x screen is one device pixel, 1.5px is four.
+        XCTAssertEqual(BorderPixelSnap.snap(0.5, scale: 3), 1.0 / 3, accuracy: 1e-6)
+        XCTAssertEqual(BorderPixelSnap.snap(1.5, scale: 3), 4.0 / 3, accuracy: 1e-6)
+        XCTAssertEqual(BorderPixelSnap.snap(0.1, scale: 3), 1.0 / 3, accuracy: 1e-6)
+        XCTAssertEqual(BorderPixelSnap.snap(2, scale: 3), 2, accuracy: 1e-6)
+    }
+
+    /// The renderer binds the scale it is drawn at, and 1 for the WPT pages.
+    @MainActor
+    func testTheRendererBindsTheScaleItIsDrawnAt() throws {
+        defer { BorderPixelSnap.bind(displayScale: 1, wptCaptureMode: false) }
+        let box = try XCTUnwrap(ComposedRaster.roots(Self.DOC).last)
+        func scale(_ drawnAt: CGFloat, wpt: Bool) -> CGFloat {
+            let view = ComponentRenderer(component: box).environment(\.wptCaptureMode, wpt)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = drawnAt
+            XCTAssertNotNil(renderer.cgImage)
+            return BorderPixelSnap.scale
+        }
+        XCTAssertEqual(scale(3, wpt: false), 3)
+        let hairline = BorderSideConfig(width: 0.5, color: nil, style: .solid)
+        XCTAssertEqual(try XCTUnwrap(BorderSideExtractor.snapWidth(hairline).width), 1.0 / 3, accuracy: 1e-6)
+        XCTAssertEqual(scale(1, wpt: false), 1)
+        XCTAssertEqual(scale(3, wpt: true), 1)
     }
 
     /// css-backgrounds/background-clip-padding-box-001, verbatim from wave57-final.

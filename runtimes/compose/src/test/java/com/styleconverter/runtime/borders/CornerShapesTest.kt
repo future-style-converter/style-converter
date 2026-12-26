@@ -121,6 +121,32 @@ class CornerShapesTest {
         assertEquals("no loop: the topmost point is on the axis", 150f, inner.minByOrNull { it.y }!!.x, 0.5f)
     }
 
+    /** The outline of a [size] box with these radii (top left, top right, bottom right, bottom left), all of shape [k]. */
+    private fun shaped(size: Size, k: Float, inset: Float, vararg radii: Float) =
+        CornerShapeOutline.points(size, radii.map { CornerRadius(it, it) }, List(4) { k }, inset)
+
+    @Test
+    fun `one scooped corner beside square ones is drawn, not a crash`() {
+        // border-top-left-radius: 20px; corner-shape: scoop. maxOf threw on the pair without a radius.
+        val one = shaped(Size(120f, 80f), -1f, 0f, 20f, 0f, 0f, 0f)
+        assertFalse(one.has(13f, 13f))
+        assertTrue(one.has(15f, 15f) && one.has(119f, 1f) && one.has(1f, 79f))
+        // border-radius: 40px 0; corner-shape: notch.
+        val two = shaped(Size(120f, 80f), Float.NEGATIVE_INFINITY, 0f, 40f, 0f, 40f, 0f)
+        assertFalse(two.has(39f, 39f) || two.has(81f, 41f))
+        assertTrue(two.has(41f, 41f) && two.has(119f, 1f))
+    }
+
+    @Test
+    fun `the spread around a box without a height or width has an outline`() {
+        // height: 0; border-radius: 20px; corner-shape: bevel; box-shadow: 0 0 0 10px. It was 0 / 0.
+        val flat = shaped(Size(200f, 0f), 0f, -10f, 20f, 20f, 20f, 20f)
+        assertTrue(flat.isNotEmpty() && flat.all { it.x.isFinite() && it.y.isFinite() })
+        assertTrue(flat.has(-9f, -9f) && flat.has(209f, 9f))
+        val thin = shaped(Size(0f, 200f), 0f, -10f, 20f, 20f, 20f, 20f)
+        assertTrue(thin.has(-9f, -9f) && thin.has(9f, 209f))
+    }
+
     @Test
     fun `an unknown shape leaves its corner round`() {
         val radius: Pair<String, JsonElement?> = golden.getValue("Scoop").first { it.first == "BorderTopLeftRadius" }

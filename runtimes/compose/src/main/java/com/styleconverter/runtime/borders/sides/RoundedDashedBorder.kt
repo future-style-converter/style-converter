@@ -1,6 +1,7 @@
 package com.styleconverter.runtime.borders.sides
 
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
@@ -12,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.borders.radius.CornerShapeOutline
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
 
 /**
@@ -28,7 +30,10 @@ internal object RoundedDashedBorder {
             config.top.hasBorder && config.top.style == LineStyle.DASHED
 
     fun DrawScope.strokeRing(width: Float, color: Color, radius: BorderRadiusConfig, zoom: Float) {
-        val path = Path().apply { addRoundRect(middleLine(width, radius)) }
+        // A corner shape bends the middle line as it bends the box (BorderRadiusShape on iOS).
+        val path = if (radius.isShaped)
+            CornerShapeOutline.path(radius, Rect(Offset.Zero, size), width / 2, this, layoutDirection == LayoutDirection.Ltr)
+            else Path().apply { addRoundRect(middleLine(width, radius)) }
         val measure = PathMeasure().apply { setPath(path, false) }
         // `zoom / density`: the 3px rhythm threshold is one of CSS px.
         val dash = BlinkDashRhythm.closed(measure.length, width, zoom / density)

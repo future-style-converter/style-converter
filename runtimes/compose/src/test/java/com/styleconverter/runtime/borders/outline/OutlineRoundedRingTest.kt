@@ -45,6 +45,21 @@ class OutlineRoundedRingTest {
     }
 
     @Test
+    fun `a dashed ring has Chrome's dashes, fitted to the closed line`() {
+        // outline: 4px dashed; border-radius: 8px on a 200x60 box: 12 px dashes with 8 px gaps before.
+        val length = 2 * (184f + 44f) + 2 * Math.PI.toFloat() * 10f
+        val (dash, gap) = OutlineRoundedRing.rhythm(OutlineStyle.DASHED, length, 4f, 1f).toList()
+        assertEquals(8f, dash, 0f)
+        assertEquals(4f, gap, 0.2f)
+        // Whole periods, so no broken dash at the seam.
+        val periods = length / (dash + gap)
+        assertEquals(Math.round(periods).toFloat(), periods, 0.001f)
+        // The threshold is one of CSS px: 4 device px at density 2 are 2 CSS px (3w dashes).
+        assertEquals(12f, OutlineRoundedRing.rhythm(OutlineStyle.DASHED, length, 4f, 0.5f)[0], 0f)
+        assertEquals(listOf(4f, 4f), OutlineRoundedRing.rhythm(OutlineStyle.DOTTED, length, 4f, 1f).toList())
+    }
+
+    @Test
     fun `the shaded styles keep the square painter`() {
         assertTrue(OutlineRoundedRing.paints(OutlineStyle.SOLID))
         assertFalse(OutlineRoundedRing.paints(OutlineStyle.RIDGE))

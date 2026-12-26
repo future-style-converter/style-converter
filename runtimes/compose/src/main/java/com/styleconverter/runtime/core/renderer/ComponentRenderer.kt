@@ -904,6 +904,9 @@ object ComponentRenderer {
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
     fun RenderComponent(component: IRComponent, itemModifier: Modifier = Modifier) {
+        // Wave 58 (L48) — borders snap to this screen's pixels; before anything reads a border width.
+        com.styleconverter.runtime.borders.sides.BorderPixelSnap.bind(
+            androidx.compose.ui.platform.LocalDensity.current.density, LocalWptCaptureMode.current)
         // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
         // legend cut into the top border. FieldsetBox rewrites the element,
         // FieldsetFrame draws the part it generates; all others pass through.

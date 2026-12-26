@@ -22,6 +22,9 @@ enum CornerShapeOverlap {
                                   _ b: CGSize, _ kb: Double) -> CGFloat {
         // Radii that fit side by side only collide when one cut is concave.
         if ka >= 0 && kb >= 0 { return 1 }
+        // A corner without a radius cuts nothing, and its hull has no edge to
+        // take a normal from.
+        if a.width <= 0 || a.height <= 0 || b.width <= 0 || b.height <= 0 { return 1 }
         let first = hull(a, ka), second = hull(b, kb)
         // The hulls stay apart as long as ONE direction separates them: the
         // best of all edge normals.
