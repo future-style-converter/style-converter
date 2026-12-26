@@ -51,7 +51,8 @@ enum PositionedPseudo {
         // Most trees carry no bucket: hand the same value back.
         guard carriesPseudos(root) else { return root }
         let host = copy(root, children: root.children.map { $0.map(mounted) }, pseudos: root.pseudos)
-        guard let pseudos = host.pseudos?.objectValue else { return host }
+        guard let bucket = host.pseudos?.objectValue else { return host }
+        let pseudos = PseudoPercentages.resolved(host, bucket)
         let roles = ["before", "after"].filter { role in
             let claim = PseudoBoxBridge.claim(bucket: pseudos[role], role: role, hostRole: host.meta?.role)
             return claim?.properties.contains { $0.type == "Position" } ?? false

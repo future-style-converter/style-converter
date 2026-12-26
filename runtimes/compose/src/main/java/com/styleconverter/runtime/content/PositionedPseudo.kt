@@ -53,7 +53,8 @@ internal object PositionedPseudo {
         // Untouched children keep the instance: render keys and frozen captures.
         val host = if (children == null || children.indices.all { children[it] === root.children!![it] }) root
         else root.copy(children = children)
-        val pseudos = host.pseudos ?: return host
+        val bucket = host.pseudos ?: return host
+        val pseudos = PseudoPercentages.resolved(host, bucket)
         val roles = listOf("before", "after").filter { role ->
             PseudoGeneratedBox.claim(pseudos[role] as? JsonObject, role, host.role)
                 ?.properties?.any { it.type == "Position" } == true
