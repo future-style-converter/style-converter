@@ -280,6 +280,8 @@ import { readSource } from './read-source.mjs';
 // The second measuring pass for snapshots whose ink leaves their box (wave 56
 // L3 U2): whole viewport, group left in place, exact flat rectangles.
 import { solveInk } from './vt-ink-snapshots.mjs';
+import { deliverOverPage } from './vt-over-page.mjs'; // wave 58
+import { installPointerActions } from './pointer-actions-shim.mjs'; // wave 58
 // The browser-ref rendering contract: same launch flags, same 358×568 UNPADDED
 // white canvas, same embedded Inter faces + line-height pin. Geometry read
 // under any other environment would carry a systematic offset.
@@ -2108,7 +2110,7 @@ function discardWedgedBrowser() {
 
 /** Drive one test page to its frozen transition state under the ref canvas
  *  contract. Returns the open page (caller closes) or throws. */
-async function openFrozenPage(browser, testAbs) {
+async function openFrozenPage(browser, testAbs, html) {
   const page = await browser.newPage();
   try {
     // Viewport BEFORE goto so the page lays out at the pipeline's canvas —
@@ -2121,6 +2123,7 @@ async function openFrozenPage(browser, testAbs) {
     // mirror does not carry, then the canvas frame (see
     // canvasFrameInstallerScript for why it cannot wait for `load` here).
     await page.evaluateOnNewDocument(REFTEST_WAIT_SHIM);
+    await installPointerActions(page, html); // wave 58: `test_driver.Actions`, only for a page that uses it
     await page.evaluateOnNewDocument(
       canvasFrameInstallerScript(CANVAS_FRAME_STYLE_ID, await canvasFrameCss()));
     await page.goto('file://' + encodeURI(testAbs), { waitUntil: 'load', timeout: 30_000 });
@@ -2283,7 +2286,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
   const browser = await getBrowser(autoNames ? AUTO_NAME_LAUNCH_ARG : undefined);
   let page;
   try {
-    page = await openFrozenPage(browser, testAbs);
+    page = await openFrozenPage(browser, testAbs, await readSource(testAbs));
   } catch (err) {
     // A failure to even open the page is a browser-health signal, not a scope
     // boundary. Recycle so the NEXT test is not condemned by this one, then
@@ -2477,7 +2480,15 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
       // post-load pass could not: hand the settled page over (wave 56 L1 U8). After the ring screenshot, so extraction
       // cannot disturb it; before the stamp, because a delivery replaces the tree the stamp writes into. The note is in
       // the reason either way, so extract.log says whether the fixture changed.
-      const settledNote = walk.active ? '' : ` (${await deliverSettledPage(page, fixture, testRel, testAbs)})`;
+      // wave 58: the root is not captured, so the page stays and the snapshots lie over it (vt-over-page.mjs).
+      const overNote = walk.active && ringSampled && isInPlaceBail(walk, bail) ? await deliverOverPage({
+        page, walk, fixture, testRel, testAbs, clear: clearIsolation,
+        shoot: (name, which) => shootIsolated(name, which, null),
+        tolerances: { paintEpsilon: VT_PAINT_EPSILON, colourTolerance: VT_COLOR_TOLERANCE },
+        rules: { groupExists: groupPseudoExists, leafPainted, leafOpacity: leafEffectiveOpacity },
+      }) : null;
+      const settledNote = overNote ? ` (${overNote})`
+        : walk.active ? '' : ` (${await deliverSettledPage(page, fixture, testRel, testAbs)})`;
       const stampedOnBail = applyBailFrameRingStamp(fixture, fixtureStem(testRel), walk, bail, ringOnBail);
       if (stampedOnBail) {
         // The reason keeps its leading token (the CLI taxonomy key) and
