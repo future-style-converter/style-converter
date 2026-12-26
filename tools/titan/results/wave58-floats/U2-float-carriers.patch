@@ -1,0 +1,442 @@
+diff --git a/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatCarrier.kt b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatCarrier.kt
+new file mode 100644
+index 00000000..4649db66
+--- /dev/null
++++ b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatCarrier.kt
+@@ -0,0 +1,102 @@
++package com.styleconverter.runtime.layout
++
++// Wave 58 (lane L8, U2) — RootFloatForest's shape D: page-level boxes that only
++// CARRY a float join the body's float line. Twin of SwiftUI StyleEngine/layout/
++// RootFloatCarrier.swift.
++//
++// CSS 2.1 §10.6.3: a block's auto height counts in-flow children only, so a
++// block whose single child floats has height 0. §9.5.1: floats of one block
++// formatting context share lines whatever their parents are. css-counter-styles/
++// counter-style-at-rule/name-case-sensitivity is that page: twelve `<ol>`, each
++// holding one `float: left` `<li>`, and two floated `<div>` — two lines in
++// Chrome, fourteen rows natively, because the canvas stacks page-level boxes.
++//
++// A carrier with ONE float and no box of its own is, for layout and paint, the
++// same as that float: so in memory the carrier itself floats left (it keeps its
++// child, hence the inherited styles and the list it belongs to) and
++// RootFloatForest puts the run in its float row.
++
++import com.styleconverter.runtime.core.ir.IRComponent
++import com.styleconverter.runtime.core.ir.IRProperty
++import com.styleconverter.runtime.core.types.ValueExtractors
++import kotlinx.serialization.json.JsonElement
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.JsonPrimitive
++import kotlinx.serialization.json.contentOrNull
++import kotlinx.serialization.json.doubleOrNull
++
++object RootFloatCarrier {
++
++    /** Is [c] an in-flow block without a box of its own whose only child is a left float? */
++    fun carries(c: IRComponent): Boolean {
++        if (c.role == "body-root" || c.slot?.parent != null) return false
++        if (!quiet(c) || !c._text.isNullOrEmpty()) return false
++        if (c._tag != null && c._tag.lowercase() !in TAGS) return false
++        if (!c.properties.all(::inert)) return false
++        val kid = c.children?.singleOrNull() ?: return false
++        // The child: a left float in flow (§9.7) whose size does not ask for the carrier's width.
++        if (!quiet(kid) || keyword(kid, "Float") != "LEFT" || keyword(kid, "Position") !in STATIC) return false
++        if (keyword(kid, "Display") == "NONE" || keyword(kid, "Clear").let { it != null && it != "NONE" }) return false
++        return kid.properties.none { it.type in SIZES && percent(it.data) } &&
++            kid.properties.none { it.type in AXES }
++    }
++
++    /**
++     * One past the last root of the run of carriers and [isFloat] roots that starts at [from];
++     * null when the run is shorter than two or holds no carrier (the older shapes then decide).
++     */
++    fun runEnd(roots: List<IRComponent>, from: Int, isFloat: (IRComponent) -> Boolean): Int? {
++        var end = from; var carriers = 0
++        while (end < roots.size) {
++            if (carries(roots[end])) carriers++ else if (!isFloat(roots[end])) break
++            end++
++        }
++        return if (end - from >= 2 && carriers > 0) end else null
++    }
++
++    /** The row member standing for [c]: a carrier floats left in memory, a float is itself. */
++    fun member(c: IRComponent): IRComponent =
++        if (carries(c)) c.copy(properties = c.properties + IRProperty("Float", JsonPrimitive("LEFT"))) else c
++
++    /** No runs, generated content or live state. */
++    private fun quiet(c: IRComponent): Boolean =
++        c.runs.isNullOrEmpty() && c.pseudos == null && c.selectors.isEmpty() && c.media.isEmpty()
++
++    /** A wire that gives the carrier no box: inherited text and list style, 0 bands, initial placement. */
++    private fun inert(p: IRProperty): Boolean = when {
++        p.type in INHERITED -> true
++        p.type == "BackgroundColor" -> transparent(p.data)                  // nothing to paint at height 0 anyway
++        p.type.startsWith("Border") && !p.type.endsWith("Width") -> true     // style / colour of a 0 border
++        BANDS.any { p.type.startsWith(it) } -> ((p.data as? JsonObject)?.get("px") as? JsonPrimitive)?.doubleOrNull == 0.0
++        else -> INITIAL[p.type]?.let { keywordOf(p.data) in it } ?: false
++    }
++
++    /** `{"srgb":{…,"a":0}}`: the initial, fully transparent background. */
++    private fun transparent(data: JsonElement): Boolean =
++        (((data as? JsonObject)?.get("srgb") as? JsonObject)?.get("a") as? JsonPrimitive)?.doubleOrNull == 0.0
++
++    private fun percent(data: JsonElement): Boolean =
++        ((data as? JsonObject)?.get("type") as? JsonPrimitive)?.contentOrNull == "percentage"
++
++    private fun keyword(c: IRComponent, type: String): String? =
++        c.properties.lastOrNull { it.type == type }?.data?.let(::keywordOf)
++
++    private fun keywordOf(data: JsonElement): String? =
++        ValueExtractors.extractKeyword(data)?.uppercase()?.replace('-', '_')
++
++    /** Block containers without replaced content or table parts. */
++    private val TAGS = setOf("div", "ol", "ul", "p", "section", "article")
++    private val STATIC = setOf(null, "STATIC", "RELATIVE")
++    private val BANDS = listOf("Margin", "Padding", "Border")
++    /** Inherited wires: they style the float inside and give the carrier nothing to paint. */
++    private val INHERITED = setOf("Color", "FontSize", "FontFamily", "FontWeight", "FontStyle", "LineHeight",
++        "ListStylePosition", "ListStyleType")
++    /** Wires allowed only with a value that keeps the carrier a plain in-flow block. */
++    private val INITIAL = mapOf(
++        "Display" to setOf("BLOCK"), "Position" to setOf("STATIC"), "Float" to setOf("NONE"),
++        "BoxSizing" to setOf("CONTENT_BOX", "BORDER_BOX"), "OverflowX" to setOf("VISIBLE"), "OverflowY" to setOf("VISIBLE"),
++    )
++    private val SIZES = setOf("Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize")
++    /** Axis remaps: the float line then runs another way. */
++    private val AXES = setOf("WritingMode", "Direction")
++}
+diff --git a/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatForest.kt b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatForest.kt
+index b61ae414..68040c92 100644
+--- a/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatForest.kt
++++ b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatForest.kt
+@@ -22,6 +22,8 @@ package com.styleconverter.runtime.layout
+ //      proves a §9.5.2 clearance plan for the pair;
+ //   C. a floated text root + a BFC root of known width, the last two roots of the
+ //      page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
++//   D. a run of float-left roots and of roots that only CARRY one left float
++//      → one float row (RootFloatCarrier, wave 58 L8 U2).
+ // NOT modelled: in-flow roots after a row still start BELOW the row (today's
+ // geometry for a lone float), and right-floated runs stay stacked.
+ 
+@@ -43,12 +45,19 @@ object RootFloatForest {
+     /** [roots] with floated body children regrouped, or [roots] itself when nothing qualifies. */
+     fun rewrite(roots: List<IRComponent>): List<IRComponent> {
+         // Cheap pre-gate: almost every document has no floated root at all.
+-        if (roots.none { sideOf(it) != null }) return roots
++        if (roots.none { sideOf(it) != null } && roots.none(RootFloatCarrier::carries)) return roots
+         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
+         if (roots.any { it.role == "body-root" && (keyword(it, "WritingMode") ?: HORIZONTAL) != HORIZONTAL }) return roots
+         val out = mutableListOf<IRComponent>()
+         var i = 0
+         while (i < roots.size) {
++            // D (wave 58, L8 U2) — boxes that only carry a float share the line with floated roots.
++            val carried = RootFloatCarrier.runEnd(roots, i) { sideOf(it) == FloatValue.LEFT && hasOwnSize(it) }
++            if (carried != null) {
++                out += block(roots.subList(i, carried).map(RootFloatCarrier::member), "#floats", FLOAT_ROW_ROLE)
++                i = carried
++                continue
++            }
+             val end = floatRunEnd(roots, i)                       // first index past the left-float run
+             val next = roots.getOrNull(i + 1)
+             when {
+diff --git a/runtimes/compose/src/test/java/com/styleconverter/runtime/layout/RootFloatCarrierTest.kt b/runtimes/compose/src/test/java/com/styleconverter/runtime/layout/RootFloatCarrierTest.kt
+new file mode 100644
+index 00000000..06a65783
+--- /dev/null
++++ b/runtimes/compose/src/test/java/com/styleconverter/runtime/layout/RootFloatCarrierTest.kt
+@@ -0,0 +1,78 @@
++package com.styleconverter.runtime.layout
++
++import com.styleconverter.runtime.core.ir.IRComponent
++import com.styleconverter.runtime.core.ir.IRDocumentDecoder
++import com.styleconverter.runtime.core.renderer.ComponentRenderer
++import com.styleconverter.runtime.core.renderer.SlotComposer
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertSame
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++/**
++ * Wave 58 (lane L8, U2) — pins for [RootFloatCarrier], RootFloatForest's shape
++ * D: page-level boxes that only carry a float share the body's float line
++ * (CSS 2.1 §9.5.1, §10.6.3). Swift twin: RootFloatCarrierTests.swift. Payloads
++ * are VERBATIM wave57-final documents (key order and spacing aside).
++ *
++ * SEEN RED (this class alone, source restored after): the shape-D branch
++ * dropped from RootFloatForest.rewrite → both "one float row" pins.
++ */
++class RootFloatCarrierTest {
++
++    private fun roots(doc: String): List<IRComponent> = SlotComposer.compose(IRDocumentDecoder.decode(doc))
++
++    @Test
++    fun `name-case-sensitivity - twelve lists and two floats make one float row`() {
++        val before = roots(NAME_CASE)
++        assertEquals(14, before.size)
++        val block = RootFloatForest.rewrite(before).single()
++        assertTrue(RootFloatForest.isFloatRow(block))
++        assertEquals(before.map { it.id }, block.children!!.map { it.id })
++        // A list floats in memory only; its item, and so its marker, is untouched.
++        val list = block.children!![0]
++        assertEquals("Float", list.properties.last().type)
++        assertEquals(before[0].properties, list.properties.dropLast(1))
++        assertSame(before[0].children, list.children)
++        // The two floated boxes are members as they are.
++        assertSame(before[8], block.children!![8])
++        // …and the renderer's float plan reads the block as ONE run of fourteen.
++        val seg = ComponentRenderer.blockFloatSegments(block.children!!, block.properties)!!.single()
++        assertEquals((0..13).toList(), seg.indices)
++    }
++
++    @Test
++    fun `last-baseline-001 - two boxes that each hold a floated grid make one float row`() {
++        val before = roots(LAST_BASELINE_001)
++        val block = RootFloatForest.rewrite(before).single()
++        assertTrue(RootFloatForest.isFloatRow(block))
++        assertEquals(2, block.children!!.size)
++    }
++
++    @Test
++    fun `a single carrier stays as it is`() {
++        val one = roots(NAME_CASE).take(1)                 // verbatim root subset
++        assertTrue(RootFloatCarrier.carries(one[0]))
++        assertSame(one, RootFloatForest.rewrite(one))
++        assertNull(RootFloatCarrier.runEnd(one, 0) { false })
++    }
++
++    @Test
++    fun `a box with something of its own is no carrier`() {
++        val list = roots(NAME_CASE)[0]
++        assertFalse(RootFloatCarrier.carries(list.copy(_text = "x")))               // in-flow text: it has a height
++        assertFalse(RootFloatCarrier.carries(list.copy(children = list.children!! + list.children!!)))
++        assertFalse(RootFloatCarrier.carries(roots(NAME_CASE)[8]))                  // a float itself, four children
++        assertFalse(RootFloatCarrier.carries(list.children!![0]))                   // not page-level
++    }
++
++    private companion object {
++        /** css-counter-styles/counter-style-at-rule/name-case-sensitivity — 12 `<ol>` with one floated `<li>`, 2 floated `<div>`. */
++        val NAME_CASE = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__0-583","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__0","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__0__0-584","name":"counter-style-at-rule__name-case-sensitivity__0__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"hiragana"},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__0-583"},"meta":{"sourceTag":"li","markerText":"あ、"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__1-585","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__1__0-586","name":"counter-style-at-rule__name-case-sensitivity__1__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"\"001. \""},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__1-585"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__2-587","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__2","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__2__0-588","name":"counter-style-at-rule__name-case-sensitivity__2__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__2-587"},"meta":{"sourceTag":"li","markerText":"‣."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__3-589","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__3","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__3__0-590","name":"counter-style-at-rule__name-case-sensitivity__3__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__3-589"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__4-591","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__4","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__4__0-592","name":"counter-style-at-rule__name-case-sensitivity__4__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"hiragana"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__4-591"},"meta":{"sourceTag":"li","markerText":"あ、"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__5-593","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__5","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__5__0-594","name":"counter-style-at-rule__name-case-sensitivity__5__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"\"001. \""}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__5-593"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__6-595","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__6","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__6__0-596","name":"counter-style-at-rule__name-case-sensitivity__6__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__6-595"},"meta":{"sourceTag":"li","markerText":"‣."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__7-597","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__7","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__7__0-598","name":"counter-style-at-rule__name-case-sensitivity__7__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__7-597"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"},{"type":"CounterReset","data":[{"name":"a","value":1}]}],"meta":{"role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__0-600","name":"counter-style-at-rule__name-case-sensitivity__8__0","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"あ\""},"_text":"あ","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__1-601","name":"counter-style-at-rule__name-case-sensitivity__8__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"001\""},"_text":"001","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__2-602","name":"counter-style-at-rule__name-case-sensitivity__8__2","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"‣\""},"_text":"‣","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__3-603","name":"counter-style-at-rule__name-case-sensitivity__8__3","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"1\""},"_text":"1","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"},{"type":"CounterReset","data":[{"name":"a","value":1}]}],"meta":{"role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__0-605","name":"counter-style-at-rule__name-case-sensitivity__9__0","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"あ\""},"_text":"あ","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__1-606","name":"counter-style-at-rule__name-case-sensitivity__9__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"001\""},"_text":"001","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__2-607","name":"counter-style-at-rule__name-case-sensitivity__9__2","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"‣\""},"_text":"‣","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__3-608","name":"counter-style-at-rule__name-case-sensitivity__9__3","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"1\""},"_text":"1","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__10-609","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__10","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__10__0-610","name":"counter-style-at-rule__name-case-sensitivity__10__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"a"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__10-609"},"meta":{"sourceTag":"li","markerText":"あ、"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__11-611","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__11","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__11__0-612","name":"counter-style-at-rule__name-case-sensitivity__11__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"b"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__11-611"},"meta":{"sourceTag":"li","markerText":"001."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__12-613","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__12","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__12__0-614","name":"counter-style-at-rule__name-case-sensitivity__12__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"c"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__12-613"},"meta":{"sourceTag":"li","markerText":"‣."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__13-615","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__13","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol"}},{"id":"counter-style-at-rule__name-case-sensitivity__13__0-616","name":"counter-style-at-rule__name-case-sensitivity__13__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"d"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__13-615"},"meta":{"sourceTag":"li","markerText":"1."}}]}"""
++
++        /** css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001 — two `<div>`, each one floated grid. */
++        val LAST_BASELINE_001 = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__0-387","name":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__0","properties":[],"meta":{"role":"ws-after"}},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0-388","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0","properties":[{"type":"Display","data":"GRID"},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":2}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}},{"type":"MarginBottom","data":{"px":5}},{"type":"MarginRight","data":{"px":5}},{"type":"Float","data":"LEFT"},{"type":"AlignItems","data":"CENTER"},{"type":"Position","data":"RELATIVE"},{"type":"Height","data":{"type":"length","px":30}},{"type":"Width","data":{"type":"length","px":22}},{"type":"GridTemplateRows","data":[{"px":2},{"px":20},{"px":2}]},{"type":"GridTemplateColumns","data":[{"px":3},{"px":14},{"px":3}]}],"slot":{"parent":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__0-387"}},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0__0-389","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0__0","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"GridRowStart","data":{"type":"number","number":2}},{"type":"GridColumnStart","data":{"type":"number","number":2}},{"type":"GridRowEnd","data":{"type":"number","number":3}},{"type":"GridColumnEnd","data":{"type":"number","number":3}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0.5019607843137255},"original":"teal"}},{"type":"Height","data":{"type":"length","px":6}},{"type":"Width","data":{"type":"length","px":8}},{"type":"AlignSelf","data":"LAST_BASELINE"}],"slot":{"parent":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0-388"}},{"id":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__1-390","name":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__1","properties":[]},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0-391","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0","properties":[{"type":"Display","data":"GRID"},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":2}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}},{"type":"MarginBottom","data":{"px":5}},{"type":"MarginRight","data":{"px":5}},{"type":"Float","data":"LEFT"},{"type":"AlignItems","data":"CENTER"},{"type":"Position","data":"RELATIVE"},{"type":"GridTemplateRows","data":[{"px":0},{"px":2},{"px":0}]},{"type":"GridTemplateColumns","data":[{"px":3},{"px":2},{"px":3}]},{"type":"Height","data":{"type":"length","px":2}},{"type":"Width","data":{"type":"length","px":4}}],"slot":{"parent":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__1-390"}},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0__0-392","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0__0","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"GridRowStart","data":{"type":"number","number":2}},{"type":"GridColumnStart","data":{"type":"number","number":2}},{"type":"GridRowEnd","data":{"type":"number","number":3}},{"type":"GridColumnEnd","data":{"type":"number","number":3}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0.5019607843137255},"original":"teal"}},{"type":"Height","data":{"type":"length","px":6}},{"type":"Width","data":{"type":"length","px":8}},{"type":"AlignSelf","data":"LAST_BASELINE"}],"slot":{"parent":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0-391"}}]}"""
++    }
++}
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatCarrier.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatCarrier.swift
+new file mode 100644
+index 00000000..3ca933da
+--- /dev/null
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatCarrier.swift
+@@ -0,0 +1,97 @@
++//
++//  RootFloatCarrier.swift
++//  StyleEngine/layout — wave 58 (lane L8, U2). RootFloatForest's shape D:
++//  page-level boxes that only CARRY a float join the body's float line. Twin of
++//  Compose layout/RootFloatCarrier.kt.
++//
++//  CSS 2.1 §10.6.3: a block's auto height counts in-flow children only, so a
++//  block whose single child floats has height 0. §9.5.1: floats of one block
++//  formatting context share lines whatever their parents are. css-counter-styles/
++//  counter-style-at-rule/name-case-sensitivity is that page: twelve `<ol>`, each
++//  holding one `float: left` `<li>`, and two floated `<div>` — two lines in
++//  Chrome, fourteen rows natively, because the canvas stacks page-level boxes.
++//
++//  A carrier with ONE float and no box of its own is, for layout and paint, the
++//  same as that float: so in memory the carrier itself floats left (it keeps its
++//  child, hence the inherited styles and the list it belongs to) and
++//  RootFloatForest puts the run in its float row.
++//
++
++import Foundation
++
++enum RootFloatCarrier {
++
++    /// Is `c` an in-flow block without a box of its own whose only child is a left float?
++    static func carries(_ c: IRComponent) -> Bool {
++        if c.meta?.role == "body-root" || c.slot?.parent != nil { return false }
++        guard quiet(c), (c.text ?? "").isEmpty else { return false }
++        if let tag = c.meta?.sourceTag, !tags.contains(tag.lowercased()) { return false }
++        guard c.properties.allSatisfy(inert), let kids = c.children, kids.count == 1 else { return false }
++        let kid = kids[0]
++        // The child: a left float in flow (§9.7) whose size does not ask for the carrier's width.
++        guard quiet(kid), keyword(kid, "Float") == "LEFT", statics.contains(keyword(kid, "Position")) else { return false }
++        if keyword(kid, "Display") == "NONE" { return false }
++        if let clear = keyword(kid, "Clear"), clear != "NONE" { return false }
++        if kid.properties.contains(where: { sizes.contains($0.type) && percent($0.data) }) { return false }
++        return !kid.properties.contains(where: { axes.contains($0.type) })
++    }
++
++    /// One past the last root of the run of carriers and `isFloat` roots that starts at `from`;
++    /// nil when the run is shorter than two or holds no carrier (the older shapes then decide).
++    static func runEnd(_ roots: [IRComponent], _ from: Int, isFloat: (IRComponent) -> Bool) -> Int? {
++        var end = from
++        var carriers = 0
++        while end < roots.count {
++            if carries(roots[end]) { carriers += 1 } else if !isFloat(roots[end]) { break }
++            end += 1
++        }
++        return end - from >= 2 && carriers > 0 ? end : nil
++    }
++
++    /// The row member standing for `c`: a carrier floats left in memory, a float is itself.
++    static func member(_ c: IRComponent) -> IRComponent {
++        guard carries(c) else { return c }
++        return c.withProperties(c.properties + [IRProperty(type: "Float", data: .string("LEFT"))])
++    }
++
++    /// No runs, generated content or live state.
++    private static func quiet(_ c: IRComponent) -> Bool {
++        (c.meta?.runs ?? []).isEmpty && c.pseudos == nil && (c.selectors ?? []).isEmpty && (c.media ?? []).isEmpty
++    }
++
++    /// A wire that gives the carrier no box: inherited text and list style, 0 bands, initial placement.
++    private static func inert(_ p: IRProperty) -> Bool {
++        if inherited.contains(p.type) { return true }
++        if p.type == "BackgroundColor" { return p.data["srgb"]?["a"]?.doubleValue == 0 }   // nothing to paint at height 0 anyway
++        if p.type.hasPrefix("Border") && !p.type.hasSuffix("Width") { return true }        // style / colour of a 0 border
++        if bands.contains(where: { p.type.hasPrefix($0) }) { return p.data["px"]?.doubleValue == 0 }
++        guard let allowed = initials[p.type], let value = keywordOf(p.data) else { return false }
++        return allowed.contains(value)
++    }
++
++    private static func percent(_ data: IRValue) -> Bool { data["type"]?.stringValue == "percentage" }
++
++    private static func keyword(_ c: IRComponent, _ type: String) -> String? {
++        c.properties.last(where: { $0.type == type }).flatMap { keywordOf($0.data) }
++    }
++
++    private static func keywordOf(_ data: IRValue) -> String? {
++        data.stringValue.map { $0.uppercased().replacingOccurrences(of: "-", with: "_") }
++    }
++
++    /// Block containers without replaced content or table parts.
++    private static let tags: Set<String> = ["div", "ol", "ul", "p", "section", "article"]
++    private static let statics: [String?] = [nil, "STATIC", "RELATIVE"]
++    private static let bands = ["Margin", "Padding", "Border"]
++    /// Inherited wires: they style the float inside and give the carrier nothing to paint.
++    private static let inherited: Set<String> = ["Color", "FontSize", "FontFamily", "FontWeight", "FontStyle",
++                                                 "LineHeight", "ListStylePosition", "ListStyleType"]
++    /// Wires allowed only with a value that keeps the carrier a plain in-flow block.
++    private static let initials: [String: Set<String>] = [
++        "Display": ["BLOCK"], "Position": ["STATIC"], "Float": ["NONE"],
++        "BoxSizing": ["CONTENT_BOX", "BORDER_BOX"], "OverflowX": ["VISIBLE"], "OverflowY": ["VISIBLE"],
++    ]
++    private static let sizes: Set<String> = ["Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize"]
++    /// Axis remaps: the float line then runs another way.
++    private static let axes: Set<String> = ["WritingMode", "Direction"]
++}
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatForest.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatForest.swift
+index b58e6a75..c4b4b2c8 100644
+--- a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatForest.swift
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatForest.swift
+@@ -25,6 +25,8 @@
+ //       proves a §9.5.2 clearance plan for the pair;
+ //    C. a floated text root + a BFC root of known width, the last two roots of
+ //       the page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
++//    D. a run of float-left roots and of roots that only CARRY one left float
++//       → one float row (RootFloatCarrier, wave 58 L8 U2).
+ //  NOT modelled: in-flow roots after a row still start BELOW the row (today's
+ //  geometry for a lone float), and right-floated runs stay stacked.
+ //
+@@ -42,13 +44,19 @@ public enum RootFloatForest {
+     /// `roots` with floated body children regrouped, or `roots` unchanged when nothing qualifies.
+     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] {
+         // Cheap pre-gate: almost every document has no floated root at all.
+-        guard roots.contains(where: { sideOf($0) != nil }) else { return roots }
++        guard roots.contains(where: { sideOf($0) != nil }) || roots.contains(where: RootFloatCarrier.carries) else { return roots }
+         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
+         if roots.contains(where: { $0.meta?.role == "body-root"
+             && (keyword($0, "WritingMode") ?? horizontal) != horizontal }) { return roots }
+         var out: [IRComponent] = []
+         var i = 0
+         while i < roots.count {
++            // D (wave 58, L8 U2) — boxes that only carry a float share the line with floated roots.
++            if let carried = RootFloatCarrier.runEnd(roots, i, isFloat: { sideOf($0) == "LEFT" && hasOwnSize($0) }) {
++                out.append(block(roots[i..<carried].map(RootFloatCarrier.member), "#floats", floatRowRole))
++                i = carried
++                continue
++            }
+             let end = floatRunEnd(roots, i)                       // first index past the left-float run
+             if end - i >= 2 {
+                 // A — a run counts only when EVERY member's size is provable without
+diff --git a/runtimes/swiftui/Tests/StyleConverterRuntimeTests/RootFloatCarrierTests.swift b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/RootFloatCarrierTests.swift
+new file mode 100644
+index 00000000..2df8e9f9
+--- /dev/null
++++ b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/RootFloatCarrierTests.swift
+@@ -0,0 +1,73 @@
++//
++//  RootFloatCarrierTests.swift
++//  Wave 58 (lane L8, U2) — pins for RootFloatCarrier, RootFloatForest's shape
++//  D: page-level boxes that only carry a float share the body's float line
++//  (CSS 2.1 §9.5.1, §10.6.3). Kotlin twin: RootFloatCarrierTest.kt. Payloads are
++//  VERBATIM wave57-final documents (key order and spacing aside).
++//
++//  SEEN RED (these tests alone, source restored after): the shape-D branch
++//  dropped from RootFloatForest.rewrite → both "one float row" pins.
++//
++
++import XCTest
++@testable import StyleConverterRuntime
++
++final class RootFloatCarrierTests: XCTestCase {
++
++    private func roots(_ doc: String) throws -> [IRComponent] {
++        try JSONDecoder().decode(IRDocument.self, from: Data(doc.utf8)).components
++    }
++
++    func testNameCaseSensitivityListsAndFloatsMakeOneFloatRow() throws {
++        let before = try roots(Self.nameCase)
++        XCTAssertEqual(before.count, 14)
++        let out = RootFloatForest.rewrite(before)
++        XCTAssertEqual(out.count, 1)
++        let block = try XCTUnwrap(out.first)
++        XCTAssertTrue(RootFloatForest.isFloatRow(block))
++        let kids = try XCTUnwrap(block.children)
++        XCTAssertEqual(kids.map(\.id), before.map(\.id))
++        // A list floats in memory only; its item, and so its marker, is untouched.
++        XCTAssertEqual(kids[0].properties.last?.type, "Float")
++        XCTAssertEqual(kids[0].properties.count, before[0].properties.count + 1)
++        XCTAssertEqual(kids[0].children?.first?.id, before[0].children?.first?.id)
++        XCTAssertEqual(kids[0].children?.first?.meta?.markerText, "\u{3042}\u{3001}")
++        // The two floated boxes are members as they are.
++        XCTAssertEqual(kids[8].properties.count, before[8].properties.count)
++    }
++
++    func testLastBaseline001TwoBoxesWithAFloatedGridMakeOneFloatRow() throws {
++        let out = RootFloatForest.rewrite(try roots(Self.lastBaseline001))
++        XCTAssertEqual(out.count, 1)
++        XCTAssertTrue(RootFloatForest.isFloatRow(out[0]))
++        XCTAssertEqual(out[0].children?.count, 2)
++    }
++
++    func testASingleCarrierStaysAsItIs() throws {
++        let one = Array(try roots(Self.nameCase).prefix(1))                 // verbatim root subset
++        XCTAssertTrue(RootFloatCarrier.carries(one[0]))
++        let out = RootFloatForest.rewrite(one)
++        XCTAssertEqual(out.count, 1)
++        XCTAssertFalse(RootFloatForest.isFloatRow(out[0]))
++        XCTAssertNil(RootFloatCarrier.runEnd(one, 0, isFloat: { _ in false }))
++    }
++
++    func testABoxWithSomethingOfItsOwnIsNoCarrier() throws {
++        let all = try roots(Self.nameCase)
++        let list = all[0]
++        let kids = try XCTUnwrap(list.children)
++        XCTAssertFalse(RootFloatCarrier.carries(list.withChildren(kids + kids)))
++        XCTAssertFalse(RootFloatCarrier.carries(all[8]))                    // a float itself, four children
++        XCTAssertFalse(RootFloatCarrier.carries(kids[0]))                   // not page-level
++    }
++
++    /// css-counter-styles/counter-style-at-rule/name-case-sensitivity — 12 `<ol>` with one floated `<li>`, 2 floated `<div>`.
++    private static let nameCase = #"""
++{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__0-583","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__0","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__0__0-584","name":"counter-style-at-rule__name-case-sensitivity__0__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"hiragana"},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__0-583"},"meta":{"sourceTag":"li","markerText":"あ、"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__1-585","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__1__0-586","name":"counter-style-at-rule__name-case-sensitivity__1__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"\"001. \""},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__1-585"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__2-587","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__2","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__2__0-588","name":"counter-style-at-rule__name-case-sensitivity__2__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__2-587"},"meta":{"sourceTag":"li","markerText":"‣."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__3-589","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__3","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__3__0-590","name":"counter-style-at-rule__name-case-sensitivity__3__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"},{"type":"ListStylePosition","data":"INSIDE"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__3-589"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__4-591","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__4","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__4__0-592","name":"counter-style-at-rule__name-case-sensitivity__4__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"hiragana"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__4-591"},"meta":{"sourceTag":"li","markerText":"あ、"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__5-593","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__5","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__5__0-594","name":"counter-style-at-rule__name-case-sensitivity__5__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"\"001. \""}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__5-593"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__6-595","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__6","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__6__0-596","name":"counter-style-at-rule__name-case-sensitivity__6__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__6-595"},"meta":{"sourceTag":"li","markerText":"‣."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__7-597","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__7","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__7__0-598","name":"counter-style-at-rule__name-case-sensitivity__7__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"custom-style"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__7-597"},"meta":{"sourceTag":"li"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"},{"type":"CounterReset","data":[{"name":"a","value":1}]}],"meta":{"role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__0-600","name":"counter-style-at-rule__name-case-sensitivity__8__0","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"あ\""},"_text":"あ","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__1-601","name":"counter-style-at-rule__name-case-sensitivity__8__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"001\""},"_text":"001","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__2-602","name":"counter-style-at-rule__name-case-sensitivity__8__2","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"‣\""},"_text":"‣","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__8__3-603","name":"counter-style-at-rule__name-case-sensitivity__8__3","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__8-599"},"pseudos":{"before":{"properties":{"content":"\"1\""},"_text":"1","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"},{"type":"CounterReset","data":[{"name":"a","value":1}]}],"meta":{"role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__0-605","name":"counter-style-at-rule__name-case-sensitivity__9__0","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"あ\""},"_text":"あ","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__1-606","name":"counter-style-at-rule__name-case-sensitivity__9__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"001\""},"_text":"001","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__2-607","name":"counter-style-at-rule__name-case-sensitivity__9__2","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"‣\""},"_text":"‣","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__9__3-608","name":"counter-style-at-rule__name-case-sensitivity__9__3","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"Float","data":"LEFT"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__9-604"},"pseudos":{"before":{"properties":{"content":"\"1\""},"_text":"1","_lossy":true,"_lossyReasons":["generated-content-baked"]}},"meta":{"sourceTag":"p"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__10-609","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__10","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__10__0-610","name":"counter-style-at-rule__name-case-sensitivity__10__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"a"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__10-609"},"meta":{"sourceTag":"li","markerText":"あ、"}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__11-611","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__11","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__11__0-612","name":"counter-style-at-rule__name-case-sensitivity__11__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"b"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__11-611"},"meta":{"sourceTag":"li","markerText":"001."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__12-613","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__12","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol","role":"ws-after"}},{"id":"counter-style-at-rule__name-case-sensitivity__12__0-614","name":"counter-style-at-rule__name-case-sensitivity__12__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"c"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__12-613"},"meta":{"sourceTag":"li","markerText":"‣."}},{"id":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__13-615","name":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__13","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"LineHeight","data":{"multiplier":1.5,"original":{"type":"percentage","value":150}}},{"type":"ListStylePosition","data":"INSIDE"}],"meta":{"sourceTag":"ol"}},{"id":"counter-style-at-rule__name-case-sensitivity__13__0-616","name":"counter-style-at-rule__name-case-sensitivity__13__0","properties":[{"type":"Float","data":"LEFT"},{"type":"ListStyleType","data":"d"}],"slot":{"parent":"wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity__13-615"},"meta":{"sourceTag":"li","markerText":"1."}}]}
++"""#
++
++    /// css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001 — two `<div>`, each one floated grid.
++    private static let lastBaseline001 = #"""
++{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__0-387","name":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__0","properties":[],"meta":{"role":"ws-after"}},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0-388","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0","properties":[{"type":"Display","data":"GRID"},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":2}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}},{"type":"MarginBottom","data":{"px":5}},{"type":"MarginRight","data":{"px":5}},{"type":"Float","data":"LEFT"},{"type":"AlignItems","data":"CENTER"},{"type":"Position","data":"RELATIVE"},{"type":"Height","data":{"type":"length","px":30}},{"type":"Width","data":{"type":"length","px":22}},{"type":"GridTemplateRows","data":[{"px":2},{"px":20},{"px":2}]},{"type":"GridTemplateColumns","data":[{"px":3},{"px":14},{"px":3}]}],"slot":{"parent":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__0-387"}},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0__0-389","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0__0","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"GridRowStart","data":{"type":"number","number":2}},{"type":"GridColumnStart","data":{"type":"number","number":2}},{"type":"GridRowEnd","data":{"type":"number","number":3}},{"type":"GridColumnEnd","data":{"type":"number","number":3}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0.5019607843137255},"original":"teal"}},{"type":"Height","data":{"type":"length","px":6}},{"type":"Width","data":{"type":"length","px":8}},{"type":"AlignSelf","data":"LAST_BASELINE"}],"slot":{"parent":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__0__0-388"}},{"id":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__1-390","name":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__1","properties":[]},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0-391","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0","properties":[{"type":"Display","data":"GRID"},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":2}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}},{"type":"MarginBottom","data":{"px":5}},{"type":"MarginRight","data":{"px":5}},{"type":"Float","data":"LEFT"},{"type":"AlignItems","data":"CENTER"},{"type":"Position","data":"RELATIVE"},{"type":"GridTemplateRows","data":[{"px":0},{"px":2},{"px":0}]},{"type":"GridTemplateColumns","data":[{"px":3},{"px":2},{"px":3}]},{"type":"Height","data":{"type":"length","px":2}},{"type":"Width","data":{"type":"length","px":4}}],"slot":{"parent":"wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001__1-390"}},{"id":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0__0-392","name":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0__0","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"GridRowStart","data":{"type":"number","number":2}},{"type":"GridColumnStart","data":{"type":"number","number":2}},{"type":"GridRowEnd","data":{"type":"number","number":3}},{"type":"GridColumnEnd","data":{"type":"number","number":3}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0.5019607843137255},"original":"teal"}},{"type":"Height","data":{"type":"length","px":6}},{"type":"Width","data":{"type":"length","px":8}},{"type":"AlignSelf","data":"LAST_BASELINE"}],"slot":{"parent":"abspos__grid-abspos-staticpos-align-self-last-baseline-001__1__0-391"}}]}
++"""#
++}

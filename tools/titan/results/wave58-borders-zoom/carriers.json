@@ -1,0 +1,54 @@
+{
+ "U1-dash-rhythm": {
+  "web": [],
+  "ios": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+   "wpt__css-backgrounds__background-clip-color",
+   "wpt__css-position__position-absolute-root-element-flex",
+   "wpt__css-position__position-absolute-root-element-grid",
+   "wpt__css-position__position-fixed-root-element-flex",
+   "wpt__css-position__position-fixed-root-element-grid",
+   "wpt__css-tables__border-conflict-resolution",
+   "wpt__css-writing-modes__inline-box-orthogonal-child-with-margins",
+   "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+   "wpt__filter-effects__backdrop-filter-with-background-clip-padding-box"
+  ],
+  "android": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-1",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+   "wpt__css-backgrounds__background-clip-color",
+   "wpt__css-position__position-absolute-root-element-flex",
+   "wpt__css-position__position-absolute-root-element-grid",
+   "wpt__css-position__position-fixed-root-element-flex",
+   "wpt__css-position__position-fixed-root-element-grid",
+   "wpt__css-tables__border-conflict-resolution",
+   "wpt__css-writing-modes__inline-box-orthogonal-child-with-margins",
+   "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+   "wpt__filter-effects__backdrop-filter-with-background-clip-padding-box"
+  ],
+  "wire": []
+ },
+ "U2-dashed-outline": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-android-zoom": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__filter-effects__backdrop-filter-clip-radius-zoom"
+  ],
+  "wire": []
+ }
+}

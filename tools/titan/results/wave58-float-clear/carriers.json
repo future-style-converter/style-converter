@@ -1,0 +1,23 @@
+{
+  "U1-clearance-chain": {
+    "web": [],
+    "ios": [
+      "wpt__CSS2__floats-clear__clear-on-child-with-margins",
+      "wpt__CSS2__floats-clear__clear-on-parent-with-margins-no-clearance",
+      "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance",
+      "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-002"
+    ],
+    "android": [
+      "wpt__CSS2__floats-clear__clear-on-child-with-margins",
+      "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance",
+      "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-002"
+    ],
+    "wire": []
+  },
+  "U2-float-clear-stack": {
+    "web": [],
+    "ios": ["wpt__CSS2__floats-clear__floats-bfc-003"],
+    "android": ["wpt__CSS2__floats-clear__floats-bfc-003"],
+    "wire": []
+  }
+}

@@ -1,0 +1,133 @@
+{
+ "U1-android-calc-size": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-contain__contain-inline-size-intrinsic",
+   "wpt__css-flexbox__align-content-wrap-004",
+   "wpt__css-position__position-absolute-center-001",
+   "wpt__css-position__position-absolute-center-002",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-018",
+   "wpt__css-tables__absolute-tables-013",
+   "wpt__css-tables__absolute-tables-014",
+   "wpt__css-tables__absolute-tables-015",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-001",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-002",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-003",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-004",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-005",
+   "wpt__css-values__calc-size__calc-size-flex-001",
+   "wpt__css-values__calc-size__calc-size-flex-002",
+   "wpt__css-values__calc-size__calc-size-flex-003",
+   "wpt__css-values__calc-size__calc-size-flex-004",
+   "wpt__css-values__calc-size__calc-size-flex-005",
+   "wpt__css-values__calc-size__calc-size-flex-006",
+   "wpt__css-values__calc-size__calc-size-flex-007",
+   "wpt__css-values__calc-size__calc-size-flex-009",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-001",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-002",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-003",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-004",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-005",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-006",
+   "wpt__css-values__calc-size__calc-size-no-body-height-quirk-001"
+  ],
+  "wire": []
+ },
+ "U2-android-hanging-punctuation": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-001",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+   "wpt__css-text__hanging-punctuation__hanging-scrollable-001"
+  ],
+  "wire": []
+ },
+ "U3-ios-hyphenate-with-punctuation": {
+  "web": [],
+  "ios": [
+   "wpt__css-text__hyphens__hyphens-punctuation-001"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U4-ios-calc-size": {
+  "web": [],
+  "ios": [
+   "wpt__css-contain__contain-inline-size-intrinsic",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-018",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-001",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-002",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-003",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-004",
+   "wpt__css-values__calc-size__calc-size-aspect-ratio-005",
+   "wpt__css-values__calc-size__calc-size-flex-001",
+   "wpt__css-values__calc-size__calc-size-flex-002",
+   "wpt__css-values__calc-size__calc-size-flex-003",
+   "wpt__css-values__calc-size__calc-size-flex-004",
+   "wpt__css-values__calc-size__calc-size-flex-005",
+   "wpt__css-values__calc-size__calc-size-flex-006",
+   "wpt__css-values__calc-size__calc-size-flex-007",
+   "wpt__css-values__calc-size__calc-size-flex-009",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-001",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-002",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-003",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-004",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-005",
+   "wpt__css-values__calc-size__calc-size-min-max-sizes-006",
+   "wpt__css-values__calc-size__calc-size-no-body-height-quirk-001"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U5-ios-lines-without-spaces": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-001",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-004",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-005",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+   "wpt__css-overflow__line-clamp__block-ellipsis-030",
+   "wpt__css-text-decor__ruby-text-decoration-01",
+   "wpt__css-text-decor__text-decoration-skip-spaces-001",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-001",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+   "wpt__css-text__hanging-punctuation__hanging-scrollable-001",
+   "wpt__css-writing-modes__available-size-011",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U6-ios-justify": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U7-ios-text-columns": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-001",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-002",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-004"
+  ],
+  "android": [],
+  "wire": []
+ }
+}

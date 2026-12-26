@@ -1,0 +1,9 @@
+# wave 58, phase 3: decisions taken while planning.
+expectations['planDecisions'] = [
+  {'id': 'D1', 'conflict': 'the forecasts were not written before the builders started', 'resolution': 'each lane named its pages in its own note; the forecasts read here are the scores of pictures drawn on the joined code before the closing device run was started (web: the real harness; iOS: drawn on the Mac; Android: a private emulator). They test whether the device run agrees, not whether the ideas were good.'},
+  {'id': 'D2', 'conflict': 'several lanes can change one picture', 'resolution': 'the picture belongs to the first lane that names it; pictures and documents no lane named are listed under the lane joined.'},
+  {'id': 'D3', 'conflict': 'no geometry probes', 'resolution': 'every changed picture is looked at beside its reference by a reader, and gained ones by a second reader.'},
+  {'id': 'D4', 'conflict': 'most repairs correct pictures that already passed', 'resolution': 'the review counts them as corrected, separately from gained cells.'},
+  {'id': 'D5', 'conflict': '48 pages had no score before', 'resolution': 'their results are newly measured, not gained; they are listed in expected.newlyMeasured.'},
+  {'id': 'D6', 'conflict': 'filter-effects/backdrop-filter-basic-blur is fenced off: never a target, never excused', 'resolution': 'no lane claims it, so it stays a cell that must not move. A general rule for iOS boxes (lane L26, unit U3) does move its picture there; the closing rules may report it, and the report says so.'},
+]

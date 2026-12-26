@@ -1,0 +1,181 @@
+{
+ "U1-ratio-box": {
+  "web": [],
+  "ios": [
+   "wpt__css-sizing__aspect-ratio__abspos-012",
+   "wpt__css-sizing__aspect-ratio__abspos-013",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-004",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-006",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-009",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-014",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-015",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-017"
+  ],
+  "android": [
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-017",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-015",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-014",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-009",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-006",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-004",
+   "wpt__css-sizing__aspect-ratio__abspos-013",
+   "wpt__css-sizing__aspect-ratio__abspos-012",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-007",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-005"
+  ],
+  "wire": []
+ },
+ "U2-contents-rules": {
+  "web": [],
+  "ios": [
+   "wpt__css-display__display-contents-flex-001",
+   "wpt__css-display__display-contents-oof-001",
+   "wpt__css-display__display-contents-oof-002",
+   "wpt__css-display__display-contents-tr-001"
+  ],
+  "android": [
+   "wpt__css-display__display-contents-flex-001",
+   "wpt__css-display__display-contents-tr-001",
+   "wpt__css-display__display-contents-oof-002",
+   "wpt__css-display__display-contents-oof-001"
+  ],
+  "wire": []
+ },
+ "U3-abspos-static-centre": {
+  "web": [],
+  "ios": [
+   "wpt__css-position__position-absolute-center-001",
+   "wpt__css-position__position-absolute-center-002",
+   "wpt__css-position__position-absolute-center-003",
+   "wpt__css-position__position-absolute-center-004"
+  ],
+  "android": [
+   "wpt__css-position__position-absolute-center-001",
+   "wpt__css-position__position-absolute-center-002",
+   "wpt__css-position__position-absolute-center-004",
+   "wpt__css-position__position-absolute-center-003"
+  ],
+  "wire": []
+ },
+ "U4-column-reverse-wrap": {
+  "web": [],
+  "ios": [
+   "wpt__css-gaps__flex__flex-gap-decorations-016"
+  ],
+  "android": [
+   "wpt__css-gaps__flex__flex-gap-decorations-016"
+  ],
+  "wire": []
+ },
+ "U5-all-inherit": {
+  "web": [],
+  "ios": [
+   "wpt__css-cascade__all-prop-002"
+  ],
+  "android": [
+   "wpt__css-cascade__all-prop-002"
+  ],
+  "wire": [
+   "wpt__css-cascade__all-prop-002"
+  ]
+ },
+ "U6-grid-abspos-measured": {
+  "web": [],
+  "ios": [
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-justify-self-img-001"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U7-br-after-float": {
+  "web": [],
+  "ios": [
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-004",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-004",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-justify-self-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-justify-self-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-justify-self-img-001"
+  ],
+  "android": [
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-004",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-justify-self-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-justify-self-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-004",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-001"
+  ],
+  "wire": []
+ },
+ "U8-float-only-roots": {
+  "web": [],
+  "ios": [
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-004",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-004"
+  ],
+  "android": [
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-004",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-004",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-003",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-rtl-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-img-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-002",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-vertWM-last-baseline-001",
+   "wpt__css-grid__abspos__grid-abspos-staticpos-align-self-last-baseline-001"
+  ],
+  "wire": []
+ },
+ "U9-border-under-content": {
+  "web": [],
+  "ios": [
+   "wpt__css-break__block-max-height-004",
+   "wpt__css-display__display-contents-fieldset-002",
+   "wpt__css-display__display-flow-root-001",
+   "wpt__css-display__display-flow-root-list-item-001",
+   "wpt__css-flexbox__align-self-016",
+   "wpt__css-gaps__flex__flex-gap-decorations-008",
+   "wpt__css-gaps__flex__flex-gap-decorations-011",
+   "wpt__css-gaps__flex__flex-gap-decorations-023",
+   "wpt__css-gaps__flex__flex-gap-decorations-027",
+   "wpt__css-grid__abspos__descendant-static-position-001",
+   "wpt__css-grid__abspos__descendant-static-position-002",
+   "wpt__css-tables__collapsed-border-paint-phase-001",
+   "wpt__css-view-transitions__break-inside-avoid-child"
+  ],
+  "android": [],
+  "wire": []
+ }
+}

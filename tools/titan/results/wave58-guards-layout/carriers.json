@@ -1,0 +1,69 @@
+{
+ "U1-rehome-guards": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-multicol-zero-rows": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-margin-bound": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-line-intrinsics": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-backgrounds__background-clip-content-box-002",
+   "wpt__css-display__display-contents-flex-001",
+   "wpt__css-flexbox__abspos__flexbox_absolute-atomic",
+   "wpt__css-gaps__flex__flex-gap-decorations-003",
+   "wpt__css-gaps__flex__flex-gap-decorations-004",
+   "wpt__css-gaps__flex__flex-gap-decorations-005",
+   "wpt__css-gaps__flex__flex-gap-decorations-007",
+   "wpt__css-gaps__flex__flex-gap-decorations-008",
+   "wpt__css-gaps__flex__flex-gap-decorations-009",
+   "wpt__css-gaps__flex__flex-gap-decorations-010",
+   "wpt__css-gaps__flex__flex-gap-decorations-011",
+   "wpt__css-gaps__flex__flex-gap-decorations-012",
+   "wpt__css-gaps__flex__flex-gap-decorations-013",
+   "wpt__css-gaps__flex__flex-gap-decorations-014",
+   "wpt__css-gaps__flex__flex-gap-decorations-025",
+   "wpt__css-gaps__flex__flex-gap-decorations-027",
+   "wpt__css-gaps__flex__flex-gap-decorations-028",
+   "wpt__css-gaps__flex__flex-gap-decorations-029",
+   "wpt__css-gaps__flex__flex-gap-decorations-030",
+   "wpt__css-gaps__flex__flex-gap-decorations-033",
+   "wpt__css-gaps__flex__flex-gap-decorations-034",
+   "wpt__css-gaps__flex__flex-gap-decorations-035",
+   "wpt__css-gaps__flex__flex-gap-decorations-036",
+   "wpt__css-gaps__flex__flex-gap-decorations-037",
+   "wpt__css-gaps__flex__flex-gap-decorations-039",
+   "wpt__css-gaps__flex__flex-gap-decorations-040",
+   "wpt__css-gaps__flex__flex-gap-decorations-041",
+   "wpt__css-gaps__flex__flex-gap-decorations-042",
+   "wpt__css-gaps__flex__flex-gap-decorations-044",
+   "wpt__css-gaps__flex__flex-gap-decorations-050",
+   "wpt__css-images__gradient__gradient-infinity-001",
+   "wpt__css-images__gradient__gradient-infinity-002",
+   "wpt__css-multicol__baseline-001",
+   "wpt__css-multicol__baseline-002",
+   "wpt__css-multicol__baseline-007",
+   "wpt__css-writing-modes__flexbox_align-items-stretch-writing-modes"
+  ],
+  "wire": []
+ },
+ "U5-pulled-root-z": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

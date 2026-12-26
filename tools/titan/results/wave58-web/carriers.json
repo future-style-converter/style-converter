@@ -1,0 +1,132 @@
+{
+ "U1-wire-objects": {
+  "web": [
+   "wpt__CSS2__cascade__inherit-computed-001",
+   "wpt__CSS2__css21-errata__s-11-1-1b-001",
+   "wpt__CSS2__css21-errata__s-11-1-1b-002",
+   "wpt__CSS2__css21-errata__s-11-1-1b-008",
+   "wpt__CSS2__css21-errata__s-11-1-1b-009",
+   "wpt__css-cascade__unset-val-001",
+   "wpt__css-contain__contain-inline-size-grid-stretches-auto-rows",
+   "wpt__css-overflow__column-style-change-triggers-relayout",
+   "wpt__css-position__position-absolute-fit-content",
+   "wpt__css-tables__caption-relative-positioning",
+   "wpt__css-ui__accent-color-parent-currentcolor",
+   "wpt__css-values__calc-size__calc-size-grid-repeat",
+   "wpt__css-view-transitions__dialog-in-top-layer-during-transition-new",
+   "wpt__css-view-transitions__dialog-in-top-layer-during-transition-old",
+   "wpt__css-view-transitions__inline-child-with-composited-filter",
+   "wpt__css-view-transitions__inline-child-with-filter"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-summary-text": {
+  "web": [
+   "wpt__css-display__display-contents-details-001",
+   "wpt__css-ui__appearance-auto-details-list-item",
+   "wpt__css-ui__appearance-auto-non-html-namespace-001"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-reversed-start": {
+  "web": [
+   "wpt__css-lists__counter-list-item"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-no-placeholder-picture": {
+  "web": [
+   "wpt__css-break__block-max-height-004"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-line-clamp-end": {
+  "web": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-001",
+   "wpt__css-overflow__line-clamp__block-ellipsis-002",
+   "wpt__css-overflow__line-clamp__block-ellipsis-003",
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009",
+   "wpt__css-overflow__line-clamp__block-ellipsis-011",
+   "wpt__css-overflow__line-clamp__block-ellipsis-012",
+   "wpt__css-overflow__line-clamp__block-ellipsis-013",
+   "wpt__css-overflow__line-clamp__block-ellipsis-014",
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative",
+   "wpt__css-overflow__line-clamp__block-ellipsis-016",
+   "wpt__css-overflow__line-clamp__block-ellipsis-017",
+   "wpt__css-overflow__line-clamp__block-ellipsis-022",
+   "wpt__css-overflow__line-clamp__block-ellipsis-023",
+   "wpt__css-overflow__line-clamp__block-ellipsis-024",
+   "wpt__css-overflow__line-clamp__block-ellipsis-025",
+   "wpt__css-overflow__line-clamp__block-ellipsis-026",
+   "wpt__css-overflow__line-clamp__block-ellipsis-027",
+   "wpt__css-overflow__line-clamp__block-ellipsis-028",
+   "wpt__css-overflow__line-clamp__block-ellipsis-029",
+   "wpt__css-overflow__line-clamp__block-ellipsis-030",
+   "wpt__css-overflow__line-clamp__block-ellipsis-031",
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+   "wpt__css-overflow__line-clamp__line-clamp-001",
+   "wpt__css-overflow__line-clamp__line-clamp-002",
+   "wpt__css-overflow__line-clamp__line-clamp-003",
+   "wpt__css-overflow__line-clamp__line-clamp-004",
+   "wpt__css-overflow__line-clamp__line-clamp-005",
+   "wpt__css-overflow__line-clamp__line-clamp-006",
+   "wpt__css-overflow__line-clamp__line-clamp-007"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U6-discard-text": {
+  "web": [
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-001",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-002",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-003",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-004"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U7-upright-direction": {
+  "web": [
+   "wpt__css-writing-modes__ch-units-vrl-001",
+   "wpt__css-writing-modes__ch-units-vrl-002",
+   "wpt__css-writing-modes__ch-units-vrl-003",
+   "wpt__css-writing-modes__ch-units-vrl-004",
+   "wpt__css-writing-modes__ch-units-vrl-005",
+   "wpt__css-writing-modes__ch-units-vrl-006",
+   "wpt__css-writing-modes__ch-units-vrl-007",
+   "wpt__css-writing-modes__ch-units-vrl-008",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-measured-corner": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U9-inherited-3d-colour": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

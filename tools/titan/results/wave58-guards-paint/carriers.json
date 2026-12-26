@@ -1,0 +1,38 @@
+{
+ "U1-item-transforms": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-corner-guards": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-shadow-once": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-shadow-order": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-rounded-rings": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U6-device-pixels": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

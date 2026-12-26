@@ -1,0 +1,56 @@
+{
+ "U1-relative-left-rtl": {
+  "web": [],
+  "ios": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-4"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U2-overlay-clip-box": {
+  "web": [],
+  "ios": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-6",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6",
+   "wpt__filter-effects__backdrop-filter-clipped",
+   "wpt__filter-effects__backdrop-filter-nested-border-radius-clip",
+   "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-2",
+   "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-3",
+   "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-4",
+   "wpt__filter-effects__backdrop-filter-opacity-rounded-clip"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U3-comma-marker-text": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-001",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-004",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-005",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-counter-styles__counter-suffix"
+  ],
+  "android": [
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-001",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-004",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-005",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-counter-styles__counter-suffix"
+  ],
+  "wire": []
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "U1-relative-insets-android": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-relative-insets-ios": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-physical-shapes-ios": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-physical-corners-android": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-absolute-left-android": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

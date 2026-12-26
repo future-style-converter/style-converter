@@ -1,0 +1,78 @@
+{
+ "U1-clamped-run": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-013",
+   "wpt__css-overflow__line-clamp__block-ellipsis-014",
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative",
+   "wpt__css-overflow__line-clamp__block-ellipsis-017",
+   "wpt__css-overflow__line-clamp__block-ellipsis-026",
+   "wpt__css-overflow__line-clamp__line-clamp-001",
+   "wpt__css-overflow__line-clamp__line-clamp-002",
+   "wpt__css-overflow__line-clamp__line-clamp-003",
+   "wpt__css-overflow__line-clamp__line-clamp-004",
+   "wpt__css-overflow__line-clamp__line-clamp-005",
+   "wpt__css-overflow__line-clamp__line-clamp-006",
+   "wpt__css-overflow__line-clamp__line-clamp-007"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-001",
+   "wpt__css-overflow__line-clamp__block-ellipsis-002",
+   "wpt__css-overflow__line-clamp__block-ellipsis-003",
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009",
+   "wpt__css-overflow__line-clamp__block-ellipsis-013",
+   "wpt__css-overflow__line-clamp__block-ellipsis-014",
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative",
+   "wpt__css-overflow__line-clamp__block-ellipsis-016",
+   "wpt__css-overflow__line-clamp__block-ellipsis-017",
+   "wpt__css-overflow__line-clamp__block-ellipsis-022",
+   "wpt__css-overflow__line-clamp__block-ellipsis-025",
+   "wpt__css-overflow__line-clamp__block-ellipsis-026",
+   "wpt__css-overflow__line-clamp__block-ellipsis-027",
+   "wpt__css-overflow__line-clamp__block-ellipsis-028",
+   "wpt__css-overflow__line-clamp__block-ellipsis-029",
+   "wpt__css-overflow__line-clamp__block-ellipsis-030",
+   "wpt__css-overflow__line-clamp__block-ellipsis-031",
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+   "wpt__css-overflow__line-clamp__line-clamp-001",
+   "wpt__css-overflow__line-clamp__line-clamp-002",
+   "wpt__css-overflow__line-clamp__line-clamp-003",
+   "wpt__css-overflow__line-clamp__line-clamp-004",
+   "wpt__css-overflow__line-clamp__line-clamp-005",
+   "wpt__css-overflow__line-clamp__line-clamp-006",
+   "wpt__css-overflow__line-clamp__line-clamp-007"
+  ],
+  "wire": []
+ },
+ "U2-unbroken-piece": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative",
+   "wpt__css-overflow__line-clamp__block-ellipsis-027",
+   "wpt__css-overflow__line-clamp__block-ellipsis-031"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative",
+   "wpt__css-overflow__line-clamp__block-ellipsis-027",
+   "wpt__css-overflow__line-clamp__block-ellipsis-031"
+  ],
+  "wire": []
+ },
+ "U3-clamp-handoff": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-011",
+   "wpt__css-overflow__line-clamp__block-ellipsis-012"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-011",
+   "wpt__css-overflow__line-clamp__block-ellipsis-012"
+  ],
+  "wire": []
+ }
+}

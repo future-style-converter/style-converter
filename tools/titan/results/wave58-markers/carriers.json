@@ -1,0 +1,98 @@
+{
+ "U1-cjk-branch-stem": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206"
+  ],
+  "android": [
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206"
+  ],
+  "wire": [
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206"
+  ]
+ },
+ "U2-extends-bullet": {
+  "web": [
+   "wpt__css-lists__content-property__marker-text-matches-circle",
+   "wpt__css-lists__content-property__marker-text-matches-disc",
+   "wpt__css-lists__content-property__marker-text-matches-square"
+  ],
+  "ios": [
+   "wpt__css-lists__content-property__marker-text-matches-circle",
+   "wpt__css-lists__content-property__marker-text-matches-disc",
+   "wpt__css-lists__content-property__marker-text-matches-square"
+  ],
+  "android": [
+   "wpt__css-lists__content-property__marker-text-matches-circle",
+   "wpt__css-lists__content-property__marker-text-matches-disc",
+   "wpt__css-lists__content-property__marker-text-matches-square"
+  ],
+  "wire": [
+   "wpt__css-lists__content-property__marker-text-matches-circle",
+   "wpt__css-lists__content-property__marker-text-matches-disc",
+   "wpt__css-lists__content-property__marker-text-matches-square"
+  ]
+ },
+ "U3-mono-hyphen": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+   "wpt__css-text__hyphens__hyphenate-character-004",
+   "wpt__css-text__hyphens__hyphenate-limit-chars-001",
+   "wpt__css-text__hyphens__hyphens-auto-010",
+   "wpt__css-text__hyphens__hyphens-auto-control",
+   "wpt__css-text__hyphens__hyphens-auto-inline-010",
+   "wpt__css-text__hyphens__hyphens-manual-011",
+   "wpt__css-text__hyphens__hyphens-manual-012",
+   "wpt__css-text__hyphens__hyphens-manual-013",
+   "wpt__css-text__hyphens__hyphens-manual-inline-011",
+   "wpt__css-text__hyphens__hyphens-manual-inline-012",
+   "wpt__css-text__hyphens__hyphens-none-012",
+   "wpt__css-text__hyphens__hyphens-none-013",
+   "wpt__css-text__hyphens__hyphens-vertical-001",
+   "wpt__css-text-decor__text-decoration-inset-014"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-012",
+   "wpt__css-overflow__line-clamp__block-ellipsis-014",
+   "wpt__css-overflow__line-clamp__block-ellipsis-028",
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+   "wpt__css-text__hyphens__hyphenate-character-001",
+   "wpt__css-text__hyphens__hyphenate-character-002",
+   "wpt__css-text__hyphens__hyphenate-character-003",
+   "wpt__css-text__hyphens__hyphenate-character-004",
+   "wpt__css-text__hyphens__hyphenate-limit-chars-001",
+   "wpt__css-text__hyphens__hyphens-auto-010",
+   "wpt__css-text__hyphens__hyphens-auto-control",
+   "wpt__css-text__hyphens__hyphens-auto-inline-010",
+   "wpt__css-text__hyphens__hyphens-manual-010",
+   "wpt__css-text__hyphens__hyphens-manual-011",
+   "wpt__css-text__hyphens__hyphens-manual-012",
+   "wpt__css-text__hyphens__hyphens-manual-013",
+   "wpt__css-text__hyphens__hyphens-manual-inline-010",
+   "wpt__css-text__hyphens__hyphens-manual-inline-011",
+   "wpt__css-text__hyphens__hyphens-manual-inline-012",
+   "wpt__css-text__hyphens__hyphens-none-011",
+   "wpt__css-text__hyphens__hyphens-none-012",
+   "wpt__css-text__hyphens__hyphens-none-013",
+   "wpt__css-text__hyphens__hyphens-vertical-001",
+   "wpt__css-text-decor__text-decoration-inset-014"
+  ],
+  "wire": []
+ }
+}

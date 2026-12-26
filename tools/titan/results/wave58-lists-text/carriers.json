@@ -1,0 +1,328 @@
+{
+ "U1-contents-counters": {
+  "web": [
+   "wpt__css-lists__counter-order-display-contents",
+   "wpt__css-lists__counter-reset-increment-set-display-contents"
+  ],
+  "ios": [
+   "wpt__css-lists__counter-order-display-contents",
+   "wpt__css-lists__counter-reset-increment-set-display-contents"
+  ],
+  "android": [
+   "wpt__css-lists__counter-order-display-contents",
+   "wpt__css-lists__counter-reset-increment-set-display-contents"
+  ],
+  "wire": [
+   "wpt__css-lists__counter-order-display-contents",
+   "wpt__css-lists__counter-reset-increment-set-display-contents"
+  ]
+ },
+ "U2-marker-digits": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__arabic-indic__css3-counter-styles-101",
+   "wpt__css-counter-styles__arabic-indic__css3-counter-styles-102",
+   "wpt__css-counter-styles__arabic-indic__css3-counter-styles-103",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-006",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-007",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-008",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-009",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-116",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-117",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-118",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-158",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-159",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-160",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+   "wpt__css-counter-styles__counter-style-at-rule__access-from-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__broken-symbols",
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-counter-styles__counter-style-at-rule__fallbacks-in-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-counter-styles__counter-style-at-rule__override-in-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__shadow-dom-part",
+   "wpt__css-counter-styles__counter-suffix",
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter",
+   "wpt__css-counter-styles__cssom__cssom-name-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-name-setter",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter",
+   "wpt__css-counter-styles__cssom__cssom-range-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-range-setter",
+   "wpt__css-counter-styles__cssom__cssom-symbols-setter-invalid",
+   "wpt__css-lists__change-list-style-type-001",
+   "wpt__css-lists__change-list-style-type-002",
+   "wpt__css-lists__content-property__marker-text-matches-armenian",
+   "wpt__css-lists__content-property__marker-text-matches-circle",
+   "wpt__css-lists__content-property__marker-text-matches-decimal-leading-zero",
+   "wpt__css-lists__content-property__marker-text-matches-decimal",
+   "wpt__css-lists__content-property__marker-text-matches-disc",
+   "wpt__css-lists__content-property__marker-text-matches-georgian",
+   "wpt__css-lists__content-property__marker-text-matches-lower-greek",
+   "wpt__css-lists__content-property__marker-text-matches-lower-latin",
+   "wpt__css-lists__content-property__marker-text-matches-lower-roman",
+   "wpt__css-lists__content-property__marker-text-matches-square",
+   "wpt__css-lists__content-property__marker-text-matches-upper-latin",
+   "wpt__css-lists__content-property__marker-text-matches-upper-roman",
+   "wpt__css-lists__counter-list-item-2",
+   "wpt__css-lists__counter-list-item-3",
+   "wpt__css-lists__counter-list-item-slot-order",
+   "wpt__css-lists__counter-list-item",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-line-and-marker"
+  ],
+  "android": [
+   "wpt__css-counter-styles__arabic-indic__css3-counter-styles-101",
+   "wpt__css-counter-styles__arabic-indic__css3-counter-styles-102",
+   "wpt__css-counter-styles__arabic-indic__css3-counter-styles-103",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-006",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-007",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-008",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-009",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-116",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-117",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-118",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-158",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-159",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-160",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+   "wpt__css-counter-styles__counter-style-at-rule__access-from-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__broken-symbols",
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-counter-styles__counter-style-at-rule__fallbacks-in-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-counter-styles__counter-style-at-rule__override-in-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__shadow-dom-part",
+   "wpt__css-counter-styles__counter-suffix",
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter",
+   "wpt__css-counter-styles__cssom__cssom-name-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-name-setter",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter",
+   "wpt__css-counter-styles__cssom__cssom-range-setter-invalid",
+   "wpt__css-counter-styles__cssom__cssom-range-setter",
+   "wpt__css-counter-styles__cssom__cssom-symbols-setter-invalid",
+   "wpt__css-lists__change-list-style-type-001",
+   "wpt__css-lists__change-list-style-type-002",
+   "wpt__css-lists__content-property__marker-text-matches-armenian",
+   "wpt__css-lists__content-property__marker-text-matches-circle",
+   "wpt__css-lists__content-property__marker-text-matches-decimal-leading-zero",
+   "wpt__css-lists__content-property__marker-text-matches-decimal",
+   "wpt__css-lists__content-property__marker-text-matches-disc",
+   "wpt__css-lists__content-property__marker-text-matches-georgian",
+   "wpt__css-lists__content-property__marker-text-matches-lower-greek",
+   "wpt__css-lists__content-property__marker-text-matches-lower-latin",
+   "wpt__css-lists__content-property__marker-text-matches-lower-roman",
+   "wpt__css-lists__content-property__marker-text-matches-square",
+   "wpt__css-lists__content-property__marker-text-matches-upper-latin",
+   "wpt__css-lists__content-property__marker-text-matches-upper-roman",
+   "wpt__css-lists__counter-list-item-2",
+   "wpt__css-lists__counter-list-item-3",
+   "wpt__css-lists__counter-list-item-slot-order",
+   "wpt__css-lists__counter-list-item",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-line-and-marker"
+  ],
+  "wire": []
+ },
+ "U3-inside-marker-first-line": {
+  "web": [],
+  "ios": [
+   "wpt__css-lists__change-list-style-position-001"
+  ],
+  "android": [
+   "wpt__css-lists__change-list-style-position-001"
+  ],
+  "wire": []
+ },
+ "U4-reversed-start": {
+  "web": [
+   "wpt__css-lists__counter-list-item"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-clamp-hanging-space": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative"
+  ],
+  "wire": []
+ },
+ "U6-text-cut": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-view-transitions__animating-new-content",
+   "wpt__css-view-transitions__animating-new-content-subset"
+  ],
+  "wire": []
+ },
+ "U7-link-strip": {
+  "web": [],
+  "ios": [
+   "wpt__css-cascade__scope-visited"
+  ],
+  "android": [
+   "wpt__css-cascade__scope-visited"
+  ],
+  "wire": []
+ },
+ "U8-hyphenate-character": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-text__hyphens__hyphenate-character-002"
+  ],
+  "wire": []
+ },
+ "U9-generated-text-style": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-contain__contain-content-011",
+   "wpt__css-counter-styles__cjk-decimal__counter-cjk-decimal",
+   "wpt__css-counter-styles__counter-name-case-sensitive",
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-display__display-contents-before-after-002",
+   "wpt__css-display__display-contents-before-after-003",
+   "wpt__css-display__display-contents-dynamic-before-after-first-letter-001",
+   "wpt__css-display__display-contents-fieldset-002",
+   "wpt__css-lists__counter-increment-inside-display-contents",
+   "wpt__css-lists__counter-list-item-2",
+   "wpt__css-lists__counter-list-item-3",
+   "wpt__css-lists__counter-list-item-slot-order",
+   "wpt__css-lists__counter-list-item",
+   "wpt__css-lists__counter-order-display-contents",
+   "wpt__css-lists__counter-reset-increment-overflow-underflow",
+   "wpt__css-lists__counter-reset-increment-set-display-contents",
+   "wpt__css-lists__counter-reset-increment-set-display-none",
+   "wpt__css-lists__counter-reset-inside-display-contents",
+   "wpt__css-lists__counter-reset-reversed-display-none",
+   "wpt__css-lists__counter-reset-reversed-list-item-start",
+   "wpt__css-lists__counter-reset-reversed-list-item",
+   "wpt__css-lists__counter-reset-reversed-multiple",
+   "wpt__css-lists__counter-reset-reversed-nested",
+   "wpt__css-lists__counter-reset-reversed-not-list-item-start",
+   "wpt__css-lists__counter-reset-reversed-not-list-item",
+   "wpt__css-lists__counter-reset-reversed-pseudo-001",
+   "wpt__css-lists__counter-reset-reversed-pseudo-002",
+   "wpt__css-lists__counter-reset-reversed-pseudo-003",
+   "wpt__css-lists__counter-reset-reversed-siblings-001a",
+   "wpt__css-lists__counter-reset-reversed-siblings-001b",
+   "wpt__css-lists__counter-reset-reversed-siblings-002",
+   "wpt__css-lists__counter-reset-reversed-siblings-003",
+   "wpt__css-lists__counter-reset-reversed-with-regular",
+   "wpt__css-pseudo__before-as-flex-container",
+   "wpt__css-pseudo__before-dynamic-display-none",
+   "wpt__css-pseudo__before-preceding-whitespace-dynamic",
+   "wpt__css-values__attr-notype-fallback",
+   "wpt__css-values__attr-style-sharing-4"
+  ],
+  "wire": []
+ },
+ "U10-calendar-markers": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206"
+  ],
+  "android": [
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206"
+  ],
+  "wire": [
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206"
+  ]
+ },
+ "U11-inside-marker-text": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__armenian__css3-counter-styles-006",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-007",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-008",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-009",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-116",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-117",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-118",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-158",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-159",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-160",
+   "wpt__css-lists__content-property__marker-text-matches-georgian",
+   "wpt__css-lists__content-property__marker-text-matches-lower-greek",
+   "wpt__css-lists__content-property__marker-text-matches-lower-latin",
+   "wpt__css-lists__content-property__marker-text-matches-lower-roman",
+   "wpt__css-lists__content-property__marker-text-matches-upper-latin",
+   "wpt__css-lists__content-property__marker-text-matches-upper-roman"
+  ],
+  "android": [
+   "wpt__css-counter-styles__armenian__css3-counter-styles-006",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-007",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-008",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-009",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-116",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-117",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-118",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-158",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-159",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-160",
+   "wpt__css-lists__content-property__marker-text-matches-georgian",
+   "wpt__css-lists__content-property__marker-text-matches-lower-greek",
+   "wpt__css-lists__content-property__marker-text-matches-lower-latin",
+   "wpt__css-lists__content-property__marker-text-matches-lower-roman",
+   "wpt__css-lists__content-property__marker-text-matches-upper-latin",
+   "wpt__css-lists__content-property__marker-text-matches-upper-roman"
+  ],
+  "wire": []
+ }
+}

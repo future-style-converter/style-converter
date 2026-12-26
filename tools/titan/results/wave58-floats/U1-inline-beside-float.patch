@@ -1,0 +1,394 @@
+diff --git a/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidInlineTail.kt b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidInlineTail.kt
+new file mode 100644
+index 00000000..ae4caad4
+--- /dev/null
++++ b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidInlineTail.kt
+@@ -0,0 +1,102 @@
++package com.styleconverter.runtime.layout
++
++// Wave 58 (lane L8, U1) — FloatAvoidPlan's fifth arm: ONE left float, then ONE
++// inline box of text that cannot break. Twin of SwiftUI StyleEngine/layout/
++// FloatAvoidInlineTail.swift.
++//
++// CSS 2.1 §9.5: "the current and subsequent line boxes created next to the
++// float are shortened as necessary to make room for the margin box of the
++// float". The first line of the container therefore starts at the right edge of
++// a left float. css-pseudo/first-letter-001 is that page: a floated first
++// letter, then a white `<span>&nbsp;</span>` that must cover the red beside it.
++// Natively the span was stacked BELOW the float, like a block.
++//
++// Why "cannot break": a line that wraps continues under the float at the full
++// width (§9.5), and the layout places the inline box as ONE rectangle. Text
++// without a break opportunity (UAX #14) is one line, so one rectangle is right.
++// The shape reuses the auto-width arm's geometry (bfcFillsGap): the box is
++// measured in the gap the float leaves and placed at the float's right edge.
++
++import com.styleconverter.runtime.core.ir.IRComponent
++import com.styleconverter.runtime.core.types.ValueExtractors
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.JsonPrimitive
++import kotlinx.serialization.json.doubleOrNull
++
++object FloatAvoidInlineTail {
++
++    /** The plan's input when [container] is exactly such a float and inline box, else null. */
++    fun shape(container: IRComponent): FloatAvoidShape? {
++        val kids = container.children?.takeIf { it.size == 2 } ?: return null
++        val float = kids[0]; val tail = kids[1]
++        if (!quiet(container) || !container._text.isNullOrEmpty()) return null
++        // No float from outside may reach in: a page-level box, or one that is absolutely
++        // positioned and so starts its own block formatting context (CSS 2.1 §9.4.1).
++        val abs = keyword(container, "Position") in ABSOLUTE
++        if (container.slot?.parent != null && !abs) return null
++        if (keyword(container, "Display") !in BLOCK || !boxFree(container, CONTAINER_WIRES)) return null
++        // The float: a childless px box on the left, in flow (§9.7), without margins or bands.
++        if (!quiet(float) || !float.children.isNullOrEmpty() || keyword(float, "Float") != "LEFT") return null
++        if (keyword(float, "Position") !in STATIC || keyword(float, "Display") !in BLOCK) return null
++        if (!boxFree(float, FLOAT_WIRES)) return null
++        val width = px(float, "Width") ?: return null
++        val height = px(float, "Height") ?: return null
++        // The inline box: plain unbreakable text, in flow, with no box of its own.
++        if (!quiet(tail) || !tail.children.isNullOrEmpty() || keyword(tail, "Display") != "INLINE") return null
++        if (keyword(tail, "Position") !in STATIC || keyword(tail, "Float") !in NO_FLOAT) return null
++        if (!boxFree(tail, TAIL_WIRES) || !unbreakable(tail._text)) return null
++        return FloatAvoidShape(
++            sides = listOf(FloatValue.LEFT), floatWidthsPx = listOf(width), floatHeightsPx = listOf(height),
++            bfcInlineSizePx = FloatAvoidAutoBfc.MIN_GAP_PX,             // any gap holds the start of a line
++            containerWidthPx = px(container, "Width"),
++            containerIsBfc = abs,                                       // §10.6.7: then the float adds height
++            bfcFillsGap = true,                                         // measured in the gap, placed beside
++        )
++    }
++
++    /** Non-empty text of letters, digits and no-break spaces only: no UAX #14 break opportunity. */
++    internal fun unbreakable(text: String?): Boolean =
++        !text.isNullOrEmpty() && text.all { it == '\u00A0' || (it.isLetterOrDigit() && it.code < CJK_START) }
++
++    /** No runs, generated content or live state. */
++    private fun quiet(c: IRComponent): Boolean =
++        c.runs.isNullOrEmpty() && c.pseudos == null && c.selectors.isEmpty() && c.media.isEmpty()
++
++    /** Every wire is in [allowed], and every margin, padding and border width is absent or 0. */
++    private fun boxFree(c: IRComponent, allowed: Set<String>): Boolean = c.properties.all { p ->
++        when {
++            p.type.startsWith("Border") && !p.type.endsWith("Width") -> true   // style / colour of a 0 border
++            BANDS.any { p.type.startsWith(it) } -> zero(p.data as? JsonObject)
++            else -> p.type in allowed || (p.type in INITIAL && keywordOf(p.data) == INITIAL[p.type])
++        }
++    }
++
++    private fun zero(o: JsonObject?): Boolean = (o?.get("px") as? JsonPrimitive)?.doubleOrNull == 0.0
++
++    /** Plain px of the LAST [type] wire; null for keywords, percentages and relative units. */
++    private fun px(c: IRComponent, type: String): Double? {
++        val o = c.properties.lastOrNull { it.type == type }?.data as? JsonObject ?: return null
++        if ((o["type"] as? JsonPrimitive)?.content == "percentage") return null
++        return (o["px"] as? JsonPrimitive)?.doubleOrNull
++    }
++
++    private fun keyword(c: IRComponent, type: String): String? =
++        c.properties.lastOrNull { it.type == type }?.data?.let(::keywordOf)
++
++    private fun keywordOf(data: kotlinx.serialization.json.JsonElement): String? =
++        ValueExtractors.extractKeyword(data)?.uppercase()?.replace('-', '_')
++
++    private const val CJK_START = 0x2E80                               // ideographs break anywhere (UAX #14 ID)
++    private val BLOCK = setOf(null, "BLOCK")
++    private val STATIC = setOf(null, "STATIC")
++    private val ABSOLUTE = setOf("ABSOLUTE", "FIXED")
++    private val NO_FLOAT = setOf(null, "NONE")
++    private val BANDS = listOf("Margin", "Padding", "Border")
++    /** Wires that paint or style text and never move a box. */
++    private val PAINT = setOf("Color", "BackgroundColor", "FontSize", "FontFamily", "FontWeight", "FontStyle")
++    /** Wires that may be present only with their initial value. */
++    private val INITIAL = mapOf("BoxSizing" to "CONTENT_BOX", "OverflowX" to "VISIBLE", "OverflowY" to "VISIBLE")
++    private val CONTAINER_WIRES = PAINT + setOf("Display", "Position", "Left", "Top", "Width", "Height")
++    private val FLOAT_WIRES = PAINT + setOf("Display", "Position", "Float", "Width", "Height")
++    private val TAIL_WIRES = PAINT + setOf("Display", "Position", "Float")
++}
+diff --git a/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidPlan.kt b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidPlan.kt
+index adaca1ab..abc44445 100644
+--- a/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidPlan.kt
++++ b/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidPlan.kt
+@@ -43,6 +43,8 @@ object FloatAvoidPlan {
+     fun shape(container: IRComponent): FloatAvoidShape? {
+         // Wave 57 (L10 U2) — RootFloatForest already proved this pair; nobody else carries the role.
+         if (FloatAvoidTextPair.isPair(container)) return FloatAvoidTextPair.shape(container)
++        // Wave 58 (L8 U1) — one left float, then an inline box of unbreakable text (§9.5 line shortening).
++        FloatAvoidInlineTail.shape(container)?.let { return it }
+         val cp = pairs(container)                                    // (type, data): the extractors' input
+         val containerBfc = establishesBfc(cp)                        // read once: G2 and §10.6.7
+         // G2 — FloatClearance's attach rule: a composed root or a BFC root, so no outside float intrudes.
+diff --git a/runtimes/compose/src/test/java/com/styleconverter/runtime/layout/FloatAvoidInlineTailTest.kt b/runtimes/compose/src/test/java/com/styleconverter/runtime/layout/FloatAvoidInlineTailTest.kt
+new file mode 100644
+index 00000000..6ca18eb9
+--- /dev/null
++++ b/runtimes/compose/src/test/java/com/styleconverter/runtime/layout/FloatAvoidInlineTailTest.kt
+@@ -0,0 +1,73 @@
++package com.styleconverter.runtime.layout
++
++import com.styleconverter.runtime.core.ir.IRComponent
++import com.styleconverter.runtime.core.ir.IRDocumentDecoder
++import com.styleconverter.runtime.core.renderer.SlotComposer
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotNull
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++/**
++ * Wave 58 (lane L8, U1) — pins for [FloatAvoidInlineTail]: one left float, then
++ * an inline box of unbreakable text, stands on ONE line (CSS 2.1 §9.5). Swift
++ * twin: FloatAvoidInlineTailTests.swift. Payloads are VERBATIM wave57-final
++ * documents (key order and spacing aside).
++ *
++ * SEEN RED (this class alone, source restored after): the arm's call dropped
++ * from FloatAvoidPlan.shape → both "first-letter-001" pins.
++ */
++class FloatAvoidInlineTailTest {
++
++    private fun roots(doc: String): List<IRComponent> = SlotComposer.compose(IRDocumentDecoder.decode(doc))
++
++    @Test
++    fun `first-letter-001 - the span is planned beside the floated letter`() {
++        val box = roots(FIRST_LETTER_001)[1]
++        val shape = FloatAvoidPlan.shape(box)
++        assertNotNull(shape)
++        assertEquals(listOf(FloatValue.LEFT), shape!!.sides)
++        assertEquals(listOf(28.0781), shape.floatWidthsPx)
++        assertEquals(listOf(62.5), shape.floatHeightsPx)
++        assertEquals(42.1406, shape.containerWidthPx!!, 0.0)
++        assertTrue(shape.bfcFillsGap)                 // measured in the gap the float leaves
++        assertTrue(shape.containerIsBfc)              // absolutely positioned: §9.4.1
++    }
++
++    @Test
++    fun `first-letter-001 - the line starts at the float's right edge, on the same top`() {
++        val shape = FloatAvoidPlan.shape(roots(FIRST_LETTER_001)[1])!!
++        // The gap is 42.1406 - 28.0781 = 14.0625, the width of the no-break space at 50 px.
++        assertEquals(14.0625, FloatAvoidAutoBfc.usedWidth(42.1406, 28.0781), 1e-9)
++        val plan = FloatAvoidPlan.place(shape, listOf(28.0781), listOf(62.5), 42.1406, 62.5)
++        assertEquals(listOf(0.0, 28.0781), plan.x)
++        assertEquals(listOf(0.0, 0.0), plan.y)        // before: the span stood at y = 62.5, under the float
++        assertEquals(62.5, plan.height, 0.0)
++    }
++
++    @Test
++    fun `text that can break keeps the old path - a wrapped line continues under the float`() {
++        val breakable = FIRST_LETTER_001.replace("\"text\":\"\u00a0\"", "\"text\":\"a b\"")
++        assertFalse(breakable == FIRST_LETTER_001)
++        assertNull(FloatAvoidPlan.shape(roots(breakable)[1]))
++        assertTrue(FloatAvoidInlineTail.unbreakable("ab1\u00a0"))
++        assertFalse(FloatAvoidInlineTail.unbreakable("a-b"))
++        assertFalse(FloatAvoidInlineTail.unbreakable("\u3042\u3042"))   // ideographs break anywhere
++        assertFalse(FloatAvoidInlineTail.unbreakable(""))
++    }
++
++    @Test
++    fun `first-letter-002 - a float alone in its box is not this arm`() {
++        roots(FIRST_LETTER_002).forEach { assertNull(FloatAvoidInlineTail.shape(it)) }
++    }
++
++    private companion object {
++        /** css-pseudo/first-letter-001 — a floated first letter, then `<span>&nbsp;</span>`. */
++        val FIRST_LETTER_001 = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-pseudo__first-letter-001__0-025","name":"wpt__css-pseudo__first-letter-001__0","properties":[{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":358}},{"type":"Height","data":{"type":"length","px":40}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":16}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":16}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"text":"Test passes if there is a filled green rectangle and no red.","meta":{"sourceTag":"p","role":"ws-after"}},{"id":"wpt__css-pseudo__first-letter-001__1-026","name":"wpt__css-pseudo__first-letter-001__1","properties":[{"type":"FontSize","data":{"px":50,"original":{"type":"length","px":50}}},{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":30}},{"type":"Top","data":{"px":50}},{"type":"Width","data":{"type":"length","px":42.1406}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}]},{"id":"first-letter-001__1__0-027","name":"first-letter-001__1__0","properties":[{"type":"Color","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Float","data":"LEFT"},{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-001__1-026"},"text":"a","meta":{"sourceTag":"data"}},{"id":"first-letter-001__1__1-028","name":"first-letter-001__1__1","properties":[{"type":"Position","data":"STATIC"},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1},"original":{"r":255,"g":255,"b":255}}},{"type":"Display","data":"INLINE"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-001__1-026"},"text":" ","meta":{"sourceTag":"span"}}]}"""
++
++        /** css-pseudo/first-letter-002 — two boxes, each holding only a floated letter. */
++        val FIRST_LETTER_002 = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-pseudo__first-letter-002__0-029","name":"wpt__css-pseudo__first-letter-002__0","properties":[{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":358}},{"type":"Height","data":{"type":"length","px":40}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":16}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":16}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"text":"Test passes if there is a filled green rectangle and no red.","meta":{"sourceTag":"p","role":"ws-after"}},{"id":"wpt__css-pseudo__first-letter-002__1-030","name":"wpt__css-pseudo__first-letter-002__1","properties":[{"type":"FontSize","data":{"px":50,"original":{"type":"length","px":50}}},{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":30}},{"type":"Top","data":{"px":50}},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"meta":{"role":"ws-after"}},{"id":"first-letter-002__1__0-031","name":"first-letter-002__1__0","properties":[{"type":"Color","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"Float","data":"LEFT"},{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-002__1-030"},"text":"a","meta":{"sourceTag":"span"}},{"id":"wpt__css-pseudo__first-letter-002__2-032","name":"wpt__css-pseudo__first-letter-002__2","properties":[{"type":"FontSize","data":{"px":50,"original":{"type":"length","px":50}}},{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":30}},{"type":"Top","data":{"px":50}},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}]},{"id":"first-letter-002__2__0-033","name":"first-letter-002__2__0","properties":[{"type":"Color","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Float","data":"LEFT"},{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-002__2-032"},"text":"a","meta":{"sourceTag":"data"}}]}"""
++    }
++}
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidInlineTail.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidInlineTail.swift
+new file mode 100644
+index 00000000..5fcf9f83
+--- /dev/null
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidInlineTail.swift
+@@ -0,0 +1,103 @@
++//
++//  FloatAvoidInlineTail.swift
++//  StyleEngine/layout — wave 58 (lane L8, U1). FloatAvoidPlan's fifth arm: ONE
++//  left float, then ONE inline box of text that cannot break. Twin of Compose
++//  layout/FloatAvoidInlineTail.kt.
++//
++//  CSS 2.1 §9.5: "the current and subsequent line boxes created next to the
++//  float are shortened as necessary to make room for the margin box of the
++//  float". The first line of the container therefore starts at the right edge
++//  of a left float. css-pseudo/first-letter-001 is that page: a floated first
++//  letter, then a white `<span>&nbsp;</span>` that must cover the red beside
++//  it. Natively the span was stacked BELOW the float, like a block.
++//
++//  Why "cannot break": a line that wraps continues under the float at the full
++//  width (§9.5), and the layout places the inline box as ONE rectangle. Text
++//  without a break opportunity (UAX #14) is one line, so one rectangle is right.
++//  The shape reuses the auto-width arm's geometry (bfcFillsGap): the box is
++//  measured in the gap the float leaves and placed at the float's right edge.
++//
++
++import Foundation
++
++enum FloatAvoidInlineTail {
++
++    /// The plan's input when `container` is exactly such a float and inline box, else nil.
++    static func shape(_ container: IRComponent) -> FloatAvoidPlan.Shape? {
++        guard let kids = container.children, kids.count == 2 else { return nil }
++        let float = kids[0], tail = kids[1]
++        guard quiet(container), (container.text ?? "").isEmpty else { return nil }
++        // No float from outside may reach in: a page-level box, or one that is absolutely
++        // positioned and so starts its own block formatting context (CSS 2.1 §9.4.1).
++        let abs = absolute.contains(keyword(container, "Position"))
++        if container.slot?.parent != nil && !abs { return nil }
++        guard block.contains(keyword(container, "Display")), boxFree(container, containerWires) else { return nil }
++        // The float: a childless px box on the left, in flow (§9.7), without margins or bands.
++        guard quiet(float), (float.children ?? []).isEmpty, keyword(float, "Float") == "LEFT" else { return nil }
++        guard statics.contains(keyword(float, "Position")), block.contains(keyword(float, "Display")) else { return nil }
++        guard boxFree(float, floatWires), let width = px(float, "Width"), let height = px(float, "Height") else { return nil }
++        // The inline box: plain unbreakable text, in flow, with no box of its own.
++        guard quiet(tail), (tail.children ?? []).isEmpty, keyword(tail, "Display") == "INLINE" else { return nil }
++        guard statics.contains(keyword(tail, "Position")), noFloat.contains(keyword(tail, "Float")) else { return nil }
++        guard boxFree(tail, tailWires), unbreakable(tail.text) else { return nil }
++        return FloatAvoidPlan.Shape(
++            sides: [.left], floatWidthsPx: [width], floatHeightsPx: [height],
++            bfcInlineSizePx: FloatAvoidAutoBfc.minGapPx,                 // any gap holds the start of a line
++            containerWidthPx: px(container, "Width"),
++            containerIsBfc: abs,                                         // §10.6.7: then the float adds height
++            bfcFillsGap: true)                                           // measured in the gap, placed beside
++    }
++
++    /// Non-empty text of letters, digits and no-break spaces only: no UAX #14 break opportunity.
++    static func unbreakable(_ text: String?) -> Bool {
++        guard let text, !text.isEmpty else { return false }
++        return text.unicodeScalars.allSatisfy { s in
++            s.value == 0xA0 || (CharacterSet.alphanumerics.contains(s) && s.value < cjkStart)
++        }
++    }
++
++    /// No runs, generated content or live state.
++    private static func quiet(_ c: IRComponent) -> Bool {
++        (c.meta?.runs ?? []).isEmpty && c.pseudos == nil && (c.selectors ?? []).isEmpty && (c.media ?? []).isEmpty
++    }
++
++    /// Every wire is in `allowed`, and every margin, padding and border width is absent or 0.
++    private static func boxFree(_ c: IRComponent, _ allowed: Set<String>) -> Bool {
++        c.properties.allSatisfy { p in
++            if p.type.hasPrefix("Border") && !p.type.hasSuffix("Width") { return true }   // style / colour of a 0 border
++            if bands.contains(where: { p.type.hasPrefix($0) }) { return p.data["px"]?.doubleValue == 0 }
++            if allowed.contains(p.type) { return true }
++            guard let initial = initials[p.type] else { return false }
++            return keywordOf(p.data) == initial
++        }
++    }
++
++    /// Plain px of the LAST `type` wire; nil for keywords, percentages and relative units.
++    private static func px(_ c: IRComponent, _ type: String) -> Double? {
++        guard let d = c.properties.last(where: { $0.type == type })?.data else { return nil }
++        if d["type"]?.stringValue == "percentage" { return nil }
++        return d["px"]?.doubleValue
++    }
++
++    private static func keyword(_ c: IRComponent, _ type: String) -> String? {
++        c.properties.last(where: { $0.type == type }).flatMap { keywordOf($0.data) }
++    }
++
++    private static func keywordOf(_ data: IRValue) -> String? {
++        data.stringValue.map { $0.uppercased().replacingOccurrences(of: "-", with: "_") }
++    }
++
++    private static let cjkStart: UInt32 = 0x2E80                         // ideographs break anywhere (UAX #14 ID)
++    private static let block: [String?] = [nil, "BLOCK"]
++    private static let statics: [String?] = [nil, "STATIC"]
++    private static let absolute: [String?] = ["ABSOLUTE", "FIXED"]
++    private static let noFloat: [String?] = [nil, "NONE"]
++    private static let bands = ["Margin", "Padding", "Border"]
++    /// Wires that paint or style text and never move a box.
++    private static let paint: Set<String> = ["Color", "BackgroundColor", "FontSize", "FontFamily", "FontWeight", "FontStyle"]
++    /// Wires that may be present only with their initial value.
++    private static let initials = ["BoxSizing": "CONTENT_BOX", "OverflowX": "VISIBLE", "OverflowY": "VISIBLE"]
++    private static let containerWires = paint.union(["Display", "Position", "Left", "Top", "Width", "Height"])
++    private static let floatWires = paint.union(["Display", "Position", "Float", "Width", "Height"])
++    private static let tailWires = paint.union(["Display", "Position", "Float"])
++}
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidPlan.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidPlan.swift
+index 0862b0ff..3c445610 100644
+--- a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidPlan.swift
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidPlan.swift
+@@ -29,6 +29,8 @@ enum FloatAvoidPlan {
+     static func shape(_ container: IRComponent, containerProperties: [IRProperty]? = nil) -> Shape? {
+         // Wave 57 (L10 U2) — RootFloatForest already proved this pair; nobody else carries the role.
+         if FloatAvoidTextPair.isPair(container) { return FloatAvoidTextPair.shape(container) }
++        // Wave 58 (L8 U1) — one left float, then an inline box of unbreakable text (§9.5 line shortening).
++        if let tail = FloatAvoidInlineTail.shape(container) { return tail }
+         let cp = containerProperties ?? container.properties          // the container's wire
+         let containerBfc = establishesBfc(cp)                           // read once: G2 and §10.6.7
+         // G2 — FloatClearance's attach rule: a composed root or a BFC root, so no outside float intrudes.
+diff --git a/runtimes/swiftui/Tests/StyleConverterRuntimeTests/FloatAvoidInlineTailTests.swift b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/FloatAvoidInlineTailTests.swift
+new file mode 100644
+index 00000000..f5d010ae
+--- /dev/null
++++ b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/FloatAvoidInlineTailTests.swift
+@@ -0,0 +1,66 @@
++//
++//  FloatAvoidInlineTailTests.swift
++//  Wave 58 (lane L8, U1) — pins for FloatAvoidInlineTail: one left float, then
++//  an inline box of unbreakable text, stands on ONE line (CSS 2.1 §9.5). Kotlin
++//  twin: FloatAvoidInlineTailTest.kt. Payloads are VERBATIM wave57-final
++//  documents (key order and spacing aside).
++//
++//  SEEN RED (these tests alone, source restored after): the arm's call dropped
++//  from FloatAvoidPlan.shape → both "first-letter-001" pins.
++//
++
++import XCTest
++@testable import StyleConverterRuntime
++
++final class FloatAvoidInlineTailTests: XCTestCase {
++
++    private func roots(_ doc: String) throws -> [IRComponent] {
++        try JSONDecoder().decode(IRDocument.self, from: Data(doc.utf8)).components
++    }
++
++    func testFirstLetter001SpanIsPlannedBesideTheFloatedLetter() throws {
++        let box = try roots(Self.firstLetter001)[1]
++        let shape = try XCTUnwrap(FloatAvoidPlan.shape(box))
++        XCTAssertEqual(shape.sides, [.left])
++        XCTAssertEqual(shape.floatWidthsPx, [28.0781])
++        XCTAssertEqual(shape.floatHeightsPx, [62.5])
++        XCTAssertEqual(shape.containerWidthPx, 42.1406)
++        XCTAssertTrue(shape.bfcFillsGap)                 // measured in the gap the float leaves
++        XCTAssertTrue(shape.containerIsBfc)              // absolutely positioned: §9.4.1
++    }
++
++    func testFirstLetter001LineStartsAtTheFloatsRightEdge() throws {
++        let shape = try XCTUnwrap(FloatAvoidPlan.shape(try roots(Self.firstLetter001)[1]))
++        // The gap is 42.1406 - 28.0781 = 14.0625, the width of the no-break space at 50 px.
++        XCTAssertEqual(FloatAvoidAutoBfc.usedWidth(containerWidth: 42.1406, floatWidth: 28.0781), 14.0625, accuracy: 1e-9)
++        let plan = FloatAvoidPlan.place(shape, floatWidths: [28.0781], floatHeights: [62.5],
++                                        incomingWidth: 42.1406, bfcHeight: 62.5)
++        XCTAssertEqual(plan.x, [0, 28.0781])
++        XCTAssertEqual(plan.y, [0, 0])                   // before: the span stood at y = 62.5, under the float
++        XCTAssertEqual(plan.height, 62.5)
++    }
++
++    func testBreakableTextKeepsTheOldPath() throws {
++        let breakable = Self.firstLetter001.replacingOccurrences(of: #""text":"\#u{00a0}""#, with: #""text":"a b""#)
++        XCTAssertNotEqual(breakable, Self.firstLetter001)
++        XCTAssertNil(FloatAvoidPlan.shape(try roots(breakable)[1]))
++        XCTAssertTrue(FloatAvoidInlineTail.unbreakable("ab1\u{00a0}"))
++        XCTAssertFalse(FloatAvoidInlineTail.unbreakable("a-b"))
++        XCTAssertFalse(FloatAvoidInlineTail.unbreakable("\u{3042}\u{3042}"))   // ideographs break anywhere
++        XCTAssertFalse(FloatAvoidInlineTail.unbreakable(""))
++    }
++
++    func testFirstLetter002AFloatAloneIsNotThisArm() throws {
++        for root in try roots(Self.firstLetter002) { XCTAssertNil(FloatAvoidInlineTail.shape(root)) }
++    }
++
++    /// css-pseudo/first-letter-001 — a floated first letter, then `<span>&nbsp;</span>`.
++    private static let firstLetter001 = #"""
++{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-pseudo__first-letter-001__0-025","name":"wpt__css-pseudo__first-letter-001__0","properties":[{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":358}},{"type":"Height","data":{"type":"length","px":40}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":16}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":16}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"text":"Test passes if there is a filled green rectangle and no red.","meta":{"sourceTag":"p","role":"ws-after"}},{"id":"wpt__css-pseudo__first-letter-001__1-026","name":"wpt__css-pseudo__first-letter-001__1","properties":[{"type":"FontSize","data":{"px":50,"original":{"type":"length","px":50}}},{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":30}},{"type":"Top","data":{"px":50}},{"type":"Width","data":{"type":"length","px":42.1406}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}]},{"id":"first-letter-001__1__0-027","name":"first-letter-001__1__0","properties":[{"type":"Color","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Float","data":"LEFT"},{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-001__1-026"},"text":"a","meta":{"sourceTag":"data"}},{"id":"first-letter-001__1__1-028","name":"first-letter-001__1__1","properties":[{"type":"Position","data":"STATIC"},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1},"original":{"r":255,"g":255,"b":255}}},{"type":"Display","data":"INLINE"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-001__1-026"},"text":" ","meta":{"sourceTag":"span"}}]}
++"""#
++
++    /// css-pseudo/first-letter-002 — two boxes, each holding only a floated letter.
++    private static let firstLetter002 = #"""
++{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-pseudo__first-letter-002__0-029","name":"wpt__css-pseudo__first-letter-002__0","properties":[{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":358}},{"type":"Height","data":{"type":"length","px":40}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":16}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":16}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"text":"Test passes if there is a filled green rectangle and no red.","meta":{"sourceTag":"p","role":"ws-after"}},{"id":"wpt__css-pseudo__first-letter-002__1-030","name":"wpt__css-pseudo__first-letter-002__1","properties":[{"type":"FontSize","data":{"px":50,"original":{"type":"length","px":50}}},{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":30}},{"type":"Top","data":{"px":50}},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"meta":{"role":"ws-after"}},{"id":"first-letter-002__1__0-031","name":"first-letter-002__1__0","properties":[{"type":"Color","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"Float","data":"LEFT"},{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":{"r":255,"g":0,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-002__1-030"},"text":"a","meta":{"sourceTag":"span"}},{"id":"wpt__css-pseudo__first-letter-002__2-032","name":"wpt__css-pseudo__first-letter-002__2","properties":[{"type":"FontSize","data":{"px":50,"original":{"type":"length","px":50}}},{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":30}},{"type":"Top","data":{"px":50}},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":{"r":0,"g":0,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":{"r":0,"g":0,"b":0,"a":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}]},{"id":"first-letter-002__2__0-033","name":"first-letter-002__2__0","properties":[{"type":"Color","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Float","data":"LEFT"},{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":28.0781}},{"type":"Height","data":{"type":"length","px":62.5}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":0}},{"type":"BorderRightWidth","data":{"px":0}},{"type":"BorderBottomWidth","data":{"px":0}},{"type":"BorderLeftWidth","data":{"px":0}},{"type":"BorderTopStyle","data":"NONE"},{"type":"BorderRightStyle","data":"NONE"},{"type":"BorderBottomStyle","data":"NONE"},{"type":"BorderLeftStyle","data":"NONE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"wpt__css-pseudo__first-letter-002__2-032"},"text":"a","meta":{"sourceTag":"data"}}]}
++"""#
++}

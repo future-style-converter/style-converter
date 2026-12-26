@@ -1,0 +1,27 @@
+{
+  "U1-all-overrides-on-the-wire": {
+    "web": [
+      "wpt__css-cascade__all-prop-001"
+    ],
+    "ios": [
+      "wpt__css-cascade__all-prop-001",
+      "wpt__css-ui__appearance-revert-001.tentative"
+    ],
+    "android": [
+      "wpt__css-cascade__all-prop-001",
+      "wpt__css-ui__appearance-revert-001.tentative"
+    ],
+    "wire": [
+      "wpt__css-cascade__all-prop-001",
+      "wpt__css-ui__appearance-revert-001.tentative"
+    ]
+  },
+  "U2-courier-new": {
+    "web": [],
+    "ios": [
+      "wpt__css-text__hyphens__hyphens-auto-control"
+    ],
+    "android": [],
+    "wire": []
+  }
+}

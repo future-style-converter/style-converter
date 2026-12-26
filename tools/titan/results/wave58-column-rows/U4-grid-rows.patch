@@ -1,0 +1,400 @@
+diff --git a/runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolGridRows.kt b/runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolGridRows.kt
+new file mode 100644
+index 00000000..e4fe63a0
+--- /dev/null
++++ b/runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolGridRows.kt
+@@ -0,0 +1,106 @@
++// Wave 58 lane L4 — a grid in balanced columns breaks between its rows.
++package com.styleconverter.runtime.columns
++
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.remember
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.layout.Layout
++import androidx.compose.ui.unit.Constraints
++import com.styleconverter.runtime.columns.MulticolBoxFlow.Box
++import com.styleconverter.runtime.columns.MulticolBoxFlow.Columns
++import com.styleconverter.runtime.core.ir.IRComponent
++import com.styleconverter.runtime.core.ir.IRProperty
++import com.styleconverter.runtime.core.renderer.ComponentRenderer
++import kotlin.math.ceil
++import kotlin.math.roundToInt
++import kotlinx.serialization.json.JsonArray
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.JsonPrimitive
++import kotlinx.serialization.json.contentOrNull
++import kotlinx.serialization.json.doubleOrNull
++
++/**
++ * css-grid-1 §10: a grid container fragments between its rows. The rows of an
++ * auto-placed grid become one grid each, and the measured rows are balanced as
++ * boxes that stay whole. A row whose content is wider than its `fr` share would
++ * size its tracks alone; that is the one thing the split cannot see.
++ *
++ * SwiftUI twin: MulticolGridRows.swift, same test rows.
++ */
++internal object MulticolGridRows {
++    private val CONTAINER = setOf("ColumnCount", "ColumnGap", "Width", "BackgroundColor")
++    private val GRID = setOf("Display", "GridTemplateColumns", "GridAutoRows", "ColumnGap")
++    private val PLACED = setOf("GridRowStart", "GridRowEnd", "GridColumnEnd", "GridArea", "Order", "Position", "Float")
++
++    /**
++     * One grid per row of the only child of [container], or null when it is
++     * another shape. [inherited] names the text properties in the container's list.
++     */
++    fun of(container: IRComponent, inherited: Set<String>): List<IRComponent>? {
++        val grid = container.children?.singleOrNull() ?: return null
++        if (word(grid.properties, "Display") != "GRID" || container._text != null || container.runs != null ||
++            container.properties.none { it.type == "ColumnCount" } ||
++            container.properties.any { it.type !in CONTAINER && it.type !in inherited } ||
++            grid.properties.any { it.type !in GRID } || grid.pseudos != null) return null
++        // Named lines, `repeat()` and content-sized tracks need the whole grid.
++        val tracks = grid.properties.lastOrNull { it.type == "GridTemplateColumns" }?.data as? JsonArray ?: return null
++        if (tracks.any { t -> (t as? JsonObject)?.keys?.let { it == setOf("fr") || it == setOf("px") } != true }) return null
++        val rows = ArrayList<ArrayList<IRComponent>>()
++        // css-grid-1 §8.5, sparse row flow: a column at or before the last one starts a row.
++        var column = tracks.size + 1
++        for (item in grid.children.orEmpty()) {
++            if (item.properties.any { it.type in PLACED }) return null
++            val start = item.properties.lastOrNull { it.type == "GridColumnStart" }?.let { p ->
++                ((p.data as? JsonObject)?.get("number") as? JsonPrimitive)?.doubleOrNull?.roundToInt()
++                    ?.takeIf { it in 1..tracks.size } ?: return null
++            }
++            if (start ?: column > tracks.size || start != null && start < column) rows += ArrayList<IRComponent>()
++            rows.last() += item
++            column = (start ?: if (column > tracks.size) 1 else column) + 1
++        }
++        if (rows.size < 2) return null
++        return rows.mapIndexed { i, items -> grid.copy(id = "${grid.id}-row$i", children = items) }
++    }
++
++    /** Column and y of every row: contiguous, each whole, the columns as short as possible. */
++    fun slots(heights: List<Double>, count: Int): Pair<List<Pair<Int, Double>>, Double> {
++        val rows = heights.mapIndexed { i, h -> Box(i.toString(), height = h, whole = true) }
++        // One unit per column: x is the column index.
++        val plan = MulticolBoxFlow.plan(Box("root", rows), Columns(count.toDouble(), count))
++        return plan.pieces.map { it.x.roundToInt() to it.y } to plan.heightPx
++    }
++
++    /** [of] for a WPT capture; null everywhere else. */
++    @Composable
++    fun remembered(component: IRComponent, capture: Boolean): List<IRComponent>? = remember(component, capture) {
++        if (capture) of(component, ComponentRenderer.INHERITED_PROPERTY_TYPES) else null
++    }
++
++    @Composable
++    fun Render(container: IRComponent, modifier: Modifier, rows: @Composable () -> Unit) {
++        val config = remember(container) {
++            MulticolCaptureContent.withNormalGap(
++                MultiColumnExtractor.extractMultiColumnConfig(container.properties.map { it.type to it.data }),
++                container, capture = true)
++        }
++        Layout(rows, modifier) { measurables, constraints ->
++            val gap = config.columnGap?.roundToPx() ?: 0
++            val bounded = constraints.hasBoundedWidth
++            val used = if (bounded) MultiColumnApplier.resolveUsedColumns(constraints.maxWidth, config.columnCount ?: 1, gap) else null
++            // Without a width there is one column.
++            // A block-level grid fills its column, or its `fr` tracks shrink to their text.
++            val offered = used?.let { Constraints(minWidth = it.widthPx, maxWidth = it.widthPx) } ?: Constraints()
++            val placeables = measurables.map { it.measure(offered) }
++            val (places, height) = slots(placeables.map { it.height.toDouble() }, used?.count ?: 1)
++            layout(if (bounded) constraints.maxWidth else placeables.maxOfOrNull { it.width } ?: 0,
++                maxOf(constraints.minHeight, ceil(height).toInt())) {
++                placeables.forEachIndexed { i, p ->
++                    p.place(places[i].first * ((used?.widthPx ?: 0) + gap), places[i].second.roundToInt())
++                }
++            }
++        }
++    }
++
++    private fun word(properties: List<IRProperty>, type: String): String? =
++        (properties.lastOrNull { it.type == type }?.data as? JsonPrimitive)?.contentOrNull
++}
+diff --git a/runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt b/runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt
+index f47329aa..56e87259 100644
+--- a/runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt
++++ b/runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt
+@@ -2445,6 +2445,14 @@ object ComponentRenderer {
+                 positioned = { RenderContent(component.copy(children = boxFlow.positioned), textColor, displayConfig) })
+             return
+         }
++        // Wave 58 (L4): a grid in balanced columns breaks between its rows.
++        val gridRows = com.styleconverter.runtime.columns.MulticolGridRows.remembered(component, LocalWptCaptureMode.current)
++        if (gridRows != null) {
++            com.styleconverter.runtime.columns.MulticolGridRows.Render(component, modifier) {
++                RenderContent(component.copy(children = gridRows), textColor, displayConfig)
++            }
++            return
++        }
+         // Empty-container demotion — mirrors the web harness rule in
+         // apps/web-harness/src/sdui/ComponentRenderer.tsx ("Render children
+         // or placeholder" block): a grid/flex container with ZERO children
+diff --git a/runtimes/compose/src/test/java/com/styleconverter/runtime/columns/MulticolGridRowsTest.kt b/runtimes/compose/src/test/java/com/styleconverter/runtime/columns/MulticolGridRowsTest.kt
+new file mode 100644
+index 00000000..101b7ce2
+--- /dev/null
++++ b/runtimes/compose/src/test/java/com/styleconverter/runtime/columns/MulticolGridRowsTest.kt
+@@ -0,0 +1,54 @@
++package com.styleconverter.runtime.columns
++
++import com.styleconverter.runtime.core.ir.IRComponent
++import com.styleconverter.runtime.core.ir.IRDocumentDecoder
++import com.styleconverter.runtime.core.ir.IRProperty
++import com.styleconverter.runtime.core.renderer.ComponentRenderer
++import com.styleconverter.runtime.core.renderer.SlotComposer
++import kotlinx.serialization.json.JsonPrimitive
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertNull
++import org.junit.Test
++
++/** Wave 58 lane L4: a grid in balanced columns. Same rows in MulticolGridRowsTests.swift. */
++class MulticolGridRowsTest {
++
++    /** wpt css-multicol/balance-grid-container, verbatim. */
++    private val document = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-multicol__balance-grid-container__0-081","name":"wpt__css-multicol__balance-grid-container__0","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"LineHeight","data":{"multiplier":1.25,"original":{"type":"number","value":1.25}}},{"type":"FontFamily","data":["sans-serif"]}],"meta":{"role":"body-root"}},{"id":"wpt__css-multicol__balance-grid-container__1-082","name":"wpt__css-multicol__balance-grid-container__1","properties":[{"type":"ColumnCount","data":2},{"type":"Width","data":{"type":"length","px":550}},{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["sans-serif"]},{"type":"LineHeight","data":{"multiplier":1.25,"original":{"type":"number","value":1.25}}}],"meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0-083","name":"balance-grid-container__0__0","properties":[{"type":"Display","data":"GRID"},{"type":"GridTemplateColumns","data":[{"fr":1},{"fr":1}]},{"type":"GridAutoRows","data":["auto"]}],"slot":{"parent":"wpt__css-multicol__balance-grid-container__1-082"}},{"id":"balance-grid-container__0__0__0-084","name":"balance-grid-container__0__0__0","properties":[{"type":"GridColumnStart","data":{"type":"number","number":1}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"ID Number","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__1-085","name":"balance-grid-container__0__0__1","properties":[{"type":"GridColumnStart","data":{"type":"number","number":2}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"01234567890","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__2-086","name":"balance-grid-container__0__0__2","properties":[{"type":"GridColumnStart","data":{"type":"number","number":1}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"Address","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__3-087","name":"balance-grid-container__0__0__3","properties":[{"type":"GridColumnStart","data":{"type":"number","number":2}}],"slot":{"parent":"balance-grid-container__0__0-083"},"meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__3__0-088","name":"balance-grid-container__0__0__3__0","properties":[{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"balance-grid-container__0__0__3-087"},"text":"123 Fake Street London NW1 1AA UK","meta":{"runs":[{"text":"123 Fake Street"},{"child":"balance-grid-container__0__0__3__0__0"},{"text":" London"},{"child":"balance-grid-container__0__0__3__0__1"},{"text":" NW1 1AA"},{"child":"balance-grid-container__0__0__3__0__2"},{"text":" UK"}]}},{"id":"balance-grid-container__0__0__3__0__0-089","name":"balance-grid-container__0__0__3__0__0","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__3__0-088"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"balance-grid-container__0__0__3__0__1-090","name":"balance-grid-container__0__0__3__0__1","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__3__0-088"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"balance-grid-container__0__0__3__0__2-091","name":"balance-grid-container__0__0__3__0__2","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__3__0-088"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"balance-grid-container__0__0__4-092","name":"balance-grid-container__0__0__4","properties":[{"type":"GridColumnStart","data":{"type":"number","number":1}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"Relevant Countries","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__5-093","name":"balance-grid-container__0__0__5","properties":[{"type":"GridColumnStart","data":{"type":"number","number":2}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"Ireland United Kingdom","meta":{"runs":[{"text":"Ireland"},{"child":"balance-grid-container__0__0__5__0"},{"text":" United Kingdom"}]}},{"id":"balance-grid-container__0__0__5__0-094","name":"balance-grid-container__0__0__5__0","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__5-093"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"wpt__css-multicol__balance-grid-container__2-095","name":"wpt__css-multicol__balance-grid-container__2","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["sans-serif"]},{"type":"LineHeight","data":{"multiplier":1.25,"original":{"type":"number","value":1.25}}}],"text":"Some content underneath the details."}]}"""
++
++    private val container: IRComponent
++        get() = SlotComposer.compose(IRDocumentDecoder.decode(document))
++            .first { box -> box.properties.any { it.type == "ColumnCount" } }
++
++    private fun rows(box: IRComponent) = MulticolGridRows.of(box, ComponentRenderer.INHERITED_PROPERTY_TYPES)
++
++    @Test
++    fun `G1 the grid becomes three grids of one row`() {
++        val rows = rows(container)!!
++        assertEquals(listOf("ID Number", "Address", "Relevant Countries"), rows.map { it.children!!.first()._text })
++        assertEquals(listOf(2, 2, 2), rows.map { it.children!!.size })
++        assertEquals(3, rows.map { it.id }.toSet().size)
++    }
++
++    @Test
++    fun `G2 the rows stay whole and in order, the third stands in the second column`() {
++        // Rows of one, four and two 20px lines, as Chrome lays the page out.
++        assertEquals(listOf(0 to 0.0, 0 to 20.0, 1 to 0.0) to 100.0, MulticolGridRows.slots(listOf(20.0, 80.0, 40.0), 2))
++        // The tallest row sets the height when the rest fits beside it.
++        assertEquals(listOf(0 to 0.0, 1 to 0.0, 1 to 20.0) to 80.0, MulticolGridRows.slots(listOf(80.0, 20.0, 40.0), 2))
++        assertEquals(listOf(0 to 0.0, 0 to 30.0, 1 to 0.0, 1 to 30.0) to 60.0,
++            MulticolGridRows.slots(List(4) { 30.0 }, 2))
++    }
++
++    @Test
++    fun `G3 other grids keep the old path`() {
++        val box = container
++        fun grid(vararg extra: Pair<String, String>) = box.copy(children = box.children!!.map { g ->
++            g.copy(properties = g.properties + extra.map { IRProperty(it.first, JsonPrimitive(it.second)) })
++        })
++        assertNull(rows(grid("GridTemplateRows" to "none")))
++        assertNull(rows(grid("GridAutoFlow" to "COLUMN")))
++        assertNull(rows(box.copy(properties = box.properties + IRProperty("ColumnFill", JsonPrimitive("AUTO")))))
++        assertNull(rows(box.copy(properties = box.properties.filter { it.type != "ColumnCount" })))
++    }
++}
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
+index b50a70d0..88ccfadd 100644
+--- a/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
+@@ -836,6 +836,7 @@ public struct ComponentRenderer: View {
+     private var inFlowChildren: [IRComponent] {
+         // Wave 57 (L7 U2): a column strip composes children with their used heights.
+         if let strip = multicolRunStrip { return strip.children }
++        if let rows = multicolGridRows { return rows }
+         let laidOut = (component.children ?? []).filter { !Self.isOutOfFlow($0) }
+         // Wave 57 (L7 U3): absolute boxes of a column at their static place.
+         let flow = wptCaptureMode ? MulticolPositioned.childBoxes(of: component, laidOut) : laidOut
+@@ -1637,6 +1638,11 @@ public struct ComponentRenderer: View {
+                 .environment(\.containingBlockWidth, flow.size.width)
+                 .environment(\.containingBlockHeight, nil)
+                 .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
++        } else if multicolGridRows != nil, let box = multicolBox(style: style) {
++            // Wave 58 (L4): a grid in balanced columns breaks between its rows.
++            MulticolGridRowsLayout(count: box.used.count, gapPx: CGFloat(box.gapPx)) {
++                contentOrPlaceholder(style: style)
++            }
+         } else if let kind = gridKind {
+             // Grid path — LazyVGrid / LazyHGrid / iOS 16 Grid.
+             gridContainer(kind: kind, style: style, gap: gap)
+@@ -3221,6 +3227,9 @@ public struct ComponentRenderer: View {
+         }
+     }
+ 
++    /// Wave 58 (L4) — the rows of the one grid in this multicol container; WPT capture only.
++    private var multicolGridRows: [IRComponent]? { wptCaptureMode ? MulticolGridRows.of(component) : nil }
++
+     private func multicolBoxFlow(style: ComponentStyle) -> MulticolBoxFlowView? {
+         guard let tree = multicolBoxTree,
+               let width = flexContentSize(style: style, vertical: false) ?? containingBlockWidth else { return nil }
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolGridRows.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolGridRows.swift
+new file mode 100644
+index 00000000..f8c9c5c7
+--- /dev/null
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolGridRows.swift
+@@ -0,0 +1,105 @@
++//
++//  MulticolGridRows.swift
++//  StyleEngine/columns — wave 58 lane L4.
++//
++//  css-grid-1 §10: a grid container fragments between its rows. The rows of an
++//  auto-placed grid become one grid each, and the measured rows are balanced as
++//  boxes that stay whole. A row whose content is wider than its `fr` share would
++//  size its tracks alone; that is the one thing the split cannot see. Compose
++//  twin: MulticolGridRows.kt, same test rows.
++//
++
++import SwiftUI
++
++enum MulticolGridRows {
++    private static let container: Set<String> = ["ColumnCount", "ColumnGap", "Width", "BackgroundColor"]
++    private static let grid: Set<String> = ["Display", "GridTemplateColumns", "GridAutoRows", "ColumnGap"]
++    private static let placed: Set<String> = [
++        "GridRowStart", "GridRowEnd", "GridColumnEnd", "GridArea", "Order", "Position", "Float"]
++
++    /// One grid per row of the only child of `box`, or nil when it is another
++    /// shape. `box.properties` are its own declarations.
++    static func of(_ box: IRComponent) -> [IRComponent]? {
++        let types = Set(box.properties.map(\.type))
++        guard types.contains("ColumnCount"), let child = box.children?.first, box.children?.count == 1,
++              types.subtracting(container).isSubset(of: InheritedText.inheritedTypes),
++              box.text == nil, box.meta?.runs == nil,
++              last(child, "Display")?.stringValue == "GRID", child.pseudos == nil,
++              Set(child.properties.map(\.type)).isSubset(of: grid),
++              // Named lines, `repeat()` and content-sized tracks need the whole grid.
++              let tracks = last(child, "GridTemplateColumns")?.arrayValue,
++              tracks.allSatisfy({ isPlainTrack($0) }) else { return nil }
++        var rows: [[IRComponent]] = []
++        // css-grid-1 §8.5, sparse row flow: a column at or before the last one starts a row.
++        var column = tracks.count + 1
++        for item in child.children ?? [] {
++            if item.properties.contains(where: { placed.contains($0.type) }) { return nil }
++            var start: Int?
++            if let line = last(item, "GridColumnStart") {
++                guard let n = line["number"]?.doubleValue, n >= 1, n <= Double(tracks.count) else { return nil }
++                start = Int(n)
++            }
++            let wraps = start.map { $0 < column } ?? (column > tracks.count)
++            if wraps { rows.append([]) }
++            rows[rows.count - 1].append(item)
++            column = (start ?? (wraps ? 1 : column)) + 1
++        }
++        if rows.count < 2 { return nil }
++        return rows.enumerated().map { i, items in
++            IRComponent(id: "\(child.id)-row\(i)", name: child.name, properties: child.properties,
++                        selectors: child.selectors, media: child.media, children: items, slot: child.slot,
++                        text: nil, pseudos: nil, meta: child.meta, variables: child.variables)
++        }
++    }
++
++    /// Column and y of every row: contiguous, each whole, the columns as short as possible.
++    static func slots(_ heights: [Double], count: Int) -> (slots: [(column: Int, y: Double)], height: Double) {
++        let rows = heights.enumerated().map { i, h in MulticolBoxFlow.Box(id: String(i), height: h, whole: true) }
++        // One unit per column: x is the column index.
++        let columns = MulticolBoxFlow.Columns(widthPx: Double(count), count: count)
++        guard let plan = try? MulticolBoxFlow.plan(.init(id: "root", children: rows), in: columns) else {
++            // Whole boxes in balanced columns are never refused.
++            return ([], 0)
++        }
++        return (plan.pieces.map { (Int($0.x.rounded()), $0.y) }, plan.heightPx)
++    }
++
++    private static func last(_ box: IRComponent, _ type: String) -> IRValue? {
++        box.properties.last { $0.type == type }?.data
++    }
++
++    private static func isPlainTrack(_ track: IRValue) -> Bool {
++        guard let keys = track.objectValue?.keys else { return false }
++        return Array(keys) == ["fr"] || Array(keys) == ["px"]
++    }
++}
++
++/// Places the row grids in the columns of their container.
++struct MulticolGridRowsLayout: Layout {
++    let count: Int
++    let gapPx: CGFloat
++
++    private func columnWidth(_ width: CGFloat) -> CGFloat {
++        max(0, (width - gapPx * CGFloat(count - 1)) / CGFloat(count))
++    }
++
++    private func plan(_ width: CGFloat, _ subviews: Subviews) -> (slots: [(column: Int, y: Double)], height: Double) {
++        let offer = ProposedViewSize(width: columnWidth(width), height: nil)
++        return MulticolGridRows.slots(subviews.map { Double($0.sizeThatFits(offer).height) }, count: count)
++    }
++
++    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
++        let width = proposal.replacingUnspecifiedDimensions().width
++        return CGSize(width: width, height: plan(width, subviews).height)
++    }
++
++    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
++        let width = columnWidth(bounds.width)
++        let slots = plan(bounds.width, subviews).slots
++        for (view, slot) in zip(subviews, slots) {
++            let x = bounds.minX + CGFloat(slot.column) * (width + gapPx)
++            view.place(at: CGPoint(x: x, y: bounds.minY + slot.y), anchor: .topLeading,
++                       proposal: ProposedViewSize(width: width, height: nil))
++        }
++    }
++}
+diff --git a/runtimes/swiftui/Tests/StyleConverterRuntimeTests/MulticolGridRowsTests.swift b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/MulticolGridRowsTests.swift
+new file mode 100644
+index 00000000..722d3787
+--- /dev/null
++++ b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/MulticolGridRowsTests.swift
+@@ -0,0 +1,58 @@
++//
++//  MulticolGridRowsTests.swift — wave 58 lane L4: a grid in balanced columns.
++//  Same rows in MulticolGridRowsTest.kt.
++//
++
++import XCTest
++@testable import StyleConverterRuntime
++
++final class MulticolGridRowsTests: XCTestCase {
++    /// wpt css-multicol/balance-grid-container, verbatim.
++    private let document = #"""
++{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-multicol__balance-grid-container__0-081","name":"wpt__css-multicol__balance-grid-container__0","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"LineHeight","data":{"multiplier":1.25,"original":{"type":"number","value":1.25}}},{"type":"FontFamily","data":["sans-serif"]}],"meta":{"role":"body-root"}},{"id":"wpt__css-multicol__balance-grid-container__1-082","name":"wpt__css-multicol__balance-grid-container__1","properties":[{"type":"ColumnCount","data":2},{"type":"Width","data":{"type":"length","px":550}},{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["sans-serif"]},{"type":"LineHeight","data":{"multiplier":1.25,"original":{"type":"number","value":1.25}}}],"meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0-083","name":"balance-grid-container__0__0","properties":[{"type":"Display","data":"GRID"},{"type":"GridTemplateColumns","data":[{"fr":1},{"fr":1}]},{"type":"GridAutoRows","data":["auto"]}],"slot":{"parent":"wpt__css-multicol__balance-grid-container__1-082"}},{"id":"balance-grid-container__0__0__0-084","name":"balance-grid-container__0__0__0","properties":[{"type":"GridColumnStart","data":{"type":"number","number":1}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"ID Number","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__1-085","name":"balance-grid-container__0__0__1","properties":[{"type":"GridColumnStart","data":{"type":"number","number":2}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"01234567890","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__2-086","name":"balance-grid-container__0__0__2","properties":[{"type":"GridColumnStart","data":{"type":"number","number":1}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"Address","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__3-087","name":"balance-grid-container__0__0__3","properties":[{"type":"GridColumnStart","data":{"type":"number","number":2}}],"slot":{"parent":"balance-grid-container__0__0-083"},"meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__3__0-088","name":"balance-grid-container__0__0__3__0","properties":[{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"balance-grid-container__0__0__3-087"},"text":"123 Fake Street London NW1 1AA UK","meta":{"runs":[{"text":"123 Fake Street"},{"child":"balance-grid-container__0__0__3__0__0"},{"text":" London"},{"child":"balance-grid-container__0__0__3__0__1"},{"text":" NW1 1AA"},{"child":"balance-grid-container__0__0__3__0__2"},{"text":" UK"}]}},{"id":"balance-grid-container__0__0__3__0__0-089","name":"balance-grid-container__0__0__3__0__0","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__3__0-088"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"balance-grid-container__0__0__3__0__1-090","name":"balance-grid-container__0__0__3__0__1","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__3__0-088"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"balance-grid-container__0__0__3__0__2-091","name":"balance-grid-container__0__0__3__0__2","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__3__0-088"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"balance-grid-container__0__0__4-092","name":"balance-grid-container__0__0__4","properties":[{"type":"GridColumnStart","data":{"type":"number","number":1}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"Relevant Countries","meta":{"role":"ws-after"}},{"id":"balance-grid-container__0__0__5-093","name":"balance-grid-container__0__0__5","properties":[{"type":"GridColumnStart","data":{"type":"number","number":2}}],"slot":{"parent":"balance-grid-container__0__0-083"},"text":"Ireland United Kingdom","meta":{"runs":[{"text":"Ireland"},{"child":"balance-grid-container__0__0__5__0"},{"text":" United Kingdom"}]}},{"id":"balance-grid-container__0__0__5__0-094","name":"balance-grid-container__0__0__5__0","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"balance-grid-container__0__0__5-093"},"meta":{"sourceTag":"br","role":"line-break"}},{"id":"wpt__css-multicol__balance-grid-container__2-095","name":"wpt__css-multicol__balance-grid-container__2","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["sans-serif"]},{"type":"LineHeight","data":{"multiplier":1.25,"original":{"type":"number","value":1.25}}}],"text":"Some content underneath the details."}]}
++"""#
++
++    private func container() throws -> IRComponent {
++        let roots = try JSONDecoder().decode(IRDocument.self, from: Data(document.utf8)).components
++        return try XCTUnwrap(roots.first { box in box.properties.contains { $0.type == "ColumnCount" } })
++    }
++
++    func testG1TheGridBecomesThreeGridsOfOneRow() throws {
++        let rows = try XCTUnwrap(MulticolGridRows.of(try container()))
++        XCTAssertEqual(rows.map { $0.children?.first?.text }, ["ID Number", "Address", "Relevant Countries"])
++        XCTAssertEqual(rows.map { $0.children?.count }, [2, 2, 2])
++        XCTAssertEqual(Set(rows.map(\.id)).count, 3)
++    }
++
++    func testG2TheRowsStayWholeAndInOrderTheThirdStandsInTheSecondColumn() {
++        func check(_ heights: [Double], _ columns: [Int], _ ys: [Double], _ height: Double, line: UInt = #line) {
++            let (slots, used) = MulticolGridRows.slots(heights, count: 2)
++            XCTAssertEqual(slots.map(\.column), columns, line: line)
++            XCTAssertEqual(slots.map(\.y), ys, line: line)
++            XCTAssertEqual(used, height, line: line)
++        }
++        // Rows of one, four and two 20px lines, as Chrome lays the page out.
++        check([20, 80, 40], [0, 0, 1], [0, 20, 0], 100)
++        // The tallest row sets the height when the rest fits beside it.
++        check([80, 20, 40], [0, 1, 1], [0, 0, 20], 80)
++        check([30, 30, 30, 30], [0, 0, 1, 1], [0, 30, 0, 30], 60)
++    }
++
++    func testG3OtherGridsKeepTheOldPath() throws {
++        let box = try container()
++        func rebuilt(_ c: IRComponent, _ properties: [IRProperty], _ children: [IRComponent]?) -> IRComponent {
++            IRComponent(id: c.id, name: c.name, properties: properties, selectors: nil, media: nil,
++                        children: children, slot: c.slot, text: c.text, pseudos: nil, meta: c.meta)
++        }
++        func grid(_ type: String, _ word: String) -> IRComponent {
++            let extra = IRProperty(type: type, data: .string(word))
++            return rebuilt(box, box.properties, box.children?.map { rebuilt($0, $0.properties + [extra], $0.children) })
++        }
++        XCTAssertNil(MulticolGridRows.of(grid("GridTemplateRows", "none")))
++        XCTAssertNil(MulticolGridRows.of(grid("GridAutoFlow", "COLUMN")))
++        let auto = IRProperty(type: "ColumnFill", data: .string("AUTO"))
++        XCTAssertNil(MulticolGridRows.of(rebuilt(box, box.properties + [auto], box.children)))
++        let bare = box.properties.filter { $0.type != "ColumnCount" }
++        XCTAssertNil(MulticolGridRows.of(rebuilt(box, bare, box.children)))
++    }
++}

@@ -3401,7 +3401,7 @@
   "layer": "harness or reference",
   "cause": "tools/titan/inject-wpt-block.mjs diffWebVsRef: ssimScore comes from computeSsim, which compares brightness only; CSS red (76 of 255) and CSS green (75) have the same brightness. The colour veto computeColorFailed needs the histogram stamp AND a mean colour difference of 2.3 over the whole page; color-recalc web has 0.335, so nothing fires.",
   "causeProven": true,
-  "fix": "Add a veto: fail when the capture has 20 or more strong red pixels (r>200, g<60, b<60) where the reference is not red and the reference itself has no red. It would turn about 157 passes into fails today, so register the rule first and book it apart. Cell list: /private/tmp/claude-501/s/101664060237/scratchpad/w58/audit/b12.settled.json, key redScan.",
+  "fix": "Add a veto: fail when the capture has 20 or more strong red pixels (r>200, g<60, b<60) where the reference is not red and the reference itself has no red. It would turn about 157 passes into fails today, so register the rule first and book it apart. Cell list: $LAB/audit/b12.settled.json, key redScan.",
   "reach": "large",
   "knownItem": "new",
   "id": "A12.1"

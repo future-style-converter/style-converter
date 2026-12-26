@@ -1,0 +1,89 @@
+{
+ "U1-inset-basis": {
+  "web": [],
+  "ios": [
+   "wpt__css-position__position-relative-002",
+   "wpt__css-position__position-relative-008"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U2-contents-position": {
+  "web": [],
+  "ios": [
+   "wpt__css-display__display-contents-oof-001",
+   "wpt__css-display__display-contents-oof-002"
+  ],
+  "android": [
+   "wpt__css-display__display-contents-oof-001",
+   "wpt__css-display__display-contents-oof-002",
+   "wpt__css-display__display-contents-dynamic-fieldset-legend-001",
+   "wpt__css-display__display-contents-dynamic-flex-001-inline",
+   "wpt__css-display__display-contents-dynamic-flex-001-none",
+   "wpt__css-display__display-contents-dynamic-generated-content-fieldset-001",
+   "wpt__css-display__display-contents-fieldset-002",
+   "wpt__css-display__display-contents-first-letter-001",
+   "wpt__css-display__display-contents-first-letter-002",
+   "wpt__css-display__display-contents-first-line-001",
+   "wpt__css-display__display-contents-state-change-001",
+   "wpt__css-display__display-contents-text-inherit-002"
+  ],
+  "wire": []
+ },
+ "U3-lifted-box-start": {
+  "web": [
+   "wpt__CSS2__css21-errata__s-11-1-1b-005"
+  ],
+  "ios": [
+   "wpt__CSS2__css21-errata__s-11-1-1b-005"
+  ],
+  "android": [
+   "wpt__CSS2__css21-errata__s-11-1-1b-005"
+  ],
+  "wire": [
+   "wpt__CSS2__css21-errata__s-11-1-1b-005"
+  ]
+ },
+ "U4-paint-after-lift": {
+  "web": [],
+  "ios": [
+   "wpt__filter-effects__backdrop-filter-fixed-clip",
+   "wpt__filter-effects__backdrop-filter-edge-pixels-2"
+  ],
+  "android": [
+   "wpt__filter-effects__backdrop-filter-fixed-clip",
+   "wpt__filter-effects__backdrop-filter-edge-pixels-2"
+  ],
+  "wire": []
+ },
+ "U5-clip-escape": {
+  "web": [],
+  "ios": [
+   "wpt__css-color__clip-opacity-out-of-flow"
+  ],
+  "android": [
+   "wpt__css-color__clip-opacity-out-of-flow"
+  ],
+  "wire": []
+ },
+ "U6-fixed-in-scroller": {
+  "web": [],
+  "ios": [
+   "wpt__css-position__position-fixed-scroll-nested-fixed"
+  ],
+  "android": [
+   "wpt__css-position__position-fixed-scroll-nested-fixed"
+  ],
+  "wire": []
+ },
+ "U7-static-after-inline-start": {
+  "web": [],
+  "ios": [
+   "wpt__CSS2__abspos__static-inside-inline-002"
+  ],
+  "android": [
+   "wpt__CSS2__abspos__static-inside-inline-002"
+  ],
+  "wire": []
+ }
+}

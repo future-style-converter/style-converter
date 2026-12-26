@@ -1,0 +1,140 @@
+From 5254aec70c3ceab571eb5bcc28b16908f6142a2b Mon Sep 17 00:00:00 2001
+Date: Sat, 26 Dec 2026 02:29:34 +0100
+Subject: [PATCH] wave58/L6 U2-abspos-image-align: SwiftUI aligns an absolute
+ image in its grid area
+
+An image that declares no size had no extent to align with, so every image of
+css-grid/abspos/grid-abspos-staticpos-*-img-* stood at the start edge. Its
+natural size is the extent. Compose measures and was right.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../Renderer/ComponentRenderer.swift          |  3 +-
+ .../grid/AbsposGridStaticPosition.swift       | 30 ++++++++++---
+ .../AbsposGridImageAlignTests.swift           | 43 +++++++++++++++++++
+ 3 files changed, 69 insertions(+), 7 deletions(-)
+ create mode 100644 runtimes/swiftui/Tests/StyleConverterRuntimeTests/AbsposGridImageAlignTests.swift
+
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
+index 5414a8ff..fa3c1b7c 100644
+--- a/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
+@@ -2459,7 +2459,8 @@ public struct ComponentRenderer: View {
+                 parentStyle: style,
+                 // Wave 57 (L11 U5): the child's grid lines pick its area.
+                 containerProperties: resolvedProperties,
+-                childProperties: child.properties)
++                childProperties: child.properties,
++                imageSize: AbsposGridStaticPosition.imageSize(of: child))
+             // Wave-21 wiring hook (lane MULTICOL, B-RC4b) — when THIS
+             // ancestor is a MULTICOL container, an inset-less abspos
+             // following a column-span:all sibling anchors at its
+diff --git a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/AbsposGridStaticPosition.swift b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/AbsposGridStaticPosition.swift
+index cdb80391..36221afc 100644
+--- a/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/AbsposGridStaticPosition.swift
++++ b/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/AbsposGridStaticPosition.swift
+@@ -135,12 +135,13 @@ enum AbsposGridStaticPosition {
+     /// PositionApplier offsets from the padding box, the untouched anchor.
+     ///
+     /// The declared child px is read as the FRAME extent (border-box status
+-    /// quo). A child or container without a definite extent cannot be aligned
+-    /// ahead of measurement (an image has no declared size): it stands at the
+-    /// start edge of its area.
++    /// quo); an image without one passes its own (`imageSize`). A child or
++    /// container without a definite extent cannot be aligned ahead of
++    /// measurement: it stands at the start edge of its area.
+     static func staticOffset(parentStyle: ComponentStyle,
+                              containerProperties: [IRProperty],
+-                             childProperties: [IRProperty]) -> CGSize {
++                             childProperties: [IRProperty],
++                             imageSize: CGSize? = nil) -> CGSize {
+         guard parentStyle.layout7?.display == .grid else { return .zero }
+         let gap = GapApplier.resolve(parentStyle.spacing.gap, context: parentStyle.spacing.context)
+         let plan = AbsposGridArea.plan(container: containerProperties, child: childProperties,
+@@ -150,15 +151,32 @@ enum AbsposGridStaticPosition {
+         // is the right one, and an x offset runs to the left.
+         let mirrored = containerProperties.last(where: { $0.type == "Direction" })?
+             .data.stringValue?.uppercased() == "RTL"
+-        let dx = shift(plan.x, child: exactPx(size.width), mirrored: mirrored,
++        let dx = shift(plan.x, child: exactPx(size.width) ?? imageSize.map { Double($0.width) }, mirrored: mirrored,
+                        content: contentExtent(parentStyle, vertical: false).map(Double.init),
+                        padding: Double(paddingEdge(parentStyle, mirrored ? \.right : \.left)))
+-        let dy = shift(plan.y, child: exactPx(size.height), mirrored: false,
++        let dy = shift(plan.y, child: exactPx(size.height) ?? imageSize.map { Double($0.height) }, mirrored: false,
+                        content: contentExtent(parentStyle, vertical: true).map(Double.init),
+                        padding: Double(paddingStartEdge(parentStyle, top: true)))
+         return CGSize(width: dx, height: dy)
+     }
+ 
++    /// Wave 58 (L6): the border box of an image that declares neither width nor
++    /// height — its natural size within the min / max bounds (CSS 2.1 §10.4)
++    /// plus padding and border. Nil for every other box, and while the picture is
++    /// not there. Without it every image of css-grid/abspos/
++    /// grid-abspos-staticpos-*-img-* stood at the start, whatever its alignment.
++    static func imageSize(of child: IRComponent) -> CGSize? {
++        let sized: Set<String> = ["Width", "Height", "InlineSize", "BlockSize"]
++        guard !child.properties.contains(where: { sized.contains($0.type) }),
++              let facts = InlineBlockAtom.replacedRootFacts(of: child) else { return nil }
++        let style = StyleBuilder.build(from: child.properties)
++        let used = ReplacedImageContent.constrainedAutoContentSize(
++            style: style, intrinsicWidthPx: facts.intrinsicWidthPx,
++            intrinsicHeightPx: facts.intrinsicHeightPx, aspectRatio: facts.aspectRatio)
++        let bands = StyleBuilder.paddingAndBorderBands(style)
++        return CGSize(width: CGFloat(used.widthPx) + bands.h, height: CGFloat(used.heightPx) + bands.v)
++    }
++
+     /// One axis of the shift, from the anchor edge of the padding box.
+     private static func shift(_ axis: AbsposGridArea.Axis, child: Double?, mirrored: Bool,
+                               content: Double?, padding: Double) -> Double {
+diff --git a/runtimes/swiftui/Tests/StyleConverterRuntimeTests/AbsposGridImageAlignTests.swift b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/AbsposGridImageAlignTests.swift
+new file mode 100644
+index 00000000..f0b32a13
+--- /dev/null
++++ b/runtimes/swiftui/Tests/StyleConverterRuntimeTests/AbsposGridImageAlignTests.swift
+@@ -0,0 +1,43 @@
++//
++//  AbsposGridImageAlignTests.swift
++//  Wave 58 (L6) — wire: one cell of css-grid/abspos/
++//  grid-abspos-staticpos-align-self-img-001, a grid with an absolutely
++//  positioned 8x16 image that declares no size.
++//
++
++import XCTest
++import UIKit
++@testable import StyleConverterRuntime
++
++final class AbsposGridImageAlignTests: XCTestCase {
++
++    /// The image's area is rows 4 to 33 of the box: border 1, padding 1, row 2.
++    @MainActor
++    func testTheImageStandsWhereItsAlignmentPutsIt() throws {
++        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
++        defer {
++            DocumentImageRegistry.shared.clear()
++            try? FileManager.default.removeItem(at: dir)
++        }
++        let format = UIGraphicsImageRendererFormat()
++        format.scale = 1
++        let png = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 16), format: format).pngData {
++            UIColor(red: 0, green: 0, blue: 1, alpha: 1).setFill()
++            $0.fill(CGRect(x: 0, y: 0, width: 8, height: 16))
++        }
++        try png.write(to: dir.appendingPathComponent("colors-8x16.png"))
++        DocumentImageRegistry.shared.configure(baseDirectory: dir)
++        // Chrome; `last baseline` falls back to the end. Every row stood at 4 before.
++        for (align, rows) in [("NORMAL", 4...19), ("CENTER", 11...26), ("END", 18...33), ("LAST_BASELINE", 18...33)] {
++            let doc = Self.cell.replacingOccurrences(of: "\"ALIGN\"", with: "\"\(align)\"")
++            let img = try ComposedRaster(try XCTUnwrap(ComposedRaster.roots(doc).first))
++            XCTAssertEqual(img.span(ComposedRaster.blue, column: 8), rows, align)
++            XCTAssertEqual(img.span(ComposedRaster.blue, row: 19), 6...13, align)           // start of its column
++        }
++    }
++
++    private static let cell = #"""
++    {"irVersion":2,"minReaderVersion":2,"components":[{"id":"g","name":"g","properties":[{"type":"Display","data":"GRID"},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":2}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}},{"type":"Position","data":"RELATIVE"},{"type":"Height","data":{"type":"length","px":40}},{"type":"Width","data":{"type":"length","px":22}},{"type":"GridTemplateRows","data":[{"px":2},{"px":30},{"px":2}]},{"type":"GridTemplateColumns","data":[{"px":3},{"px":14},{"px":3}]}]},{"id":"i","name":"i","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"GridRowStart","data":{"type":"number","number":2}},{"type":"GridColumnStart","data":{"type":"number","number":2}},{"type":"GridRowEnd","data":{"type":"number","number":3}},{"type":"GridColumnEnd","data":{"type":"number","number":3}},{"type":"AlignSelf","data":"ALIGN"}],"slot":{"parent":"g"},"meta":{"sourceTag":"img","attrs":{"src":"colors-8x16.png"}}}]}
++    """#
++}
+-- 
+2.51.1
+
