@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.IntSize
  * implement lives in the pure helpers ([BackdropChain], [BackdropSampleGeometry],
  * [BackdropClipGeometry]) so they can be pinned without a device.
  */
-object BackdropPainter {
+internal object BackdropPainter {
 
     private const val TAG = "BackdropPainter"
 
@@ -55,6 +55,11 @@ object BackdropPainter {
         alpha: Float = 1f,
         // The border box's outline when its corners have css-borders-4 shapes; replaces [radii].
         shapedBox: Path? = null,
+        // Wave 59: the frame around the page (BackdropPassCoordinator.framePx).
+        framePx: Int = 0,
+        // Draw node → plate, for a box that is turned, scaled or skewed on the
+        // page; null for one that only moves (the one-to-one route below).
+        mapping: BackdropMapping? = null,
     ) = with(scope) {
         // Border box in px, margin bands already removed by the caller.
         val boxW = box.width
@@ -68,7 +73,9 @@ object BackdropPainter {
         // the border box before filtering, and TileMode.MIRROR (below) supplies
         // everything the Gaussian wants beyond it. See BackdropSampleGeometry's
         // header for the wave-34 measurement that refuted the grow-by-3σ model.
-        val sample = BackdropSampleGeometry.sample(
+        val sample = if (mapping != null) {
+            BackdropWarp.sample(mapping, box, backdrop.width, backdrop.height, framePx)
+        } else BackdropSampleGeometry.sample(
             elemLeft = elemLeftPx,
             elemTop = elemTopPx,
             // Rounded (not truncated) so a fractional layout edge lands on the
@@ -77,6 +84,7 @@ object BackdropPainter {
             elemHeight = Math.round(boxH),
             srcWidth = backdrop.width,
             srcHeight = backdrop.height,
+            framePx = framePx,
         )
         if (sample == null) {
             // No silent fallthrough: a degenerate or off-canvas box draws no
@@ -92,7 +100,11 @@ object BackdropPainter {
         // exit, so nothing leaks into the element's own paint that follows.
         val clip = shapedBox ?: radii?.takeIf { !it.isSquare }
             ?.let { borderBoxPath(it, originX, originY, boxW, boxH) }
-        if (clip != null) {
+        if (mapping != null) {
+            // Turned box: the page's own upright pixels, cut by the turned box.
+            val cut = clip ?: Path().apply { addRect(Rect(originX, originY, originX + boxW, originY + boxH)) }
+            clipPath(cut) { BackdropWarp.draw(this, backdrop, sample, chain, alpha, mapping, box, colorFilterFor(chain)) }
+        } else if (clip != null) {
             clipPath(clip) { drawPatch(this, backdrop, sample, chain, alpha, originX, originY) }
         } else {
             // Square box: the sample IS the border box, so the patch already

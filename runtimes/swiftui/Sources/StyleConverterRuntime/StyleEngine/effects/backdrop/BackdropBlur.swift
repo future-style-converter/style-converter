@@ -92,11 +92,11 @@ enum BackdropBlur {
     ///
     /// A non-positive σ returns the input unchanged (identity blur — the
     /// planner already drops those, this is the defensive second gate).
-    static func blur(_ image: CGImage, sigmaPixels: CGFloat) -> CGImage? {
+    static func blur(_ image: CGImage, sigmaPixels: CGFloat, opaque: Bool = true) -> CGImage? {
         guard sigmaPixels > 0 else { return image }
         let pad = padding(forSigmaPixels: sigmaPixels)
         // Step 1 — grow the crop with mirrored edge pixels.
-        guard let padded = mirrorPad(image, pad: pad) else { return nil }
+        guard let padded = mirrorPad(image, pad: pad, opaque: opaque) else { return nil }
         // Step 2 — Gaussian over the padded image.
         guard let filter = CIFilter(name: "CIGaussianBlur") else { return nil }
         filter.setValue(CIImage(cgImage: padded), forKey: kCIInputImageKey)
@@ -148,13 +148,14 @@ enum BackdropBlur {
     /// (y-up) convention applies identically to all of them and the flip is
     /// taken about each tile's own centre. Whether the grid index counts up
     /// or down is therefore immaterial — the parity pattern is symmetric.
-    static func mirrorPad(_ image: CGImage, pad: Int) -> CGImage? {
+    static func mirrorPad(_ image: CGImage, pad: Int, opaque: Bool = true) -> CGImage? {
         let w = image.width, h = image.height
         // Degenerate source — nothing to mirror from.
         guard w > 0, h > 0, pad > 0 else { return image }
         guard let ctx = BackdropImageOps.workingContext(like: image,
                                                         width: w + 2 * pad,
-                                                        height: h + 2 * pad)
+                                                        height: h + 2 * pad,
+                                                        opaque: opaque)
         else { return nil }
         // Nearest-neighbour: every draw is 1:1 (possibly flipped), never
         // resampled, so interpolation could only blur the copy.

@@ -364,6 +364,9 @@ object StyleApplier {
                 .LineHeightNormal.isDeclaredNormal(properties),
             backfaceAncestry = backfaceAncestry,
             perspective = perspective,
+            // Only a document in the two-pass backdrop render asks (BackdropRoot).
+            isBackdropRoot = com.styleconverter.runtime.effects.backdrop.BackdropPassCoordinator.current.enabled &&
+                com.styleconverter.runtime.effects.backdrop.BackdropRoot.establishes(pairs, config.effects),
         )
     }
 
@@ -493,6 +496,8 @@ object StyleApplier {
         // Wave 58 (L32 U2) — the parent's `perspective` and this element's own.
         perspective: com.styleconverter.runtime.transforms.ParentPerspective.Link =
             com.styleconverter.runtime.transforms.ParentPerspective.Link.NONE,
+        // Wave 59 (L4) — see EffectsFacade.apply.
+        isBackdropRoot: Boolean = false,
     ): Modifier {
         var result = modifier
 
@@ -604,8 +609,10 @@ object StyleApplier {
         //    the frozen ref. Zero for every unpositioned element.
         //    Wave 58 (L24 U3): and it holds the margins, so the origin is
         //    taken back to the border box (TransformMarginBox).
+        //    Wave 59 (L4): a `width` above 100% is painted wider than the node.
+        val widthFactor = com.styleconverter.runtime.sizing.PercentWidthOverflow.factor(config.layout.sizing)
         val (transforms, pivotShift) = com.styleconverter.runtime.transforms.TransformMarginBox.conjugate(
-            config.transforms,
+            com.styleconverter.runtime.sizing.PercentWidthOverflow.conjugate(config.transforms, widthFactor),
             com.styleconverter.runtime.layout.position.PositionApplier.resolvedOffset(config.layout.position),
             // Read only for a transformed element; the context measures text.
             margins = if (!config.transforms.hasTransform) com.styleconverter.runtime.spacing.MarginInsets.NONE
@@ -615,6 +622,14 @@ object StyleApplier {
                 else com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.exactBorderBoxWidth(
                     config.layout.sizing, buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal)),
         )
+        //    Wave 59 (L4): the backdrop of a transformed element is measured
+        //    from outside its transform, so the reader is chained first.
+        val backdropSlot = com.styleconverter.runtime.effects.backdrop.BackdropSlot
+            .of(config.effects.filters, transforms, pivotShift, widthFactor) {
+                com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.exactBorderBoxWidth(
+                    config.layout.sizing, buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal))
+            }
+        if (backdropSlot != null && backdropSlot.isOutside) result = backdropSlot.track(result)
         //    Wave 58 (L32 U2): a 3D transform under the parent's `perspective`
         //    is projected through it (css-transforms-2 §8); null otherwise.
         result = perspective.applyChild(result, transforms, pivotShift)
@@ -734,6 +749,8 @@ object StyleApplier {
             // margin step used the real value (WPT clip-path-ellipse-006
             // then clipped a zero-height border box and rendered empty).
             collapsed = collapsedMargin,
+            backdropSlot = backdropSlot,
+            isBackdropRoot = isBackdropRoot,
         )
 
         // 3.5. Mask — applied INSIDE EffectsFacade.apply (step 3), which

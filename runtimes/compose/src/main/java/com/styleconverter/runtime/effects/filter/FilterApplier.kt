@@ -331,6 +331,8 @@ object FilterApplier {
         // measured failure it repairs.
         positionOffset: androidx.compose.ui.unit.DpOffset =
             androidx.compose.ui.unit.DpOffset.Zero,
+        // Wave 59 — see BackdropSlot; null outside the two-pass render.
+        trackedSlot: com.styleconverter.runtime.effects.backdrop.BackdropSlot? = null,
     ): Modifier {
         // Gate 0 — `backdrop-filter` absent entirely. Cheapest possible out,
         // and the reason every non-backdrop element pays nothing for this lane.
@@ -382,6 +384,7 @@ object FilterApplier {
             marginInsets = marginInsets,
             positionOffset = positionOffset,
             elementAlpha = elementAlpha,
+            trackedSlot = trackedSlot,
         )
     }
 

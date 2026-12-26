@@ -45,6 +45,10 @@ struct BackdropApplier: ViewModifier {
 
     /// The ambient pass. Default `.disabled` — see BackdropPass.swift.
     @Environment(\.backdropPass) private var pass
+    /// The band around the page on this canvas (0 without one).
+    @Environment(\.backdropPageFrame) private var pageFrame
+    /// The picture of the nearest backdrop root above, nil for the page.
+    @Environment(\.backdropRootAbove) private var rootAbove
 
     func body(content: Content) -> some View {
         // Disclosure first: a chain this lane cannot fully execute is
@@ -76,41 +80,23 @@ struct BackdropApplier: ViewModifier {
         }
     }
 
-    /// The filtered crop, positioned in the element's own coordinate space.
+    /// The filtered backdrop, drawn where it was on the page.
     @ViewBuilder
-    private func backplate(_ plate: BackdropPlate) -> some View {
-        GeometryReader { geo in
-            // The element's border box IN THE PLATE'S OWN SPACE — the
-            // canvas coordinate space stamped by `backdropCanvasRoot()`.
-            // `.background` content is laid out in the element's frame, so
-            // this frame is the element's border box. (Unlike Compose, the
-            // margin modifier is attached OUTSIDE this one in StyleBuilder's
-            // chain, so no margin band has to be subtracted here.)
-            let box = geo.frame(in: .named(BackdropCanvas.spaceName))
-            // Crop the BORDER BOX → filter → keep. No σ term: filter-effects-2
-            // §2 clips the backdrop to the border box before filtering, and
-            // BackdropBlur's mirror band supplies whatever the Gaussian wants
-            // beyond it (see BackdropSampleGeometry's header for the wave-34
-            // measurement). Any step returning nil (off-canvas element,
-            // CoreGraphics/CoreImage refusing the buffer) means NO backplate is
-            // drawn, i.e. the pre-lane rendering — never a partial one.
-            if let crop = BackdropImageOps.crop(plate, elementFrame: box),
-               let filtered = BackdropImageOps.filtered(crop,
-                                                        ops: plan.ops,
-                                                        scale: plate.scale) {
-                // `decorative:` — no accessibility label: this is a
-                // re-render of pixels already on screen, not new content.
-                // The plate scale makes the CGImage's natural size land in
-                // points; `.resizable()` + the explicit frame pin it to the
-                // crop's exact point rect regardless.
-                Image(decorative: filtered, scale: plate.scale)
-                    .resizable()
-                    .frame(width: crop.localRect.width,
-                           height: crop.localRect.height)
-                    // Offset is non-zero only when the border box overhangs
-                    // the canvas and the crop had to be clamped; the
-                    // uncovered strip stays unpainted rather than smeared.
-                    .offset(x: crop.localRect.minX, y: crop.localRect.minY)
+    private func backplate(_ page: BackdropPlate) -> some View {
+        // The nearest backdrop root's own picture, else the page.
+        let plate = rootAbove ?? page
+        // `.background` content is laid out in the element's frame, so the
+        // corners read here are the corners of its border box, in the plate's
+        // own space. (Unlike Compose, the margin modifier is attached OUTSIDE
+        // this one in StyleBuilder's chain, so no margin band has to be
+        // subtracted here.)
+        BackdropCornerReader(space: plate.spaceName) { mapping, size in
+            if let mapping {
+                if mapping.onlyMoves(size) {
+                    straight(plate, at: mapping.map(.zero) ?? .zero, size: size)
+                } else {
+                    warped(plate, mapping: mapping, size: size)
+                }
             }
         }
         // Rounded border box — same Shape the element's own background and
@@ -125,6 +111,54 @@ struct BackdropApplier: ViewModifier {
         // interactive surface — keep it out of hit-testing so it cannot
         // shadow the element's own content in a live host.
         .allowsHitTesting(false)
+    }
+
+    /// Crop the BORDER BOX → filter → keep. No σ term: filter-effects-2 §2
+    /// clips the backdrop to the border box before filtering, and
+    /// BackdropBlur's mirror band supplies whatever the Gaussian wants beyond
+    /// it (see BackdropSampleGeometry's header for the wave-34 measurement).
+    /// Any step returning nil (off-canvas element, CoreGraphics/CoreImage
+    /// refusing the buffer) means NO backplate is drawn — never a partial one.
+    @ViewBuilder
+    private func straight(_ plate: BackdropPlate, at corner: CGPoint, size: CGSize) -> some View {
+        let box = CGRect(x: corner.x + plate.origin.x, y: corner.y + plate.origin.y,
+                         width: size.width, height: size.height)
+        if let crop = BackdropImageOps.crop(plate, elementFrame: box, pageFrame: pageFrame),
+           let filtered = BackdropImageOps.filtered(crop, ops: plan.ops, scale: plate.scale,
+                                                    opaque: plate.opaque) {
+            picture(filtered, plate.scale, crop.localRect)
+        }
+    }
+
+    /// Wave 59: a turned, scaled or skewed box. The page is read under the
+    /// upright bounds of the box and filtered as it stands; the inverse of the
+    /// box's mapping undoes the transform around this view, so nothing of the
+    /// page turns. The clip below is the turned box. Twin: BackdropWarp.kt.
+    @ViewBuilder
+    private func warped(_ plate: BackdropPlate, mapping: BackdropMapping, size: CGSize) -> some View {
+        if let bounds = mapping.bounds(size), let back = mapping.inverse(),
+           let crop = BackdropImageOps.crop(plate,
+                                            elementFrame: bounds.offsetBy(dx: plate.origin.x, dy: plate.origin.y),
+                                            pageFrame: pageFrame),
+           // A blur length belongs to the box, so it grows with the box on the page.
+           let filtered = BackdropImageOps.filtered(crop, ops: plan.ops,
+                                                    scale: plate.scale * mapping.lengthScale(size),
+                                                    opaque: plate.opaque) {
+            picture(filtered, plate.scale, crop.localRect.offsetBy(dx: bounds.minX, dy: bounds.minY))
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+                .projectionEffect(back.projection)
+        }
+    }
+
+    /// `decorative:` — no accessibility label: this is a re-render of pixels
+    /// already on screen, not new content. The offset is non-zero only when the
+    /// box overhangs the page and the crop had to be cut; the uncovered strip
+    /// stays unpainted rather than smeared.
+    private func picture(_ image: CGImage, _ scale: CGFloat, _ rect: CGRect) -> some View {
+        Image(decorative: image, scale: scale)
+            .resizable()
+            .frame(width: rect.width, height: rect.height)
+            .offset(x: rect.minX, y: rect.minY)
     }
 }
 
