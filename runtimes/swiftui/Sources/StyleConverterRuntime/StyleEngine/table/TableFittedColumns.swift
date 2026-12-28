@@ -26,6 +26,8 @@ enum TableFittedColumns {
         var line = 0.0
         /// The width comes from a declaration in px.
         var fixed = false
+        /// That declaration, before the least width raised it (`table-layout: fixed` goes below it).
+        var declared = 0.0
         /// `width: 30%` as 30.
         var percent: Double?
         /// What the cell's `width` does not count: padding and borders, of a content box.

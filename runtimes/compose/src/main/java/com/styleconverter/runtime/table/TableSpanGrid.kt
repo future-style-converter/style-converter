@@ -29,6 +29,7 @@ object TableSpanGrid {
         val rowSpan: Int, val colSpan: Int,     // clamped to the table
         val fixedWidth: Boolean,                // declares a px width: its column does not take spare room
         val percent: Double? = null,            // `width: 30%` as 30
+        val leastHeight: Double = 0.0,          // its declared height with its edges, px: a least height of the row (§17.5.3)
     )
 
     /** The slot table of HTML §4.9.12. [tableWidth] is the declared px width, if any. */
@@ -42,6 +43,10 @@ object TableSpanGrid {
         val fills: Boolean = false,
         /** The table says or inherits `white-space: nowrap` or `pre`; its rows and cells inherit it. */
         val noWrap: Boolean = false,
+        /** The table says or inherits `word-break: break-all` or `overflow-wrap: anywhere` (TableLeastWidths.anywhere). */
+        val anywhere: Boolean = false,
+        /** `table-layout: fixed` with a width that only the layout knows (TableFixedColumns). */
+        val fixedLayout: Boolean = false,
     )
 
     /** HTML §4.9.11: a colspan above 1000 counts as 1000. */
@@ -67,8 +72,19 @@ object TableSpanGrid {
     }
 
     /** A box the slot table can take as it stands: in flow, with no paint or size of its own. */
+    /** Wave 60: a row or a group has no margin and no padding (CSS 2.1 §8.3, §8.4) and,
+     *  without a size, nothing for `box-sizing` to act on. `* { box-sizing; margin: 0;
+     *  padding: 0 }` puts all three on every row of a page. */
     private fun isPlainTrack(c: IRComponent) =
-        c.properties.all { it.type == "Display" } && c.selectors.isEmpty() && c.media.isEmpty()
+        c.properties.all { p -> p.type == "Display" || com.styleconverter.runtime.typography.inline.InertInitialValue.isBoxSizing(p) ||
+            p.type.startsWith("Margin") || p.type.startsWith("Padding") || paintsNothing(p) } && c.selectors.isEmpty() && c.media.isEmpty()
+
+    /** Counters are in the text of the generated boxes already; the others say how a page breaks or a pointer looks. */
+    private val NO_PAINT = setOf("CounterReset", "CounterIncrement", "CounterSet", "Cursor", "BreakInside", "BreakBefore", "BreakAfter",
+        "PageBreakInside", "PageBreakBefore", "PageBreakAfter", "UserSelect", "PointerEvents", "TouchAction")
+
+    /** Does this declaration of a row, a group or a column leave the picture as it is? A change over time paints nothing by itself. */
+    internal fun paintsNothing(p: IRProperty): Boolean = p.type in NO_PAINT || p.type.startsWith("Transition")
 
     /**
      * An out-of-flow or floated "cell" is no cell (CSS 2.1 §9.7); an image or a
@@ -83,12 +99,14 @@ object TableSpanGrid {
      *  [inherited]: what the table hands down to its children, its own declarations and those above it. */
     fun of(table: IRComponent, inherited: List<IRProperty> = emptyList()): Grid? {
         val resolved = CollapsedBorderConflict.isResolved(table)
-        val grid = slots(TableRowStyles.onCells(table), ::isPlainTrack) ?: return null
+        // Wave 60: TableSpanLayout places from the right side then (§17.5).
+        val grid = slots(TableRowStyles.onCells(table), ::isPlainTrack, rightToLeft = true) ?: return null
         // Equal collapsed borders overlap between the rows; resolve() took the tables of text.
-        if (!resolved && !hasSpan(grid) &&
+        if (!resolved && !hasSpan(grid) && keyword(table, "Direction") != "RTL" &&
             !(TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlapPx(table) == 0.0)) return null
-        return grid.copy(resolved = resolved, fills = percentage(widthOf(table)) != null,
-            noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)))
+        return grid.copy(resolved = resolved, fixedLayout = TableFixedColumns.holds(table), fills = percentage(widthOf(table)) != null,
+            noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)),
+            anywhere = TableLeastWidths.anywhere(table.properties, TableLeastWidths.anywhere(inherited, false)))
     }
 
     /** The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number. */
@@ -102,6 +120,22 @@ object TableSpanGrid {
     /** The logical sizes, whose percentage is a bare number on the wire. */
     private val BARE_PERCENT = setOf("InlineSize", "BlockSize")
 
+    /**
+     * Wave 60: `height` on a cell is a least height of its row, and the content stands in it by
+     * `vertical-align` (§17.5.3). null: no such height, or a child counts a percentage from it, and
+     * the content keeps the height itself.
+     */
+    internal fun leastHeight(c: IRComponent): Double? {
+        val px = ValueExtractors.extractDp(c.properties.lastOrNull { it.type == "Height" }?.data)?.value?.toDouble() ?: return null
+        if (c.children.orEmpty().any { k -> k.properties.any { it.type in HEIGHTS && percentage(it) != null } }) return null
+        if (keyword(c, "BoxSizing") == "BORDER_BOX") return px
+        fun edge(type: String) = ValueExtractors.extractDp(c.properties.lastOrNull { it.type == type }?.data)?.value?.toDouble() ?: 0.0
+        return px + listOf("Top", "Bottom").sumOf { s ->
+            edge("Padding$s") + if ((keyword(c, "Border${s}Style") ?: "NONE") == "NONE") 0.0 else edge("Border${s}Width") }
+    }
+
+    private val HEIGHTS = setOf("Height", "MinHeight", "MaxHeight")
+
     private fun widthOf(c: IRComponent) = c.properties.lastOrNull { it.type == "Width" || it.type == "InlineSize" }
 
     /** Does a cell of [grid] cover more than one slot? */
@@ -111,11 +145,11 @@ object TableSpanGrid {
      * The slot table of any horizontal table whose rows, groups and columns
      * [accepts] takes; null for every other shape.
      */
-    fun slots(table: IRComponent, accepts: (IRComponent) -> Boolean): Grid? {
+    fun slots(table: IRComponent, accepts: (IRComponent) -> Boolean, rightToLeft: Boolean = false): Grid? {
         val children = table.children ?: return null
         if (role(table) != TableBoxTree.Role.TABLE) return null
         // Mirrored or sideways tracks are not modelled here.
-        if (keyword(table, "Direction") == "RTL" ||
+        if (keyword(table, "Direction") == "RTL" && !rightToLeft ||
             (keyword(table, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB") return null
         val rows = mutableListOf<IRComponent>()
         val groupEnd = mutableListOf<Int>()                             // per row: one past its group's last row
@@ -153,7 +187,7 @@ object TableSpanGrid {
                 val cs = span(cell.attrs?.colspan, zero = 1)
                 val rs = minOf(span(cell.attrs?.rowspan, zero = MAX_SPAN), groupEnd[r] - r)
                 for (y in r until r + rs) for (x in c until c + cs) taken += y to x
-                cells += Cell(cell, r, c, rs, cs, widthPx(cell) != null, percentage(widthOf(cell)))
+                cells += Cell(cell, r, c, rs, cs, widthPx(cell) != null, percentage(widthOf(cell)), leastHeight(cell) ?: 0.0)
                 c += cs
             }
         }
@@ -221,9 +255,13 @@ object TableSpanGrid {
      * The cell as its content layer: a cell is as high as its row (§17.5.3), but
      * its content is measured before the row height is known. So the background
      * and the borders are painted by a box behind it that gets the final size,
-     * and the content keeps only their room.
+     * and the content keeps only their room. [tracksKnowHeights]: the rows count the declared height
+     * themselves; the table whose lines run down measures its cells with it (VerticalTableLayout).
      */
-    fun contentLayer(cell: IRComponent): IRComponent = cell.copy(
+    fun contentLayer(source: IRComponent, tracksKnowHeights: Boolean = true): IRComponent = contentOf(
+        if (!tracksKnowHeights || leastHeight(source) == null) source else source.copy(properties = source.properties.filterNot { it.type == "Height" }))
+
+    private fun contentOf(cell: IRComponent): IRComponent = cell.copy(
         // Wave 58: an inset shadow lies on the background too (css-backgrounds-3 §6.1).
         properties = cell.properties.filterNot {
             // A percentage of the table is the column's width already (wave 59).
@@ -247,7 +285,7 @@ object TableSpanGrid {
 
     private val SIZES = setOf("Width", "InlineSize", "Height", "BlockSize", "MinHeight", "MaxHeight")
 
-    private val FULL = kotlinx.serialization.json.buildJsonObject {
+    internal val FULL = kotlinx.serialization.json.buildJsonObject {
         put("type", JsonPrimitive("percentage"))
         put("value", JsonPrimitive(100))
     }

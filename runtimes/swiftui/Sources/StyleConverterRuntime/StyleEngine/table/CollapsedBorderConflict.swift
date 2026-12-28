@@ -101,15 +101,16 @@ enum CollapsedBorderConflict {
         return c.properties.allSatisfy { p in
             let word = ValueExtractors.normalize(ValueExtractors.extractKeyword(p.data))
             switch p.type {
-            case "Width", "Height": return sized                          // a baked copy of what the cells say
-            case "Position": return word == "STATIC"
+            case "Width", "Height": return sized || TableTrackSizes.isTrackSize(p, of: c)
+                                                                          // else                          // a baked copy of what the cells say
+            case "Position": return word == "STATIC" || TrackPaintsNothing.holds(p, on: c)
             case "OverflowX", "OverflowY": return word == "VISIBLE"
             case "BackgroundColor":
                 if case .srgb(_, _, _, let alpha) = extractColor(p.data) { return alpha == 0 }
                 return false                                              // not surely transparent
             // Neither padding nor margin applies to these boxes (§8.3, §8.4).
-            default: return borderTypes.contains(p.type) || p.type.hasPrefix("Padding") || p.type.hasPrefix("Margin")
-                || ["Display", "BoxSizing", "WillChange", "VerticalAlign"].contains(p.type)
+            default: return borderTypes.contains(p.type) || InertInitialValue.isBoxSizing(p) || p.type.hasPrefix("Padding") || p.type.hasPrefix("Margin")
+                || ["Display", "BoxSizing", "WillChange", "VerticalAlign"].contains(p.type) || TrackPaintsNothing.holds(p, on: c)
             }
         }
     }
@@ -126,7 +127,8 @@ enum CollapsedBorderConflict {
         // One border everywhere and no span: the overlap draws that already, unless the
         // columns have to be found (wave 59).
         let spans = grid.cells.contains { $0.rowSpan > 1 || $0.colSpan > 1 }
-        if !spans, !TableSharedColumns.fromText(table, grid), CollapsedTableGeometry.overlap(properties: table.properties, sourceTag: table.meta?.sourceTag,
+        // The overlap knows no mirrored columns.
+        if !spans, !TableSpanGrid.isMirrored(table), !TableSharedColumns.fromText(table, grid), CollapsedTableGeometry.overlap(properties: table.properties, sourceTag: table.meta?.sourceTag,
                                                   children: table.children) != nil { return nil }
         // A baked `0px none` is no frame.
         let framed = Side.allCases.contains { side in edge(table, side).map { $0.px > 0 && $0.style != "NONE" } ?? false }
@@ -153,11 +155,21 @@ enum CollapsedBorderConflict {
         let lefts = Set(grid.cells.filter { $0.col == 0 }.compactMap { resolved[$0.component.id]?[.left]?.px })
         let tops = Set(grid.cells.filter { $0.row == 0 }.compactMap { resolved[$0.component.id]?[.top]?.px })
         guard lefts.count <= 1, tops.count <= 1 else { return nil }
+        // Wave 60: in a right-to-left table the first column is the right one (CSS 2.1 §17.5), and what the grid calls
+        // the left line of a cell is drawn on its right side.
+        if TableSpanGrid.isMirrored(table) {
+            resolved = resolved.mapValues { edges in
+                Dictionary(uniqueKeysWithValues: edges.map { side, edge in (side == .left ? .right : side == .right ? .left : side, edge) })
+            }
+        }
         let kept = table.properties.filter { !borderTypes.contains($0.type) && !spacingTypes.contains($0.type) }
         let zero = IRProperty(type: "BorderSpacing", data: .object([
             "type": .string("single"), "px": .double(0), "lines": .string("resolved")]))
-        let boxes = (table.children ?? []).filter {                                      // a column has no box (§17.2)
+        // A column has no box (§17.2), but its width counts, and then the place of every other column counts, too.
+        let sized = (table.children ?? []).contains(where: TableTrackSizes.sizesColumns)
+        let boxes = (table.children ?? []).filter {
             TableBoxTree.roleOf($0.properties, sourceTag: $0.meta?.sourceTag) != .none
+                || sized && TableBoxTree.generatesNoBoxes($0.meta?.sourceTag)
         }
         return table.with(properties: kept + [zero],
                           children: boxes.map { withBorders($0, resolved, align: nil) })
@@ -209,7 +221,7 @@ enum CollapsedBorderConflict {
                                     align: IRProperty?) -> IRComponent {
         let own = box.properties.last(where: { $0.type == "VerticalAlign" }) ?? align
         guard let edges = resolved[box.id] else {
-            return box.with(properties: box.properties.filter { $0.type == "Display" },
+            return box.with(properties: box.properties.filter { $0.type == "Display" || TableTrackSizes.isTrackSize($0, of: box) },
                             children: box.children?.map { withBorders($0, resolved, align: own) })
         }
         var props = box.properties.filter { !borderTypes.contains($0.type) && $0.type != "VerticalAlign" }

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mira Okonsen - Curriculum Vitae</title>
+<style>
+  :root { --accent: #1f6f78; --ink: #24292f; --soft: #eef4f5; --gap: 1rem; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; line-height: 1.45; color: var(--ink); background: #dfe3e6; }
+  h1, h2, h3, p { margin-top: 0; }
+  a { color: var(--accent); }
+  .cv { max-width: 800px; margin: 0 auto; background: #fff; display: grid; grid-template-columns: 36% 1fr; }
+  .cv__side { background: var(--soft); padding: var(--gap) 0.75rem; }
+  .cv__main { padding: var(--gap) 0.875rem; }
+  .cv__photo { display: block; width: 80px; height: 80px; margin: 0 auto 0.75rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
+  .cv__name { font-size: 1.6rem; line-height: 1.15; margin-bottom: 0.25rem; }
+  .cv__role { color: var(--accent); font-weight: 600; margin-bottom: 1rem; }
+  .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 0.25rem; margin-bottom: 0.625rem; }
+  .contact { list-style: none; margin: 0 0 1.25rem; padding: 0; overflow-wrap: break-word; font-size: 0.9em; }
+  .contact li { margin-bottom: 0.35rem; }
+  .skill { margin-bottom: 0.625rem; }
+  .skill__name { display: block; margin-bottom: 0.2rem; }
+  .skill__bar { height: 6px; background: #cfdfe2; border-radius: 3px; overflow: hidden; }
+  .skill__fill { display: block; height: 100%; background: var(--accent); }
+  .job { margin-bottom: 1rem; }
+  .job__title { font-size: 1rem; margin-bottom: 0.1rem; }
+  .job__meta { color: #6a737d; font-size: 0.85rem; margin-bottom: 0.35rem; }
+  .job ul { margin: 0; padding-left: 1.1rem; }
+  .job li { margin-bottom: 0.2rem; }
+  @media (max-width: 340px) {
+    .cv { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="cv">
+  <aside class="cv__side">
+    <img class="cv__photo" src="support/avatar.png" alt="Portrait of Mira Okonsen">
+    <h2 class="section-title">Contact</h2>
+    <ul class="contact">
+      <li><a href="#">mira@example.org</a></li>
+      <li>+00 555 0134</li>
+      <li>Northbridge</li>
+    </ul>
+    <h2 class="section-title">Skills</h2>
+    <div class="skill">
+      <span class="skill__name">Survey design</span>
+      <div class="skill__bar"><span class="skill__fill" style="width: 90%"></span></div>
+    </div>
+    <div class="skill">
+      <span class="skill__name">GIS mapping</span>
+      <div class="skill__bar"><span class="skill__fill" style="width: 75%"></span></div>
+    </div>
+    <div class="skill">
+      <span class="skill__name">Statistics</span>
+      <div class="skill__bar"><span class="skill__fill" style="width: 70%"></span></div>
+    </div>
+    <div class="skill">
+      <span class="skill__name">Report writing</span>
+      <div class="skill__bar"><span class="skill__fill" style="width: 85%"></span></div>
+    </div>
+    <div class="skill">
+      <span class="skill__name">Python</span>
+      <div class="skill__bar"><span class="skill__fill" style="width: 45%"></span></div>
+    </div>
+    <h2 class="section-title">Languages</h2>
+    <p>English (native)<br>Portuguese (fluent)<br>French (basic)</p>
+  </aside>
+  <main class="cv__main">
+    <h1 class="cv__name">Mira Okonsen</h1>
+    <p class="cv__role">Environmental field scientist</p>
+    <h2 class="section-title">Profile</h2>
+    <p>Seven years of river and wetland monitoring. I like <em>clear data</em>, tidy notebooks and reports that people actually read.</p>
+    <h2 class="section-title">Experience</h2>
+    <article class="job">
+      <h3 class="job__title">Senior field officer</h3>
+      <p class="job__meta">Estuary Trust &middot; 2022 to now</p>
+      <ul>
+        <li>Lead a team of four on monthly water sampling.</li>
+        <li>Moved records from paper to a shared database.</li>
+        <li>Wrote the five-year plan for the salt marsh.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <h3 class="job__title">Research assistant</h3>
+      <p class="job__meta">Hill Catchment Project &middot; 2019 to 2022</p>
+      <ul>
+        <li>Mapped 60 km of streams and culverts.</li>
+        <li>Trained volunteers in <strong>safe sampling</strong>.</li>
+      </ul>
+    </article>
+    <h2 class="section-title">Education</h2>
+    <article class="job">
+      <h3 class="job__title">MSc Freshwater Ecology</h3>
+      <p class="job__meta">2018 to 2019 &middot; Distinction</p>
+    </article>
+    <article class="job">
+      <h3 class="job__title">BSc Geography</h3>
+      <p class="job__meta">2015 to 2018</p>
+    </article>
+  </main>
+</div>
+</body>
+</html>

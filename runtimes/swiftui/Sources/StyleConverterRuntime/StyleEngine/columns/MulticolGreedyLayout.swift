@@ -55,6 +55,12 @@ struct MulticolGreedyLayout: Layout {
     /// greedy branch never reads it, so the default false — and every
     /// dark-stage caller — stays byte-identical to wave-42.
     var discardOverflow: Bool = false
+    /// Wave 60: no box may be cut, so they fill the columns in order (MulticolWholeBoxes).
+    var wholeBoxes = false
+    /// The margins their heights begin with (MulticolWholeBoxes.leads).
+    var wholeLeads: [Double] = []
+    /// The margin the last one ends with (MulticolWholeBoxes.trail).
+    var wholeTrail: Double = 0
     // Wave 48 (lane W3): the wave-45 floatStrip seam parameter and its
     // strip plan/placement branch moved OUT of this layout entirely — an
     // engaged strip now composes the renderer's slice-replay row
@@ -171,12 +177,14 @@ struct MulticolGreedyLayout: Layout {
                             columnWidth w: CGFloat,
                             subviews: Subviews) -> Plan {
         // Byte-identical to the original inline body: measure at W…
-        let heights = subviews.map {
+        var heights = subviews.map {
             Double($0.sizeThatFits(ProposedViewSize(width: w, height: nil)).height)
         }
+        if wholeBoxes, let last = heights.last { heights[heights.count - 1] = max(0, last - wholeTrail) }
         // …then the shared greedy assignment (D-table-pinned on both platforms).
-        let slots = MulticolDistribution.distribute(childHeightsPx: heights,
-                                                    columnCount: used.count)
+        let slots = wholeBoxes
+            ? MulticolWholeBoxes.distribute(heights: heights, columns: used.count, leads: wholeLeads)
+            : MulticolDistribution.distribute(childHeightsPx: heights, columnCount: used.count)
         return Plan(used: used, heights: heights, slots: slots)
     }
 

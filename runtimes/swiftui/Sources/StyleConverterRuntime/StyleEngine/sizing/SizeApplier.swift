@@ -172,7 +172,7 @@ enum SizeApplierMath {
         if minW != nil || maxW != nil || minH != nil || maxH != nil {
             out = AnyView(out.frame(minWidth: minW, maxWidth: maxW,
                                     minHeight: minH, maxHeight: maxH,
-                                    alignment: .topLeading))
+                                    alignment: Alignment(horizontal: c.lineAlign ?? .leading, vertical: .top)))
         }
 
         // Resolve aspect-ratio assistance BEFORE we attach the frame.
@@ -249,6 +249,10 @@ enum SizeApplierMath {
         if effW != nil || effH != nil {
             out = AnyView(out.frame(width: effW, height: effH, alignment: .topLeading))
         }
+        // Wave 60: as high as its row, or as its content when the row only asks (FillsLine).
+        if c.fillsLine, effH == nil, calcMinH == nil {
+            out = AnyView(out.frame(minHeight: minH, maxHeight: maxH ?? .infinity, alignment: .topLeading))
+        }
 
         // ── fixedSize (outermost sizing modifier) ────────────────────────
         // CSS treats `max-width: 300px` as a CAP on the natural content
@@ -285,7 +289,7 @@ enum SizeApplierMath {
         let fixH = (SizeApplierResolve.wantsIntrinsic(c.width) && !widthIsMin && !clampFitContent)
             || (c.width == nil && (minW != nil || maxW != nil))
         let fixV = SizeApplierResolve.wantsIntrinsic(c.height)
-            || (c.height == nil && (minH != nil || maxH != nil))
+            || (c.height == nil && (minH != nil || maxH != nil) && !(c.fillsLine && maxH == nil))
         if fixH || fixV {
             out = AnyView(out.fixedSize(horizontal: fixH, vertical: fixV))
         }

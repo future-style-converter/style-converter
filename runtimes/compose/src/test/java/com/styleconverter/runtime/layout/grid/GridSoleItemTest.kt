@@ -64,7 +64,7 @@ class GridSoleItemTest {
 
     @Test
     fun `the composed canvas resolves its roots`() {
-        assertTrue(source("apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt")
+        assertTrue(source("runtimes/compose/src/main/java/com/styleconverter/runtime/page/StylePageRoots.kt")
             .contains("layout.grid.GridSoleItem.rewrite(floated)"))
     }
 

@@ -8,7 +8,7 @@
 //  the applier picks the right combination based on the kind field.
 //
 
-import Foundation
+import SwiftUI
 
 // CSS `visibility`.
 enum VisibilityKind: String, Equatable {
@@ -41,4 +41,6 @@ struct VisibilityConfig: Equatable {
     // `display: table-row` with no visibility/overflow declaration still
     // yields a nil config and the identity modifier.
     var isTableTrackBox: Bool = false
+    /// Wave 60: from the border box to the overflow clip edge; negative outside. Nil without `overflow-clip-margin`.
+    var clipMargin: EdgeInsets? = nil
 }

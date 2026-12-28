@@ -40,6 +40,7 @@ object ClampedRunLines {
      * @param wraps false for `white-space: pre | nowrap` / `text-wrap: nowrap`.
      * @param midWordBreak `overflow-wrap: anywhere | break-word`, `word-break: break-all`.
      * @param preservesSpaces `pre-wrap` / `break-spaces`: the fold would collapse them.
+     * @param letters [DrawnLineClamp.cutsLetters] — the marker may stand behind any letter.
      * @param dictionary the platform hyphenates this run from a dictionary.
      */
     @JvmStatic
@@ -53,11 +54,12 @@ object ClampedRunLines {
         preservesSpaces: Boolean,
         dictionary: Boolean,
         hyphenChar: String,
+        letters: Boolean = false,
         measure: (String) -> Float
     ): List<String>? {
         // No drawn clamp, or no line box to fit the marker into.
         if (cap == null || cap <= 0 || maxWidth <= 0f) return null
-        val clamp = GreedyLineBreaker.Clamp(cap, followed = followed)
+        val clamp = GreedyLineBreaker.Clamp(cap, followed = followed, letters = letters)
         if (!wraps) return hard(text, clamp, maxWidth, measure)
         // Breaks this fold does not make: left to the platform, as before.
         val foreign = when {

@@ -62,6 +62,8 @@ enum PositionedPseudo {
             return claim?.properties.contains { $0.type == "Position" } ?? false
         }
         guard !roles.isEmpty else { return plain ? PseudoInlineBox.resolve(host) : host }
+        // Wave 60: beside a sentence of runs, which goes into the anonymous block it is anyway (CSS 2.1 §9.2.1.1).
+        if host.meta?.runs?.isEmpty == false, let cut = besideLine(host, pseudos, roles) { return cut }
         let only = pseudos.filter { roles.contains($0.key) }
         let folded = PseudoTextFold.resolve(copy(host, children: host.children, pseudos: .object(only)))
         // The fold refuses a host with meta.runs (and says so): leave it whole.
@@ -69,6 +71,32 @@ enum PositionedPseudo {
         // The bucket is used up, or the renderer's own fold would draw it again.
         let rest = pseudos.filter { !roles.contains($0.key) }
         return copy(folded, children: folded.children, pseudos: rest.isEmpty ? nil : .object(rest))
+    }
+
+    /// Wave 60: are the generated boxes of `host` all positioned ones? Its line is then its own text.
+    static func holdsOnlyPlaced(_ host: IRComponent) -> Bool {
+        guard let pseudos = host.pseudos?.objectValue, !pseudos.isEmpty else { return false }
+        return pseudos.allSatisfy { role, bucket in
+            guard ["before", "after"].contains(role), let decls = bucket["properties"]?.objectValue else { return false }
+            return !generates(decls) || PseudoBoxBridge.claim(bucket: bucket, role: role, hostRole: host.meta?.role)?
+                .properties.contains { $0.type == "Position" } == true
+        }
+    }
+
+    /// `host` with its positioned boxes around one line box that holds its runs; nil when the line does not fold.
+    private static func besideLine(_ host: IRComponent, _ pseudos: [String: IRValue], _ roles: [String]) -> IRComponent? {
+        guard let runs = host.meta?.runs, let members = host.children, host.meta?.textStyles?.isEmpty != false,
+              ["", "BLOCK", "LIST_ITEM", "FLOW_ROOT"].contains(MarginCollapse.rawDisplayKeyword(host) ?? ""),
+              AnonymousLine.folds(members, runs, host.properties, host.meta?.lang) else { return nil }
+        let line = AnonymousLine.line(host, children: members, text: nil, runs: runs, lang: host.meta?.lang)
+        func boxes(_ role: String) -> [IRComponent] {
+            guard roles.contains(role),
+                  let claim = PseudoBoxBridge.claim(bucket: pseudos[role], role: role, hostRole: host.meta?.role) else { return [] }
+            return [PseudoTextFold.boxComponent(host, role, claim)]
+        }
+        let rest = pseudos.filter { !roles.contains($0.key) }
+        let bare = host.withContent(text: nil, children: boxes("before") + [line] + boxes("after"), runs: nil)
+        return copy(bare, children: bare.children, pseudos: rest.isEmpty ? nil : .object(rest))
     }
 
     /// Does this box or anything below it carry a pseudo bucket?

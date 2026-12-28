@@ -2,7 +2,9 @@ package com.styleconverter.runtime.scrolling
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.clipRect
 
 object OverflowApplier {
 
@@ -33,6 +35,11 @@ object OverflowApplier {
             !config.hasOverflow -> modifier
             // Both axes clip → plain rectangle clip. graphicsLayer clipping
             // is cheaper than a draw-lambda and pixel-identical here.
+            // css-overflow-4 §3.2: `overflow: clip` lets the content reach past the padding box by `overflow-clip-margin`.
+            cx && cy && config.clipOutsetPx > 0f -> modifier.drawWithContent {
+                val out = config.clipOutsetPx * density
+                clipRect(-out, -out, size.width + out, size.height + out) { this@drawWithContent.drawContent() }
+            }
             cx && cy -> modifier.clip(RectangleShape)
             // Exactly one axis clips → drawing-level clipRect with the
             // visible axis extended to a large finite bound (see AxisClip).

@@ -28,7 +28,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +38,14 @@ const REPO_ROOT = resolve(__dirname, '..', '..');
 /** Read a repo file as UTF-8 (throws loudly if the path moved — a moved
  *  canvas file must fail this suite, not silently skip its pins). */
 const src = (rel) => readFileSync(join(REPO_ROOT, rel), 'utf8');
+// The canvas of one component stands in the test app, the canvas of a whole page in the
+// runtime's page folder. A canvas source is therefore the test app's file plus every file
+// of that folder; a missing folder throws, like a moved file.
+const canvasSrc = (rel, pageDir) => {
+  const page = readdirSync(join(REPO_ROOT, pageDir)).filter((f) => /\.(kt|swift)$/.test(f)).sort();
+  assert.ok(page.length > 0, `no source in ${pageDir}`);
+  return [src(rel), ...page.map((f) => src(join(pageDir, f)))].join('\n');
+};
 
 // ── browser-ref capture (the comparison target) ─────────────────────────────
 
@@ -169,7 +177,8 @@ test('compose: WPT_CANVAS_BACKGROUND is white and the harness routes through the
   assert.match(runtime, /fun captureCanvasBackground\(wptCaptureMode: Boolean, defaultBackground: Color\): Color =\s*\n\s*if \(wptCaptureMode\) WPT_CANVAS_BACKGROUND else defaultBackground/,
     'compose mode-split helper missing/changed');
 
-  const harness = src('apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt');
+  const harness = canvasSrc('apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt',
+    'runtimes/compose/src/main/java/com/styleconverter/runtime/page');
   // The per-component canvas consumes the split (not a bare dark bg).
   assert.match(harness, /captureCanvasBackground\(LocalWptCaptureMode\.current, CaptureCanvasBg\)/,
     'Android per-component canvas must route through the split');
@@ -216,7 +225,8 @@ test('swiftui: WPTCanvas is white and the harness routes through the split', () 
   assert.match(runtime, /public static let background = Color\(white: 1\)/, 'swiftui white constant missing');
   assert.match(runtime, /wptCaptureMode \? background : defaultBackground/, 'swiftui mode-split helper missing/changed');
 
-  const harness = src('apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift');
+  const harness = canvasSrc('apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift',
+    'runtimes/swiftui/Sources/StyleConverterRuntime/Page');
   // The per-component canvas reads the environment flag and consumes the
   // split for BOTH branches (out-of-flow card + block flow).
   assert.match(harness, /@Environment\(\\\.wptCaptureMode\) private var wptCaptureMode/, 'iOS canvas must read wptCaptureMode');

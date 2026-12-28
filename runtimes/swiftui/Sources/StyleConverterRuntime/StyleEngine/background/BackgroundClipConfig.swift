@@ -7,10 +7,9 @@
 //    padding-box  → clips to the inside of the border.
 //    content-box  → clips further to the padding edge.
 //    text         → masks the background to the text glyphs (complex).
-//  IR shape: an array of UPPERCASE strings, one per layer. We collapse
-//  to the first layer because SwiftUI clips the whole view uniformly —
-//  per-layer clip masks would require the applier to become an ordered
-//  foreach, which the gradient-rendering path would have to replicate.
+//  IR shape: an array of UPPERCASE strings, one per layer. Each image is cut
+//  at its own box (BackgroundClipBox.bands); the colour at that of the LAST
+//  layer (css-backgrounds-3 §2.4), which is `mode`.
 //
 
 import Foundation
@@ -28,10 +27,24 @@ enum BackgroundClipMode: Equatable {
 }
 
 struct BackgroundClipConfig: Equatable {
-    // First layer's mode; see file header for the single-mode rationale.
+    // The box of the colour, or `text` when every layer is cut to the letters.
     var mode: BackgroundClipMode = .borderBox
-    // Raw array captured for diagnostics / future per-layer support.
+    // One entry per image layer once `matched(to:)` has run.
     var layers: [BackgroundClipMode] = []
     // True when the IR actually specified a clip mode.
     var hasAny: Bool = false
+
+    /// The list for `count` images: a longer one is cut, a shorter one starts again (§2.1).
+    /// An element without an image has the one layer `none`.
+    func matched(to count: Int) -> BackgroundClipConfig {
+        guard !layers.isEmpty else { return self }
+        let own = (0..<max(count, 1)).map { layers[$0 % layers.count] }
+        return BackgroundClipConfig(mode: BackgroundClipExtractor.oneMode(of: own), layers: own, hasAny: hasAny)
+    }
+
+    /// Is the colour drawn in the letters?
+    var colourIsText: Bool { mode == .text || layers.last == .text }
+
+    /// Is some layer drawn in the letters while another is a box?
+    var mixesTextAndBoxes: Bool { mode != .text && layers.contains(.text) }
 }

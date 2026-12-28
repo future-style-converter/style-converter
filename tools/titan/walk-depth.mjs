@@ -6,11 +6,12 @@
 // same level or `mappingMismatch` refuses the page. Each file used to write its own `5`; a change in one of them would
 // have switched the browser passes off without a word.
 //
-// WHY 12. With 5, elements on the sixth level and below were never extracted: css-color/clip-opacity-out-of-flow lost
-// both of its out-of-flow boxes and css-break/block-end-aligned-abspos-with-overflow both of its squares. The deepest
-// document among the scored tests (selectors/dir-style-01a, eight nested <span>s) has ten levels; 12 leaves two spare.
-// The limit itself stays: it keeps a pathological page from producing an unbounded document.
-export const BODY_WALK_MAX_DEPTH = 12;
+// WHY 512. It was 5, then 12: enough for the scored tests, whose deepest has ten levels, and not for real pages, which
+// lay twenty and thirty wrappers around a word (Chrome's page audit complains from 32 on). Everything below was gone from
+// the document. The limit was there to keep a pathological page from an unbounded document; the browser has the same
+// worry and builds no tree deeper than 512 elements, so this is where the page itself ends. A page of 120 levels has been
+// drawn by all three runtimes, and one of 400 is read in a second (phrase boxes are found once, on the way down).
+export const BODY_WALK_MAX_DEPTH = 512;
 
 /**
  * The elements a walk left behind at its depth limit, as readable paths ("div>p>span"), in document order.

@@ -52,7 +52,7 @@ enum LineBoxMetrics {
         // (face-free document, cleared registry, unit-test bundle) falls
         // through to the pre-wave-47 answer byte-for-byte.
         if let name = faceName, let f = SystemUiLine.uiFont(name: name, size: fontSizePx) {
-            return f.lineHeight
+            return drawnLineHeight(f, faceName: name)
         }
         if design == .default {
             // Live probe of the registered Inter face (harness app);
@@ -67,6 +67,29 @@ enum LineBoxMetrics {
         // SwiftUI lays the Text out with.
         return UIFont.systemFont(ofSize: fontSizePx).lineHeight
     }
+
+    /// How far apart the lines of `font` are drawn without extra spacing (wave 60).
+    /// The text engine rounds, not always to the sum of ascent and descent: the
+    /// system font at 15px has 17.67 and stands at 19, so every line of a paragraph
+    /// was a pixel further down than its line height says, and an underline laid out
+    /// from the metrics ran through the letters. Only the engine knows its rounding:
+    /// five lines are measured once per face and size. For the faces of the system;
+    /// a document's own face and Inter keep the metric their captures rest on.
+    static func drawnLineHeight(_ font: UIFont, faceName: String?) -> CGFloat {
+        guard let name = faceName, name == SystemUiLine.faceName || InstalledNamedFonts.vouchesFor(font.familyName),
+              // TextKit adds a sixth to these old faces, SwiftUI does not.
+              !["Helvetica", "Times", "Courier", "Palatino"].contains(font.familyName)
+        else { return font.lineHeight }
+        let key = "\(name) \(font.pointSize)" as NSString
+        if let known = drawnHeights.object(forKey: key) { return CGFloat(known.doubleValue) }
+        let lines = NSAttributedString(string: "x\nx\nx\nx\nx", attributes: [.font: font])
+        let room = CGSize(width: 10_000, height: 10_000)
+        let height = lines.boundingRect(with: room, options: [.usesLineFragmentOrigin], context: nil).height / 5
+        drawnHeights.setObject(NSNumber(value: Double(height)), forKey: key)
+        return height
+    }
+
+    private static let drawnHeights = NSCache<NSString, NSNumber>()
 
     /// The leading split for a used CSS line-height (CSS 2.1 §10.8.1):
     /// `spacing` is the extra advance BETWEEN lines (SwiftUI
@@ -176,7 +199,7 @@ enum LineBoxMetrics {
         guard wptCapture else { return nil }
         // `normal`/undeclared: there is no authored box — natural metrics
         // are the correct answer, and pinning would invent one.
-        guard let lh = lineHeightPx, lh > 0 else { return nil }
+        guard let lh = lineHeightPx, lh >= 0 else { return nil }
         // A guessed line count is worse than no pin (see `lineCountIsExact`).
         guard lineCountIsExact, lineCount >= 1 else { return nil }
         // §10.8: N line boxes of exactly `line-height` each.

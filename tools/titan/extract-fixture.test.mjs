@@ -3236,21 +3236,15 @@ test('lane-r: alignRuns REFUSES when the two walks disagree (bail preserved)', (
   assert.equal(alignRuns([{ el: 0, tag: 'u' }], [{ tag: 'u' }]), null);
 });
 
-test('lane-r: a refused alignment KEEPS the wave-21 marker', () => {
-  // The reachable refusal in the live pipeline: a HEAD_ONLY tag inside the
-  // body. `recurse` drops it before the merge filter, so it never becomes a
-  // child, while scanOwnText (which knows only the mergeable predicate)
-  // counts it as one. The walks disagree, alignRuns refuses — and the
-  // component must then ship the wave-21 bail, unchanged. Retirement is per
-  // component and only when EARNED.
+test('a <style> or <script> in the middle of a sentence is no child of it (wave 60)', () => {
+  // It counted as one here and not in the tree walk, so the two walks disagreed: no run list, and the space in front of
+  // the next box was lost (`total: <script>…</script><span>`).
   const { components, lossyReasons } = buildComponents(
-    '<body><p>lead <style>i{color:red}</style> tail</p></body>', [], 'd');
-  const p = components['d__0'];
-  assert.equal(p._runs, undefined);
-  // CSS text never leaks into `_text`; the two prose runs glued instead.
-  assert.equal(p._text, 'lead tail');
-  assert.ok(p._lossyReasons.includes('inline-run-reordered'));
-  assert.ok(lossyReasons.includes('inline-run-reordered'));
+    '<body><p>lead <style>i{color:red}</style> tail</p><p>total: <script>"<b>"</script><span class="k">5</span></p></body>', parseCss('.k { color: red }'), 'd');
+  assert.equal(components.d__0._text, 'lead tail');
+  assert.equal(components.d__0._runs, undefined);
+  assert.deepEqual(lossyReasons, []);
+  assert.deepEqual(components.d__1._runs, [{ text: 'total: ' }, { child: 'd__1__0' }]);
 });
 
 test('lane-r: a collapsed inline chain drops the run list with the children', () => {
@@ -3338,14 +3332,15 @@ test('A-RC1 part 2: a rule-less <select> is NOT a 100x100 placeholder', () => {
   assert.equal(components['w__0']._tag, 'select');
 });
 
-test('A-RC1 part 2: a rule-less LEAF <div> still IS a placeholder', () => {
-  // The widget exemption is narrow — a plain EMPTY wrapper keeps the honest
-  // empty-node box. wave-24 B-RC2 narrowed the branch by a second guard
-  // (kept children), so the assertion moved to the INNER div: it is the one
-  // with neither rules, own text, nor children.
-  const { components } = buildComponents('<body><div><div></div></div></body>', [], 'd');
-  const inner = components['d__0'].children['d__0__0'];
-  assert.deepEqual(inner.properties, { width: '100px', height: '100px' });
+test('A-RC1 part 2: a rule-less <div> alone on its page still IS a placeholder', () => {
+  // The widget exemption is narrow: a page that holds one empty element and
+  // nothing else keeps the box, so that there is a picture.
+  const { components } = buildComponents('<body><div></div></body>', [], 'd');
+  assert.deepEqual(components['d__0'].properties, { width: '100px', height: '100px' });
+  // wave 60: inside a wrapper it is a block 0 px high, as in the browser. A
+  // page whose content sits in ONE <div> or <main> had a box for each.
+  const { components: inside } = buildComponents('<body><div><div></div></div></body>', [], 'd');
+  assert.deepEqual(inside['d__0'].children['d__0__0'].properties, {});
 });
 
 test('B-RC2: a rule-less CONTAINER is NOT a placeholder — its children are its content', () => {
@@ -4877,18 +4872,14 @@ test('wave30 A4: a NON-inherited-only root bag stays byte-for-byte legacy', () =
   const { components } = buildComponents(
     '<body><div></div></body>', parseCss('body { background-color: red }'), 't');
   assert.equal(components.t__body.children, undefined);
-  assert.deepEqual(components.t__0.properties, { width: '100px', height: '100px' });
+  assert.deepEqual(components.t__0.properties, {}); // wave 60: the page shows its background, no placeholder needed
   assert.equal(components.t__0._lossy, undefined);
 });
 
-test('wave30 A4: the bake runs AFTER the empty-node placeholder decision', () => {
-  // The 100x100 placeholder means "this element declares nothing of its
-  // own" — a handed-down value must not disguise that, or a scaffolding
-  // wrapper would silently become a styled subject with no box.
+test('wave30 A4: a handed-down colour brings no placeholder box (wave 60)', () => {
   const { components } = buildComponents(
     '<body><div></div></body>', parseCss('body { color: red }'), 't');
-  assert.equal(components.t__0.properties.width, '100px');
-  assert.equal(components.t__0.properties.height, '100px');
+  assert.equal(components.t__0.properties.width, undefined);
   assert.equal(components.t__0.properties.color, 'red');
 });
 
@@ -5707,8 +5698,8 @@ test('wave36 M6: an author declaration beats the presentation hint', () => {
     { 'border-color': 'red' }).props['border-top-style'], 'outset');
 });
 
-test('wave36 M6: rules/frame/bordercolor decline the whole bake, loudly', () => {
-  for (const attr of ['rules', 'frame', 'bordercolor']) {
+test('wave36 M6: rules/frame decline the whole bake, loudly', () => {
+  for (const attr of ['rules', 'frame']) {
     const t = { tag: 'table', attrs: { border: '1', [attr]: 'x' } };
     const onTable = htmlTablePresentationProps('table', t.attrs, [], {});
     assert.deepEqual(onTable, { props: {}, unmodelled: true },
@@ -6312,7 +6303,7 @@ test('U5: ctx.bodyAttrs dresses the body sentinel — `.active div::before` flip
   //   .active div::before { color: green }
   // With `.active` on BODY, only a body sentinel wearing the class can let
   // the second rule match (the walker's chain starts inside body).
-  const rules = parseCss('div::before { color: red } .active div::before { color: green }');
+  const rules = parseCss('div::before { content: ""; color: red } .active div::before { content: ""; color: green }');
   const pos = { sibIndex: 0, sibCount: 1, sibTypeIndex: 0, sibTypeCount: 1, isEmpty: true };
   // Pre-mutation truth (no class on body): red, exactly as before wave-44.
   assert.equal(propsForElement(rules, 'div', {}, [], pos, {}).pseudo.before.color, 'red');
@@ -7369,11 +7360,12 @@ test('wave52-L5 F-E: a rule-less empty <li> keeps an EMPTY bag, not the 100x100 
   // The exemption is NARROW: the existing "rule-less LEAF <div> still IS a
   // placeholder" pin above stays green (mutation M25: add `div` to the set →
   // it fails), and a rule-less empty <section> — the third-largest stamped tag
-  // in the web-tail census (5 stamps) — keeps the placeholder too. (Not a
-  // <span>: a rule-less empty span is inline-MERGED into its parent before
-  // this branch, so it never reaches the exemption at all.)
-  const section = buildComponents('<body><div><section></section></div></body>', [], 'p');
-  const sec = Object.values(section.components['p__0'].children)[0];
+  // in the web-tail census (5 stamps) — keeps the placeholder too, where the
+  // page holds nothing else (wave 60). (Not a <span>: a rule-less empty span
+  // is inline-MERGED into its parent before this branch, so it never reaches
+  // the exemption at all.)
+  const section = buildComponents('<body><section></section></body>', [], 'p');
+  const sec = section.components['p__0'];
   assert.equal(sec._tag, 'section');
   assert.deepEqual(sec.properties, { width: '100px', height: '100px' });
 });

@@ -63,7 +63,7 @@ function byTag(components) {
   return idx;
 }
 
-test('a rule-less <col> is not stamped, while a rule-less <div> still is', () => {
+test('a rule-less <col> is not stamped, and since wave 60 neither is an empty <div>', () => {
   // css-writing-modes/direction-upright-002, VERBATIM — the stylesheet's two
   // table rules and one of its ten identical table blocks, plus the trailing
   // rule-less <div> that is the CONTROL. `col:last-child` claims the second
@@ -87,13 +87,10 @@ test('a rule-less <col> is not stamped, while a rule-less <div> still is', () =>
   // The matched sibling is untouched by the term — it never reached the
   // placeholder branch, and its author declaration still ships.
   assert.deepEqual(cols[1].properties, { background: 'purple' });
-  // THE CONTROL, in the same document: a rule-less, text-less, child-less
-  // <div> is what the placeholder was built for and must still get it.
-  const plain = flatten(components)
-    .map(([, c]) => c)
-    .filter((c) => !c._tag && c.properties.width === '100px');
-  assert.equal(plain.length, 1, 'the bare <div> must still be stamped 100x100');
-  assert.equal(plain[0].properties.height, '100px');
+  // wave 60: an empty <div> without a rule is 0 px high in a browser. It used to be stamped 100x100 and pushed what
+  // follows down; only a page that holds nothing else is given a box now.
+  assert.equal(flatten(components).filter(([, c]) => c.properties.width === '100px').length, 0);
+  assert.deepEqual(buildComponents('<body><div></div></body>', [], 'one').components.one__0.properties, { width: '100px', height: '100px' });
 });
 
 test('the three <col>s of border-collapse-dynamic-col-001 ship no geometry', () => {
@@ -144,11 +141,6 @@ test('a rule-less <colgroup> is not stamped either', () => {
   const groups = byTag(components).get('colgroup');
   assert.equal(groups.length, 1);
   assert.deepEqual(groups[0].properties, {});
-  // Same-document control again — the placeholder itself is still alive.
-  const plain = flatten(components)
-    .map(([, c]) => c)
-    .filter((c) => !c._tag && c.properties.width === '100px');
-  assert.equal(plain.length, 1);
 });
 
 test('NEGATIVE: <hr> and <div> are NOT non-box-generating', () => {

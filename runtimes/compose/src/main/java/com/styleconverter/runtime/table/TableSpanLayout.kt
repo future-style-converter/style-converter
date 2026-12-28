@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -20,6 +21,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.effects.shadow.ShadowApplier
 import com.styleconverter.runtime.effects.shadow.ShadowExtractor
 import com.styleconverter.runtime.layout.IntrinsicChannel
+import com.styleconverter.runtime.layout.RememberedSizes
 import kotlin.math.roundToInt
 
 object TableSpanLayout {
@@ -30,7 +32,11 @@ object TableSpanLayout {
 
     /** The background and the borders of [cell], for a box in the cell's final size. */
     internal fun paint(cell: IRComponent, borders: Boolean = true): Modifier {
-        val ground = TableRowBoxes.paint(cell).then(shadow(cell))               // the same colour rule as a row's
+        // Wave 60: the corners of a cell cut its ground; a collapsed table has none (css-backgrounds-3 §4.3).
+        val corners = if (!borders) null else com.styleconverter.runtime.borders.radius.BorderRadiusExtractor
+            .extractRadiusConfig(cell.properties.map { it.type to it.data }).takeIf { it.hasRadius }
+        val ground = (if (corners == null) Modifier else com.styleconverter.runtime.borders.radius.BorderRadiusApplier.applyRadius(Modifier, corners))
+            .then(TableRowBoxes.paint(cell)).then(shadow(cell))               // the same colour rule as a row's
         return if (borders) ground.then(lines(cell)) else ground
     }
 
@@ -69,9 +75,22 @@ object TableSpanLayout {
                 }
             }
         },
-    ) { measurables, constraints ->
-        val at = IntArray(grid.cells.size)                                      // where each cell's content is
+        measurePolicy = RememberedSizes(policy(grid, spacing, layers)),
+    )
+
+    /** Where each cell's content is among the nodes. */
+    private fun contentPlaces(grid: TableSpanGrid.Grid, layers: List<TableCellLayers.Layer>): List<Int> {
+        val at = IntArray(grid.cells.size)
         layers.forEachIndexed { k, (part, i) -> if (part == TableCellLayers.Part.CONTENT) at[i] = k }
+        return at.toList()
+    }
+
+    private fun policy(grid: TableSpanGrid.Grid, spacing: TableSeparatedTracks.Spacing, layers: List<TableCellLayers.Layer>) =
+        TableOwnWidths(grid, spacing, contentPlaces(grid, layers), columns(grid, spacing, layers))
+
+    private fun columns(grid: TableSpanGrid.Grid, spacing: TableSeparatedTracks.Spacing, layers: List<TableCellLayers.Layer>) =
+        MeasurePolicy { measurables, constraints ->
+        val at = contentPlaces(grid, layers)
         val contents = at.map { measurables[it] }
         val h = spacing.horizontalPx.dp.toPx().toDouble()
         val v = spacing.verticalPx.dp.toPx().toDouble()
@@ -94,7 +113,7 @@ object TableSpanLayout {
             TableLeastWidths.of(grid, grid.cells[i], natural[i],
                 IntrinsicChannel.probe("TableSpanLayout", WIDTH_REFUSAL) { m.minIntrinsicWidth(Constraints.Infinity) }?.toDouble())
         }
-        val widths = TableFittedColumns.widths(TableFittedColumns.columns(grid, natural, least, h), room, declared)
+        val widths = if (grid.fixedLayout && declared != null) TableFixedColumns.widths(grid, declared, h, density) else TableFittedColumns.widths(TableFittedColumns.columns(grid, natural, least, h), room, declared)
         val (xs, width) = TableSpanGrid.starts(widths, h)
         // Edges are rounded, not sizes: neighbours then meet without a gap.
         fun left(c: TableSpanGrid.Cell) = xs[c.col].roundToInt()
@@ -102,7 +121,8 @@ object TableSpanLayout {
         val placed = contents.mapIndexed { i, m ->
             m.measure(Constraints.fixedWidth(maxOf(0, right(grid.cells[i]) - left(grid.cells[i]))))
         }
-        val heights = TableSpanGrid.rowHeights(grid, placed.map { it.height.toDouble() }, v)
+        val heights = TableSpanGrid.rowHeights(grid, placed.mapIndexed { i, p ->
+            maxOf(p.height.toDouble(), grid.cells[i].leastHeight.dp.toPx().toDouble()) }, v)
         val (ys, height) = TableSpanGrid.starts(heights, v)
         fun top(c: TableSpanGrid.Cell) = ys[c.row].roundToInt()
         fun bottom(c: TableSpanGrid.Cell) = (c.row + c.rowSpan - 1).let { (ys[it] + heights[it]).roundToInt() }
@@ -117,7 +137,8 @@ object TableSpanLayout {
             views.forEachIndexed { k, p ->                                      // back to front
                 val (part, i) = layers[k]
                 val drop = if (part == TableCellLayers.Part.CONTENT) drops[i].roundToInt() else 0
-                p.place(left(grid.cells[i]), top(grid.cells[i]) + drop)
+                // Wave 60 (rtl-table-refused): the first column of a right-to-left table is its right one (§17.5).
+                p.placeRelative(left(grid.cells[i]), top(grid.cells[i]) + drop)
             }
         }
     }

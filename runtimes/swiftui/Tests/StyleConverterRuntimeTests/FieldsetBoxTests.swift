@@ -95,7 +95,7 @@ final class FieldsetBoxTests: XCTestCase {
 
     func testAMeasuredPageKeepsItsOuterSize() throws {
         XCTAssertEqual(try outline(FieldsetIR.anchored),
-            "box 244.0x45.6 | frame 10.0 10.0 10.0 10.0 | legend at 22.0 wide 60.77 'Legend' | content 5.6 12.0 10.0 12.0 kids 0")
+            "box 244.0x45.6 | frame 10.0 10.0 10.0 10.0 | legend at 22.0 wide 60.77 'Legend' | content 5.6 12.0 10.0 12.0 kids 1")  // the absolute ::before (PseudoChild, wave 60)
     }
 
     func testAPageWithoutAFieldsetBoxIsLeftAlone() throws {
@@ -156,6 +156,20 @@ final class FieldsetBoxTests: XCTestCase {
         XCTAssertEqual(at(img, 100, 100), [255, 105, 180], "content over the right border")
         XCTAssertEqual(at(img, 60, 150), [0, 0, 0], "bottom border")
         XCTAssertEqual(at(img, 100, 150), [255, 255, 255], "nothing right of the 64px box")
+    }
+
+    /// A sign-up form: `border: 1px solid #cbd5e1; border-radius: 8px`. The line stops at the legend and the corner is cut.
+    @MainActor
+    func testARoundFrameStopsAtItsLegendToo() throws {
+        let img = try raster(PageControlExcerpts.choices)
+        let line = [203, 213, 225], ground = [255, 255, 255]
+        // The line runs through the middle of the legend's first line.
+        let top = try XCTUnwrap((0..<30).first { at(img, 300, $0) == line })
+        XCTAssertGreaterThan(top, 5)
+        XCTAssertEqual(at(img, 12, top), line, "left of the legend")
+        XCTAssertEqual(at(img, 17, top), ground, "behind the legend's padding")
+        XCTAssertEqual(at(img, 0, top), ground, "the corner is round")
+        XCTAssertEqual(at(img, 0, top + 40), line, "left border")
     }
 
     /// display-contents-fieldset-nested-legend: the frame spans x 18…371 of the

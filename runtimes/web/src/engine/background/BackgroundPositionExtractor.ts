@@ -69,12 +69,24 @@ function parseEdge(edge: unknown): string | null {
   }
 }
 
-// Fold the shorthand PositionValue list into the shared x/y config.  Only
-// entry 0 is consumed for now — per-layer position lists (multiple background
-// images) are a later step; entry 0 matches the single-layer fixtures.
+// Fold the shorthand PositionValue list into the config.  One entry is the
+// place of every layer (x/y); of several, each belongs to the image at its
+// index (css-backgrounds-3 §2.1), and one that cannot be read is the initial 0%.
 function applyShorthandList(data: unknown, cfg: BackgroundPositionConfig): void {
   if (!Array.isArray(data) || data.length === 0) return;              // wire is a non-empty array
-  const first = data[0] as Record<string, unknown> | null;            // layer 0 only (see above)
+  delete cfg.layers;                                                  // an earlier list is replaced
+  if (data.length > 1) {
+    cfg.layers = data.map((entry) => {
+      const one: BackgroundPositionConfig = {};
+      applyEntry(entry, one);
+      return { x: one.x ?? '0%', y: one.y ?? '0%' };
+    });
+  }
+  applyEntry(data[0], cfg);
+}
+
+function applyEntry(entry: unknown, cfg: BackgroundPositionConfig): void {
+  const first = entry as Record<string, unknown> | null;
   if (first === null || typeof first !== 'object') return;            // defensive: entries are objects
   switch (first.type) {
     case 'center':                                                    // one-value `center` — both axes centred
@@ -145,6 +157,9 @@ export function extractBackgroundPosition(
     // Logical → physical fold: block→Y, inline→X (LTR horizontal mode).
     if (p.type === BACKGROUND_POSITION_X || p.type === BACKGROUND_POSITION_INLINE) cfg.x = token;
     else cfg.y = token;
+    // An axis declared after a list holds for every layer.
+    const side = p.type === BACKGROUND_POSITION_X || p.type === BACKGROUND_POSITION_INLINE ? 'x' : 'y';
+    cfg.layers?.forEach((layer) => { layer[side] = token; });
   }
   return cfg;
 }

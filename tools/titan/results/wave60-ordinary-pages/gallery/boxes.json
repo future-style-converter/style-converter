@@ -1,0 +1,1376 @@
+[
+ {
+  "property": "block-size",
+  "category": "sizing",
+  "decl": "block-size: 90px",
+  "html": "<div class=\"bx1\"><div class=\"bx1b\" data-t>Box</div></div>",
+  "css": ".bx1{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx1b{background:#3b82c4;color:#fff;width:100px}",
+  "visible": true,
+  "shows": "the box is 90 px tall"
+ },
+ {
+  "property": "inline-size",
+  "category": "sizing",
+  "decl": "inline-size: 80px",
+  "html": "<div class=\"bx2\"><div class=\"bx2b\" data-t>Box</div></div>",
+  "css": ".bx2{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx2b{background:#3b82c4;color:#fff;height:50px}",
+  "visible": true,
+  "shows": "the box is 80 px wide"
+ },
+ {
+  "property": "box-sizing",
+  "category": "sizing",
+  "decl": "box-sizing: border-box",
+  "html": "<div class=\"bx3\"><div class=\"bx3b\" data-t>Padded box</div></div>",
+  "css": ".bx3{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx3b{background:#3b82c4;color:#fff;width:110px;height:70px;padding:14px;border:8px solid #f2b134}",
+  "visible": true,
+  "shows": "padding and border fit inside 110 x 70"
+ },
+ {
+  "property": "max-block-size",
+  "category": "sizing",
+  "decl": "max-block-size: 40px",
+  "html": "<div class=\"bx4\"><div class=\"bx4b\" data-t>Several short words that wrap onto a few lines of text in this box.</div></div>",
+  "css": ".bx4{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx4b{background:#3b82c4;color:#fff;width:120px;overflow:hidden}",
+  "visible": true,
+  "shows": "height stops at 40 px"
+ },
+ {
+  "property": "max-inline-size",
+  "category": "sizing",
+  "decl": "max-inline-size: 80px",
+  "html": "<div class=\"bx5\"><div class=\"bx5b\" data-t>Several short words that wrap onto a few lines of text in this box.</div></div>",
+  "css": ".bx5{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx5b{background:#3b82c4;color:#fff;}",
+  "visible": true,
+  "shows": "width stops at 80 px"
+ },
+ {
+  "property": "min-block-size",
+  "category": "sizing",
+  "decl": "min-block-size: 90px",
+  "html": "<div class=\"bx6\"><div class=\"bx6b\" data-t>Box</div></div>",
+  "css": ".bx6{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx6b{background:#3b82c4;color:#fff;width:100px}",
+  "visible": true,
+  "shows": "at least 90 px tall"
+ },
+ {
+  "property": "min-inline-size",
+  "category": "sizing",
+  "decl": "min-inline-size: 130px",
+  "html": "<div class=\"bx7\"><span class=\"bx7b\" data-t>Tag</span></div>",
+  "css": ".bx7{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx7b{background:#3b82c4;color:#fff;display:inline-block;padding:4px}",
+  "visible": true,
+  "shows": "at least 130 px wide"
+ },
+ {
+  "property": "aspect-ratio",
+  "category": "spacing",
+  "decl": "aspect-ratio: 16 / 9",
+  "html": "<div class=\"bx8\"><div class=\"bx8b\" data-t>16:9</div></div>",
+  "css": ".bx8{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx8b{background:#3b82c4;color:#fff;width:140px}",
+  "visible": true,
+  "shows": "height follows the width at 16:9"
+ },
+ {
+  "property": "width",
+  "category": "spacing",
+  "decl": "width: 70px",
+  "html": "<div class=\"bx9\"><div class=\"bx9b\" data-t>Box</div></div>",
+  "css": ".bx9{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx9b{background:#3b82c4;color:#fff;height:50px}",
+  "visible": true,
+  "shows": "70 px wide"
+ },
+ {
+  "property": "height",
+  "category": "spacing",
+  "decl": "height: 80px",
+  "html": "<div class=\"bx10\"><div class=\"bx10b\" data-t>Box</div></div>",
+  "css": ".bx10{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx10b{background:#3b82c4;color:#fff;width:100px}",
+  "visible": true,
+  "shows": "80 px tall"
+ },
+ {
+  "property": "max-width",
+  "category": "spacing",
+  "decl": "max-width: 90px",
+  "html": "<div class=\"bx11\"><img class=\"bx11i\" src=\"support/landscape.png\" alt=\"\" data-t></div>",
+  "css": ".bx11{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx11i{display:block;width:150px;height:auto}",
+  "visible": true,
+  "shows": "picture shrinks to 90 px"
+ },
+ {
+  "property": "max-height",
+  "category": "spacing",
+  "decl": "max-height: 50px",
+  "html": "<div class=\"bx12\"><div class=\"bx12b\" data-t>Several short words that wrap onto a few lines of text in this box.</div></div>",
+  "css": ".bx12{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx12b{background:#3b82c4;color:#fff;width:120px;overflow:hidden}",
+  "visible": true,
+  "shows": "height stops at 50 px"
+ },
+ {
+  "property": "min-width",
+  "category": "spacing",
+  "decl": "min-width: 120px",
+  "html": "<div class=\"bx13\"><button class=\"bx13b\" data-t>OK</button></div>",
+  "css": ".bx13{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx13b{background:#3b82c4;color:#fff;font:13px Arial,sans-serif;border:0;padding:6px}",
+  "visible": true,
+  "shows": "button at least 120 px wide"
+ },
+ {
+  "property": "min-height",
+  "category": "spacing",
+  "decl": "min-height: 80px",
+  "html": "<div class=\"bx14\"><div class=\"bx14b\" data-t>Card</div></div>",
+  "css": ".bx14{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx14b{background:#3b82c4;color:#fff;width:120px}",
+  "visible": true,
+  "shows": "at least 80 px tall"
+ },
+ {
+  "property": "margin-top",
+  "category": "spacing",
+  "decl": "margin-top: 20px",
+  "html": "<div class=\"bx15\"><div class=\"bx15a\">One</div><div class=\"bx15b\" data-t>Two</div><div class=\"bx15a\">Three</div></div>",
+  "css": ".bx15{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx15{border:2px solid #555}.bx15a{background:#ddd}.bx15b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "gap above the middle box"
+ },
+ {
+  "property": "margin-bottom",
+  "category": "spacing",
+  "decl": "margin-bottom: 20px",
+  "html": "<div class=\"bx16\"><div class=\"bx16a\">One</div><div class=\"bx16b\" data-t>Two</div><div class=\"bx16a\">Three</div></div>",
+  "css": ".bx16{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx16{border:2px solid #555}.bx16a{background:#ddd}.bx16b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "gap below the middle box"
+ },
+ {
+  "property": "margin-left",
+  "category": "spacing",
+  "decl": "margin-left: 30px",
+  "html": "<div class=\"bx17\"><div class=\"bx17a\">One</div><div class=\"bx17b\" data-t>Two</div><div class=\"bx17a\">Three</div></div>",
+  "css": ".bx17{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx17{border:2px solid #555}.bx17a{background:#ddd}.bx17b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "middle box moved in from the left"
+ },
+ {
+  "property": "margin-right",
+  "category": "spacing",
+  "decl": "margin-right: 40px",
+  "html": "<div class=\"bx18\"><div class=\"bx18a\">One</div><div class=\"bx18b\" data-t>Two</div><div class=\"bx18a\">Three</div></div>",
+  "css": ".bx18{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx18{border:2px solid #555}.bx18a{background:#ddd}.bx18b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "middle box ends 40 px early"
+ },
+ {
+  "property": "margin-block-start",
+  "category": "spacing",
+  "decl": "margin-block-start: 18px",
+  "html": "<div class=\"bx19\"><div class=\"bx19a\">One</div><div class=\"bx19b\" data-t>Two</div><div class=\"bx19a\">Three</div></div>",
+  "css": ".bx19{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx19{border:2px solid #555}.bx19a{background:#ddd}.bx19b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "gap above the middle box"
+ },
+ {
+  "property": "margin-block-end",
+  "category": "spacing",
+  "decl": "margin-block-end: 18px",
+  "html": "<div class=\"bx20\"><div class=\"bx20a\">One</div><div class=\"bx20b\" data-t>Two</div><div class=\"bx20a\">Three</div></div>",
+  "css": ".bx20{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx20{border:2px solid #555}.bx20a{background:#ddd}.bx20b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "gap below the middle box"
+ },
+ {
+  "property": "margin-inline-start",
+  "category": "spacing",
+  "decl": "margin-inline-start: 34px",
+  "html": "<div class=\"bx21\"><div class=\"bx21a\">One</div><div class=\"bx21b\" data-t>Two</div><div class=\"bx21a\">Three</div></div>",
+  "css": ".bx21{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx21{border:2px solid #555}.bx21a{background:#ddd}.bx21b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "indent at the start side"
+ },
+ {
+  "property": "margin-inline-end",
+  "category": "spacing",
+  "decl": "margin-inline-end: 44px",
+  "html": "<div class=\"bx22\"><div class=\"bx22a\">One</div><div class=\"bx22b\" data-t>Two</div><div class=\"bx22a\">Three</div></div>",
+  "css": ".bx22{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx22{border:2px solid #555}.bx22a{background:#ddd}.bx22b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "space at the end side"
+ },
+ {
+  "property": "margin",
+  "category": "spacing",
+  "decl": "margin: 12px 24px",
+  "html": "<div class=\"bx23\"><div class=\"bx23a\">One</div><div class=\"bx23b\" data-t>Two</div><div class=\"bx23a\">Three</div></div>",
+  "css": ".bx23{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx23{border:2px solid #555}.bx23a{background:#ddd}.bx23b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "space all around the middle box"
+ },
+ {
+  "property": "padding-top",
+  "category": "spacing",
+  "decl": "padding-top: 30px",
+  "html": "<div class=\"bx24\"><div class=\"bx24b\" data-t><div class=\"bx24c\">Inner</div></div></div>",
+  "css": ".bx24{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx24b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx24c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band above the content"
+ },
+ {
+  "property": "padding-bottom",
+  "category": "spacing",
+  "decl": "padding-bottom: 30px",
+  "html": "<div class=\"bx25\"><div class=\"bx25b\" data-t><div class=\"bx25c\">Inner</div></div></div>",
+  "css": ".bx25{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx25b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx25c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band below"
+ },
+ {
+  "property": "padding-left",
+  "category": "spacing",
+  "decl": "padding-left: 40px",
+  "html": "<div class=\"bx26\"><div class=\"bx26b\" data-t><div class=\"bx26c\">Inner</div></div></div>",
+  "css": ".bx26{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx26b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx26c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band at the left"
+ },
+ {
+  "property": "padding-right",
+  "category": "spacing",
+  "decl": "padding-right: 40px",
+  "html": "<div class=\"bx27\"><div class=\"bx27b\" data-t><div class=\"bx27c\">Inner</div></div></div>",
+  "css": ".bx27{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx27b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx27c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band at the right"
+ },
+ {
+  "property": "padding-block-start",
+  "category": "spacing",
+  "decl": "padding-block-start: 26px",
+  "html": "<div class=\"bx28\"><div class=\"bx28b\" data-t><div class=\"bx28c\">Inner</div></div></div>",
+  "css": ".bx28{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx28b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx28c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band above"
+ },
+ {
+  "property": "padding-block-end",
+  "category": "spacing",
+  "decl": "padding-block-end: 26px",
+  "html": "<div class=\"bx29\"><div class=\"bx29b\" data-t><div class=\"bx29c\">Inner</div></div></div>",
+  "css": ".bx29{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx29b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx29c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band below"
+ },
+ {
+  "property": "padding-inline-start",
+  "category": "spacing",
+  "decl": "padding-inline-start: 36px",
+  "html": "<div class=\"bx30\"><div class=\"bx30b\" data-t><div class=\"bx30c\">Inner</div></div></div>",
+  "css": ".bx30{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx30b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx30c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band at the start"
+ },
+ {
+  "property": "padding-inline-end",
+  "category": "spacing",
+  "decl": "padding-inline-end: 36px",
+  "html": "<div class=\"bx31\"><div class=\"bx31b\" data-t><div class=\"bx31c\">Inner</div></div></div>",
+  "css": ".bx31{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx31b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx31c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue band at the end"
+ },
+ {
+  "property": "padding",
+  "category": "spacing",
+  "decl": "padding: 14px 26px",
+  "html": "<div class=\"bx32\"><div class=\"bx32b\" data-t><div class=\"bx32c\">Inner</div></div></div>",
+  "css": ".bx32{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx32b{background:#3b82c4;width:100px;border:1px solid #1d4e7a}.bx32c{background:#ffe9a8}",
+  "visible": true,
+  "shows": "blue frame around the content"
+ },
+ {
+  "property": "gap",
+  "category": "spacing",
+  "decl": "gap: 12px",
+  "html": "<div class=\"bx33\" data-t><div class=\"bx33c\">One</div><div class=\"bx33c\">Two</div><div class=\"bx33c\">Three</div><div class=\"bx33c\">Four</div></div>",
+  "css": ".bx33{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx33{display:grid;grid-template-columns:1fr 1fr}.bx33c{background:#3b82c4;color:#fff;padding:3px 6px}",
+  "visible": true,
+  "shows": "space between rows and columns"
+ },
+ {
+  "property": "row-gap",
+  "category": "spacing",
+  "decl": "row-gap: 14px",
+  "html": "<div class=\"bx34\" data-t><div class=\"bx34c\">One</div><div class=\"bx34c\">Two</div><div class=\"bx34c\">Three</div><div class=\"bx34c\">Four</div></div>",
+  "css": ".bx34{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx34{display:flex;flex-direction:column;align-items:flex-start}.bx34c{background:#3b82c4;color:#fff;padding:1px 6px}",
+  "visible": true,
+  "shows": "space between rows"
+ },
+ {
+  "property": "margin-trim",
+  "category": "spacing",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "float",
+  "category": "layout",
+  "decl": "float: left",
+  "html": "<div class=\"bx35\"><img class=\"bx35i\" src=\"support/avatar.png\" alt=\"\" data-t>A short caption that flows around the picture and continues on several lines below it.</div>",
+  "css": ".bx35{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx35i{width:48px;height:48px;margin:2px 6px}",
+  "visible": true,
+  "shows": "picture at left, text wraps to its right"
+ },
+ {
+  "property": "float",
+  "category": "layout",
+  "decl": "float: right",
+  "html": "<div class=\"bx36\"><img class=\"bx36i\" src=\"support/avatar.png\" alt=\"\" data-t>A short caption that flows around the picture and continues on several lines below it.</div>",
+  "css": ".bx36{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx36i{width:48px;height:48px;margin:2px 6px}",
+  "visible": true,
+  "shows": "picture at right, text wraps to its left"
+ },
+ {
+  "property": "clear",
+  "category": "layout",
+  "decl": "clear: both",
+  "html": "<div class=\"bx37\"><div class=\"bx37f\"></div><div class=\"bx37b\" data-t>Footer text</div></div>",
+  "css": ".bx37{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx37f{float:left;width:50px;height:50px;background:#f2b134}.bx37b{background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "the blue block moves below the float"
+ },
+ {
+  "property": "overlay",
+  "category": "layout",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "reading-flow",
+  "category": "layout",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "display",
+  "category": "layout/flexbox",
+  "decl": "display: flex",
+  "html": "<div class=\"bx38\" data-t><div class=\"bx38c bx38c1\">1</div><div class=\"bx38c bx38c2\">2</div><div class=\"bx38c bx38c3\">3</div></div>",
+  "css": ".bx38{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx38c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx38c2{background:#c4553b}.bx38c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "the three blocks sit in a row"
+ },
+ {
+  "property": "display",
+  "category": "layout/flexbox",
+  "decl": "display: none",
+  "html": "<div class=\"bx39\"><div class=\"bx39c bx39c1\">1</div><div class=\"bx39c bx39c2\" data-t>2</div><div class=\"bx39c bx39c3\">3</div></div>",
+  "css": ".bx39{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx39c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx39c2{background:#c4553b}.bx39c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "the middle block disappears"
+ },
+ {
+  "property": "display",
+  "category": "layout/flexbox",
+  "decl": "display: inline-block",
+  "html": "<div class=\"bx40\"><div class=\"bx40c bx40c1\" data-t>Tag one</div> <span>and text after it</span></div>",
+  "css": ".bx40{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx40c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx40c2{background:#c4553b}.bx40c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "block shrinks and text follows on the same line"
+ },
+ {
+  "property": "flex-direction",
+  "category": "layout/flexbox",
+  "decl": "flex-direction: column",
+  "html": "<div class=\"bx41\" data-t><div class=\"bx41c bx41c1\">1</div><div class=\"bx41c bx41c2\">2</div><div class=\"bx41c bx41c3\">3</div></div>",
+  "css": ".bx41{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx41{display:flex;border:2px solid #555;}.bx41c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx41c2{background:#c4553b}.bx41c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "items stacked"
+ },
+ {
+  "property": "flex-direction",
+  "category": "layout/flexbox",
+  "decl": "flex-direction: row-reverse",
+  "html": "<div class=\"bx42\" data-t><div class=\"bx42c bx42c1\">1</div><div class=\"bx42c bx42c2\">2</div><div class=\"bx42c bx42c3\">3</div></div>",
+  "css": ".bx42{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx42{display:flex;border:2px solid #555;}.bx42c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx42c2{background:#c4553b}.bx42c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "order 3 2 1 from the right"
+ },
+ {
+  "property": "flex-wrap",
+  "category": "layout/flexbox",
+  "decl": "flex-wrap: wrap",
+  "html": "<div class=\"bx43\" data-t><div class=\"bx43c bx43c1\">1</div><div class=\"bx43c bx43c2\">2</div><div class=\"bx43c bx43c3\">3</div><div class=\"bx43c bx43c4\">4</div><div class=\"bx43c bx43c5\">5</div></div>",
+  "css": ".bx43{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx43{display:flex;border:2px solid #555;}.bx43c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx43c2{background:#c4553b}.bx43c3{background:#3b9c5a}.bx43c{width:40px}",
+  "visible": true,
+  "shows": "items wrap to more lines"
+ },
+ {
+  "property": "flex-wrap",
+  "category": "layout/flexbox",
+  "decl": "flex-wrap: wrap-reverse",
+  "html": "<div class=\"bx44\" data-t><div class=\"bx44c bx44c1\">1</div><div class=\"bx44c bx44c2\">2</div><div class=\"bx44c bx44c3\">3</div><div class=\"bx44c bx44c4\">4</div><div class=\"bx44c bx44c5\">5</div></div>",
+  "css": ".bx44{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx44{display:flex;border:2px solid #555;}.bx44c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx44c2{background:#c4553b}.bx44c3{background:#3b9c5a}.bx44c{width:40px}",
+  "visible": true,
+  "shows": "items wrap upwards"
+ },
+ {
+  "property": "flex-flow",
+  "category": "layout/flexbox",
+  "decl": "flex-flow: column wrap",
+  "html": "<div class=\"bx45\" data-t><div class=\"bx45c bx45c1\">1</div><div class=\"bx45c bx45c2\">2</div><div class=\"bx45c bx45c3\">3</div><div class=\"bx45c bx45c4\">4</div><div class=\"bx45c bx45c5\">5</div></div>",
+  "css": ".bx45{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx45{display:flex;border:2px solid #555;height:80px;}.bx45c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx45c2{background:#c4553b}.bx45c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "column that wraps into two"
+ },
+ {
+  "property": "justify-content",
+  "category": "layout/flexbox",
+  "decl": "justify-content: center",
+  "html": "<div class=\"bx46\" data-t><div class=\"bx46c bx46c1\">1</div><div class=\"bx46c bx46c2\">2</div><div class=\"bx46c bx46c3\">3</div></div>",
+  "css": ".bx46{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx46{display:flex;border:2px solid #555;}.bx46c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx46c2{background:#c4553b}.bx46c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "items centered"
+ },
+ {
+  "property": "justify-content",
+  "category": "layout/flexbox",
+  "decl": "justify-content: space-between",
+  "html": "<div class=\"bx47\" data-t><div class=\"bx47c bx47c1\">1</div><div class=\"bx47c bx47c2\">2</div><div class=\"bx47c bx47c3\">3</div></div>",
+  "css": ".bx47{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx47{display:flex;border:2px solid #555;}.bx47c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx47c2{background:#c4553b}.bx47c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "first and last at the edges"
+ },
+ {
+  "property": "justify-content",
+  "category": "layout/flexbox",
+  "decl": "justify-content: flex-end",
+  "html": "<div class=\"bx48\" data-t><div class=\"bx48c bx48c1\">1</div><div class=\"bx48c bx48c2\">2</div><div class=\"bx48c bx48c3\">3</div></div>",
+  "css": ".bx48{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx48{display:flex;border:2px solid #555;}.bx48c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx48c2{background:#c4553b}.bx48c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "items at the right"
+ },
+ {
+  "property": "align-items",
+  "category": "layout/flexbox",
+  "decl": "align-items: center",
+  "html": "<div class=\"bx49\" data-t><div class=\"bx49c bx49c1\">1</div><div class=\"bx49c bx49c2\">2</div><div class=\"bx49c bx49c3\">3</div></div>",
+  "css": ".bx49{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx49{display:flex;border:2px solid #555;height:90px;}.bx49c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx49c2{background:#c4553b}.bx49c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "items centered vertically"
+ },
+ {
+  "property": "align-items",
+  "category": "layout/flexbox",
+  "decl": "align-items: flex-end",
+  "html": "<div class=\"bx50\" data-t><div class=\"bx50c bx50c1\">1</div><div class=\"bx50c bx50c2\">2</div><div class=\"bx50c bx50c3\">3</div></div>",
+  "css": ".bx50{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx50{display:flex;border:2px solid #555;height:90px;}.bx50c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx50c2{background:#c4553b}.bx50c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "items at the bottom"
+ },
+ {
+  "property": "align-content",
+  "category": "layout/flexbox",
+  "decl": "align-content: space-between",
+  "html": "<div class=\"bx51\" data-t><div class=\"bx51c bx51c1\">1</div><div class=\"bx51c bx51c2\">2</div><div class=\"bx51c bx51c3\">3</div><div class=\"bx51c bx51c4\">4</div><div class=\"bx51c bx51c5\">5</div></div>",
+  "css": ".bx51{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx51{display:flex;border:2px solid #555;height:100px;flex-wrap:wrap;}.bx51c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx51c2{background:#c4553b}.bx51c3{background:#3b9c5a}.bx51c{width:40px}",
+  "visible": true,
+  "shows": "lines pushed to top and bottom"
+ },
+ {
+  "property": "align-self",
+  "category": "layout/flexbox",
+  "decl": "align-self: flex-end",
+  "html": "<div class=\"bx52\"><div class=\"bx52c bx52c1\" data-t>1</div><div class=\"bx52c bx52c2\">2</div><div class=\"bx52c bx52c3\">3</div></div>",
+  "css": ".bx52{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx52{display:flex;border:2px solid #555;height:80px}.bx52c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx52c2{background:#c4553b}.bx52c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "first item at the bottom"
+ },
+ {
+  "property": "flex-basis",
+  "category": "layout/flexbox",
+  "decl": "flex-basis: 80px",
+  "html": "<div class=\"bx53\"><div class=\"bx53c bx53c1\" data-t>1</div><div class=\"bx53c bx53c2\">2</div><div class=\"bx53c bx53c3\">3</div></div>",
+  "css": ".bx53{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx53{display:flex;border:2px solid #555;}.bx53c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx53c2{background:#c4553b}.bx53c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "first item starts 80 px wide"
+ },
+ {
+  "property": "flex-grow",
+  "category": "layout/flexbox",
+  "decl": "flex-grow: 1",
+  "html": "<div class=\"bx54\"><div class=\"bx54c bx54c1\" data-t>1</div><div class=\"bx54c bx54c2\">2</div><div class=\"bx54c bx54c3\">3</div></div>",
+  "css": ".bx54{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx54{display:flex;border:2px solid #555;}.bx54c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx54c2{background:#c4553b}.bx54c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "first item fills the free space"
+ },
+ {
+  "property": "flex",
+  "category": "layout/flexbox",
+  "decl": "flex: 1",
+  "html": "<div class=\"bx55\"><div class=\"bx55c bx55c1\" data-t>1</div><div class=\"bx55c bx55c2\">2</div><div class=\"bx55c bx55c3\">3</div></div>",
+  "css": ".bx55{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx55{display:flex;border:2px solid #555;}.bx55c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx55c2{background:#c4553b}.bx55c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "first item fills the free space"
+ },
+ {
+  "property": "flex-shrink",
+  "category": "layout/flexbox",
+  "decl": "flex-shrink: 0",
+  "html": "<div class=\"bx56\"><div class=\"bx56c bx56c1\" data-t>1</div><div class=\"bx56c bx56c2\">2</div><div class=\"bx56c bx56c3\">3</div></div>",
+  "css": ".bx56{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx56{display:flex;border:2px solid #555;}.bx56c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx56c2{background:#c4553b}.bx56c3{background:#3b9c5a}.bx56c{width:100px;padding:4px 0;min-width:0;overflow:hidden}",
+  "visible": true,
+  "shows": "first item keeps its 100 px"
+ },
+ {
+  "property": "order",
+  "category": "layout/flexbox",
+  "decl": "order: 1",
+  "html": "<div class=\"bx57\"><div class=\"bx57c bx57c1\" data-t>1</div><div class=\"bx57c bx57c2\">2</div><div class=\"bx57c bx57c3\">3</div></div>",
+  "css": ".bx57{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx57{display:flex;border:2px solid #555;}.bx57c{background:#3b82c4;color:#fff;padding:4px 8px;border:1px solid #123}.bx57c2{background:#c4553b}.bx57c3{background:#3b9c5a}",
+  "visible": true,
+  "shows": "item 1 moves to the end"
+ },
+ {
+  "property": "grid-template-columns",
+  "category": "layout/grid",
+  "decl": "grid-template-columns: 1fr 2fr 1fr",
+  "html": "<div class=\"bx58\" data-t><div class=\"bx58c\">1</div><div class=\"bx58c\">2</div><div class=\"bx58c\">3</div><div class=\"bx58c\">4</div><div class=\"bx58c\">5</div><div class=\"bx58c\">6</div></div>",
+  "css": ".bx58{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx58{display:grid;gap:3px;border:2px solid #555}.bx58c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "three columns, middle one double"
+ },
+ {
+  "property": "grid-template-columns",
+  "category": "layout/grid",
+  "decl": "grid-template-columns: repeat(3, 40px)",
+  "html": "<div class=\"bx59\" data-t><div class=\"bx59c\">1</div><div class=\"bx59c\">2</div><div class=\"bx59c\">3</div><div class=\"bx59c\">4</div><div class=\"bx59c\">5</div><div class=\"bx59c\">6</div></div>",
+  "css": ".bx59{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx59{display:grid;gap:3px;border:2px solid #555}.bx59c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "three 40 px columns"
+ },
+ {
+  "property": "grid-template-columns",
+  "category": "layout/grid",
+  "decl": "grid-template-columns: repeat(auto-fill, minmax(60px, 1fr))",
+  "html": "<div class=\"bx60\" data-t><div class=\"bx60c\">1</div><div class=\"bx60c\">2</div><div class=\"bx60c\">3</div><div class=\"bx60c\">4</div><div class=\"bx60c\">5</div></div>",
+  "css": ".bx60{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx60{display:grid;gap:3px;border:2px solid #555}.bx60c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "as many 60 px columns as fit"
+ },
+ {
+  "property": "grid-template-rows",
+  "category": "layout/grid",
+  "decl": "grid-template-rows: 50px 24px",
+  "html": "<div class=\"bx61\" data-t><div class=\"bx61c\">1</div><div class=\"bx61c\">2</div><div class=\"bx61c\">3</div><div class=\"bx61c\">4</div></div>",
+  "css": ".bx61{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx61{display:grid;gap:3px;border:2px solid #555}.bx61{grid-template-columns:1fr 1fr}.bx61c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "tall first row, short second row"
+ },
+ {
+  "property": "grid-auto-rows",
+  "category": "layout/grid",
+  "decl": "grid-auto-rows: 44px",
+  "html": "<div class=\"bx62\" data-t><div class=\"bx62c\">1</div><div class=\"bx62c\">2</div><div class=\"bx62c\">3</div><div class=\"bx62c\">4</div></div>",
+  "css": ".bx62{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx62{display:grid;gap:3px;border:2px solid #555}.bx62{grid-template-columns:1fr 1fr}.bx62c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "every row 44 px tall"
+ },
+ {
+  "property": "grid-auto-columns",
+  "category": "layout/grid",
+  "decl": "grid-auto-columns: 26px",
+  "html": "<div class=\"bx63\" data-t><div class=\"bx63c\">1</div><div class=\"bx63c\">2</div><div class=\"bx63c\">3</div><div class=\"bx63c\">4</div></div>",
+  "css": ".bx63{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx63{display:grid;gap:3px;border:2px solid #555}.bx63{grid-auto-flow:column}.bx63c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "every column 26 px wide"
+ },
+ {
+  "property": "grid-auto-flow",
+  "category": "layout/grid",
+  "decl": "grid-auto-flow: column",
+  "html": "<div class=\"bx64\" data-t><div class=\"bx64c\">1</div><div class=\"bx64c\">2</div><div class=\"bx64c\">3</div><div class=\"bx64c\">4</div><div class=\"bx64c\">5</div></div>",
+  "css": ".bx64{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx64{display:grid;gap:3px;border:2px solid #555}.bx64{grid-template-rows:26px 26px}.bx64c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "items fill column by column"
+ },
+ {
+  "property": "grid-column-start",
+  "category": "layout/grid",
+  "decl": "grid-column-start: 3",
+  "html": "<div class=\"bx65\"><div class=\"bx65c bx65s\" data-t>A</div><div class=\"bx65c\">1</div><div class=\"bx65c\">2</div><div class=\"bx65c\">3</div><div class=\"bx65c\">4</div></div>",
+  "css": ".bx65{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx65{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26px;gap:3px;border:2px solid #555}.bx65c{background:#3b82c4;color:#fff;padding:2px 4px}.bx65s{background:#c4553b}",
+  "visible": true,
+  "shows": "A starts in column 3"
+ },
+ {
+  "property": "grid-column-end",
+  "category": "layout/grid",
+  "decl": "grid-column-end: span 2",
+  "html": "<div class=\"bx66\"><div class=\"bx66c bx66s\" data-t>A</div><div class=\"bx66c\">1</div><div class=\"bx66c\">2</div><div class=\"bx66c\">3</div><div class=\"bx66c\">4</div></div>",
+  "css": ".bx66{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx66{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26px;gap:3px;border:2px solid #555}.bx66c{background:#3b82c4;color:#fff;padding:2px 4px}.bx66s{background:#c4553b}",
+  "visible": true,
+  "shows": "A spans two columns"
+ },
+ {
+  "property": "grid-row-start",
+  "category": "layout/grid",
+  "decl": "grid-row-start: 2",
+  "html": "<div class=\"bx67\"><div class=\"bx67c bx67s\" data-t>A</div><div class=\"bx67c\">1</div><div class=\"bx67c\">2</div><div class=\"bx67c\">3</div><div class=\"bx67c\">4</div></div>",
+  "css": ".bx67{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx67{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26px;gap:3px;border:2px solid #555}.bx67c{background:#3b82c4;color:#fff;padding:2px 4px}.bx67s{background:#c4553b}",
+  "visible": true,
+  "shows": "A moves to row 2"
+ },
+ {
+  "property": "grid-row-end",
+  "category": "layout/grid",
+  "decl": "grid-row-end: span 2",
+  "html": "<div class=\"bx68\"><div class=\"bx68c bx68s\" data-t>A</div><div class=\"bx68c\">1</div><div class=\"bx68c\">2</div><div class=\"bx68c\">3</div><div class=\"bx68c\">4</div></div>",
+  "css": ".bx68{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx68{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26px;gap:3px;border:2px solid #555}.bx68c{background:#3b82c4;color:#fff;padding:2px 4px}.bx68s{background:#c4553b}",
+  "visible": true,
+  "shows": "A spans two rows"
+ },
+ {
+  "property": "grid-column",
+  "category": "layout/grid",
+  "decl": "grid-column: 2 / 4",
+  "html": "<div class=\"bx69\"><div class=\"bx69c bx69s\" data-t>A</div><div class=\"bx69c\">1</div><div class=\"bx69c\">2</div><div class=\"bx69c\">3</div><div class=\"bx69c\">4</div></div>",
+  "css": ".bx69{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx69{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26px;gap:3px;border:2px solid #555}.bx69c{background:#3b82c4;color:#fff;padding:2px 4px}.bx69s{background:#c4553b}",
+  "visible": true,
+  "shows": "A covers columns 2 and 3"
+ },
+ {
+  "property": "grid-row",
+  "category": "layout/grid",
+  "decl": "grid-row: 2 / 4",
+  "html": "<div class=\"bx70\"><div class=\"bx70c bx70s\" data-t>A</div><div class=\"bx70c\">1</div><div class=\"bx70c\">2</div><div class=\"bx70c\">3</div><div class=\"bx70c\">4</div><div class=\"bx70c\">5</div><div class=\"bx70c\">6</div></div>",
+  "css": ".bx70{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx70{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26px;gap:3px;border:2px solid #555}.bx70c{background:#3b82c4;color:#fff;padding:2px 4px}.bx70s{background:#c4553b}",
+  "visible": true,
+  "shows": "A covers rows 2 and 3"
+ },
+ {
+  "property": "grid-area",
+  "category": "layout/grid",
+  "decl": "grid-area: 2 / 2 / 4 / 4",
+  "html": "<div class=\"bx71\"><div class=\"bx71c bx71s\" data-t>A</div><div class=\"bx71c\">1</div><div class=\"bx71c\">2</div><div class=\"bx71c\">3</div><div class=\"bx71c\">4</div><div class=\"bx71c\">5</div></div>",
+  "css": ".bx71{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx71{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26px;gap:3px;border:2px solid #555}.bx71c{background:#3b82c4;color:#fff;padding:2px 4px}.bx71s{background:#c4553b}",
+  "visible": true,
+  "shows": "A covers a 2 x 2 block"
+ },
+ {
+  "property": "grid-template-areas",
+  "category": "layout/grid",
+  "decl": "grid-template-areas: \"h h\" \"n m\"",
+  "html": "<div class=\"bx72\" data-t><div class=\"bx72c bx72h\">Head</div><div class=\"bx72c bx72n\">Nav</div><div class=\"bx72c bx72m\">Main</div></div>",
+  "css": ".bx72{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx72{display:grid;gap:3px;border:2px solid #555}.bx72c{background:#3b82c4;color:#fff;padding:2px 4px}.bx72h{grid-area:h}.bx72n{grid-area:n;background:#c4553b}.bx72m{grid-area:m;background:#3b9c5a}",
+  "visible": true,
+  "shows": "header across, nav and main below"
+ },
+ {
+  "property": "grid-template",
+  "category": "layout/grid",
+  "decl": "grid-template: \"h h\" 24px \"n m\" 60px / 45px 1fr",
+  "html": "<div class=\"bx73\" data-t><div class=\"bx73c bx73h\">Head</div><div class=\"bx73c bx73n\">Nav</div><div class=\"bx73c bx73m\">Main</div></div>",
+  "css": ".bx73{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx73{display:grid;gap:3px;border:2px solid #555}.bx73c{background:#3b82c4;color:#fff;padding:2px 4px}.bx73h{grid-area:h}.bx73n{grid-area:n;background:#c4553b}.bx73m{grid-area:m;background:#3b9c5a}",
+  "visible": true,
+  "shows": "header, narrow nav, wide main"
+ },
+ {
+  "property": "justify-items",
+  "category": "layout/grid",
+  "decl": "justify-items: center",
+  "html": "<div class=\"bx74\" data-t><div class=\"bx74c\">1</div><div class=\"bx74c\">2</div><div class=\"bx74c\">3</div><div class=\"bx74c\">4</div></div>",
+  "css": ".bx74{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx74{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:44px;gap:3px;border:2px solid #555}.bx74c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "items shrink and center in their columns"
+ },
+ {
+  "property": "place-items",
+  "category": "layout/grid",
+  "decl": "place-items: center",
+  "html": "<div class=\"bx75\" data-t><div class=\"bx75c\">1</div><div class=\"bx75c\">2</div><div class=\"bx75c\">3</div><div class=\"bx75c\">4</div></div>",
+  "css": ".bx75{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx75{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:44px;gap:3px;border:2px solid #555}.bx75c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "items centered both ways in each cell"
+ },
+ {
+  "property": "place-content",
+  "category": "layout/grid",
+  "decl": "place-content: center",
+  "html": "<div class=\"bx76\" data-t><div class=\"bx76c\">1</div><div class=\"bx76c\">2</div><div class=\"bx76c\">3</div><div class=\"bx76c\">4</div></div>",
+  "css": ".bx76{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx76{display:grid;grid-template-columns:40px 40px;grid-auto-rows:24px;gap:3px;height:100px;border:2px solid #555}.bx76c{background:#3b82c4;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "whole grid centered"
+ },
+ {
+  "property": "justify-self",
+  "category": "layout/grid",
+  "decl": "justify-self: end",
+  "html": "<div class=\"bx77\"><div class=\"bx77c bx77s\" data-t>A</div><div class=\"bx77c\">1</div><div class=\"bx77c\">2</div><div class=\"bx77c\">3</div></div>",
+  "css": ".bx77{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx77{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:44px;gap:3px;border:2px solid #555}.bx77c{background:#3b82c4;color:#fff;padding:2px 4px}.bx77s{background:#c4553b}",
+  "visible": true,
+  "shows": "A sits at the right of its cell"
+ },
+ {
+  "property": "align-tracks",
+  "category": "layout/grid",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "justify-tracks",
+  "category": "layout/grid",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "masonry-auto-flow",
+  "category": "layout/grid",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "grid-auto-track",
+  "category": "layout/grid",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "top",
+  "category": "layout/position",
+  "decl": "top: 55px",
+  "html": "<div class=\"bx78\">Text<div class=\"bx78b\" data-t>Box</div></div>",
+  "css": ".bx78{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx78{position:relative;height:100px;border:2px solid #555}.bx78b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box 55 px from the top"
+ },
+ {
+  "property": "left",
+  "category": "layout/position",
+  "decl": "left: 70px",
+  "html": "<div class=\"bx79\">Text<div class=\"bx79b\" data-t>Box</div></div>",
+  "css": ".bx79{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx79{position:relative;height:100px;border:2px solid #555}.bx79b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box 70 px from the left"
+ },
+ {
+  "property": "right",
+  "category": "layout/position",
+  "decl": "right: 10px",
+  "html": "<div class=\"bx80\">Text<div class=\"bx80b\" data-t>Box</div></div>",
+  "css": ".bx80{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx80{position:relative;height:100px;border:2px solid #555}.bx80b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box near the right edge"
+ },
+ {
+  "property": "bottom",
+  "category": "layout/position",
+  "decl": "bottom: 8px",
+  "html": "<div class=\"bx81\">Text<div class=\"bx81b\" data-t>Box</div></div>",
+  "css": ".bx81{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx81{position:relative;height:100px;border:2px solid #555}.bx81b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box near the bottom edge"
+ },
+ {
+  "property": "inset-block-start",
+  "category": "layout/position",
+  "decl": "inset-block-start: 55px",
+  "html": "<div class=\"bx82\">Text<div class=\"bx82b\" data-t>Box</div></div>",
+  "css": ".bx82{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx82{position:relative;height:100px;border:2px solid #555}.bx82b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box 55 px from the block start"
+ },
+ {
+  "property": "inset-block-end",
+  "category": "layout/position",
+  "decl": "inset-block-end: 8px",
+  "html": "<div class=\"bx83\">Text<div class=\"bx83b\" data-t>Box</div></div>",
+  "css": ".bx83{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx83{position:relative;height:100px;border:2px solid #555}.bx83b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box near the block end"
+ },
+ {
+  "property": "inset-inline-start",
+  "category": "layout/position",
+  "decl": "inset-inline-start: 70px",
+  "html": "<div class=\"bx84\">Text<div class=\"bx84b\" data-t>Box</div></div>",
+  "css": ".bx84{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx84{position:relative;height:100px;border:2px solid #555}.bx84b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box 70 px from the inline start"
+ },
+ {
+  "property": "inset-inline-end",
+  "category": "layout/position",
+  "decl": "inset-inline-end: 10px",
+  "html": "<div class=\"bx85\">Text<div class=\"bx85b\" data-t>Box</div></div>",
+  "css": ".bx85{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx85{position:relative;height:100px;border:2px solid #555}.bx85b{position:absolute;width:46px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box near the inline end"
+ },
+ {
+  "property": "inset",
+  "category": "layout/position",
+  "decl": "inset: 24px 20px 12px 30px",
+  "html": "<div class=\"bx86\">Text<div class=\"bx86b\" data-t>Box</div></div>",
+  "css": ".bx86{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx86{position:relative;height:100px;border:2px solid #555}.bx86b{position:absolute;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box stretched to the four offsets"
+ },
+ {
+  "property": "position",
+  "category": "layout/position",
+  "decl": "position: absolute",
+  "html": "<div class=\"bx87\"><div class=\"bx87b\" data-t>Box</div>Text under the box.</div>",
+  "css": ".bx87{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx87{position:relative;height:100px;border:2px solid #555}.bx87b{top:40px;left:60px;width:60px;height:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box leaves the flow and moves to 60, 40"
+ },
+ {
+  "property": "position",
+  "category": "layout/position",
+  "decl": "position: relative",
+  "html": "<div class=\"bx88\"><div>Above</div><div class=\"bx88b\" data-t>Box</div><div>Below</div></div>",
+  "css": ".bx88{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx88{position:relative;height:100px;border:2px solid #555}.bx88b{top:24px;left:50px;width:60px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box shifted, its space stays"
+ },
+ {
+  "property": "position",
+  "category": "layout/position",
+  "decl": "position: sticky",
+  "html": "<div class=\"bx89\"><div class=\"bx89b\" data-t>Header</div><div>Row one</div><div>Row two</div><div>Row three</div><div>Row four</div><div>Row five</div><div>Row six</div></div>",
+  "css": ".bx89{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx89{height:100px;overflow:hidden;border:2px solid #555}.bx89b{top:30px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "header held 30 px below the top of the scroller"
+ },
+ {
+  "property": "z-index",
+  "category": "layout/position",
+  "decl": "z-index: 2",
+  "html": "<div class=\"bx90\"><div class=\"bx90a\" data-t>First</div><div class=\"bx90b\">Second</div></div>",
+  "css": ".bx90{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx90{position:relative;z-index:0;height:100px}.bx90a{position:absolute;top:10px;left:10px;width:80px;height:55px;background:#f2b134}.bx90b{position:absolute;z-index:1;top:40px;left:50px;width:80px;height:55px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "the first box comes to the front"
+ },
+ {
+  "property": "anchor-name",
+  "category": "layout/advanced",
+  "decl": "anchor-name: --bx91n",
+  "html": "<div class=\"bx91\"><div class=\"bx91a\" data-t>Anc</div><div class=\"bx91t\">Tip</div></div>",
+  "css": ".bx91{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx91{position:relative;width:150px;height:112px;border:1px solid #999}.bx91a{margin:40px 0 0 50px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx91t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx91t{position-anchor:--bx91n;position-area:bottom right}",
+  "visible": true,
+  "shows": "the tip attaches below right of the anchor"
+ },
+ {
+  "property": "anchor-scope",
+  "category": "layout/advanced",
+  "decl": "anchor-scope: --bx92n",
+  "html": "<div class=\"bx92\"><div class=\"bx92a\">A</div><div class=\"bx92w\" data-t><div class=\"bx92z\">B</div></div><div class=\"bx92t\">Tip</div></div>",
+  "css": ".bx92{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx92{position:relative;width:150px;height:112px;border:1px solid #999}.bx92a{anchor-name:--bx92n;position:absolute;left:8px;top:30px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx92z{anchor-name:--bx92n;position:absolute;left:96px;top:30px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx92t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx92t{position-anchor:--bx92n;position-area:bottom}",
+  "visible": true,
+  "shows": "the tip goes to anchor A because B is scoped away"
+ },
+ {
+  "property": "position-anchor",
+  "category": "layout/advanced",
+  "decl": "position-anchor: --bx93b",
+  "html": "<div class=\"bx93\"><div class=\"bx93a\">A</div><div class=\"bx93z\">B</div><div class=\"bx93t\" data-t>Tip</div></div>",
+  "css": ".bx93{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx93{position:relative;width:150px;height:112px;border:1px solid #999}.bx93a{anchor-name:--bx93a;position:absolute;left:8px;top:20px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx93z{anchor-name:--bx93b;position:absolute;left:96px;top:60px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx93t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx93t{position-anchor:--bx93a;position-area:bottom}",
+  "visible": true,
+  "shows": "the tip moves from anchor A to anchor B"
+ },
+ {
+  "property": "position-area",
+  "category": "layout/advanced",
+  "decl": "position-area: bottom right",
+  "html": "<div class=\"bx94\"><div class=\"bx94a\">Anc</div><div class=\"bx94t\" data-t>Tip</div></div>",
+  "css": ".bx94{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx94{position:relative;width:150px;height:112px;border:1px solid #999}.bx94a{anchor-name:--bx94n;margin:40px 0 0 50px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx94t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx94t{position-anchor:--bx94n}",
+  "visible": true,
+  "shows": "tip placed at the bottom right of the anchor"
+ },
+ {
+  "property": "inset-area",
+  "category": "layout/advanced",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "position-fallback",
+  "category": "layout/advanced",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "position-try-options",
+  "category": "layout/advanced",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "position-try-fallbacks",
+  "category": "layout/advanced",
+  "decl": "position-try-fallbacks: flip-block",
+  "html": "<div class=\"bx95\"><div class=\"bx95a\">Anc</div><div class=\"bx95t\" data-t>Tip</div></div>",
+  "css": ".bx95{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx95{position:relative;width:150px;height:112px;border:1px solid #999}.bx95{height:96px;margin-top:14px}.bx95a{anchor-name:--bx95n;margin:22px 0 0 50px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx95t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx95t{height:34px;position-anchor:--bx95n;position-area:top}",
+  "visible": true,
+  "shows": "tip does not fit above and flips below"
+ },
+ {
+  "property": "position-try",
+  "category": "layout/advanced",
+  "decl": "position-try: flip-block",
+  "html": "<div class=\"bx96\"><div class=\"bx96a\">Anc</div><div class=\"bx96t\" data-t>Tip</div></div>",
+  "css": ".bx96{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx96{position:relative;width:150px;height:112px;border:1px solid #999}.bx96{height:96px;margin-top:14px}.bx96a{anchor-name:--bx96n;margin:22px 0 0 50px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx96t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx96t{height:34px;position-anchor:--bx96n;position-area:top}",
+  "visible": true,
+  "shows": "tip does not fit above and flips below"
+ },
+ {
+  "property": "position-try-order",
+  "category": "layout/advanced",
+  "decl": "position-try-order: most-height",
+  "html": "<div class=\"bx97\"><div class=\"bx97a\">Anc</div><div class=\"bx97t\" data-t>Tip</div></div>",
+  "css": ".bx97{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx97{position:relative;width:150px;height:112px;border:1px solid #999}.bx97a{anchor-name:--bx97n;margin:30px 0 0 50px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx97t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx97t{position-anchor:--bx97n;position-area:top;position-try-fallbacks:flip-block}",
+  "visible": true,
+  "shows": "tip moves to the side with more height, below"
+ },
+ {
+  "property": "position-visibility",
+  "category": "layout/advanced",
+  "decl": "position-visibility: no-overflow",
+  "html": "<div class=\"bx98\"><div class=\"bx98r\"><div class=\"bx98a\">Anc</div><div class=\"bx98t\" data-t>Tip</div></div></div>",
+  "css": ".bx98{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx98{height:100px}.bx98r{position:relative;width:100px;height:90px;border:1px solid #999}.bx98a{anchor-name:--bx98n;margin:30px 0 0 50px;background:#3b82c4;color:#fff;width:40px;height:24px}.bx98t{position:absolute;width:44px;height:20px;background:#c4553b;color:#fff}.bx98t{position-anchor:--bx98n;position-area:right}",
+  "visible": true,
+  "shows": "the overflowing tip is hidden"
+ },
+ {
+  "property": "offset-path",
+  "category": "layout/advanced",
+  "decl": "offset-path: path('M 30 90 L 120 30')",
+  "html": "<div class=\"bx99\"><div class=\"bx99b\" data-t>Go</div></div>",
+  "css": ".bx99{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx99{position:relative;width:150px;height:112px;border:1px solid #999}.bx99b{width:34px;height:18px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box placed at the path start, turned along it"
+ },
+ {
+  "property": "offset-distance",
+  "category": "layout/advanced",
+  "decl": "offset-distance: 70%",
+  "html": "<div class=\"bx100\"><div class=\"bx100b\" data-t>Go</div></div>",
+  "css": ".bx100{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx100{position:relative;width:150px;height:112px;border:1px solid #999}.bx100b{width:34px;height:18px;background:#3b82c4;color:#fff}.bx100b{offset-path:path('M 20 60 H 130')}",
+  "visible": true,
+  "shows": "box 70% along the path"
+ },
+ {
+  "property": "offset-rotate",
+  "category": "layout/advanced",
+  "decl": "offset-rotate: 0deg",
+  "html": "<div class=\"bx101\"><div class=\"bx101b\" data-t>Go</div></div>",
+  "css": ".bx101{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx101{position:relative;width:150px;height:112px;border:1px solid #999}.bx101b{width:34px;height:18px;background:#3b82c4;color:#fff}.bx101b{offset-path:path('M 30 20 L 130 100');offset-distance:50%}",
+  "visible": true,
+  "shows": "box stays level instead of following the slope"
+ },
+ {
+  "property": "offset-anchor",
+  "category": "layout/advanced",
+  "decl": "offset-anchor: left top",
+  "html": "<div class=\"bx102\"><div class=\"bx102b\" data-t>Go</div></div>",
+  "css": ".bx102{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx102{position:relative;width:150px;height:112px;border:1px solid #999}.bx102b{width:34px;height:18px;background:#3b82c4;color:#fff}.bx102b{offset-path:path('M 75 55 H 140');offset-rotate:0deg}",
+  "visible": true,
+  "shows": "top left corner sits on the path point"
+ },
+ {
+  "property": "offset-position",
+  "category": "layout/advanced",
+  "decl": "offset-position: 20px 20px",
+  "html": "<div class=\"bx103\"><div class=\"bx103b\" data-t>Go</div></div>",
+  "css": ".bx103{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx103{position:relative;width:150px;height:112px;border:1px solid #999}.bx103b{width:34px;height:18px;background:#3b82c4;color:#fff}.bx103b{offset-path:ray(45deg);offset-distance:20px}",
+  "visible": true,
+  "shows": "the ray starts near the top left"
+ },
+ {
+  "property": "offset",
+  "category": "layout/advanced",
+  "decl": "offset: path('M 20 90 Q 75 0 130 90') 25% 0deg",
+  "html": "<div class=\"bx104\"><div class=\"bx104b\" data-t>Go</div></div>",
+  "css": ".bx104{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx104{position:relative;width:150px;height:112px;border:1px solid #999}.bx104b{width:34px;height:18px;background:#3b82c4;color:#fff}",
+  "visible": true,
+  "shows": "box placed a quarter along the curve"
+ },
+ {
+  "property": "container-type",
+  "category": "container",
+  "decl": "container-type: inline-size",
+  "html": "<div class=\"bx105\" data-t><div class=\"bx105k\">Card title</div></div>",
+  "css": ".bx105{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx105{width:140px}.bx105k{background:#ddd;padding:6px}@container (max-width: 200px){.bx105k{background:#3b82c4;color:#fff;padding:24px 6px;text-align:center}}",
+  "visible": true,
+  "shows": "the container query matches and restyles the card"
+ },
+ {
+  "property": "container-name",
+  "category": "container",
+  "decl": "container-name: bx106n",
+  "html": "<div class=\"bx106\" data-t><div class=\"bx106k\">Card title</div></div>",
+  "css": ".bx106{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx106{width:140px}.bx106k{background:#ddd;padding:6px}.bx106{container-type:inline-size}@container bx106n (max-width: 200px){.bx106k{background:#3b82c4;color:#fff;padding:24px 6px;text-align:center}}",
+  "visible": true,
+  "shows": "the named query matches"
+ },
+ {
+  "property": "container",
+  "category": "container",
+  "decl": "container: bx107n / inline-size",
+  "html": "<div class=\"bx107\" data-t><div class=\"bx107k\">Card title</div></div>",
+  "css": ".bx107{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx107{width:140px}.bx107k{background:#ddd;padding:6px}@container bx107n (max-width: 200px){.bx107k{background:#3b82c4;color:#fff;padding:24px 6px;text-align:center}}",
+  "visible": true,
+  "shows": "the named query matches"
+ },
+ {
+  "property": "contain",
+  "category": "performance",
+  "decl": "contain: paint",
+  "html": "<div class=\"bx108\"><div class=\"bx108b\" data-t><div class=\"bx108c\">A wide label that sticks out</div></div></div>",
+  "css": ".bx108{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx108b{width:80px;height:50px;background:#ddd;margin:10px}.bx108c{width:140px;margin-top:40px;background:#f2b134;white-space:nowrap}",
+  "visible": true,
+  "shows": "content is clipped to the box"
+ },
+ {
+  "property": "contain-intrinsic-size",
+  "category": "performance",
+  "decl": "contain-intrinsic-size: 100px 60px",
+  "html": "<div class=\"bx109\"><div class=\"bx109b\" data-t></div></div>",
+  "css": ".bx109{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx109b{contain:size;background:#3b82c4;border:4px solid #1d4e7a;display:inline-block}",
+  "visible": true,
+  "shows": "empty box takes 100 x 60"
+ },
+ {
+  "property": "contain-intrinsic-width",
+  "category": "performance",
+  "decl": "contain-intrinsic-width: 100px",
+  "html": "<div class=\"bx110\"><div class=\"bx110b\" data-t></div></div>",
+  "css": ".bx110{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx110b{contain:size;background:#3b82c4;border:4px solid #1d4e7a;display:inline-block;height:40px}",
+  "visible": true,
+  "shows": "box is 100 px wide"
+ },
+ {
+  "property": "contain-intrinsic-inline-size",
+  "category": "performance",
+  "decl": "contain-intrinsic-inline-size: 110px",
+  "html": "<div class=\"bx111\"><div class=\"bx111b\" data-t></div></div>",
+  "css": ".bx111{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx111b{contain:size;background:#3b82c4;border:4px solid #1d4e7a;display:inline-block;height:40px}",
+  "visible": true,
+  "shows": "box is 110 px wide"
+ },
+ {
+  "property": "contain-intrinsic-height",
+  "category": "performance",
+  "decl": "contain-intrinsic-height: 60px",
+  "html": "<div class=\"bx112\"><div class=\"bx112b\" data-t></div></div>",
+  "css": ".bx112{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx112b{contain:size;background:#3b82c4;border:4px solid #1d4e7a;width:110px}",
+  "visible": true,
+  "shows": "box is 60 px tall"
+ },
+ {
+  "property": "contain-intrinsic-block-size",
+  "category": "performance",
+  "decl": "contain-intrinsic-block-size: 70px",
+  "html": "<div class=\"bx113\"><div class=\"bx113b\" data-t></div></div>",
+  "css": ".bx113{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx113b{contain:size;background:#3b82c4;border:4px solid #1d4e7a;width:110px}",
+  "visible": true,
+  "shows": "box is 70 px tall"
+ },
+ {
+  "property": "isolation",
+  "category": "performance",
+  "decl": "isolation: isolate",
+  "html": "<div class=\"bx114\"><div class=\"bx114w\" data-t><div class=\"bx114c\">Blend</div></div></div>",
+  "css": ".bx114{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx114{background:#f2b134;padding:15px;width:120px}.bx114c{background:#3b82c4;mix-blend-mode:multiply;color:#fff;height:60px}",
+  "visible": true,
+  "shows": "child stops blending with the orange behind"
+ },
+ {
+  "property": "will-change",
+  "category": "performance",
+  "decl": "will-change: transform",
+  "html": "<div class=\"bx115\"><div class=\"bx115w\" data-t>Card<div class=\"bx115c\">New</div></div></div>",
+  "css": ".bx115{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx115{position:relative;z-index:0;height:110px;border:1px solid #999}.bx115w{width:90px;height:50px;margin:10px;background:#ddd}.bx115c{position:absolute;right:0;bottom:0;background:#c4553b;color:#fff;padding:2px 6px}",
+  "visible": true,
+  "shows": "the badge is positioned inside the card, not the outer frame"
+ },
+ {
+  "property": "overflow-clip-margin",
+  "category": "scrolling",
+  "decl": "overflow-clip-margin: 16px",
+  "html": "<div class=\"bx116\"><div class=\"bx116b\" data-t><div class=\"bx116c\"></div></div></div>",
+  "css": ".bx116{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx116b{overflow:clip;width:80px;height:60px;margin:20px;border:2px solid #222}.bx116c{width:130px;height:100px;background:#f2b134}",
+  "visible": true,
+  "shows": "content may paint 16 px past the box"
+ },
+ {
+  "property": "scrollbar-color",
+  "category": "scrolling",
+  "decl": "scrollbar-color: #d33 #fdd",
+  "html": "<div class=\"bx117\"><div class=\"bx117b\" data-t><div>Line 1 of the list</div><div>Line 2 of the list</div><div>Line 3 of the list</div><div>Line 4 of the list</div><div>Line 5 of the list</div><div>Line 6 of the list</div><div>Line 7 of the list</div><div>Line 8 of the list</div><div>Line 9 of the list</div><div>Line 10 of the list</div></div></div>",
+  "css": ".bx117{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx117b{width:140px;height:100px;overflow:scroll;border:1px solid #999}",
+  "visible": true,
+  "shows": "red thumb on a pink track"
+ },
+ {
+  "property": "scrollbar-width",
+  "category": "scrolling",
+  "decl": "scrollbar-width: none",
+  "html": "<div class=\"bx118\"><div class=\"bx118b\" data-t><div>Line 1 of the list</div><div>Line 2 of the list</div><div>Line 3 of the list</div><div>Line 4 of the list</div><div>Line 5 of the list</div><div>Line 6 of the list</div><div>Line 7 of the list</div><div>Line 8 of the list</div><div>Line 9 of the list</div><div>Line 10 of the list</div></div></div>",
+  "css": ".bx118{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx118b{width:140px;height:100px;overflow:scroll;border:1px solid #999}",
+  "visible": true,
+  "shows": "the scrollbars disappear"
+ },
+ {
+  "property": "scrollbar-gutter",
+  "category": "scrolling",
+  "decl": "scrollbar-gutter: stable both-edges",
+  "html": "<div class=\"bx119\"><div class=\"bx119b\" data-t><div class=\"bx119c\">Short text</div></div></div>",
+  "css": ".bx119{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx119b{width:140px;height:70px;overflow:auto;border:1px solid #999}.bx119c{background:#3b82c4;color:#fff;height:40px}",
+  "visible": true,
+  "shows": "room kept for a scrollbar on both sides"
+ },
+ {
+  "property": "scroll-marker-group",
+  "category": "scrolling",
+  "decl": "scroll-marker-group: after",
+  "html": "<div class=\"bx120\"><div class=\"bx120b\" data-t><div class=\"bx120c\">One</div><div class=\"bx120c\">Two</div><div class=\"bx120c\">Three</div></div></div>",
+  "css": ".bx120{font:13px/16px Arial,sans-serif;color:#222;width:150px}.bx120b{display:flex;width:140px;height:60px;overflow:hidden}.bx120c{flex:0 0 140px;background:#ddd}.bx120b::scroll-marker-group{display:flex;gap:6px;justify-content:center;height:16px;margin-top:6px}.bx120c::scroll-marker{content:'';width:10px;height:10px;border-radius:50%;background:#555}",
+  "visible": true,
+  "shows": "a row of dots appears under the carousel"
+ },
+ {
+  "property": "overflow-anchor",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "overscroll-behavior",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "overscroll-behavior-block",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "overscroll-behavior-inline",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "overscroll-behavior-x",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "overscroll-behavior-y",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-block-end",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-block-start",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-bottom",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-inline-end",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-inline-start",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-left",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-right",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-margin-top",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-block-end",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-block-start",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-bottom",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-inline-end",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-inline-start",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-left",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-right",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-padding-top",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-snap-align",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-snap-stop",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-snap-type",
+  "category": "scrolling",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "scroll-start",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-block",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-inline",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-target",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-target-block",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-target-inline",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-target-x",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-target-y",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-x",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-start-y",
+  "category": "scrolling",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "scroll-target-group",
+  "category": "scrolling",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "scroll-timeline",
+  "category": "scrolling",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "scroll-timeline-axis",
+  "category": "scrolling",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "scroll-timeline-name",
+  "category": "scrolling",
+  "visible": false,
+  "why": "motion"
+ }
+]

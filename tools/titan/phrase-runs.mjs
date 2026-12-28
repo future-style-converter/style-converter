@@ -5,13 +5,11 @@
 // upright on every runtime (css-text-decor/text-decoration-skip-spaces-001). Here each slanted part becomes the `<em>`
 // child it was in the page, a shape all three runtimes draw already.
 //
-// Not for bold words: the native runtimes do not join a `<strong>` child into a line (InlineRunFold / InlineRunFlow),
-// so the sentence would fall apart into rows. No page of the corpus has one; the caller logs it.
+// Bold words the same way as a `<strong>` (wave 60): both phones join one into the line since wave 59 (PhraseMember).
 
 /** Turn `ranges` of `cmp._text` into children of `cmp`, whose key in its map is `id`. False, and nothing changed,
- *  when a word is bold or the pieces do not add up to the text the ranges were measured on. */
+ *  when the pieces do not add up to the text the ranges were measured on. */
 export function splitStyledRuns(id, cmp, ranges) {
-  if (ranges.some((range) => range.fontWeight)) return false;
   if (cmp._runs.map((run) => run.text ?? '').join('') !== cmp._text) return false;
   const runs = [];
   const spans = {};
@@ -28,8 +26,9 @@ export function splitStyledRuns(id, cmp, ranges) {
       if (start >= end) continue;                          // this range is in another piece
       plain(start);
       const key = `${id}__phrase${Object.keys(spans).length}`;
-      // The browser's own sheet, and each runtime's, slants an <em>.
-      spans[key] = { id: key, _tag: 'em', properties: {}, _text: cmp._text.slice(start, end) };
+      // The browser's own sheet, and each runtime's, slants an <em> and emboldens a <strong>.
+      const slanted = range.fontWeight && range.fontStyle ? { 'font-style': range.fontStyle } : {};
+      spans[key] = { id: key, _tag: range.fontWeight ? 'strong' : 'em', properties: slanted, _text: cmp._text.slice(start, end) };
       runs.push({ child: key });
       done = end;
     }

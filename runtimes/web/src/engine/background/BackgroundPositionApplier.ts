@@ -17,6 +17,10 @@ export function applyBackgroundPosition(
   config: BackgroundPositionConfig,
 ): BackgroundPositionStyles {
   const out: BackgroundPositionStyles = {};                           // blank accumulator
+  if (config.layers) {                                                // one place per image layer
+    out.backgroundPosition = config.layers.map((l) => `${l.x} ${l.y}`).join(', ');
+    return out;
+  }
   if (config.x !== undefined && config.y !== undefined) {             // both axes -> shorthand
     out.backgroundPosition = `${config.x} ${config.y}`;               // e.g. 'left top' / '20px 30%'
     return out;

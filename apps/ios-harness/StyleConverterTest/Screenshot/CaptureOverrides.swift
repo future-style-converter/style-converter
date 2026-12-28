@@ -184,4 +184,18 @@ enum CaptureOverrides {
     static func isComposedActivated(_ raw: String?) -> Bool {
         raw == "1"
     }
+
+    /// Wave 60 — `-stylePage page|host` / STYLE_PAGE: shows the bundled document
+    /// in the runtime's public page view instead of taking pictures.
+    enum StylePageMode: String { case page, host }
+
+    static let stylePage: StylePageMode? = {
+        guard let raw = knob(argument: "stylePage", env: "STYLE_PAGE") else { return nil }
+        guard let mode = StylePageMode(rawValue: raw.lowercased()) else {
+            FileHandle.standardError.write(Data(
+                "[CaptureOverrides] invalid stylePage '\(raw)' — expected page or host; running the gallery\n".utf8))
+            return nil
+        }
+        return mode
+    }()
 }

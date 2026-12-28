@@ -246,7 +246,13 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
         // On wave58-final's documents, which hold the old form, the same code left it alone.
         let reExtracted59: Set<String> = ["wpt__css-display__display-contents-before-after-003.json"]
         XCTAssertEqual(reExtracted59.subtracting(moved.map(String.init)), [], "it still differs from the base")
-        let known = reExtracted.union(toThePage).union(reExtracted57).union(reExtracted58).union(reExtracted59)
+        // Nor these: wave 60 re-extracted them (`<html>` keeps its own position; a line that ends in `<br>` is one text with runs).
+        // On wave59-final's documents the same code left both alone.
+        let reExtracted60: Set<String> = [
+            "wpt__css-view-transitions__html-becomes-fixed.json", "wpt__css-writing-modes__baseline-with-orthogonal-flow-001.json",
+        ]
+        XCTAssertEqual(reExtracted60.subtracting(moved.map(String.init)), [], "both still differ from the base")
+        let known = reExtracted.union(toThePage).union(reExtracted57).union(reExtracted58).union(reExtracted59).union(reExtracted60)
             .union(contentsHosts)
         XCTAssertEqual(moved.map(String.init).filter { !known.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",

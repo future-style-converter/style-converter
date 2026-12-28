@@ -50,7 +50,9 @@ enum ChildlessFlexText {
         // A wrapping container spreads its lines by align-content first (§8.4).
         guard ["", "NOWRAP"].contains(keyword("FlexWrap")) else { return nil }
         // §8.3 needs free space on the line: a definite height.
-        guard case .exact = extractLength(last("Height")) else { return nil }
+        // Wave 60: or a least height the line does not fill.
+        guard ["Height", "MinHeight"].contains(where: { if case .exact = extractLength(last($0)) { return true } else { return false } })
+        else { return nil }
         switch keyword("AlignItems") {
         case "CENTER": return .leading
         case "FLEX_END", "END", "SELF_END": return .bottomLeading

@@ -64,13 +64,13 @@ class FirstFragmentFoldTest {
     @Test
     fun `text-transform none on the host rewrites nothing`() {
         assertEquals("\uD835\uDC00bc Def", (fold(CAPITALIZE) as InlineRunFold.Outcome.Folded).text)
-        // Any other value still moves the boundaries: refused as before.
+        // Wave 60: the fold writes capitals itself (MemberCase), the boundaries stay.
         val upper = fold(CAPITALIZE) { host ->
             host.copy(properties = host.properties.map {
                 if (it.type == "TextTransform") it.copy(data = kotlinx.serialization.json.JsonPrimitive("UPPERCASE")) else it
             })
         }
-        assertEquals("host-text-transform", (upper as InlineRunFold.Outcome.Bailed).reason)
+        assertEquals("\uD835\uDC00BC DEF", (upper as InlineRunFold.Outcome.Folded).text)
     }
 
     @Test

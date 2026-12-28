@@ -18,6 +18,7 @@ package com.styleconverter.runtime.typography.inline
 import com.styleconverter.runtime.core.ir.IRProperty
 // The shared wire-value readers — one parse per shape, never re-derived.
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.GlyphInk
 // Wire JSON access for the FontSize / decoration-list shapes below.
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -143,6 +144,11 @@ object InlineSpanRing {
         /** Wave 59: the height of an empty inline-block that stands here on the
          *  baseline ([LineStrut]); it paints nothing and makes the line taller. */
         val strutPx: Float? = null,
+        /** Wave 60: letter spacing, small capitals, family and line-height of the
+         *  member's own (MemberTextStyle). */
+        val own: MemberTextStyle.Values = MemberTextStyle.Values(),
+        /** Wave 60: the gradient seen in the member's letters (`background-clip: text`). */
+        val letters: LetterGradient? = null,
     ) {
         /** True when no attribute differs from plain inherited text. */
         val isPlain: Boolean get() = this == PLAIN
@@ -193,7 +199,9 @@ object InlineSpanRing {
      *  Wave 57 (L4 U4): `a` — nothing to seed, because a link's UA colour and
      *  underline depend on `href` and `:visited`, which only the producer
      *  sees; it writes them on the wire as ordinary declarations. */
-    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a") + UA_ITALIC_TAGS + UA_SHIFT_TAGS + PhraseMember.TAGS
+    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a",
+        // Wave 60, round 3: inline tags that look like a `<span>` (HTML §15.3.4).
+        "label", "abbr", "output", "nobr", "font", "bdi") + UA_ITALIC_TAGS + UA_SHIFT_TAGS + PhraseMember.TAGS
 
     /**
      * Admit one glyph-bearing member's property bag, or refuse with the
@@ -252,6 +260,8 @@ object InlineSpanRing {
         var hangingKeywords: String? = null
         // Wave 57 (L1) — the member paints an image behind its glyphs.
         var imageBehind = false
+        // Wave 60: `-webkit-text-fill-color`, in place of `color` for the letters.
+        var fill: Ink? = null
         // Wave 56 (L15 U2): a declaration that only restates the initial value
         // (static, 0px, `none`, transparent — the post-load extractor pins
         // them on every element) paints and moves nothing: InertInitialValue.
@@ -262,7 +272,22 @@ object InlineSpanRing {
         // Wave 59: `font-family` of a phrase tag, and the size step it brings.
         var mono = false
         val monoStep = if (PhraseMember.isMono(tag)) PhraseMember.sizeFactor(read.lastOrNull { it.type == "FontFamily" }, hostProperties) else 1f
-        for (prop in read) when (prop.type) {
+        // Wave 60: what the line has anyway, what an inline box does not take, and the
+        // text properties a span can carry are answered first.
+        var own = MemberTextStyle.Values()
+        val left = read.filter { prop ->
+            when (val answer = MemberTextStyle.answer(prop, properties, tag, hostProperties, own)) {
+                MemberTextStyle.Answer.Inert -> false
+                is MemberTextStyle.Answer.Read -> { own = answer.values; false }
+                is MemberTextStyle.Answer.Refused -> return Admission.Refused(answer.reason)
+                null -> true
+            }
+        }
+        for (prop in left) when (prop.type) {
+            // Wave 60: read after the loop, with the background it clips.
+            "BackgroundClip" -> if (!LetterGradient.isText(prop)) return Admission.Refused("member-prop:BackgroundClip")
+            "Generic" -> fill = GlyphInk.of(listOf(prop), 16f)?.fill?.let { Ink(it.red, it.green, it.blue, it.alpha) }
+                ?: return Admission.Refused("member-prop:Generic")
             "FontFamily" -> {
                 if (!PhraseMember.isMono(tag) || !PhraseMember.namesMono(prop)) return Admission.Refused("member-prop:FontFamily")
                 mono = true
@@ -363,6 +388,8 @@ object InlineSpanRing {
             // css-break-4 §5 — fragments a box paint this ring does not
             // paint; inert alongside the border stated-loss below.
             "BoxDecorationBreak" -> {}
+            // The fold hands them to the paragraph, which draws them (MemberEmphasis).
+            "TextEmphasis", "TextEmphasisStyle", "TextEmphasisColor", "TextEmphasisPosition" -> {}
             // ── Wave 52 (lane L9) — `hanging-punctuation` is INERT ───────
             // css-text-3 §8.3: the property governs whether a punctuation
             // glyph at the START/END of a LINE hangs outside the line box —
@@ -408,7 +435,7 @@ object InlineSpanRing {
             }
             // Wave 58 (L10): the fold's member arm answers for these itself.
             "UnicodeBidi" -> {
-                if (!foldOwned || !MemberBidi.isOrderNeutral(prop.data)) {
+                if (!foldOwned || !MemberBidi.isOrderNeutral(prop.data) && MemberBidi.override(properties) == null) {
                     return Admission.Refused("member-prop:UnicodeBidi")
                 }
             }
@@ -430,6 +457,19 @@ object InlineSpanRing {
         // Wave 58 (L11 U7): the picture of one pixel is a colour, over the background colour.
         val picture = if (imageBehind) OnePixelPicture.ink(properties) else null
         if (picture != null) background = bandOver(picture, background)
+        fill?.let { ink = it }
+        // Wave 60 (css-backgrounds-4): the background is seen in the letters, not as a box. Letters with an ink of
+        // their own cover it.
+        val inLetters = LetterGradient.fill(properties)
+        var letters: LetterGradient? = null
+        if (inLetters != null) {
+            if (ink?.a == 0f) {
+                if (inLetters is LetterGradient.Fill.Gradient) letters = inLetters.letters
+                if (inLetters == LetterGradient.Fill.BackgroundColor) background?.let { ink = it }
+            }
+            background = null
+            if (inLetters != LetterGradient.Fill.Other) imageBehind = false
+        }
         // A styleless border never paints (css-backgrounds-3 §3.2) — only
         // report the loss when a style keyword makes the box real.
         val stated = buildList {
@@ -440,7 +480,7 @@ object InlineSpanRing {
             if (imageBehind && picture == null) add("background-image")
         }
         return Admission.Admitted(
-            Style(ink, sizePx, sizeEm, weight, italic, underline, lineThrough, shift, background, mono),
+            Style(ink, sizePx, sizeEm, weight, italic, underline, lineThrough, shift, background, mono, own = own, letters = letters),
             stated,
         )
     }
@@ -516,6 +556,9 @@ object InlineSpanRing {
             // painted behind theirs (CSS 2.1 Appendix E, step 7.2.1).
             background = bandOver(nested.background, outer.background),
             mono = outer.mono || nested.mono,
+            own = nested.own.over(outer.own),
+            // The outer box spans its nested members; one with an ink of its own covers it.
+            letters = nested.letters ?: if ((nested.ink?.a ?: 0f) > 0f) null else outer.letters,
         )
     }
 
@@ -577,6 +620,14 @@ object InlineSpanRing {
         data class Px(val px: Float) : FontSizeValue
         data class Factor(val factor: Float) : FontSizeValue
     }
+
+    /** Wave 60: the declared size in [properties]: px, or a factor of the parent's. */
+    internal fun fontSize(properties: List<IRProperty>): Pair<Float?, Float?> =
+        when (val size = properties.lastOrNull { it.type == "FontSize" }?.let { extractFontSize(it.data) }) {
+            is FontSizeValue.Px -> size.px to null
+            is FontSizeValue.Factor -> null to size.factor
+            null -> null to null
+        }
 
     /**
      * The FontSize wire shapes, mirrored from TextStyleApplier's
@@ -770,6 +821,10 @@ object InlineSpanRing {
                 // Deleted original char: collapsed space or stripped shy
                 // (U+00AD written escaped — the glyph is invisible in code).
                 oc == ' ' || oc == '\u00AD' -> {
+                    map[i] = j; i++
+                }
+                // Wave 60, round 9: a forced break that is the end of a paragraph of its own (LastLineAlign.sided).
+                oc == '\n' && !hideTail -> {
                     map[i] = j; i++
                 }
                 // Inserted transformed char: a hard break or the

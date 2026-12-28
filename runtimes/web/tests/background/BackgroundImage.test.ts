@@ -313,9 +313,9 @@ describe('BackgroundImage', () => {
     expect(applyBackgroundImage(cfg).backgroundImage).toContain('rgba(0, 0, 255, 1) 2em');
   });
 
-  it('lets the percentage arm win when both keys somehow arrive', () => {
-    // Defensive: `position` is the frozen key, so it stays authoritative and
-    // a stray length can never produce two positions on one stop.
+  it('lets the length win when a stop carries both keys (wave 60)', () => {
+    // A mask circle with a stated radius says the place of a stop twice: the length is exact, the percentage is of a
+    // radius the wire cannot state (converter RadialRadius.kt). One place per stop all the same.
     const cfg = extractBackgroundImage([
       p('BackgroundImage', [{
         type: 'linear-gradient', angle: { deg: 90 },
@@ -326,8 +326,8 @@ describe('BackgroundImage', () => {
       }]),
     ]);
     const css = applyBackgroundImage(cfg).backgroundImage!;
-    expect(css).toContain('rgba(255, 0, 0, 1) 25%');
-    expect(css).not.toContain('30px');
+    expect(css).toContain('rgba(255, 0, 0, 1) 30px');
+    expect(css).not.toContain('25%');
   });
 
   it('ignores a malformed positionLength instead of emitting junk', () => {

@@ -181,7 +181,7 @@ private struct FontMod: ViewModifier {
         if var f = font {
             if let w = agg.fontWeight { f = f.weight(w) }
             if agg.italic == true    { f = f.italic() }
-            if agg.smallCaps         { f = f.smallCaps() }
+            if agg.smallCaps         { f = agg.smallCapitals ? f.smallCaps() : f.lowercaseSmallCaps() }
             return AnyView(content.font(f))
         }
         // No base font change — chain per-modifier variants so

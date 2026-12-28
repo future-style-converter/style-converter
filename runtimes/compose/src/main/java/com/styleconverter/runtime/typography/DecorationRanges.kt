@@ -30,6 +30,8 @@ object DecorationRanges {
         val members: List<DecorationMembers.Member> = emptyList(),
         /** The line stands on its side: [UnderlineOffset.isUnderEmBox]. */
         val underEmBox: Boolean = false,
+        /** Pixels of the drawn text in a css px: the lines come and go in pixels, every length above is css px. */
+        val density: Float = 1f,
     )
 
     /** A band together with the style it is drawn in. */
@@ -78,7 +80,8 @@ object DecorationRanges {
         // paragraph's declaration.
         val declared = if (x.thickness == null) paragraph.thicknessPx
             else x.thickness.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
-        val thickness = declared?.let(DecorationLineRules::declaredThickness) ?: DecorationLineRules.autoThickness(size)
+        val density = paragraph.density
+        val thickness = (declared?.let(DecorationLineRules::declaredThickness) ?: DecorationLineRules.autoThickness(size)) * density
         val offset = (if (x.underlineOffset == null) paragraph.underlineOffsetPx
             else x.underlineOffset.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx))
             // The browser's marker is no `auto` line: it stays 1 px away.
@@ -89,8 +92,8 @@ object DecorationRanges {
         val rise = x.shift?.let {
             com.styleconverter.runtime.typography.inline.InlineSpanRing.paintedShiftPx(it, paragraph.fontSizePx)
         } ?: 0
-        val startPx = x.insetStart.resolve(size, paragraph.chPx)
-        val endPx = x.insetEnd.resolve(size, paragraph.chPx)
+        val startPx = x.insetStart.resolve(size, paragraph.chPx) * density
+        val endPx = x.insetEnd.resolve(size, paragraph.chPx) * density
         val from = x.start?.let(mapOffset) ?: 0
         val to = x.end?.let(mapOffset) ?: textLength
         fragments(from, to, lines).flatMap { f ->
@@ -106,9 +109,9 @@ object DecorationRanges {
                 return@flatMap onLetters(req, f, l, r, size, thickness, x.style ?: paragraph.style, paragraph, lines, spanX)
             }
             // Whole rows, as Chrome snaps them.
-            val baseline = Math.round(lines[f.line].baseline - rise).toFloat()
-            val top = DecorationColorOps.bandTop(req.kind, baseline, size, thickness, offset)
-            val free = DecorationInkSkip.crossed(lowered, top - lines[f.line].baseline, thickness)
+            val baseline = Math.round(lines[f.line].baseline - rise * density).toFloat()
+            val top = DecorationColorOps.bandTop(req.kind, baseline, size * density, thickness, offset?.times(density))
+            val free = DecorationInkSkip.crossed(lowered, (top - lines[f.line].baseline) / density, thickness / density)
                 .map { maxOf(it.from, f.from) to minOf(it.to, f.to) }
                 // Another line's word, or one outside this box.
                 .filter { it.first < it.second }
@@ -137,8 +140,9 @@ object DecorationRanges {
                 val left = if (k == 0) l else maxOf(l, edges[i].first)
                 val right = if (k == order.lastIndex) r else minOf(r, edges[i].second)
                 val member = pieces[i].third
-                val baseline = Math.round(lines[f.line].baseline - (member?.risePx ?: 0)).toFloat()
-                val top = DecorationMembers.top(req.kind, baseline, member?.sizePx ?: paragraph.fontSizePx, size, thickness)
+                val baseline = Math.round(lines[f.line].baseline - (member?.risePx ?: 0) * paragraph.density).toFloat()
+                val top = DecorationMembers.top(req.kind, baseline, (member?.sizePx ?: paragraph.fontSizePx) * paragraph.density,
+                    size * paragraph.density, thickness)
                 if (right <= left) null else StyledBand(
                     DecorationColorOps.ColoredBand(left, top, right - left, thickness, req.color, req.kind, f.line), style)
             }

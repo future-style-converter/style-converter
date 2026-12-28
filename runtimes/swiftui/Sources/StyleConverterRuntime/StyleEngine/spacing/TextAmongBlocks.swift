@@ -34,9 +34,9 @@ enum TextAmongBlocks {
     private static let preserving: Set<String> =
         ["PRE", "PRE_WRAP", "BREAK_SPACES", "PRESERVE", "PRESERVE_SPACES"]
 
-    /// `plan` without the white-space-only runs that stand between two block
-    /// boxes, or between one and the container's edge. Beside inline content
-    /// the space is a real word space and stays.
+    /// `plan` without the white-space-only runs that stand beside a block box or
+    /// the container's edge. Between two inline boxes the space is a real word
+    /// space and stays.
     ///
     /// - Parameters:
     ///   - children: the array the plan's indices point into.
@@ -52,15 +52,19 @@ enum TextAmongBlocks {
             // A missing neighbour is the container's own edge.
             let closed = after.map(isInFlowBlock) ?? true
             let opened = before.map(isInFlowBlock) ?? true
-            return blank && closed && opened ? [] : runs
+            // Wave 60 (round 7): beside ONE block it is the first or the last space of a line, which goes, too
+            // (css-text-3 §4.1.2): `<h4>…</h4> <textarea>`.
+            return blank && (closed || opened) ? [] : runs
         }
+        // Wave 60 (round 7): a `<noscript>` between two paragraphs is not there (css-display-3 §2.5).
+        func isShown(_ c: IRComponent) -> Bool { MarginCollapse.rawDisplayKeyword(c) != "NONE" }
         var slots: [Int: [String]] = [:]
         for (i, runs) in plan.before {
-            let left = kept(runs, after: i > 0 ? children[i - 1] : nil, before: children[i])
+            let left = kept(runs, after: children[..<i].last(where: isShown), before: children[i...].first(where: isShown))
             if !left.isEmpty { slots[i] = left }
         }
         return InlineRunPlan.Plan(before: slots,
-                                  trailing: kept(plan.trailing, after: children.last, before: nil))
+                                  trailing: kept(plan.trailing, after: children.last(where: isShown), before: nil))
     }
 
     /// Where `c`'s own text stands among its children: the index of the child
@@ -111,7 +115,9 @@ enum TextAmongBlocks {
 
     /// A block-level box that takes part in the flow (CSS 2.1 9.2.1, 9.3.1, 9.5).
     static func isInFlowBlock(_ c: IRComponent) -> Bool {
-        if let tag = c.meta?.sourceTag?.lowercased(), !blockTags.contains(tag) { return false }
+        // A picture is on a line of its own only with `display: block`.
+        let isBlockPicture = ReplacedImageContent.isCandidate(c) && MarginCollapse.rawDisplayKeyword(c) == "BLOCK"
+        if let tag = c.meta?.sourceTag?.lowercased(), !blockTags.contains(tag), !isBlockPicture { return false }
         if let d = MarginCollapse.rawDisplayKeyword(c), !blockDisplays.contains(d) { return false }
         return !NestedHoistChain.hasNoFlowBox(c)
     }

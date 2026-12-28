@@ -9,12 +9,19 @@
 
 const has = (bag, ...names) => names.some((n) => bag?.[n] !== undefined);
 
+/** Does the nearest box that says anything about it give the text a side? `start` is what every element begins with
+ *  (quirks mode writes it on a table), and not a side somebody chose. */
+const aligned = (bags) => {
+  const bag = bags.find((b) => has(b, 'text-align', 'all'));
+  return !!bag && !/^(?:start|initial)$/i.test(bag['text-align'] ?? '');
+};
+
 /** The declarations to add to a `<th>` bag, or null. `ancestorBags` are the
- *  declarations of the boxes around it, in any order. */
+ *  declarations of the boxes around it, nearest first. */
 export function uaHeaderCellProps(tag, props, ancestorBags) {
   if (tag !== 'th' || has(props, 'all')) return null;
   const out = {};
   if (!has(props, 'font-weight', 'font')) out['font-weight'] = 'bold';
-  if (!has(props, 'text-align') && !ancestorBags.some((bag) => has(bag, 'text-align', 'all'))) out['text-align'] = 'center';
+  if (!has(props, 'text-align') && !aligned(ancestorBags)) out['text-align'] = 'center';
   return Object.keys(out).length ? out : null;
 }

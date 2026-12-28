@@ -27,7 +27,7 @@ final class ListMarkerLinePlacementTests: XCTestCase {
         var root = URL(fileURLWithPath: #filePath)
         for _ in 0..<5 { root.deleteLastPathComponent() } // test file → repository root
         return root.appendingPathComponent(
-            "apps/ios-harness/StyleConverterTest/Resources/Inter-Regular.otf")
+            "runtimes/swiftui/Sources/StyleConverterRuntime/Resources/Fonts/Inter-Regular.otf")
     }
 
     override func setUpWithError() throws {

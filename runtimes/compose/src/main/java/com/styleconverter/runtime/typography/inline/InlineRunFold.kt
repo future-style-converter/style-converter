@@ -170,6 +170,8 @@ object InlineRunFold {
             /** Wave 59 (lane L3): the boxes the members paint around their
              *  glyphs, wire order (MemberBoxPaint draws them). */
             val boxes: List<MemberBox> = emptyList(),
+            /** Wave 60: the emphasis marks of the members (MemberEmphasis). */
+            val marks: List<MemberEmphasis> = emptyList(),
         ) : Outcome
 
         /** Unsupported shape — caller keeps the stacked fallback and logs. */
@@ -241,62 +243,6 @@ object InlineRunFold {
         ValueExtractors.extractKeyword(prop.data)?.uppercase()
 
     /**
-     * Whether the merged text so far ends in a collapsible space, LOOKING
-     * THROUGH any trailing atom markers: css-text-3 §4.1.1's phase-1
-     * collapsing crosses element boundaries, and an empty inline BOX (the
-     * atom) does not interrupt the chain — Chromium paints
-     * inherit-computed-001's `… size <em></em> and …` as "size ▮and":
-     * the space BEFORE the em survives, the one after it collapses.
-     * Wave 47 (lane Z6): a trailing '\n' (a folded `<br>`) answers true
-     * too — css-text-3 §4.1.2(3): collapsible spaces at the START of a
-     * line are removed, and everything after a forced break starts a
-     * line. '\n' never occurs in a pre-wave-47 merge, so the old
-     * decisions are untouched by construction.
-     */
-    private fun endsWithCollapsibleSpace(sb: StringBuilder): Boolean {
-        // Walk back over markers (zero-glyph boxes) to the last real char.
-        var i = sb.length - 1
-        while (i >= 0 && (sb[i] == InlineAtomRing.MARKER || sb[i] == MemberSideSpace.JOINER)) i--
-        return i >= 0 && (sb[i] == ' ' || sb[i] == '\n')
-    }
-
-    /**
-     * Append one forced line break (a folded `<br>` member — HTML
-     * §4.5.27) to [sb]. css-text-3 §4.1.2(1): collapsible spaces at the
-     * END of a line are removed — everything before a forced break ends a
-     * line, so the trailing space run is dropped before the '\n' lands
-     * (block-ellipsis-004's `Line 2<br>` / ` Line 3` wire merges to
-     * "Line 2\nLine 3", exactly the two lines Chromium paints). The
-     * leading-space half of the rule lives in [endsWithCollapsibleSpace].
-     */
-    private fun appendBreak(sb: StringBuilder) {
-        // Drop the collapsible spaces that would otherwise end the line.
-        while (sb.isNotEmpty() && sb.last() == ' ') sb.deleteCharAt(sb.length - 1)
-        sb.append('\n')
-    }
-
-    /**
-     * Append [segment] to [sb] with css-text-3 §4.1.1 phase-1 collapsing
-     * across the member boundary: a collapsible space immediately
-     * following another collapsible space — even across an element
-     * boundary, and even across an intervening EMPTY inline — collapses.
-     * (inherit-computed-001: `… size <em></em> and …` must merge to
-     * "size ▮and", one space, exactly as the Chromium ref paints it.)
-     * Only U+0020 is handled: the producer already collapsed runs of
-     * source whitespace to single spaces inside each text node.
-     */
-    private fun appendCollapsed(sb: StringBuilder, segment: String) {
-        // Drop the incoming segment's leading spaces when the merged text
-        // already ends in one — the cross-boundary collapse. The check
-        // looks through atom markers (wave 45): an empty inline box does
-        // not break the collapsing chain.
-        val s = if (endsWithCollapsibleSpace(sb)) segment.trimStart(' ') else segment
-        // Everything else is verbatim content (soft hyphens included —
-        // rule A / the manual-mode materialization live downstream).
-        sb.append(s)
-    }
-
-    /**
      * Decide whether the resolved [entries] fold into one paragraph.
      *
      * @param entries the resolved plan ([InlineRunPlan.resolve] output) —
@@ -325,7 +271,10 @@ object InlineRunFold {
         // length-changing transform would move member boundaries, and no
         // victim carries one, so the fold declines rather than models it.
         // Wave 57 (L1): `text-transform: none` rewrites nothing.
-        if (hostProperties.any { it.type == "TextTransform" && !InertInitialValue.holds(it) }) {
+        // Wave 60: upper and lower case are written into the merged text itself, and
+        // the declaration goes; `capitalize` needs the word limits of the whole line.
+        val lineCase = MemberCase.of(hostProperties)
+        if (lineCase == MemberCase.REFUSED) {
             return Outcome.Bailed("host-text-transform")
         }
         // Host gate 2 — vertical writing modes render through the rotated
@@ -337,6 +286,8 @@ object InlineRunFold {
         }
         // The merged paragraph accumulator.
         val sb = StringBuilder()
+        // How letters, spaces, line feeds and tabs go into it (css-text-3 §4.1; [FoldLine]).
+        val line = FoldLine(hostProperties)
         // PAINT-INERT empty members dropped (reported, never silent).
         var dropped = 0
         // Wave 53 (lane L2, F2) — paint-inert OUT-OF-FLOW members dropped
@@ -355,6 +306,7 @@ object InlineRunFold {
         val spans = mutableListOf<Span>()
         // Wave 57 (lane L3) — see Folded.lines.
         val lines = mutableListOf<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>()
+        val marks = mutableListOf<MemberEmphasis>()
         var breakMembers = 0
         var glyphMembers = 0
         // Wave 59 (lane L3) — see Folded.boxes.
@@ -401,7 +353,7 @@ object InlineRunFold {
                 // Wave 59: between two ideographs a line may break behind a box.
                 if (sb.length > 3 && sb.last() == MemberSideSpace.JOINER && MemberSideSpace.breaksAnywhere(sb[sb.length - 4]) &&
                     entry.text.firstOrNull()?.let(MemberSideSpace::breaksAnywhere) == true) sb.deleteCharAt(sb.length - 1)
-                appendCollapsed(sb, entry.text)
+                line.append(sb, lineCase.apply(entry.text))
             }
             // A referenced child — classify against the member gate.
             is InlineRunPlan.Entry.Child -> {
@@ -437,7 +389,7 @@ object InlineRunFold {
                 // ── Wave 47 (lane Z6) — the BR RING ─────────────────────
                 // `<br>` is a FORCED line break (HTML §4.5.27), i.e. '\n'
                 // in the merged paragraph — surrounding collapsible spaces
-                // fall per css-text-3 §4.1.2 (appendBreak's banner). The
+                // fall per css-text-3 §4.1.2 (FoldLine.breakLine). The
                 // extractor tags it `role: line-break`, read alongside the
                 // tag so the two producers agree.
                 if (tag == "br" || child.role == "line-break") {
@@ -449,7 +401,7 @@ object InlineRunFold {
                     // geometry the '\n' expresses; anything else bails.
                     val brOffending = child.properties.firstOrNull { it.type !in BR_MEMBER_TYPES && !InertInitialValue.holds(it) }
                     if (brOffending != null) return Outcome.Bailed("member-prop:${brOffending.type}")
-                    appendBreak(sb)
+                    line.breakLine(sb)
                     breakMembers++
                     continue
                 }
@@ -559,6 +511,8 @@ object InlineRunFold {
                     // An isolated member is shaped apart from its neighbours.
                     val isolated = child.properties.any { it.type == "UnicodeBidi" && MemberBidi.isolates(it.data) }
                     if (isolated) sb.append(MemberBidi.BREAK)
+                    val overrides = MemberBidi.override(child.properties)
+                    if (overrides != null) sb.append(overrides)
                     if (space.leadPx > 0f) {
                         if (MemberSideSpace.joinsBefore(sb)) sb.append(MemberSideSpace.JOINER)
                         sb.append(InlineAtomRing.MARKER).append(MemberSideSpace.JOINER)
@@ -576,7 +530,7 @@ object InlineRunFold {
                     // which paints underneath (css-text-decor-3 §2.1).
                     val inner = mutableListOf<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>()
                     if (hasNested) {
-                        when (val flat = flattenNestedRuns(child, entry.index, admitted, hostProperties, sb, spans, inner)) {
+                        when (val flat = flattenNestedRuns(child, entry.index, admitted, hostProperties, line, sb, spans, inner)) {
                             // A named wall — the whole fold bails, as ever.
                             is Flattened.Bail -> return Outcome.Bailed(flat.reason)
                             // Wave 48 (lane W4): a nested glyph member rode —
@@ -595,7 +549,7 @@ object InlineRunFold {
                                 }
                         }
                     } else {
-                        appendCollapsed(sb, text!!)
+                        line.append(sb, MemberCase.of(child.properties, lineCase).apply(text!!))
                         // Only a member with real attribution (or a stated
                         // loss to report) emits a span — plain members render
                         // byte-identically to wave 44.
@@ -604,7 +558,10 @@ object InlineRunFold {
                         }
                     }
                     lines += MemberDecorationLines.of(child.copy(properties = declared), admitted.style, start, sb.length) + inner
-                    if (box != null) boxes += box.copy(start = start, end = sb.length)
+                    MemberEmphasis.of(child.properties, admitted.style, start, sb.length)?.let { marks += it }
+                    if (box != null) boxes += box.copy(start = start, end = sb.length,
+                        linePx = WordBox.linePx(member, admitted.style, hostProperties))
+                    if (overrides != null) sb.append(MemberBidi.POP)
                     if (isolated) sb.append(MemberBidi.BREAK)
                     if (space.trailPx > 0f) {
                         sb.append(MemberSideSpace.JOINER).append(InlineAtomRing.MARKER).append(MemberSideSpace.JOINER)
@@ -641,8 +598,8 @@ object InlineRunFold {
         if (isolatedMembers > 0 &&
             (MemberSideSpace.isRightToLeft(hostProperties) || MemberBidi.hasRightToLeft(sb))
         ) return Outcome.Bailed("member-unicode-bidi-rtl")
-        // Host gate 3 — tab-size expansion downstream rewrites '\t' into
-        // spaces and would shift boundaries; no victim carries tabs.
+        // Host gate 3 — a tab the line keeps is spaces by now (FoldLine); one in a line
+        // that collapses white space is not the reader's output.
         if (sb.indexOf("\t") >= 0) return Outcome.Bailed("contains-tab")
         // Host gate 4 (wave 47) — small-caps synthesis rewrites the
         // string's case downstream (synthesizeSmallCaps), and `uppercase()`
@@ -655,17 +612,20 @@ object InlineRunFold {
         // empty boxes are the established rendering for that shape. A
         // MARKER-only (wave 45) or breaks-only merge counts as empty too:
         // a glyph-less host keeps its established stacked rendering.
-        val merged = sb.toString()
+        val marked = MemberSmallCaps.drawn(sb, spans)
+        val merged = line.closed(sb.toString())
+        val drawn = marked.map { if (it.end > merged.length) it.copy(end = merged.length) else it }
         if (merged.none { it != InlineAtomRing.MARKER && it != '\n' }) return Outcome.Bailed("empty-merge")
         // The paragraph's property list: the host's, plus the adopted
         // member policy appended LAST (PlaceholderContent's own-list-first
         // Hyphens read finds it; an existing host declaration was never
         // overridden — adoption only happens when the host declared none).
-        val properties = adopted?.let { hostProperties + it } ?: hostProperties
+        val host = if (lineCase == MemberCase.AS_WRITTEN) hostProperties else hostProperties.filterNot { it.type == "TextTransform" }
+        val properties = adopted?.let { host + it } ?: host
         // The faithful fold (atoms in marker order — see Atom's contract;
         // spans in wire order — see Span's contract).
-        return Outcome.Folded(merged, properties, adopted != null, dropped, atoms, spans,
-            droppedOutOfFlowMembers = droppedOutOfFlow, lines = lines, boxes = boxes)
+        return Outcome.Folded(merged, properties, adopted != null, dropped, atoms, drawn,
+            droppedOutOfFlowMembers = droppedOutOfFlow, lines = lines, boxes = boxes, marks = marks)
     }
 
     /** The nested-flatten verdict (wave 48, lane W4). [NoNestedGlyphs]
@@ -682,134 +642,32 @@ object InlineRunFold {
     }
 
     /**
-     * Flatten a glyph member's OWN `meta.runs` into [sb]. Two nested
-     * shapes are admitted, every nested child claimed in strictly
-     * increasing order (the member's `_text` is the concatenation the
-     * runs were split FROM — spec 03 §4.1 — and is deliberately ignored;
-     * the runs are authoritative):
-     *   • wave 47 (lane Z6): BR members ({text, `<br>`} —
-     *     block-ellipsis-004's `<span>Line 3<br>Line 4</span>`);
-     *   • wave 48 (lane W4): ONE-LEVEL nested GLYPH members admitted by
-     *     the span ring (subelements-002's `<i>e = mc<sup>2</sup></i>`,
-     *     inset-005's `<u>ultra-<sup>quick</sup> b<sub>row</sub>n</u>`),
-     *     each folded with [InlineSpanRing.composeNested]'s composition
-     *     of the outer member's style — deeper nesting stays a wall.
-     * When a nested glyph member rides, the flatten emits PER-PIECE spans
-     * into [spans] (outer style over the member's own text pieces,
-     * composed style over each nested member's) and answers
-     * [Flattened.SpansEmitted]; otherwise [Flattened.NoNestedGlyphs] and
-     * the caller keeps the wave-47 whole-range emission byte-identically.
-     * Anything else returns the named bail ([Flattened.Bail]).
+     * Flatten a glyph member's OWN `meta.runs` into [sb]: its words, `<br>`s and
+     * glyph members the span ring admits, every nested child claimed in strictly
+     * increasing order (the member's `_text` is the concatenation the runs were
+     * split FROM, spec 03 §4.1, and is ignored). The members' styles are composed
+     * with [InlineSpanRing.composeNested], level by level: wave 60 round 6 lifted
+     * the limit of one level, since the tokens of highlighted code stand in each
+     * other (`<span tag><span tag><span punctuation>`).
+     * When a glyph member rides, one span per piece goes into [spans] and the
+     * answer is [Flattened.SpansEmitted]; otherwise [Flattened.NoNestedGlyphs],
+     * and the caller emits one span over the whole. Else the named bail.
      */
     private fun flattenNestedRuns(
         member: IRComponent,
         memberIndex: Int,
         outer: InlineSpanRing.Admission.Admitted,
         hostProperties: List<IRProperty>,
+        line: FoldLine,
         sb: StringBuilder,
         spans: MutableList<Span>,
         lines: MutableList<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>,
     ): Flattened {
-        // Children without a runs order is a shape the wire never emits
-        // for text members — refuse with the wave-44 reason.
-        val runs = member.runs ?: return Flattened.Bail("member-has-children")
-        val kids = member.children.orEmpty()
-        // The child's AUTHORING KEY resolves `name` before `id` —
-        // InlineRunPlan.resolve's exact contract, first occurrence wins.
-        val byName = HashMap<String, Int>()
-        val byId = HashMap<String, Int>()
-        kids.forEachIndexed { i, k ->
-            if (k.name.isNotEmpty() && k.name !in byName) byName[k.name] = i
-            if (k.id.isNotEmpty() && k.id !in byId) byId[k.id] = i
-        }
-        // The per-piece attributions, collected over the walk — emitted
-        // into [spans] only when a nested glyph member makes the member's
-        // attribution non-uniform (see [Flattened]'s banner).
-        data class Piece(val start: Int, val end: Int, val style: InlineSpanRing.Style, val losses: List<String>)
         val pieces = mutableListOf<Piece>()
-        var sawNestedGlyph = false
-        // Strictly-increasing claim walk — a duplicate or out-of-order
-        // ref cannot be one forward paragraph (InlineRunPlan's proof).
-        var last = -1
-        var claimed = 0
-        for (run in runs) {
-            val text = run.text
-            if (text != null) {
-                // Alias guard — same as every other text-append site.
-                if (text.indexOf(InlineAtomRing.MARKER) >= 0) return Flattened.Bail("contains-object-replacement")
-                // The member's own glyphs carry the OUTER style.
-                val a = sb.length
-                appendCollapsed(sb, text)
-                pieces += Piece(a, sb.length, outer.style, outer.statedLossTypes)
-                continue
-            }
-            // A both-nil entry is unreachable wire — skip defensively,
-            // mirroring InlineRunPlan.
-            val key = run.child ?: continue
-            val idx = byName[key] ?: byId[key] ?: return Flattened.Bail("nested-dangling")
-            if (idx <= last) return Flattened.Bail("nested-order")
-            last = idx
-            val kid = kids[idx]
-            val kidTag = kid._tag?.lowercase()
-            // ── wave 47: a nested BR member — one forced '\n' ───────────
-            if (kidTag == "br" || kid.role == "line-break") {
-                if (!kid.children.isNullOrEmpty() || !kid.runs.isNullOrEmpty() ||
-                    !kid.decorations.isNullOrEmpty()
-                ) return Flattened.Bail("br-member-structure")
-                val offending = kid.properties.firstOrNull { it.type !in BR_MEMBER_TYPES && !InertInitialValue.holds(it) }
-                if (offending != null) return Flattened.Bail("member-prop:${offending.type}")
-                appendBreak(sb)
-                claimed++
-                continue
-            }
-            // ── wave 48 (lane W4): a nested GLYPH member ────────────────
-            // Only span-ring tags may nest; anything else keeps the
-            // nested-tree wall, with the tag named for the log.
-            if (kidTag == null || kidTag !in InlineSpanRing.STYLED_MEMBER_TAGS) {
-                return Flattened.Bail("nested-member-tag:${kidTag ?: "none"}")
-            }
-            // ONE level only: a nested member with its own structure is
-            // the depth-2 wall (no corpus shape needs it — refusing keeps
-            // decorating-box-001-class trees on their frozen stacked path).
-            if (!kid.children.isNullOrEmpty() || !kid.runs.isNullOrEmpty() ||
-                !kid.decorations.isNullOrEmpty()
-            ) return Flattened.Bail("nested-member-depth")
-            // A nested Hyphens declaration would need the adoption walk
-            // this flatten does not run (admit() skips the type) — refuse
-            // rather than drop a policy silently; zero corpus presence.
-            if (kid.properties.any { it.type == "Hyphens" }) {
-                return Flattened.Bail("nested-member-hyphens")
-            }
-            // Admission through the ring. The effective-ink chain for the
-            // TextDecorationColor gate is nested → OUTER member → host,
-            // so the outer's list is consulted before the host's.
-            val declared = PhraseMember.declared(kidTag, kid.properties, hostProperties + member.properties)
-            val kidAdmission = InlineSpanRing.admit(kidTag, declared, member.properties + hostProperties)
-            if (kidAdmission is InlineSpanRing.Admission.Refused) {
-                return Flattened.Bail(kidAdmission.reason)
-            }
-            val kidAdmitted = kidAdmission as InlineSpanRing.Admission.Admitted
-            // Compose the nested style onto the outer's — null is the
-            // compound-shift wall (composeNested's banner).
-            val composed = InlineSpanRing.composeNested(outer.style, kidAdmitted.style)
-                ?: return Flattened.Bail("nested-vertical-align-compound")
-            // The nested member's glyphs, alias-guarded like every text.
-            val kidText = kid._text
-            if (kidText != null && kidText.indexOf(InlineAtomRing.MARKER) >= 0) {
-                return Flattened.Bail("contains-object-replacement")
-            }
-            val a = sb.length
-            if (kidText != null) appendCollapsed(sb, kidText)
-            pieces += Piece(a, sb.length, composed, outer.statedLossTypes + kidAdmitted.statedLossTypes)
-            lines += MemberDecorationLines.of(kid.copy(properties = declared), composed, a, sb.length)
-            sawNestedGlyph = true
-            claimed++
-        }
-        // Every nested child must be claimed — an unclaimed one would
-        // silently vanish (the outer fold consumes the whole member).
-        if (claimed != kids.size) return Flattened.Bail("nested-unclaimed")
+        flattenLevel(member, outer, hostProperties, MemberCase.of(hostProperties), line, sb, pieces, lines)
+            ?.let { return Flattened.Bail(it) }
         // {text, <br>}-only: the caller's wave-47 whole-range span stands.
-        if (!sawNestedGlyph) return Flattened.NoNestedGlyphs
+        if (pieces.none { it.nested }) return Flattened.NoNestedGlyphs
         // Per-piece emission — one span per attributed piece, in string
         // order (plain, loss-less pieces emit nothing, the wave-44 rule).
         for (p in pieces) {
@@ -819,5 +677,109 @@ object InlineRunFold {
             }
         }
         return Flattened.SpansEmitted
+    }
+
+    /** A stretch of the line with one style; [nested] when it belongs to a member of the member. */
+    private data class Piece(val start: Int, val end: Int, val style: InlineSpanRing.Style, val losses: List<String>, val nested: Boolean)
+
+    /** One level of [flattenNestedRuns]; [around] is what [member] inherits. Answers the bail reason, or null. */
+    private fun flattenLevel(
+        member: IRComponent,
+        outer: InlineSpanRing.Admission.Admitted,
+        around: List<IRProperty>,
+        aroundCase: MemberCase,
+        line: FoldLine,
+        sb: StringBuilder,
+        pieces: MutableList<Piece>,
+        lines: MutableList<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>,
+        nested: Boolean = false,
+    ): String? {
+        // Children without a runs order is a shape the wire never emits
+        // for text members — refuse with the wave-44 reason.
+        val runs = member.runs ?: return "member-has-children"
+        val kids = member.children.orEmpty()
+        val memberCase = MemberCase.of(member.properties, aroundCase)
+        val inherited = line.inside(around, member.properties)
+        // The child's AUTHORING KEY resolves `name` before `id` —
+        // InlineRunPlan.resolve's exact contract, first occurrence wins.
+        val byName = HashMap<String, Int>()
+        val byId = HashMap<String, Int>()
+        kids.forEachIndexed { i, k ->
+            if (k.name.isNotEmpty() && k.name !in byName) byName[k.name] = i
+            if (k.id.isNotEmpty() && k.id !in byId) byId[k.id] = i
+        }
+        // Strictly-increasing claim walk — a duplicate or out-of-order
+        // ref cannot be one forward paragraph (InlineRunPlan's proof).
+        var last = -1
+        var claimed = 0
+        for (run in runs) {
+            val text = run.text
+            if (text != null) {
+                // Alias guard — same as every other text-append site.
+                if (text.indexOf(InlineAtomRing.MARKER) >= 0) return "contains-object-replacement"
+                // The member's own glyphs carry the OUTER style.
+                val a = sb.length
+                line.append(sb, memberCase.apply(text))
+                pieces += Piece(a, sb.length, outer.style, outer.statedLossTypes, nested)
+                continue
+            }
+            // A both-nil entry is unreachable wire — skip defensively,
+            // mirroring InlineRunPlan.
+            val key = run.child ?: continue
+            val idx = byName[key] ?: byId[key] ?: return "nested-dangling"
+            if (idx <= last) return "nested-order"
+            last = idx
+            val kid = kids[idx]
+            val kidTag = kid._tag?.lowercase()
+            // ── wave 47: a nested BR member — one forced '\n' ───────────
+            if (kidTag == "br" || kid.role == "line-break") {
+                if (!kid.children.isNullOrEmpty() || !kid.runs.isNullOrEmpty() ||
+                    !kid.decorations.isNullOrEmpty()
+                ) return "br-member-structure"
+                val offending = kid.properties.firstOrNull { it.type !in BR_MEMBER_TYPES && !InertInitialValue.holds(it) }
+                if (offending != null) return "member-prop:${offending.type}"
+                line.breakLine(sb)
+                claimed++
+                continue
+            }
+            // ── wave 48 (lane W4): a nested GLYPH member ────────────────
+            // Only span-ring tags may nest; anything else keeps the
+            // nested-tree wall, with the tag named for the log.
+            if (kidTag == null || kidTag !in InlineSpanRing.STYLED_MEMBER_TAGS) {
+                return "nested-member-tag:${kidTag ?: "none"}"
+            }
+            // The wire of collapsed decorations belongs to a tree the ring does not read.
+            if (!kid.decorations.isNullOrEmpty()) return "nested-member-decorations"
+            // A nested Hyphens declaration would need the adoption walk
+            // this flatten does not run (admit() skips the type) — refuse
+            // rather than drop a policy silently; zero corpus presence.
+            if (kid.properties.any { it.type == "Hyphens" }) return "nested-member-hyphens"
+            // Admission through the ring, against what the kid inherits.
+            val declared = PhraseMember.declared(kidTag, kid.properties, inherited)
+            val kidAdmission = InlineSpanRing.admit(kidTag, declared, inherited)
+            if (kidAdmission is InlineSpanRing.Admission.Refused) return kidAdmission.reason
+            val kidAdmitted = kidAdmission as InlineSpanRing.Admission.Admitted
+            // Compose the nested style onto the outer's — null is the
+            // compound-shift wall (composeNested's banner).
+            val composed = InlineSpanRing.composeNested(outer.style, kidAdmitted.style)
+                ?: return "nested-vertical-align-compound"
+            val losses = outer.statedLossTypes + kidAdmitted.statedLossTypes
+            val a = sb.length
+            if (!kid.children.isNullOrEmpty() || !kid.runs.isNullOrEmpty()) {
+                flattenLevel(kid, InlineSpanRing.Admission.Admitted(composed, losses), inherited, memberCase,
+                    line, sb, pieces, lines, nested = true)?.let { return it }
+            } else {
+                // The nested member's glyphs, alias-guarded like every text.
+                val kidText = kid._text
+                if (kidText != null && kidText.indexOf(InlineAtomRing.MARKER) >= 0) return "contains-object-replacement"
+                if (kidText != null) line.append(sb, MemberCase.of(kid.properties, memberCase).apply(kidText))
+                pieces += Piece(a, sb.length, composed, losses, nested = true)
+            }
+            lines += MemberDecorationLines.of(kid.copy(properties = declared), composed, a, sb.length)
+            claimed++
+        }
+        // Every nested child must be claimed — an unclaimed one would
+        // silently vanish (the outer fold consumes the whole member).
+        return if (claimed != kids.size) "nested-unclaimed" else null
     }
 }

@@ -113,16 +113,22 @@ final class UABlockEdgeContextTests: XCTestCase {
         for css in [#""position":"absolute""#, #""float":"left""#, #""display":"none""#] {
             let out = p.replacingOccurrences(of: content, with: content + "," + css)
             XCTAssertTrue(try bails(out), css)
-            XCTAssertNil(plan(try XCTUnwrap(roots(out).first)), css)
+            // Wave 60: not proved empty, so the paragraph's margin stays below it.
+            let made = try XCTUnwrap(plan(XCTUnwrap(roots(out).first)), css)
+            XCTAssertEqual(made.overrides, [.init(top: 0, bottom: 0), .init(top: 16, bottom: 0)], css)
+            XCTAssertEqual(made.hoistTop, 0, css)
         }
     }
 
     func testAListWithoutMarkersStillCollapsesThrough() throws {
         // No marker, no generated text: nothing separates the list's margins,
-        // which the pairwise fold cannot express, so the bail stays.
+        // which the pairwise fold cannot express. Since wave 60 both leave the container,
+        // one at each edge: 32px as before, where the browser has 16.
         let bare = markersOnly
             .replacingOccurrences(of: #","markerText":"[A-C]\.""#, with: "", options: .regularExpression)
             .replacingOccurrences(of: "\"foo\"", with: "\"NONE\"")
-        XCTAssertNil(plan(try XCTUnwrap(roots(bare).first)))
+        let made = try XCTUnwrap(plan(XCTUnwrap(roots(bare).first)))
+        XCTAssertEqual(made.overrides, [.init(top: 0, bottom: 0)])
+        XCTAssertEqual([made.hoistTop, made.hoistBottom], [16, 16])
     }
 }

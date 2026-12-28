@@ -25,6 +25,10 @@ enum RubyPairs {
     struct Line: Equatable {
         var pairs: [Pair]
         var underlined: Bool
+        /// `ruby-align: start` (css-ruby-1 §4.3): the readings begin where their bases begin.
+        var start = false
+        /// `ruby-position: under` (css-ruby-1 §4.1).
+        var under = false
     }
 
     /// The ruby line `component` shows, or nil when it is not one. The ruby box
@@ -43,7 +47,7 @@ enum RubyPairs {
         // is asked for every container of every document.
         guard isRuby(ruby) else { return nil }
         // A flex, grid or list block places its child by its own rules.
-        if inBlock, let own = display(component), own != "BLOCK" { return refuse("the block is \(own)") }
+        if inBlock, let own = display(component), own != "BLOCK", own != "INLINE_BLOCK" { return refuse("the block is \(own)") }
         // Annotations stand to the right of the base there; this lays a row.
         if WritingModeExtractor.extract(from: effective)?.isVertical == true {
             return refuse("vertical writing mode")
@@ -81,7 +85,12 @@ enum RubyPairs {
                 return refuse("child display \(other ?? "none")")
             }
         }
-        return pairs.isEmpty ? nil : Line(pairs: pairs, underlined: underlined)
+        let word = { (type: String) -> String in
+            guard let data = effective.last(where: { $0.type == type })?.data else { return "" }
+            return ValueExtractors.normalize(data["type"]?.stringValue ?? ValueExtractors.extractKeyword(data))
+        }
+        return pairs.isEmpty ? nil : Line(pairs: pairs, underlined: underlined,
+                                          start: word("RubyAlign") == "START", under: word("RubyPosition") == "UNDER")
     }
 
     /// The reading's font size. The UA sheet says `rt { font-size: 50% }`; Blink
@@ -104,6 +113,29 @@ enum RubyPairs {
     }
 
     /// The reading's own height above its baseline.
+    /// How far below the base's baseline an `under` reading's baseline stands, em box against em box.
+    static func readingDrop(basePx: CGFloat, readingPx: CGFloat) -> CGFloat {
+        (basePx * emDescent).rounded() + (readingPx * emAscent).rounded()
+    }
+
+    /// The parts of a reading that are placed one by one: `space-around`, the first value of `ruby-align`, spreads a reading
+    /// over a wider base between two ideographs or kana, not inside a word (css-ruby-1 §4.3).
+    static func letters(_ reading: String, start: Bool) -> [String] {
+        let spreads = reading.unicodeScalars.allSatisfy { (0x3041...0x30FF).contains($0.value) || (0x3400...0x9FFF).contains($0.value) }
+        return start || reading.count < 2 || !spreads ? [reading] : reading.map { String($0) }
+    }
+
+    /// Where the parts of `widths` stand in `room`: at its start, or with equal room around each.
+    static func places(_ widths: [CGFloat], room: CGFloat, start: Bool) -> [CGFloat] {
+        let used = widths.reduce(0, +)
+        let free = start ? 0 : max(0, room - used) / CGFloat(max(1, widths.count))
+        var x: CGFloat = 0
+        return widths.enumerated().map { k, width in
+            defer { x += width }
+            return x + (free * (CGFloat(k) + 0.5)).rounded(.down)
+        }
+    }
+
     static func readingAscent(_ readingPx: CGFloat) -> CGFloat { (readingPx * emAscent).rounded() }
 
     /// True for one plain underline, false for none, nil for anything else.

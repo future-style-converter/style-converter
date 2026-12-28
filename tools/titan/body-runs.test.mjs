@@ -76,9 +76,10 @@ test('U3: a run that touches something else on its line stays as it was', () => 
   // An inline-block is a member since wave 59, unless it is positioned.
   assert.equal(wraps({ x__1: { properties: { display: 'inline-block' } } }), 1);
   assert.equal(wraps({ x__1: { properties: { display: 'inline-block', position: 'fixed' } } }), 0);
-  // An image, a line break, a float: the line goes on.
-  assert.equal(wraps({ x__1: { properties: {}, _tag: 'img' } }), 0);
-  assert.equal(wraps({ x__1: { properties: {}, _tag: 'br', _role: 'line-break' } }), 0);
+  // An image is a member too since wave 60, unless it floats, and so is a line break. A float: the line goes on.
+  assert.equal(wraps({ x__1: { properties: {}, _tag: 'img' } }), 1);
+  assert.equal(wraps({ x__1: { properties: { float: 'right' }, _tag: 'img' } }), 0);
+  assert.equal(wraps({ x__1: { properties: {}, _tag: 'br', _role: 'line-break' } }), 1);
   assert.equal(wraps({ x__1: { properties: { float: 'left' } } }), 0);
   // A body whose children are items, or whose lines are vertical.
   assert.equal(wraps({}, { display: 'flex' }), 0);
@@ -112,4 +113,59 @@ test('wave 59 direction-upright-002: the <span> of a flex container is an item, 
   visit(fixture.components);
   assert.equal(flex.length, 10);
   for (const c of flex) assert.deepEqual([c._text, Object.values(c.children).map((k) => [k._tag, k._text])], ['A', [['span', 'B']]]);
+});
+
+test('wave 60: a text beside a <select> or a labelled one is on its line, boxes alone are not joined', () => {
+  const text = (s) => noteTextEdges({ properties: {}, _text: s }, s);
+  const select = () => ({ properties: {}, _tag: 'select', _role: 'ws-after', children: { o: { properties: {}, _tag: 'option', _text: 'a' } } });
+  const all = { components: { x__0: select(), x__text1: text('after'), x__1: { properties: {}, _tag: 'h4', _text: 'next' },
+    x__2: { properties: {}, _tag: 'label', _text: 'Size', _role: 'ws-after', _runs: [{ text: 'Size ' }, { child: 's' }], children: { s: select() } }, x__text2: text('tail') } };
+  assert.equal(wrapBodyRuns(all), 2);
+  const [first, , second] = Object.values(all.components);
+  assert.deepEqual(first._runs, [{ child: 'x__0' }, { text: ' after' }]);
+  assert.deepEqual(second._runs, [{ child: 'x__2' }, { text: ' tail' }]);
+  assert.equal(wrapBodyRuns({ components: { x__0: select(), x__1: { properties: {}, _tag: 'input' } } }), 0);
+  // The body's text state goes to the line; the widget keeps its own, and a loose text has the language of the body.
+  const page = { components: { x__body: { properties: {}, _role: 'body-root', _lang: 'en' }, x__0: { ...select(), _lang: 'en', properties: { 'font-size': '13px' } },
+    x__text1: noteTextEdges({ properties: { 'font-size': '13px' }, _text: 'after' }, ' after') } };
+  assert.equal(wrapBodyRuns(page), 1);
+  const line = Object.values(page.components)[1];
+  assert.deepEqual([line._lang, line.properties, line._text.trim()], ['en', { 'font-size': '13px' }, 'after']);
+  assert.deepEqual(line.children.x__0.properties, { 'font-size': '13px' });
+  // A page read from the live browser states the display.
+  const live = { components: { x__0: { ...select(), properties: { display: 'inline-block' } }, x__text1: noteTextEdges({ properties: { color: 'red' }, _text: 'after' }, ' after') } };
+  assert.equal(wrapBodyRuns(live), 1);
+  assert.deepEqual(Object.values(live.components)[0].properties, { color: 'red' });
+  // One that is out of the line, or a block, ends nothing and joins nothing.
+  assert.equal(wrapBodyRuns({ components: { x__0: { ...select(), properties: { display: 'block' } }, x__text1: text('after') } }), 0);
+});
+
+test('wave 60: loose words, elements and line breaks of the body are one block', () => {
+  const text = (raw) => noteTextEdges({ properties: {}, _text: raw.trim() }, raw);
+  const br = () => ({ properties: { width: '0px', height: '0px' }, _tag: 'br', _role: 'line-break' });
+  const a = (raw) => ({ properties: { color: 'red' }, _text: raw, _tag: 'a' });
+  const page = { components: { x__text: text('Welcome to '), x__0: a('my page'), x__text1: text('.'), x__1: br(), x__text2: text('\nIt has '), x__2: a('two'), x__3: br() } };
+  assert.equal(wrapBodyRuns(page), 1);
+  const [line] = Object.values(page.components);
+  assert.deepEqual(line._runs.map((r) => r.text ?? line.children[r.child]._tag), ['Welcome to ', 'a', '.', 'br', ' It has ', 'a', 'br']);
+  // Whole lines stay what they are.
+  assert.equal(wrapBodyRuns({ components: { x__text: text('one'), x__0: br(), x__text1: text('two') } }), 0);
+  assert.equal(wrapBodyRuns({ components: { x__0: a('one'), x__1: br(), x__2: a('two') } }), 0);
+});
+
+test('wave 60: <font>, <del> and <ins> in loose words', () => {
+  const text = (raw) => noteTextEdges({ properties: {}, _text: raw.trim() }, raw);
+  for (const _tag of ['font', 'del', 'ins']) {
+    const page = { components: { x__text: text('and '), x__0: { properties: { color: 'red' }, _text: 'red', _tag }, x__text1: text('.') } };
+    assert.equal(wrapBodyRuns(page), 1, _tag);
+  }
+});
+
+test('wave 60 baseline-with-orthogonal-flow-001: `aaa` stands on the line of the inline-blocks behind it', async (t) => {
+  const p = await page(t, 'css-writing-modes/baseline-with-orthogonal-flow-001.html');
+  if (!p) return;
+  assert.equal(p.list.length, 1);
+  const [[, host]] = p.list;
+  assert.deepEqual(host._runs.map((r) => r.text ?? host.children[r.child]._tag ?? 'box'),
+    ['Test passes if the visible characters below are baseline-aligned. ', 'br', 'br', ' aaa ', 'box', ' ', 'box']);
 });

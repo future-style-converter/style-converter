@@ -47,9 +47,10 @@ struct TightLineStack: View {
     static func lines(of text: String, exactLines: Bool, lineHeight: CGFloat?,
                       naturalHeight: CGFloat) -> [String]? {
         // Half a pixel of difference is rounding, not a tight line.
-        guard exactLines, let lineHeight, lineHeight > 0, lineHeight < naturalHeight - 0.5 else { return nil }
+        guard exactLines, let lineHeight, lineHeight >= 0, lineHeight < naturalHeight - 0.5 else { return nil }
         let lines = text.components(separatedBy: "\n")
-        // A single line is centred by the pinned box already.
-        return lines.count > 1 ? lines : nil
+        // A single line is centred by the pinned box already, unless it has no height at all:
+        // `line-height: 0` (wave 60, round 7) leaves a box of 0 with the letters around it.
+        return lines.count > 1 || lineHeight == 0 ? lines : nil
     }
 }

@@ -44,7 +44,17 @@ data class MemberBox(
     val clones: Boolean = false,
     /** `backdrop-filter`, see [InlineBackdrop]. */
     val backdrop: BackdropChain? = null,
+    /** Wave 60: the line height of an inline-block member (WordBox): its box holds a
+     *  whole line, not only the content area (CSS 2.1 §10.6.6). */
+    val linePx: Float? = null,
 ) {
+    /** The box with the space its own line has above and below the content area. */
+    fun withOwnLine(ascent: Float, descent: Float): MemberBox {
+        val line = linePx ?: return this
+        val rest = line - ascent - descent
+        return if (rest <= 0f) this else copy(padTopPx = padTopPx + rest / 2f, padBottomPx = padBottomPx + rest / 2f)
+    }
+
     /** The part of the box on one line, before it is placed: glyph edges and baseline. */
     data class Fragment(val left: Float, val right: Float, val baseline: Float, val isFirst: Boolean, val isLast: Boolean)
 
@@ -84,7 +94,9 @@ data class MemberBox(
          * [fontPx] is the member's size, for lengths in `em`.
          */
         fun of(properties: List<IRProperty>, style: InlineSpanRing.Style, fontPx: Float): MemberBox? {
-            val read = properties.filterNot { InertInitialValue.holds(it) }
+            // Wave 60: a width of 0 stays, or a `solid` side without it would be `medium`, 3px
+            // (`* { border: 0 solid }` stands in many page sheets).
+            val read = properties.filterNot { InertInitialValue.holds(it) && !it.type.startsWith("Border") }
             val pairs = read.map { it.type to it.data }
             val borders = BorderSideExtractor.extractBorderConfig(pairs)
             val radius = BorderRadiusExtractor.extractRadiusConfig(pairs)

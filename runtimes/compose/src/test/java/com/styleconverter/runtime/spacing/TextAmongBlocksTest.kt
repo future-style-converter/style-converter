@@ -64,8 +64,9 @@ class TextAmongBlocksTest {
         val c = root(words)
         assertEquals(setOf(0, 1, 2), TextAmongBlocks.breaks(c))
         assertEquals(5, entries(c).size)
-        // Its em margins are outside the plan: it stacks them as before.
-        assertNull(ComponentRenderer.blockCollapsePlanFor(c, true).plan)
+        // Its em margins are known since wave 60, and every one of them stays.
+        assertEquals(listOf(CollapsedMargin(16f, 16f), CollapsedMargin(16f, 16f)),
+            ComponentRenderer.blockCollapsePlanFor(c, true).plan?.perChild)
     }
 
     /** css-lists/counter-reset-reversed-nested: `ol > [li, li > "Two" + ol, li]`, `li { display: block }`. */
@@ -73,7 +74,8 @@ class TextAmongBlocksTest {
 
     @Test
     fun `a margin escapes from a container with text only on the side without text`() {
-        fun reason(json: String) = ComponentRenderer.blockCollapsePlanFor(root(json), true).fallbackReason
+        // The margins around the item (the second child of the outer list).
+        fun around(json: String) = ComponentRenderer.blockCollapsePlanFor(root(json), true).plan?.perChild?.get(1)
         // The inner list has a margin of [side]; its item's text stands before or after it.
         fun doc(side: String, textFirst: Boolean): String {
             val inner = """{"type":"CounterReset","data":[{"name":"reversed(foo)"}]}],"slot":"""
@@ -84,14 +86,15 @@ class TextAmongBlocksTest {
                 .replace(runs, if (textFirst) runs else swapped)
         }
         // As written, no margin at all: a list in a list has none.
-        assertNull(reason(nested))
-        // Past the text the margin leaves the item, which the pairwise fold cannot express.
-        val bail = "nested-hoist chain (ua)"
-        assertEquals(bail, reason(doc("MarginBottom", textFirst = true)))
-        assertEquals(bail, reason(doc("MarginTop", textFirst = false)))
+        assertNull(around(nested))
+        // Past the text the margin leaves the item, and the plan has it since wave 60 (BlockMarginRun).
+        // It is the gap to the next item, whose top carries it.
+        assertEquals(CollapsedMargin(0f, 0f, ownsBands = true), around(doc("MarginBottom", textFirst = true)))
+        assertEquals(10f, ComponentRenderer.blockCollapsePlanFor(root(doc("MarginBottom", textFirst = true)), true).plan!!.perChild[2].topPx, 0f)
+        assertEquals(CollapsedMargin(10f, 0f, ownsBands = true), around(doc("MarginTop", textFirst = false)))
         // Against the text it stays inside: a line box is in the way (CSS 2.1 8.3.1).
-        assertNull(reason(doc("MarginTop", textFirst = true)))
-        assertNull(reason(doc("MarginBottom", textFirst = false)))
+        assertNull(around(doc("MarginTop", textFirst = true)))
+        assertNull(around(doc("MarginBottom", textFirst = false)))
     }
 
     @Test

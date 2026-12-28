@@ -160,6 +160,10 @@ enum UAWidgetsGeometry {
         var labelInk: UInt32 = UAWidgetsGeometry.BLACK
         var labelBand: UInt32? = nil
         var field: Field = .text
+        /// The width of a text field with a `size` attribute (UAFieldSize).
+        var fieldWidth: CGFloat? = nil
+        /// Drawn in the colours of a dark scheme (DarkControls).
+        var dark: Bool = false
     }
 
     /// Intrinsic border-box size — the component box the mount hook
@@ -170,7 +174,7 @@ enum UAWidgetsGeometry {
         case .checkbox, .radio: return (CHECK, CHECK)
         // Button hugs its label plus the chrome padding band.
         case .button: return (measure(spec.label) + 2 * BUTTON_PAD_X, CONTROL_H)
-        case .textfield: return (FIELD_W, CONTROL_H)
+        case .textfield: return (spec.fieldWidth ?? FIELD_W, CONTROL_H)
         case .textarea: return (AREA_W, AREA_H)
         case .range: return (RANGE_W, RANGE_H)
         case .progress: return (PROGRESS_W, BAR_H)

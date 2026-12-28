@@ -77,7 +77,8 @@ public enum IRComposer {
                 .filter { !visited.contains($0) }
                 .map { build($0) }
             // nil (never []) when empty — version-stable renderer shape.
-            return flat[i].withChildren(kids.isEmpty ? nil : kids)
+            // Wave 60 (S2): pseudo-elements without `content` have no box.
+            return PseudoWithoutBox.dropped(flat[i]).withChildren(kids.isEmpty ? nil : kids)
         }
         var roots = rootIndices.map { build($0) }
         // Cycle sweep: components unreachable from any root (mutual slot
@@ -88,7 +89,13 @@ public enum IRComposer {
         }
         // Wave 58 (L30): the box-tree rules, then the absolute boxes of plain flex boxes.
         // Wave 59 (L8 U2): between them, flex lines with auto margins in boxes that shrink to fit.
-        return roots.map(ComposedTreeRules.applied).map(FlexAutoMarginHug.applied).map(AbsposStaticRehome.applied)
+        // Wave 60: first of all, em and rem lengths get their pixels (ComputedLengths).
+        return roots.map(LegacyNames.applied).map(WrittenRuby.applied).map(SkippedContent.applied).map(EmptyCellsHide.applied).map(PresentationForms.applied).map(FixedBackground.applied).map(GridColumnFlow.applied).map(ComputedLengths.resolved).map(MathDepthSize.applied).map(ClampBox.applied).map(UASideMargins.applied).map(UAItemMargins.applied).map(ColumnTextAmongBlocks.applied).map(ColumnLists.applied).map(FlowNamedAutoMargins.applied).map(TableSectionOrder.applied).map(ColumnGrounds.applied).map(StyledControl.applied).map(ShownInHidden.applied).map(GridTextItem.applied).map(ComposedTreeRules.applied).map(FlexAutoMarginHug.applied).map(AbsposStaticRehome.applied)
+            .map(PseudoSpan.applied)         // wave 60: inline generated boxes with a margin or a colour
+            .map(HiddenUnderGround.applied)  // wave 60: boxes under the ground of a panel
+            .map(FloatFlowHost.applied)      // wave 60: blocks whose text goes around floats
+            .map(DrawnSmallCaps.applied)     // wave 60: small capitals for faces without them
+            .map(AnonymousLine.applied)      // wave 60: lines of inline children without text around them
     }
 
     /// Composer warnings go to stderr — same channel as the converter's

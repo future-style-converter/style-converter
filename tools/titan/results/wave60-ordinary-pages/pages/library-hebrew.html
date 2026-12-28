@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ספריית גבעת התאנה</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.6; color: #2d2a26; background: #faf7f2; }
+  a { color: #7a3e12; }
+  .site-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #5b3a24; color: #fff; }
+  .site-header img { width: 40px; height: 40px; }
+  .site-header h1 { margin: 0; font-size: 1.25rem; }
+  .menu { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 8px 16px; list-style: none; background: #efe6da; font-size: 0.9rem; }
+  .content { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  h2 { margin: 1.25em 0 0.5em; font-size: 1.2rem; border-right: 4px solid #c8702e; padding-right: 10px; }
+  .hours { width: 100%; border-collapse: collapse; background: #fff; }
+  .hours th, .hours td { padding: 7px 12px; text-align: right; border-bottom: 1px solid #e8ddd0; }
+  .hours th { font-weight: 600; }
+  .hours .closed { color: #a0321e; }
+  .news { margin: 0; padding: 0; list-style: none; }
+  .news__item { position: relative; margin-bottom: 12px; padding: 12px 14px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+  .news__item h3 { margin: 0 0 4px; font-size: 1rem; }
+  .news__item p { margin: 0; font-size: 0.92rem; }
+  .news__date { display: block; margin-bottom: 2px; font-size: 0.75rem; color: #8b8278; }
+  .badge { position: absolute; top: 10px; left: 10px; padding: 1px 8px; border-radius: 999px; background: #c8702e; color: #fff; font-size: 0.7rem; font-weight: 700; }
+  .contact { margin-top: 1.5em; padding: 14px; border: 1px dashed #c8b59e; border-radius: 8px; font-size: 0.9rem; }
+  .contact p { margin: 0 0 4px; }
+  footer { padding: 14px 16px; text-align: center; font-size: 0.8rem; color: #e9ddd0; background: #3f2a1b; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <img src="support/icon.png" width="40" height="40" alt="">
+  <h1>ספריית גבעת התאנה</h1>
+</header>
+<nav>
+  <ul class="menu">
+    <li><a href="#">דף הבית</a></li>
+    <li><a href="#">קטלוג</a></li>
+    <li><a href="#">פעילויות</a></li>
+    <li><a href="#">השאלה והחזרה</a></li>
+    <li><a href="#">צור קשר</a></li>
+  </ul>
+</nav>
+<main class="content">
+  <div class="hero">
+    <img src="support/landscape.png" width="640" height="360" alt="חזית הספרייה">
+  </div>
+  <p>ברוכים הבאים לספרייה השכונתית הקטנה שלנו. יש אצלנו כ־<strong>8,000 ספרים</strong>, פינת קריאה לילדים ושולחנות שקטים ללימוד. ההרשמה <em>חינם</em> לכל תושבי השכונה.</p>
+
+  <h2>שעות פתיחה</h2>
+  <table class="hours">
+    <tr><th scope="row">ראשון</th><td>10:00–13:00</td></tr>
+    <tr><th scope="row">שני</th><td>15:00–19:00</td></tr>
+    <tr><th scope="row">שלישי</th><td>10:00–13:00</td></tr>
+    <tr><th scope="row">רביעי</th><td>15:00–19:00</td></tr>
+    <tr><th scope="row">חמישי</th><td>10:00–18:00</td></tr>
+    <tr><th scope="row">שישי ושבת</th><td class="closed">סגור</td></tr>
+  </table>
+
+  <h2>חדשות</h2>
+  <ul class="news">
+    <li class="news__item">
+      <span class="badge">חדש</span>
+      <span class="news__date">12 בדצמבר</span>
+      <h3>שעת סיפור בימי שני</h3>
+      <p>בכל יום שני בשעה 17:00 נקרא יחד סיפור לילדים בגילי 3 עד 6. אין צורך להירשם מראש.</p>
+    </li>
+    <li class="news__item">
+      <span class="news__date">4 בדצמבר</span>
+      <h3>מועדון הקריאה חוזר</h3>
+      <p>המפגש הבא יתקיים ביום חמישי בערב. הספר הנבחר מחכה לכם בדלפק ההשאלה. <a href="#">לפרטים נוספים</a></p>
+    </li>
+    <li class="news__item">
+      <span class="news__date">27 בנובמבר</span>
+      <h3>תרומת ספרים</h3>
+      <p>נשמח לקבל ספרים במצב טוב. אנא אל תשאירו ארגזים ליד הדלת כשהספרייה סגורה.</p>
+    </li>
+  </ul>
+
+  <div class="contact">
+    <p><strong>כתובת:</strong> רחוב התאנה 7, קומת קרקע</p>
+    <p><strong>טלפון:</strong> <span dir="ltr">00-555-0177</span></p>
+    <p><strong>דוא״ל:</strong> <a href="#" dir="ltr">desk@example.org</a></p>
+  </div>
+</main>
+<footer>ספריית גבעת התאנה · מופעלת על ידי מתנדבים מהשכונה</footer>
+</body>
+</html>

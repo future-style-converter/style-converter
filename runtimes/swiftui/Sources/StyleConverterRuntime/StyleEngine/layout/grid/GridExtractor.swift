@@ -139,6 +139,9 @@ enum GridExtractor {
     /// Expand a single IR track entry. Returns an array because `repeat`
     /// produces multiple tracks inline.
     private static func parseTrackEntry(_ entry: IRValue) -> [GridTrack]? {
+        // Wave 60: a percentage is a bare number, a sizing word a bare string.
+        if let percent = entry.doubleValue { return [GridTrack(kind: .percent(CGFloat(percent)))] }
+        if let word = entry.stringValue { return keywordTrack(word) }
         guard case .object(let o) = entry else { return nil }
         // { "fr": N } — flexible weight.
         if let fr = o["fr"]?.doubleValue {
@@ -153,9 +156,9 @@ enum GridExtractor {
             return [GridTrack(kind: .percent(CGFloat(pct)))]
         }
         // { "keyword": "auto" } — content-sized.
-        if let kw = o["keyword"]?.stringValue, kw.lowercased() == "auto" {
-            return [GridTrack(kind: .automatic)]
-        }
+        if let kw = o["keyword"]?.stringValue, let track = keywordTrack(kw) { return track }
+        // Wave 60: { "min": …, "max": … } — minmax() inside a repeat.
+        if o["min"] != nil || o["max"] != nil { return minmaxTrack(o) }
         // { "repeat": N, "tracks": [...] } — expand N copies.
         if let n = o["repeat"]?.intValue, let ts = o["tracks"]?.arrayValue {
             var sub: [GridTrack] = []
@@ -167,12 +170,17 @@ enum GridExtractor {
             // Flatten Array(repeating: sub, count: N) down to a single list.
             return Array(repeating: sub, count: max(0, n)).flatMap { $0 }
         }
-        // { "minmax": { "min": {px:…}, "max": {px:…|fr:…} } }.
-        if let mm = o["minmax"]?.objectValue {
-            let minPx = mm["min"]?.objectValue?["px"]?.doubleValue.map { CGFloat($0) }
-            let maxPx = mm["max"]?.objectValue?["px"]?.doubleValue.map { CGFloat($0) }
-            return [GridTrack(kind: .minmax(min: minPx, max: maxPx))]
+        // Wave 60: { "repeat": "auto-fill", "tracks": [ one track ] }: as many as fit (GridRepeatCount).
+        if let word = o["repeat"]?.stringValue?.lowercased(), word.hasPrefix("auto-"),
+           let one = o["tracks"]?.arrayValue, one.count == 1, let track = parseTrackEntry(one[0])?.first {
+            switch track.kind {
+            case .fixed(let px): return [GridTrack(kind: .adaptive(min: px, max: px), collapses: word == "auto-fit")]
+            case .minmax(let low?, let high): return [GridTrack(kind: .adaptive(min: low, max: high), collapses: word == "auto-fit")]
+            default: return nil
+            }
         }
+        // { "minmax": { "min": {px:…}, "max": {px:…|fr:…} } }.
+        if let mm = o["minmax"]?.objectValue { return minmaxTrack(mm) }
         // { "fit": { "px": N } } — fit-content(). SwiftUI has no direct
         // analogue; treat as fixed cap. TODO: revisit with container-
         // query sizing when it lands on iOS.
@@ -185,20 +193,43 @@ enum GridExtractor {
         return nil
     }
 
+    /// `auto` and the content keywords; nil for a word that is no track size.
+    private static func keywordTrack(_ word: String) -> [GridTrack]? {
+        switch word.lowercased().replacingOccurrences(of: "_", with: "-") {
+        case "auto": return [GridTrack(kind: .automatic)]
+        case "max-content", "min-content": return [GridTrack(kind: .content)]
+        default: return nil
+        }
+    }
+
+    /// minmax() with px and fr bounds. Without a floor an fr maximum is that fr track.
+    private static func minmaxTrack(_ bounds: [String: IRValue]) -> [GridTrack] {
+        let low = bounds["min"]?["px"]?.doubleValue.map { CGFloat($0) }
+        let high = bounds["max"]?["px"]?.doubleValue.map { CGFloat($0) }
+        if let fr = bounds["max"]?["fr"]?.doubleValue, (low ?? 0) == 0 { return [GridTrack(kind: .flexible(weight: CGFloat(fr)))] }
+        return [GridTrack(kind: .minmax(min: low, max: high))]
+    }
+
     /// Narrow fallback for the string `expr` form (when the Kotlin parser
     /// couldn't fully decompose). Handles two common shapes: repeat with
     /// auto-fill/auto-fit wrapping a minmax, and a bare minmax. Anything
     /// else collapses to a single `.automatic` track + TODO.
     private static func parseTrackExpr(_ expr: String) -> [GridTrack]? {
+        // Wave 60: `min(100%, 240px)`, the usual guard for narrow screens: the px part (a minimum wider than the
+        // grid gives one column, GridRepeatCount).
         let lower = expr.lowercased()
+            .replacingOccurrences(of: #"min\(\s*100%\s*,\s*([0-9.]+(px|rem))\s*\)"#, with: "$1", options: .regularExpression)
         // repeat(auto-fill | auto-fit, minmax(a, b)) → one adaptive item.
         if lower.contains("auto-fill") || lower.contains("auto-fit") {
             if let range = lower.range(of: "minmax("),
                let end = lower[range.upperBound...].firstIndex(of: ")") {
                 let inside = String(lower[range.upperBound..<end])
                 let (lo, hi) = splitPxArgs(inside)
-                return [GridTrack(kind: .adaptive(min: lo, max: hi))]
+                return [GridTrack(kind: .adaptive(min: lo, max: hi), collapses: lower.contains("auto-fit"))]
             }
+            // Wave 60: `repeat(auto-fill, 90px)`: columns of one size.
+            let size = splitPxArgs(String(lower.drop { $0 != "," }.dropFirst().prefix { $0 != ")" })).0
+            if let size { return [GridTrack(kind: .adaptive(min: size, max: size), collapses: lower.contains("auto-fit"))] }
         }
         // bare minmax(a, b).
         if lower.hasPrefix("minmax(") {
@@ -219,6 +250,7 @@ enum GridExtractor {
     private static func splitPxArgs(_ s: String) -> (CGFloat?, CGFloat?) {
         let parts = s.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
         func px(_ p: String) -> CGFloat? {
+            if p.hasSuffix("rem") { return Double(p.dropLast(3)).map { CGFloat($0 * 16) } }
             guard p.hasSuffix("px") else { return nil }
             return Double(p.dropLast(2)).map { CGFloat($0) }
         }

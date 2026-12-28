@@ -62,7 +62,7 @@ object OffsetPathExtractor {
                 val type = data["type"]?.jsonPrimitive?.contentOrNull?.lowercase()
                 return when (type) {
                     "none" -> OffsetPathValue.None
-                    "path" -> {
+                    "path", "path-string" -> {
                         val d = data["d"]?.jsonPrimitive?.contentOrNull
                             ?: data["path"]?.jsonPrimitive?.contentOrNull
                             ?: ""
@@ -147,12 +147,13 @@ object OffsetPathExtractor {
                 val type = data["type"]?.jsonPrimitive?.contentOrNull?.lowercase()
                 val value = data["value"]?.jsonPrimitive?.floatOrNull
                     ?: data["percentage"]?.jsonPrimitive?.floatOrNull
+                    ?: data["px"]?.jsonPrimitive?.floatOrNull
                     ?: 0f
 
                 return when (type) {
                     "percentage" -> value to OffsetDistanceUnit.PERCENTAGE
                     "length" -> value to OffsetDistanceUnit.LENGTH
-                    else -> value to OffsetDistanceUnit.PERCENTAGE
+                    else -> value to if ("px" in data) OffsetDistanceUnit.LENGTH else OffsetDistanceUnit.PERCENTAGE
                 }
             }
             else -> return 0f to OffsetDistanceUnit.PERCENTAGE
@@ -179,13 +180,13 @@ object OffsetPathExtractor {
                     "auto" -> OffsetRotateValue.Auto
                     "reverse", "auto-reverse" -> OffsetRotateValue.AutoReverse
                     "angle" -> {
-                        val degrees = data["degrees"]?.jsonPrimitive?.floatOrNull
+                        val degrees = (data["degrees"] ?: data["deg"])?.jsonPrimitive?.floatOrNull
                             ?: data["value"]?.jsonPrimitive?.floatOrNull
                             ?: 0f
                         OffsetRotateValue.Angle(degrees)
                     }
                     "auto-angle" -> {
-                        val degrees = data["degrees"]?.jsonPrimitive?.floatOrNull
+                        val degrees = (data["degrees"] ?: data["deg"])?.jsonPrimitive?.floatOrNull
                             ?: data["value"]?.jsonPrimitive?.floatOrNull
                             ?: 0f
                         OffsetRotateValue.AutoAngle(degrees)
@@ -222,7 +223,7 @@ object OffsetPathExtractor {
                 // box vanished while web/iOS rendered it).
                 val x = positionComponent(data["x"], horizontal = true) ?: 50f
                 val y = positionComponent(data["y"], horizontal = false) ?: 50f
-                return OffsetAnchorValue.Position(x, y)
+                return OffsetAnchorValue.Position(x, y, lengthPx(data["x"]), lengthPx(data["y"]))
             }
             else -> return OffsetAnchorValue.Auto
         }
@@ -247,13 +248,19 @@ object OffsetPathExtractor {
                     "left", "top" -> 0f
                     "center" -> 50f
                     "right", "bottom" -> 100f
-                    "percentage" -> (el["value"] as? JsonPrimitive)?.floatOrNull
+                    "percentage" -> ((el["value"] ?: el["percentage"]) as? JsonPrimitive)?.floatOrNull
+                    "length" -> 0f // its px are read by lengthPx
                     else -> (el["value"] as? JsonPrimitive)?.floatOrNull
                 }
             }
             else -> null
         }
     }
+
+    /** The css px of an `{"type":"length"}` component of a position, 0 for any other. */
+    private fun lengthPx(el: JsonElement?): Float = (el as? JsonObject)
+        ?.takeIf { (it["type"] as? JsonPrimitive)?.contentOrNull == "length" }
+        ?.let { ValueExtractors.extractDp(it)?.value } ?: 0f
 
     /**
      * Check if a property type is offset path-related.

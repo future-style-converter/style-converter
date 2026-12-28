@@ -133,6 +133,7 @@ object ShorthandRegistry {
         "font" to FontExpander,
         "font-variant" to FontVariantExpander,
         "font-synthesis" to FontSynthesisExpander,
+        "text-box" to TextBoxExpander,
 
         // Columns
         "columns" to ColumnsExpander,

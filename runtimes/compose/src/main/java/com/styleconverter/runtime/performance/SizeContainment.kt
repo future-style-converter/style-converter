@@ -1,6 +1,7 @@
 package com.styleconverter.runtime.performance
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
@@ -11,6 +12,8 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /**
  * SizeContainment — css-contain-2 §3.1 "Size Containment" for `contain: size`
@@ -57,11 +60,34 @@ object SizeContainment {
         val heightPx: Double = 0.0,
     )
 
-    /** Properties that give a contained box a non-zero automatic size. */
-    private val SIZE_GIVING_TYPES = setOf(
-        "ContainIntrinsicSize", "ContainIntrinsicWidth", "ContainIntrinsicHeight",
-        "ContainIntrinsicInlineSize", "ContainIntrinsicBlockSize", "AspectRatio",
-    )
+    /**
+     * Wave 60 — the size a contained box takes its content to have (css-sizing-4 §5.2 `contain-intrinsic-*`), in css
+     * px: across, then down; 0 without a declaration. `auto <length>` is the length: nothing was drawn before.
+     */
+    internal fun intrinsic(props: List<IRProperty>): Pair<Double, Double> {
+        fun px(data: JsonElement?): Double? = ValueExtractors.extractDp(data)?.value?.toDouble()
+            ?: ((data as? JsonObject)?.get("length"))?.let { ValueExtractors.extractDp(it)?.value?.toDouble() }
+        val vertical = (keyword(props, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB"
+        var across = 0.0
+        var down = 0.0
+        props.forEach { p ->
+            when (p.type) {
+                "ContainIntrinsicSize" -> {
+                    val o = p.data as? JsonObject
+                    across = px(o?.get("width") ?: o) ?: 0.0
+                    down = px(o?.get("height") ?: o?.get("width") ?: o) ?: 0.0
+                }
+                "ContainIntrinsicWidth" -> across = px(p.data) ?: 0.0
+                "ContainIntrinsicHeight" -> down = px(p.data) ?: 0.0
+                "ContainIntrinsicInlineSize" -> px(p.data).let { if (vertical) down = it ?: 0.0 else across = it ?: 0.0 }
+                "ContainIntrinsicBlockSize" -> px(p.data).let { if (vertical) across = it ?: 0.0 else down = it ?: 0.0 }
+            }
+        }
+        return across to down
+    }
+
+    /** css-contain-2 §4.1: the content of such a box is skipped, neither measured nor painted. */
+    internal fun skips(props: List<IRProperty>): Boolean = keyword(props, "ContentVisibility") == "HIDDEN"
 
     /** The atomic inline-level displays, which CSS 2.1 §10.3.9 shrinks to fit. */
     private val ATOMIC_INLINE = setOf("INLINE_BLOCK", "INLINE_FLEX", "INLINE_GRID")
@@ -79,18 +105,21 @@ object SizeContainment {
     fun axes(component: IRComponent): Axes? {
         val props = component.properties
         // Cheap exit first: almost no component declares `contain`.
-        if (props.none { it.type == "Contain" }) return null
+        val skipped = skips(props)
+        if (!skipped && props.none { it.type == "Contain" }) return null
         // One owner for the token table (strict → size + layout + paint + style).
         val contain = PerformanceExtractor
             .extractPerformanceConfig(props.map { it.type to it.data }).contain
         // `size` already covers the inline axis, so the narrower token is asked second.
-        if (!contain.size) return if (contain.inlineSize) inlineAxis(component) else null
-        if (component._text.isNullOrEmpty() && component.children.isNullOrEmpty()) return null
-        if (props.any { it.type in SIZE_GIVING_TYPES }) return null
+        if (!contain.size && !skipped) return if (contain.inlineSize) inlineAxis(component) else null
+        // The ratio of the box answers for its automatic size.
+        if (props.any { it.type == "AspectRatio" }) return null
+        val (across, down) = intrinsic(props)
+        if (across == 0.0 && down == 0.0 && component._text.isNullOrEmpty() && component.children.isNullOrEmpty()) return null
         // A definite axis is sized by its declaration, not by its content.
         val height = !ComponentRenderer.hasDefiniteSize(props, widthAxis = false)
         val width = !ComponentRenderer.hasDefiniteSize(props, widthAxis = true) && shrinksToFit(props)
-        return if (width || height) Axes(width, height) else null
+        return if (width || height) Axes(width, height, across, down) else null
     }
 
     /**
@@ -148,8 +177,9 @@ object SizeContainment {
     /** The modifier for [component]'s content end; the empty [Modifier] — no
      *  node at all — when no axis is contained. */
     fun contentModifier(component: IRComponent): Modifier {
-        val axes = axes(component) ?: return Modifier
-        return Modifier.layout { measurable, constraints ->
+        val skipped = if (skips(component.properties)) Modifier.drawWithContent { } else Modifier
+        val axes = axes(component) ?: return skipped
+        return skipped.layout { measurable, constraints ->
             // The content is laid out exactly as before; only the REPORTED size
             // changes.
             val placeable = measurable.measure(constraints)

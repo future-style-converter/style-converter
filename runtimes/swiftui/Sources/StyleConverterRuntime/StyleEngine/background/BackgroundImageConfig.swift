@@ -181,6 +181,9 @@ struct BackgroundImageConfig: Equatable {
     // Ordered per CSS source — index 0 paints on top.
     var layers: [BackgroundImageLayer] = []
 
+    /// `image-rendering: pixelated`: the pictures are scaled without smoothing (css-images-3 §5.2).
+    var pixelated = false
+
     // Applier short-circuit check.
     var hasAny: Bool { !layers.isEmpty }
 }

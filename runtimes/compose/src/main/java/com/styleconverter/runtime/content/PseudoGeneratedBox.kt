@@ -134,6 +134,12 @@ object PseudoGeneratedBox {
         // GATE 2 — walk EVERY declaration. One unconvertible declaration
         // refuses the whole claim: a half-typed box would paint a green
         // rectangle where the author asked for a bordered/positioned one.
+        // Wave 60, round 3: a positioned box is drawn by the ordinary renderer, which reads em, percent,
+        // borders and paddings too. There a declaration that is not understood is lost alone.
+        fun other(prop: String, value: String): List<IRProperty>? = if (position == null) null else {
+            val one = JsonObject(mapOf(prop to JsonPrimitive(value)))
+            PseudoDeclarations.typed(one, role, decls)
+        }
         for ((prop, raw) in decls) {
             // Declaration values are string primitives; anything else means
             // the payload is not a declarations map at all.
@@ -145,23 +151,27 @@ object PseudoGeneratedBox {
                 // css-sizing-3 §3.1.1 used inline/block size. Absolute px only —
                 // %, em, calc() and var() are runtime-dependent by the IR's
                 // own rule (CLAUDE.md "null means runtime-dependent").
-                "width" -> properties += lengthProperty("Width", value)
+                "width" -> properties += lengthProperty("Width", value)?.let(::listOf) ?: other(prop, value)
                     ?: return refuse(role, prop, "not an absolute px length")
-                "height" -> properties += lengthProperty("Height", value)
+                "height" -> properties += lengthProperty("Height", value)?.let(::listOf) ?: other(prop, value)
                     ?: return refuse(role, prop, "not an absolute px length")
                 // css-backgrounds-3 §2.11: the only background component a
                 // box this small can paint is the colour layer, so the
                 // shorthand is accepted exactly when it IS a bare colour.
                 "background", "background-color" -> {
-                    properties += colorProperty(value)
+                    // A gradient holds colours, and the colour reader takes the first it finds.
+                    val picture = value.contains("gradient(", ignoreCase = true) || value.contains("url(", ignoreCase = true)
+                    properties += colorProperty(value)?.takeIf { !picture || position == null }?.let(::listOf) ?: other(prop, value)
                         ?: return refuse(role, prop, "not a parseable colour literal")
                     paintsBackground = true
                 }
                 // css-position-3 §3.1, only on a box that is out of flow.
                 "position" -> if (position == null) return refuse(role, prop, "is not absolute or fixed")
+                "border", "border-top", "border-right", "border-bottom", "border-left" ->
+                    properties += other(prop, value) ?: return refuse(role, prop, "beyond the generated-box bridge")
                 "top", "right", "bottom", "left" -> {
                     if (position == null) return refuse(role, prop, "on a box in flow")
-                    properties += PositionedPseudo.inset(prop, value)
+                    properties += PositionedPseudo.inset(prop, value)?.let(::listOf) ?: other(prop, value)
                         ?: return refuse(role, prop, "not an absolute px length")
                 }
                 "inset" -> {
@@ -169,6 +179,11 @@ object PseudoGeneratedBox {
                     if (PositionedPseudo.insetMeetsSide(decls)) return refuse(role, prop, "beside a side of its own")
                     properties += PositionedPseudo.insets(value)
                         ?: return refuse(role, prop, "not one to four absolute px lengths")
+                }
+                // Round 9: the ground of a button drawn by `::before` with `z-index: -1` lay over its label.
+                "z-index" -> {
+                    if (position == null) return refuse(role, prop, "on a box in flow")
+                    value.trim().toIntOrNull()?.let { z -> properties += IRProperty("ZIndex", JsonObject(mapOf("value" to JsonPrimitive(z)))) }
                 }
                 // The names an anchor layout reads; its result is the insets.
                 "anchor-name", "position-anchor" ->
@@ -183,7 +198,9 @@ object PseudoGeneratedBox {
                 // No silent fallthrough: a declaration outside the set is a
                 // real box property this bridge cannot type (border,
                 // position, anchor-name, …) — refuse and name it.
-                else -> return refuse(role, prop, "beyond the generated-box bridge")
+                // Wave 60: radius, shadow, shift and the style of its text (PseudoBoxStyle).
+                else -> properties += PseudoBoxStyle.typed(prop.trim().lowercase(), value, decls) ?: other(prop, value)
+                    ?: return refuse(role, prop, "beyond the generated-box bridge")
             }
         }
         // The producer's baked resolution wins, exactly like meta.markerText
@@ -196,7 +213,9 @@ object PseudoGeneratedBox {
         // GATE 3 — a box with no background and no glyphs paints nothing at
         // any size, so emitting it would only add an invisible layout box
         // (mirrors RootPseudoSpec.paints).
-        if (!paintsBackground && text.isEmpty()) return null
+        // Wave 60, round 3: a line drawn as a border, a tooltip's arrow, a gradient over a picture.
+        val paints = paintsBackground || properties.any { it.type == "BackgroundImage" || it.type == "BoxShadow" || it.type.startsWith("Border") && it.type.endsWith("Style") }
+        if (!paints && text.isEmpty()) return null
         return Claim(properties, text)
     }
 

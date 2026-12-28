@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.BlockEllipsisProperty
 import app.irmodels.properties.typography.BlockEllipsisValue
@@ -13,13 +14,7 @@ object BlockEllipsisPropertyParser : PropertyParser {
             "auto" -> BlockEllipsisValue.Auto
             else -> {
                 // Handle quoted strings
-                val unquoted = if ((trimmed.startsWith("\"") && trimmed.endsWith("\"")) ||
-                    (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
-                    trimmed.substring(1, trimmed.length - 1)
-                } else {
-                    trimmed
-                }
-                BlockEllipsisValue.Custom(unquoted)
+                BlockEllipsisValue.Custom(CssStringParser.valueOf(trimmed))
             }
         }
         return BlockEllipsisProperty(v)

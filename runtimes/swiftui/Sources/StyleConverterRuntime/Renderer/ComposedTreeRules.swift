@@ -65,7 +65,7 @@ enum ComposedTreeRules {
         let walked = children.map { walk($0, isItem: kidsAreItems) }
         let opens = !kidsAreItems && out.meta?.runs == nil
         let joined = out.withChildren(opens ? walked.flatMap(opened) : walked)                        // T4
-        return withSharedRow(ColumnWrapItemSize.resolved(joined))                                     // T5, T3
+        return withSharedRow(LoneCell.applied(ColumnWrapItemSize.resolved(joined)))                                     // T5, T3
     }
 
     /// The inline-blocks of a bare inline box, or the box itself.

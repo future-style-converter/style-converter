@@ -19,7 +19,8 @@ export const INHERITED = new Set([
 const BOX = /^(display|position|box-sizing|vertical-align|(min-|max-)?(width|height)|(margin|padding|border|background|outline|overflow)(-.*)?)$/;
 /** Elements that are inline text by default and paint nothing of their own. */
 export const INLINE_TAGS = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data', 'dfn', 'em', 'i',
-  'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var']);
+  'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var',
+  'del', 'ins', 'font', 'big', 'tt', 'strike', 'acronym']); // wave 60: the last seven
 /** Boxes whose children are items or parts, not lines of text. */
 export const NO_LINE_TAGS = new Set(['table', 'thead', 'tbody', 'tfoot', 'tr', 'colgroup', 'select', 'fieldset',
   'details', 'svg', 'math', 'ruby']);

@@ -40,6 +40,18 @@ enum MemberBidi {
         ValueExtractors.extractKeyword(data)?.uppercased() == "ISOLATE"
     }
 
+    /// Wave 60: css-writing-modes-4 §2.2, `bidi-override` and `isolate-override` order the letters of the member as its
+    /// `direction` says, whatever they are. UAX 9 does that between an override character and `pop`; this is the
+    /// character, or nil for every other keyword.
+    static func override(_ properties: [IRProperty]) -> Character? {
+        func word(_ type: String) -> String { ValueExtractors.normalize(ValueExtractors.extractKeyword(properties.last { $0.type == type }?.data)) }
+        guard ["BIDI_OVERRIDE", "ISOLATE_OVERRIDE"].contains(word("UnicodeBidi")) else { return nil }
+        return word("Direction") == "RTL" ? "\u{202E}" : "\u{202D}"
+    }
+
+    /// U+202C POP DIRECTIONAL FORMATTING: ends an override.
+    static let pop: Character = "\u{202C}"
+
     /// U+200C ZERO WIDTH NON-JOINER: no advance, no break opportunity
     /// (UAX 14 class CM), and the shaper forms no ligature across it.
     static let BREAK: Character = "\u{200C}"

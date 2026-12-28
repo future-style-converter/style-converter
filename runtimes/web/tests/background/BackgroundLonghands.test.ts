@@ -79,6 +79,15 @@ describe('BackgroundPosition', () => {
     expect(css(3)).toBe('90% bottom');                     // right 10% bottom
   });
 
+  it('every image layer has its own place (background: url(a) 10px 10px, linear-gradient(red, blue))', () => {
+    const cfg = extractBackgroundPosition([p('BackgroundPosition', [
+      { type: 'two-value', x: { type: 'length', px: 10 }, y: { type: 'length', px: 10 } },
+      { type: 'two-value', x: { type: 'percentage', percentage: 0 }, y: { type: 'percentage', percentage: 0 } },
+      { type: 'raw', value: '5em 1em' },                       // not resolved here: the initial place
+    ])]);
+    expect(applyBackgroundPosition(cfg).backgroundPosition).toBe('10px 10px, 0% 0%, 0% 0%');
+  });
+
   it('emits per-axis longhand when only X is set', () => {
     const cfg = extractBackgroundPosition([
       p('BackgroundPositionX', { type: 'keyword', value: 'RIGHT' }),

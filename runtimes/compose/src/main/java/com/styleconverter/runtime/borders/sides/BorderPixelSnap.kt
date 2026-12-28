@@ -17,9 +17,12 @@ internal object BorderPixelSnap {
     var scale: Float = 1f
         private set
 
-    /** The WPT pages are compared at one device pixel per CSS px, whatever the screen has. */
-    fun bind(density: Float, wptCaptureMode: Boolean) {
-        scale = if (wptCaptureMode || !(density > 0f)) 1f else density
+    /**
+     * The WPT pages are compared at one device pixel per CSS px, whatever the screen has. [device]: an app's
+     * page (StylePageMetrics), which has the browser's rules too, but the pixels of its own screen.
+     */
+    fun bind(density: Float, wptCaptureMode: Boolean, device: Boolean = false) {
+        scale = if (wptCaptureMode && !device || !(density > 0f)) 1f else density
     }
 
     /** [width] in CSS px, snapped for [scale] device pixels per CSS px. */

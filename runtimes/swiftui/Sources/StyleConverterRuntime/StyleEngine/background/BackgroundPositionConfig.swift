@@ -31,6 +31,18 @@ struct BackgroundPositionConfig: Equatable {
     var x: BackgroundAxisPosition? = nil
     // Vertical axis — nil when no BackgroundPositionY in IR.
     var y: BackgroundAxisPosition? = nil
+    // One place per image layer where the list has several (css-backgrounds-3 §2.1); x and y are then the first one's.
+    var layers: [Place] = []
+
+    struct Place: Equatable {
+        var x: BackgroundAxisPosition?
+        var y: BackgroundAxisPosition?
+    }
+
+    // The place of layer `index`; a shorter list starts again.
+    func place(_ index: Int) -> Place {
+        layers.isEmpty ? Place(x: x, y: y) : layers[index % layers.count]
+    }
 
     // True when either axis was provided. Applier short-circuits on nil.
     var hasAny: Bool { x != nil || y != nil }

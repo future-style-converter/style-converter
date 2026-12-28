@@ -565,6 +565,16 @@ object TextStyleApplier {
     private fun extractFontFamily(data: JsonElement): FontFamily? =
         CssFontFamilyResolver.resolve(data)
 
+    /** Wave 60: `left` or `right` as the side it names; null for the values that follow the text,
+     *  and for an absolute box, which is as wide as its text: nothing to align in it. */
+    internal fun physicalAlign(properties: List<IRProperty>): TextAlign? =
+        if (properties.any { it.type == "Position" && ValueExtractors.extractKeyword(it.data)?.uppercase() == "ABSOLUTE" }) null
+        else when (ValueExtractors.extractKeyword(properties.lastOrNull { it.type == "TextAlign" }?.data)?.uppercase()) {
+            "LEFT" -> TextAlign.Left
+            "RIGHT" -> TextAlign.Right
+            else -> null
+        }
+
     private fun extractTextAlign(data: JsonElement): TextAlign? {
         val keyword = ValueExtractors.extractKeyword(data)
         return when (keyword?.uppercase()) {
@@ -1275,12 +1285,10 @@ object TextStyleApplier {
     }
 
     /**
-     * Process text by replacing tabs with spaces according to tab-size.
+     * Process text by replacing tabs with the spaces up to their stop (css-text-3 §4.2).
      */
-    fun applyTabSize(text: String, tabConfig: TabSizeConfig): String {
-        if (!text.contains('\t')) return text
-        return text.replace("\t", tabConfig.toSpaceString())
-    }
+    fun applyTabSize(text: String, tabConfig: TabSizeConfig): String =
+        com.styleconverter.runtime.typography.inline.TabStops.expand(text, tabConfig.effectiveSpaces)
 
     // ==================== DIRECTION ====================
 
@@ -1527,6 +1535,10 @@ object TextStyleApplier {
                     wordBreak == WordBreakMode.BREAK_WORD ||
                     overflowWrap == OverflowWrapMode.ANYWHERE ||
                     overflowWrap == OverflowWrapMode.BREAK_WORD
+
+        /** Is the least width of the text one letter? Not under `overflow-wrap: break-word`: its breaks do not count there (css-text-3 §5.5). */
+        val breaksLeastWidth: Boolean
+            get() = wordBreak == WordBreakMode.BREAK_ALL || wordBreak == WordBreakMode.BREAK_WORD || overflowWrap == OverflowWrapMode.ANYWHERE
     }
 
     /**

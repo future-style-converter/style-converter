@@ -1,0 +1,73 @@
+{
+ "U1-code": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-floats": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-broken-line-heights": {
+  "web": [],
+  "ios": [
+   "css-counter-styles/armenian/css3-counter-styles-007",
+   "css-counter-styles/armenian/css3-counter-styles-008",
+   "css-counter-styles/cjk-decimal/css3-counter-styles-004",
+   "css-counter-styles/cjk-earthly-branch/css3-counter-styles-202",
+   "css-counter-styles/cjk-heavenly-stem/css3-counter-styles-205",
+   "css-overflow/line-clamp/block-ellipsis-001",
+   "css-overflow/line-clamp/block-ellipsis-013",
+   "css-overflow/line-clamp/block-ellipsis-014",
+   "css-overflow/line-clamp/block-ellipsis-016",
+   "css-overflow/line-clamp/block-ellipsis-017",
+   "css-overflow/line-clamp/block-ellipsis-022",
+   "css-overflow/line-clamp/block-ellipsis-023",
+   "css-overflow/line-clamp/block-ellipsis-024",
+   "css-overflow/line-clamp/block-ellipsis-025",
+   "css-overflow/line-clamp/block-ellipsis-026",
+   "css-overflow/line-clamp/block-ellipsis-027",
+   "css-overflow/line-clamp/block-ellipsis-031",
+   "css-overflow/line-clamp/discard/discard-multicol-001",
+   "css-overflow/line-clamp/discard/discard-multicol-002",
+   "css-overflow/line-clamp/discard/discard-multicol-004",
+   "css-text-decor/text-decoration-color",
+   "css-text-decor/text-decoration-inset-014"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U4-controls": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-system-font": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U6-small-boxes": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U7-used-widths": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-legends-buttons-pictures": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

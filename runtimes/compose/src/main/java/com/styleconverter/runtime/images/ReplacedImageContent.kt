@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.sides.BorderSideConfig
 import com.styleconverter.runtime.borders.sides.BorderSideExtractor
@@ -80,10 +81,12 @@ object ReplacedImageContent {
         widthDefinite: Boolean,
         heightDefinite: Boolean,
     ): Boolean {
-        val decoded = DocumentImageRegistry.resolve(component.attrs?.src) ?: return false
+        val whole = DocumentImageRegistry.resolve(component.attrs?.src) ?: return false
         // The (type, data) pair list every extractor below consumes — built
         // once so object-fit and the §10.4 bounds read the SAME properties.
         val props = component.properties.map { it.type to it.data }
+        val decoded = androidx.compose.runtime.remember(whole, props) {
+            ObjectViewBox.of(props, whole.bitmap.width, whole.bitmap.height)?.let { ObjectViewBox.cut(whole, it) } ?: whole }
         // object-fit / object-position, read from the SAME per-property
         // extractor the images/ triplet already ships (wave-8). This is the
         // wiring its own applier header called for: "When a content-image
@@ -108,6 +111,9 @@ object ReplacedImageContent {
             intrinsicHeightPx = decoded.intrinsicHeightPx.toFloat(),
             aspectRatio = decoded.aspectRatio,
         )
+        // Wave 60: on a page the picture knows its room (ReplacedPageSize).
+        val onPage = com.styleconverter.runtime.core.renderer.LocalWptComposedMode.current
+        val box = SizingExtractor.extractSizingConfig(props, LocalWptCaptureMode.current)
         val sizing = when (mode) {
             // Fill the box the chain produced; object-fit maps the raster in.
             ReplacedBoxSizing.Mode.FILL_BOTH -> Modifier.fillMaxSize()
@@ -116,8 +122,9 @@ object ReplacedImageContent {
             // axis from the constrained one. matchHeightConstraintsFirst
             // selects WHICH axis is treated as constrained, so the two rows
             // differ only in that flag.
-            ReplacedBoxSizing.Mode.WIDTH_FILLS_RATIO_HEIGHT ->
-                Modifier.fillMaxWidth().aspectRatio(decoded.aspectRatio!!, false)
+            ReplacedBoxSizing.Mode.WIDTH_FILLS_RATIO_HEIGHT -> if (onPage) Modifier.fillMaxWidth().then(ReplacedPageHeight(
+                PagePictures.declaredRatio(props) ?: decoded.aspectRatio!!, (box.minHeight as? LengthValue.Exact)?.px?.toFloat() ?: 0f))
+                else Modifier.fillMaxWidth().aspectRatio(decoded.aspectRatio!!, false)
             ReplacedBoxSizing.Mode.HEIGHT_FILLS_RATIO_WIDTH ->
                 Modifier.fillMaxHeight().aspectRatio(decoded.aspectRatio!!, true)
             // One axis declared and no ratio (wave-56 L19 U1): the declared
@@ -131,21 +138,22 @@ object ReplacedImageContent {
             // CSS px == dp at the 160 dpi capture density, the identity every
             // geometry constant here assumes.
             ReplacedBoxSizing.Mode.INTRINSIC ->
-                Modifier.size(used.widthPx.dp, used.heightPx.dp)
+                if (onPage) ReplacedPageSize(used, ReplacedPageSize.share(box)) else Modifier.size(used.widthPx.dp, used.heightPx.dp)
         }
         Image(
             bitmap = decoded.bitmap,
-            // Null, not the alt text: this is a screenshot harness and the
-            // a11y tree is not captured, so a description would be an
-            // unverifiable claim. The alt text still reaches the wire as the
-            // component's own text for the no-source path.
-            contentDescription = null,
+            contentDescription = description(component),
             contentScale = fit.contentScale,
-            alignment = fit.alignment,
-            modifier = sizing,
+            filterQuality = ObjectViewBox.quality(props),
+            alignment = (fit.alignment as? ObjectOffset)?.copy(density = androidx.compose.ui.platform.LocalDensity.current.density) ?: fit.alignment,
+            modifier = (if (onPage && mode != ReplacedBoxSizing.Mode.INTRINSIC && ReplacedPageSize.yields(box))
+                ReplacedYieldingWidth(used) else Modifier).then(sizing).then(corners(props)),
         )
         return true
     }
+
+    /** What a screen reader says: the `alt` text (HTML, the img element). An empty or a missing one says nothing. */
+    internal fun description(component: IRComponent): String? = (component.attrs?.alt ?: component._text)?.trim()?.takeIf { it.isNotEmpty() }
 
     /**
      * Wave-42 W6 — the wire half of §10.4: read the min/max bounds off the
@@ -193,6 +201,21 @@ object ReplacedImageContent {
             minHeightPx = bound(sizing.minHeight, bandY),
             maxHeightPx = bound(sizing.maxHeight, bandY),
         )
+    }
+
+    /** Wave 60 (U8) — the picture ends at the curve of its content edge (ReplacedCorners). */
+    @Composable
+    private fun corners(properties: List<Pair<String, JsonElement?>>): Modifier {
+        if (!LocalWptCaptureMode.current) return Modifier
+        val radius = com.styleconverter.runtime.borders.radius.BorderRadiusExtractor.extractRadiusConfig(properties)
+        if (!radius.hasRadius) return Modifier
+        val pad = SpacingExtractor.extractPaddingConfig(properties).resolve(isRtl = false)
+        val ctx = SpacingContext(percentIndefiniteAsZero = true)
+        fun side(v: LengthValue?, s: BorderSideConfig) =
+            resolveToDp(v, ctx).value.coerceAtLeast(0f) + if (s.hasBorder) s.width?.value ?: 0f else 0f
+        val borders = BorderSideExtractor.extractBorderConfig(properties)
+        return Modifier.clip(ReplacedCorners(radius, listOf(side(pad.left, borders.start), side(pad.top, borders.top),
+            side(pad.right, borders.end), side(pad.bottom, borders.bottom))))
     }
 
     /**

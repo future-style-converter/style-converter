@@ -37,7 +37,15 @@ object SlotComposer {
     fun compose(document: IRDocument): List<IRComponent> =
         // A positioned or sized generated box is an ordinary child from here on.
         // The body is a root of its own beside the others; they inherit from it.
-        composeSlots(document).let { roots ->
+        // Wave 60 (S2): pseudo-elements without `content` have no box.
+        composeSlots(document)
+            // Wave 60, round 6: `all: unset` takes the tag's own style away, and a hidden box keeps its visible children.
+            .map(com.styleconverter.runtime.global.UnsetElement::applied)
+            .map(com.styleconverter.runtime.visibility.HiddenAround::applied)
+            .map(com.styleconverter.runtime.borders.image.BorderImageInstead::applied)
+            .map(com.styleconverter.runtime.layout.position.InlineSides::applied)
+            .map(com.styleconverter.runtime.typography.inline.TextStyledRuns::applied)
+            .map(com.styleconverter.runtime.content.PseudoWithoutBox::applied).let { roots ->
             val plain = roots.none {
                 it.role == "body-root" && !com.styleconverter.runtime.content.PseudoInlineBox.keepsPlainLine(it) }
             roots.map { com.styleconverter.runtime.content.PositionedPseudo.mounted(it, plain) }
@@ -45,10 +53,32 @@ object SlotComposer {
             // Wave 58 (L2 U5): so is generated text beside other content.
             .map(com.styleconverter.runtime.content.ContentsPseudoText::mounted)
             // Wave 58 (L30): the box-tree rules, then the absolute boxes of plain flex boxes.
+            // Wave 60: a box of `-webkit-line-clamp` is a block of lines, before anything asks what its children are.
+            .map(com.styleconverter.runtime.layout.ClampBox::applied)
+            // Round 8: so is bare text between the blocks of a container with columns.
+            .map(com.styleconverter.runtime.columns.ColumnTextAmongBlocks::applied)
+            // Round 10: and a list there, item by item.
+            .map(com.styleconverter.runtime.columns.ColumnListItems::applied)
+            // Wave 60: a generated box with a style of its own is a child, before its em are counted.
+            .map(com.styleconverter.runtime.content.PseudoSpan::applied)
+            // Wave 60: em and rem lengths get their pixels before anything reads them.
+            // Wave 60, round 3: before that the side margins of HTML's sheet, after it the sizes beside table cells.
+            .map(com.styleconverter.runtime.spacing.SheetSideMargins::applied)
+            .map(ComputedLengths::resolved)
+            .map(com.styleconverter.runtime.spacing.UAItemMargins::applied)
+            .map(com.styleconverter.runtime.table.MiddleCell::applied)
+            .map(com.styleconverter.runtime.table.PageTableSizes::applied)
+            .map(com.styleconverter.runtime.images.PagePictures::applied)
+            // Wave 60: controls that their author styled are ordinary boxes.
+            .map(com.styleconverter.runtime.widgets.StyledControl::applied)
             .map(ComposedTreeRules::applied)
             // Wave 59 (L8 U2): flex lines with auto margins in boxes that shrink to fit.
             .map(com.styleconverter.runtime.layout.flexbox.FlexAutoMarginHug::applied)
             .map(com.styleconverter.runtime.layout.position.AbsposStaticRehome::applied)
+            // Wave 60: blocks whose text goes around floats.
+            .let(com.styleconverter.runtime.layout.FloatFlowHost::applied)
+            // Wave 60: the lines of inline children without text around them.
+            .map(com.styleconverter.runtime.core.ir.AnonymousLine::applied)
 
     /** The slot half: flat entries to trees (see [compose]). */
     private fun composeSlots(document: IRDocument): List<IRComponent> {

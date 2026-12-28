@@ -92,7 +92,8 @@ test('live: a letter that is a whole inline element styles that element, one lev
 test('live: one word in one element when letter and the span behind it look the same', live, async () => {
   const { roots } = await baked('css/css-display/display-contents-first-letter-001.html');
   const inner = Object.values(Object.values(roots[1].children)[0].children);
-  assert.deepEqual(inner.map((k) => [k._text, k.properties.color]), [['PASS', GREEN]]);
+  // wave 60: the page has no script, so the colour stays as it is written (live-pass-scope.mjs).
+  assert.deepEqual(inner.map((k) => [k._text, k.properties.color]), [['PASS', 'green']]);
 });
 
 test('live: opacity becomes the alpha of the ink, and the line stays one block beside a block child', live, async () => {

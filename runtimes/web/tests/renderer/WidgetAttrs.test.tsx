@@ -72,6 +72,9 @@ describe('widgetDomProps — the wire → React prop table', () => {
       .toEqual({ type: 'range', min: -1.5, max: 100, disabled: true, alt: 'x' });
   });
 
+  it('gives a textarea its lines and characters (wave 60)', () => {
+    expect(widgetDomProps('textarea', { rows: '5', cols: '40' })).toEqual({ rows: '5', cols: '40' });
+  });
   it('returns {} for non-widget elements and missing attrs (byte-stable demotion)', () => {
     // The legacy harness demotes input→div: attrs must not leak onto it.
     expect(widgetDomProps('div', { type: 'checkbox', checked: true })).toEqual({});

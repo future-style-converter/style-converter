@@ -5,6 +5,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.borders.radius.EdgeBands
@@ -43,11 +44,14 @@ internal object BackgroundClipBox {
      * css-backgrounds/background-clip-padding-box-with-border-radius-002).
      */
     fun fill(modifier: Modifier, color: Color, insets: BackgroundClipInsets, radius: BorderRadiusConfig): Modifier =
-        modifier.drawBehind {
-            val box = RoundedBox.borderBox(size, radius, this, layoutDirection).inset(EdgeBands(
-                insets.top.toPx(), insets.right.toPx(), insets.bottom.toPx(), insets.left.toPx()))
-            clipToBox(box) { drawRect(color) }
-        }
+        modifier.drawBehind { within(this, insets, radius) { drawRect(color) } }
+
+    /** What [draw] paints, cut to that box. */
+    fun within(scope: DrawScope, insets: BackgroundClipInsets, radius: BorderRadiusConfig, draw: () -> Unit) = with(scope) {
+        val box = RoundedBox.borderBox(size, radius, this, layoutDirection).inset(EdgeBands(
+            insets.top.toPx(), insets.right.toPx(), insets.bottom.toPx(), insets.left.toPx()))
+        clipToBox(box) { draw() }
+    }
 
     /**
      * Adds [layers] (draw modifiers only) with their paint cut to the box [insets] inside the

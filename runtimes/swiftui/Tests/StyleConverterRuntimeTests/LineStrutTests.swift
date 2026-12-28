@@ -54,7 +54,10 @@ final class LineStrutTests: XCTestCase {
         let red = #"{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0}}},"#
         XCTAssertNil(fold(try item([(display, red + display)])))
         XCTAssertNil(fold(try item([("INLINE_BLOCK", "INLINE")])))
-        XCTAssertNil(fold(try item([(#""px":50"#, #""original":{"v":2,"u":"EM"}"#)])))
+        XCTAssertNil(fold(try item([(#""px":50"#, #""original":{"v":2,"u":"VW"}"#)])))
+        // Wave 60: 2em is known, 32px.
+        let em = try XCTUnwrap(fold(try item([(#""px":50"#, #""original":{"v":2,"u":"EM"}"#)])))
+        XCTAssertEqual(em.spans.first?.style.strut?.heightPx, 32)
     }
 
     func testTheInsideMarkerJoinsTheTextInFrontOfTheBox() throws {

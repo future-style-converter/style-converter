@@ -76,8 +76,9 @@ class FieldsetBoxTest {
 
     @Test
     fun `a measured page keeps its outer size`() {
+        // Wave 60: one child, the positioned `::before`, which is a box of its own now.
         assertEquals(
-            "box 244.0x45.6 | frame 10.0 10.0 10.0 10.0 | legend at 22.0 wide 60.77 'Legend' | content 5.6 12.0 10.0 12.0 kids 0",
+            "box 244.0x45.6 | frame 10.0 10.0 10.0 10.0 | legend at 22.0 wide 60.77 'Legend' | content 5.6 12.0 10.0 12.0 kids 1",
             outline(FieldsetIR.anchored),
         )
     }

@@ -90,7 +90,7 @@ object PaddingApplier {
                 // values to the old static path, so the frozen dark-stage
                 // corpus is untouched.
                 val pctCtx = if (wpt) {
-                    ctx.copy(parentWidthPx = cb.widthPx, percentIndefiniteAsZero = true)
+                    ctx.copy(parentWidthPx = cb.widthPx ?: cb.lineWidthPx, percentIndefiniteAsZero = true)
                 } else ctx
                 paddingModifier(r, pctCtx)
             }

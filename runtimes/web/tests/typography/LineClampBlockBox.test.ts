@@ -25,6 +25,14 @@ describe('line-clamp on an element with a display of its own', () => {
     expect(s.overflowY).not.toBe('visible');
   });
 
+  // wave 60: `display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2`, the usual way to write a clamp.
+  // The wire has FLEX for that display; the orient beside it says which one was meant.
+  it('takes flex beside a box-orient for the -webkit-box it was', () => {
+    const s = buildStyles([...wire('FLEX'), { type: 'BoxOrient', data: 'VERTICAL' }] as unknown as IRProperty[]) as Record<string, unknown>;
+    expect(s.display).toBe('-webkit-box');
+    expect(s.WebkitLineClamp).toBe(1);
+  });
+
   it('leaves a flex container alone: it is no block container', () => {
     const s = built('FLEX');
     expect(s.display).toBe('flex');

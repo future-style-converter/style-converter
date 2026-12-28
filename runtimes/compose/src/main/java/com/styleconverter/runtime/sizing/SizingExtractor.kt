@@ -187,6 +187,18 @@ object SizingExtractor {
             val (x, y) = contentBoxInflation(properties)
             cfg = cfg.copy(contentBoxInflateX = x, contentBoxInflateY = y)
         }
+        // Wave 60: a percentage counts from the containing block, margins included.
+        if (wptCaptureMode && properties.any { it.first.startsWith("Margin") } &&
+            !com.styleconverter.runtime.layout.flexbox.FlexFlowItem.fillsItem(properties.lastOrNull { it.first == "Width" }?.second)) {
+            val margins = com.styleconverter.runtime.spacing.MarginExtractor.extract(properties).resolve(isRtl = false)
+            fun px(m: com.styleconverter.runtime.spacing.MarginValue?) =
+                ((m as? com.styleconverter.runtime.spacing.MarginValue.Length)?.value as? LengthValue.Exact)?.px?.toFloat() ?: 0f
+            fun share(m: com.styleconverter.runtime.spacing.MarginValue?) =
+                ((m as? com.styleconverter.runtime.spacing.MarginValue.Length)?.value as? LengthValue.Relative)
+                    ?.takeIf { it.unit == com.styleconverter.runtime.core.types.LengthUnit.PERCENT }?.value?.toFloat()?.div(100f) ?: 0f
+            cfg = cfg.copy(marginX = px(margins.left) + px(margins.right),
+                marginShare = (share(margins.left) + share(margins.right)).takeIf { it > 0f && it < 1f } ?: 0f)
+        }
         return cfg
     }
 

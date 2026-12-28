@@ -34,7 +34,7 @@ data class GlyphInk(val fill: Color?, val strokePx: Float, val stroke: Color?) {
     fun outline(textColor: Color, layout: () -> TextLayoutResult?): Modifier =
         if (strokePx <= 0f) Modifier else Modifier.drawWithContent {
             drawContent()
-            layout()?.let { drawText(it, color = stroke ?: textColor, drawStyle = Stroke(strokePx)) }
+            layout()?.let { drawText(it, color = stroke ?: textColor, drawStyle = Stroke(strokePx * density)) }
         }
 
     companion object {

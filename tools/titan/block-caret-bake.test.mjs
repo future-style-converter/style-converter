@@ -3,7 +3,7 @@
 // bake (block-caret-bake.mjs). The documents are the corpus's own, verbatim.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+import { escapeQuotedAngles } from './meta-quoted-gt.mjs';
 import { bakeBlockCaret, caretColors, inPageBlockCaret } from './block-caret-bake.mjs';
 import { buildComponents, extractInlineStyle, parseCss, stripComments } from './extract-fixture.mjs';
 
@@ -35,20 +35,22 @@ const TEST_001 = `<!DOCTYPE html>
 // ── The quoted `>` ───────────────────────────────────────────────────────────
 
 test('caret-color-block-shape-001: no part of the <meta> sentence becomes page text', () => {
-  const cleaned = escapeQuotedGtInMeta(stripComments(TEST_001)); // extractFixture's own pre-pass
+  const cleaned = escapeQuotedAngles(stripComments(TEST_001)); // extractFixture's own pre-pass
   const { components } = buildComponents(cleaned, parseCss(extractInlineStyle(cleaned)), 't');
   // One component, the tested box — not a `t__text` of leaked prose before it.
   assert.deepEqual(Object.entries(components).map(([id, c]) => [id, c._text]), [['t__0', 'abc']]);
 });
 
-test('only quoted > inside <meta> changes; the tag end and everything else stay', () => {
-  assert.equal(escapeQuotedGtInMeta(`<meta content='a > b' name="x>y"><p title="a > b">1 > 0</p>`),
-    `<meta content='a &gt; b' name="x&gt;y"><p title="a > b">1 > 0</p>`);
+test('only quoted > inside a tag changes; the tag end and everything else stay', () => {
+  assert.equal(escapeQuotedAngles(`<meta content='a > b' name="x>y"><p title="a > b">1 > 0</p>`),
+    `<meta content='a &gt; b' name="x&gt;y"><p title="a &gt; b">1 > 0</p>`);
   // A document with nothing to escape comes back as it was.
   const plain = '<meta charset="utf-8"><div>abc</div>';
-  assert.equal(escapeQuotedGtInMeta(plain), plain);
-  // <metadata> (SVG) is not <meta>.
-  assert.equal(escapeQuotedGtInMeta('<metadata a=">">'), '<metadata a=">">');
+  assert.equal(escapeQuotedAngles(plain), plain);
+  // Wave 60: the class names of a utility sheet hold it, a script may write what looks like a tag.
+  assert.equal(escapeQuotedAngles('<div class="[&>p]:mt-2">'), '<div class="[&&gt;p]:mt-2">');
+  const script = `<script>x = '<p title="a > b">'</script>`;
+  assert.equal(escapeQuotedAngles(script), script);
 });
 
 // ── The bake ─────────────────────────────────────────────────────────────────

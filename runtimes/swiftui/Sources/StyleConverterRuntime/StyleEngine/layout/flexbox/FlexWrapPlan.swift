@@ -57,6 +57,7 @@ enum FlexWrapPlan {
     ///
     /// - Parameters:
     ///   - mainSizes: each item's hypothetical main size, in points.
+    ///   - spare: what each size may be too long by (FlowLayout.textRounding).
     ///   - containerMain: the line's main-axis budget. Pass `.infinity`
     ///     for an unbounded container: nothing can overflow, so nothing
     ///     wraps and every item lands on one line.
@@ -70,25 +71,32 @@ enum FlexWrapPlan {
     /// otherwise a single oversized child would never terminate.
     static func breakLines(mainSizes: [CGFloat],
                            containerMain: CGFloat,
-                           gap: CGFloat) -> [Line] {
+                           gap: CGFloat,
+                           spare: [CGFloat] = []) -> [Line] {
         if mainSizes.isEmpty { return [] }
         var lines: [Line] = []
         // Index of the item that opened the line under construction.
         var first = 0
         // Running main-axis extent of that line.
         var used: CGFloat = 0
+        // Wave 60: and what rounding may have added to it.
+        var rounded: CGFloat = 0
         for i in mainSizes.indices {
+            let own: CGFloat = i < spare.count ? spare[i] : 0
             // Cost of appending item i: its size, plus a gap unless it
             // is the line's first item.
             let add = mainSizes[i] + (i == first ? 0 : gap)
-            if i > first, used + add > containerMain {
+            // Wave 60: with 1/64 px to spare, the unit a browser counts in: a box as wide as its items is not too small for them.
+            if i > first, used + add - rounded - own > containerMain + 1.0 / 64 {
                 // Doesn't fit → close the line; the next line's first
                 // item is accepted unconditionally.
                 lines.append(Line(first: first, last: i - 1))
                 first = i
                 used = mainSizes[i]
+                rounded = own
             } else {
                 used += add
+                rounded += own
             }
         }
         lines.append(Line(first: first, last: mainSizes.count - 1))

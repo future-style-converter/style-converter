@@ -248,6 +248,12 @@ const FULL_BANNERS = {
     passing: { total: 1, web: 1, ios: 0, android: 0, tests: 1 },
     failing: { total: 3, web: 1, ios: 1, android: 1, tests: 1 },
   },
+  // Wave 60, 2026-12-28: the closing gate (corpus-v6.26's run). No cell changed colour.
+  'wave60-final': {
+    scoredCells: 4244,
+    passing: { total: 1, web: 1, ios: 0, android: 0, tests: 1 },
+    failing: { total: 3, web: 1, ios: 1, android: 1, tests: 1 },
+  },
 };
 
 test('corpus run FULL census reproduces the banner recorded for the run of record', (t) => {

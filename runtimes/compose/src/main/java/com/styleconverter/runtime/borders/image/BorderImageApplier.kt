@@ -1,31 +1,19 @@
 package com.styleconverter.runtime.borders.image
 
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.RadialGradient
-import android.graphics.Shader
-import android.graphics.SweepGradient
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.clipRect
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -33,14 +21,10 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.core.images.ImageCache
-import com.styleconverter.runtime.core.images.rememberCachedGradient
 import com.styleconverter.runtime.core.images.rememberCachedImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URL
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Applies CSS border-image using custom Canvas drawing.
@@ -99,10 +83,9 @@ import kotlin.math.sin
  * (Retro P2e, finding A6#15: "Gradient sources require separate
  * implementation" used to head this list and has been false for a long
  * time — `BorderImageSourceValue.Gradient` is rasterised by
- * [rememberCachedGradient] + `renderGradientToBitmap` a few lines into
- * [BorderImageBox], covering linear / radial / conic and their repeating
+ * [BorderImageGradient], covering linear / radial / conic and their repeating
  * forms. What IS still true is narrower and lives at the parser:
- * `parseGradient` returns null for a syntax it cannot read, and a null
+ * `BorderImageGradient.parse` returns null for a syntax it cannot read, and a null
  * bitmap paints no border image at all.)
  */
 object BorderImageApplier {
@@ -156,18 +139,8 @@ object BorderImageApplier {
             else -> null
         }
 
-        // Use cached gradient generation
-        val gradientBitmap = when (val source = config.source) {
-            is BorderImageSourceValue.Gradient -> rememberCachedGradient(
-                gradientString = source.gradient,
-                width = 256,
-                height = 256,
-                generator = { str, w, h -> renderGradientToBitmap(str, w, h) }
-            )
-            else -> null
-        }
-
-        val imageBitmap = urlBitmap ?: gradientBitmap
+        // A gradient takes the size of the area, which only the drawing knows (BorderImageGradient).
+        val gradient = (config.source as? BorderImageSourceValue.Gradient)?.gradient
 
         // Border widths resolved above against the computed border-widths.
         val borderTop = resolvedTop
@@ -196,37 +169,35 @@ object BorderImageApplier {
                 // overdraw room inside the captured rect). The pre-fix code
                 // applied outset as an inward .padding(), i.e. the exact INVERSE
                 // of the spec: it shrank the border box and pulled the image in.
-                .drawBehind {
-                    imageBitmap?.let { bitmap ->
-                        drawBorderImage(
-                            bitmap = bitmap,
-                            config = config,
-                            borderTop = borderTop.toPx(),
-                            borderRight = borderRight.toPx(),
-                            borderBottom = borderBottom.toPx(),
-                            borderLeft = borderLeft.toPx(),
-                            // Expand the destination geometry outward: outset
-                            // (§5.4) PLUS the computed border band PLUS the
-                            // resolved CSS padding. The compensation exists
-                            // because this drawBehind sits AFTER the
-                            // component's own modifier chain, which already
-                            // contains StyleApplier.borderContentInset AND
-                            // LayoutFacade's padding modifier — so the
-                            // DrawScope's (0,0)..(w,h) is the padded CONTENT
-                            // box, not the border box. Without adding both
-                            // insets back, the 9-slice frame painted inset
-                            // inside the content area (the wave-3 device gate
-                            // showed the amber frame floating ~20px inside the
-                            // perimeter; the skeptic repro showed padding 20px
-                            // + border 4px pulling it a further 20px in).
-                            // §5.3/§5.4: the border image area IS the border box (+
-                            // outset) — reconstruct it by expanding each side
-                            // by exactly what the chain inset (destExpansion).
-                            outsetTop = destExpansion(outsetTop.toPx(), config.computedBorderTop.toPx(), config.resolvedPaddingTop.toPx()),
-                            outsetRight = destExpansion(outsetRight.toPx(), config.computedBorderRight.toPx(), config.resolvedPaddingRight.toPx()),
-                            outsetBottom = destExpansion(outsetBottom.toPx(), config.computedBorderBottom.toPx(), config.resolvedPaddingBottom.toPx()),
-                            outsetLeft = destExpansion(outsetLeft.toPx(), config.computedBorderLeft.toPx(), config.resolvedPaddingLeft.toPx())
-                        )
+                .drawWithCache {
+                    // Expand the destination geometry outward: outset
+                    // (§5.4) PLUS the computed border band PLUS the
+                    // resolved CSS padding. The compensation exists
+                    // because this drawBehind sits AFTER the
+                    // component's own modifier chain, which already
+                    // contains StyleApplier.borderContentInset AND
+                    // LayoutFacade's padding modifier — so the
+                    // DrawScope's (0,0)..(w,h) is the padded CONTENT
+                    // box, not the border box. Without adding both
+                    // insets back, the 9-slice frame painted inset
+                    // inside the content area (the wave-3 device gate
+                    // showed the amber frame floating ~20px inside the
+                    // perimeter; the skeptic repro showed padding 20px
+                    // + border 4px pulling it a further 20px in).
+                    // §5.3/§5.4: the border image area IS the border box (+
+                    // outset) — reconstruct it by expanding each side
+                    // by exactly what the chain inset (destExpansion).
+                    val left = destExpansion(outsetLeft.toPx(), config.computedBorderLeft.toPx(), config.resolvedPaddingLeft.toPx())
+                    val top = destExpansion(outsetTop.toPx(), config.computedBorderTop.toPx(), config.resolvedPaddingTop.toPx())
+                    val right = destExpansion(outsetRight.toPx(), config.computedBorderRight.toPx(), config.resolvedPaddingRight.toPx())
+                    val bottom = destExpansion(outsetBottom.toPx(), config.computedBorderBottom.toPx(), config.resolvedPaddingBottom.toPx())
+                    val area = outsetDestRect(size.width, size.height, top, right, bottom, left)
+                    // In css px: a slice without a unit is a pixel of the image (§5.2).
+                    val picture = urlBitmap ?: gradient?.let {
+                        BorderImageGradient.picture(it, Size(area.width / this.density, area.height / this.density)) }
+                    onDrawBehind {
+                        picture?.let { drawBorderImage(it, config, borderTop.toPx(), borderRight.toPx(), borderBottom.toPx(), borderLeft.toPx(),
+                            outsetTop = top, outsetRight = right, outsetBottom = bottom, outsetLeft = left) }
                     }
                 },
             // NO content padding here — deliberately. css-backgrounds-3 §5:
@@ -493,122 +464,30 @@ object BorderImageApplier {
                 // Simple stretch
                 drawImageRect(bitmap, srcRect, dstRect)
             }
-            BorderImageRepeatValue.REPEAT -> {
-                // Tile the image
-                drawRepeatedEdge(bitmap, srcRect, dstRect, isHorizontal, scaled = false)
-            }
-            BorderImageRepeatValue.ROUND -> {
-                // Tile with scaling to fit evenly
-                drawRepeatedEdge(bitmap, srcRect, dstRect, isHorizontal, scaled = true)
-            }
-            BorderImageRepeatValue.SPACE -> {
-                // Tile with spacing (similar to round but with gaps)
-                drawSpacedEdge(bitmap, srcRect, dstRect, isHorizontal)
-            }
+            BorderImageRepeatValue.REPEAT, BorderImageRepeatValue.ROUND, BorderImageRepeatValue.SPACE ->
+                drawTiledEdge(bitmap, srcRect, dstRect, isHorizontal, repeatMode)
         }
     }
 
     /**
-     * Draw repeated tiles along an edge.
+     * The tiles of an edge that is not stretched. css-backgrounds-3 §5.5: the slice is first scaled to the thickness of
+     * the edge, keeping its ratio; then it is repeated from the middle (`repeat`), resized so that a whole number fits
+     * (`round`), or set apart evenly with whole tiles only (`space`). BorderImageTiles says where; this paints.
      */
-    private fun DrawScope.drawRepeatedEdge(
-        bitmap: ImageBitmap,
-        srcRect: IntRect,
-        dstRect: IntRect,
-        isHorizontal: Boolean,
-        scaled: Boolean
+    private fun DrawScope.drawTiledEdge(
+        bitmap: ImageBitmap, srcRect: IntRect, dstRect: IntRect, isHorizontal: Boolean, mode: BorderImageRepeatValue,
     ) {
-        val srcWidth = srcRect.width
-        val srcHeight = srcRect.height
-        val dstWidth = dstRect.width
-        val dstHeight = dstRect.height
-
-        if (isHorizontal) {
-            val tileWidth = if (scaled) {
-                val count = kotlin.math.max(1, kotlin.math.round(dstWidth.toFloat() / srcWidth).toInt())
-                dstWidth / count
-            } else {
-                srcWidth
-            }
-
-            var x = dstRect.left
-            while (x < dstRect.right) {
-                val width = minOf(tileWidth, dstRect.right - x)
-                drawImageRect(
-                    bitmap,
-                    srcRect,
-                    IntRect(x, dstRect.top, x + width, dstRect.bottom)
-                )
-                x += tileWidth
-            }
-        } else {
-            val tileHeight = if (scaled) {
-                val count = kotlin.math.max(1, kotlin.math.round(dstHeight.toFloat() / srcHeight).toInt())
-                dstHeight / count
-            } else {
-                srcHeight
-            }
-
-            var y = dstRect.top
-            while (y < dstRect.bottom) {
-                val height = minOf(tileHeight, dstRect.bottom - y)
-                drawImageRect(
-                    bitmap,
-                    srcRect,
-                    IntRect(dstRect.left, y, dstRect.right, y + height)
-                )
-                y += tileHeight
-            }
-        }
-    }
-
-    /**
-     * Draw tiles with spacing between them.
-     */
-    private fun DrawScope.drawSpacedEdge(
-        bitmap: ImageBitmap,
-        srcRect: IntRect,
-        dstRect: IntRect,
-        isHorizontal: Boolean
-    ) {
-        val srcWidth = srcRect.width
-        val srcHeight = srcRect.height
-        val dstWidth = dstRect.width
-        val dstHeight = dstRect.height
-
-        if (isHorizontal) {
-            val count = kotlin.math.max(1, dstWidth / srcWidth)
-            if (count == 1) {
-                drawImageRect(bitmap, srcRect, dstRect)
-                return
-            }
-            val spacing = (dstWidth - count * srcWidth) / (count - 1)
-
-            var x = dstRect.left
-            repeat(count) {
-                drawImageRect(
-                    bitmap,
-                    srcRect,
-                    IntRect(x, dstRect.top, x + srcWidth, dstRect.bottom)
-                )
-                x += srcWidth + spacing
-            }
-        } else {
-            val count = kotlin.math.max(1, dstHeight / srcHeight)
-            if (count == 1) {
-                drawImageRect(bitmap, srcRect, dstRect)
-                return
-            }
-            val spacing = (dstHeight - count * srcHeight) / (count - 1)
-
-            var y = dstRect.top
-            repeat(count) {
-                drawImageRect(
-                    bitmap,
-                    srcRect,
-                    IntRect(dstRect.left, y, dstRect.right, y + srcHeight)
-                )
-                y += srcHeight + spacing
+        if (srcRect.width <= 0 || srcRect.height <= 0 || dstRect.width <= 0 || dstRect.height <= 0) return
+        val length = if (isHorizontal) dstRect.width else dstRect.height
+        val natural = if (isHorizontal) srcRect.width.toFloat() * dstRect.height / srcRect.height
+            else srcRect.height.toFloat() * dstRect.width / srcRect.width
+        clipRect(dstRect.left.toFloat(), dstRect.top.toFloat(), dstRect.right.toFloat(), dstRect.bottom.toFloat()) {
+            for (tile in BorderImageTiles.along(length.toFloat(), natural, mode)) {
+                val from = tile.start.roundToInt()
+                val to = tile.endInclusive.roundToInt()
+                if (to > from) drawImageRect(bitmap, srcRect,
+                    if (isHorizontal) IntRect(dstRect.left + from, dstRect.top, dstRect.left + to, dstRect.bottom)
+                    else IntRect(dstRect.left, dstRect.top + from, dstRect.right, dstRect.top + to))
             }
         }
     }
@@ -639,479 +518,6 @@ object BorderImageApplier {
     }
 
     // ==================== GRADIENT RENDERING ====================
-
-    /**
-     * Render a CSS gradient string to a bitmap.
-     *
-     * Supports:
-     * - linear-gradient(angle, colors...)
-     * - radial-gradient(colors...)
-     * - conic-gradient(colors...)
-     * - repeating-linear-gradient, repeating-radial-gradient
-     *
-     * @param gradientString The CSS gradient string
-     * @param width Bitmap width
-     * @param height Bitmap height
-     * @return ImageBitmap with the rendered gradient
-     */
-    private suspend fun renderGradientToBitmap(
-        gradientString: String,
-        width: Int,
-        height: Int
-    ): ImageBitmap? = withContext(Dispatchers.Default) {
-        try {
-            val parsed = parseGradient(gradientString)
-            if (parsed == null) return@withContext null
-
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-            val shader = when (parsed) {
-                is ParsedGradient.Linear -> createLinearGradientShader(parsed, width.toFloat(), height.toFloat())
-                is ParsedGradient.Radial -> createRadialGradientShader(parsed, width.toFloat(), height.toFloat())
-                is ParsedGradient.Conic -> createConicGradientShader(parsed, width.toFloat(), height.toFloat())
-            }
-
-            paint.shader = shader
-            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-
-            bitmap.asImageBitmap()
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    /**
-     * Parsed gradient representation.
-     */
-    private sealed interface ParsedGradient {
-        data class Linear(
-            val angle: Float, // degrees
-            val colors: IntArray,
-            val positions: FloatArray?,
-            val repeating: Boolean
-        ) : ParsedGradient
-
-        data class Radial(
-            val centerX: Float, // 0-1
-            val centerY: Float, // 0-1
-            val colors: IntArray,
-            val positions: FloatArray?,
-            val repeating: Boolean
-        ) : ParsedGradient
-
-        data class Conic(
-            val centerX: Float, // 0-1
-            val centerY: Float, // 0-1
-            val startAngle: Float, // degrees
-            val colors: IntArray,
-            val positions: FloatArray?,
-            val repeating: Boolean
-        ) : ParsedGradient
-    }
-
-    /**
-     * Parse a CSS gradient string.
-     */
-    private fun parseGradient(gradientString: String): ParsedGradient? {
-        val normalized = gradientString.trim().lowercase()
-
-        return when {
-            normalized.startsWith("linear-gradient") ||
-            normalized.startsWith("repeating-linear-gradient") -> {
-                parseLinearGradient(gradientString, normalized.startsWith("repeating"))
-            }
-            normalized.startsWith("radial-gradient") ||
-            normalized.startsWith("repeating-radial-gradient") -> {
-                parseRadialGradient(gradientString, normalized.startsWith("repeating"))
-            }
-            normalized.startsWith("conic-gradient") ||
-            normalized.startsWith("repeating-conic-gradient") -> {
-                parseConicGradient(gradientString, normalized.startsWith("repeating"))
-            }
-            else -> null
-        }
-    }
-
-    /**
-     * Parse linear-gradient CSS function.
-     */
-    private fun parseLinearGradient(gradientString: String, repeating: Boolean): ParsedGradient.Linear? {
-        val content = extractGradientContent(gradientString) ?: return null
-        val parts = splitGradientParts(content)
-        if (parts.isEmpty()) return null
-
-        var angle = 180f // Default: to bottom
-        var colorStartIndex = 0
-
-        // Check if first part is an angle or direction
-        val firstPart = parts[0].trim()
-        if (firstPart.endsWith("deg")) {
-            angle = firstPart.dropLast(3).toFloatOrNull() ?: 180f
-            colorStartIndex = 1
-        } else if (firstPart.startsWith("to ")) {
-            angle = parseDirection(firstPart)
-            colorStartIndex = 1
-        }
-
-        val colorStops = parseColorStops(parts.subList(colorStartIndex, parts.size))
-        if (colorStops.isEmpty()) return null
-
-        val colors = colorStops.map { it.first }.toIntArray()
-        val positions = colorStops.map { it.second }.takeIf { it.all { pos -> pos != null } }
-            ?.map { it!! }?.toFloatArray()
-
-        return ParsedGradient.Linear(angle, colors, positions, repeating)
-    }
-
-    /**
-     * Parse radial-gradient CSS function.
-     */
-    private fun parseRadialGradient(gradientString: String, repeating: Boolean): ParsedGradient.Radial? {
-        val content = extractGradientContent(gradientString) ?: return null
-        val parts = splitGradientParts(content)
-        if (parts.isEmpty()) return null
-
-        var centerX = 0.5f
-        var centerY = 0.5f
-        var colorStartIndex = 0
-
-        // Check for position/shape specification
-        val firstPart = parts[0].trim()
-        if (firstPart.contains("at ")) {
-            val posStr = firstPart.substringAfter("at ").trim()
-            val (x, y) = parsePosition(posStr)
-            centerX = x
-            centerY = y
-            colorStartIndex = 1
-        }
-
-        val colorStops = parseColorStops(parts.subList(colorStartIndex, parts.size))
-        if (colorStops.isEmpty()) return null
-
-        val colors = colorStops.map { it.first }.toIntArray()
-        val positions = colorStops.map { it.second }.takeIf { it.all { pos -> pos != null } }
-            ?.map { it!! }?.toFloatArray()
-
-        return ParsedGradient.Radial(centerX, centerY, colors, positions, repeating)
-    }
-
-    /**
-     * Parse conic-gradient CSS function.
-     */
-    private fun parseConicGradient(gradientString: String, repeating: Boolean): ParsedGradient.Conic? {
-        val content = extractGradientContent(gradientString) ?: return null
-        val parts = splitGradientParts(content)
-        if (parts.isEmpty()) return null
-
-        var centerX = 0.5f
-        var centerY = 0.5f
-        var startAngle = 0f
-        var colorStartIndex = 0
-
-        // Check for "from X at Y" specification
-        val firstPart = parts[0].trim()
-        if (firstPart.startsWith("from ")) {
-            val fromStr = firstPart.substringAfter("from ").trim()
-            if (fromStr.contains("at ")) {
-                startAngle = fromStr.substringBefore("at ").trim().replace("deg", "").toFloatOrNull() ?: 0f
-                val posStr = fromStr.substringAfter("at ").trim()
-                val (x, y) = parsePosition(posStr)
-                centerX = x
-                centerY = y
-            } else {
-                startAngle = fromStr.replace("deg", "").toFloatOrNull() ?: 0f
-            }
-            colorStartIndex = 1
-        } else if (firstPart.contains("at ")) {
-            val posStr = firstPart.substringAfter("at ").trim()
-            val (x, y) = parsePosition(posStr)
-            centerX = x
-            centerY = y
-            colorStartIndex = 1
-        }
-
-        val colorStops = parseColorStops(parts.subList(colorStartIndex, parts.size))
-        if (colorStops.isEmpty()) return null
-
-        val colors = colorStops.map { it.first }.toIntArray()
-        val positions = colorStops.map { it.second }.takeIf { it.all { pos -> pos != null } }
-            ?.map { it!! }?.toFloatArray()
-
-        return ParsedGradient.Conic(centerX, centerY, startAngle, colors, positions, repeating)
-    }
-
-    /**
-     * Extract content from gradient function (everything inside parentheses).
-     */
-    private fun extractGradientContent(gradientString: String): String? {
-        val start = gradientString.indexOf('(')
-        val end = gradientString.lastIndexOf(')')
-        if (start == -1 || end == -1 || end <= start) return null
-        return gradientString.substring(start + 1, end)
-    }
-
-    /**
-     * Split gradient parts by comma, respecting nested parentheses.
-     */
-    private fun splitGradientParts(content: String): List<String> {
-        val parts = mutableListOf<String>()
-        var depth = 0
-        var current = StringBuilder()
-
-        for (char in content) {
-            when (char) {
-                '(' -> {
-                    depth++
-                    current.append(char)
-                }
-                ')' -> {
-                    depth--
-                    current.append(char)
-                }
-                ',' -> {
-                    if (depth == 0) {
-                        parts.add(current.toString().trim())
-                        current = StringBuilder()
-                    } else {
-                        current.append(char)
-                    }
-                }
-                else -> current.append(char)
-            }
-        }
-        if (current.isNotEmpty()) {
-            parts.add(current.toString().trim())
-        }
-        return parts
-    }
-
-    /**
-     * Parse direction keyword to angle.
-     */
-    private fun parseDirection(direction: String): Float {
-        return when (direction.lowercase().trim()) {
-            "to top" -> 0f
-            "to top right", "to right top" -> 45f
-            "to right" -> 90f
-            "to bottom right", "to right bottom" -> 135f
-            "to bottom" -> 180f
-            "to bottom left", "to left bottom" -> 225f
-            "to left" -> 270f
-            "to top left", "to left top" -> 315f
-            else -> 180f
-        }
-    }
-
-    /**
-     * Parse position keywords to fractions.
-     */
-    private fun parsePosition(posStr: String): Pair<Float, Float> {
-        val parts = posStr.split(" ").map { it.trim().lowercase() }
-        var x = 0.5f
-        var y = 0.5f
-
-        for (part in parts) {
-            when (part) {
-                "left" -> x = 0f
-                "center" -> { /* already default */ }
-                "right" -> x = 1f
-                "top" -> y = 0f
-                "bottom" -> y = 1f
-            }
-            if (part.endsWith("%")) {
-                val value = part.dropLast(1).toFloatOrNull()?.div(100f)
-                if (value != null) {
-                    if (parts.indexOf(part) == 0) x = value else y = value
-                }
-            }
-        }
-        return x to y
-    }
-
-    /**
-     * Parse color stops.
-     * Returns list of (color ARGB int, position 0-1 or null).
-     */
-    private fun parseColorStops(parts: List<String>): List<Pair<Int, Float?>> {
-        if (parts.isEmpty()) return emptyList()
-
-        return parts.mapNotNull { part ->
-            val colorAndPos = parseColorStop(part.trim())
-            colorAndPos
-        }.ifEmpty {
-            // Fallback: black to white
-            listOf(
-                android.graphics.Color.BLACK to 0f,
-                android.graphics.Color.WHITE to 1f
-            )
-        }
-    }
-
-    /**
-     * Parse a single color stop (e.g., "red 50%", "#fff", "rgb(255,0,0) 25%").
-     */
-    private fun parseColorStop(part: String): Pair<Int, Float?>? {
-        val trimmed = part.trim()
-        if (trimmed.isEmpty()) return null
-
-        // Check for position at end
-        val posMatch = Regex("""(.+?)\s+(\d+(?:\.\d+)?%?)$""").find(trimmed)
-
-        val colorStr: String
-        val position: Float?
-
-        if (posMatch != null) {
-            colorStr = posMatch.groupValues[1].trim()
-            val posStr = posMatch.groupValues[2]
-            position = if (posStr.endsWith("%")) {
-                posStr.dropLast(1).toFloatOrNull()?.div(100f)
-            } else {
-                posStr.toFloatOrNull()
-            }
-        } else {
-            colorStr = trimmed
-            position = null
-        }
-
-        val color = parseColor(colorStr) ?: return null
-        return color to position
-    }
-
-    /**
-     * Parse a CSS color string to ARGB int.
-     */
-    private fun parseColor(colorStr: String): Int? {
-        val trimmed = colorStr.trim().lowercase()
-
-        // Named colors
-        NAMED_COLORS[trimmed]?.let { return it }
-
-        // Hex colors
-        if (trimmed.startsWith("#")) {
-            return try {
-                android.graphics.Color.parseColor(trimmed)
-            } catch (e: Exception) {
-                null
-            }
-        }
-
-        // rgb/rgba
-        if (trimmed.startsWith("rgb")) {
-            val match = Regex("""rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)""").find(trimmed)
-            if (match != null) {
-                val r = match.groupValues[1].toIntOrNull() ?: 0
-                val g = match.groupValues[2].toIntOrNull() ?: 0
-                val b = match.groupValues[3].toIntOrNull() ?: 0
-                val a = match.groupValues.getOrNull(4)?.toFloatOrNull() ?: 1f
-                return android.graphics.Color.argb((a * 255).toInt(), r, g, b)
-            }
-        }
-
-        return null
-    }
-
-    /**
-     * Create LinearGradient shader from parsed data.
-     */
-    private fun createLinearGradientShader(
-        gradient: ParsedGradient.Linear,
-        width: Float,
-        height: Float
-    ): LinearGradient {
-        val angleRad = (gradient.angle - 90) * PI.toFloat() / 180f
-        val centerX = width / 2
-        val centerY = height / 2
-        val diag = kotlin.math.sqrt(width * width + height * height) / 2
-
-        val startX = centerX - cos(angleRad) * diag
-        val startY = centerY - sin(angleRad) * diag
-        val endX = centerX + cos(angleRad) * diag
-        val endY = centerY + sin(angleRad) * diag
-
-        return if (gradient.positions != null) {
-            LinearGradient(
-                startX, startY, endX, endY,
-                gradient.colors, gradient.positions,
-                if (gradient.repeating) Shader.TileMode.REPEAT else Shader.TileMode.CLAMP
-            )
-        } else {
-            LinearGradient(
-                startX, startY, endX, endY,
-                gradient.colors, null,
-                if (gradient.repeating) Shader.TileMode.REPEAT else Shader.TileMode.CLAMP
-            )
-        }
-    }
-
-    /**
-     * Create RadialGradient shader from parsed data.
-     */
-    private fun createRadialGradientShader(
-        gradient: ParsedGradient.Radial,
-        width: Float,
-        height: Float
-    ): RadialGradient {
-        val centerX = gradient.centerX * width
-        val centerY = gradient.centerY * height
-        val radius = kotlin.math.max(width, height) / 2
-
-        return if (gradient.positions != null) {
-            RadialGradient(
-                centerX, centerY, radius,
-                gradient.colors, gradient.positions,
-                if (gradient.repeating) Shader.TileMode.REPEAT else Shader.TileMode.CLAMP
-            )
-        } else {
-            RadialGradient(
-                centerX, centerY, radius,
-                gradient.colors, null,
-                if (gradient.repeating) Shader.TileMode.REPEAT else Shader.TileMode.CLAMP
-            )
-        }
-    }
-
-    /**
-     * Create SweepGradient shader from parsed data.
-     */
-    private fun createConicGradientShader(
-        gradient: ParsedGradient.Conic,
-        width: Float,
-        height: Float
-    ): SweepGradient {
-        val centerX = gradient.centerX * width
-        val centerY = gradient.centerY * height
-
-        // Note: SweepGradient starts at 3 o'clock position (0°)
-        // CSS conic-gradient starts at 12 o'clock (top)
-        // We need to rotate the colors array to account for this
-        return if (gradient.positions != null) {
-            SweepGradient(centerX, centerY, gradient.colors, gradient.positions)
-        } else {
-            SweepGradient(centerX, centerY, gradient.colors, null)
-        }
-    }
-
-    /**
-     * Common named colors.
-     */
-    private val NAMED_COLORS = mapOf(
-        "black" to android.graphics.Color.BLACK,
-        "white" to android.graphics.Color.WHITE,
-        "red" to android.graphics.Color.RED,
-        "green" to android.graphics.Color.GREEN,
-        "blue" to android.graphics.Color.BLUE,
-        "yellow" to android.graphics.Color.YELLOW,
-        "cyan" to android.graphics.Color.CYAN,
-        "magenta" to android.graphics.Color.MAGENTA,
-        "gray" to android.graphics.Color.GRAY,
-        "grey" to android.graphics.Color.GRAY,
-        "orange" to 0xFFFFA500.toInt(),
-        "purple" to 0xFF800080.toInt(),
-        "pink" to 0xFFFFC0CB.toInt(),
-        "transparent" to android.graphics.Color.TRANSPARENT
-    )
 
     /**
      * Convert BorderImageSliceEdge to pixels.
@@ -1243,12 +649,9 @@ object BorderImageApplier {
         // deleted because nothing reads these constants programmatically and
         // a reader arriving here should land on the implementation.
         const val GRADIENT_SUPPORT = """
-            Gradient border images ARE implemented: parseGradient parses the
-            CSS gradient string (linear / radial / conic, incl. repeating)
-            and renderGradientToBitmap rasterises it through an
-            android.graphics shader; rememberCachedGradient memoises the
-            256x256 result. Unparseable syntax yields a null bitmap and the
-            border image is not painted.
+            A gradient border image is painted by the runtime's own gradient code
+            into a picture of the border image area (BorderImageGradient). A text
+            it does not read leaves the border image out.
         """
 
         const val PERFORMANCE = """

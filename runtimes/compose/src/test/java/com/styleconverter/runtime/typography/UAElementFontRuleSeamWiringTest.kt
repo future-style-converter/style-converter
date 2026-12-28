@@ -53,7 +53,7 @@ class UAElementFontRuleSeamWiringTest {
     /** (2) + (3) The UA font step, verbatim: tag, OWN list, the list above, the stand-down verdict. */
     private val fontStep = "val rawProperties = com.styleconverter.runtime.typography.UAElementFontRule.apply( " +
         "component._tag, allReset.own, listUaProperties, " +
-        "standsDown = com.styleconverter.runtime.typography.UAHeadingFoldGate .standsDown(component, listUaProperties), )"
+        "standsDown = com.styleconverter.runtime.typography.UAHeadingFoldGate .standsDown(component, listUaProperties, onAPage = LocalWptComposedMode.current), )"
 
     @Test
     fun `the UA font step wraps the list UA rule's output with the tag, own list and stand-down verdict`() {

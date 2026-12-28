@@ -28,6 +28,8 @@ import { defaultMapTag, VOID_ELEMENTS } from './TagMapping';
 // wave-20 W1: the wire `meta.attrs` → DOM-prop policy (checked/value/
 // multiple/… onto real widget elements; no-op for non-widget elements).
 import { widgetDomProps } from './WidgetAttrs';
+import { openDetails } from './OpenDetails';
+import { followsInline, isSpentBreak, spentBreakStyle } from './LineBreaks';
 import { reversedListStart } from './ReversedListStart';
 import { inertAppearance } from '../engine/appearance/InertAppearance';
 // wave-22 lane DECOR: the wire `meta.decorations` → nested decorating-box
@@ -83,6 +85,8 @@ export interface NodeRendererProps {
   inheritedListStylePosition?: string;
   /** wave 58 L20: the parent's writing mode, text orientation and direction (UprightDirection.ts). */
   inheritedFlow?: InlineFlow;
+  /** wave 60: inline content stands before this node in its line (LineBreaks.ts). Only a `br` asks. */
+  behindInline?: boolean;
 }
 
 /**
@@ -91,7 +95,7 @@ export interface NodeRendererProps {
  * uniformly at every composition depth.
  */
 export function NodeRenderer(
-  { node, depth = 0, options, inheritedListStyleType, inheritedListStylePosition, inheritedFlow }: NodeRendererProps,
+  { node, depth = 0, options, inheritedListStyleType, inheritedListStylePosition, inheritedFlow, behindInline = false }: NodeRendererProps,
 ): ReactElement | null {
   // The component under render — the only wire input besides children.
   const component = node.component;
@@ -176,6 +180,13 @@ export function NodeRenderer(
   // Rule target + optional forced-state activation (spec 06 §6).
   const className = componentClassName(component.id)
     + (options?.forceState ? ` ${forceClassName(options.forceState)}` : '');
+
+  // wave 60: a break whose line is already over (LineBreaks.ts).
+  if (isSpentBreak(component, behindInline)) {
+    return createElement('span', {
+      'data-component-id': component.id, 'data-component-name': component.name, className, style: spentBreakStyle(styles),
+    });
+  }
 
   // Element text content; empty string means "extracted, was empty" and
   // renders nothing (same truthiness the wire contract pins).
@@ -314,7 +325,7 @@ export function NodeRenderer(
         : options?.renderText ? options.renderText(text as string, ctx) : text;
     // Composed children recurse in flat-array sibling order (spec 03),
     // carrying the SAME options so the skin applies at every depth.
-    const renderChild = (index: number) => {
+    const renderChild = (index: number, inRun = false) => {
       const child = node.children[index];
       return createElement(NodeRenderer, {
         key: child.component.id || index,
@@ -327,6 +338,8 @@ export function NodeRenderer(
         inheritedListStyleType: effectiveListStyleType,
         inheritedListStylePosition: effectiveListStylePosition,
         inheritedFlow: upright.flow,
+        // `meta.runs` is inline content by definition; elsewhere the siblings before it decide.
+        behindInline: inRun || followsInline(node.children, index, hasText),
       });
     };
     // ── wave-32 lane R: the inline anonymous-run box ────────────────────
@@ -374,10 +387,10 @@ export function NodeRenderer(
           // OWN text, so the harness's renderText calibration applies to
           // it exactly as it does to the leading-text slot above.
           ? (options?.renderText ? options.renderText(entry.text, ctx) : entry.text)
-          : renderChild(entry.index),
+          : renderChild(entry.index, true),
       );
       childSlot = inlineRuns.unreferenced.length > 0
-        ? inlineRuns.unreferenced.map(renderChild)
+        ? inlineRuns.unreferenced.map((i) => renderChild(i))
         : null;
     } else {
     // Optional child-run grouping (wave-19 float-run calibration — see
@@ -410,11 +423,11 @@ export function NodeRenderer(
           ? createElement(
             'div',
             { key: `run-${s}`, 'data-float-run': '', style: seg.wrapperStyle },
-            seg.indices.map(renderChild),
+            seg.indices.map((i) => renderChild(i)),
           )
           // Plain segment: members stay direct siblings (keyed array —
           // React flattens nested arrays with stable keys).
-          : seg.indices.map(renderChild));
+          : seg.indices.map((i) => renderChild(i)));
     }
   } else {
     // Childless: the empty-content slot (skin: placeholder label;
@@ -448,6 +461,7 @@ export function NodeRenderer(
     'data-component-name': component.name,
     className,
     ...widgetDomProps(elementName, component.meta?.attrs),
+    ...openDetails(elementName, node), // wave 60
     // wave 58 L20: the css-lists number of a reversed list whose items set the counter.
     ...reversedListStart(elementName, node),
     // wave 58 L20: `appearance: auto` off a control says nothing, and costs an <li> its marker in Chrome.

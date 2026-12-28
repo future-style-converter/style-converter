@@ -53,7 +53,8 @@ let package = Package(
             // per-script fallback with no integration step. `.process`
             // flattens Resources/Fonts/*.ttf to the bundle root, which is
             // what makes the `Bundle.module.url(forResource:withExtension:)`
-            // lookup there a plain basename lookup.
+            // lookup there a plain basename lookup. Wave 60: the four Inter
+            // faces too (~2.5 MB, BundledInter.swift), moved from the test app.
             resources: [
                 .process("Resources"),
             ],

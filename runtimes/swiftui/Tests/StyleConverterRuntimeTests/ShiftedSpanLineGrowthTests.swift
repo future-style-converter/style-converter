@@ -110,7 +110,7 @@ final class ShiftedSpanLineGrowthTests: XCTestCase {
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let fonts = ["Inter-Regular", "Inter-Bold"].map {
-            repo.appendingPathComponent("apps/ios-harness/StyleConverterTest/Resources/\($0).otf") }
+            repo.appendingPathComponent("runtimes/swiftui/Sources/StyleConverterRuntime/Resources/Fonts/\($0).otf") }
         for url in fonts { CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil) }
         defer { for url in fonts { CTFontManagerUnregisterFontsForURL(url as CFURL, .process, nil) } }
         let host = try XCTUnwrap(UAHeadingFaceReplay.path(

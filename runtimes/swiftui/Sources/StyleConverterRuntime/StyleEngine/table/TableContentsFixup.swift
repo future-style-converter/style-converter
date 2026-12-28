@@ -218,10 +218,11 @@ enum TableContentsFixup {
         return Double(px)
     }
 
-    /// A plain block in flow.
+    /// A plain block in flow. Wave 60: whatever the tag, when it declares
+    /// `display: block` (`<td style="display: block">`, §17.2.1).
     private static func isBlock(_ c: IRComponent) -> Bool {
         role(c) == .none && ["", "BLOCK"].contains(display(c))
-            && plainTags.contains(c.meta?.sourceTag?.lowercased() ?? "")
+            && (plainTags.contains(c.meta?.sourceTag?.lowercased() ?? "") || display(c) == "BLOCK")
             && !c.properties.contains { $0.type == "Position" || $0.type == "Float" }
     }
 

@@ -41,7 +41,7 @@ enum MinContentText {
     ///   - measure: single-line advance in the render style.
     static func lines(text: String, hyphenChar: String,
                       measure: (String) -> CGFloat) -> [String]? {
-        // A break after a dash, at a zero-width space, between ideographs or in
+        // A break after a dash, between ideographs or in
         // a dictionary script is one the fold cannot place, so the widest piece
         // would come out too wide. Named, then left to the older path.
         guard !text.unicodeScalars.contains(where: { unmodelled($0.value) }) else {
@@ -76,8 +76,8 @@ enum MinContentText {
     /// Characters with a break opportunity the fold leaves out — the same list
     /// as HardHyphenCuts.kt `unmodelled`.
     private static func unmodelled(_ c: UInt32) -> Bool {
-        // En/em dash, zero-width space, tab, the Unicode spaces but U+0020.
-        if c == 0x2013 || c == 0x2014 || c == 0x200B || c == 0x09 { return true }
+        // En/em dash, tab, the Unicode spaces but U+0020.
+        if c == 0x2013 || c == 0x2014 || c == 0x09 { return true }
         if c == 0x1680 || (0x2000...0x200A).contains(c) || c == 0x205F { return true }
         // Ideographs, kana, Hangul, full-width forms: a break between any two.
         if (0x2E80...0x9FFF).contains(c) || (0xAC00...0xD7AF).contains(c) { return true }

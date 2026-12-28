@@ -1,0 +1,4738 @@
+{
+ "_note": [
+  "Measured in headless Chrome/155.0.8059.39, deviceScaleFactor 1, CSS px, two decimals (Chrome layout grid is 1/64 px).",
+  "Every vector: name, question (M1-M9 or s8), rule (DESIGN-float.md section 6), kind, input, expected.",
+  "margins/padding/border are [top,right,bottom,left]. A missing field is zero/absent. Item type: float | block | box (formatting context: overflow hidden, or flow-root when display says so).",
+  "kind \"pieces\": input.band.rects are float margin boxes; text is drawn with advancePx per character (Ahem: font size = advance); expected.pieces[].start/end are UTF-16 offsets, end exclusive, spaces at line ends excluded; x/width are the room the line had (measured with left- and right-aligned text), y the line top.",
+  "kind \"walk\": coordinates are from the content corner of the host; for topIsOpen=true from the point where the host would start without the collapsed margin. placed x,y,width,height is the BORDER box; marginBox is the margin box. texts[] holds the pieces of each block with text, x,y in the same frame.",
+  "Synthetic text blocks use 10px Ahem, line height 20 unless the item says fontSize/lineHeight.",
+  "example-*: real pages at viewport 358 with the reference capture frame (canvasFrameCss). Their text is in system fonts, so a unit test feeds lineCount and compares piece x/y/width; the line strings are informative only.",
+  "example-B-*: see input; y in example-B-blog-pull-quote is measured from the bottom of the block before (B).",
+  "Line heights and fractional sizes: Chrome snaps to 1/64 px (26.4 lays out as 26.390625). Arithmetic on the unsnapped value differs by more than the tolerance; see MEASURED.md.",
+  "M10 is not a vector; see MEASURED.md."
+ ],
+ "tolerance": 0.01,
+ "vectors": [
+  {
+   "name": "two-floats",
+   "question": "s8",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "Loose text that is long enough to need a second line and a third",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 300,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 60,
+       "y1": 30
+      },
+      {
+       "edge": "right",
+       "x0": 240,
+       "y0": 0,
+       "x1": 300,
+       "y1": 30
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 33,
+      "x": 60,
+      "y": 0,
+      "width": 180,
+      "lines": [
+       "Loose text that is",
+       "long enough to"
+      ]
+     },
+     {
+      "start": 34,
+      "end": 64,
+      "x": 0,
+      "y": 40,
+      "width": 300,
+      "lines": [
+       "need a second line and a third"
+      ]
+     }
+    ],
+    "height": 60
+   }
+  },
+  {
+   "name": "edge-touches",
+   "question": "s8/M3",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven eight nine ten",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 130,
+       "y0": 0,
+       "x1": 200,
+       "y1": 40
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 27,
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "lines": [
+       "one two three",
+       "four five six"
+      ]
+     },
+     {
+      "start": 28,
+      "end": 48,
+      "x": 0,
+      "y": 40,
+      "width": 200,
+      "lines": [
+       "seven eight nine ten"
+      ]
+     }
+    ],
+    "height": 60
+   }
+  },
+  {
+   "name": "edge-overlaps-0.4",
+   "question": "s8/M3",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven eight nine ten",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 130,
+       "y0": 0,
+       "x1": 200,
+       "y1": 40.39
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 39,
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "lines": [
+       "one two three",
+       "four five six",
+       "seven eight"
+      ]
+     },
+     {
+      "start": 40,
+      "end": 48,
+      "x": 0,
+      "y": 60,
+      "width": 200,
+      "lines": [
+       "nine ten"
+      ]
+     }
+    ],
+    "height": 80
+   }
+  },
+  {
+   "name": "long-first-word",
+   "question": "s8/M4",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "incomprehensible words follow",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 80,
+       "y1": 50
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 29,
+      "x": 0,
+      "y": 50,
+      "width": 200,
+      "lines": [
+       "incomprehensible",
+       "words follow"
+      ]
+     }
+    ],
+    "height": 90
+   }
+  },
+  {
+   "name": "does-not-fit",
+   "question": "s8",
+   "rule": [
+    "R2",
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "a",
+      "type": "float",
+      "edge": "left",
+      "width": 120,
+      "height": 30
+     },
+     {
+      "id": "b",
+      "type": "float",
+      "edge": "right",
+      "width": 100,
+      "height": 30
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "width": 150,
+      "height": 20
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 120,
+      "height": 30,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 120,
+       "height": 30
+      }
+     },
+     {
+      "id": "b",
+      "x": 100,
+      "y": 30,
+      "width": 100,
+      "height": 30,
+      "marginBox": {
+       "x": 100,
+       "y": 30,
+       "width": 100,
+       "height": 30
+      }
+     },
+     {
+      "id": "c",
+      "x": 0,
+      "y": 60,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 60,
+       "width": 150,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 80
+   }
+  },
+  {
+   "name": "margins-16-16",
+   "question": "M1",
+   "rule": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "a",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       16,
+       0
+      ]
+     },
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       16,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 36
+      }
+     },
+     {
+      "id": "f",
+      "x": 0,
+      "y": 36,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 36,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 36,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 20,
+       "width": 200,
+       "height": 36
+      }
+     }
+    ],
+    "texts": [],
+    "height": 96
+   }
+  },
+  {
+   "name": "margins-0-16",
+   "question": "M1",
+   "rule": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "a",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       16,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 20
+      }
+     },
+     {
+      "id": "f",
+      "x": 0,
+      "y": 20,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 20,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 36,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 20,
+       "width": 200,
+       "height": 36
+      }
+     }
+    ],
+    "texts": [],
+    "height": 80
+   }
+  },
+  {
+   "name": "margins-16-0",
+   "question": "M1",
+   "rule": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "a",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       16,
+       0
+      ]
+     },
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 36
+      }
+     },
+     {
+      "id": "f",
+      "x": 0,
+      "y": 36,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 36,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 36,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 36,
+       "width": 200,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 96
+   }
+  },
+  {
+   "name": "margins-8-20",
+   "question": "M1",
+   "rule": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "a",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       8,
+       0
+      ]
+     },
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       20,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 28
+      }
+     },
+     {
+      "id": "f",
+      "x": 0,
+      "y": 28,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 28,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 40,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 20,
+       "width": 200,
+       "height": 40
+      }
+     }
+    ],
+    "texts": [],
+    "height": 88
+   }
+  },
+  {
+   "name": "float-first-open-top",
+   "question": "M2",
+   "rule": [
+    "R7"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": true,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       16,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 16,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 16,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 16,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 36
+      }
+     }
+    ],
+    "texts": [],
+    "height": 76
+   }
+  },
+  {
+   "name": "float-first-open-top-text",
+   "question": "M2",
+   "rule": [
+    "R7"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": true,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 30
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "one two three four five six seven eight nine ten",
+      "margins": [
+       16,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 16,
+      "width": 50,
+      "height": 30,
+      "marginBox": {
+       "x": 0,
+       "y": 16,
+       "width": 50,
+       "height": 30
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 16,
+      "width": 200,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 76
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 20,
+      "lineCount": 3,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 27,
+        "x": 50,
+        "y": 16,
+        "width": 150,
+        "lines": [
+         "one two three",
+         "four five six"
+        ]
+       },
+       {
+        "start": 28,
+        "end": 48,
+        "x": 0,
+        "y": 56,
+        "width": 200,
+        "lines": [
+         "seven eight nine ten"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 76
+   }
+  },
+  {
+   "name": "float-first-closed-top",
+   "question": "M2",
+   "rule": [
+    "R7"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       16,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 16,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 36
+      }
+     }
+    ],
+    "texts": [],
+    "height": 60
+   }
+  },
+  {
+   "name": "float-first-closed-top-text",
+   "question": "M2",
+   "rule": [
+    "R7"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 30
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "one two three four five six seven eight nine ten",
+      "margins": [
+       16,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 30,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 30
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 16,
+      "width": 200,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 76
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 20,
+      "lineCount": 3,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 13,
+        "x": 50,
+        "y": 16,
+        "width": 150,
+        "lines": [
+         "one two three"
+        ]
+       },
+       {
+        "start": 14,
+        "end": 48,
+        "x": 0,
+        "y": 36,
+        "width": 200,
+        "lines": [
+         "four five six seven",
+         "eight nine ten"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 76
+   }
+  },
+  {
+   "name": "edge-overlaps-1",
+   "question": "M3",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven eight nine ten",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 130,
+       "y0": 0,
+       "x1": 200,
+       "y1": 41
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 39,
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "lines": [
+       "one two three",
+       "four five six",
+       "seven eight"
+      ]
+     },
+     {
+      "start": 40,
+      "end": 48,
+      "x": 0,
+      "y": 60,
+      "width": 200,
+      "lines": [
+       "nine ten"
+      ]
+     }
+    ],
+    "height": 80
+   }
+  },
+  {
+   "name": "edge-overlaps-1-64",
+   "question": "M3",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven eight nine ten",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 130,
+       "y0": 0,
+       "x1": 200,
+       "y1": 40.02
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 39,
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "lines": [
+       "one two three",
+       "four five six",
+       "seven eight"
+      ]
+     },
+     {
+      "start": 40,
+      "end": 48,
+      "x": 0,
+      "y": 60,
+      "width": 200,
+      "lines": [
+       "nine ten"
+      ]
+     }
+    ],
+    "height": 80
+   }
+  },
+  {
+   "name": "edge-overlaps-2-64",
+   "question": "M3",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven eight nine ten",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 130,
+       "y0": 0,
+       "x1": 200,
+       "y1": 40.03
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 39,
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "lines": [
+       "one two three",
+       "four five six",
+       "seven eight"
+      ]
+     },
+     {
+      "start": 40,
+      "end": 48,
+      "x": 0,
+      "y": 60,
+      "width": 200,
+      "lines": [
+       "nine ten"
+      ]
+     }
+    ],
+    "height": 80
+   }
+  },
+  {
+   "name": "edge-overlaps-0.01",
+   "question": "M3",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven eight nine ten",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 130,
+       "y0": 0,
+       "x1": 200,
+       "y1": 40
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 27,
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "lines": [
+       "one two three",
+       "four five six"
+      ]
+     },
+     {
+      "start": 28,
+      "end": 48,
+      "x": 0,
+      "y": 40,
+      "width": 200,
+      "lines": [
+       "seven eight nine ten"
+      ]
+     }
+    ],
+    "height": 60
+   }
+  },
+  {
+   "name": "long-first-word-two-floats",
+   "question": "M4",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "incomprehensible words follow",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 80,
+       "y1": 30
+      },
+      {
+       "edge": "right",
+       "x0": 140,
+       "y0": 0,
+       "x1": 200,
+       "y1": 50
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 29,
+      "x": 0,
+      "y": 50,
+      "width": 200,
+      "lines": [
+       "incomprehensible",
+       "words follow"
+      ]
+     }
+    ],
+    "height": 90
+   }
+  },
+  {
+   "name": "long-word-in-second-line",
+   "question": "M4",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two incomprehensible words follow",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 80,
+       "y1": 70
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 7,
+      "x": 80,
+      "y": 0,
+      "width": 120,
+      "lines": [
+       "one two"
+      ]
+     },
+     {
+      "start": 8,
+      "end": 37,
+      "x": 0,
+      "y": 70,
+      "width": 200,
+      "lines": [
+       "incomprehensible",
+       "words follow"
+      ]
+     }
+    ],
+    "height": 110
+   }
+  },
+  {
+   "name": "lineheight-2-box-overlaps-letters-do-not",
+   "question": "M5",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven eight nine ten",
+    "lineHeight": 20,
+    "advancePx": 10,
+    "band": {
+     "width": 200,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 130,
+       "y0": 0,
+       "x1": 200,
+       "y1": 24
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 27,
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "lines": [
+       "one two three",
+       "four five six"
+      ]
+     },
+     {
+      "start": 28,
+      "end": 48,
+      "x": 0,
+      "y": 40,
+      "width": 200,
+      "lines": [
+       "seven eight nine ten"
+      ]
+     }
+    ],
+    "height": 60
+   }
+  },
+  {
+   "name": "lineheight-0.85-letters-overlap-box-does-not",
+   "question": "M5",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven",
+    "lineHeight": 17,
+    "advancePx": 20,
+    "band": {
+     "width": 300,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 200,
+       "y0": 0,
+       "x1": 300,
+       "y1": 16.5
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 7,
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "lines": [
+       "one two"
+      ]
+     },
+     {
+      "start": 8,
+      "end": 33,
+      "x": 0,
+      "y": 17,
+      "width": 300,
+      "lines": [
+       "three four five",
+       "six seven"
+      ]
+     }
+    ],
+    "height": 51
+   }
+  },
+  {
+   "name": "lineheight-0.85-box-overlaps-by-0.5",
+   "question": "M5",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "one two three four five six seven",
+    "lineHeight": 17,
+    "advancePx": 20,
+    "band": {
+     "width": 300,
+     "rects": [
+      {
+       "edge": "right",
+       "x0": 200,
+       "y0": 0,
+       "x1": 300,
+       "y1": 17.5
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 18,
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "lines": [
+       "one two",
+       "three four"
+      ]
+     },
+     {
+      "start": 19,
+      "end": 33,
+      "x": 0,
+      "y": 34,
+      "width": 300,
+      "lines": [
+       "five six seven"
+      ]
+     }
+    ],
+    "height": 51
+   }
+  },
+  {
+   "name": "clear-margin-20-block-ends-30",
+   "question": "M6",
+   "rule": [
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "a",
+      "type": "block",
+      "height": 30
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       20,
+       0,
+       0,
+       0
+      ],
+      "clear": "both"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 30,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 30
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 60,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 40,
+       "width": 200,
+       "height": 40
+      }
+     }
+    ],
+    "texts": [],
+    "height": 80
+   }
+  },
+  {
+   "name": "clear-margin-20-block-ends-45",
+   "question": "M6",
+   "rule": [
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "a",
+      "type": "block",
+      "height": 45
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       20,
+       0,
+       0,
+       0
+      ],
+      "clear": "both"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 45,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 45
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 65,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 45,
+       "width": 200,
+       "height": 40
+      }
+     }
+    ],
+    "texts": [],
+    "height": 85
+   }
+  },
+  {
+   "name": "clear-margin-20-block-ends-40",
+   "question": "M6",
+   "rule": [
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "a",
+      "type": "block",
+      "height": 40
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       20,
+       0,
+       0,
+       0
+      ],
+      "clear": "both"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 40
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 60,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 40,
+       "width": 200,
+       "height": 40
+      }
+     }
+    ],
+    "texts": [],
+    "height": 80
+   }
+  },
+  {
+   "name": "clear-margin-20-block-ends-39",
+   "question": "M6",
+   "rule": [
+    "R3"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 60
+     },
+     {
+      "id": "a",
+      "type": "block",
+      "height": 39
+     },
+     {
+      "id": "b",
+      "type": "block",
+      "height": 20,
+      "margins": [
+       20,
+       0,
+       0,
+       0
+      ],
+      "clear": "both"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 60
+      }
+     },
+     {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 39,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 39
+      }
+     },
+     {
+      "id": "b",
+      "x": 0,
+      "y": 60,
+      "width": 200,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 40,
+       "width": 200,
+       "height": 40
+      }
+     }
+    ],
+    "texts": [],
+    "height": 80
+   }
+  },
+  {
+   "name": "first-letter-52.41",
+   "question": "M7",
+   "rule": [
+    "R2",
+    "R4"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 318,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 56.2,
+      "height": 48.95,
+      "margins": [
+       3.46,
+       5.76,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu vvvv wwww xxxx",
+      "lineHeight": 26.4
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 3.45,
+      "width": 56.19,
+      "height": 48.94,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 61.95,
+       "height": 52.39
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 0,
+      "width": 318,
+      "height": 131.95,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 318,
+       "height": 131.95
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 26.4,
+      "lineCount": 5,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 49,
+        "x": 61.94,
+        "y": 0,
+        "width": 256.06,
+        "lines": [
+         "aaaa bbbb cccc dddd eeee",
+         "ffff gggg hhhh iiii jjjj"
+        ]
+       },
+       {
+        "start": 50,
+        "end": 119,
+        "x": 0,
+        "y": 52.78,
+        "width": 318,
+        "lines": [
+         "kkkk llll mmmm nnnn oooo pppp",
+         "qqqq rrrr ssss tttt uuuu vvvv",
+         "wwww xxxx"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 131.95
+   }
+  },
+  {
+   "name": "first-letter-53",
+   "question": "M7",
+   "rule": [
+    "R2",
+    "R4"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 318,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 56.2,
+      "height": 53,
+      "margins": [
+       0,
+       5.76,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu vvvv wwww xxxx",
+      "lineHeight": 26.4
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 56.19,
+      "height": 53,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 61.95,
+       "height": 53
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 0,
+      "width": 318,
+      "height": 131.95,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 318,
+       "height": 131.95
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 26.4,
+      "lineCount": 5,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 74,
+        "x": 61.94,
+        "y": 0,
+        "width": 256.06,
+        "lines": [
+         "aaaa bbbb cccc dddd eeee",
+         "ffff gggg hhhh iiii jjjj",
+         "kkkk llll mmmm nnnn oooo"
+        ]
+       },
+       {
+        "start": 75,
+        "end": 119,
+        "x": 0,
+        "y": 79.17,
+        "width": 318,
+        "lines": [
+         "pppp qqqq rrrr ssss tttt uuuu",
+         "vvvv wwww xxxx"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 131.95
+   }
+  },
+  {
+   "name": "lines-26.4-eight",
+   "question": "M7",
+   "rule": [
+    "R4"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 318,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "right",
+      "width": 159.09,
+      "height": 148.69
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu vvvv wwww xxxx aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr",
+      "lineHeight": 26.4
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 158.91,
+      "y": 0,
+      "width": 159.09,
+      "height": 148.69,
+      "marginBox": {
+       "x": 158.91,
+       "y": 0,
+       "width": 159.09,
+       "height": 148.69
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 0,
+      "width": 318,
+      "height": 263.91,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 318,
+       "height": 263.91
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 26.4,
+      "lineCount": 10,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 89,
+        "x": 0,
+        "y": 0,
+        "width": 158.91,
+        "lines": [
+         "aaaa bbbb cccc",
+         "dddd eeee ffff",
+         "gggg hhhh iiii",
+         "jjjj kkkk llll",
+         "mmmm nnnn oooo",
+         "pppp qqqq rrrr"
+        ]
+       },
+       {
+        "start": 90,
+        "end": 209,
+        "x": 0,
+        "y": 158.34,
+        "width": 318,
+        "lines": [
+         "ssss tttt uuuu vvvv wwww xxxx",
+         "aaaa bbbb cccc dddd eeee ffff",
+         "gggg hhhh iiii jjjj kkkk llll",
+         "mmmm nnnn oooo pppp qqqq rrrr"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 263.91
+   }
+  },
+  {
+   "name": "lines-26.4-float-52.75",
+   "question": "M7",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu vvvv wwww xxxx",
+    "lineHeight": 26.4,
+    "advancePx": 10,
+    "band": {
+     "width": 318,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 60,
+       "y1": 52.75
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 49,
+      "x": 60,
+      "y": 0,
+      "width": 258,
+      "lines": [
+       "aaaa bbbb cccc dddd eeee",
+       "ffff gggg hhhh iiii jjjj"
+      ]
+     },
+     {
+      "start": 50,
+      "end": 119,
+      "x": 0,
+      "y": 52.78,
+      "width": 318,
+      "lines": [
+       "kkkk llll mmmm nnnn oooo pppp",
+       "qqqq rrrr ssss tttt uuuu vvvv",
+       "wwww xxxx"
+      ]
+     }
+    ],
+    "height": 131.95
+   }
+  },
+  {
+   "name": "lines-26.4-float-52.79",
+   "question": "M7",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu vvvv wwww xxxx",
+    "lineHeight": 26.4,
+    "advancePx": 10,
+    "band": {
+     "width": 318,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 60,
+       "y1": 52.78
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 49,
+      "x": 60,
+      "y": 0,
+      "width": 258,
+      "lines": [
+       "aaaa bbbb cccc dddd eeee",
+       "ffff gggg hhhh iiii jjjj"
+      ]
+     },
+     {
+      "start": 50,
+      "end": 119,
+      "x": 0,
+      "y": 52.78,
+      "width": 318,
+      "lines": [
+       "kkkk llll mmmm nnnn oooo pppp",
+       "qqqq rrrr ssss tttt uuuu vvvv",
+       "wwww xxxx"
+      ]
+     }
+    ],
+    "height": 131.95
+   }
+  },
+  {
+   "name": "lines-26.4-float-52.8",
+   "question": "M7",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu vvvv wwww xxxx",
+    "lineHeight": 26.4,
+    "advancePx": 10,
+    "band": {
+     "width": 318,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 60,
+       "y1": 52.8
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 74,
+      "x": 60,
+      "y": 0,
+      "width": 258,
+      "lines": [
+       "aaaa bbbb cccc dddd eeee",
+       "ffff gggg hhhh iiii jjjj",
+       "kkkk llll mmmm nnnn oooo"
+      ]
+     },
+     {
+      "start": 75,
+      "end": 119,
+      "x": 0,
+      "y": 79.17,
+      "width": 318,
+      "lines": [
+       "pppp qqqq rrrr ssss tttt uuuu",
+       "vvvv wwww xxxx"
+      ]
+     }
+    ],
+    "height": 131.95
+   }
+  },
+  {
+   "name": "lines-26.4-float-52.82",
+   "question": "M7",
+   "rule": [
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu vvvv wwww xxxx",
+    "lineHeight": 26.4,
+    "advancePx": 10,
+    "band": {
+     "width": 318,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 60,
+       "y1": 52.81
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 0,
+      "end": 74,
+      "x": 60,
+      "y": 0,
+      "width": 258,
+      "lines": [
+       "aaaa bbbb cccc dddd eeee",
+       "ffff gggg hhhh iiii jjjj",
+       "kkkk llll mmmm nnnn oooo"
+      ]
+     },
+     {
+      "start": 75,
+      "end": 119,
+      "x": 0,
+      "y": 79.17,
+      "width": 318,
+      "lines": [
+       "pppp qqqq rrrr ssss tttt uuuu",
+       "vvvv wwww xxxx"
+      ]
+     }
+    ],
+    "height": 131.95
+   }
+  },
+  {
+   "name": "bfc-auto-margin-left-0",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 150,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-margin-left-10",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       0,
+       10
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 40,
+       "y": 0,
+       "width": 160,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-margin-left-30",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       0,
+       30
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 20,
+       "y": 0,
+       "width": 180,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-margin-left-70",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "margins": [
+       0,
+       0,
+       0,
+       70
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 70,
+      "y": 0,
+      "width": 130,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-width-fits",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "width": 150
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 150,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-width-misses-by-1",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "width": 151
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 0,
+      "y": 40,
+      "width": 151,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 40,
+       "width": 151,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 60
+   }
+  },
+  {
+   "name": "bfc-width-fits-margin-left-30",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "width": 150,
+      "margins": [
+       0,
+       0,
+       0,
+       30
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 20,
+       "y": 0,
+       "width": 180,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-width-141-margin-left-60",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "width": 141,
+      "margins": [
+       0,
+       0,
+       0,
+       60
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 60,
+      "y": 0,
+      "width": 141,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 201,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-width-150-margin-left-60",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "width": 150,
+      "margins": [
+       0,
+       0,
+       0,
+       60
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 60,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 210,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-width-151-margin-left-30",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "width": 151,
+      "margins": [
+       0,
+       0,
+       0,
+       30
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 30,
+      "y": 40,
+      "width": 151,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 40,
+       "width": 181,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 60
+   }
+  },
+  {
+   "name": "bfc-width-margin-right-10",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "width": 150,
+      "margins": [
+       0,
+       10,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 160,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-margin-right-20",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "margins": [
+       0,
+       20,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 130,
+      "height": 20,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 150,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-right-float-margin-right-30",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "right",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "margins": [
+       0,
+       30,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 150,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 150,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 0,
+      "y": 0,
+      "width": 150,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 180,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-right-float-margin-right-70",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "right",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20,
+      "margins": [
+       0,
+       70,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 150,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 150,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 0,
+      "y": 0,
+      "width": 130,
+      "height": 20,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-room-1",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 199,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 199,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 199,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 199,
+      "y": 0,
+      "width": 1,
+      "height": 20,
+      "marginBox": {
+       "x": 199,
+       "y": 0,
+       "width": 1,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-room-0.5",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 199.5,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 199.5,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 199.5,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 199.5,
+      "y": 0,
+      "width": 0.5,
+      "height": 20,
+      "marginBox": {
+       "x": 199.5,
+       "y": 0,
+       "width": 0.5,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-room-0",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 200,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 20
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 200,
+      "y": 0,
+      "width": 0,
+      "height": 20,
+      "marginBox": {
+       "x": 200,
+       "y": 0,
+       "width": 0,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-auto-room-0.5-with-text",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 199.5,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "text": "one"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 199.5,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 199.5,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 199.5,
+      "y": 0,
+      "width": 0.5,
+      "height": 20,
+      "marginBox": {
+       "x": 199.5,
+       "y": 0,
+       "width": 0.5,
+       "height": 20
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "c",
+      "lineHeight": 20,
+      "lineCount": 1,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 3,
+        "x": 199.5,
+        "y": 0,
+        "width": 0.5,
+        "lines": [
+         "one"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-wide-word-hidden",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "text": "incomprehensible words",
+      "display": "hidden"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 40,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 150,
+       "height": 40
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "c",
+      "lineHeight": 20,
+      "lineCount": 2,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 22,
+        "x": 50,
+        "y": 0,
+        "width": 150,
+        "lines": [
+         "incomprehensible",
+         "words"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-wide-word-flow-root",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 40
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "text": "incomprehensible words",
+      "display": "flow-root"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 40,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 150,
+       "height": 40
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "c",
+      "lineHeight": 20,
+      "lineCount": 2,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 22,
+        "x": 50,
+        "y": 0,
+        "width": 150,
+        "lines": [
+         "incomprehensible",
+         "words"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 40
+   }
+  },
+  {
+   "name": "bfc-float-ends-inside-box",
+   "question": "M8",
+   "rule": [
+    "R5"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 200,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 50,
+      "height": 10
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "text": "one two three four five six seven eight nine ten"
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 10,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 10
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 150,
+      "height": 80,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 150,
+       "height": 80
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "c",
+      "lineHeight": 20,
+      "lineCount": 4,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 48,
+        "x": 50,
+        "y": 0,
+        "width": 150,
+        "lines": [
+         "one two three",
+         "four five six",
+         "seven eight",
+         "nine ten"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 80
+   }
+  },
+  {
+   "name": "comment-body-21",
+   "question": "s8",
+   "rule": [
+    "R5",
+    "R6"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 330,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 40,
+      "height": 40,
+      "margins": [
+       0,
+       10,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 21
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 280,
+      "height": 21,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 280,
+       "height": 21
+      }
+     }
+    ],
+    "texts": [],
+    "height": 40
+   }
+  },
+  {
+   "name": "comment-body-120.5",
+   "question": "s8",
+   "rule": [
+    "R5",
+    "R6"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 330,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 40,
+      "height": 40,
+      "margins": [
+       0,
+       10,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "c",
+      "type": "box",
+      "height": 120.5
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "c",
+      "x": 50,
+      "y": 0,
+      "width": 280,
+      "height": 120.5,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 280,
+       "height": 120.5
+      }
+     }
+    ],
+    "texts": [],
+    "height": 120.5
+   }
+  },
+  {
+   "name": "padded-background-left-float",
+   "question": "M9",
+   "rule": [
+    "R8",
+    "R11"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 300,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 60,
+      "height": 50
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "Loose text that is long enough to need a second line and a third",
+      "padding": [
+       10,
+       10,
+       10,
+       10
+      ],
+      "border": [
+       2,
+       2,
+       2,
+       2
+      ],
+      "background": true
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 60,
+      "height": 50,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 60,
+       "height": 50
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 84,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 300,
+       "height": 84
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 20,
+      "lineCount": 3,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 40,
+        "x": 60,
+        "y": 12,
+        "width": 228,
+        "lines": [
+         "Loose text that is",
+         "long enough to need a"
+        ]
+       },
+       {
+        "start": 41,
+        "end": 64,
+        "x": 12,
+        "y": 52,
+        "width": 276,
+        "lines": [
+         "second line and a third"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 84
+   }
+  },
+  {
+   "name": "padded-background-right-float",
+   "question": "M9",
+   "rule": [
+    "R8",
+    "R11"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 300,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "right",
+      "width": 60,
+      "height": 50
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "Loose text that is long enough to need a second line and a third",
+      "padding": [
+       10,
+       10,
+       10,
+       10
+      ],
+      "border": [
+       2,
+       2,
+       2,
+       2
+      ],
+      "background": true
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 240,
+      "y": 0,
+      "width": 60,
+      "height": 50,
+      "marginBox": {
+       "x": 240,
+       "y": 0,
+       "width": 60,
+       "height": 50
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 84,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 300,
+       "height": 84
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 20,
+      "lineCount": 3,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 40,
+        "x": 12,
+        "y": 12,
+        "width": 228,
+        "lines": [
+         "Loose text that is",
+         "long enough to need a"
+        ]
+       },
+       {
+        "start": 41,
+        "end": 64,
+        "x": 12,
+        "y": 52,
+        "width": 276,
+        "lines": [
+         "second line and a third"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 84
+   }
+  },
+  {
+   "name": "nested-block-margin-left",
+   "question": "M9",
+   "rule": [
+    "R8"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 300,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 60,
+      "height": 50
+     },
+     {
+      "id": "o",
+      "type": "block",
+      "margins": [
+       0,
+       0,
+       0,
+       20
+      ],
+      "padding": [
+       10,
+       10,
+       10,
+       10
+      ],
+      "background": true,
+      "children": [
+       {
+        "id": "t",
+        "type": "block",
+        "text": "Loose text that is long enough to need a second line and a third"
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 60,
+      "height": 50,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 60,
+       "height": 50
+      }
+     },
+     {
+      "id": "o",
+      "x": 20,
+      "y": 0,
+      "width": 280,
+      "height": 80,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 300,
+       "height": 80
+      }
+     },
+     {
+      "id": "t",
+      "x": 30,
+      "y": 10,
+      "width": 260,
+      "height": 60,
+      "marginBox": {
+       "x": 30,
+       "y": 10,
+       "width": 260,
+       "height": 60
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 20,
+      "lineCount": 3,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 47,
+        "x": 60,
+        "y": 10,
+        "width": 230,
+        "lines": [
+         "Loose text that is long",
+         "enough to need a second"
+        ]
+       },
+       {
+        "start": 48,
+        "end": 64,
+        "x": 30,
+        "y": 50,
+        "width": 260,
+        "lines": [
+         "line and a third"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 80
+   }
+  },
+  {
+   "name": "padding-wider-than-float",
+   "question": "M9",
+   "rule": [
+    "R8"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 300,
+    "topIsOpen": false,
+    "items": [
+     {
+      "id": "f",
+      "type": "float",
+      "edge": "left",
+      "width": 30,
+      "height": 50
+     },
+     {
+      "id": "t",
+      "type": "block",
+      "text": "Loose text that is long enough to need a second line and a third",
+      "padding": [
+       0,
+       0,
+       0,
+       40
+      ],
+      "background": true
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "f",
+      "x": 0,
+      "y": 0,
+      "width": 30,
+      "height": 50,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 30,
+       "height": 50
+      }
+     },
+     {
+      "id": "t",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 60,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 300,
+       "height": 60
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "t",
+      "lineHeight": 20,
+      "lineCount": 3,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 64,
+        "x": 40,
+        "y": 0,
+        "width": 260,
+        "lines": [
+         "Loose text that is long",
+         "enough to need a second",
+         "line and a third"
+        ]
+       }
+      ]
+     }
+    ],
+    "height": 60
+   }
+  },
+  {
+   "name": "example-A-recipe",
+   "question": "s8",
+   "rule": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 298,
+    "items": [
+     {
+      "id": "h1",
+      "type": "block",
+      "margins": [
+       0,
+       0,
+       8,
+       0
+      ],
+      "lineHeight": 31.2,
+      "lineCount": 2
+     },
+     {
+      "id": "photo",
+      "type": "float",
+      "margins": [
+       0,
+       0,
+       8,
+       12
+      ],
+      "edge": "right",
+      "width": 130,
+      "height": 130
+     },
+     {
+      "id": "summary",
+      "type": "block",
+      "margins": [
+       0,
+       0,
+       12,
+       0
+      ],
+      "lineHeight": 22.5,
+      "lineCount": 7
+     },
+     {
+      "id": "list",
+      "type": "box",
+      "margins": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "clear": "both",
+      "width": 298,
+      "height": 59.5
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "h1",
+      "x": 0,
+      "y": 0,
+      "width": 298,
+      "height": 62.38,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 298,
+       "height": 70.38
+      }
+     },
+     {
+      "id": "photo",
+      "x": 168,
+      "y": 70.38,
+      "width": 130,
+      "height": 130,
+      "marginBox": {
+       "x": 156,
+       "y": 70.38,
+       "width": 142,
+       "height": 138
+      }
+     },
+     {
+      "id": "summary",
+      "x": 0,
+      "y": 70.38,
+      "width": 298,
+      "height": 157.5,
+      "marginBox": {
+       "x": 0,
+       "y": 70.38,
+       "width": 298,
+       "height": 169.5
+      }
+     },
+     {
+      "id": "list",
+      "x": 0,
+      "y": 239.88,
+      "width": 298,
+      "height": 59.5,
+      "marginBox": {
+       "x": 0,
+       "y": 239.88,
+       "width": 298,
+       "height": 75.5
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "h1",
+      "lineHeight": 31.2,
+      "lineCount": 2,
+      "height": 62.38,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 21,
+        "x": 0,
+        "y": 0,
+        "width": 298,
+        "lines": [
+         "Lemon and barley",
+         "soup"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "summary",
+      "lineHeight": 22.5,
+      "lineCount": 7,
+      "height": 157.5,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 147,
+        "x": 0,
+        "y": 70.38,
+        "width": 156,
+        "lines": [
+         "A bright, filling soup",
+         "for the end of winter. It",
+         "keeps well and tastes",
+         "even better the next",
+         "day, so make the full",
+         "pot. Serve with quick",
+         "flatbreads."
+        ]
+       }
+      ]
+     }
+    ],
+    "hostPageY": 16,
+    "hostHeight": 965.47
+   }
+  },
+  {
+   "name": "example-B-blog-pull-quote",
+   "question": "s8",
+   "rule": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 318,
+    "heldMarginBefore": 20,
+    "items": [
+     {
+      "id": "quote",
+      "type": "float",
+      "edge": "right",
+      "margins": [
+       4,
+       0,
+       12,
+       16
+      ],
+      "width": 143.09,
+      "height": 132.69
+     },
+     {
+      "id": "after",
+      "type": "block",
+      "margins": [
+       0,
+       0,
+       20,
+       0
+      ],
+      "lineHeight": 26.4,
+      "lineCount": 8
+     },
+     {
+      "id": "head",
+      "type": "block",
+      "margins": [
+       31.2,
+       0,
+       12.48,
+       0
+      ],
+      "height": 34.31
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "quote",
+      "x": 174.91,
+      "y": 24,
+      "width": 143.09,
+      "height": 132.69,
+      "marginBox": {
+       "x": 158.91,
+       "y": 20,
+       "width": 159.09,
+       "height": 148.69
+      }
+     },
+     {
+      "id": "after",
+      "x": 0,
+      "y": 20,
+      "width": 318,
+      "height": 211.13,
+      "marginBox": {
+       "x": 0,
+       "y": 20,
+       "width": 318,
+       "height": 231.13
+      }
+     },
+     {
+      "id": "head",
+      "x": 0,
+      "y": 262.31,
+      "width": 318,
+      "height": 34.31,
+      "marginBox": {
+       "x": 0,
+       "y": 231.11,
+       "width": 318,
+       "height": 77.99
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "after",
+      "lineHeight": 26.4,
+      "lineCount": 8,
+      "height": 211.13,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 115,
+        "x": 0,
+        "y": 20,
+        "width": 158.91,
+        "lines": [
+         "That advice changed",
+         "everything. I made",
+         "three beds, put",
+         "cardboard over the",
+         "rest and planted only",
+         "what we really eat:"
+        ]
+       },
+       {
+        "start": 116,
+        "end": 179,
+        "x": 0,
+        "y": 178.34,
+        "width": 318,
+        "lines": [
+         "chard, onions, two kinds of potato and far",
+         "too many courgettes."
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "example-B-blog-first-letter",
+   "question": "s8/M7",
+   "rule": [
+    "R2",
+    "R4"
+   ],
+   "kind": "pieces",
+   "input": {
+    "text": "When the letter arrived saying plot seventeen was mine, I imagined long golden evenings and baskets of beans. What I actually got was a rectangle of couch grass, half a water butt and a neighbour called Ines who watched me dig with open pity.",
+    "textStart": 1,
+    "lineHeight": 26.4,
+    "lineCount": 7,
+    "band": {
+     "width": 318,
+     "rects": [
+      {
+       "edge": "left",
+       "x0": 0,
+       "y0": 0,
+       "x1": 61.95,
+       "y1": 52.42
+      }
+     ]
+    }
+   },
+   "expected": {
+    "pieces": [
+     {
+      "start": 1,
+      "end": 66,
+      "x": 61.95,
+      "y": 0,
+      "width": 256.05,
+      "lines": [
+       "hen the letter arrived saying plot",
+       "seventeen was mine, I imagined"
+      ]
+     },
+     {
+      "start": 67,
+      "end": 242,
+      "x": 0,
+      "y": 52.78,
+      "width": 318,
+      "lines": [
+       "long golden evenings and baskets of beans.",
+       "What I actually got was a rectangle of",
+       "couch grass, half a water butt and a",
+       "neighbour called Ines who watched me dig",
+       "with open pity."
+      ]
+     }
+    ],
+    "height": 184.73
+   }
+  },
+  {
+   "name": "example-news",
+   "question": "s8",
+   "rule": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 326,
+    "items": [
+     {
+      "id": "byline",
+      "type": "block",
+      "margins": [
+       0,
+       0,
+       14,
+       0
+      ],
+      "width": 326,
+      "height": 34.14
+     },
+     {
+      "id": "figure",
+      "type": "float",
+      "margins": [
+       4,
+       14,
+       8,
+       0
+      ],
+      "edge": "left",
+      "width": 149.95,
+      "height": 143.91
+     },
+     {
+      "id": "p1",
+      "type": "block",
+      "margins": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "lineHeight": 24.8,
+      "lineCount": 8
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "byline",
+      "x": 0,
+      "y": 234.55,
+      "width": 326,
+      "height": 34.14,
+      "marginBox": {
+       "x": 0,
+       "y": 234.55,
+       "width": 326,
+       "height": 48.14
+      }
+     },
+     {
+      "id": "figure",
+      "x": 0,
+      "y": 286.69,
+      "width": 149.95,
+      "height": 143.91,
+      "marginBox": {
+       "x": 0,
+       "y": 282.69,
+       "width": 163.95,
+       "height": 155.91
+      }
+     },
+     {
+      "id": "p1",
+      "x": 0,
+      "y": 282.69,
+      "width": 326,
+      "height": 198.38,
+      "marginBox": {
+       "x": 0,
+       "y": 282.69,
+       "width": 326,
+       "height": 214.38
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "p1",
+      "lineHeight": 24.8,
+      "lineCount": 8,
+      "height": 198.38,
+      "pieces": [
+       {
+        "start": 0,
+        "end": 140,
+        "x": 163.95,
+        "y": 282.69,
+        "width": 162.05,
+        "lines": [
+         "A passenger ferry will",
+         "cross the harbour",
+         "again from early",
+         "summer, ending a gap",
+         "that has forced",
+         "thousands of residents",
+         "to travel the long way"
+        ]
+       },
+       {
+        "start": 141,
+        "end": 155,
+        "x": 0,
+        "y": 456.27,
+        "width": 326,
+        "lines": [
+         "round by road."
+        ]
+       }
+      ]
+     }
+    ],
+    "hostPageY": 83.44,
+    "hostHeight": 1120.7
+   }
+  },
+  {
+   "name": "example-comment",
+   "question": "s8",
+   "rule": [
+    "R5",
+    "R6"
+   ],
+   "kind": "walk",
+   "input": {
+    "width": 330,
+    "items": [
+     {
+      "id": "avatar",
+      "type": "float",
+      "margins": [
+       0,
+       10,
+       0,
+       0
+      ],
+      "edge": "left",
+      "width": 40,
+      "height": 40
+     },
+     {
+      "id": "content",
+      "type": "box",
+      "margins": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "width": 280,
+      "height": 121.44
+     }
+    ]
+   },
+   "expected": {
+    "placed": [
+     {
+      "id": "avatar",
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 40,
+      "marginBox": {
+       "x": 0,
+       "y": 0,
+       "width": 50,
+       "height": 40
+      }
+     },
+     {
+      "id": "content",
+      "x": 50,
+      "y": 0,
+      "width": 280,
+      "height": 121.44,
+      "marginBox": {
+       "x": 50,
+       "y": 0,
+       "width": 280,
+       "height": 121.44
+      }
+     }
+    ],
+    "texts": [],
+    "hostPageY": 141.78,
+    "hostHeight": 121.44
+   }
+  }
+ ]
+}

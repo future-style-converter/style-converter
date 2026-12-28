@@ -48,11 +48,17 @@ enum BackgroundPositionExtractor {
             case "BackgroundPosition":
                 // Wave 9 — the `background` shorthand's tagged
                 // PositionValue LIST (see file header for the pinned
-                // wire). Entry 0 only: per-layer lists arrive with the
-                // multi-layer background follow-up (the geometry engine
-                // takes one position pair today, BackgroundImageApplier
-                // "Position is one pair" note).
+                // wire). Wave 60: one entry per layer; one that cannot be
+                // read is the initial 0% 0%.
+                cfg.layers = []
                 if case .array(let layers) = prop.data {
+                    if layers.count > 1 {
+                        cfg.layers = layers.map { entry in
+                            let axes = parseShorthandEntry(entry)
+                            return BackgroundPositionConfig.Place(x: axes?.x, y: axes?.y)
+                        }
+                        touched = true
+                    }
                     // Empty list → nothing to place; unparseable entry
                     // (e.g. the parser's "raw" passthrough) → skip
                     // honestly rather than fake a position.
@@ -66,7 +72,13 @@ enum BackgroundPositionExtractor {
                     cfg.x = parsed; touched = true
                 }
             default:
-                break
+                continue
+            }
+            // An axis declared after a list holds for every layer.
+            if prop.type == "BackgroundPosition" { continue }
+            let isX = prop.type == "BackgroundPositionX" || prop.type == "BackgroundPositionInline"
+            for i in cfg.layers.indices {
+                if isX { cfg.layers[i].x = cfg.x } else { cfg.layers[i].y = cfg.y }
             }
         }
         return touched ? cfg : nil

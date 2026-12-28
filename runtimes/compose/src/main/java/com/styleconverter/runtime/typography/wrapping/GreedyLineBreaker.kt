@@ -56,8 +56,10 @@ object GreedyLineBreaker {
      * @property followed wave 58 (lane L31) — content of the clamped element
      *   stands behind this run (a later block, ClampHandoff), so a run of
      *   exactly N lines is cut too: its line N is the last before the clamp.
+     * @property letters wave 60, round 8 — the older `-webkit-line-clamp` cuts between
+     *   two letters, as `text-overflow` does, not at a soft wrap opportunity.
      */
-    data class Clamp(val lines: Int, val marker: String = BLOCK_ELLIPSIS_MARKER, val followed: Boolean = false)
+    data class Clamp(val lines: Int, val marker: String = BLOCK_ELLIPSIS_MARKER, val followed: Boolean = false, val letters: Boolean = false)
 
     /**
      * Wave 52 (lane L9) — apply a drawn-marker [clamp] to greedy [lines]:
@@ -111,6 +113,11 @@ object GreedyLineBreaker {
         // The whole of line N plus the marker fits: nothing to hide.
         if (measure(last + clamp.marker) <= maxWidth) {
             kept[clamp.lines - 1] = last + clamp.marker
+            return kept
+        }
+        if (clamp.letters) {
+            val fits = (last.length - 1 downTo 1).firstOrNull { !last[it].isLowSurrogate() && measure(last.take(it) + clamp.marker) <= maxWidth } ?: 0
+            kept[clamp.lines - 1] = last.take(fits) + clamp.marker
             return kept
         }
         // Hide back to the latest opportunity that leaves room, or decline.

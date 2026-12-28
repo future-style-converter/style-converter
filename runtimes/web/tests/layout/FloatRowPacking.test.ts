@@ -154,3 +154,13 @@ describe('floatRunWrapperStyle (pins P4/P6)', () => {
     });
   });
 });
+
+describe('a width in percent (wave 60)', () => {
+  it('is no part of a packed run: the wrapper would be the box it is measured against', () => {
+    const half = floatChildFacts([kw('Float', 'LEFT'), { type: 'Width', data: { type: 'percentage', value: 50 } }], false);
+    expect(half.sharesWidth).toBe(true);
+    expect(segmentFloatRuns([half, half]).some((s) => s.isRun)).toBe(false);
+    const fixed = floatChildFacts([kw('Float', 'LEFT'), { type: 'Width', data: { type: 'length', px: 50 } }], false);
+    expect(segmentFloatRuns([fixed, fixed])).toEqual([{ indices: [0, 1], isRun: true, strutted: false }]);
+  });
+});

@@ -348,17 +348,18 @@ final class UABlockChildMarginTests: XCTestCase {
     // MARK: - B11 + the parent-own UA fold
 
     /// B11 — with UA injection ON, an INTERIOR child that is itself a
-    /// hoisting block container bails the whole plan: its own hoisted band
-    /// would stack on top of this fold's sibling gap, where the browser
-    /// resolves the whole adjoining chain into one max(). B10 already
-    /// covers the first/last positions; this widens it for the UA branch
-    /// only, so no declared-margin plan changes shape.
-    func testB11_interiorNestedHoistingContainerBailsTheUAPlan() throws {
+    /// hoisting block container. Its band is part of the gap to its
+    /// neighbours, one max() as in the browser, and the child does not paint
+    /// it again (`ownsBands`). Before wave 60 the whole plan bailed here.
+    func testB11_interiorNestedHoistingContainerJoinsTheUAPlan() throws {
         let nested = containerJSON(children: [barJSON(id: "inner", tag: "p")])
         let tree = try component(containerJSON(children: [
             barJSON(id: "p1", tag: "p"), nested, barJSON(id: "p2", tag: "p"),
         ]))
-        XCTAssertNil(uaPlan(tree))
+        let plan = try XCTUnwrap(uaPlan(tree))
+        XCTAssertEqual(plan.overrides, [ov(0, 0), MarginCollapseOverride(top: 16, bottom: 0, ownsBands: true), ov(16, 0)])
+        XCTAssertEqual(plan.hoistTop, 16)
+        XCTAssertEqual(plan.hoistBottom, 16)
         // With the flag OFF the same tree is silent (no margins anywhere).
         XCTAssertNil(legacyPlan(tree))
     }

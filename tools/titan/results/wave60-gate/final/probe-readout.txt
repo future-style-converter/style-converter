@@ -1,0 +1,56 @@
+probe-readout  wave59-final → wave60-final   (Δ = wave60-final − wave59-final; a gain prints +, a fall −)
+  sections read (22): CSS2,css-anchor-position,css-break,css-cascade,css-color,css-counter-styles,css-display,css-flexbox,css-gaps,css-lists,css-masking,css-overflow,css-position,css-pseudo,css-text,css-text-decor,css-transforms,css-ui,css-values,css-writing-modes,filter-effects,selectors
+  lanes that decide: all
+
+rule 1 — lost carriers (P on the base, f on the probe):
+  none
+
+rules 2 / 3 — prediction rows:
+  ok        L1-reader  css-counter-styles/bengali/css3-counter-styles-116.html web  P 0.9922 → P 0.9955 Δ+0.0033  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/bengali/css3-counter-styles-117.html web  P 0.9675 → P 0.9816 Δ+0.0141  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cambodian/css3-counter-styles-158.html web  P 0.9917 → P 0.9945 Δ+0.0028  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cambodian/css3-counter-styles-159.html web  P 0.9622 → P 0.9763 Δ+0.0141  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cjk-decimal/css3-counter-styles-001.html web  P 0.9933 → P 1 Δ+0.0067  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cjk-decimal/css3-counter-styles-004.html web  P 0.9878 → P 1 Δ+0.0122  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cjk-earthly-branch/css3-counter-styles-201.html web  P 0.9834 → P 1 Δ+0.0166  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cjk-earthly-branch/css3-counter-styles-202.html web  P 0.9686 → P 1 Δ+0.0314  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cjk-heavenly-stem/css3-counter-styles-204.html web  P 0.9964 → P 1 Δ+0.0036  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cjk-heavenly-stem/css3-counter-styles-205.html web  P 0.9778 → P 1 Δ+0.0222  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-counter-styles/cjk-heavenly-stem/css3-counter-styles-206.html web  P 0.9967 → P 1 Δ+0.0033  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-overflow/line-clamp/block-ellipsis-015.tentative.html web  P 0.9796 → P 1 Δ+0.0204  (predicted P, same verdict; LOW, undirected)
+  READ      L1-reader  css-pseudo/first-letter-with-preceding-new-line.html ios  P 0.9972 → P 0.9834 Δ-0.0138  (predicted P, same verdict; LOW, undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L1-reader  css-pseudo/first-letter-with-preceding-new-line.html ios  P 0.9972 → P 0.9834 Δ-0.0138  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-writing-modes/baseline-with-orthogonal-flow-001.html web  P 0.985 → P 1 Δ+0.015  (predicted P, same verdict; LOW, undirected)
+  ok        L1-reader  css-writing-modes/direction-upright-002.html web  P 0.9682 → P 1 Δ+0.0318  (predicted P, same verdict; LOW, undirected)
+  READ      L2-ios  css-overflow/line-clamp/block-ellipsis-023.html ios  P 0.9931 → P 0.9741 Δ-0.019  (predicted P, same verdict; LOW, undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L2-ios  css-overflow/line-clamp/block-ellipsis-023.html ios  P 0.9931 → P 0.9741 Δ-0.019  (predicted P, same verdict; LOW, undirected)
+  READ      L2-ios  css-overflow/line-clamp/block-ellipsis-024.html ios  P 0.9931 → P 0.9741 Δ-0.019  (predicted P, same verdict; LOW, undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L2-ios  css-overflow/line-clamp/block-ellipsis-024.html ios  P 0.9931 → P 0.9741 Δ-0.019  (predicted P, same verdict; LOW, undirected)
+  READ      L2-ios  css-overflow/line-clamp/block-ellipsis-025.html ios  P 0.9938 → P 0.9828 Δ-0.011  (predicted P, same verdict; LOW, undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L2-ios  css-overflow/line-clamp/block-ellipsis-025.html ios  P 0.9938 → P 0.9828 Δ-0.011  (predicted P, same verdict; LOW, undirected)
+  ok        L2-ios  css-overflow/line-clamp/discard/discard-multicol-001.html ios  P 0.9902 → P 0.9928 Δ+0.0026  (predicted P, same verdict; LOW, undirected)
+  ok        L2-ios  css-overflow/line-clamp/discard/discard-multicol-002.html ios  P 0.9898 → P 0.9926 Δ+0.0028  (predicted P, same verdict; LOW, undirected)
+  ok        L2-ios  css-overflow/line-clamp/discard/discard-multicol-004.html ios  P 0.9902 → P 0.9928 Δ+0.0026  (predicted P, same verdict; LOW, undirected)
+  READ      L2-ios  css-text-decor/text-decoration-inset-025.html ios  f 0.4332 → f 0.418 Δ-0.0152  (predicted f, same verdict; LOW, floor n/a (stays f), undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L2-ios  css-text-decor/text-decoration-inset-025.html ios  f 0.4332 → f 0.418 Δ-0.0152  (predicted f, same verdict; LOW, floor n/a (stays f), undirected)
+  ok        L2-ios  css-writing-modes/baseline-with-orthogonal-flow-001.html ios  P 0.9824 → P 0.9844 Δ+0.002  (predicted P, same verdict; LOW, undirected)
+  ok        L2-ios  css-writing-modes/direction-upright-002.html ios  f 0.5768 → f 0.5995 Δ+0.0227  (predicted f, same verdict; LOW, floor n/a (stays f), undirected)
+  ok        L3-android  css-gaps/flex/flex-gap-decorations-046.html android  P 0.9947 → P 1 Δ+0.0053  (predicted P, same verdict; LOW, undirected)
+  ok        L3-android  css-pseudo/first-letter-capitalize-supplementary-char.html android  P 0.9722 → P 0.9778 Δ+0.0056  (predicted P, same verdict; LOW, undirected)
+  ok        L3-android  css-writing-modes/baseline-with-orthogonal-flow-001.html android  P 0.9817 → P 0.9903 Δ+0.0086  (predicted P, same verdict; LOW, undirected)
+  ok        L3-android  css-writing-modes/bidi-plaintext-br-001.html android  f 0.9482 → P 0.9513 Δ+0.0031  (predicted f, same verdict; LOW, floor n/a (stays f), undirected)
+  READ      L3-android  css-writing-modes/direction-upright-002.html android  f 0.5796 → f 0.575 Δ-0.0046  (predicted f, same verdict; LOW, floor n/a (stays f), undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L3-android  css-writing-modes/direction-upright-002.html android  f 0.5796 → f 0.575 Δ-0.0046  (predicted f, same verdict; LOW, floor n/a (stays f), undirected)
+
+non-carrier cells — must-not-move (any move = leak signal), may-move (0.002 band), ring-fenced (report only):
+  LEAK      css-overflow/line-clamp/block-ellipsis-005.html web  P 0.9981 → P 1 [movers] must-not-move of complement — bisect by commit (rule 5)
+  LEAK      css-overflow/line-clamp/block-ellipsis-006.html web  P 0.9981 → P 1 [movers] must-not-move of complement — bisect by commit (rule 5)
+  LEAK      css-text/hyphens/hyphenate-character-001.html web  P 0.9976 → P 1 [movers] must-not-move of complement — bisect by commit (rule 5)
+  LEAK      css-text/hyphens/hyphenate-character-002.html web  f 0.947 → f 0.9476 [movers] must-not-move of complement — bisect by commit (rule 5)
+  LEAK      css-text/hyphens/hyphenate-character-003.html web  P 0.9973 → P 1 [movers] must-not-move of complement — bisect by commit (rule 5)
+  LEAK      css-text/hyphens/hyphenate-character-004.html web  P 0.9964 → P 1 [movers] must-not-move of complement — bisect by commit (rule 5)
+  2733 non-carrier cells read (2730 must-not-move lines, 0 may-move of which 0 moved within the band); 6 leak signal(s)
+
+summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 6 · undirected falls read 6 · unmeasured 0 · recorded for another lane 0
+
+PROBE: revert rules fired — revert the named units (leaks: bisect; may-move: look first)

@@ -20,7 +20,7 @@ enum VerticalDocRaster {
         for _ in 0..<5 { root.deleteLastPathComponent() }
         for face in ["Regular", "Bold"] {
             let url = root.appendingPathComponent(
-                "apps/ios-harness/StyleConverterTest/Resources/Inter-\(face).otf") as CFURL
+                "runtimes/swiftui/Sources/StyleConverterRuntime/Resources/Fonts/Inter-\(face).otf") as CFURL
             // "Already registered" is fine: another test file may hold it.
             if on { CTFontManagerRegisterFontsForURL(url, .process, nil) }
             else { CTFontManagerUnregisterFontsForURL(url, .process, nil) }

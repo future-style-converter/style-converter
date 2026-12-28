@@ -256,6 +256,10 @@ public struct IRAttrs: Equatable {
     /// by StyleEngine/table/TableSpanGrid.swift. Twins of Kotlin IRAttrs.
     public let colspan: String?
     public let rowspan: String?
+    /// Wave 60: `<textarea rows cols>` (HTML §4.10.11), verbatim strings. StyledControl draws `rows`;
+    /// a native area keeps the browser's 2 lines, and `cols` is only logged. Twins of Kotlin IRAttrs.
+    public let rows: String?
+    public let cols: String?
 
     // internal: constructed by the decode paths and by tests. Defaults
     // keep pre-attrs construction sites and tests terse.
@@ -265,7 +269,8 @@ public struct IRAttrs: Equatable {
          min: Double? = nil, max: Double? = nil, start: String? = nil,
          src: String? = nil, reversed: Bool? = nil, placeholder: String? = nil,
          placeholderColor: String? = nil, placeholderBackground: String? = nil,
-         colspan: String? = nil, rowspan: String? = nil) {
+         colspan: String? = nil, rowspan: String? = nil,
+         rows: String? = nil, cols: String? = nil) {
         self.type = type
         self.value = value
         self.valueNumber = valueNumber
@@ -285,6 +290,8 @@ public struct IRAttrs: Equatable {
         self.placeholderBackground = placeholderBackground
         self.colspan = colspan
         self.rowspan = rowspan
+        self.rows = rows
+        self.cols = cols
     }
 
     /// Build from the wire's raw IRValue object — shared by the strict v2
@@ -329,7 +336,9 @@ public struct IRAttrs: Equatable {
             placeholderBackground: o["placeholderBackground"]?.stringValue,
             // wave-57 lane L11: the cell spans, verbatim (TableSpanGrid parses them).
             colspan: o["colspan"]?.stringValue,
-            rowspan: o["rowspan"]?.stringValue
+            rowspan: o["rowspan"]?.stringValue,
+            rows: o["rows"]?.stringValue,
+            cols: o["cols"]?.stringValue
         )
     }
 }
@@ -465,6 +474,18 @@ public struct IRMeta: Equatable {
     public internal(set) var runs: [IRRun]?
     /// Wave 58 — the bold / slanted ranges of `text` (IRTextStyle.swift).
     public internal(set) var textStyles: [IRTextStyle]?
+    /// Not on the wire (wave 60): how this block lays its children out around floats (FloatFlowHost).
+    var floatFlow: FloatFlowMark?
+    /// The width a control sized by percentage would have by itself: its part in the columns of a table (PlainControl).
+    var yieldingWidth: Double?
+    /// Not on the wire: a clearfix box, taken out by FloatFlowHost, made this block as high as its floats.
+    var floatsCleared = false
+    var flowsAroundFloats: Bool {
+        get { floatFlow == .host }
+        set { floatFlow = newValue ? .host : nil }
+    }
+    /// Not on the wire: this float comes behind so many letters of the line block after it.
+    var floatBehind: Int?
 
     // internal: constructed by the decode paths and by tests. The attrs /
     // decorations / markerText / lang / runs defaults keep every earlier
@@ -582,6 +603,11 @@ public struct IRComponent: Decodable {
 
     /// Copy with a different declaration list, everything else verbatim (the
     /// table rewrites put a used size on a cell this way).
+    func withMeta(_ change: (inout IRMeta) -> Void) -> IRComponent {
+        IRComponent(id: id, name: name, properties: properties, selectors: selectors, media: media, children: children,
+                    slot: slot, text: text, pseudos: pseudos, meta: (meta ?? IRMeta()).with(change), variables: variables)
+    }
+
     func withProperties(_ props: [IRProperty]) -> IRComponent {
         IRComponent(id: id, name: name, properties: props,
                     selectors: selectors, media: media,

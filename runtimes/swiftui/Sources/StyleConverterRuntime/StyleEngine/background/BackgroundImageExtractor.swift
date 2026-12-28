@@ -75,7 +75,7 @@ enum BackgroundImageExtractor {
         // Return nil in both "absent" and "[]" cases — neither needs the
         // applier to do anything.
         guard seen, !layers.isEmpty else { return nil }
-        return BackgroundImageConfig(layers: layers)
+        return BackgroundImageConfig(layers: layers, pixelated: ObjectViewBox.interpolation(properties) != nil)
     }
 
     // Parse the outer array. Defensive: wrap a single-object IR in an
@@ -143,16 +143,9 @@ enum BackgroundImageExtractor {
             // 64.0px farthest-corner radius. The web twin reads `obj.shape`
             // the same way (BackgroundImageExtractor.ts radialGradientCss).
             let shape = o["shape"]?.stringValue?.lowercased() ?? parsed.shapeKeyword
-            // `size` (§3.2.1 <rg-size>: closest-side … farthest-corner) is
-            // still unread on this platform — both painters assume the
-            // farthest-corner default — so any other keyword leaves a
-            // breadcrumb rather than a silent default.
-            if let sz = o["size"]?.stringValue?.lowercased(), sz != "farthest-corner" {
-                PropertyTracker.logOnce(
-                    key: "radial-gradient-size:\(sz)",
-                    message: "radial-gradient size keyword '\(sz)' is not implemented on iOS — painting the farthest-corner default")
-            }
-            return .radial(shape: shape, stops: parsed.stops, cx: cx, cy: cy)
+            // Wave 60: `size` (§3.2.1 <rg-size>) rides with the shape (RadialEndingShape).
+            let reach = RadialEndingShape.named(shape, size: o["size"]?.stringValue?.lowercased())
+            return .radial(shape: reach, stops: parsed.stops, cx: cx, cy: cy)
         case "conic-gradient":
             return .conic(fromDeg: angle, stops: parsed.stops, cx: cx, cy: cy)
         case "repeating-linear-gradient":

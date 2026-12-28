@@ -369,6 +369,7 @@ object MultiColumnApplier {
                         // Wave-47 lane Z2: the vertical-pass inputs (mode,
                         // block direction, boundary width-definiteness).
                         verticalMode = config.verticalWritingMode,
+                        wholeBoxes = config.wholeBoxes, linesDown = config.linesDown,
                         verticalBlockRtl = config.verticalBlockRtl,
                         containerBlockAxisDefiniteVertical = containerBlockAxisDefiniteVertical,
                         // Wave-44: the (possibly zero-flow-wrapped) content.
@@ -390,6 +391,7 @@ object MultiColumnApplier {
                         // Wave-47 lane Z2: the vertical-pass inputs (mode,
                         // block direction, boundary width-definiteness).
                         verticalMode = config.verticalWritingMode,
+                        wholeBoxes = config.wholeBoxes, linesDown = config.linesDown,
                         verticalBlockRtl = config.verticalBlockRtl,
                         containerBlockAxisDefiniteVertical = containerBlockAxisDefiniteVertical,
                         // Wave-44: the (possibly zero-flow-wrapped) content.
@@ -427,6 +429,10 @@ object MultiColumnApplier {
         discardOverflow: Boolean = false,
         // Wave-47 lane Z2: vertical-pass inputs (see MultiColumnLayout).
         verticalMode: Boolean = false,
+        // Wave 60: no box may be cut, so they fill the columns in order (MulticolWholeBoxes).
+        wholeBoxes: Boolean = false,
+        // Wave 60, round 3: one strip, cut between boxes and lines (MulticolLinesDown).
+        linesDown: MulticolLinesDown.Flow? = null,
         verticalBlockRtl: Boolean = false,
         containerBlockAxisDefiniteVertical: Boolean = false,
         content: @Composable () -> Unit
@@ -458,6 +464,7 @@ object MultiColumnApplier {
             discardOverflow = discardOverflow,
             // Wave-47 lane Z2: the vertical-pass inputs ride through.
             verticalMode = verticalMode,
+            wholeBoxes = wholeBoxes, linesDown = linesDown,
             verticalBlockRtl = verticalBlockRtl,
             containerBlockAxisDefiniteVertical = containerBlockAxisDefiniteVertical,
             content = content
@@ -485,6 +492,10 @@ object MultiColumnApplier {
         discardOverflow: Boolean = false,
         // Wave-47 lane Z2: vertical-pass inputs (see MultiColumnLayout).
         verticalMode: Boolean = false,
+        // Wave 60: no box may be cut, so they fill the columns in order (MulticolWholeBoxes).
+        wholeBoxes: Boolean = false,
+        // Wave 60, round 3: one strip, cut between boxes and lines (MulticolLinesDown).
+        linesDown: MulticolLinesDown.Flow? = null,
         verticalBlockRtl: Boolean = false,
         containerBlockAxisDefiniteVertical: Boolean = false,
         content: @Composable () -> Unit
@@ -507,6 +518,7 @@ object MultiColumnApplier {
             discardOverflow = discardOverflow,
             // Wave-47 lane Z2: the vertical-pass inputs ride through.
             verticalMode = verticalMode,
+            wholeBoxes = wholeBoxes, linesDown = linesDown,
             verticalBlockRtl = verticalBlockRtl,
             containerBlockAxisDefiniteVertical = containerBlockAxisDefiniteVertical,
             modifier = Modifier.drawBehind {
@@ -529,9 +541,10 @@ object MultiColumnApplier {
                     val x = columnWidth * i + gapPx * (i - 0.5f)
 
                     val pathEffect = when (ruleStyle) {
-                        ColumnRuleStyle.DASHED -> PathEffect.dashPathEffect(
-                            floatArrayOf(10f, 10f)
-                        )
+                        // The rhythm of a dashed border side (css-multicol-1 §4.4 refers to the border styles).
+                        ColumnRuleStyle.DASHED -> com.styleconverter.runtime.borders.sides.BorderSideApplier
+                            .fittedDashIntervals(size.height, ruleWidthPx, 1f / density)
+                            .takeIf { it[1] > 0f }?.let { PathEffect.dashPathEffect(it) }
                         ColumnRuleStyle.DOTTED -> PathEffect.dashPathEffect(
                             floatArrayOf(2f, 4f)
                         )
@@ -617,6 +630,10 @@ object MultiColumnApplier {
         // the boundary-captured width definiteness (the wave-11 lesson
         // transposed: the fragmentainer extent here is the WIDTH).
         verticalMode: Boolean = false,
+        // Wave 60: no box may be cut, so they fill the columns in order (MulticolWholeBoxes).
+        wholeBoxes: Boolean = false,
+        // Wave 60, round 3: one strip, cut between boxes and lines (MulticolLinesDown).
+        linesDown: MulticolLinesDown.Flow? = null,
         verticalBlockRtl: Boolean = false,
         containerBlockAxisDefiniteVertical: Boolean = false,
         content: @Composable () -> Unit
@@ -751,6 +768,12 @@ object MultiColumnApplier {
             val columnBlockSize = constraints.maxHeight
             val definiteBlockSize =
                 fragmentainerBlockSizePx(containerBlockSizeDefinite, constraints) != null
+            // Wave 60, round 8: rules about breaks and rows of columns are decided between the lines (MulticolLinesDown).
+            if (linesDown?.decides == true && linesDown.boxes.size == measurables.size && inlineSizeBounded) {
+                val strip = measurables.map { it.measure(Constraints(maxWidth = columnWidth)) }
+                return@Layout with(MulticolLinesDownPlacement) {
+                    place(linesDown, strip, used.count, columnWidth, gapPx, constraints, fragmentsState) }
+            }
             // ---- Wave 57: one row of columns of a declared height (css-multicol-2) ----
             // First, because every pass below takes the column height from the container.
             with(MulticolColumnHeight) {
@@ -1026,6 +1049,8 @@ object MultiColumnApplier {
             val placeables = measurables.map { measurable ->
                 measurable.measure(
                     constraints.copy(
+                        // The strip is longer than the box it is cut for.
+                        maxHeight = if (linesDown != null) Constraints.Infinity else constraints.maxHeight,
                         minWidth = 0,
                         maxWidth = childMaxWidth
                     )
@@ -1045,7 +1070,12 @@ object MultiColumnApplier {
             val distributionCount = if (inlineSizeBounded) used.count else 1
             // One slot (columnIndex, yOffset) per child, in child order —
             // same choice rule + tie-break as the pre-extraction inline loop.
-            val slots = MultiColumnDistribution.distribute(childHeights, distributionCount)
+            if (linesDown != null && linesDown.boxes.size == placeables.size && inlineSizeBounded) {
+                return@Layout with(MulticolLinesDownPlacement) {
+                    place(linesDown, placeables, used.count, columnWidth, gapPx, constraints, fragmentsState) }
+            }
+            val slots = if (wholeBoxes) MulticolWholeBoxes.distribute(childHeights, distributionCount)
+                else MultiColumnDistribution.distribute(childHeights, distributionCount)
             // Container block-size = the tallest column (== the old
             // columnHeights.maxOrNull), derived from the same slots.
             val maxHeight = MultiColumnDistribution.containerBlockSizePx(childHeights, slots)

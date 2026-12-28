@@ -58,16 +58,19 @@ apps/ios-harness/
     │   ├── ContentView.swift           # Loads tmpOutput.json; routes capture → gallery
     │   └── ComponentGallery.swift      # Search + pagination + expandable cards
     ├── Screenshot/
-    │   ├── CaptureCanvas.swift         # The chromeless 390×natural canvas
+    │   ├── CaptureCanvas.swift         # The chromeless 390×natural canvas, and the
+    │   │                               #   wrapper round the runtime's page canvas
     │   ├── ScreenshotManager.swift     # ImageRenderer wrapper + file I/O
-    │   └── ScreenshotCaptureView.swift # First-launch capture phase
-    ├── Resources/
-    │   └── tmpOutput.json              # IR (overwritten by test-all.sh)
+    │   ├── ScreenshotCaptureView.swift # First-launch capture phase
+    │   └── StylePageScreenView.swift   # `-stylePage page|host`: the document as an app shows it
+    ├── Resources/                      # made by test-all.sh, not in git; the Inter
+    │   └── tmpOutput.json              #   faces lie in the runtime package
     └── Assets.xcassets/
 ```
 
 The runtime itself (Models/ IR decode, Renderer/ StyleBuilder +
-ComponentRenderer, StyleEngine/ per-property triplets) lives in the
+ComponentRenderer, Page/ the sheet a whole document is drawn on, StyleEngine/
+per-property triplets) lives in the
 `StyleConverterRuntime` package under
 `runtimes/swiftui/Sources/StyleConverterRuntime/`, with its XCTest suite at
 `runtimes/swiftui/Tests/StyleConverterRuntimeTests/`.
@@ -98,6 +101,7 @@ on renderer changes):
 ```bash
 # 1. Convert + copy IR (or just run test-all.sh once first)
 ./gradlew :converter:run --args="convert --from css --to ir -i fixtures/visual-test.json -o out"
+mkdir -p apps/ios-harness/StyleConverterTest/Resources
 cp out/tmpOutput.json apps/ios-harness/StyleConverterTest/Resources/tmpOutput.json
 
 # 2. Generate and open the project

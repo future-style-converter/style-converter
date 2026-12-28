@@ -51,13 +51,14 @@ class PseudoInlineBoxTest {
     }
 
     @Test
-    fun `a line the row cannot reproduce keeps its text`() {
-        // Two words break inside the text; a flex item cannot follow.
-        assertNull(host("", boxed("before", "B", "Foo bar")).children)
-        assertNull(host("""{"type":"TextAlign","data":"CENTER"}""", boxed("before", "B", "Foo")).children)
-        assertNull(host("", boxed("before", "B", "Foo"), """{"type":"Direction","data":"RTL"}""").children)
-        assertNull(host("", boxed("before", "B", "Foo").replace("\"width\":\"20px\",", "")).children)
-        // An empty box stands on its bottom edge, not on its top.
-        assertNull(host("", boxed("before", "", "Foo")).children)
+    fun `a line the row cannot reproduce has the box as a member`() {
+        // Wave 60 (PseudoSpan): the box and the text are one line of the host. Two words break inside the text; a flex
+        // item could not follow. An empty box stands on its bottom edge, not on its top.
+        for (box in listOf(host("", boxed("before", "B", "Foo bar")), host("""{"type":"TextAlign","data":"CENTER"}""", boxed("before", "B", "Foo")),
+            host("", boxed("before", "B", "Foo"), """{"type":"Direction","data":"RTL"}"""),
+            host("", boxed("before", "B", "Foo").replace("\"width\":\"20px\",", "")), host("", boxed("before", "", "Foo")))) {
+            assertNull(box.data("Display"))
+            assertEquals("host::before", box.children!!.first().id)
+        }
     }
 }

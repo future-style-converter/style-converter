@@ -82,7 +82,7 @@ class VerticalFlexAxesTest {
         while (dir != null && !File(dir, anchor).exists()) dir = dir.parentFile
         val source = File(requireNotNull(dir), anchor).readText()
         assertTrue(source.contains(".extractLayoutConfig(flowProperties.map { it.type to it.data })"))
-        assertTrue(source.contains("extractDisplayConfig(flowProperties)"))
+        assertTrue(source.contains("extractDisplayConfig(flowProperties, onThePage)"))
         assertTrue(source.contains("val mergedComponent = component.copy(properties = flowProperties)"))
     }
 

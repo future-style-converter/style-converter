@@ -32,16 +32,23 @@ final class SizeContainmentTests: XCTestCase {
         XCTAssertEqual(SizeContainment.axes(of: box), .init(width: true, height: false))
     }
 
+    /// css-sizing-4 §5.2 (wave 60): the size the content is taken to have; one value holds for both axes.
+    func testAnIntrinsicSizeStandsForTheContent() throws {
+        let extra = #"{"type":"ContainIntrinsicSize","data":{"width":{"type":"length","px":500}}}"#
+        let axes = SizeContainment.axes(of: try div {
+            $0.replacingOccurrences(of: #"{"type":"Position""#, with: extra + #",{"type":"Position""#) })
+        XCTAssertEqual(axes?.widthPx, 500)
+        XCTAssertEqual(axes?.heightPx, 500)
+    }
+
     func testEverythingOutsideTheRuleKeepsItsChain() throws {
         // Layout and paint containment do not size the box.
         for other in ["CONTENT", "LAYOUT", "PAINT", "NONE"] {
             XCTAssertNil(SizeContainment.axes(of: try div {
                 $0.replacingOccurrences(of: #"["STRICT"]"#, with: "[\"\(other)\"]") }), other)
         }
-        // An intrinsic size or a ratio gives the box a size this file does not
-        // know; two declared axes size the box without its content.
+        // A ratio gives the box a size this file does not know; two declared axes size the box without its content.
         for extra in [
-            #"{"type":"ContainIntrinsicSize","data":{"width":{"type":"length","px":500}}}"#,
             #"{"type":"AspectRatio","data":{"ratio":{"w":1,"h":1},"normalizedRatio":1}}"#,
             #"{"type":"Width","data":{"type":"length","px":9}},{"type":"Height","data":{"type":"length","px":9}}"#,
         ] {

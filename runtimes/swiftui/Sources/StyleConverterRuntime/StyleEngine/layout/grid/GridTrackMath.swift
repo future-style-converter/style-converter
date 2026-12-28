@@ -43,7 +43,7 @@ enum GridTrackMath {
             return tracks.enumerated().map { i, t in
                 switch t {
                 case .fixed(let px):            return px
-                case .percent, .automatic,
+                case .percent, .automatic, .content,
                      .flexible, .adaptive:      return mc(i)
                 case .minmax(let lo, let hi):
                     // Content clamped into the minmax bounds.
@@ -59,7 +59,7 @@ enum GridTrackMath {
             switch t {
             case .fixed(let px):        return px
             case .percent(let p):       return p / 100 * w
-            case .automatic:            return mc(i)
+            case .automatic, .content:  return mc(i)
             case .adaptive(let lo, _):  return lo ?? mc(i)
             case .minmax(let lo, _):    return lo ?? 0
             case .flexible:             return 0
@@ -106,6 +106,21 @@ enum GridTrackMath {
             }
         }
         return base
+    }
+
+    /// css-grid-1 §11.8: `auto` rows grow by equal shares of what the definite height leaves over.
+    static func stretched(_ heights: [CGFloat], template: [GridTrack.Kind]?, autoRows: GridTrack.Kind?,
+                          gap: CGFloat, height: CGFloat?) -> [CGFloat] {
+        guard let height, !heights.isEmpty else { return heights }
+        let kinds = heights.indices.map { r in template.flatMap { r < $0.count ? $0[r] : nil } ?? autoRows ?? .automatic }
+        // A flexible row takes the room for itself (§11.7), which this does not model.
+        if kinds.contains(where: { if case .flexible = $0 { return true } else { return false } }) { return heights }
+        let automatic = kinds.indices.filter { kinds[$0] == .automatic }
+        let left = height - heights.reduce(0, +) - gap * CGFloat(heights.count - 1)
+        guard left > 0, !automatic.isEmpty else { return heights }
+        var out = heights
+        for r in automatic { out[r] += left / CGFloat(automatic.count) }
+        return out
     }
 
     /// Resolve row heights: an explicit `grid-template-rows` px entry

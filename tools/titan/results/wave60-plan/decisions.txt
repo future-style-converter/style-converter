@@ -1,0 +1,6 @@
+# wave 60, phase 3: decisions taken while planning.
+expectations['planDecisions'] = [
+  {'id': 'D1', 'conflict': 'the wave works on ordinary pages, not on scored tests', 'resolution': 'no pass is forecast; the scored tests are a guard: none may be lost, and a picture outside the lanes\' lists must not move.'},
+  {'id': 'D2', 'conflict': 'several lanes can change one picture', 'resolution': 'a phone\'s picture belongs to that phone\'s lane, else to the page reader.'},
+  {'id': 'D3', 'conflict': 'no geometry probes', 'resolution': 'every changed picture is looked at beside the reference.'},
+]

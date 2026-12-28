@@ -151,7 +151,8 @@ object InlineAtomContent {
                     val (_, ringH) = InlineAtomRing.ringSizePx(spec, fontSizePx)
                     // Center the ring on the box center: TextCenter put the
                     // box mid-band, and the ring is band ± symmetric borders.
-                    val y0 = (size.height - ringH) / 2f
+                    // The ring is css px, this scope the pixels of the screen.
+                    val y0 = (size.height / density - ringH) / 2f
                     // Paint the four solid bands (pure math, JVM-pinned).
                     InlineAtomRing.bands(spec, fontSizePx).forEach { band ->
                         drawRect(
@@ -160,8 +161,8 @@ object InlineAtomContent {
                                 is InlineAtomRing.Paint.Concrete -> Color(p.r, p.g, p.b, p.a)
                                 InlineAtomRing.Paint.CurrentColor -> currentColor
                             },
-                            topLeft = Offset(band.xPx, y0 + band.yPx),
-                            size = Size(band.widthPx, band.heightPx),
+                            topLeft = Offset(band.xPx, y0 + band.yPx) * density,
+                            size = Size(band.widthPx, band.heightPx) * density,
                         )
                     }
                 }

@@ -5,7 +5,7 @@
 // blanket pass-through would hide parser gaps, and for some declarations it
 // would draw the wrong thing (`display: inline list-item` would add a browser
 // marker beside the one this runtime already draws; `display: absolute` is a
-// test OF the drop). The two entries below are exceptions with one shared
+// test OF the drop). The entries below are exceptions with one shared
 // argument: the value is valid CSS, its meaning belongs to layout or paint
 // steps only the browser has, and no other part of this runtime draws it.
 // The `-webkit-text-*` glyph paint (compat spec §3) joins them: the converter
@@ -28,6 +28,12 @@ const STATIC_PASS_THROUGH: Readonly<Record<string, RegExp>> = {
   '-webkit-text-stroke': /^[^;{}]+$/,
   '-webkit-text-stroke-width': /^[^;{}]+$/,
   '-webkit-text-stroke-color': /^[^;{}]+$/,
+  // css-cascade-4 §7.3: `inherit` and its kind. The browser's sheet centres a <th> and gives a <button> `text-transform:
+  // none`; dropping the word let the sheet win over the author.
+  'text-align': /^(inherit|unset|initial)$/i,
+  'text-transform': /^(inherit|unset|initial)$/i,
+  'font-style': /^(inherit|unset|initial)$/i,
+  'font-weight': /^(inherit|unset|initial)$/i,
 };
 
 /** True when `name: raw` is on the list and may be emitted verbatim. */

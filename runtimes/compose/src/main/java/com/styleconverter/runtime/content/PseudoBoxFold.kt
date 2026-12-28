@@ -95,7 +95,7 @@ object PseudoBoxFold {
         host: IRComponent,
         role: String,
         claim: PseudoGeneratedBox.Claim,
-    ): IRComponent = IRComponent(
+    ): IRComponent = PseudoItems.placed(IRComponent(
         // Stable, collision-free identity: the CSS selector spelling of the
         // box. Compose keys child composition by it, so it must not move
         // between recompositions of the same host.
@@ -106,5 +106,5 @@ object PseudoBoxFold {
         // renderer's has-text tests read the same as an authored empty leaf
         // (`content: ""` boxes paint their background only).
         _text = claim.text.takeIf { it.isNotEmpty() },
-    )
+    ))
 }

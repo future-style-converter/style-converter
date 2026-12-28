@@ -32,7 +32,8 @@ object RubyPairs {
     data class Pair(val base: String, val reading: String)
 
     /** The line: its pairs, and whether the decorating box underlines the bases. */
-    data class Line(val pairs: List<Pair>, val underlined: Boolean)
+    /** [start]: `ruby-align: start` (css-ruby-1 §4.3), readings begin where their bases begin; [under]: `ruby-position: under` (§4.1). */
+    data class Line(val pairs: List<Pair>, val underlined: Boolean, val start: Boolean = false, val under: Boolean = false)
 
     /**
      * The ruby line [component] shows, or null when it is not one. The ruby box
@@ -59,6 +60,12 @@ object RubyPairs {
         val underlined = underline(component.properties) ?: return refuse("decoration other than a plain underline")
         // css-ruby-1 §2.2: a base is annotated by the text box right after it.
         val pairs = mutableListOf<Pair>()
+        // Wave 60, round 8: a `<ruby>` as it is written, its bases bare text between the `<rt>`.
+        if (display(ruby) != "RUBY") {
+            val written = written(ruby) ?: return refuse("a styled, empty or unpaired base or reading")
+            val how = RubyExtractor.extractRubyConfig((component.properties + ruby.properties).map { it.type to it.data })
+            return Line(written, underlined, how.rubyAlign == RubyAlignValue.START, how.rubyPosition == RubyPositionValue.UNDER)
+        }
         for (child in ruby.children.orEmpty()) {
             // A nested box, or any paint on the leaf, is a shape the two texts cannot carry.
             if (!child.children.isNullOrEmpty() || child.properties.any { it.type !in LEAF_TYPES })
@@ -79,6 +86,19 @@ object RubyPairs {
         return if (pairs.isEmpty()) null else Line(pairs, underlined)
     }
 
+    /** The bases and readings of a `<ruby>` without `display`: text, then its `<rt>` (HTML §4.5.10); null for another shape. */
+    private fun written(ruby: IRComponent): List<Pair>? {
+        val children = ruby.children.orEmpty().filter { it._tag != "rp" }
+        if (children.any { it._tag != "rt" || !it.children.isNullOrEmpty() || it.properties.isNotEmpty() || it._text.isNullOrBlank() }) return null
+        val pairs = mutableListOf<Pair>()
+        for (run in ruby.runs ?: return null) {
+            val child = children.firstOrNull { run.child != null && (it.id == run.child || it.name == run.child) }
+            if (!run.text.isNullOrBlank()) pairs += Pair(run.text.trim(), "")
+            else if (child != null) pairs[(pairs.lastIndex.takeIf { it >= 0 && pairs[it].reading.isEmpty() } ?: return null)] = pairs.last().copy(reading = child._text!!.trim())
+        }
+        return pairs.takeIf { list -> list.any { it.reading.isNotEmpty() } }
+    }
+
     /**
      * The reading's font size. The UA sheet says `rt { font-size: 50% }`; Blink
      * then lifts a size that comes only from the browser's default font size,
@@ -96,6 +116,10 @@ object RubyPairs {
      */
     fun readingRise(basePx: Float, readingPx: Float): Int =
         (basePx * EM_ASCENT).roundToInt() + (readingPx * EM_DESCENT).roundToInt()
+
+    /** Wave 60, round 8: how far below the base's baseline an `under` reading's baseline sits, em box against em box. */
+    fun readingDrop(basePx: Float, readingPx: Float): Int =
+        (basePx * EM_DESCENT).roundToInt() + (readingPx * EM_ASCENT).roundToInt()
 
     /** The reading's own height above its baseline. */
     fun readingAscent(readingPx: Float): Int = (readingPx * EM_ASCENT).roundToInt()
@@ -124,7 +148,12 @@ object RubyPairs {
         }
     }
 
-    private fun isRuby(component: IRComponent) = display(component) == "RUBY"
+    private fun isRuby(component: IRComponent) =
+        display(component) == "RUBY" || isWritten(component)
+
+    /** A `<ruby>` that says no `display`, or that stands as one box among the words of a line (LinePieces). */
+    fun isWritten(component: IRComponent): Boolean = component._tag?.lowercase() == "ruby" && !component.runs.isNullOrEmpty() &&
+        display(component).let { it == null || it == "INLINE_BLOCK" } && written(component) != null
 
     /** The declared `display` keyword, last declaration first. */
     private fun display(component: IRComponent): String? =
@@ -150,4 +179,18 @@ object RubyPairs {
     private const val MIN_LOGICAL_PX = 9f
     private const val EM_ASCENT = 0.88f
     private const val EM_DESCENT = 0.12f
+
+    /**
+     * The parts of a reading that are placed one by one. `ruby-align: space-around`, the initial value, spreads a reading over
+     * a wider base at its justification opportunities (css-ruby-1 §4.1): between two ideographs or kana, not inside a word.
+     */
+    fun letters(reading: String, start: Boolean): List<String> =
+        if (start || reading.length < 2 || !reading.all { it in '\u3041'..'\u30FF' || it in '\u3400'..'\u9FFF' }) listOf(reading)
+        else reading.map(Char::toString)
+
+    /** Where the parts of [widths] stand in a column of [room]: at its start, or with equal room around each. */
+    fun places(widths: List<Int>, room: Int, start: Boolean): List<Int> {
+        val free = if (start) 0f else (room - widths.sum()).coerceAtLeast(0).toFloat() / widths.size
+        return widths.indices.map { k -> widths.take(k).sum() + (free * (k + 0.5f)).toInt() }
+    }
 }

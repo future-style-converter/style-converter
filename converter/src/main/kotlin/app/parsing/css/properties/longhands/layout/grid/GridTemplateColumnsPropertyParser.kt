@@ -56,7 +56,7 @@ object GridTemplateColumnsPropertyParser : PropertyParser {
         // A6#14: was a private byte-identical copy shared with the other axis;
         // one body now lives in GridTrackListParser (same package).
         val depth = GridTrackListParser.countMaxParenDepth(value)
-        return depth > 2 || value.contains("min(") || value.contains("max(") || value.contains("clamp(")
+        return depth > 2 || GridTrackListParser.hasMathFunction(value)
     }
 
 }

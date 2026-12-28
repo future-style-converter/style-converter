@@ -89,7 +89,7 @@ struct LogicalSides: Equatable {
         return of(wm.mode, rtl: rtl)
     }
 
-    /// The mapping for PADDING: the vertical table, plus the horizontal rtl
+    /// The mapping for padding and (wave 60) margins: the vertical table, plus the horizontal rtl
     /// row. Wave 57 (L5 U2) made the padding modifier physical, so a logical
     /// `padding-inline-start` under rtl has to become the right side here;
     /// before, the mirrored modifier did that by accident (and moved

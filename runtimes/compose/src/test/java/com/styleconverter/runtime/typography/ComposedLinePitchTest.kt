@@ -1,5 +1,6 @@
 package com.styleconverter.runtime.typography
 
+import androidx.compose.ui.unit.Constraints
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -155,5 +156,16 @@ class ComposedLinePitchTest {
         // Room for the whole box: the centring trim, as before.
         assertEquals(placement(10, 31.25f), ComposedLinePitch.firstLineTopPx(313, 320, Int.MAX_VALUE))
         assertEquals(placement(10, 31.25f), ComposedLinePitch.firstLineTopPx(313, 320, 330))
+    }
+
+    /** Drop cap of the ordinary page r5p-blog: 58px letters, 79px high, in a line and a box of 48px. */
+    @Test
+    fun lettersTallerThanTheirBoxAreMeasuredWhole() {
+        val box = Constraints(maxWidth = 42, minHeight = 48, maxHeight = 48)
+        assertEquals(Constraints(maxWidth = 42), ComposedLinePitch.uncut(box, 79f to 48f))
+        // The letters fit, or the lines do not fit either, or nothing is known yet.
+        assertEquals(box, ComposedLinePitch.uncut(box, 50f to 48f))
+        assertEquals(box, ComposedLinePitch.uncut(box, 100f to 96f))
+        assertEquals(box, ComposedLinePitch.uncut(box, null))
     }
 }

@@ -90,7 +90,8 @@ test('isolated capture: drives the &only= URL and writes <safe(key)>.png', async
   assert.deepEqual(calls.screenshots, [file]);
   // Environment parity with the batch page: 1x viewport at captureWidth,
   // light scheme pinned explicitly (never inherited from the host OS).
-  assert.deepEqual(calls.viewport, { width: 390, height: 844, deviceScaleFactor: 1 });
+  // The reference's window since wave 60 (capture-canvas-place.mjs): 844 made `100vh` a screen the reference has not.
+  assert.deepEqual(calls.viewport, { width: 358, height: 568, deviceScaleFactor: 1 });
   assert.deepEqual(calls.media, [{ name: 'prefers-color-scheme', value: 'light' }]);
   // Page released.
   assert.equal(calls.closed, 1);

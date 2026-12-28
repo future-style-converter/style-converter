@@ -1,0 +1,75 @@
+{
+ "verdicts": [
+  {
+   "what": "Steps 1 to 3 were a real move (no changed constant, modifier order, default; no lost comment that carries a decision)",
+   "verdict": "HOLDS",
+   "evidence": "Compared the pre-move files (fea7fcc2f^ CaptureCanvas.swift 1182 lines, ComposedRootInlineFlow.swift) line by line with the nine Page/ files. ComposedRootInlineFlow: code identical except the dropped `import StyleConverterRuntime`. Canvas: every code line that differs is one of the substitutions Self.width/Self.padding/Self.minHeight -> geometry.width/.frame/.minHeight, `split.flow` -> `flow` parameter, or `private` dropped. Modifier chain of the body is in the same order (stack, bottom pull, maxWidth, padding+margin, offset, page frame, fixedSize, behind, overlay, clip band, root image, canvas colour, root clip, styleViewport, GeometryReader, latch, fill width). Lost comment lines are only the doc comments of the three removed constants and of the removed static `viewport` (390x844), whose content is restated in StylePageGeometry.capture(). Intended additions: `.frame(... minHeight: layout.flowMinHeight ...)` (nil without a px min-height), `.frame(height: layout.firstScreenHeight)` on both hoist layers (nil in capture), the latch guard, and `@State measuredCanvasHeight` seeded 0 instead of 600 (harmless: viewportHeight takes max(measured, 600))."
+  },
+  {
+   "what": "The test app still draws through the same modifiers in the same order (hooks outside the sheet, inside the backdrop root)",
+   "verdict": "HOLDS",
+   "evidence": "apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift:280-291: StylePageCanvas(document:geometry:) then .modifier(DynamicCaptureHooks()) then .backdropCanvasRoot(pageFrame: geometry.frame), the same last two modifiers as before (old lines 1114-1123). Its only caller (ScreenshotCaptureView.swift:348) is unchanged. Read only; the second drawing pass on a real simulator was not run."
+  },
+  {
+   "what": "StylePageLayout arithmetic equals DESIGN-page.md section 4 in the picture geometry, for cases the shared fixture does not hold",
+   "verdict": "HOLDS",
+   "evidence": "One mac.sh run, 19 own documents (body + one blue 50 px block; documents in <scratch>/check-page/ir, pictures in <scratch>/check-page/out/cap). Measured blue box / picture height: padding 20 -> x36..354 y36, 600; min-height 800px border-box -> 832 (=32+800); content-box -> 872 (=32+20+800+20); min-height 10 < padding -> 600, block at 36; one-sided padding-left 30 -> x46..374 y16; body width 200 + padding 20 + min-height 700 -> x36..196, 732; min-height 50em -> ignored, 600; min-height 100vh -> ignored, 600; body alone with min-height 700 -> 732; empty document -> 390x600 white, no crash; negative margin-top/left -10 with padding 10 -> block at x16 y16, width 338 (moved, not widened, as section 4 says)."
+  },
+  {
+   "what": "StylePageLayout.flowOrigin for a negative body margin",
+   "verdict": "DEFECT",
+   "evidence": "Section 4: flow origin = (f + marL + padL, f + marT + padT), negative margins move. StylePageLayout.swift:47-49 adds only `margin` = marginInset (the positive part), so for body margin -10, padding 10 it says (26, 26) while the canvas draws the block at (16, 16) (executed: negmargin picture). Only tests read flowOrigin today, so no picture is wrong; the number is wrong for the Android twin and for step 7."
+  },
+  {
+   "what": "App geometries page / host (cut bottom edge, first-screen height for lifted boxes, vh of a fixed viewport)",
+   "verdict": "NOT-CHECKED",
+   "evidence": "The Mac replay draws only StylePageGeometry.capture(). By reading: IcbClipBand cut = y from f to height - f (matches 'pageHeight - f'); firstScreenHeight = h + 2f; bodyHeight and pageHeight are algebraically equal to section 4 for both box-sizings. Not executed by me; the builder's unit tests on examples A and B are the only evidence."
+  },
+  {
+   "what": "'A body without own box' is recognised rightly",
+   "verdict": "HOLDS",
+   "evidence": "StylePageOwnedBody.swift:33-40. The pseudo shape it reads (pseudos.before.properties.content) is the real wire shape (16 scored bodies carry it). Executed: display:flex on the body, overflow hidden, background only, border on the body -> all owned, block at y36 (padding once); generated text on the body -> not owned (block at y97, padding kept on the component); body with a height and a nested child -> not owned. Height is never the string 'auto' in the 1465 documents (px or calc-size objects only), so the 'auto' exception is dead but harmless. Census: no scored document has an owned body with a border and padding, a body with height and padding, or a body pseudo with padding."
+  },
+  {
+   "what": "A body with a border and padding: who draws the border, and where",
+   "verdict": "DEFECT",
+   "evidence": "Executed (border 5px red, padding 20, two blocks): the body component draws it, as a flat red bar x36..354 y36..46 (the two 5 px edges with nothing between), INSIDE the sheet's padding, and the blocks start below it at y46. Chrome: a frame x16..374 y16..136 round both blocks, first block at x41 y41. Before U5 the same component was an empty 50 px high framed box, so the picture was wrong before too; it is not a regression and no scored document has it (6 scored bodies have a border, none with padding and all but one without min-height; the one with min-height has nested children and is left alone). Not a must-fix, but the rule 'owned body' silently includes a body whose border the sheet does not draw; no log line."
+  },
+  {
+   "what": "wptCaptureMode set by the canvas, for a consumer that set it to false",
+   "verdict": "HOLDS",
+   "evidence": "StylePageCanvas.swift:363 sets `.environment(\\.wptCaptureMode, true)` as the last modifier of its own body, so a value set by the consumer outside the canvas (true or false) never reaches the page: a page cannot be drawn with the gallery rules. This is rule 3.1 of the design. The only caller in the repository (ScreenshotCaptureView.swift:348-350) already set true and keeps its now redundant lines; the per-component CaptureCanvas path (line 298, CaptureOverrides.titanInbox) does not go through the page canvas and is untouched. Same for styleKeyframes: the canvas's document.keyframes win over an outer value."
+  },
+  {
+   "what": "Every new public or @_spi name is intended",
+   "verdict": "HOLDS",
+   "evidence": "@_spi(Capture): StylePageCanvas (type, init, body), StylePageGeometry (type, Viewport, BottomEdge, frame, capture(width:)). Everything else in Page/ is internal. One plain-public addition outside the SPI: WPTCanvas.IcbClipBand.cutsBottom and the init parameter `cutsBottom: Bool = false` (source compatible). The enums Viewport and BottomEdge are SPI-public although their fields and the makers page()/host() are internal, so a test app can name them but not use them yet."
+  },
+  {
+   "what": "Builder's claim: 0 scored pictures change, whole Swift suite green, simulator build succeeds",
+   "verdict": "NOT-CHECKED",
+   "evidence": "Not redone (one mac.sh run allowed, used for own documents). Consistent with what I read: the only scored body with a min-height in px (568) has nested children and is not owned; the only vh one is the signup page."
+  },
+  {
+   "what": "48 backdrop-filter, 35 fixed-box and 2 root-clip documents on a real simulator",
+   "verdict": "NOT-CHECKED",
+   "evidence": "Still owed, as the builder's note says; the Mac replay is no proof for the second drawing pass."
+  }
+ ],
+ "mustFix": [],
+ "shouldKnow": [
+  "No must-fix found: no crash and no picture that got worse in 19 own documents; the move itself is clean.",
+  "Body with border + padding (executed): the border is drawn by the stripped body component as a flat bar inside the sheet's padding, above the blocks, instead of a frame round the page. Wrong before U5 as well (then an empty framed box of padding height). Place: StylePageOwnedBody.swift standsForItsSiblings (a border does not make the body a 'real box') and no log key covers it. Repro: <scratch>/check-page/ir/wpt__chk__border.json.",
+  "Body that is a real box (nested children, e.g. body with a height) and has px padding: the padding is counted twice, by the sheet (StylePageBodyBox.swift resolvedPadding never asks whether the body is owned) and by the component. Executed: body height 200 + padding 20 + nested block -> block at x56 y56 width 278, Chrome 36/36/318. The design's sentence 'padding is then handled by the box itself' is not true in the code. Older than this lane; no scored document has it. Repro: wpt__chk__nested.json in the same folder. Same double count for a body with generated text and padding (wpt__chk__pseudo.json: block at y97).",
+  "The design says the converter nests the body's children only when the body has a height. The corpus contradicts it: css-writing-modes/inline-box-border-vlr-001 has nested children and no height (only min-height 568). The rule in the code does not depend on that sentence (it asks for children), so nothing breaks.",
+  "StylePageLayout.flowOrigin leaves out a negative body margin (says 26,26 where the canvas draws at 16,16). Only tests read it; fix before the Android twin copies it or step 7 uses it.",
+  "The builder's note says the signup page's body padding is `var(--space)`; in the document it arrives as `{original: {v: 1, u: REM}}` on all four sides. rem is a fixed 16 px on a page, so this follow-up is smaller than 'reading variables'. Today the unread padding stays on the empty body component, which is drawn as a 32 px high empty first block (top and bottom padding stacked at the top, none at the sides).",
+  "resolvedPadding reads the FIRST declaration of a padding side, StylePageOwnedBody strips EVERY one with px and reads the LAST min-height, canvasBodyWidth reads the LAST. No document in the 1465 has a doubled property type on the body, so no picture differs today.",
+  "min-height in em, rem or % on an owned body is always removed and ignored (logged once as page.body-box-unresolved). Executed: min-height 50em -> picture 600 high where Chrome gives 832. As designed, but it is a new loss compared with before U5 for such pages (before, the empty component at least took the height, at the wrong place).",
+  "The body counts as border-box unless it says content-box (design section 4, executed: 832 vs 872). A plain page without a box-sizing reset is content-box in Chrome, so `body { padding: 20px; min-height: 100vh }` will be 40 px shorter in an app than in Chrome. A design decision, not a code fault; worth one line in the README limits.",
+  "Width 0 or a width smaller than the body's padding gives a negative flowWidth that goes straight into .frame(maxWidth:) (StylePageCanvas body). Not reachable today (only capture(390) can be built from outside); step 7's page.no-size must stop it before the canvas.",
+  "wptCaptureMode and styleKeyframes cannot be overridden from outside the canvas any more (inner environment wins). Intended by rule 3.1; the two lines in ScreenshotCaptureView.swift:349-350 are now without effect and are kept only because mac-replay.test.mjs compares them.",
+  "Not run by me: the app geometries page/host, the Swift suite, the 1435-document comparison, the simulator pass for backdrop/fixed/root-clip documents (still owed per the builder's note).",
+  "An untracked file that is not mine lies in the shared tree: tools/titan/results/wave60-gate/report/web-before-after-reader.png. I changed nothing in the tree; my files are all under <scratch>/check-page/."
+ ]
+}

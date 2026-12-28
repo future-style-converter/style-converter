@@ -29,8 +29,9 @@ final class InstalledNamedFontsTests: XCTestCase {
         XCTAssertEqual(InstalledNamedFonts.faceName(walk: ["no such family", "arial"], weight: 700),
                        "Arial-BoldMT")
         XCTAssertNil(InstalledNamedFonts.faceName(walk: ["serif", "arial"], weight: 400))
-        // Installed in front of ours, but not a checked family: left alone.
-        XCTAssertNil(InstalledNamedFonts.faceName(walk: ["Georgia", "arial"], weight: 400))
+        // Wave 60: Georgia is a checked family now. Installed but not checked: left alone.
+        XCTAssertEqual(InstalledNamedFonts.faceName(walk: ["Georgia", "arial"], weight: 400), "Georgia")
+        XCTAssertNil(InstalledNamedFonts.faceName(walk: ["Papyrus", "arial"], weight: 400))
         // css-text/hyphens/hyphens-auto-control's own list.
         XCTAssertEqual(InstalledNamedFonts.faceName(walk: ["Courier New", "Courier", "monospace"], weight: nil),
                        "CourierNewPSMT")

@@ -32,6 +32,10 @@ struct MulticolSlicePlan: Equatable {
     var itemWidthsPx: [Double]? = nil
     /// How far past its inline end a column still paints (0: cut at the edge).
     var inlineOverhangPx: Double = 0
+    /// And how far before its start: the marks of list items stand there.
+    var startOverhangPx: Double = 0
+    /// The children stand flush, one under the other; no offsets are named (MulticolParagraphs).
+    var stacks = false
 
     /// The container-side facts every builder needs.
     struct Container {

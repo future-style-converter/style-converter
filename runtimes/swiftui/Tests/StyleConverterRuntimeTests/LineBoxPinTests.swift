@@ -75,10 +75,14 @@ final class LineBoxPinTests: XCTestCase {
                                                     lineCount: 1,
                                                     lineCountIsExact: true,
                                                     wptCapture: true))
-        // A non-positive box is not a box either (defensive: a 0 would
-        // collapse every following sibling onto this one).
-        XCTAssertNil(LineBoxMetrics.pinnedBoxHeight(lineHeightPx: 0,
-                                                    lineCount: 2,
+        // `line-height: 0` is a line box (CSS 2.1 §10.8.1) and has no height: the next
+        // sibling stands where this one began, as in the browser (wave 60, round 7).
+        XCTAssertEqual(LineBoxMetrics.pinnedBoxHeight(lineHeightPx: 0,
+                                                      lineCount: 2,
+                                                      lineCountIsExact: true,
+                                                      wptCapture: true), 0)
+        XCTAssertNil(LineBoxMetrics.pinnedBoxHeight(lineHeightPx: -1,
+                                                    lineCount: 1,
                                                     lineCountIsExact: true,
                                                     wptCapture: true))
     }

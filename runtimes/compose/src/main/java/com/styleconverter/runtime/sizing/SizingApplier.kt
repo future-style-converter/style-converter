@@ -79,7 +79,7 @@ object SizingApplier {
         // as 300 wide on Android (matching iOS's same bug, both fixed
         // together). Pre-clamp the explicit width here so .width() gets
         // the already-clamped value.
-        val rawW = config.width ?: config.inlineSize
+        val rawW = (config.width ?: config.inlineSize)?.let(::drawable)
         val rawH = config.height ?: config.blockSize
         val maxWv = config.maxWidth ?: config.maxInlineSize
         val maxHv = config.maxHeight ?: config.maxBlockSize
@@ -121,7 +121,13 @@ object SizingApplier {
         // its axis (pairs-01 PW_Background_Sizing_04: 50% + min 300 →
         // 300, was 179); otherwise the pre-existing emission runs unchanged.
         // Wave 55 (L2 U2): WPT content-box % + band → PercentContentBoxBand.kt (both axes; asked first so its clamp breadcrumb fires).
-        if (PercentContentBoxBand.owns(rawW, config, config.contentBoxInflateX, pctW != null)) r = r.percentFillPlusBand(rawW, config.contentBoxInflateX, horizontal = true)
+        // Wave 60: the share counts from the containing block, margins included; and a px width stops at a percentage maximum (ContainerShare).
+        val marginBand = ContainerShare.marginBand(rawW, config)
+        val maxShare = ContainerShare.maximum(rawW, maxWv, config)
+        if (maxShare != null) r = r.then(ExactWidthUpTo((inflateForContentBox(clampLength(rawW, minWv, null, ctx), config.boxSizing, config.contentBoxInflateX, ctx)
+            as LengthValue.Exact).px.toFloat().dp, maxShare, config.contentBoxInflateX.dp, config.marginX.dp))
+        else if (PercentContentBoxBand.owns(rawW, config, config.contentBoxInflateX, pctW != null) || ((marginBand != 0f || rawW is LengthValue.Relative && config.marginShare != 0f) && pctW == null && (rawW as LengthValue.Relative).value <= 100.0))
+            r = r.percentFillPlusBand(ContainerShare.ofRoom(rawW, config), config.contentBoxInflateX + marginBand, horizontal = true)
         else if (pctW != null) r = r.percentWidthClamped(pctW.fraction, pctW.minDp, pctW.maxDp)
         else if (!minWCalcOwnsAxis) r = applyWidth(r, inflateForContentBox(
             clampLength(rawW, minWv, maxWv, ctx),
@@ -204,6 +210,13 @@ object SizingApplier {
         }
         return r
     }
+
+    /** `width: 99999px` with a ratio of 1 is a size that Compose cannot hold (Constraints packs both
+     *  axes in 64 bits) and the app dies. No page shows a box wider than this. */
+    private fun drawable(width: LengthValue): LengthValue =
+        if (width is LengthValue.Exact && width.px > MOST_PX) LengthValue.Exact(MOST_PX) else width
+
+    private const val MOST_PX = 10_000.0
 
     /**
      * True when a size slot pins its axis (any value that produces a size

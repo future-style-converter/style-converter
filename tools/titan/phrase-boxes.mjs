@@ -5,20 +5,42 @@
 // runtime. The phrase elements of such a sentence become components too: the runtimes draw a <b> or an <em> that is a
 // box of its own as the browser's sheet says, and `meta.runs` keeps the order of the line.
 
-import { bidiBakeTrigger, isPureInlineMergeable, walkChildren } from './extract-fixture.mjs';
+import { HEAD_ONLY_TAGS, bidiBakeTrigger, isPureInlineMergeable, walkChildren } from './extract-fixture.mjs';
 import { isPhrase } from './phrase-styles.mjs';
 
 /**
- * Does folding `html` drop the face of a phrase, for the rules of `mergeCtx`? Not on a `page` that bidi-bake.mjs
- * measures: every piece of text gets its own face there, and the walk in the browser folds the phrases, so one
- * component more on this side stopped the whole bake (css-text/hyphens/hyphenate-character-005).
+ * A phrase element whose face the ranges cannot say: they know bold and slanted. `<code>` is set in another family
+ * (HTML §15.3.4), and folded into its sentence it was text like the rest on every runtime (wave 60). In a <pre> it
+ * changes nothing.
  */
-export function losesPhrases(html, mergeCtx, page) {
-  return Boolean(mergeCtx) && !bidiBakeTrigger(page) && walkChildren(html).some((c) => isPhrase(c.tag) && c.innerHtml?.trim()
-    && isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx.styledTags ?? null));
+const KEPT = (tag) => isPhrase(tag) || tag === 'code';
+export const hasCode = (html, tag, ancestors) => /<code\s*>[^<]*[^<\s]/i.test(html) && tag !== 'pre' && !(ancestors ?? []).some((a) => a.tag === 'pre');
+
+/** A sheet that turns text round may reach any box. */
+const TURNS_TEXT = /(?<![-\w])(?:direction\s*:\s*rtl|unicode-bidi\s*:\s*(?!normal))/i;
+
+/**
+ * Does folding `html` drop the face of a phrase, for the rules of `mergeCtx`? Not where bidi-bake.mjs measures the
+ * text: every piece gets its own face there (css-text/hyphens/hyphenate-character-005). Wave 60: that is a question
+ * about this box and what stands around it, not about the page: one Arabic word in the footer switched the phrases of
+ * every sentence off. The walkers in the browser are told which phrases stay (kept-phrases.mjs).
+ */
+export function losesPhrases(html, mergeCtx, attrs, ancestors, page) {
+  if (!mergeCtx || !walkChildren(html).some((c) => KEPT(c.tag) && c.innerHtml?.trim()
+    && isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx.styledTags ?? null))) return false;
+  if (!bidiBakeTrigger(page)) return true;
+  const turned = (a) => /^\s*(?:rtl|auto)\s*$/i.test(a?.dir ?? '');
+  return !TURNS_TEXT.test(page) && !bidiBakeTrigger(html) && !turned(attrs) && !(ancestors ?? []).some((a) => turned(a.attrs));
 }
+
+/** Does the markup keep a child of its own, a line break aside? Then no range can say which words are bold. */
+export const keepsOtherThanBreaks = (html, mergeCtx) => walkChildren(html).some((c) => c.tag !== 'br' && !HEAD_ONLY_TAGS.has(c.tag)
+  && !isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx?.styledTags ?? null));
+
+/** May the element be kept as a box? */
+export const mayBeKept = KEPT;
 
 /** `mergeCtx` with the phrase elements kept: they count as styled by a rule. */
 export function keepingPhrases(mergeCtx) {
-  return { ...mergeCtx, styledTags: { has: (tag) => isPhrase(tag) || (mergeCtx.styledTags?.has(tag) ?? false) } };
+  return { ...mergeCtx, styledTags: { has: (tag) => KEPT(tag) || (mergeCtx.styledTags?.has(tag) ?? false) } };
 }

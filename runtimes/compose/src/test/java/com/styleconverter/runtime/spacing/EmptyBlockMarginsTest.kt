@@ -141,7 +141,7 @@ class EmptyBlockMarginsTest {
         while (dir != null && !File(dir, anchor).exists()) dir = dir.parentFile
         val source = File(requireNotNull(dir), anchor).readText()
         assertTrue(Regex(
-            """\?: collapsePlan\?\.perChild\?\.getOrNull\(index\)\s*(//[^\n]*\s*)*""" +
+            """\?: collapsePlan\?\.override\(index\)\s*(//[^\n]*\s*)*""" +
                 """\?: com\.styleconverter\.runtime\.spacing\.EmptyBlockMargins\s*""" +
                 """\.override\(child, component, LocalWptCaptureMode\.current,\s*com\.styleconverter\.runtime\.spacing\.EmptyBlockMargins\.LocalTaken\.current\)"""
         ).containsMatchIn(source))

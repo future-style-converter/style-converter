@@ -223,4 +223,7 @@ object ShadowApplier {
     internal fun blurMaskRadius(cssBlurPx: Float): Float =
         (((cssBlurPx / 2f) - 0.5f) / 0.57735f).coerceAtLeast(0f)
 
+    /** The way back from [blurMaskRadius], for a radius above 0. */
+    internal fun cssBlur(maskRadius: Float): Float = (maskRadius * 0.57735f + 0.5f) * 2f
+
 }

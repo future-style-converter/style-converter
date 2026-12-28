@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.FontFeatureSettingsProperty
 import app.parsing.css.properties.longhands.PropertyParser
@@ -33,7 +34,7 @@ object FontFeatureSettingsPropertyParser : PropertyParser {
             val tokens = part.split(Regex("\\s+"))
             if (tokens.isEmpty()) continue
 
-            val tag = tokens[0].removeSurrounding("\"").removeSurrounding("'")
+            val tag = CssStringParser.valueOf(tokens[0])
             if (tag.length != 4) {
                 // Fall back to Raw for unparseable values
                 return FontFeatureSettingsProperty(FontFeatureSettingsProperty.FeatureSettings.Raw(trimmed))

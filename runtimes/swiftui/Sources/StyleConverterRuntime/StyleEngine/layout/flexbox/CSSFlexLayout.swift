@@ -179,7 +179,8 @@ enum CSSFlexMath {
         // No percent claim, or nothing definite to resolve it against.
         guard let pct = claim.basisPercent,
               let a = available, a.isFinite else { return nil }
-        return a * pct / 100
+        // Never below zero (css-values-4 §10.12).
+        return max(0, a * pct / 100 + claim.basisExtraPx)
     }
 
     /// Wave 52 (lane L10) — the extent between a resolved percent basis
@@ -202,12 +203,16 @@ enum CSSFlexMath {
     /// axis: the frame extra when the basis is a resolved percent, plus
     /// the negative start + end margins (§9.2 step 3, outer hypothetical).
     /// `measured`: the basis is the item's own frame, which is short already
-    /// by its negative top and bottom margins (MarginApplier).
+    /// by its negative top and bottom margins (MarginApplier). `sidesMeasured`: with browser rules by the side ones,
+    /// too, once the right one is negative; a left one alone moves the box and leaves its frame as wide as it was.
     static func outer(_ claim: ItemPlacement.FlexClaim,
-                      horizontal: Bool, percentResolved: Bool, measured: Bool = false) -> CGFloat {
+                      horizontal: Bool, percentResolved: Bool, measured: Bool = false,
+                      sidesMeasured: Bool = false) -> CGFloat {
         // Negative margins on the two main-axis sides (each ≤ 0).
         let m = claim.negativeMargins
-        let neg = horizontal ? m.left + m.right : (measured ? 0 : m.top + m.bottom)
+        let isShort = measured && (!horizontal || sidesMeasured && m.right < 0)
+        let sides = horizontal ? m.left + m.right : m.top + m.bottom
+        let neg = isShort ? 0 : sides
         // Box extras only for the percent arm — the px and intrinsic arms
         // keep their pre-wave-52 frame-unit treatment (no carrier moves).
         guard percentResolved else { return neg }
@@ -283,6 +288,8 @@ struct CSSFlexLayout: Layout {
     /// is free space for auto margins (FlexAutoMargins).
     var leastMain: CGFloat? = nil
     var leastCross: CGFloat? = nil
+    /// Wave 60: such a minimum is the size of the box when its content is smaller (LeastSize).
+    var leastIsSize = false
 
     /// Split a size into (main, cross) per our axis.
     private func mc(_ s: CGSize) -> (main: CGFloat, cross: CGFloat) {
@@ -352,7 +359,8 @@ struct CSSFlexLayout: Layout {
                                 // Box extras + negative margins (M2).
                                 outer: CSSFlexMath.outer(claim, horizontal: axis == .horizontal,
                                                          percentResolved: pct != nil,
-                                                         measured: claim.basisPx == nil && pct == nil)))
+                                                         measured: claim.basisPx == nil && pct == nil,
+                                                         sidesMeasured: leastIsSize)))
             let a = CSSFlexMath.resolvedAlign(self: claim.alignSelf, items: alignItems)
             aligns.append(a)
             // §8.3: stretch only stretches items with an auto cross size.
@@ -371,21 +379,23 @@ struct CSSFlexLayout: Layout {
         }
 
         // Main-axis resolution (§9.7) + justify offsets (§8.2).
-        let flexed = CSSFlexMath.mainSizes(items: inputs, available: available, gap: gap)
+        // Wave 60: with a minimum the items do not fill, that minimum is what they flex and stand in.
+        let room = available ?? (leastIsSize ? LeastSize.room(leastMain, content: LeastSize.length(inputs, gap: gap)) : nil)
+        let flexed = CSSFlexMath.mainSizes(items: inputs, available: room, gap: gap)
         // Wave 52: the frame each subview is proposed/placed at = flexed
         // size + its box extras (identity when no percent basis resolved).
         let sizes = zip(flexed, frameExtra).map { $0 + $1 }
         // Offsets advance by flexed + outer (box extras + negative margins).
         let outers = inputs.map(\.outer)
         let autoOffsets = FlexAutoMargins.mainOffsets(sizes: flexed, outers: outers, ends: autoMain,
-                                                      available: available ?? leastMain, gap: gap)
+                                                      available: room ?? leastMain, gap: gap)
         let offsets = autoOffsets
-            ?? CSSFlexMath.mainOffsets(sizes: flexed, available: available,
+            ?? CSSFlexMath.mainOffsets(sizes: flexed, available: room,
                                        gap: gap, justify: justify, outers: outers)
         // Hug size of an indefinite container: the OUTER sizes + gaps,
         // floored at 0 (a large negative margin cannot make it negative).
         // Auto margins that shared out the minimum's space have used all of it.
-        let filled: CGFloat? = autoOffsets == nil ? available : (available ?? leastMain)
+        let filled: CGFloat? = autoOffsets == nil ? room : (room ?? leastMain)
         let totalMain = filled
             ?? max(0, zip(flexed, outers).reduce(0) { $0 + $1.0 + $1.1 }
                        + gap * CGFloat(max(0, flexed.count - 1)))
@@ -409,7 +419,8 @@ struct CSSFlexLayout: Layout {
         let lineCross: CGFloat = {
             if definiteCross, let c = pCross, c.isFinite { return c }
             let content = CSSFlexBaseline.lineCross(crossSizes, shifts: shifts)
-            guard let least = leastCross, autoCross.contains(where: { $0.count > 0 }) else { return content }
+            // Wave 60: the line of a one-line box is no shorter than the box's minimum (§9.4 step 8).
+            guard let least = leastCross, leastIsSize || autoCross.contains(where: { $0.count > 0 }) else { return content }
             return max(content, least)
         }()
         return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain, shifts, autoCross)

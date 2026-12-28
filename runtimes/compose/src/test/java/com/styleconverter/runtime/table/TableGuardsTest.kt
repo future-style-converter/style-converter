@@ -141,7 +141,8 @@ class TableGuardsTest {
         val width = """{"type":"Width","data":{"type":"length","px":50}}"""
         for (tag in listOf("img", "input", "button", "progress")) {
             val cell = TableContentsFixup.resolve(looseBlock(part("x", "d", tag, width))).children!![0].children!![0]
-            assertEquals(tag, cell.children!![0].children!![0]._tag)
+            // Wave 60: a field or a button with a width of its own is a box in the native frame (NativeFrame).
+            assertEquals(if (tag == "input" || tag == "button") "div" else tag, cell.children!![0].children!![0]._tag)
         }
         val inline = looseBlock(part("x", "d", null, """{"type":"Display","data":"INLINE_BLOCK"}"""))
         assertEquals("d", TableContentsFixup.resolve(inline).children!![0].children!![0].children!![0].id)

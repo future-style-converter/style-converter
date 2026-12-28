@@ -34,6 +34,7 @@ import com.styleconverter.runtime.layout.grid.GridRenderer
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.scrolling.LineClampCap
+import com.styleconverter.runtime.typography.inPixels
 import com.styleconverter.runtime.typography.inline.resolveCapPx
 import com.styleconverter.runtime.StyleApplier
 import com.styleconverter.runtime.sizing.openHeightOverflow
@@ -514,7 +515,7 @@ object ComponentRenderer {
         // collapses like them; without this css-images/gradient/
         // gradient-powerless-hue-* stacked 10px margins to 72px rows for 62.
         if (ListStyleExtractor.uaMarkerDefault(tag) != null &&
-            !inOrder.all { it._tag?.lowercase() == "li" && !liKeepsItsMarker(it) }
+            !inOrder.all { it._tag?.lowercase() == "li" && (!liKeepsItsMarker(it) || uaBlockMargins && isPlainItem(it, component)) }
         ) return CollapsePlanResult(null, null)
         // B6: the plan is computed ONCE from base properties, but selector
         // (hover/focus) and media buckets re-style live — a bucket that can
@@ -530,6 +531,9 @@ object ComponentRenderer {
         // Per-child bails B1-B5 + B9 (container-level: ONE ineligible child
         // kills the whole plan — partial collapse would render geometry
         // neither engine produces).
+        // Wave 60: on a page the plan is made pair by pair (BlockMarginRun); what follows is
+        // the plan of a document outside one, as it was.
+        if (uaBlockMargins) return pageCollapsePlan(component, textAt, above)
         val emptyBoxes = com.styleconverter.runtime.spacing.EmptyBlockMargins
         val empty = emptyBoxes.among(inOrder, component, enabled = uaBlockMargins && textAt.isEmpty())
         for ((at, child) in inOrder.withIndex()) {
@@ -700,6 +704,26 @@ object ComponentRenderer {
     // CSS2 §8.3.1 requires "min-height of zero, and zero or auto computed
     // height" for a box's own top/bottom margins to be adjoining — any of
     // these declared means the box has (or floors) a height.
+    /** Wave 60 — the plan of a container on a page: which edges are open, then BlockMarginRun. */
+    private fun pageCollapsePlan(
+        component: IRComponent, text: Set<Int>, above: com.styleconverter.runtime.spacing.UaBlockEdgeContext,
+    ): CollapsePlanResult {
+        // A formatting context of its own keeps its children's margins inside (CSS 2.1
+        // §9.4.1), and so does, here, a container whose own margin cannot be read.
+        val floats = component.properties.any {
+            it.type == "Float" && ValueExtractors.extractKeyword(it.data)?.uppercase() != "NONE" }
+        val own = above.edges(component, enabled = true)
+        val gates = if (floats || isInlineBlock(component) || own == null)
+            com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
+            else com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(component.properties.map { it.type to it.data })
+        val answer = com.styleconverter.runtime.spacing.BlockMarginRun.plan(component, text,
+            own ?: com.styleconverter.runtime.spacing.CollapsedMargin(0f, 0f), gates, above.inside(component))
+        return CollapsePlanResult(answer.plan, answer.refusal)
+    }
+
+    /** Wave 60 — does [box] stack its children as blocks, so that it has a collapse plan? */
+    internal fun stacksBlocks(box: IRComponent): Boolean = extractDisplayConfig(box.properties).type == DisplayType.BLOCK
+
     private val SELF_COLLAPSE_HEIGHT_TYPES =
         setOf("Height", "BlockSize", "MinHeight", "MinBlockSize")
 
@@ -870,26 +894,16 @@ object ComponentRenderer {
      * shadow the inherited entry (before this fix the keyword blocked
      * the fold, extractColor yielded nothing, and the element fell to
      * the default ink — accent-color-parent-currentcolor's checkbox has
-     * `color: unset` and must resolve red through the parent). Scoped to
-     * `Color` only: it is the one keyword shape the corpus exercises,
-     * and wider global-keyword emulation stays out of this merge.
+     * `color: unset` and must resolve red through the parent). Wave 60:
+     * every inherited property, not the colour alone (`font: inherit` on a
+     * link kept the parent's `line-height: 1.5` from it).
      */
     internal fun mergeInherited(
         own: List<IRProperty>,
         inherited: List<IRProperty>
     ): List<IRProperty> {
         if (inherited.isEmpty()) return own
-        // Drop own inherit-taking Color keywords so the ancestor value
-        // flows in (they carry no paintable data of their own — the wire
-        // shape is {"original":"unset"|"inherit"} with no srgb payload).
-        val effectiveOwn = own.filterNot { p ->
-            p.type == "Color" &&
-                ((p.data as? JsonObject)?.let { d ->
-                    d["srgb"] == null &&
-                        ((d["original"] as? JsonPrimitive)?.contentOrNull
-                            ?.lowercase() in setOf("unset", "inherit"))
-                } == true)
-        }
+        val effectiveOwn = if (own.none(InheritKeyword::takes)) own else own.filterNot(InheritKeyword::takes)
         val declaredTypes = effectiveOwn.mapTo(HashSet()) { it.type }
         return inherited.filter { it.type !in declaredTypes } + effectiveOwn
     }
@@ -908,7 +922,8 @@ object ComponentRenderer {
     fun RenderComponent(component: IRComponent, itemModifier: Modifier = Modifier) {
         // Wave 58 (L48) — borders snap to this screen's pixels; before anything reads a border width.
         com.styleconverter.runtime.borders.sides.BorderPixelSnap.bind(
-            androidx.compose.ui.platform.LocalDensity.current.density, LocalWptCaptureMode.current)
+            androidx.compose.ui.platform.LocalDensity.current.density, LocalWptCaptureMode.current,
+            device = com.styleconverter.runtime.page.LocalStylePageMetrics.current == com.styleconverter.runtime.page.StylePageMetrics.DEVICE)
         // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
         // legend cut into the top border. FieldsetBox rewrites the element,
         // FieldsetFrame draws the part it generates; all others pass through.
@@ -1136,7 +1151,7 @@ object ComponentRenderer {
             com.styleconverter.runtime.content.PseudoBoxFold.resolve(
                 pseudoTextFold.component
             // Wave 58 (L7 U6) — first of all, a table gets the rows and cells it lacks.
-            ).let { if (tableRulesActive) com.styleconverter.runtime.table.TableContentsFixup.resolve(it) else it }.let { folded ->
+            ).let { if (tableRulesActive) com.styleconverter.runtime.table.EmptyCellsHide.applied(com.styleconverter.runtime.table.TableContentsFixup.resolve(it)) else it }.let { folded ->
                 // Wave 56 (L14 U2) — §17.6.2: half of a collapsing table's own
                 // border lies inside its width. Same instance for all others.
                 // (L14 U3) — §17.2.1: table parts without a table get one.
@@ -1321,7 +1336,7 @@ object ComponentRenderer {
             allReset.own,
             listUaProperties,
             standsDown = com.styleconverter.runtime.typography.UAHeadingFoldGate
-                .standsDown(component, listUaProperties),
+                .standsDown(component, listUaProperties, onAPage = LocalWptComposedMode.current),
         )
         // Wave 55 (lane L4, U1-android) - the THIRD tag-keyed UA step: an
         // OUT-OF-FLOW h1…h6 takes its UA `margin-block` (HTML §15.3, .67em
@@ -1380,7 +1395,8 @@ object ComponentRenderer {
         // the historical LocalConfiguration basis, verbatim.
         val composedViewport = LocalComposedViewport.current
         val dynCtx = com.styleconverter.runtime.core.variables.DynamicValueResolver.Context(
-            containingBlockWidthPx = containingBlock.widthPx,
+            keepsRepeatedTracks = LocalWptComposedMode.current,
+            containingBlockWidthPx = containingBlock.widthPx ?: containingBlock.lineWidthPx,
             containingBlockHeightPx = containingBlock.heightPx,
             viewportWidthPx = composedViewport?.widthPx
                 ?: configuration.screenWidthDp.toFloat(),
@@ -1415,7 +1431,8 @@ object ComponentRenderer {
         // Wave 59 (L5 U1): `line-height: normal` of `system-ui` is the system font's.
         val transitionedProperties = com.styleconverter.runtime.animations.TransitionDriver
             .apply(com.styleconverter.runtime.typography.SystemUiLine
-                .apply(dynResolution.properties, LocalWptCaptureMode.current), component.id)
+                .apply(dynResolution.properties, LocalWptCaptureMode.current,
+                    com.styleconverter.runtime.typography.SystemUiLine.font()), component.id)
         // 2. Keyframe animations (§1–§3): overlay the interpolated wire-
         //    keyframe values for the current clock (live frame loop, or the
         //    CAPTURE_ANIMATION_TIME forced instant, §5) BEFORE extraction —
@@ -1507,7 +1524,9 @@ object ComponentRenderer {
                     com.styleconverter.runtime.layout.position.AbsposAutoMargin
                         .inject(stretched, absposCb)
                 } else pctResolved
-            } else animatedProperties).let {
+            } else if (LocalWptComposedMode.current && !LocalSelfAlignmentHandled.current)
+                com.styleconverter.runtime.layout.LineWidth.shareBesideMargins(animatedProperties, containingBlock)
+            else animatedProperties).let {
                 // Wave 58 (L30 U1) — a ratio box with padding, or with content
                 // larger than its ratio size (css-sizing-4 §4).
                 com.styleconverter.runtime.sizing.RatioUsedSize.inject(it, component, wptCaptureModeForStretch)
@@ -1645,8 +1664,22 @@ object ComponentRenderer {
         // Wave 58 (L32 U1): an inline box is not transformable (css-transforms-1 §2).
         val transformable = com.styleconverter.runtime.transforms.InlineNotTransformable.strip(component, effectiveProperties)
         // Wave 58 (L14 U5) — an inline box's background is painted by its text, line by line.
-        val ownPaint = if (InlineBoxFragments.of(component, LocalWptCaptureMode.current) == null) transformable
+        val drawnPaint = if (InlineBoxFragments.of(component, LocalWptCaptureMode.current) == null) transformable
             else InlineBoxFragments.withoutOwnPaint(transformable)
+        // Wave 60 — how this box gets its width on the composed page (KnownWidth).
+        val widthKind = com.styleconverter.runtime.layout.KnownWidth.kind(component, effectiveProperties,
+            composed = LocalWptComposedMode.current && !LocalVerticalFlowScope.current &&
+                !com.styleconverter.runtime.layout.KnownWidth.InColumns.current,
+            isItem = LocalSelfAlignmentHandled.current,
+            mounted = com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalMounted.current == component.id)
+        val fillsLine = widthKind == com.styleconverter.runtime.layout.KnownWidth.Kind.FILLS
+        // An `auto` side margin of a block that fills is 0; BlockFillMaxWidth places the box.
+        // A table as wide as its content still stands where its `auto` margins say (KnownWidth.tableSide).
+        val tableSide = if (widthKind != com.styleconverter.runtime.layout.KnownWidth.Kind.UNKNOWN &&
+            !com.styleconverter.runtime.widgets.ButtonContent.hugs(effectiveProperties)) null
+            else com.styleconverter.runtime.layout.KnownWidth.tableSide(component, effectiveProperties,
+                composed = LocalWptComposedMode.current, isItem = LocalSelfAlignmentHandled.current)
+        val ownPaint = if (fillsLine || tableSide != null) com.styleconverter.runtime.layout.KnownWidth.withoutAutoSides(drawnPaint) else drawnPaint
         // Wave 58 (L32 U2) — the parent's `perspective` and what this element
         // gives its own children (css-transforms-2 §8); kept across
         // recompositions because it holds the placed border box.
@@ -1815,6 +1848,17 @@ object ComponentRenderer {
                     !isShrinkToFitTable && !LocalSelfAlignmentHandled.current)
                     Modifier.fillMaxHeight()
                 else Modifier
+            } else if (widthKind == com.styleconverter.runtime.layout.KnownWidth.Kind.SHRINKS) {
+                // Wave 60: an item, an inline-block or a control is as wide as its content.
+                (if (tableSide != null) com.styleconverter.runtime.layout.KnownWidth.standsAt(tableSide) else Modifier)
+                    .then(com.styleconverter.runtime.sizing.BlockFillMaxWidth.share(propertyPairs)).then(com.styleconverter.runtime.layout.KnownWidth.shrinkToFit)
+            } else if (fillsLine) {
+                com.styleconverter.runtime.sizing.BlockFillMaxWidth
+                    .modifier(propertyPairs, com.styleconverter.runtime.layout.KnownWidth.autoSide(effectiveProperties,
+                        rtl = if (effectiveProperties.any { it.type == "Direction" }) TextStyleApplier.extractDirection(effectiveProperties) == TextStyleApplier.DirectionMode.RTL
+                            else LocalLayoutDirection.current == LayoutDirection.Rtl)).fillMaxWidth()
+            } else if (tableSide != null) {
+                com.styleconverter.runtime.layout.KnownWidth.standsAt(tableSide)
             } else if (composedWpt && !hasExplicitWidth && !hasAspectRatio && !isOutOfFlow &&
                 !isShrinkToFitTable && !LocalSelfAlignmentHandled.current &&
                 // Wave-50 lane B2 — CSS 2.1 §10.3.9. The fill above emulates
@@ -1875,7 +1919,7 @@ object ComponentRenderer {
             // BackgroundColor (applied inside baseModifier) paints across the
             // full stretched width; a no-op (Modifier) on every non-composed
             // path and for explicit-width components.
-            .then(blockFlowWidth).then(baseModifier).then(
+            .then(blockFlowWidth).then(com.styleconverter.runtime.table.CaptionWidth.modifier(component)).then(baseModifier).then(
             // BORDER-BOX floor: web's 50/30px minimum constrains the whole
             // card (box-sizing: border-box), so the content-box minimum
             // Compose enforces here (inside the padding-last chain) must be
@@ -1955,8 +1999,9 @@ object ComponentRenderer {
                         .LocalPositionedAncestorAtMulticol.current != null)
             ) Modifier.openHeightOverflow() else Modifier)
 
+        val onThePage = LocalWptComposedMode.current
         val displayConfig = try {
-            extractDisplayConfig(flowProperties)
+            extractDisplayConfig(flowProperties, onThePage)
         } catch (e: Exception) {
             DisplayConfig(DisplayType.BLOCK, FlexDirection.ROW, JustifyContent.FLEX_START, AlignItems.STRETCH, AlignContent.STRETCH, FlexWrap.NOWRAP, 0.dp, 0.dp)
         }.let { cfg ->
@@ -2161,7 +2206,9 @@ object ComponentRenderer {
         }
 
         // Apply container query wrapper if needed
-        val containerWrappedContent: @Composable () -> Unit = if (containerConfig?.hasContainerQuery == true) {
+        // On a page the rules are settled already and nothing reads the container; the wrapper would only
+        // take the width from an item its line has sized. Its units are ComputedLengths'.
+        val containerWrappedContent: @Composable () -> Unit = if (containerConfig?.hasContainerQuery == true && !LocalWptComposedMode.current) {
             {
                 ContainerQueryApplier.QueryContainer(
                     config = containerConfig,
@@ -2236,8 +2283,9 @@ object ComponentRenderer {
         // The containing block THIS component establishes for its children:
         // its resolved content box (width channel, CSS 2.1 §10.1). Unknown
         // axes stay null — resolution then leaves child % values untouched.
+        val composedForLine = LocalWptComposedMode.current
         val childContainingBlock = androidx.compose.runtime.remember(
-            effectiveProperties, containingBlock, component.children, wptCaptureModeForStretch,
+            effectiveProperties, containingBlock, component.children, wptCaptureModeForStretch, widthKind, composedViewport,
         ) {
             // Wave 54 (L4 CBB-android, re-landed in wave 55): under the WPT capture an
             // unset box-sizing is drawn content-box, so the block published
@@ -2256,6 +2304,9 @@ object ComponentRenderer {
                     if (!wptCaptureModeForStretch) block else com.styleconverter.runtime.layout.position
                         .AbsposChContainingBlock.filling(block, effectiveProperties)
                 }
+                // Wave 60, round 3: the width of a block that fills, for percentages and calc() below it.
+                .let { block -> if (composedForLine) com.styleconverter.runtime.layout.LineWidth
+                    .publish(block, component, effectiveProperties, widthKind, containingBlock, composedViewport?.widthPx) else block }
             // Wave-33 lane C — the auto-height ABSPOS fallback. When the
             // declared channel above found no block size (this box's height
             // is `auto`), evaluate CSS 2.2 §10.6.3 statically over the
@@ -2437,6 +2488,12 @@ object ComponentRenderer {
                 com.styleconverter.runtime.spacing.BlockMarginCollapse
                     .LocalCollapsedMargin provides null,
                 com.styleconverter.runtime.spacing.EmptyBlockMargins.LocalTaken provides collapsedMargin,
+                // Wave 60: only the item itself is sized by its flex or grid container; the
+                // blocks inside it fill it (android-item-flag-leaks).
+                LocalSelfAlignmentHandled provides (LocalSelfAlignmentHandled.current &&
+                    (!LocalWptComposedMode.current || com.styleconverter.runtime.layout.KnownWidth.InColumns.current)),
+                com.styleconverter.runtime.layout.KnownWidth.Local provides
+                    (widthKind != com.styleconverter.runtime.layout.KnownWidth.Kind.UNKNOWN),
                 LocalBlockCollapsePlan provides null,
                 // Wave-17: publish the positioned-ancestor flag for the
                 // whole subtree (see childHasPositionedAncestor above) so
@@ -2496,7 +2553,8 @@ object ComponentRenderer {
             blockJustifySelf == JustifySelf.END ||
                 blockJustifySelf == JustifySelf.FLEX_END ||
                 blockJustifySelf == JustifySelf.RIGHT -> Alignment.TopEnd
-            else -> autoMarginAlignment(effectiveProperties)
+            else -> autoMarginAlignment(effectiveProperties, rtl = (if (direction == TextStyleApplier.DirectionMode.RTL) layoutDirection
+                    else LocalLayoutDirection.current) == LayoutDirection.Rtl)
                 // CSS 2.1 §9.5: `float: right` (and its logical alias
                 // `inline-end` in our LTR-normalized engine) shifts the box
                 // to the RIGHT edge of its containing block. Compose has no
@@ -2577,6 +2635,32 @@ object ComponentRenderer {
             // display: none — suppress rendering entirely.
             return
         }
+        // Wave 60: absolute children stand on the finished box (AbsoluteLayer); the rest is laid out without them.
+        val layer = if (!LocalWptComposedMode.current || !com.styleconverter.runtime.layout.KnownWidth.Local.current) null
+            else androidx.compose.runtime.remember(component) { com.styleconverter.runtime.layout.position.AbsoluteLayer.split(component) }
+        if (layer != null) {
+            if (layer.above.isEmpty()) {
+                RenderComponentContent(layer.flow, modifier, displayConfig, textColor, engineDecision, flexDecision)
+                return
+            }
+            com.styleconverter.runtime.layout.position.AbsoluteLayer.Render(layer, modifier) {
+                Box(propagateMinConstraints = true) {
+                    RenderComponentContent(layer.flow, Modifier, displayConfig, textColor, engineDecision, flexDecision)
+                }
+                layer.above.forEach { mount ->
+                    CompositionLocalProvider(com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalMounted provides mount.child.id) {
+                        Box(propagateMinConstraints = true) { RenderComponent(mount.child, absposPaintOrder(mount.child)) }
+                    }
+                }
+            }
+            return
+        }
+        // Wave 60, round 10: what a button holds stands in the middle of its height.
+        if (com.styleconverter.runtime.widgets.ButtonContent.isMarked(component)) {
+            val content = androidx.compose.runtime.remember(component) { com.styleconverter.runtime.widgets.ButtonContent.unmarked(component) }
+            RenderComponentContent(content, modifier.then(com.styleconverter.runtime.widgets.ButtonContent.around(component)), displayConfig, textColor, engineDecision, flexDecision)
+            return
+        }
         // Wave 58 (L4): a multicol container whose boxes are known to the pixel
         // is drawn by a fragmentation plan; null for every other component.
         val boxFlow = com.styleconverter.runtime.columns.MulticolBoxFlowLayout
@@ -2606,7 +2690,9 @@ object ComponentRenderer {
         val gridRows = com.styleconverter.runtime.columns.MulticolGridRows.remembered(component, LocalWptCaptureMode.current)
         if (gridRows != null) {
             com.styleconverter.runtime.columns.MulticolGridRows.Render(component, modifier) {
-                RenderContent(component.copy(children = gridRows), textColor, displayConfig)
+                CompositionLocalProvider(com.styleconverter.runtime.layout.KnownWidth.InColumns provides true) {
+                    RenderContent(component.copy(children = gridRows), textColor, displayConfig)
+                }
             }
             return
         }
@@ -2641,6 +2727,9 @@ object ComponentRenderer {
             }
             return
         }
+        // Wave 60: a flex container whose size the layout gives (FlexFlowLayout).
+        if (com.styleconverter.runtime.layout.flexbox.FlexFlowContainer
+                .render(component, modifier, displayConfig.columnGap, displayConfig.rowGap)) return
         if (flexDecision != null &&
             engineDecision.kind == com.styleconverter.runtime.layout.ContainerKind.Flex
         ) {
@@ -3192,14 +3281,23 @@ object ComponentRenderer {
                 // Wave 58 (L3 U3): cut by an outer column edge, the columns come in
                 // rows; and this container tells the ones inside where it cuts them.
                 val nestedRows = com.styleconverter.runtime.columns.MulticolNestedRows
+                // Wave 60, round 3: text and boxes that run down the columns (MulticolLinesDown).
+                val composedColumns = LocalWptComposedMode.current && !com.styleconverter.runtime.layout.KnownWidth.InColumns.current
+                val linesDown = androidx.compose.runtime.remember(multicolComponent, composedColumns) {
+                    if (composedColumns && multicolContent.overflowing.isEmpty()) com.styleconverter.runtime.columns.MulticolLinesDown.flow(multicolComponent) else null }
                 CompositionLocalProvider(
                     nestedRows.LocalInput provides
                         nestedRows.inputFor(multicolComponent, nestedRows.LocalCuts.current[component.id]),
                     nestedRows.LocalCuts provides nestedRows.cutsOf(multicolComponent),
+                    com.styleconverter.runtime.layout.KnownWidth.InColumns provides (com.styleconverter.runtime.layout.KnownWidth.InColumns.current ||
+                        linesDown == null && !com.styleconverter.runtime.columns.MulticolWholeBoxes.holds(multicolComponent.children.orEmpty())),
                 ) {
                 MultiColumnApplier.MultiColumnLayout(
                     config = com.styleconverter.runtime.columns.MulticolCaptureContent
-                        .withNormalGap(columnConfig, component, multicolCapture),
+                        .withNormalGap(columnConfig, component, multicolCapture)
+                        // Wave 60 (U12): boxes that may not be cut fill the columns in order.
+                        .copy(linesDown = linesDown, wholeBoxes = LocalWptComposedMode.current &&
+                            com.styleconverter.runtime.columns.MulticolWholeBoxes.holds(multicolComponent.children.orEmpty())),
                     modifier = modifier,
                     // Wave-21 lane MULTICOL wiring hook (the only renderer
                     // change): per-child spanner/abspos/flow roles plus the
@@ -3489,7 +3587,8 @@ object ComponentRenderer {
                         // container never matches and keeps its band
                         // byte-identically without any reset plumbing.
                         val suppressBand = com.styleconverter.runtime.spacing
-                            .BlockMarginCollapse.suppressesHoistBand(
+                            .EmptyBlockMargins.LocalTaken.current?.ownsBands == true ||
+                            com.styleconverter.runtime.spacing.BlockMarginCollapse.suppressesHoistBand(
                                 com.styleconverter.runtime.spacing.BlockMarginCollapse
                                     .LocalHoistBandSuppressedFor.current,
                                 component.id,
@@ -3761,6 +3860,9 @@ object ComponentRenderer {
                         com.styleconverter.runtime.widgets.UAWidgets.Render(spec, box)
                         return
                     }
+                // Wave 60, round 8: a slider or a bar with a width is drawn in it, not cut at it.
+                val ownBox = com.styleconverter.runtime.layout.UAWidgetIntrinsics.ownWidth(atomKindOf(component), component.properties)
+                    ?.let { it.toFloat() to com.styleconverter.runtime.widgets.UAWidgetsGeometry.intrinsicSize(spec) { 0f }.second }
                 // Wave-38 lane N1 — the BLOCK-context line box. A widget
                 // packed into an inline atom RUN is already placed against
                 // its row baseline by InlineFlowLayout, so it paints flush;
@@ -3771,8 +3873,20 @@ object ComponentRenderer {
                 val lead =
                     if (com.styleconverter.runtime.layout.LocalInlineAtomRunMember.current) null
                     else com.styleconverter.runtime.widgets.UAWidgetsResolve.blockLead(component)
-                if (lead == null) {
-                    com.styleconverter.runtime.widgets.UAWidgets.Render(spec)
+                // Wave 60, round 3: `input { width: 100% }` widens a checkbox's box; the mark stays in its middle.
+                val centres = LocalWptComposedMode.current && hasDefiniteSize(component.properties, widthAxis = true) &&
+                    (spec.kind == com.styleconverter.runtime.widgets.UAWidgetsGeometry.Kind.CHECKBOX || spec.kind == com.styleconverter.runtime.widgets.UAWidgetsGeometry.Kind.RADIO)
+                val scale = com.styleconverter.runtime.widgets.CheckSize.scale(spec.kind, component.properties)
+                if (scale != null && LocalWptComposedMode.current) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { com.styleconverter.runtime.widgets.UAWidgets.Render(spec, scale = scale) }
+                } else if (LocalWptComposedMode.current && scale == null && component.properties.any { it.type == "FlexGrow" } &&
+                    (spec.kind == com.styleconverter.runtime.widgets.UAWidgetsGeometry.Kind.CHECKBOX || spec.kind == com.styleconverter.runtime.widgets.UAWidgetsGeometry.Kind.RADIO)) {
+                    // An item that takes the row's room: the box is wide, the mark is not.
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { com.styleconverter.runtime.widgets.UAWidgets.Render(spec) }
+                } else if (centres) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { com.styleconverter.runtime.widgets.UAWidgets.Render(spec) }
+                } else if (lead == null) {
+                    com.styleconverter.runtime.widgets.UAWidgets.Render(spec, ownBox)
                 } else {
                     // Padding OUTSIDE the replica and INSIDE the component
                     // box: the widget's own background/border (which the
@@ -3780,7 +3894,7 @@ object ComponentRenderer {
                     // geometry, while the block advance grows to the line
                     // box height. CSS px == dp at the capture density.
                     Box(Modifier.padding(start = lead.startPx.dp, top = lead.topPx.dp, bottom = lead.bottomPx.dp)) {
-                        com.styleconverter.runtime.widgets.UAWidgets.Render(spec)
+                        com.styleconverter.runtime.widgets.UAWidgets.Render(spec, ownBox)
                     }
                 }
                 return
@@ -3855,36 +3969,7 @@ object ComponentRenderer {
             // text resolved the same declaration against the real
             // inherited base, so marker and item disagreed — exactly the
             // divergence this lane set out to remove.
-            val inheritedMarkerFontSizeSp =
-                com.styleconverter.runtime.core.variables.DynamicValueResolver
-                    .fontSizePxOf(LocalInheritedProperties.current)
-            val inheritedMarkerTextStyle = runCatching {
-                TextStyleApplier.extractTextStyle(
-                    component.properties, inheritedMarkerFontSizeSp)
-            }.getOrDefault(TextStyle()).let { base ->
-                // Wave 29 (lane MP) — the marker's LINE BOX, pinned to the
-                // same one [PlaceholderContent] gives the item's own text.
-                // Extraction leaves `lineHeight` Unspecified whenever no
-                // `line-height` was declared, and the marker `Text` was the
-                // only run in the runtime that then fell through to the
-                // resolved FACE's natural metrics instead of the three-state
-                // resolution every other run makes. A Row is as tall as its
-                // tallest child, so a marker box taller than the item's
-                // pinned box became the ROW's height: measured +2.75px on
-                // EVERY row of css3-counter-styles-007 (34px pitch vs web's
-                // 31–32 and iOS's 31), accumulating to a 920px capture
-                // against web's 885. See ListMarkerLineBox for the
-                // on-device isolation. Resolved HERE, beside the
-                // colour and the font, so both marker call sites below share
-                // one resolution and the CompositionLocals are read once.
-                base.copy(lineHeight = ListMarkerLineBox.resolve(
-                    declaredLineHeight = base.lineHeight,
-                    fontSize = base.fontSize,
-                    declaredNormal = com.styleconverter.runtime.typography
-                        .LineHeightNormal.isDeclaredNormal(component.properties),
-                    wptCapture = LocalWptCaptureMode.current,
-                    composedWpt = LocalWptComposedMode.current))
-            }
+            val inheritedMarkerTextStyle = lineStyle(component)
             // ── Wave 32 (lane R): the inline anonymous-run box ──────────────
             //
             // `meta.runs` is the component's inline content in DOCUMENT order
@@ -3906,11 +3991,25 @@ object ComponentRenderer {
             // (leading text, then children) EXACTLY, so nothing is lost or
             // painted twice; what is lost is the ordering fix, and the
             // fixture still carries `_runs` for the platforms that read it.
+            // Wave 60: is the whole content of this block one paragraph (U5)?
+            val foldsWhole = LocalWptComposedMode.current && !com.styleconverter.runtime.layout.KnownWidth.InColumns.current && !component.runs.isNullOrEmpty() &&
+                androidx.compose.runtime.remember(component) {
+                    com.styleconverter.runtime.core.ir.AnonymousLine.folds(
+                        component.children, component.runs, component.properties, component.lang)
+                }
+            // Wave 60 (floats): beside a float the lines of this block are FloatFlow's, whatever else could pack them.
+            val besideFloats = com.styleconverter.runtime.layout.LocalFloatBand.current?.let { it.id == component.id && it.beside } == true
+            // `Filed under [badge] [badge]`: the words and the boxes share lines (LinePieces).
+            val wordsAmongBoxes = LocalWptComposedMode.current && !foldsWhole && !component.runs.isNullOrEmpty() &&
+                androidx.compose.runtime.remember(component) { com.styleconverter.runtime.typography.inline.LinePieces.holdsWords(component) }
             val inlineRunPlan = run {
                 if (component.runs.isNullOrEmpty()) return@run null
+                if (besideFloats) InlineRunPlan.resolve(component.runs, component.children)?.let { return@run it }
                 // Lane P's branch: subviews are placed by the overlay/z-order
                 // walk, not this loop.
-                if (extractPositionType(component.properties) == PositionType.RELATIVE) return@run null
+                // Wave 60: relative position does not change the lines (CSS 2.1 §9.4.3), so a
+                // box that is one paragraph is drawn as one.
+                if (extractPositionType(component.properties) == PositionType.RELATIVE && !foldsWhole) return@run null
                 // The two packing layouts, recomputed here from the SAME pure
                 // functions the block branch calls below (both are cheap and
                 // side-effect-free), so the suppression decision above and the
@@ -3918,7 +4017,10 @@ object ComponentRenderer {
                 if (LocalWptCaptureMode.current) {
                     if (blockFloatSegments(component.children, component.properties, com.styleconverter.runtime.layout
                             .LocalFloatClearancePlan.current) != null) return@run null
-                    if (blockInlineAtomSegments(component.children) != null) return@run null
+                    // Wave 60: links that are words of a sentence belong to its paragraph.
+                    // So do words with buttons or badges between them: those rows have no place for the text.
+                    if (blockInlineAtomSegments(component.children) != null && !foldsWhole &&
+                        !wordsAmongBoxes) return@run null
                 }
                 // Wave 57 (L9 U7): the space between two blocks makes no line.
                 InlineRunPlan.resolve(component.runs, component.children)?.let {
@@ -4047,10 +4149,10 @@ object ComponentRenderer {
                     clearanceCovers = com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
                         ?.scopeIds?.contains(component.id) == true)
             else com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.OVERLAY
-            val isPositionedContainer =
+            val isPositionedContainer = !foldsWhole && !component.flowsAroundFloats && !besideFloats &&
                 (extractPositionType(component.properties) == PositionType.RELATIVE &&
                     stack != com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.FLOW) ||
-                    transformCbHostsOutOfFlowChild
+                    !foldsWhole && transformCbHostsOutOfFlowChild
 
             // Wave 58 (L33 U1): a relative box with a clearance plan has only
             // block children (FloatClearanceModel), so they stack below.
@@ -4148,7 +4250,8 @@ object ComponentRenderer {
                         } else if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
                             RenderAbsoluteChild(child, verticalFlowStart, outOfFlowIsFlat, component.properties)
-                        } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
+                        } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child) &&
+                        !(LocalWptComposedMode.current && isPlainItem(child, component))) {
                             // Wave 43 (lane V4): the marker numbers from the
                             // HTML ordinal plan, not the raw loop index —
                             // see the listOrdinals hoist above.
@@ -4211,7 +4314,8 @@ object ComponentRenderer {
                     // and the per-component inbox path keep their exact
                     // composition shape, not merely their pixels.
                     ProvidingRowPitch(rowPitchAccumulator) {
-                    if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
+                    if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child) &&
+                        !(LocalWptComposedMode.current && isPlainItem(child, component))) {
                         // Wave 43 (lane V4): same ordinal bridge as the
                         // positioned-container branch — one plan, two loops.
                         RenderListItemMarker(
@@ -4240,7 +4344,7 @@ object ComponentRenderer {
                                 top.toFloat(),
                                 (clearanceAdj.appliedBottomPx ?: 0.0).toFloat(),
                             )
-                        } ?: collapsePlan?.perChild?.getOrNull(index)
+                        } ?: collapsePlan?.override(index)
                             // Wave 56 (lane L12, U1): no plan for this child —
                             // an EMPTY block's own two margins still collapse
                             // with each other. Null for every other child.
@@ -4334,6 +4438,8 @@ object ComponentRenderer {
                     }
                     }
                 }
+                // Wave 60 (floats, S4) — a block that FloatFlowHost took, or a plain block beside its parent's floats.
+                if (FloatFlow(component, inheritedMarkerTextStyle, inheritedAwareTextColor, renderBlockChild)) return
                 // Wave 53 (lane L4) — CSS 2.1 §9.5 float AVOIDANCE, tried FIRST:
                 // k px floats then ONE in-flow BFC root (FloatAvoidPlan's
                 // gate G2–G8; G1 = this capture local). The floats place by
@@ -4384,7 +4490,7 @@ object ComponentRenderer {
                 // only consulted when no float plan exists, same capture
                 // gate; run-free containers fall through to the frozen loop.
                 val inlineSegments =
-                    if (LocalWptCaptureMode.current && floatSegments == null)
+                    if (LocalWptCaptureMode.current && floatSegments == null && !foldsWhole && !wordsAmongBoxes)
                         blockInlineAtomSegments(component.children, component.properties)
                             // Wave 56 (L15 U4) — a lone empty inline-block
                             // still stands on a §10.8.1 line box.
@@ -4444,6 +4550,16 @@ object ComponentRenderer {
                             renderBlockChild(i, component.children[i])
                         }
                     }
+                } else if (component.runs.isNullOrEmpty() && component._text.isNullOrBlank() &&
+                    // Wave 60, round 6: a field that is a box (StyledControl) is in no run of native controls; the line has both.
+                    BoxLines(component, displayConfig, inlineSegments != null && inlineSegments.none { it.indices.any { i -> val child = component.children[i]
+                        if (it.isRun) com.styleconverter.runtime.layout.BoxLine.hasOwnLetters(component) && com.styleconverter.runtime.layout.BoxLine.control(child) != null ||
+                            // The packing of atoms stands on one line of baselines; `top` is a place in the line box (§10.8.1).
+                            com.styleconverter.runtime.layout.BoxLine.hasOwnLetters(component) && com.styleconverter.runtime.layout.BoxLine.align(child) == com.styleconverter.runtime.layout.BoxLine.Align.TOP ||
+                            com.styleconverter.runtime.table.TableSpanGrid.percentage(child.properties.lastOrNull { p -> p.type == "Width" }) != null
+                        else com.styleconverter.runtime.spacing.InlineLevel.holds(child) } },
+                        inheritedMarkerTextStyle, renderBlockChild)) {
+                    // Wave 60 (U10): lines that hold boxes, drawn by BoxLineLayout.
                 } else if (inlineSegments != null) {
                     // Wave-20 W3 — inline atom runs (appearance-auto-001's
                     // widget rows): consecutive inline-level atoms pack
@@ -4467,8 +4583,10 @@ object ComponentRenderer {
                                 // resolves through the UA table as before.
                                 inlineBlockAtomSpec(component.children[i], component.properties)
                                     ?: com.styleconverter.runtime.layout.SoleInlineBlockStrut.spec(component)
-                                    ?: com.styleconverter.runtime.layout.UAWidgetIntrinsics
-                                        .spec(atomKindOf(component.children[i]))
+                                    ?: atomKindOf(component.children[i]).let { kind ->
+                                        val spec = com.styleconverter.runtime.layout.UAWidgetIntrinsics.spec(kind)
+                                        com.styleconverter.runtime.layout.UAWidgetIntrinsics.ownWidth(kind, component.children[i].properties)
+                                            ?.let { spec.copy(fixedWpx = it) } ?: spec }
                             }
                             com.styleconverter.runtime.layout.InlineFlowLayout(
                                 atoms = specs,
@@ -4502,7 +4620,7 @@ object ComponentRenderer {
                                     CompositionLocalProvider(
                                         com.styleconverter.runtime.spacing
                                             .BlockMarginCollapse.LocalCollapsedMargin
-                                            provides collapsePlan?.perChild?.getOrNull(i)
+                                            provides collapsePlan?.override(i)
                                     ) {
                                         RenderComponent(component.children[i])
                                     }
@@ -4589,6 +4707,9 @@ object ComponentRenderer {
                             }
                         }
                     }
+                    // Wave 60, round 3: larger type makes its line higher; the paragraph cannot.
+                    if (com.styleconverter.runtime.typography.inline.LinePieces.raisesLine(component.children, component.properties) &&
+                        LinesOfPieces(component, inlineRunPlan, inheritedMarkerTextStyle, inheritedAwareTextColor)) return
                     if (runFold is com.styleconverter.runtime.typography.inline.InlineRunFold.Outcome.Folded) {
                         // The merged paragraph renders exactly like a leaf
                         // `_text` box: host properties (plus any adopted
@@ -4625,6 +4746,7 @@ object ComponentRenderer {
                             // Wave 57 (lane L3) — the members' own underlines.
                             memberDecorations = runFold.lines,
                             memberBoxes = runFold.boxes,
+                            memberMarks = runFold.marks,
                         )
                         // Rule 4 — children the runs list did not name still
                         // render after the paragraph, in sibling order
@@ -4634,6 +4756,8 @@ object ComponentRenderer {
                         }
                         return
                     }
+                    // Wave 60, round 3: a line with boxes in it, piece by piece.
+                    if (LinesOfPieces(component, inlineRunPlan, inheritedMarkerTextStyle, inheritedAwareTextColor)) return
                     // Wave 32 (lane R) — the ordered inline content. Text runs
                     // and child boxes emit in WIRE order through the SAME
                     // per-child renderer the frozen loop uses (original
@@ -4688,6 +4812,11 @@ object ComponentRenderer {
             // Leaf branch — when _text is present render it verbatim
             // instead of the underscore-stripped component name. Matches
             // web PlaceholderContent.text and iOS rawText overrides.
+            // Wave 60 (floats): beside a float each line of the text has its own room.
+            if (!component._text.isNullOrBlank() && com.styleconverter.runtime.layout.LocalFloatBand.current
+                    ?.let { it.id == component.id && it.beside } == true &&
+                FloatFlow(component, lineStyle(component), textColor
+                    ?: runCatching { TextStyleApplier.extractTextColor(component.properties) }.getOrNull()) { _, _ -> }) return
             // Wave 59 (L6): with the triangle of a <summary> over its first line.
             WithDisclosureTriangle(component, textColor) {
             PlaceholderContent(
@@ -4711,6 +4840,179 @@ object ComponentRenderer {
             )
             }
         }
+    }
+
+    /** The text style of [component]'s own lines, resolved from the inheritance-merged list. */
+    @Composable
+    private fun lineStyle(component: IRComponent): TextStyle {
+        val inheritedMarkerFontSizeSp =
+            com.styleconverter.runtime.core.variables.DynamicValueResolver
+                .fontSizePxOf(LocalInheritedProperties.current)
+        return runCatching {
+            TextStyleApplier.extractTextStyle(
+                component.properties, inheritedMarkerFontSizeSp)
+        }.getOrDefault(TextStyle()).let { base ->
+            // Wave 29 (lane MP) — the marker's LINE BOX, pinned to the
+            // same one [PlaceholderContent] gives the item's own text.
+            // Extraction leaves `lineHeight` Unspecified whenever no
+            // `line-height` was declared, and the marker `Text` was the
+            // only run in the runtime that then fell through to the
+            // resolved FACE's natural metrics instead of the three-state
+            // resolution every other run makes. A Row is as tall as its
+            // tallest child, so a marker box taller than the item's
+            // pinned box became the ROW's height: measured +2.75px on
+            // EVERY row of css3-counter-styles-007 (34px pitch vs web's
+            // 31–32 and iOS's 31), accumulating to a 920px capture
+            // against web's 885. See ListMarkerLineBox for the
+            // on-device isolation. Resolved HERE, beside the
+            // colour and the font, so both marker call sites below share
+            // one resolution and the CompositionLocals are read once.
+            base.copy(lineHeight = ListMarkerLineBox.resolve(
+                declaredLineHeight = base.lineHeight,
+                fontSize = base.fontSize,
+                declaredNormal = com.styleconverter.runtime.typography
+                    .LineHeightNormal.isDeclaredNormal(component.properties),
+                wptCapture = LocalWptCaptureMode.current,
+                composedWpt = LocalWptComposedMode.current))
+        }
+    }
+
+    /**
+     * Wave 60 (floats) — [component] around floats, or false and nothing drawn. A host places its children
+     * (FloatFlowLayout); a block beside a float of its parent hands the band on to its own children, or gives each
+     * of its lines the room there is.
+     */
+    @Composable
+    private fun FloatFlow(component: IRComponent, style: TextStyle, ink: Color?, listItem: @Composable (Int, IRComponent) -> Unit): Boolean {
+        if (!LocalWptComposedMode.current) return false
+        val slot = com.styleconverter.runtime.layout.LocalFloatBand.current?.takeIf { it.id == component.id }
+        val beside = slot?.beside == true
+        if (!component.flowsAroundFloats && !beside) return false
+        val children = component.children.orEmpty()
+        if (!component.flowsAroundFloats) {
+            val runs = com.styleconverter.runtime.layout.FloatFlowItems.lineRuns(component)
+            if (children.isEmpty() || runs != null || !component._text.isNullOrBlank()) {
+                // The bold and slanted ranges of a plain text become members (TextStyledRuns), as they are in a sentence.
+                val line = if (component.textStyles.isNullOrEmpty()) component else androidx.compose.runtime.remember(component) {
+                    com.styleconverter.runtime.typography.inline.TextStyledRuns.applied(
+                        if (children.isEmpty() && runs == null) component.copy(runs = listOf(com.styleconverter.runtime.core.ir.IRRun(text = component._text))) else component) }
+                val plan = InlineRunPlan.resolve(line.runs ?: runs, line.children)
+                    ?: if (children.isEmpty()) InlineRunPlan.Plan(listOf(InlineRunPlan.Entry.Text(component._text.orEmpty())), emptyList()) else return false
+                return LinesOfPieces(line, plan, style, ink, slot)
+            }
+        }
+        // §8.3.1: the margins are counted as if the floats were not there; what leaves through an edge is this box's already.
+        val within = com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(component,
+            com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current).inside(component)
+        val hoist = LocalBlockCollapsePlan.current
+        val items = androidx.compose.runtime.remember(component, hoist, within) {
+            val down = com.styleconverter.runtime.layout.FloatFlowHost.inheritable(component.properties)
+            val sides = children.map { com.styleconverter.runtime.spacing.BlockMarginRun.sides(it, component, within) }
+            val (first, last) = sides.indexOfFirst { it != null } to sides.indexOfLast { it != null }
+            children.mapIndexed { i, child ->
+                val kind = com.styleconverter.runtime.layout.FloatFlowItems.kind(child, component, down)
+                (kind as? com.styleconverter.runtime.layout.FloatItem.Kind.Below)?.let { com.styleconverter.runtime.PropertyTracker.logOnce(
+                    "float-flow:${it.reason}:${child.id}", "a block beside a float stands below it: ${it.reason}") }
+                com.styleconverter.runtime.layout.FloatFlowChild(child, kind, rtl = com.styleconverter.runtime.layout.FloatFlowItems.isRtl(down), hangsMarker = com.styleconverter.runtime.layout.FloatFlowItems.showsMarker(child, component, down), margins = sides[i]?.let {
+                    it.copy(topPx = if (i == first) hoist?.override(i)?.topPx ?: it.topPx else it.topPx,
+                        bottomPx = if (i == last) hoist?.override(i)?.bottomPx ?: it.bottomPx else it.bottomPx) })
+            }
+        }
+        val slots = androidx.compose.runtime.remember(component) {
+            val out = items.map { it.kind == com.styleconverter.runtime.layout.FloatItem.Kind.Block && com.styleconverter.runtime.layout.FloatFlowItems.handsOut(it.component) }
+            val near = com.styleconverter.runtime.layout.FloatReach.beside(items, out)
+            children.mapIndexed { i, child -> com.styleconverter.runtime.layout.FloatBandSlot(child.id, beside || near[i],
+                handsOut = out[i], always = out[i] && com.styleconverter.runtime.layout.FloatFlowHost.isLine(child)) }
+        }
+        com.styleconverter.runtime.layout.FloatFlowLayout(component.id, items, slots, slot,
+            fills = com.styleconverter.runtime.layout.KnownWidth.Local.current) { i ->
+            val item = items[i]
+            Box(propagateMinConstraints = true) {
+                val isFloat = item.kind is com.styleconverter.runtime.layout.FloatItem.Kind.Float
+                if ((item.kind as? com.styleconverter.runtime.layout.FloatItem.Kind.Below)?.reason == "marker") listItem(i, children[i])
+                else CompositionLocalProvider(
+                    // A float is as wide as its content, and this layout places it.
+                    LocalSelfAlignmentHandled provides isFloat,
+                    com.styleconverter.runtime.layout.LocalFloatBand provides slots[i],
+                    com.styleconverter.runtime.spacing.BlockMarginCollapse.LocalCollapsedMargin provides
+                        item.margins?.let { com.styleconverter.runtime.spacing.CollapsedMargin(0f, 0f, ownsBands = it.ownsBands) },
+                ) { if (item.hangsMarker) listItem(i, children[i]) else RenderComponent(children[i]) }
+            }
+        }
+        return true
+    }
+
+    /** Wave 60, round 3 — [component]'s text and boxes on shared lines (LinePieces), or false and nothing drawn.
+     *  [band]: the floats beside the block, for lines that are shorter than it. */
+    @Composable
+    private fun LinesOfPieces(component: IRComponent, plan: InlineRunPlan.Plan, style: TextStyle, ink: Color?,
+                              band: com.styleconverter.runtime.layout.FloatBandSlot? = null): Boolean {
+        if (!LocalWptComposedMode.current || com.styleconverter.runtime.layout.KnownWidth.InColumns.current || plan.unreferenced.isNotEmpty()) return false
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val lines = com.styleconverter.runtime.typography.inline.LinePieces
+        val pieces = androidx.compose.runtime.remember(component, rtl) { lines.of(plan, component.children.orEmpty(), component.properties, rtl, always = band != null) } ?: return false
+        val own = lines.wordProperties(component.properties)
+        val decorations = com.styleconverter.runtime.typography.DecorationWire.runLines(component.decorations, component.id)
+        com.styleconverter.runtime.typography.inline.PieceLines(
+            pieces, com.styleconverter.runtime.layout.boxLineStrut(style),
+            anchor = com.styleconverter.runtime.layout.BoxLine.anchor(component.properties, rtl),
+            indent = (style.textIndent?.firstLine?.let { if (it.isSp) it.value else 0f } ?: 0f) * androidx.compose.ui.platform.LocalDensity.current.density, rtl = rtl,
+            justify = ValueExtractors.extractKeyword(component.properties.lastOrNull { it.type == "TextAlign" }?.data)?.uppercase() == "JUSTIFY",
+            band = band,
+            // Wave 60, round 5: `text-overflow` of a line that does not wrap, and the last line of a clamp.
+            ellipsis = if (band != null) null else androidx.compose.runtime.remember(component) {
+                com.styleconverter.runtime.typography.inline.LineEllipsis.rule(component.properties) },
+            word = { PlaceholderContent(name = it.text, textColor = ink, rawText = it.text, decorations = decorations,
+                properties = if ((it.level % 2 == 1) == rtl) own else lines.directed(own, !rtl)) },
+        ) { piece ->
+            CompositionLocalProvider(LocalSelfAlignmentHandled provides true) {
+                val box = piece.box!!
+                RenderComponent(if (piece.isAtom) box.copy(properties = lines.shifted(box.properties)) else androidx.compose.runtime.remember(piece) { com.styleconverter.runtime.typography.inline.LinePieceBox.boxed(box, component.properties, component.lang) })
+            }
+        }
+        return true
+    }
+
+    /** Wave 60 (U10) — [component]'s children on lines of boxes (BoxLine), or false and
+     *  nothing drawn. [packed]: InlineFlowLayout has these boxes, at the start of the line. */
+    @Composable
+    private fun BoxLines(component: IRComponent, config: DisplayConfig?, packed: Boolean, style: TextStyle,
+                         child: @Composable (Int, IRComponent) -> Unit): Boolean {
+        val children = component.children.orEmpty()
+        if (!LocalWptComposedMode.current || com.styleconverter.runtime.layout.KnownWidth.InColumns.current || (config != null && config.type != DisplayType.BLOCK && config.type != DisplayType.INLINE)) return false
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val anchor = com.styleconverter.runtime.layout.BoxLine.anchor(component.properties, rtl)
+        if (packed && anchor == 0f) return false
+        // The words and boxes of a vertical line are placed by VerticalBoxLineLayout.
+        if (com.styleconverter.runtime.layout.BoxLine.isVertical(component.properties)) return false
+        val groups = androidx.compose.runtime.remember(component) {
+            val inFlow = children.indices.filter { !isOutOfFlowChild(children[it].properties) }
+            com.styleconverter.runtime.layout.BoxLine.groups(inFlow.map(children::get))
+                ?.map { it.copy(indices = it.indices.map(inFlow::get)) }
+        } ?: return false
+        val spaces = com.styleconverter.runtime.layout.InlineAtomSpacing.after(children)
+        val strut = com.styleconverter.runtime.layout.boxLineStrut(style)
+        // The line gives a native control its place: no line space of its own (LocalInlineAtomRunMember).
+        val controls = androidx.compose.runtime.remember(component) { children.map(com.styleconverter.runtime.layout.BoxLine::control) }
+        com.styleconverter.runtime.layout.BoxLineLayout(
+            groups = groups,
+            marks = children.mapIndexed { i, c -> com.styleconverter.runtime.layout.BoxLineMark(
+                com.styleconverter.runtime.layout.BoxLine.align(c), spaces[i],
+                com.styleconverter.runtime.layout.BoxLine.isBreak(c), com.styleconverter.runtime.layout.BoxLine.raise(c, strut),
+                com.styleconverter.runtime.layout.BoxLine.isTextual(c), controls[i], com.styleconverter.runtime.layout.BoxLine.standsOnEdge(c)) },
+            strut = strut,
+            anchor = anchor,
+        ) {
+            children.forEachIndexed { i, c ->
+                val control = controls[i]
+                Box(if (control == null) Modifier else Modifier.padding(start = control.start.dp, end = control.end.dp)) {
+                    CompositionLocalProvider(LocalSelfAlignmentHandled provides com.styleconverter.runtime.layout.BoxLine.hugs(c),
+                        com.styleconverter.runtime.layout.LocalInlineAtomRunMember provides
+                            (control != null || com.styleconverter.runtime.layout.LocalInlineAtomRunMember.current)) { child(i, c) }
+                }
+            }
+        }
+        return true
     }
 
     /**
@@ -4784,6 +5086,13 @@ object ComponentRenderer {
         child.markerText != null ||
             !com.styleconverter.runtime.lists.ListItemMarkerGate
                 .displayTakesMarkerAway(child.properties.map { it.type to it.data })
+
+    /** Wave 60, round 3 — `list-style: none`, the menu of nearly every page: no marker, so its margins collapse like a block's. */
+    private fun isPlainItem(item: IRComponent, list: IRComponent): Boolean {
+        fun word(type: String) = ValueExtractors.extractKeyword(
+            (item.properties.lastOrNull { it.type == type } ?: list.properties.lastOrNull { it.type == type })?.data)?.lowercase()
+        return item.markerText == null && word("ListStyleType") == "none" && (word("ListStyleImage") ?: "none") == "none"
+    }
 
     /** Wave 56 (R1) — the own marker a text-only list item paints on its text's line. */
     private fun ownMarkerPrefix(component: IRComponent): String =
@@ -4872,12 +5181,12 @@ object ComponentRenderer {
             wptCapture = LocalWptCaptureMode.current,
             composedWpt = LocalWptComposedMode.current
         )
-        val markerStyle = ListMarkerTextStyle.forItem(
+        val markerStyle = com.styleconverter.runtime.lists.ListMarkerOwnStyle.applied(ListMarkerTextStyle.forItem(
             baseStyle.copy(lineHeight = lineBox),
             textColor ?: runCatching {
                 TextStyleApplier.extractTextColor(component.properties)
             }.getOrNull()
-        )
+        ), component)
         val density = androidx.compose.ui.platform.LocalDensity.current
         val markerFontSizePx = with(density) {
             (if (markerStyle.fontSize != TextUnit.Unspecified) markerStyle.fontSize
@@ -5066,7 +5375,8 @@ object ComponentRenderer {
         }
         // Wave 28 (lane MC) — the marker's typography, hoisted so BOTH
         // placements below paint with one resolution rather than two.
-        val markerStyle = ListMarkerTextStyle.forItem(inheritedTextStyle, textColor)
+        val markerStyle = com.styleconverter.runtime.lists.ListMarkerOwnStyle.applied(
+            ListMarkerTextStyle.forItem(inheritedTextStyle, textColor), child)
         // Wave 29 (lane MP) — the marker's own TextLayoutResult, the line
         // count [ListMarkerLineBox.snap] needs. A marker token never wraps
         // in the corpus, but the count is READ rather than assumed: an
@@ -5197,6 +5507,46 @@ object ComponentRenderer {
             // inside advance at 16px (ListMarkerSymbolMetrics).
             hangsOutside = ListMarkerRow.hangsOutside(listConfig?.listStylePosition)
         )
+        if (LocalWptComposedMode.current) {
+            val emPx = if (markerStyle.fontSize.isSp) markerStyle.fontSize.value else ListMarkerLineBox.DEFAULT_FONT_SIZE_SP
+            // Wave 60: `list-style-image` is the marker (ListMarkerPicture).
+            val pictureUrl = com.styleconverter.runtime.lists.ListMarkerPicture.url(child, parentListPairs)
+            val picture = androidx.compose.runtime.remember(pictureUrl) { pictureUrl?.let(com.styleconverter.runtime.lists.ListMarkerPicture::load) }
+            if (picture != null && !child._text.isNullOrBlank()) {
+                val face = com.styleconverter.runtime.lists.ListMarkerSymbolMetrics.of(emPx)
+                val line = markerRefLineBoxPx / markerSnapDensity.density
+                val baseline = face.ascent + if (line > 0f) (line - face.ascent - face.descent) / 2f else 0f
+                val drop = com.styleconverter.runtime.lists.ListMarkerPicture.drop(picture.height.toFloat(), baseline)
+                val inset = com.styleconverter.runtime.lists.InsideSymbolMarker.start(child)
+                val inside = com.styleconverter.runtime.lists.InsideSymbolMarker.plan(listConfig, child,
+                    (picture.width + com.styleconverter.runtime.lists.ListMarkerPicture.GAP).toFloat())
+                val shown = @Composable {
+                    androidx.compose.foundation.Image(picture, null, Modifier.size(picture.width.dp, picture.height.dp))
+                }
+                if (inset != null && (inside != null || ListMarkerRow.hangsOutside(listConfig?.listStylePosition))) {
+                    com.styleconverter.runtime.lists.ListMarkerOutsideHang.Hang(
+                        gapPx = with(markerSnapDensity) { (if (inside != null) -picture.width else com.styleconverter.runtime.lists.ListMarkerPicture.GAP).dp.roundToPx() },
+                        alignsByBaseline = false,
+                        insetStartPx = with(markerSnapDensity) { inset.x.roundToPx() },
+                        insetTopPx = with(markerSnapDensity) { (inset.y + (baseline - picture.height).coerceAtLeast(0f).dp).roundToPx() },
+                        modifier = ownModifier, marker = shown,
+                        item = { RenderComponent(com.styleconverter.runtime.lists.ListMarkerPicture.lowered(inside?.item ?: child, drop)) })
+                    return
+                }
+            }
+            // Wave 60: a symbol inside the item stands on its first line, over its background (InsideSymbolMarker).
+            com.styleconverter.runtime.lists.InsideSymbolMarker.advance(listConfig, marker, emPx)
+                ?.let { com.styleconverter.runtime.lists.InsideSymbolMarker.plan(listConfig, child, it) }?.let { plan ->
+                    Box(modifier = ownModifier) {
+                        RenderComponent(plan.item)
+                        Box(Modifier.absoluteOffset(plan.at.x, plan.at.y).then(ListMarkerRow.insideMarkerOverlay())) {
+                            Text(marker, style = markerStyle, softWrap = false, onTextLayout = { markerLayout.value = it },
+                                modifier = Modifier.then(markerSymbolPaint).then(markerLineBoxSnapModifier).then(markerHalfLeadingCompensation))
+                        }
+                    }
+                    return
+                }
+        }
         // Does the item's principal box carry a first text baseline at
         // all? Drives BOTH wave-28 decisions (which placement, and — in
         // the row — whether a baseline claim is meaningful).
@@ -5313,7 +5663,12 @@ object ComponentRenderer {
             val hangAligns = ListMarkerRow.alignsByBaseline(
                 exposesBaseline && own?.onText != false,
                 markerSharesSnappedLineGrid && own == null && ListMarkerRow.firstLineIsAtTop(child))
+            // Wave 60, round 6: the first line of an item that holds a float, or stands beside one, begins behind it.
+            val lineSlot = com.styleconverter.runtime.layout.LocalFloatBand.current?.takeIf { it.id == child.id }
+                ?: if (child.flowsAroundFloats) androidx.compose.runtime.remember(child.id) { com.styleconverter.runtime.layout.FloatBandSlot(child.id, beside = false) } else null
+            CompositionLocalProvider(com.styleconverter.runtime.layout.LocalFloatBand provides lineSlot) {
             com.styleconverter.runtime.lists.ListMarkerOutsideHang.Hang(
+                lineStartPx = { lineSlot?.firstLeft?.let(Math::round) ?: 0 },
                 // The Row's end padding becomes the hang's offset. Wave 55
                 // (lane L5, U2o-android): it is the stand-in for the
                 // suffix's trimmed space, keyed on the RAW marker string —
@@ -5351,7 +5706,7 @@ object ComponentRenderer {
                 },
                 // The item renders exactly as an unmarked child would.
                 item = { RenderComponent(child) }
-            )
+            ) }
             return
         }
         val endsLine = com.styleconverter.runtime.lists.ListMarkerEmptyItem
@@ -5863,7 +6218,7 @@ object ComponentRenderer {
                 kotlin.math.round(
                     com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition.axisOffset(
                         childPx = placeable.width.toDouble(),
-                        containerPx = containerWPx ?: reportedW.toDouble(),
+                        containerPx = containerWPx?.times(density) ?: reportedW.toDouble(),
                         spec = spec
                     )
                 ).toInt()
@@ -5875,7 +6230,7 @@ object ComponentRenderer {
                 kotlin.math.round(
                     com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition.axisOffset(
                         childPx = placeable.height.toDouble(),
-                        containerPx = containerHPx ?: reportedH.toDouble(),
+                        containerPx = containerHPx?.times(density) ?: reportedH.toDouble(),
                         spec = spec
                     )
                 ).toInt()
@@ -5968,7 +6323,7 @@ object ComponentRenderer {
      *  - width:auto → null (the box fills the containing block; §10.3.3
      *    resolves auto margins to 0, nothing to center)
      */
-    internal fun autoMarginAlignment(properties: List<IRProperty>): Alignment? {
+    internal fun autoMarginAlignment(properties: List<IRProperty>, rtl: Boolean = false): Alignment? {
         // A margin is auto when the IR carries the bare "auto" keyword —
         // MarginPropertyParser emits it as a plain string primitive.
         fun isAuto(type: String) = properties.any { p ->
@@ -5977,9 +6332,10 @@ object ComponentRenderer {
         }
         // Logical inline margins behave identically in the LTR-normalized
         // engine (css-logical-1 §4.2 maps inline-start→left for LTR).
-        val leftAuto = isAuto("MarginLeft") || isAuto("MarginInlineStart")
-        val rightAuto = isAuto("MarginRight") || isAuto("MarginInlineEnd")
-        if (!leftAuto) return null
+        // In a right-to-left block the start is the right side, for them and for the alignment.
+        val leftAuto = isAuto("MarginLeft") || isAuto(if (rtl) "MarginInlineEnd" else "MarginInlineStart")
+        val rightAuto = isAuto("MarginRight") || isAuto(if (rtl) "MarginInlineStart" else "MarginInlineEnd")
+        if (!(if (rtl) rightAuto else leftAuto)) return null
         // §10.3.3 precondition: auto margins only absorb space when the
         // box's width is definite; with width:auto the width absorbs it.
         // Wave 58 (L24 U4): a height and an aspect ratio give one too
@@ -5989,7 +6345,7 @@ object ComponentRenderer {
                 (com.styleconverter.runtime.sizing.extractAspectRatio(
                     properties.lastOrNull { it.type == "AspectRatio" }?.data)?.ratio ?: 0.0) > 0.0)
         if (!hasDefiniteWidth) return null
-        return if (rightAuto) Alignment.TopCenter else Alignment.TopEnd
+        return if (leftAuto && rightAuto) Alignment.TopCenter else Alignment.TopEnd
     }
 
     /**
@@ -7452,6 +7808,7 @@ object ComponentRenderer {
         fragments: InlineBoxFragments? = null,
         // Wave 59 (lane L3): the boxes of a folded host's members (Folded.boxes).
         memberBoxes: List<com.styleconverter.runtime.typography.inline.MemberBox> = emptyList(),
+        memberMarks: List<com.styleconverter.runtime.typography.inline.MemberEmphasis> = emptyList(),
     ) {
         // When rawText is supplied (the IR's `_text` channel), it wins
         // over the synthesised "Component Name" placeholder. For legacy
@@ -7460,6 +7817,9 @@ object ComponentRenderer {
         // see placeholderDisplayText for why (the old rawText bypass was
         // based on a false claim that the extractor pre-transformed it).
         val hasRawText = !rawText.isNullOrEmpty()
+        // Wave 60, round 6: the last line feed of `<pre>` text ends a line and opens none.
+        @Suppress("NAME_SHADOWING") val rawText = if (rawText?.endsWith('\n') == true)
+            com.styleconverter.runtime.typography.inline.FoldLine(properties).closed(rawText) else rawText
         // WPT-capture-mode gate (mirrors the web harness's WPT_MODE label
         // suppression): in WPT capture the browser-reference shows no
         // component-name text, so when we'd fall back to the SYNTHESIZED name
@@ -7685,7 +8045,8 @@ object ComponentRenderer {
         // breaks). Identical veto to the one PreBreakPipeline takes, for
         // the identical reason.
         val effectiveSoftWrap = wrapConfig.softWrap &&
-            !(LocalWptComposedMode.current && !dictionaryHyphenation &&
+            // Wave 60, round 5: an address under `overflow-wrap: anywhere` may break (css-text-3 §5.5).
+            !(LocalWptComposedMode.current && !dictionaryHyphenation && !wrapConfig.allowMidWordBreak &&
                 !com.styleconverter.runtime.typography.DecorationOps.hasSoftWrapOpportunity(displayText))
 
         // Extract additional text style properties. The inherited font-size
@@ -7706,7 +8067,7 @@ object ComponentRenderer {
             TextStyleApplier.extractTextStyle(properties, inheritedFontSizeSp), properties, {
                 com.styleconverter.runtime.typography.text.TextExtractor
                     .extractWritingModeConfig(properties.map { it.type to it.data })
-            })
+            }).let { read -> read.shadow?.let { read.copy(shadow = it.inPixels(androidx.compose.ui.platform.LocalDensity.current.density)) } ?: read }
 
         // Build final text style with all extracted properties
         // For list-style-position: outside, we'd need padding on the left,
@@ -7765,7 +8126,11 @@ object ComponentRenderer {
         // centered while iOS/web rendered it top-left. The visible offset
         // dragged Card_Complete iOS-Android SSIM to ~0.57. `TextAlign.Start`
         // matches iOS leading + web `text-align: start` byte-for-byte.
-        val effectiveTextAlign = if (textStyle.textAlign != TextAlign.Unspecified) textStyle.textAlign else TextAlign.Start
+        val effectiveTextAlign = if (textStyle.textAlign != TextAlign.Unspecified) textStyle.textAlign.let { flow ->
+            // Wave 60: `left` and `right` are sides of the page, also in right-to-left text (css-text-3 §7.1).
+            if (LocalLayoutDirection.current == LayoutDirection.Rtl && com.styleconverter.runtime.layout.KnownWidth.Local.current)
+                TextStyleApplier.physicalAlign(properties) ?: flow else flow
+        } else TextAlign.Start
 
         // Default placeholder line-height = 1.2 × fontSize when no explicit
         // line-height is set, to match the line box on iOS / web.
@@ -7822,7 +8187,7 @@ object ComponentRenderer {
         val effectiveLineHeight = when (lineBoxSource) {
             // An explicit numeric/length line-height wins outright (author > us).
             com.styleconverter.runtime.typography.LineHeightNormal.LineBoxSource.DECLARED ->
-                textStyle.lineHeight
+                com.styleconverter.runtime.typography.LineHeightNormal.drawn(textStyle.lineHeight, LocalWptComposedMode.current)
             // Declared `normal` → stay Unspecified: Compose's Paragraph then
             // uses the resolved face's ascent+descent, the CSS `normal` model.
             com.styleconverter.runtime.typography.LineHeightNormal.LineBoxSource.NATURAL ->
@@ -7848,16 +8213,9 @@ object ComponentRenderer {
         val clipTextBrush: androidx.compose.ui.graphics.Brush? = run {
             // BackgroundClip IR shape is `["TEXT"]` (array of keyword
             // strings — one per CSS layer). extractKeyword doesn't unwrap
-            // arrays so we read the first primitive directly.
-            val clipArr = properties.firstOrNull { it.type == "BackgroundClip" }
-                ?.data as? kotlinx.serialization.json.JsonArray
-            val clip = (clipArr?.firstOrNull() as? kotlinx.serialization.json.JsonPrimitive)
-                ?.contentOrNull?.lowercase()
-            if (clip != "text") return@run null
-            val bgArr = properties.firstOrNull { it.type == "BackgroundImage" }
-                ?.data as? kotlinx.serialization.json.JsonArray
-            val firstGrad = bgArr?.firstOrNull()
-                as? kotlinx.serialization.json.JsonObject ?: return@run null
+            // arrays, so LayerClips finds the topmost layer cut to the letters.
+            val firstGrad = com.styleconverter.runtime.color.LayerClips.letterImage(properties)
+                ?: return@run null
             // Only the simplest linear/radial cases — pull colours via
             // ValueExtractors so the same logic that drives the regular
             // gradient brush stays the source of truth for stops.
@@ -7952,12 +8310,17 @@ object ComponentRenderer {
         } catch (e: Exception) {
             null
         }
-        val featureSettings = fontVariantConfig
-            ?.let { FontVariantApplier.buildFontFeatureSettings(it) }
-            ?.takeIf { it.isNotEmpty() }
+        val featureSettings = listOfNotNull(
+            fontVariantConfig?.let { FontVariantApplier.buildFontFeatureSettings(it) }?.takeIf { it.isNotEmpty() },
+            com.styleconverter.runtime.typography.wrapping.AutoSpace.FULL_SQUARES
+                .takeIf { com.styleconverter.runtime.typography.wrapping.AutoSpace.keepsSquares(properties) },
+        ).joinToString(", ").ifEmpty { null }
+        // Wave 60, round 8: css-fonts-4 §2.8 `font-synthesis-weight/style: none` draws no slant and no weight the face lacks.
+        val synthesis = TypographyExtractor.extractFontSynthesisConfig(propertyPairs)
+        val spokenTextStyle = com.styleconverter.runtime.typography.MonospaceFace.plain(finalTextStyle, synthesis)
         val featuredTextStyle = if (featureSettings != null)
-            finalTextStyle.copy(fontFeatureSettings = featureSettings)
-        else finalTextStyle
+            spokenTextStyle.copy(fontFeatureSettings = featureSettings)
+        else spokenTextStyle
 
         // Wave 40 (lane T2) — the two TextStyle fields Minikin's hyphenator
         // needs, applied together and ONLY when `hyphens: auto` meets a
@@ -7978,7 +8341,12 @@ object ComponentRenderer {
                     .hyphensFor(hyphensMode, autoHyphenLang),
                 localeList = hyphenationLocale
             )
-        else featuredTextStyle
+        else when (fontVariantConfig?.emoji) {
+            // Wave 60, round 8: css-fonts-4 `font-variant-emoji`; the platform reads the choice from the locale's script.
+            com.styleconverter.runtime.typography.FontVariantEmoji.EMOJI -> featuredTextStyle.copy(localeList = androidx.compose.ui.text.intl.LocaleList("und-Zsye"))
+            com.styleconverter.runtime.typography.FontVariantEmoji.TEXT -> featuredTextStyle.copy(localeList = androidx.compose.ui.text.intl.LocaleList("und-Zsym"))
+            else -> featuredTextStyle
+        }
 
         // font-variant-caps: small-caps. The bundled static Inter honours
         // "smcp" only partially across weights, and the browser SYNTHESIZES
@@ -7986,8 +8354,9 @@ object ComponentRenderer {
         // deterministically the way Chrome does: lowercase letters become
         // uppercase at a reduced size (Typography_C06: web shows
         // TYPOGRAPHY C06 in mixed cap sizes, Android showed normal case).
-        val smallCaps = fontVariantConfig?.caps == FontVariantCaps.SMALL_CAPS ||
-            fontVariantConfig?.caps == FontVariantCaps.ALL_SMALL_CAPS
+        // Wave 60, round 8: `font-synthesis-small-caps: none` leaves the letters to the face.
+        val smallCaps = synthesis.smallCaps && (fontVariantConfig?.caps == FontVariantCaps.SMALL_CAPS ||
+            fontVariantConfig?.caps == FontVariantCaps.ALL_SMALL_CAPS)
 
         // css-text-3 §7.1 word-spacing — real implementation. Compose's
         // TextStyle has no word-spacing, and the old letter-spacing
@@ -8053,7 +8422,7 @@ object ComponentRenderer {
                 )
             } else capped
             com.styleconverter.runtime.typography.font
-                .ScriptFallbackFonts.applyTo(spaced, wptCaptureForRun)
+                .ScriptFallbackFonts.applyTo(com.styleconverter.runtime.typography.wrapping.AutoSpace.spaced(properties, spaced), wptCaptureForRun)
         }
 
         // ── Wave 38 (lane N8) — css-text-3 §5.5 rule B, the PRE-BREAK ───
@@ -8092,7 +8461,9 @@ object ComponentRenderer {
         // no-op. That is what keeps the 327 dark-stage captures
         // byte-identical BY CONSTRUCTION.
         val wptComposedWrap = LocalWptComposedMode.current
-        val wrapWidthState = androidx.compose.runtime.remember {
+        // Wave 60: once per width of the page. A phone that is turned round
+        // gives an app's page another one, and the old line breaks went on.
+        val wrapWidthState = androidx.compose.runtime.remember(com.styleconverter.runtime.page.LocalStylePageWidth.current) {
             androidx.compose.runtime.mutableIntStateOf(-1)
         }
         val wrapWidthPx = if (wptComposedWrap) wrapWidthState.intValue else -1
@@ -8181,7 +8552,20 @@ object ComponentRenderer {
         val discardLines = if (wptComposedWrap && wrapConfig.softWrap && inlineAtoms.isNullOrEmpty())
             com.styleconverter.runtime.columns.MulticolDiscardEllipsis
                 .lines(properties, displayText, wrapWidthPx.toFloat(), lineAdvance) else null
-        val ownLines = minContentLines ?: dictionaryLines ?: discardLines ?: hangingLines ?: roundedLines
+        // Wave 60, round 5: a word that may be cut between its letters.
+        val anywhereLines = if (wptComposedWrap && wrapConfig.softWrap && wrapConfig.allowMidWordBreak && inlineAtoms.isNullOrEmpty() &&
+            inlineSpans.isNullOrEmpty() && com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) == null &&
+            !com.styleconverter.runtime.typography.inline.StackedRunText.preservesSpaces(properties)
+        ) com.styleconverter.runtime.typography.wrapping.AnywhereLines.lines(foldedText, wrapWidthPx.toFloat(),
+            wrapConfig.wordBreak == TextStyleApplier.WordBreakMode.BREAK_ALL, lineAdvance) else null
+        // Wave 60: `text-align-last` and `text-justify` work on known lines (LastLineAlign).
+        val lastLine = if (wptComposedWrap && wrapConfig.softWrap && inlineAtoms.isNullOrEmpty() &&
+            !com.styleconverter.runtime.typography.inline.StackedRunText.preservesSpaces(properties))
+            com.styleconverter.runtime.typography.wrapping.LastLineAlign.of(properties) else null
+        val lastLines = if (lastLine != null && !wrapConfig.allowMidWordBreak) com.styleconverter.runtime.typography.wrapping.LastLineAlign
+            .lines(foldedText, wrapWidthPx.toFloat(), lineAdvance) else null
+        val sidedLines = lastLines?.all
+        val ownLines = anywhereLines ?: minContentLines ?: dictionaryLines ?: discardLines ?: hangingLines ?: sidedLines ?: roundedLines
         val folded = if (ownLines != null) {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
@@ -8218,6 +8602,7 @@ object ComponentRenderer {
             clampLines = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties),
             // Wave 58 (L31) — a later block of the clamped element follows (ClampHandoff).
             clampFollowed = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.followed(properties),
+            clampLetters = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cutsLetters(properties),
             // Wave 54 (lane L3, U2-android) — css-text-4 §6.3 `hyphenate-character`:
             // the string a taken soft hyphen paints enters the FOLD, because its
             // width decides the breaks (HyphenateCharacterApplier's banner). No
@@ -8249,6 +8634,11 @@ object ComponentRenderer {
                 properties, folded.text, wrapWidthPx,
                 androidx.compose.ui.platform.LocalDensity.current.density, lineAdvance)
         val ruleBSoftWrap = effectiveSoftWrap && !preBroken.fired && !lostToRounding
+        // Wave 60, round 7: a clamped text still wants the width of its whole line.
+        val clampedText = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) != null
+        val unbrokenWidth = androidx.compose.runtime.remember(foldedText, preBroken.fired, clampedText, styledTextStyle) {
+            com.styleconverter.runtime.typography.wrapping.UnbrokenWidth.of(foldedText, preBroken.fired, clampedText, lineAdvance)
+        }
         // Rewriting the run's string is exactly the kind of thing that must
         // never happen silently (repo rule): one breadcrumb per distinct
         // rewrite, carrying the width it was decided against so a capture
@@ -8274,6 +8664,17 @@ object ComponentRenderer {
         val justifyBroken = preBroken.fired && effectiveTextAlign == TextAlign.Justify &&
             wordSpacingSp == null && '\n' !in displayText
         val scriptedText = runAnnotated(preBroken.text).let { run ->
+            val growthSp = { extraPx: Float -> TextStyleApplier.resolveWordSpacingSpanSp(
+                with(pxToSp) { extraPx.toSp().value }, styledTextStyle.letterSpacing, effectiveFontSize.value) }
+            if (preBroken.fired && lastLine != null) {
+                val drawn = folded.text.split('\n')
+                val lasts = lastLines?.last?.takeIf { lastLines.all == drawn } ?: setOf(drawn.lastIndex)
+                val growth = lastLine.growth(com.styleconverter.runtime.typography.wrapping.LastLineAlign.Lines(drawn, lasts),
+                    wrapWidthPx.toFloat(), effectiveTextAlign == TextAlign.Justify, lineAdvance)
+                val filled = if (lastLine.words) com.styleconverter.runtime.typography.wrapping.BrokenRunJustify.apply(run, growth, growthSp)
+                    else lastLine.lettersApart(run, growth, growthSp)
+                return@let lastLine.sided(filled, lasts)
+            }
             if (!justifyBroken) return@let run
             val justify = com.styleconverter.runtime.typography.wrapping.BrokenRunJustify
             // Measured with the face marks, as the breaks were: a bold word is wider.
@@ -8281,10 +8682,7 @@ object ComponentRenderer {
                 folded.text.split('\n'), wrapWidthPx.toFloat(),
                 clamped = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) != null &&
                     preBroken.text.endsWith(com.styleconverter.runtime.typography.wrapping.GreedyLineBreaker.BLOCK_ELLIPSIS_MARKER),
-                lineAdvance)) { extraPx ->
-                TextStyleApplier.resolveWordSpacingSpanSp(
-                    with(pxToSp) { extraPx.toSp().value }, styledTextStyle.letterSpacing, effectiveFontSize.value)
-            }
+                lineAdvance), growthSp)
         }
 
         // ── Wave 45 (lane X2) — the inline-fold ATOM RING mount ─────────
@@ -8411,50 +8809,25 @@ object ComponentRenderer {
         val layoutResult = androidx.compose.runtime.remember {
             androidx.compose.runtime.mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null)
         }
-        val emphasisModifier = if (emphasisConfig?.hasEmphasis == true) {
-            val markColor = emphasisConfig.color ?: effectiveColor
-            val over = emphasisConfig.position == TextEmphasisPosition.OVER_RIGHT ||
-                emphasisConfig.position == TextEmphasisPosition.OVER_LEFT
-            val open = emphasisConfig.style == TextEmphasisStyle.OPEN_DOT ||
-                emphasisConfig.style == TextEmphasisStyle.OPEN_CIRCLE ||
-                emphasisConfig.style == TextEmphasisStyle.OPEN_DOUBLE_CIRCLE ||
-                emphasisConfig.style == TextEmphasisStyle.OPEN_TRIANGLE ||
-                emphasisConfig.style == TextEmphasisStyle.OPEN_SESAME
-            // Mark size ≈ half the font size (spec: marks render at 50%
-            // font-size); a circle glyph's ink is ~⅔ of its em box, so the
-            // painted diameter lands near 0.33 × font-size — matches the
-            // ~5-6px dots in the web capture at 16px.
-            val radiusPx = effectiveFontSize.value * 0.165f
+        val emphasisLetter = com.styleconverter.runtime.typography.EmphasisMark.letter(propertyPairs, emphasisConfig?.style ?: TextEmphasisStyle.NONE)
+        val emphasisModifier = if (emphasisLetter != null) {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
             Modifier.drawBehind {
                 val layout = layoutResult.value ?: return@drawBehind
-                val text = layout.layoutInput.text.text
-                for (i in text.indices) {
-                    // Word separators get no mark (css-text-decor-3 §3.4).
-                    if (text[i].isWhitespace()) continue
-                    // Guard: offsets past the laid-out end (clipped lines).
-                    if (i >= layout.getLineEnd(layout.lineCount - 1, true)) break
-                    val box = layout.getBoundingBox(i)
-                    val line = layout.getLineForOffset(i)
-                    val cx = (box.left + box.right) / 2f
-                    val cy = if (over) layout.getLineTop(line) - radiusPx - 1f
-                    else layout.getLineBottom(line) + radiusPx + 1f
-                    if (open) {
-                        drawCircle(
-                            color = markColor,
-                            radius = radiusPx,
-                            center = androidx.compose.ui.geometry.Offset(cx, cy),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f)
-                        )
-                    } else {
-                        drawCircle(
-                            color = markColor,
-                            radius = radiusPx,
-                            center = androidx.compose.ui.geometry.Offset(cx, cy)
-                        )
-                    }
+                with(com.styleconverter.runtime.typography.EmphasisMark) {
+                    marks(layout, measurer, emphasisLetter, emphasisConfig?.color ?: effectiveColor, effectiveFontSize.value,
+                        over = emphasisConfig?.position != TextEmphasisPosition.UNDER_RIGHT && emphasisConfig?.position != TextEmphasisPosition.UNDER_LEFT)
                 }
             }
-        } else Modifier
+        } else if (emphasisConfig?.hasEmphasis == true) {
+            val under = emphasisConfig.position == TextEmphasisPosition.UNDER_RIGHT || emphasisConfig.position == TextEmphasisPosition.UNDER_LEFT
+            Modifier.drawBehind {
+                val layout = layoutResult.value ?: return@drawBehind
+                with(com.styleconverter.runtime.typography.EmphasisMark) {
+                    shapes(layout, emphasisConfig.style, emphasisConfig.color ?: effectiveColor, effectiveFontSize.value, over = !under)
+                }
+            }
+        } else com.styleconverter.runtime.typography.inline.MemberEmphasis.behind(memberMarks, rawText.orEmpty(), effectiveFontSize.value, effectiveColor, layoutResult)
 
         // text-decoration-line OWNERSHIP (css-text-decor-3 §2.1). The
         // owned pass draws ALL flagged lines — underline, overline AND
@@ -8534,6 +8907,7 @@ object ComponentRenderer {
             // Wave 56 (lane L18): the declared `text-underline-offset` length;
             // null keeps the thickness-derived gap.
             val underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset
+                .underPx(properties, effectiveFontSize.value) ?: com.styleconverter.runtime.typography.UnderlineOffset
                 .forLabel(properties, decorationRequests)
             val underEmBox = com.styleconverter.runtime.typography.UnderlineOffset.isUnderEmBox(properties)
             // Wave 57 (lane L3) — boxes that cover part of the text, or bring
@@ -8549,6 +8923,8 @@ object ComponentRenderer {
                 decorationRequests.any { it.kind != com.styleconverter.runtime.typography.DecorationColorOps.LineKind.UNDERLINE }
             val inkGaps = androidx.compose.runtime.remember { com.styleconverter.runtime.typography.DecorationInkGaps.Cache() }
                 .takeIf { com.styleconverter.runtime.typography.DecorationInkSkip.isOn(properties) }
+            // The text is laid out in pixels, the lengths of a line are css px.
+            val lineDensity = androidx.compose.ui.platform.LocalDensity.current.density
             val rangedParagraph = if (loweredWords.isEmpty() && !followsWords && decorationRequests.none { it.extent != null }) null else
                 com.styleconverter.runtime.typography.DecorationRanges.Paragraph(
                     fontSizePx = effectiveFontSize.value,
@@ -8560,6 +8936,7 @@ object ComponentRenderer {
                     underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset.forRanges(properties, decorationRequests),
                     members = decorationMembers,
                     underEmBox = underEmBox,
+                    density = lineDensity,
                 )
             Modifier.drawWithContent {
                 drawContent()
@@ -8607,19 +8984,17 @@ object ComponentRenderer {
                 // old underline → overline → line-through sequence.
                 val bands = com.styleconverter.runtime.typography.DecorationColorOps.bands(
                     lineCount = layout.lineCount,
-                    // px==dp==sp space (density 1 harness) — same
-                    // convention as the emphasis radius above.
-                    fontSizePx = effectiveFontSize.value,
+                    fontSizePx = effectiveFontSize.value * lineDensity,
                     // `text-decoration-thickness: auto` (css-text-decor-4 §2.4).
-                    autoThicknessPx = com.styleconverter.runtime.typography.DecorationLineRules.autoThickness(effectiveFontSize.value),
-                    explicitThicknessPx = explicitThicknessPx,
+                    autoThicknessPx = com.styleconverter.runtime.typography.DecorationLineRules.autoThickness(effectiveFontSize.value) * lineDensity,
+                    explicitThicknessPx = explicitThicknessPx?.times(lineDensity),
                     lines = decorationRequests,
                     lineBaseline = { layout.getLineBaseline(it) },
                     // Trimmed ink extents (§2.6). Equal left/right for a
                     // spacers-only line = the zero-extent drop above.
                     lineLeft = { trimmedExtent(it)?.first ?: layout.getLineLeft(it) },
                     lineRight = { trimmedExtent(it)?.second ?: layout.getLineLeft(it) },
-                    underlineOffsetPx = underlineOffsetPx,
+                    underlineOffsetPx = underlineOffsetPx?.times(lineDensity),
                     underEmBox = underEmBox,
                 )
                 bands.forEach { band ->
@@ -8685,7 +9060,8 @@ object ComponentRenderer {
         // break-word uses.
         // Wave 57 (L4 U1): a min-content run already carries its own breaks, so
         // the text's own answer — its widest line — is the width CSS asks for.
-        val breakWordShim = if (minContentLines != null) Modifier else BreakWordMinIntrinsicModifier(effectiveFontSize.value)
+        val breakWordShim = if (minContentLines != null ||
+            (com.styleconverter.runtime.typography.inline.LocalWholeWords.current && !wrapConfig.breaksLeastWidth)) Modifier else BreakWordMinIntrinsicModifier(effectiveFontSize.value)
         // Round-4b (composed WPT line-box, FIX 2): drop the 4dp placeholder pad
         // to 0 in composed WPT capture so a text bar is exactly one line box
         // tall (matching the ref's tight <p>); every other path keeps 4dp
@@ -8700,7 +9076,12 @@ object ComponentRenderer {
         // its own breaks hugs its widest line, so `right` had nothing to align in.
         val alignsBrokenRun = preBroken.fired && com.styleconverter.runtime.typography.wrapping
             .PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign)
-        val textModifier = if (placeholderFillsParentWidth(properties) || alignedInCh || alignsBrokenRun) {
+        // Wave 60: the line is as wide as the block, whoever gave the block its width (css-text-3 §7.1).
+        val alignsInKnown = com.styleconverter.runtime.layout.KnownWidth.Local.current &&
+            com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign)
+        val alignsLastLine = lastLine?.last?.let(com.styleconverter.runtime.typography.wrapping.PreBreakPipeline::alignsAwayFromStart) == true &&
+            (preBroken.fired || com.styleconverter.runtime.layout.KnownWidth.Local.current)
+        val textModifier = if (placeholderFillsParentWidth(properties) || alignedInCh || alignsBrokenRun || alignsInKnown || alignsLastLine) {
             Modifier.fillMaxWidth().padding(placeholderPad).then(breakWordShim)
         } else {
             Modifier.padding(placeholderPad).then(breakWordShim)
@@ -8749,7 +9130,10 @@ object ComponentRenderer {
         val composedLineBoxSnap: Modifier =
             if (LocalWptComposedMode.current && refLineBoxPx > 0f) {
                 Modifier.layout { measurable, constraints ->
-                    val placeable = measurable.measure(constraints)
+                    // Wave 60, round 7: letters taller than a box with a height (a drop cap: 58px in lines of 48px) are
+                    // measured whole, or their line would be centred by its cut height, too low.
+                    val placeable = measurable.measure(com.styleconverter.runtime.typography.ComposedLinePitch.uncut(constraints,
+                        layoutResult.value?.let { it.multiParagraph.height to it.lineCount * refLineBoxPx }))
                     // lineCount comes from the previous frame's onTextLayout
                     // (below); until it settles (0) we pass the natural height
                     // through unchanged — the capture waits for layout to settle.
@@ -8768,7 +9152,7 @@ object ComponentRenderer {
                             shiftedSpans, settled,
                             if (effectiveFontSize.isSp) effectiveFontSize.toPx() else 0f,
                             refLineBoxPx, label.lineHeightScales(textStyle, properties),
-                            naturalHeightPx = placeable.height)
+                            naturalHeightPx = placeable.height, density = density)
                         val target = grown?.heightPx
                             ?: Math.round(lines * refLineBoxPx).coerceAtLeast(0)
                         // Center the (slightly taller) glyph box in the
@@ -8794,7 +9178,11 @@ object ComponentRenderer {
                                 .firstLineTopPx(target, placeable.height, constraints.maxHeight)
                         )
                         if (linePitchPlan.value != plan) linePitchPlan.value = plan
-                        layout(placeable.width, target) {
+                        // A line of no height: its letters stand on a baseline below it.
+                        val under = if (target > 0 || !effectiveFontSize.isSp) null else com.styleconverter.runtime.typography.HalfLeadingBaseline
+                            .refBaselineFromLineTopPx(effectiveFontSize.toPx(), refLineBoxPx)?.let { Math.round(it) }
+                        layout(placeable.width, target, if (under == null) emptyMap() else
+                            mapOf(androidx.compose.ui.layout.FirstBaseline to under, androidx.compose.ui.layout.LastBaseline to under)) {
                             placeable.place(0, placementY)
                         }
                     }
@@ -9078,28 +9466,31 @@ object ComponentRenderer {
             // answers ROTATED here, i.e. the frozen tree below, byte for byte.
             val uprightStack = verticalUprightStack(writingModeConfig, displayText)
             if (uprightStack != null) {
+                val systemFont = com.styleconverter.runtime.typography.SystemUiLine.font()
                 // Wave 56 (L16 U2): an author-upright line is `line-height`
                 // wide and advances by the font's em box, both unknown to a
                 // horizontally laid-out glyph — see UprightLineMetrics.
+                // The line box is in pixels, what the font says in css px.
+                val lineScale = snapDensity.density
                 val uprightMetrics = (if (!LocalWptCaptureMode.current) null
                 else com.styleconverter.runtime.typography.text.UprightLineMetrics.ofMixed(
                     // Wave 57 (L6 U2): glyphs upright by nature advance by 1em. WPT
                     // capture only, like the SwiftUI twin (VerticalUprightGate).
                     writingModeConfig, displayText,
-                    emPx = effectiveFontSize.value, lineHeightPx = refLineBoxPx,
+                    emPx = effectiveFontSize.value * lineScale, lineHeightPx = refLineBoxPx,
                 ) ?: com.styleconverter.runtime.typography.text.UprightLineMetrics.ofShape(
                     // Wave 59 (L5 U1): a triangle advances by the em box of the line's font.
                     writingModeConfig, displayText, lineHeightPx = refLineBoxPx, emBoxPx = {
                         val systemUi = com.styleconverter.runtime.typography.SystemUiLine
                         if (systemUi.isFirstFamily(properties))
-                            systemUi.linePx(effectiveFontSize.value.toDouble()).toFloat()
+                            systemUi.linePx(effectiveFontSize.value.toDouble(), systemFont).toFloat() * lineScale
                         else com.styleconverter.runtime.spacing.ChUnitMetrics.measure(
-                            textStyle.fontFamily, effectiveFontSize.value, inlineAxisUpright = true)
+                            textStyle.fontFamily, effectiveFontSize.value, inlineAxisUpright = true)?.times(lineScale)
                     },
                 )) ?: com.styleconverter.runtime.typography.text.UprightLineMetrics.of(
                     writingModeConfig,
                     emBoxPx = com.styleconverter.runtime.spacing.ChUnitMetrics.measure(
-                        textStyle.fontFamily, effectiveFontSize.value, inlineAxisUpright = true),
+                        textStyle.fontFamily, effectiveFontSize.value, inlineAxisUpright = true)?.times(lineScale),
                     lineHeightPx = refLineBoxPx)
                 // With a known advance the glyph paints at its natural height:
                 // its horizontal line box says nothing about this line.
@@ -9128,6 +9519,7 @@ object ComponentRenderer {
             return
         }
 
+        val pieceAdvance = com.styleconverter.runtime.typography.inline.LocalLineAdvance.current
         // Wave 58 (L40): backgrounds stand on the baseline, not on the line box.
         val spanFills = com.styleconverter.runtime.typography.inline.SpanFills
         val (unfilledText, fills) = if (!spanFills.applies(wptComposedActive, refLineBoxPx, properties)) spanOverlaidText to emptyList()
@@ -9159,6 +9551,10 @@ object ComponentRenderer {
             softWrap = ruleBSoftWrap,
             onTextLayout = {
                 layoutResult.value = it
+                // The caret after the last letter: the width of a line is a whole number for plain text.
+                if (it.lineCount == 1 && pieceAdvance != null) it.layoutInput.text.length.let { end ->
+                    pieceAdvance.width = kotlin.math.abs(it.getHorizontalPosition(end, true) - it.getHorizontalPosition(0, true))
+                    if (pieceAdvance.wantsLetters) pieceAdvance.letters = FloatArray(end) { n -> it.getHorizontalPosition(n + 1, true) } }
                 // Wave 38 (lane N8) — latch the rule-B wrap width ONCE from
                 // the parent-imposed constraints this text laid out against
                 // (see the PreBreakPipeline block above for why one
@@ -9185,6 +9581,12 @@ object ComponentRenderer {
             // vertical fixtures are neither centered nor sub-natural.)
             // Wave 59 (L8 U3): a generated table cell's text is a column, not a rounded-up box.
             modifier = com.styleconverter.runtime.table.ColumnText.modifier(name, unfilledText, paintedTextStyle)
+                .then(com.styleconverter.runtime.widgets.SelectArrow.width(propertyPairs, paintedTextStyle))
+                .then(unbrokenWidth ?: Modifier)
+                .then(com.styleconverter.runtime.typography.wrapping.TextBoxTrim.of(properties, effectiveFontSize.value,
+                    paintedTextStyle.lineHeight.takeIf { it.isSp }?.value) ?: Modifier)
+                .then(com.styleconverter.runtime.typography.inline.MemberEmphasis.room(memberMarks, rawText.orEmpty(), effectiveFontSize.value,
+                    paintedTextStyle.lineHeight.takeIf { it.isSp }?.value, layoutResult))
                 .then(textModifier).then(composedLineBoxSnap).then(glyphPlacementCompensation)
                 // Outside the re-pitch: a box may reach over its line.
                 .then(com.styleconverter.runtime.typography.inline.MemberBoxPaint.behind(
@@ -9192,7 +9594,8 @@ object ComponentRenderer {
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).
-                .then(linePitchRepitch).then(spanFills.behind(fills, layoutResult))
+                .then(linePitchRepitch).then(spanFills.behind(fills, layoutResult)
+                    .then(if (pieceAdvance == null || !unfilledText.text.endsWith('\u00A0')) Modifier else spanFills.lastPixel(unfilledText, fills, layoutResult)))
                 .then(emphasisModifier).then(decorationModifier)
                 .then(fragments?.behind(layoutResult) ?: Modifier).then(outlineModifier)
         )
@@ -9383,7 +9786,7 @@ object ComponentRenderer {
      * Extract display configuration from properties. Internal, not private: a
      * test reads what a corpus box resolves to.
      */
-    internal fun extractDisplayConfig(properties: List<IRProperty>): DisplayConfig {
+    internal fun extractDisplayConfig(properties: List<IRProperty>, composed: Boolean = false): DisplayConfig {
         var displayType = DisplayType.BLOCK
         var flexDirection = FlexDirection.ROW
         var justifyContent = JustifyContent.FLEX_START
@@ -9401,6 +9804,8 @@ object ComponentRenderer {
                         "FLEX" -> DisplayType.FLEX_ROW // Default flex is row
                         "INLINE_FLEX", "INLINE-FLEX" -> DisplayType.FLEX_ROW
                         "GRID" -> DisplayType.GRID
+                        // Wave 60, round 7: a grid inside (css-display-3 §2.4); the older pictures have a block here.
+                        "INLINE_GRID", "INLINE-GRID" -> if (composed) DisplayType.GRID else DisplayType.BLOCK
                         // Wave 32 (lane P) — css-tables-3 §2.1: a table-CELL
                         // (and a table-CAPTION) "establishes a block
                         // container box for its contents"; it does NOT

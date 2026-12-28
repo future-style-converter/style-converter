@@ -15,6 +15,10 @@ enum PhraseMember {
     /// The tags `declared` answers for.
     static let tags: Set<String> = mono.union(["strong", "b", "mark", "small", "s", "strike", "del", "ins"])
 
+    /// A heading on a line (`h3 { display: inline }`) is a bold phrase of its own size (HTML §15.3.7).
+    /// Not one of `tags`: those are inline without a `display`, and a heading is a block.
+    private static let headings: Set<String> = ["h1", "h2", "h3", "h4", "h5", "h6"]
+
     static func isMono(_ tag: String) -> Bool { mono.contains(tag) }
 
     /// Does a member's `font-family` end up monospaced? A named face the runtime
@@ -44,6 +48,9 @@ enum PhraseMember {
             sheet = [IRProperty(type: "TextDecorationLine", data: .array([.string("line-through")]))]
         case "ins":
             sheet = [IRProperty(type: "TextDecorationLine", data: .array([.string("underline")]))]
+        case let tag where headings.contains(tag):
+            sheet = [IRProperty(type: "FontWeight", data: .object(["weight": .int(700)])),
+                     IRProperty(type: "FontSize", data: factor(UAElementFontRule.sizeMultiplier(forTag: tag) ?? 1))]
         default:
             guard isMono(tag) else { return own }
             sheet = [IRProperty(type: "FontFamily", data: .array([.string("monospace")]))]

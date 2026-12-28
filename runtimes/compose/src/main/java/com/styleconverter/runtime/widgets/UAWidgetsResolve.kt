@@ -211,6 +211,7 @@ object UAWidgetsResolve {
             accent = accentFor(component.properties),
             labelInk = field.ink,
             labelBand = field.band,
+            dark = DarkControls.isDark(component.properties) == true,
             // Wave 57: the two text-like types whose content is not the text.
             field = when (a?.type.takeIf { kind == UAWidgetsGeometry.Kind.TEXTFIELD }) {
                 // A password's placeholder is readable text, only its value is dots.

@@ -13,8 +13,11 @@ enum FontVariantCapsApplier {
         switch cfg?.mode {
         case .smallCaps, .allSmallCaps, .petiteCaps, .allPetiteCaps:
             // SwiftUI Text API doesn't distinguish petite vs. small; both
-            // bucket to `.smallCaps()`. Matches the legacy iOS renderer.
+            // bucket to the small capitals. Matches the legacy iOS renderer.
             agg.smallCaps = true
+            // Wave 60: css-fonts-4 §6.6: only the `all-` keywords also turn the
+            // capitals into small capitals.
+            agg.smallCapitals = cfg?.mode == .allSmallCaps || cfg?.mode == .allPetiteCaps
             agg.touched = true
         default:
             // `normal`, `unicase`, `titling-caps`, nil → identity.

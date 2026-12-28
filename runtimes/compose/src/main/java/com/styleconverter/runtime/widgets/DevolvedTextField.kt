@@ -37,12 +37,15 @@ object DevolvedTextField {
         return if (input.attrs.type?.lowercase() == "password") "\u2022".repeat(value.length) else value
     }
 
+    /** The browser's font is the only one this file knows; StyledControl has the others. */
+    internal fun ownFont(input: IRComponent): Boolean = listOf("FontSize", "FontFamily", "LineHeight").any { input.declares(it) }
+
     /** [input] as the framed box with its value, or the same instance. */
     fun resolve(input: IRComponent): IRComponent {
         if (input._tag?.lowercase() != "input" || input.attrs?.type?.lowercase() !in TYPES) return input
         if (UAWidgetsResolve.appearanceIsNative(input.properties)) return input
         if (input.declares("Display")) return input                             // done before, or the author's own box
-        if (input.attrs?.size != null || listOf("FontSize", "FontFamily", "LineHeight").any { input.declares(it) }) {
+        if (input.attrs?.size != null || ownFont(input)) {
             PropertyTracker.markUnhandled("Appearance:none on a text field with its own font or size attribute")
             return input
         }

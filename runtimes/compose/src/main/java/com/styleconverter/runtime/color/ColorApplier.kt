@@ -3,9 +3,11 @@ package com.styleconverter.runtime.color
 import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -135,7 +137,19 @@ object ColorApplier {
             result = OpacityApplier.applyOpacity(result, alpha)
         }
         result = insideOpacity(result)
+        // compositing-1 §3.2: the layers of one background blend among themselves and with its colour, as one isolated
+        // group; the lowest one never blends with the page behind the box.
+        if (blends(config)) return blended(result, androidx.compose.ui.graphics.BlendMode.SrcOver) {
+            applyGrounds(it, config, radius, cutImages) }
+        return applyGrounds(result, config, radius, cutImages)
+    }
 
+    internal fun blends(config: ColorConfig): Boolean = !config.suppressBackgroundImage && config.backgroundImages.isNotEmpty() &&
+        config.backgroundBlendModes.any { it != androidx.compose.ui.graphics.BlendMode.SrcOver }
+
+    /** Steps 2 and 3 of [applyColors]: the colour, and the image layers over it. */
+    private fun applyGrounds(modifier: Modifier, config: ColorConfig, radius: BorderRadiusConfig, cutImages: Boolean): Modifier {
+        var result = modifier
         // 2. Background COLOR is the bottom-most layer of the box's
         // background per CSS Backgrounds 3 §3.10 — every image layer
         // paints on top of it. Compose's `Modifier.background(...)`
@@ -168,18 +182,19 @@ object ColorApplier {
             }
         }
 
-        // The image layers are cut at the same box (they are placed in another one, §2.5).
-        // TODO: not in a box with visible overflow, whose border would be cut as well.
+        // The image layers are cut at the same box (they are placed in another one, §2.5). In a box with visible
+        // overflow each layer is cut by itself: a cut over all of them would take the border away as well (wave 60).
         val clip = config.backgroundClipInsets
         val paintsImages = config.backgroundImages.isNotEmpty() && !config.suppressBackgroundImage
-        return if (cutImages && clip != null && clip.hasInsets && paintsImages)
+        return if (cutImages && config.layerClipInsets.isEmpty() && clip != null && clip.hasInsets && paintsImages)
             BackgroundClipBox.clipped(result, clip, radius) { applyImageLayers(it, config) }
-        else applyImageLayers(result, config)
+        else applyImageLayers(result, if (config.layerClipInsets.isEmpty() && clip != null && clip.hasInsets && paintsImages)
+            config.copy(layerClipInsets = listOf(clip)) else config, radius)
     }
 
     /** Step 3 of [applyColors]: the image layers, inside the alpha layer and over the colour. */
-    private fun applyImageLayers(modifier: Modifier, config: ColorConfig): Modifier {
-        var result = modifier
+    private fun applyImageLayers(modifier: Modifier, config: ColorConfig, radius: BorderRadiusConfig = BorderRadiusConfig.NONE): Modifier {
+        var result = config.backgroundOrigin?.viewport?.probe(modifier) ?: modifier
 
         // 3. Background images (gradients) - drawn inside the alpha
         // layer. Per CSS Backgrounds 3 §3.5 layer indexing, the FIRST
@@ -206,53 +221,13 @@ object ColorApplier {
             // semantic still applies: source order index 0 paints on top.
             val blendModes = config.backgroundBlendModes
             val anyBlend = blendModes.any { it != androidx.compose.ui.graphics.BlendMode.SrcOver }
-            if (anyBlend && config.backgroundImages.isNotEmpty()) {
-                // Build the brush list ahead of time so the drawWithContent
-                // closure (which runs per frame) doesn't re-extract.
-                val brushes: List<Pair<androidx.compose.ui.graphics.Brush, androidx.compose.ui.graphics.BlendMode>> =
-                    config.backgroundImages.mapIndexedNotNull { idx, image ->
-                        val brush = brushFor(image) ?: return@mapIndexedNotNull null
-                        val blend = blendModes.getOrNull(idx)
-                            ?: androidx.compose.ui.graphics.BlendMode.SrcOver
-                        brush to blend
-                    }
-                if (brushes.isNotEmpty()) {
-                    result = result.drawWithContent {
-                        // Bottom-up paint per CSS layer order: last source
-                        // layer paints first, first source layer paints
-                        // last (on top). Each one wrapped in its own
-                        // saveLayer so paint.blendMode targets the
-                        // composite of everything painted before it.
-                        drawIntoCanvas { canvas ->
-                            val rect = androidx.compose.ui.geometry.Rect(
-                                0f, 0f, this.size.width, this.size.height)
-                            // Children draw FIRST so the bg layers blend
-                            // against them too — but for now we want the
-                            // bg layered behind content, so call drawContent
-                            // AFTER stacking the layers.
-                            for ((brush, mode) in brushes.reversed()) {
-                                val paint = androidx.compose.ui.graphics.Paint().apply {
-                                    this.blendMode = mode
-                                }
-                                canvas.saveLayer(rect, paint)
-                                drawRect(brush = brush,
-                                         topLeft = androidx.compose.ui.geometry.Offset.Zero,
-                                         size = this.size)
-                                canvas.restore()
-                            }
-                            drawContent()
-                        }
-                    }
-                }
-            } else {
-                // Back-to-front paint per css-backgrounds-3 §2: iterate the
-                // source list in REVERSE so the first source layer is the
-                // LAST modifier appended (Compose chains paint later entries
-                // on top). Each layer gets its OWN size/repeat entry from
-                // the §2.3 comma lists via layerValue's cyclic pairing.
-                for (idx in config.backgroundImages.indices.reversed()) {
-                    result = applyBackgroundImage(
-                        modifier = result,
+            // CSS paints the last image first; compose the last modifier inner.
+            for (idx in config.backgroundImages.indices.reversed()) {
+                val mode = if (anyBlend) layerValue(blendModes, idx) ?: androidx.compose.ui.graphics.BlendMode.SrcOver
+                    else androidx.compose.ui.graphics.BlendMode.SrcOver
+                fun layer(under: Modifier): Modifier =
+                    applyBackgroundImage(
+                        modifier = under,
                         image = config.backgroundImages[idx],
                         config = config,
                         layerSize = layerValue(config.backgroundSizes, idx)
@@ -261,11 +236,35 @@ object ColorApplier {
                             ?: BackgroundRepeatAxes.from(config.backgroundRepeat),
                         layerIndex = idx
                     )
-                }
+                val cut = layerValue(config.layerClipInsets, idx)?.takeIf { it.hasInsets }
+                result = if (mode == androidx.compose.ui.graphics.BlendMode.SrcOver && cut == null) layer(result) else blended(result, mode, cut, radius, ::layer)
             }
         }
 
         return result
+    }
+
+    /**
+     * What [paint] draws behind the content, joined to what is painted already by [mode] (compositing-1 §9: a layer
+     * blends with the layers below it, at its own size and place). The image and the content are drawn by nodes of
+     * one chain, and an image may draw the content inside its own clip: the content is recorded and drawn afterwards.
+     * [cut]: only inside this box, whose corners curve by [radius].
+     */
+    private fun blended(modifier: Modifier, mode: androidx.compose.ui.graphics.BlendMode, cut: BackgroundClipInsets? = null,
+                        radius: BorderRadiusConfig = BorderRadiusConfig.NONE, paint: (Modifier) -> Modifier): Modifier {
+        var content: androidx.compose.ui.graphics.layer.GraphicsLayer? = null
+        val opened = modifier.drawWithContent {
+            drawIntoCanvas { it.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height),
+                androidx.compose.ui.graphics.Paint().apply { blendMode = mode }) }
+            if (cut == null) drawContent() else BackgroundClipBox.within(this, cut, radius) { drawContent() }
+            drawIntoCanvas { it.restore() }
+            content?.let { drawLayer(it) }
+        }
+        return paint(opened).drawWithCache {
+            val layer = obtainGraphicsLayer()
+            content = layer
+            onDrawWithContent { layer.record { this@onDrawWithContent.drawContent() } }
+        }
     }
 
     /**
@@ -312,7 +311,7 @@ object ColorApplier {
      * wave 47 — the resolver materialises the copies inside the factory,
      * so the blend path no longer approximates them as one clamp ramp.
      */
-    private fun brushFor(image: BackgroundImageConfig): Brush? {
+    internal fun brushFor(image: BackgroundImageConfig): Brush? {
         return when (image) {
             // Gradient brushes take no background-position: position moves
             // the tile (css-backgrounds-3 §2.6), never the shader inside it.
@@ -498,7 +497,9 @@ object ColorApplier {
             return applyUrlBackground(
                 modifier, image.url, config, layerSize, layerRepeat,
                 config.backgroundOrigin?.forLayer(layerIndex),
-                config.backgroundOrigin?.scrollFor(layerIndex))
+                config.backgroundOrigin?.scrollFor(layerIndex),
+                config.backgroundOrigin?.viewportFor(layerIndex),
+                config.positionAt(layerIndex))
         }
         // cross-fade() takes the dedicated multi-pass additive path — a
         // weighted premultiplied SUM cannot be expressed as one Brush.
@@ -553,7 +554,7 @@ object ColorApplier {
         // picture off the plain full-box fill — the routing predicate
         // gradientNeedsGeometry (the Compose mirror of iOS's
         // BackgroundImageApplier.gradientNeedsGeometry) decides. With no
-        // knob set we keep `Modifier.background(brush)` BYTE-IDENTICAL to
+        // knob set the brush fills the box, as `Modifier.background(brush)` did in
         // the pre-wave behavior so knob-less gradient baselines never move.
         // When a knob is set WITHOUT an explicit size (sized == null), the
         // tile is the BOX: gradients have no intrinsic dimensions, so auto
@@ -576,11 +577,15 @@ object ColorApplier {
         // the padding box) or an authored background-origin.
         val originInsets = config.backgroundOrigin?.forLayer(layerIndex)
         val scrolled = config.backgroundOrigin?.scrollFor(layerIndex)
-        if (originInsets == null && scrolled == null &&
-            !gradientNeedsGeometry(layerSize, config.backgroundPosition, layerRepeat)) {
-            return modifier.background(nonNullBrush)
+        val viewport = config.backgroundOrigin?.viewportFor(layerIndex)
+        if (originInsets == null && scrolled == null && viewport == null &&
+            !gradientNeedsGeometry(layerSize, config.positionAt(layerIndex), layerRepeat)) {
+            return modifier.drawWithCache {
+                val fill = nonNullBrush.inCssPx(density)
+                onDrawBehind { drawRect(fill) }
+            }
         }
-        val pos = config.backgroundPosition
+        val pos = config.positionAt(layerIndex)
         return modifier.drawBehind {
             // Resolve the per-axis tile size against the box. Dp values
             // (Dp? width / height) are taken verbatim; percent values are
@@ -598,7 +603,7 @@ object ColorApplier {
             // "The box" here is the §2.5 positioning area: the whole border
             // box unless background-origin names a smaller one.
             // `local`: the scrolled content (§2.4).
-            val area = BackgroundOriginBox.area(this.size, originInsets,
+            val area = viewport?.area() ?: BackgroundOriginBox.area(this.size, originInsets,
                 scrolled?.below(this.size.height, density) ?: 0f) { it.toPx() }
             val tileW = sized?.width?.toPx()
                 ?: sized?.widthPercent?.let { area.size.width * it }
@@ -638,7 +643,7 @@ object ColorApplier {
             // but never a hang. Mirrors iOS's tileCap=4096 in
             // BackgroundImageGeometry.tileRects.
             if (pass.origins.size > 4096) {
-                drawRect(brush = nonNullBrush)
+                drawRect(brush = nonNullBrush.inCssPx(density))
                 return@drawBehind
             }
             // Pin the gradient's shader geometry to the TILE, not the box:
@@ -648,7 +653,7 @@ object ColorApplier {
             // createShader received the full DrawScope size, so a 30px tile
             // showed only the top slice of a 120px-long gradient (solid
             // first-stop colour instead of the full ramp).
-            val tileBrush = pinShaderToTile(nonNullBrush, pass.tileSize)
+            val tileBrush = pinShaderToTile(nonNullBrush.inCssPx(density), pass.tileSize)
             // css-backgrounds-3 §2.2: the background PAINTING AREA is the
             // border box — tiles walking past an edge are clipped, never
             // painted outside. The REPEAT plan deliberately overhangs both
@@ -762,7 +767,9 @@ object ColorApplier {
         layerSize: BackgroundSizeConfig,
         layerRepeat: BackgroundRepeatAxes,
         originInsets: BackgroundClipInsets?,
-        scrolled: BackgroundScrollArea?
+        scrolled: BackgroundScrollArea?,
+        viewport: FixedBackground?,
+        position: BackgroundPositionConfig = config.backgroundPosition
     ): Modifier {
         // Remote/relative schemes: documented, once-logged no-op (above).
         if (!DataUri.isDataUri(url)) {
@@ -789,22 +796,22 @@ object ColorApplier {
             warnOnce(url, "background-image: decoded bitmap has a zero dimension — layer skipped")
             return modifier
         }
-        val pos = config.backgroundPosition
+        val pos = position
         // drawBehind (not Modifier.background): the layer paints under the
         // content but ON TOP of any modifier chained before it — exactly
         // where the reversed layer loop in applyColors slots it.
         return modifier.drawBehind {
             // §3.9 tile size: explicit dimensions / cover / contain resolve
-            // against the box; `auto` keeps the image's natural px (the
-            // px==dp density-1 convention the capture harness runs at).
+            // against the box; `auto` keeps the image's natural size, which is
+            // in css px (css-images-3 §5.1).
             // The box is the §2.5 positioning area (padding box by default).
             // `local`: the scrolled content (§2.4).
-            val area = BackgroundOriginBox.area(this.size, originInsets,
+            val area = viewport?.area() ?: BackgroundOriginBox.area(this.size, originInsets,
                 scrolled?.below(this.size.height, density) ?: 0f) { it.toPx() }
             val tile = imageTileSize(
                 box = area.size,
-                imageW = image.width.toFloat(),
-                imageH = image.height.toFloat(),
+                imageW = image.width * density,
+                imageH = image.height * density,
                 layerSize = layerSize,
                 // Dp → px with the REAL draw density on device.
                 dpToPx = { it.toPx() }

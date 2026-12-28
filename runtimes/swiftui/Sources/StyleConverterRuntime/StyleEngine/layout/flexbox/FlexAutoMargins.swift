@@ -71,10 +71,20 @@ enum FlexAutoMargins {
         return out
     }
 
+    /// How much wider (`horizontal`) or higher than its line a stretched item with negative margins is
+    /// (css-flexbox-1 §9.4 step 11: its outer size is the line's).
+    static func bleed(_ properties: [IRProperty], horizontal: Bool) -> CGFloat {
+        let sides = horizontal ? ["MarginLeft", "MarginRight"] : ["MarginTop", "MarginBottom"]
+        let sum = sides.reduce(0.0) { all, side in all + Double(ValueExtractors.extractPx(properties.last { $0.type == side }?.data) ?? 0) }
+        return CGFloat(max(0, -sum))
+    }
+
     /// The px minimum of the content of a box that is as long as its content, else nil.
     static func leastContent(_ style: ComponentStyle, horizontal: Bool) -> CGFloat? {
         let size = style.size
-        guard case .exact(let px)? = horizontal ? size.minWidth : size.minHeight else { return nil }
+        // Wave 60: a minimum in `em` or `vh` counts too; a percentage needs the parent's size.
+        guard let px = SizeApplierResolve.exact(horizontal ? size.minWidth : size.minHeight, ctx: style.spacing.context,
+                                                parent: 0, allowPercent: false) else { return nil }
         if size.boxSizing == .contentBox { return CGFloat(px) }
         // A border-box minimum holds the padding and the border as well.
         let bands = StyleBuilder.paddingAndBorderBands(style)

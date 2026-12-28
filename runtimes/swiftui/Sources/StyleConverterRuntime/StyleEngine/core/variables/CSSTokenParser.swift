@@ -280,8 +280,7 @@ enum CSSTokenParser {
         guard !s.isEmpty else { return nil }
         let lower = s.lowercased()
         // calc()/min()/max() expressions go to the evaluator lane.
-        // (Only calc is evaluated today; min/max would return nil there.)
-        if lower.hasPrefix("calc(") { return .expression(s) }
+        if ["calc(", "min(", "max(", "clamp("].contains(where: lower.hasPrefix) { return .expression(s) }
         // Sizing keywords pass through as keywords for the legacy shapes.
         if ["auto", "min-content", "max-content", "fit-content", "none"]
             .contains(lower) { return .keyword(lower) }

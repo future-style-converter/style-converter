@@ -70,13 +70,13 @@ internal object GradientStopResolver {
         space: GradientInterpolation.Space = GradientInterpolation.Space.LEGACY
     ): List<RGBAStop> {
         if (stops.isEmpty()) return emptyList()
-        // Step 0 — declared position per stop (fraction) or null. The
-        // declared percent wins over a px length (grammar allows one or
-        // the other; the converter never emits both — iOS twin order).
+        // Step 0 — declared position per stop (fraction) or null. A stop with both is the
+        // reader's reading of a gradient with a size of its own (`circle 45px`): the px is
+        // the share already taken of that size, so it wins where there is a line to divide.
         val loc = arrayOfNulls<Float>(stops.size)
         stops.forEachIndexed { i, s ->
             val p = s.declaredPosition
-            if (p != null) { loc[i] = p; return@forEachIndexed }
+            if (p != null && (s.positionPx == null || lengthPx == null || lengthPx <= 0f)) { loc[i] = p; return@forEachIndexed }
             val px = s.positionPx
             if (px != null) {
                 if (lengthPx != null && lengthPx > 0f) {

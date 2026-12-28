@@ -147,7 +147,7 @@ object CssPropertyValidator {
         "text-wrap-style", "text-emphasis", "text-emphasis-style", "text-emphasis-color",
         "text-emphasis-position", "text-shadow", "text-rendering", "text-size-adjust",
         "text-combine-upright", "text-orientation", "text-spacing-trim", "text-autospace",
-        "text-box-edge", "text-box-trim", "text-group-align", "text-space-collapse",
+        "text-box", "text-box-edge", "text-box-trim", "text-group-align", "text-space-collapse",
         "text-space-trim",
         "white-space", "white-space-collapse", "word-break", "word-wrap",
         "overflow-wrap", "line-break", "hyphens", "hyphenate-character",

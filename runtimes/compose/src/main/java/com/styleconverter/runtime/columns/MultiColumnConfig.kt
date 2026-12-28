@@ -47,6 +47,10 @@ data class MultiColumnConfig(
      * [MultiColumnExtractor].
      */
     val verticalWritingMode: Boolean = false,
+    /** Wave 60: no box of the flow may be cut (MulticolWholeBoxes). */
+    val wholeBoxes: Boolean = false,
+    /** Wave 60, round 3: the boxes of a flow that is cut between boxes and lines (MulticolLinesDown), or null. */
+    val linesDown: MulticolLinesDown.Flow? = null,
     /**
      * Wave-47 lane Z2 — true when the vertical writing mode's BLOCK axis
      * runs right→left (`vertical-rl` / `sideways-rl`, css-writing-modes-4

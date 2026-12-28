@@ -11,6 +11,18 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 object UnderlineOffset {
 
+    /**
+     * `text-underline-position: under` in horizontal text (css-text-decor-4 §2.6): the line lies under the text, from
+     * the end of the descent on; a declared `text-underline-offset` moves it further out. Null for any other position.
+     */
+    fun underPx(properties: List<IRProperty>, fontSizePx: Float): Float? {
+        val said = properties.lastOrNull { it.type == "TextUnderlinePosition" }?.data ?: return null
+        val words = (said as? kotlinx.serialization.json.JsonArray ?: listOf(said))
+            .mapNotNull { ValueExtractors.extractKeyword(it)?.uppercase() }
+        if ("UNDER" !in words || isUnderEmBox(properties)) return null
+        return Math.round(fontSizePx * DecorationOps.DESCENT_EM) + (declaredPx(properties) ?: 0f)
+    }
+
     /** Vertical text that is not set sideways: there an `auto` underline lies under the em box
      *  ([DecorationLineRules.verticalUnderlineGap]). */
     fun isUnderEmBox(properties: List<IRProperty>): Boolean {

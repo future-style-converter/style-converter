@@ -106,8 +106,8 @@ import { fileURLToPath } from 'node:url';
 // The static extractor's own building blocks — reusing them (not copies) is
 // what guarantees the browser walk and the static walk can't drift apart.
 import {
-  stripComments, extractInlineStyle, extractLinkedStylesheets, parseCss,
-  collectStyledTags, extractBodyTreeNested,
+  stripComments, documentCss, extractLinkedStylesheets, parseCss,
+  collectStyledTags, extractBodyTreeNested, documentBodyAttrs, documentTagAttrs, propsForElement,
   HEAD_ONLY_TAGS, INLINE_MERGE_TAGS,
   // fix 5: the non-XHTML-namespace marker the serializer stamps and
   // buildNode() gates `_tag`/`_attrs` on — ONE constant, two consumers.
@@ -126,6 +126,7 @@ import { documentTexts, textMismatch } from './post-load-own-text.mjs';
 // wave 56: text a script put under <html>, beside the body.
 import { HTML_TEXT_PROPERTIES, inPageHtmlText, insertHtmlText } from './post-load-html-text.mjs';
 // wave 58: the text decoration a script changed, and one way of changing a class the bucketer does not know.
+import { switchesSheets } from './document-sheets.mjs';
 import { DECORATION_PROPERTIES, assignsClassList, overlayDecoration } from './post-load-decoration.mjs';
 // The browser-ref capture's rendering contract: same launch flags, same
 // 358-wide unpadded white canvas, same Inter face embed + line-height pin —
@@ -148,11 +149,12 @@ import { EXTRACTION_WALL_TAGS } from './inject-wpt-block.mjs';
 // wave-56: the two halves of the caret family — the quoted-`>` escape (the
 // static walk below must read the same document extractFixture did) and the
 // steady block caret's bake.
-import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+import { escapeQuotedAngles } from './meta-quoted-gt.mjs';
 // The one depth limit the static walk and both in-page walks must agree on.
 import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
 // wave-57: the used place of a generated box that hangs on an anchor.
 import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
+import { inPageAnchoredBoxes, placesByAnchor } from './anchored-boxes.mjs';
 import { readAreaPlaces } from './post-load-area-places.mjs'; // wave 58
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
@@ -170,7 +172,12 @@ import { authorStyleUrls } from './live-style-urls.mjs';
 import { layCaret } from './line-caret-bake.mjs';            // wave 58: a bar or underscore caret
 import { readLinkInk } from './ink-colours.mjs'; // wave 58: the colours a visited link is painted in
 import { dropAnchorAlignment, placeAnchoredBoxes } from './anchor-painted-places.mjs'; // wave 58 (L17)
+import { isKeptPhrase, noteKeptPhrases } from './kept-phrases.mjs';
 import { placeCutAnchoredBoxes } from './anchor-strip-places.mjs'; // wave 59: anchored boxes in columns
+import { longhands } from './cascade-order.mjs';
+import { asked, outlivesNarrowPass, partHasText } from './live-pass-scope.mjs';
+import { emptyUnshown } from './unshown-content.mjs';
+import { foldWordBreaks } from './word-breaks.mjs';
 import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -581,13 +588,13 @@ export function hasWallTag(naTags) {
  * components have no tree node and therefore no path — they keep the static
  * path by construction. Exported for the mapping unit pins.
  */
-export function flattenStaticPaths(tree) {
+export function flattenStaticPaths(tree, styledTags = null) {
   const out = [];
   // Pre-order walk mirrors buildComponents' emission order exactly.
   const recurse = (nodes, prefix) => {
     nodes.forEach((node, i) => {
       const path = [...prefix, i];                  // this node's id path
-      out.push({ path, tag: node.tag });            // record identity
+      out.push({ path, tag: node.tag, ...(styledTags && isKeptPhrase(node, styledTags) ? { phrase: true } : {}) }); // record identity
       recurse(node.children ?? [], path);           // then its descendants
     });
   };
@@ -604,23 +611,20 @@ export function flattenStaticPaths(tree) {
  * filter — must see the SAME rule set the fixture was built from.
  */
 export async function staticPathsForHtml(html, testAbs) {
-  const cleaned = escapeQuotedGtInMeta(stripComments(html)); // same pre-pass as extractFixture
-  let allCss = extractInlineStyle(cleaned);         // inline <style> blocks
-  for (const href of extractLinkedStylesheets(cleaned)) {
-    if (/^https?:\/\//i.test(href)) continue;       // remote — bucketer filtered
-    const cssAbs = href.startsWith('/')
-      ? join(WPT_DIR, href.slice(1))                // corpus-absolute href
-      : resolve(dirname(testAbs), href);            // test-relative href
-    try {
-      allCss += '\n' + stripComments(await readSource(cssAbs));
-    } catch { /* missing linked CSS tolerated — mirrors extractFixture */ }
-  }
+  let cleaned = emptyUnshown(escapeQuotedAngles(stripComments(html))); // same pre-pass as extractFixture
+  const allCss = await documentCss(cleaned, testAbs);   // the fixture's own sheets
+  cleaned = foldWordBreaks(cleaned, allCss);
   const rules = parseCss(allCss);                   // the fixture's rule set
   // The SAME mergeCtx filter buildComponents applies (styledTags guard);
   // resolveWhiteSpace only affects text content, never the kept-child
   // filter, so omitting it cannot change traversal identity.
-  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, { styledTags: collectStyledTags(rules) });
-  return { paths: flattenStaticPaths(tree), rules };
+  const styledTags = collectStyledTags(rules);
+  // Wave 60: but for a plain <span> in a flex container, which is a component there (holdsInlineItems). Left out here,
+  // every later child got the values of its neighbour: a question was drawn in the blue of the "+" beside it.
+  const ctx = { bodyAttrs: documentBodyAttrs(cleaned), htmlAttrs: documentTagAttrs(cleaned, 'html') ?? undefined };
+  const resolveItems = (tag, attrs, ancestors, pos) => propsForElement(rules, tag, attrs, ancestors, pos, ctx);
+  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, { styledTags, resolveItems });
+  return { paths: flattenStaticPaths(tree, styledTags), rules };
 }
 
 // ── Traversal identity: browser side ─────────────────────────────────────────
@@ -671,7 +675,7 @@ function inPageWalker(params) {
   const walk = (parent, prefix, depth) => {
     let kept = 0;          // index among KEPT children — the id/path basis
     let seenBlock = false; // wave-12 depth-0 leading-run marker
-    for (const el of parent.children) {
+    for (const el of window.__kidsOf?.(parent) ?? parent.children) {   // kept-phrases.mjs
       const tag = el.tagName.toLowerCase();
       // Filter 1: head-only scaffolding never becomes a component.
       if (headOnly.includes(tag)) continue;
@@ -680,7 +684,8 @@ function inPageWalker(params) {
       const mergeable = inlineMerge.includes(tag)
         && el.attributes.length === 0
         && el.childElementCount === 0
-        && !styledTags.includes(tag);
+        && !styledTags.includes(tag)
+        && !window.__keptPhrases?.has(el);                 // wave 60: kept-phrases.mjs
       if (mergeable) {
         // Depth ≥ 1: absorbed into the parent's ownText — never a component.
         // Depth 0: absorbed into __text only while in the LEADING run.
@@ -695,6 +700,13 @@ function inPageWalker(params) {
       const cs = getComputedStyle(el);
       const styles = {};
       for (const name of propNames) styles[name] = cs.getPropertyValue(name);
+      // CSS 2.2 §17.4: `height` is the grid's, but Chrome's computed value counts the caption too. Written back as it is,
+      // the rows of a calendar grew by the height of its title (wave 60).
+      const captions = cs.display === 'table' ? [...el.children].filter((c) => c.tagName === 'CAPTION') : [];
+      if (captions.length && cs.height.endsWith('px')) {
+        const taken = captions.reduce((sum, c) => { const m = getComputedStyle(c); return sum + c.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }, 0);
+        styles.height = `${Math.max(0, parseFloat(cs.height) - taken)}px`;
+      }
       const under = bottomMargin(el, cs);
       if (under > (parseFloat(cs.marginBottom) || 0)) styles['margin-bottom'] = `${under}px`;
       // Rect cross-check: rounded to 2 dp so the stability comparison isn't
@@ -788,7 +800,8 @@ function inPageWalker(params) {
         // corpus), so the settle-stability JSON comparison is unaffected.
         anchorInsetDelta, ...(selfInsetDelta ? { selfInsetDelta } : {}),
         // wave-57 L2 U5: a text input also reports its ::placeholder colours.
-        ...(tag === 'input' && el.type === 'text' ? { field: {
+        // Wave 60: of the other fields with one, the colours only (`inkOnly`, text-field-bake.mjs).
+        ...((tag === 'input' || tag === 'textarea') && (el.type === 'text' || el.placeholder) ? { field: { ...(el.type === 'text' ? {} : { inkOnly: true }),
           color: getComputedStyle(el, '::placeholder').color,
           background: getComputedStyle(el, '::placeholder').backgroundColor,
         } } : {}),
@@ -958,7 +971,8 @@ export function shouldPostLoadExtract(naTags, unsupportedRules = 0) {
 export async function shouldPostLoadExtractFor(testRel, unsupportedRules = 0) {
   if (shouldPostLoadExtract((await notApplicableIndex())[testRel], unsupportedRules)) return true;
   // wave 58: a script the bucketer's rule does not recognise (assignsClassList says which).
-  return assignsClassList(await readSource(join(WPT_DIR, testRel)).catch(() => ''));
+  const html = await readSource(join(WPT_DIR, testRel)).catch(() => '');
+  return assignsClassList(html) || switchesSheets(html);   // wave 60: or one that switches a sheet on
 }
 
 // The id stamped on the injected canvas-frame <style> so the serializer can
@@ -1002,10 +1016,11 @@ export function stripForeignVoidClosers(html) {
  *  live parser already normalized implicit-body markup, so the serialized
  *  form always takes extractBody*'s explicit-body branch — no fallback
  *  heuristics involved. Exported for the serialized-DOM-input pins. */
-export function buildSyntheticHtml(headInner, bodyOuter) {
+export function buildSyntheticHtml(headInner, bodyOuter, htmlTag = '<html>', quirks = false) {
   // bodyOuter is `<body …>…</body>` from the live DOM (outerHTML), so it
   // brings its own body tags; we only wrap head + html around it.
-  return `<!DOCTYPE html>\n<html>\n<head>${headInner}</head>\n${bodyOuter}\n</html>`;
+  // wave 60: a page without a doctype stays one (quirks-mode.mjs).
+  return `${quirks ? '' : '<!DOCTYPE html>\n'}${htmlTag}\n<head>${headInner}</head>\n${bodyOuter}\n</html>`;
 }
 
 // wave-20 W1 note — widget attrs ride the serialization round-trip for free:
@@ -1036,7 +1051,7 @@ export function buildSyntheticHtml(headInner, bodyOuter) {
 //     being serialized), and raw script text with `<`/`>` operators would
 //     needlessly stress the regex-based static parser.
 function inPageSerializer(params) {
-  const { canvasStyleId, foreignNsMarker } = params;
+  const { canvasStyleId, foreignNsMarker, pictures } = params;
   const XHTML_NS = 'http://www.w3.org/1999/xhtml';
   const head = document.head.cloneNode(true);   // deep clone — live head kept
   const injected = head.querySelector('#' + canvasStyleId);
@@ -1050,21 +1065,24 @@ function inPageSerializer(params) {
   // clone; setAttribute on a foreign element is legal (null-namespace
   // attribute) and serializes as ordinary text the regex walker scans.
   for (const el of body.getElementsByTagName('*')) {
+    if (pictures && (el.localName === 'svg' || el.localName === 'math')) continue; // wave 60: read as what they are, and drawn
     if (el.namespaceURI !== XHTML_NS) el.setAttribute(foreignNsMarker, '');
   }
-  return { headInner: head.innerHTML, bodyOuter: body.outerHTML };
+  // wave 60: with its attributes, or the language, the direction and `html.dark` are gone.
+  const htmlTag = document.documentElement.cloneNode(false).outerHTML.replace(/<\/html>$/i, '');
+  return { headInner: head.innerHTML, bodyOuter: body.outerHTML, htmlTag, quirks: document.compatMode === 'BackCompat' };
 }
 
 /** The settled page as the static pipeline would read it: serialized without the canvas frame and scripts, closers of
  *  foreign void elements normalized. One place, so every consumer means the same "post-script document". */
-async function serializeLivePage(page) {
-  const { headInner, bodyOuter } = await page.evaluate(inPageSerializer, {
+async function serializeLivePage(page, pictures = false) {
+  const { headInner, bodyOuter, htmlTag, quirks } = await page.evaluate(inPageSerializer, {
     canvasStyleId: CANVAS_FRAME_STYLE_ID,
     // fix 5: the marker the serializer stamps on non-XHTML elements so widget identity never survives the
     // namespace-losing re-parse.
-    foreignNsMarker: FOREIGN_NS_MARKER_ATTR,
+    foreignNsMarker: FOREIGN_NS_MARKER_ATTR, pictures,
   });
-  return buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter));
+  return buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter), htmlTag, quirks);
 }
 
 /** The text list of the settled page (see post-load-own-text.mjs), read with the page's OWN post-script rules. */
@@ -1100,12 +1118,12 @@ export function adoptReExtractedFixture(fixture, reFixture) {
  * byte-identical (same contract as the wave-16 bails). Exported for
  * settled-page-extract.mjs, which runs it on the view-transition bake's page.
  */
-export async function structureExtractFromLivePage(page, fixture, testRel, testAbs, stem) {
+export async function structureExtractFromLivePage(page, fixture, testRel, testAbs, stem, unscripted = false, pictures = unscripted) {
   // 1. Serialize the settled post-script DOM (canvas frame + scripts out),
   //    then normalize foreign void closers for the regex parser (see
   //    stripForeignVoidClosers — the createElementNS family's round-trip).
   await flattenDepth(page);                                  // wave 58: boxes moved in depth, as flat ones
-  const syntheticHtml = authorStyleUrls(await serializeLivePage(page), testAbs);
+  const syntheticHtml = authorStyleUrls(await serializeLivePage(page, pictures), testAbs);
   // 2. Re-run the FULL static extraction on the serialized document —
   //    extractFixture's htmlOverride swaps only the input source; stylesheet
   //    resolution / ref lookup / asset inlining all run against testAbs's
@@ -1117,13 +1135,15 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   //    it) so both sides of this mapping share one merge guard — including
   //    any <style> a script inserted into the body.
   const { paths: newPaths, rules: newRules } = await staticPathsForHtml(syntheticHtml, testAbs);
-  const snap3 = await page.evaluate(inPageWalker, {
+  const walker3 = {
     headOnly:    [...HEAD_ONLY_TAGS],
     inlineMerge: [...INLINE_MERGE_TAGS],
     styledTags:  [...collectStyledTags(newRules)],
     maxDepth: BODY_WALK_MAX_DEPTH,
     propNames: WALKED_PROPERTIES,
-  });
+  };
+  await noteKeptPhrases(page, newPaths, walker3);
+  const snap3 = await page.evaluate(inPageWalker, walker3);
   // 4. Defensive remap check: serialized-DOM walk vs live walk SHOULD agree
   //    by construction — any residual drift (regex-parser blind spot on
   //    exotic serialized markup) must bail with the fixture untouched, never
@@ -1146,8 +1166,16 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   await readLinkInk(page, snap3.records);
   adoptReExtractedFixture(fixture, reResult.fixture);
   await readAreaPlaces(page, snap3.records);
+  if (pictures && placesByAnchor(syntheticHtml)) {   // wave 60: the insets Chrome computes count from the anchor's area
+    for (const [path, { top, left }] of await page.evaluate(inPageAnchoredBoxes)) {
+      const rec = snap3.records.find((r) => r.path.join('/') === path);
+      if (rec) Object.assign(rec.styles, { top, left, right: 'auto', bottom: 'auto', 'margin-top': '0px', 'margin-right': '0px', 'margin-bottom': '0px', 'margin-left': '0px' });
+    }
+  }
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
-    { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records),
+    // wave 60: a page no script changes needs only what the reader's own rules missed (live-pass-scope.mjs).
+    { only: (unscripted && reResult.livePass) || undefined,
+      bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records),
       bareButton: await readBareButton(page, snap3.records) });
   // Text beside the body has no element record, so it joins last, on the tree that is now final.
   insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
@@ -1397,7 +1425,8 @@ export function componentAtPath(fixture, stem, path) {
   // Look in the slotted map as a second home for the SAME id — not a
   // fallback heuristic: the two maps are mutually exclusive by construction.
   let cmp = fixture.components?.[id]
-    ?? fixture.components?.[`${stem}__body`]?.children?.[id];
+    ?? fixture.components?.[`${stem}__body`]?.children?.[id]
+    ?? fixture.components?.[`${stem}__body_cell`]?.children?.[id]; // wave 60: <body> as a box of its own
   // Each further index descends one children level, extending the id.
   for (let i = 1; cmp && i < path.length; i++) {
     id = `${id}__${path[i]}`;
@@ -1559,16 +1588,28 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // overwrite state the absorbing component already carries, and it must
   // not strip the ancestor's shorthands either (the ancestor's OWN record
   // handles its own conflicts in normal overlay mode).
+  const underShorthand = new Set();   // longhands a shorthand that stays sets as well
   if (!opts.onlyMissing) {
     // Shorthand strip — see the SHORTHAND_CONFLICTS doc for the loss note.
     // Read first: a shorthand that is one gradient lives on as its longhand.
     const gradient = gradientToKeep(props, styles['background-image']);
     const picture = keepsPicture(props, styles['background-image']);
-    for (const sh of SHORTHAND_CONFLICTS) if (!(picture && sh === 'background')) delete props[sh];
+    for (const sh of SHORTHAND_CONFLICTS) {
+      if (picture && sh === 'background') continue;
+      if (!opts.only) delete props[sh];
+      else if (props[sh] !== undefined && longhands(sh).some((l) => opts.only.has(l))) {
+        // wave 60: only the longhands asked for are written below; the others live in the shorthand and nowhere else.
+        if (outlivesNarrowPass(sh, props[sh], styles)) for (const l of longhands(sh)) underShorthand.add(l);
+        else delete props[sh];
+      }
+    }
     if (gradient) props['background-image'] = gradient;
+    // wave 60: a picture of a weaker rule that the shorthand just taken away had reset.
+    else if (!opts.only && styles['background-image'] === 'none' && /\(/.test(props['background-image'] ?? '')) delete props['background-image'];
   }
   // Enumerated overlay with delete-not-write defaults.
   for (const name of POST_LOAD_COMPUTED_PROPERTIES) {
+    if (opts.only && !asked(opts.only, name, props[name])) continue; // wave 60: live-pass-scope.mjs
     // Fold mode: existing keys win — the absorbing component's authored
     // + own-record state has precedence over an absorbed wrapper's.
     if (opts.onlyMissing && props[name] !== undefined) continue;
@@ -1580,6 +1621,8 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
     const rule = WRITE_RULES[name];
     // Missing value (defensive — walker always supplies all names): skip.
     if (v === undefined || v === null || v === '') continue;
+    // Behind the shorthand, and a default is written too: left out, the shorthand's value would stand.
+    if (underShorthand.has(name)) { delete props[name]; props[name] = v; continue; }
     // wave-44 lane H2 — repairOnly: correct a static assertion, never make
     // one. No static key ⇒ nothing to repair, and nothing is added (see the
     // rule-kind doc on WRITE_RULES). Placed BEFORE deleteWhen/requirePx so a
@@ -1654,7 +1697,7 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
         if (anc && anc._decorations) cmp = anc;
       }
       if (cmp) {
-        overlayComputedOnComponent(cmp, rec.styles, { onlyMissing: true });
+        overlayComputedOnComponent(cmp, rec.styles, { onlyMissing: true, only: opts.only });
         overlaid++;
         continue;
       }
@@ -1666,9 +1709,9 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // wave-52 lane L11: the parent snapshot + DOM tag feed the colour
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
-      { parentStyles: parentStylesOf(rec), tag: rec.tag, link: rec.link, field: rec.field, bareField: opts.bareField,
+      { only: opts.only && partHasText(componentAtPath(fixture, stem, [rec.path[0]]) ?? cmp) ? opts.only : null, parentStyles: parentStylesOf(rec), tag: rec.tag, link: rec.link, field: rec.field, bareField: opts.bareField,
         place: rec.place, bareButton: rec.tag === 'button' ? opts.bareButton : null });
-    overlayDecoration(cmp, rec.styles, rec.tag);
+    if (!opts.only || opts.only.has('text-decoration-line')) overlayDecoration(cmp, rec.styles, rec.tag);
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
     dropAnchorAlignment(cmp, rec);
     // wave-57: insets of a generated box that only an anchor layout resolves.
@@ -1824,16 +1867,18 @@ export async function runWithBrowserRecovery(attempt, discard = discardPostLoadB
  *     fixture ALSO carries `_wpt.structureExtracted` (tree re-extracted from
  *     the serialized post-script DOM, then state-baked).
  */
-export async function postLoadAugmentFixture(fixture, testRel) {
+export async function postLoadAugmentFixture(fixture, testRel, names = null) {
+  // wave 60: a page the bucketer names is read whole, as before.
+  const only = hasWallTag((await notApplicableIndex())[testRel]) ? null : names;
   // wave-32 lane R: one wedge-recovery wrapper around the real pass (see the
   // WEDGED-CHROMIUM RECOVERY banner). Every existing status flows through
   // untouched; the only new outcome is 'bailed' with a browser-wedged-twice
   // reason, which is the ordinary bail-to-static path.
-  return runWithBrowserRecovery(() => postLoadAugmentOnce(fixture, testRel));
+  return runWithBrowserRecovery(() => postLoadAugmentOnce(fixture, testRel, only));
 }
 
 /** The single post-load pass. Wrapped by postLoadAugmentFixture. */
-async function postLoadAugmentOnce(fixture, testRel) {
+async function postLoadAugmentOnce(fixture, testRel, only) {
   const testAbs = join(WPT_DIR, testRel);
   const html = await readSource(testAbs);
   // Static decline first — cheap, and avoids a browser launch for the
@@ -1905,20 +1950,12 @@ async function postLoadAugmentOnce(fixture, testRel) {
       inlineMerge: [...INLINE_MERGE_TAGS],
       // styledTags from the SAME rule set the static tree used — recompute
       // here so both sides of the mapping share one guard.
-      // wave-30 A2 follow-on: the LINKED sheets are appended too. The static
-      // side (staticPathsForHtml) has always assembled inline + linked CSS,
-      // so an inline-only guard here could disagree about which inline
-      // elements merge, drift the element counts, and bail a deliverable
-      // test on a phantom mapping mismatch. Latent before wave-30; teaching
-      // collectStyledTags sibling-combinator hosts made a linked
-      // `code + b { … }` newly capable of triggering it, so the two sides are
-      // aligned now rather than after the first mystery bail.
-      styledTags: [...collectStyledTags(parseCss(
-        extractInlineStyle(stripComments(html)) + await linkedCssTextFor(html, testAbs)))],
+      styledTags: [...collectStyledTags(parseCss(await documentCss(stripComments(html), testAbs)))],
       maxDepth: BODY_WALK_MAX_DEPTH,
       propNames: WALKED_PROPERTIES,
     };
     // Settle-stability: two snapshots 100 ms apart must be identical.
+    await noteKeptPhrases(page, staticPaths, params);
     const snap1 = await page.evaluate(inPageWalker, params);
     await new Promise((r) => setTimeout(r, 100));
     const snap2 = await page.evaluate(inPageWalker, params);
@@ -2018,7 +2055,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     await readAreaPlaces(page, snap2.records);
     await readLinkInk(page, snap2.records);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
-      { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records),
+      { only, bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records),
         bareButton: await readBareButton(page, snap2.records) });
     // Same as the structure path: text beside the body joins the finished tree.
     insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));

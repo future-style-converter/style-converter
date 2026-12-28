@@ -18,6 +18,7 @@ object PagePlacement {
         out = FixedFirstInScroller.rewrite(out)
         out = OutOfFlowAfterLine.rewrite(out)
         out = com.styleconverter.runtime.layout.KnownFloatContext.rewrite(out)
+        out = StickyInFlow.rewrite(out)
         return StaticAfterInlineStart.rewrite(out)
     }
 }

@@ -27,10 +27,11 @@ test('the own summary stays, the text behind it is hidden', { skip }, async () =
   assert.deepEqual([d._text, d._runs], [undefined, undefined]);
 });
 
-test('an open one and an author marker are left alone', () => {
+test('an open one keeps its content, with a triangle pointing down; an author marker stays', () => {
   const make = (props) => ({ _tag: 'details', _text: 'x', children: { d__0: { _tag: 'summary', properties: props, _text: 's' } } });
   const open = make({}); noteDetails(open, 'details', { open: '' });
   assert.equal(closeDetails({ d: open }), 0); assert.equal(open._text, 'x');
+  assert.equal(open.children.d__0.properties['list-style-type'], 'disclosure-open'); // wave 60: the questions of a FAQ page
   const styled = make({ 'list-style': 'none' }); noteDetails(styled, 'details', {});
   closeDetails({ d: styled });
   assert.deepEqual(styled.children.d__0.properties, { 'list-style': 'none', display: 'list-item' });

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu - The Copper Ladle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #3b2f2a;
+    color: #2e241f;
+    line-height: 1.5;
+    padding: 12px;
+  }
+  .menu {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 18px;
+    background: #fbf6ea;
+    border: 6px double #8b6b3d;
+  }
+  .menu-header { text-align: center; margin-bottom: 1.5em; }
+  .menu-header h1 { font-size: 2rem; font-variant: small-caps; letter-spacing: 2px; }
+  .menu-header p { font-style: italic; color: #7a6a5c; }
+  .menu-header hr { width: 40%; margin: 12px auto 0; border: 0; border-top: 1px solid #8b6b3d; }
+  .course { margin-bottom: 1.6em; }
+  .course h2 {
+    margin-bottom: 0.6em;
+    text-align: center;
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #8b3a1e;
+  }
+  .dish { margin-bottom: 0.9em; }
+  .dish__line { display: flex; align-items: baseline; }
+  .dish__name { font-size: 1.05rem; font-weight: bold; }
+  .dish__leader { flex: 1; min-width: 1.5em; margin: 0 6px; border-bottom: 2px dotted #b7a383; }
+  .dish__price { font-variant-numeric: tabular-nums; }
+  .dish__desc { font-size: 0.875rem; font-style: italic; color: #6d5d50; padding-right: 3em; }
+  .tag {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 5px;
+    border: 1px solid #5b7a3a;
+    border-radius: 3px;
+    color: #5b7a3a;
+    font: 0.7rem/1.4 Verdana, sans-serif;
+    vertical-align: middle;
+  }
+  .drinks { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .drinks th, .drinks td { padding: 5px 0; border-bottom: 1px solid #e2d6bd; text-align: right; }
+  .drinks th:first-child, .drinks td:first-child { text-align: left; }
+  .drinks th { font-size: 0.75rem; text-transform: uppercase; color: #7a6a5c; }
+  .menu-footer { text-align: center; font-size: 0.8rem; color: #7a6a5c; }
+  .menu-footer p + p { margin-top: 0.4em; }
+  .menu-footer a { color: #8b3a1e; }
+</style>
+</head>
+<body>
+<div class="menu">
+  <div class="menu-header">
+    <h1>The Copper Ladle</h1>
+    <p>Seasonal cooking, served Tuesday to Sunday</p>
+    <hr>
+  </div>
+
+  <div class="course">
+    <h2>To Start</h2>
+    <div class="dish">
+      <div class="dish__line"><span class="dish__name">Leek &amp; potato soup</span><span class="dish__leader"></span><span class="dish__price">6.50</span></div>
+      <p class="dish__desc">Chive oil, warm sourdough <span class="tag">V</span></p>
+    </div>
+    <div class="dish">
+      <div class="dish__line"><span class="dish__name">Smoked trout</span><span class="dish__leader"></span><span class="dish__price">9.00</span></div>
+      <p class="dish__desc">Pickled cucumber, horseradish cream, rye crisp</p>
+    </div>
+    <div class="dish">
+      <div class="dish__line"><span class="dish__name">Roast beetroot salad</span><span class="dish__leader"></span><span class="dish__price">8.00</span></div>
+      <p class="dish__desc">Goat's curd, toasted walnuts <span class="tag">V</span></p>
+    </div>
+  </div>
+
+  <div class="course">
+    <h2>Mains</h2>
+    <div class="dish">
+      <div class="dish__line"><span class="dish__name">Braised lamb shoulder</span><span class="dish__leader"></span><span class="dish__price">21.00</span></div>
+      <p class="dish__desc">Pearl barley, roast carrots and a mint and caper sauce</p>
+    </div>
+    <div class="dish">
+      <div class="dish__line"><span class="dish__name">Pan-fried hake</span><span class="dish__leader"></span><span class="dish__price">19.50</span></div>
+      <p class="dish__desc">Crushed new potatoes, brown butter, samphire</p>
+    </div>
+    <div class="dish">
+      <div class="dish__line"><span class="dish__name">Mushroom pie</span><span class="dish__leader"></span><span class="dish__price">16.00</span></div>
+      <p class="dish__desc">Puff pastry, buttered greens, mustard mash <span class="tag">VG</span></p>
+    </div>
+  </div>
+
+  <div class="course">
+    <h2>Drinks</h2>
+    <table class="drinks">
+      <thead>
+        <tr><th>House wine</th><th>Glass</th><th>Bottle</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dry white</td><td>5.50</td><td>22.00</td></tr>
+        <tr><td>Soft red</td><td>6.00</td><td>24.00</td></tr>
+        <tr><td>Ros&eacute;</td><td>5.75</td><td>23.00</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="menu-footer">
+    <p>Please tell us about any allergies before ordering.</p>
+    <p>A discretionary 10% service charge is added to tables of six or more. <a href="#">Book a table</a></p>
+  </div>
+</div>
+</body>
+</html>

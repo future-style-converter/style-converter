@@ -112,7 +112,7 @@ enum VerticalUprightGate {
         else { return .none }
         return UprightLineMetrics.of(
             writingMode: mode, textOrientation: orientation,
-            emBoxPx: StyleBuilder.chPx(style, properties),
+            emBoxPx: StyleBuilder.chPx(style, properties, installedFace: style.text.fontFaceName),
             lineHeightPx: ComponentRenderer.effectiveLineHeight(
                 declared: style.text.lineHeight,
                 declaredNormal: style.text.lineHeightIsNormal,

@@ -113,8 +113,11 @@ export function clampedBoxStyle(
  * css-overflow/line-clamp/block-ellipsis-007 showed its second line and no "…".
  * Any other display (flex, grid, inline…) is no block container and stays.
  */
-export function keepClampBox(styles: Record<string, unknown>): void {
+export function keepClampBox(styles: Record<string, unknown>, boxOrient = false): void {
   if (typeof styles.WebkitLineClamp !== 'number') return;             // no fixed-count clamp here
+  // wave 60: the wire says FLEX for `display: -webkit-box` too. Beside a `-webkit-box-orient` it is that one: the
+  // usual three lines of a clamp (`-webkit-box`, `vertical`, a count), and css-overflow-4 §5.2 names just them.
+  if (boxOrient && styles.display === 'flex') styles.display = '-webkit-box';
   if (styles.display === 'block' || styles.display === 'flow-root') styles.display = '-webkit-box';
   if (styles.display !== '-webkit-box') return;                       // the clamp does not apply
   for (const axis of ['overflow', 'overflowX', 'overflowY']) {        // `visible` would paint the cut lines

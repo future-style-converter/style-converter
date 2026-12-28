@@ -42,6 +42,7 @@ object PropertyTracker {
     private val handled = mutableSetOf<String>()
     private val unhandled = mutableSetOf<String>()
     private val occurrences = mutableMapOf<String, Int>()
+    private val loggedKeys = mutableSetOf<String>()
 
     private const val TAG = "PropertyTracker"
 
@@ -135,6 +136,18 @@ object PropertyTracker {
         handled.clear()
         unhandled.clear()
         occurrences.clear()
+        loggedKeys.clear()
+    }
+
+    /**
+     * Log [message] once for a given [key]. True when this call logged it.
+     * Twin: SwiftUI `PropertyTracker.logOnce`.
+     */
+    @Synchronized
+    fun logOnce(key: String, message: String): Boolean {
+        if (!loggedKeys.add(key)) return false
+        runCatching { Log.w(TAG, message) } // a stub that throws in JVM tests
+        return true
     }
 
     /**

@@ -1,8 +1,10 @@
 package app.parsing.css.properties
 
+import app.parsing.css.properties.primitiveParsers.CssIdentEscapes
 import app.irmodels.IRProperty
 import app.parsing.css.CssPropertyValue
 import app.parsing.css.properties.shorthands.ShorthandRegistry
+import app.parsing.css.properties.shorthands.ShorthandReset
 import app.parsing.css.properties.longhands.PropertyParserRegistry
 import app.parsing.css.properties.primitiveParsers.AttrNotationResolver
 
@@ -147,7 +149,9 @@ object PropertiesParser {
         // through untouched; see AttrNotationResolver for the abstention rules
         // and for why the prefixed case is decidable at all.
         val substitutedProperties = LinkedHashMap<String, CssPropertyValue>(validProperties.size)
-        for ((name, cssValue) in validProperties) {
+        for ((name, written) in validProperties) {
+            // Names are read without their escapes, before anything splits at a space (CssIdentEscapes).
+            val cssValue = CssIdentEscapes.decode(written.value).let { if (it == written.value) written else CssPropertyValue(it) }
             when (val outcome = AttrNotationResolver.resolve(cssValue.value)) {
                 is AttrNotationResolver.Outcome.Invalid -> {
                     // Dropped, never silent: the convert log is the audit trail
@@ -196,6 +200,7 @@ object PropertiesParser {
             if (ShorthandRegistry.isShorthand(name)) {
                 // Expand shorthand into multiple longhands
                 val expanded = ShorthandRegistry.expand(name, value)
+                ShorthandReset.apply(name, expanded, expandedProperties, declarationIndex)
                 expandedProperties.putAll(expanded)
                 for (longhand in expanded.keys) declarationIndex[longhand] = declarationOrdinal
 

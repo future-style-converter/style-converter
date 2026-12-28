@@ -63,14 +63,17 @@ final class RootFloatOverhangTests: XCTestCase {
         XCTAssertNil(RootFloatOverhang.narrowed(try root(all, "__5-269"), below: 1, inset: 21))
     }
 
-    /// 5em is 80px: the float hangs nowhere. The wire has no px for em, so nothing is provable.
+    /// 5em is 80px: the float hangs nowhere. A length nobody can compute here proves nothing.
     func testAMarginWithoutAPxValueProvesNothing() throws {
         let all = try roots(try emAfter(Self.flowRoot001, "__3-263", "MarginBottom"))
         XCTAssertNil(RootFloatOverhang.reach(try root(all, "__3-263")))
         XCTAssertNil(marginLeft(try root(RootFloatForest.rewrite(all), "__4-266").children?.first))
         // The same for the text's own margin in the next box.
-        let other = try roots(try emAfter(Self.flowRoot001, "__4-266", "MarginTop"))
-        XCTAssertNil(RootFloatOverhang.narrowed(try root(other, "__4-266"), below: 1, inset: 21))
+        let em = try emAfter(Self.flowRoot001, "__4-266", "MarginTop")
+        let unknown = try roots(em.replacingOccurrences(of: #""u":"EM""#, with: #""u":"VW""#))
+        XCTAssertNil(RootFloatOverhang.narrowed(try root(unknown, "__4-266"), below: 1, inset: 21))
+        // Wave 60: the em margin itself has its pixels.
+        XCTAssertNotNil(RootFloatOverhang.narrowed(try root(try roots(em), "__4-266"), below: 1, inset: 21))
     }
 
     /// `doc` with the first 20px `wire` after the component `idTail` in the converter's em form.

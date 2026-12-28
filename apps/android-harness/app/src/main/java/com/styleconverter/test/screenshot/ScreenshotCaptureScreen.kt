@@ -1,3 +1,6 @@
+// The test app draws with the page's inner canvas, which apps must not call.
+@file:OptIn(StylePageCaptureApi::class)
+
 package com.styleconverter.test.screenshot
 
 import android.graphics.Bitmap
@@ -21,8 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-// wave-52 L2 Fix A: DrawScope.clipRect for the composed canvas's ICB band.
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.Offset
 // wave-51 PR A — the harness label chrome paints 1x1-px rects (Size(1f, 1f)).
 import androidx.compose.ui.geometry.Size
@@ -44,13 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-// wave-52 L2 (T3): Appendix E step-8 draw order for the RC1 static-position slot.
-import androidx.compose.ui.zIndex
 import com.styleconverter.runtime.core.ir.IRComponent
-import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.typography.font.DocumentFontRegistry
-// wave-39 lane A2 — the replaced-element image channel's device-side half.
-import com.styleconverter.runtime.images.DocumentImageRegistry
 // wave-51 PR A — the shared block-font label GEOMETRY (pure: normalize /
 // truncatedCount / rects / COLOR). The runtime no longer draws the label;
 // this harness does, as chrome over the capture root (see CaptureCanvas).
@@ -58,30 +54,16 @@ import com.styleconverter.runtime.core.renderer.BlockLabel
 import com.styleconverter.runtime.core.renderer.ComponentHost
 import com.styleconverter.runtime.core.renderer.LocalWptCaptureMode
 import com.styleconverter.runtime.core.renderer.LocalWptComposedMode
-import com.styleconverter.runtime.core.renderer.SlotComposer
-import com.styleconverter.runtime.core.renderer.WPT_CANVAS_BACKGROUND
-// wave-25 round 3 — the shared canvas-frame constant + the pure ICB-extent
-// helper (the ref's render viewport = canvas − 2×frame). Imported from the
-// runtime so all three platforms read ONE number for the ref's image frame.
-import com.styleconverter.runtime.core.renderer.WPT_CANVAS_FRAME_DP
-import com.styleconverter.runtime.core.renderer.composedIcbExtentDp
-// wave-52 lane L2 (Fix A): the composed canvas's inline-axis clip band —
-// the ICB's padding edges, derived from the FRAME alone (never the resolved
-// body pad), and the finite vertical slack that keeps the block axis open.
-import com.styleconverter.runtime.core.renderer.composedIcbClipBandPx
-import com.styleconverter.runtime.core.renderer.COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX
-// Wave 15 — the pure composed-canvas alpha-compositing rule (body background
-// blended source-over onto the white WPT canvas; see resolveComposedCanvasBackground).
-import com.styleconverter.runtime.core.renderer.composedCanvasBackground
-// wave-27 A-RC1 — the shared containment gate on body→canvas background
-// propagation (css-contain-2 §2); see resolveComposedCanvasBackground.
-import com.styleconverter.runtime.core.renderer.containmentBlocksCanvasPropagation
 import com.styleconverter.runtime.core.renderer.captureCanvasBackground
-import com.styleconverter.runtime.core.types.ValueExtractors
-// wave-53 lane L3 (item A) — the root's background-IMAGE layers propagate to
-// the canvas (css-backgrounds-3 §2.11.2): the pure plan, the forest strip and
-// the surface paint live in the runtime; this canvas only wires them.
-import com.styleconverter.runtime.background.RootBackgroundPropagation
+// wave 60: the page the pictures are taken of, shared with the apps' page view.
+import com.styleconverter.runtime.page.StylePageAssets
+import com.styleconverter.runtime.page.StylePageCanvas
+import com.styleconverter.runtime.page.StylePageCaptureApi
+import com.styleconverter.runtime.page.StylePageDocument
+import com.styleconverter.runtime.page.StylePageGeometry
+import com.styleconverter.runtime.page.hasHorizontalInset
+import com.styleconverter.runtime.page.hasVerticalInset
+import com.styleconverter.runtime.page.isOutOfFlowRoot
 // wave-26 lane BF-A — the two-pass backdrop-filter render. The composed WPT
 // canvas is the only backdrop root the runtime can render honestly (a
 // controlled tree we can paint twice), so the host hook lives here: arm the
@@ -167,6 +149,8 @@ fun ScreenshotCaptureScreen(
     animationTime: Double? = null,
     inboxMode: Boolean = false,
     composedMode: Boolean = false,
+    // Wave 60: draw the documents with the public page view (StylePageStage).
+    stage: StylePageStage? = null,
     onCaptureComplete: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -176,6 +160,11 @@ fun ScreenshotCaptureScreen(
     // nested documents pass through) — the capture loop and the render
     // pass both walk THIS list so indices always agree.
     var roots by remember { mutableStateOf<List<IRComponent>?>(null) }
+    // Wave 60: the parsed document the roots belong to; the composed picture
+    // draws it as a page. Always the one of `roots`.
+    var page by remember { mutableStateOf<StylePageDocument?>(null) }
+    // What the page view shows first (StylePageChange).
+    var pageBefore by remember { mutableStateOf<StylePageDocument?>(null) }
     // Document-level wire keyframes (spec 07 §1.2) — kept beside the
     // composed roots (the web harness keeps the raw wire block beside the
     // decoded document the same way) and provided to the runtime driver
@@ -292,7 +281,10 @@ fun ScreenshotCaptureScreen(
             // step: rebuild render trees from slot refs. IDENTICAL decode +
             // compose for both modes — that is what makes WPT captures
             // comparable with normal captures.
-            val document = IRDocumentDecoder.decode(jsonString)
+            val assets = StylePageAssets(fonts = screenshotManager.getFontsDir(), images = screenshotManager.getImagesDir())
+            val parsed = StylePageDocument.parse(jsonString, assets)
+            pageBefore = if (stage?.changes?.document == true) StylePageChange.before(jsonString, assets) else null
+            val document = parsed.ir
             // wave-35 lane B2 — register this document's `@font-face` files
             // BEFORE composition. Ordering is load-bearing: Compose resolves
             // `font-family` while modifier chains are built, so a face
@@ -302,10 +294,11 @@ fun ScreenshotCaptureScreen(
             // null list, which clears): the inbox renders many documents in
             // one process and a leftover face from the previous one would
             // shadow this one's same-named family.
-            val faceCount = DocumentFontRegistry.register(document.fontFaces, screenshotManager.getFontsDir())
+            // wave 60: the page document does it, together with the images (below).
+            parsed.installAssets()
             if (document.fontFaces?.isNotEmpty() == true) {
                 val rep = DocumentFontRegistry.lastReport
-                Log.i(TAG, "@font-face: declared=${rep.declared} registered=$faceCount" +
+                Log.i(TAG, "@font-face: declared=${rep.declared} registered=${rep.registered}" +
                         if (rep.declined.isEmpty()) "" else " DECLINED=${rep.declined.joinToString(",")}")
             }
             // wave-39 lane A2 — point the replaced-element image registry at
@@ -316,8 +309,7 @@ fun ScreenshotCaptureScreen(
             // document delivered would paint the old picture even though its
             // own delivery failed. Cheap (a map clear) and it makes the "no
             // images this run" state explicit rather than inherited.
-            DocumentImageRegistry.configure(screenshotManager.getImagesDir())
-            val composed = SlotComposer.compose(document)
+            val composed = parsed.roots
             // Arm (or explicitly disarm) the two-pass backdrop render BEFORE
             // the roots reach composition — the coordinator's `enabled` flag
             // is read while modifier chains are built, so it must be settled
@@ -333,6 +325,7 @@ fun ScreenshotCaptureScreen(
                 // marker line above).
                 Log.i(TAG, "Backdrop two-pass armed for this fixture")
             }
+            page = parsed
             roots = composed
             // Wire keyframes ride the same decode (additive envelope key);
             // omit-when-empty on the wire → empty map = zero footprint.
@@ -522,6 +515,8 @@ fun ScreenshotCaptureScreen(
 
                 val key = composedTestKey
                 if (bitmap != null && key != null) {
+                    // Wave 60: before the picture, whose arrival ends the feeder's wait.
+                    window?.let { TextPlaces.write(it.decorView, File(context.getExternalFilesDir(null), "places/$key.txt")) }
                     val file = screenshotManager.saveComposedScreenshot(bitmap, key)
                     if (file != null) {
                         capturedCount++
@@ -548,6 +543,8 @@ fun ScreenshotCaptureScreen(
             // captured (AFTER the save, so a crash leaves it in the inbox for
             // retry) and re-arm the loading effect to poll for the next one.
             currentFixtureFile?.let { screenshotManager.consumeFixture(it) }
+            // Wave 60: a page that stays is there to be touched and looked at.
+            if (stage?.stays == true) return@LaunchedEffect
             Log.i(TAG, "Titan composed: consumed ${currentFixtureFile?.name}, re-polling")
             roots = null
             composedTestKey = null
@@ -575,7 +572,7 @@ fun ScreenshotCaptureScreen(
             CapturePhase.LOADING -> LoadingView()
             CapturePhase.ERROR -> ErrorView(error ?: "Unknown error")
             CapturePhase.CAPTURING -> if (composedMode) {
-                roots?.let { composedRoots ->
+                page?.takeIf { roots != null }?.let { document ->
                     // Composed WPT capture IS WPT capture → suppress the
                     // synthesized component-name placeholder (same ambient flag
                     // as the per-component inbox path) so the render matches the
@@ -597,12 +594,16 @@ fun ScreenshotCaptureScreen(
                         // a state write mid-composition) so the capture effect
                         // snapshots exactly the layer this render records into.
                         SideEffect { composedLayer = layer }
-                        ComposedCaptureView(
-                            roots = composedRoots,
+                        if (stage != null) StylePageStageView(
+                            document, stage, layer,
+                            onSize = { cardBoundsInWindow = Rect(0, 0, it.width, it.height) },
+                            onRendered = { shouldCapture = true },
+                            before = pageBefore,
+                        ) else ComposedCaptureView(
+                            document = document,
                             forceState = forceState,
                             captureWidthDp = captureWidthDp,
                             animationTime = animationTime,
-                            keyframes = keyframes,
                             graphicsLayer = layer,
                             onCanvasPositioned = { bounds -> cardBoundsInWindow = bounds },
                             onRendered = { shouldCapture = true }
@@ -1133,42 +1134,6 @@ private fun CaptureCanvas(
 }
 
 /**
- * True when a ROOT-LEVEL capture subject is absolutely/fixed positioned —
- * the standalone-capture out-of-flow contract above only applies to the
- * component the canvas hosts directly (children inside a tree render
- * through the runtime's positioned-container path instead).
- */
-internal fun isOutOfFlowRoot(component: IRComponent): Boolean {
-    return component.properties.any { p ->
-        p.type == "Position" &&
-            ((p.data as? JsonPrimitive)?.contentOrNull?.uppercase() in setOf("ABSOLUTE", "FIXED"))
-    }
-}
-
-// IR inset property types per axis — the physical sides plus their
-// LTR/horizontal-tb logical resolutions (the runtime's PositionExtractor maps
-// InsetInlineStart→left, InsetBlockStart→top, … the same way), so a
-// logical-inset fixture anchors identically to its physical twin.
-private val HorizontalInsetTypes = setOf("Left", "Right", "InsetInlineStart", "InsetInlineEnd")
-private val VerticalInsetTypes   = setOf("Top", "Bottom", "InsetBlockStart", "InsetBlockEnd")
-
-/**
- * True when the out-of-flow capture subject declares ANY horizontal inset.
- * Per CSS 2.1 §10.3.7, `left`/`right` both `auto` keeps an absolutely
- * positioned box at its STATIC inline position, so the canvas must NOT back
- * out its padding on that axis. Presence-based approximation: an explicit
- * `left: auto` IR property would count as an inset here — accepted, since no
- * fixture declares an auto inset explicitly (Chromium treats it as all-auto).
- */
-internal fun hasHorizontalInset(component: IRComponent): Boolean =
-    component.properties.any { it.type in HorizontalInsetTypes }
-
-/** Vertical twin of [hasHorizontalInset] (CSS 2.1 §10.6.4: `top`/`bottom`
- *  both `auto` → static block position) — same presence rule per axis. */
-internal fun hasVerticalInset(component: IRComponent): Boolean =
-    component.properties.any { it.type in VerticalInsetTypes }
-
-/**
  * wave-51 PR A — the harness label chrome's GEOMETRY, as a pure function so
  * the JVM suite (HarnessLabelChromeTest) pins the exact rect list the
  * `CaptureCanvas` draw node paints.
@@ -1196,386 +1161,7 @@ internal fun harnessLabelRects(name: String, frameWidthPx: Int): List<Pair<Int, 
 // and future capture modes can reference the same values.
 private val CaptureCanvasWidth   = 390.dp
 private val CaptureCanvasPadding = 16.dp
-// wave-25 round 3 — the COMPOSED canvas's image-space frame, taken from the
-// runtime's shared constant so Compose, SwiftUI and web can never disagree
-// about how wide the ref's frame is. Deliberately a SEPARATE name from
-// [CaptureCanvasPadding] (the per-component dark-stage canvas's 16dp inset,
-// which is a product/baseline choice and must never move with the ref
-// contract) even though the two numbers coincide today.
-private val CaptureCanvasFrame   = WPT_CANVAS_FRAME_DP.dp
-
-/**
- * wave-24 B-RC5 — the composed canvas's resolved per-side pad. PHYSICAL
- * sides (not start/end): the WPT canvas is always LTR-framed, so naming the
- * sides left/right keeps this readable against the ref CSS and against the
- * web/iOS twins. Built by [resolveComposedCanvasPadding].
- *
- * wave-25 round 3: each side is now FRAME + AUTHOR, where the frame is the
- * unconditional image-space canvas frame ([WPT_CANVAS_FRAME_DP]) and the
- * author part is whatever the document's body-root declares (default 0).
- * See [resolveComposedCanvasPadding] for why the two stopped being the same
- * number.
- */
-internal data class CanvasPadding(
-    val top: Dp, val right: Dp, val bottom: Dp, val left: Dp,
-) {
-    /** The horizontal inset the canvas content box loses — the number the
-     *  runtime's containing-block channel needs (390 − left − right = 358 at
-     *  the default), replacing the old uniform `padding * 2`. */
-    val horizontal: Dp get() = left + right
-
-    companion object {
-        /** The bare canvas FRAME on all four sides — what every document
-         *  without a padding-declaring body-root gets. Equal to the old
-         *  wave-24 default (16dp), so those captures are byte-identical;
-         *  what changed is that a body-root declaring `padding: 0` no longer
-         *  removes it (wave-25 round 3). */
-        val DEFAULT = CanvasPadding(
-            CaptureCanvasFrame, CaptureCanvasFrame,
-            CaptureCanvasFrame, CaptureCanvasFrame,
-        )
-    }
-}
-/**
- * wave-52 lane L2 (M1) — the composed canvas's resolved BODY MARGIN per
- * physical side (see [resolveComposedCanvasMargin]). Split into the two
- * halves the Column can express: positive sides become extra inset beside
- * the resolved padding, negative top/left become an offset.
- */
-internal data class CanvasMargin(
-    val top: Dp, val right: Dp, val bottom: Dp, val left: Dp,
-) {
-    /** The positive part of a side — spent as Column inset (0 for a negative side). */
-    private fun pos(d: Dp): Dp = if (d.value > 0f) d else 0.dp
-    /** The negative part of a side — spent as an offset (0 for a positive side). */
-    private fun neg(d: Dp): Dp = if (d.value < 0f) d else 0.dp
-    val insetTop: Dp get() = pos(top)
-    val insetRight: Dp get() = pos(right)
-    val insetBottom: Dp get() = pos(bottom)
-    val insetLeft: Dp get() = pos(left)
-    /** Negative top/left pull the flow stack up/left without shrinking it
-     *  (no corpus body carries one after the CSS 2.1 §8.3 guard:
-     *  s-11-1-1b-005's −15 top sits on a table-cell body). A
-     *  negative right/bottom would WIDEN the body in CSS; no corpus body
-     *  declares one, and it is deliberately not emulated (kept 0). */
-    val offsetX: Dp get() = neg(left)
-    val offsetY: Dp get() = neg(top)
-    /** The horizontal inset the body's content box loses to its margin —
-     *  feeds the containing-block width beside the padding's `horizontal`. */
-    val insetHorizontal: Dp get() = insetLeft + insetRight
-
-    companion object {
-        /** No body-root, or one declaring no concrete margin — every
-         *  pre-wave-52 capture: byte-identical (all four sides 0). */
-        val ZERO = CanvasMargin(0.dp, 0.dp, 0.dp, 0.dp)
-    }
-}
 private val CaptureCanvasBg      = Color(0xFF1A1A2E)
-// Composed-canvas minimum height. Mirrors capture-browser-ref.mjs, whose
-// injected `:where(body){min-height:100vh}` at a 600px viewport floors the ref
-// PNG height at 600 (docHeight = max(scrollHeight, 600)); the web composed
-// canvas uses the same `minHeight:600px`. Matching it keeps the composed PNG's
-// dark tail identical to the ref's when content is shorter than 600dp.
-// wave-26 (lane RES): the literal moved into the runtime
-// (COMPOSED_CANVAS_MIN_HEIGHT_DP) because composedIcbHeightDp needs the same
-// floor — a number spelled in two places is how the old constant ICB height
-// drifted from the ref in the first place. Value unchanged (600).
-private val ComposedCanvasMinHeight =
-    com.styleconverter.runtime.core.renderer.COMPOSED_CANVAS_MIN_HEIGHT_DP.dp
-
-/**
- * Resolve the composed canvas background (FIX 3, TITAN Round 4b) — the native
- * twin of the web harness's `resolveCanvasBackground`. Find the document's
- * `meta.role == 'body-root'` component (a document has one body) and read its
- * BackgroundColor through the SAME [ValueExtractors.extractColor] the renderer
- * uses, so the painted color matches what the runtime would render. When there
- * is no body-root, or it declares no background, fall back to the WPT canvas
- * default — WHITE since the corpus-v4 boundary ([WPT_CANVAS_BACKGROUND]; the
- * composed path is WPT-ONLY, so unlike the per-component canvas there is no
- * dark-stage branch here). An author body background still wins, exactly as
- * it beats the ref's zero-specificity `:where()` injection.
- *
- * Wave 15 (NATIVES-ALPHA): the extracted color is ALPHA-COMPOSITED over the
- * white canvas rather than painted verbatim — the ref's page canvas blends a
- * translucent `body{background}` source-over onto white, so `rgba(0,0,0,0)`
- * must yield WHITE (verbatim it darkened the opaque capture PNG — the iOS
- * 0.000 on background-color-transparent-animation-in-body had the same
- * verbatim bug here). The pure decision is the runtime's
- * [composedCanvasBackground] (unit-pinned in WptCanvasBackgroundTest,
- * twinned by iOS WPTCanvas.composedBackground).
- *
- * wave-27 A-RC1: the propagation is now GATED on containment. css-contain-2
- * §3.5 removes a contained root/body from css-backgrounds-3 §2.11.2's
- * propagation path, so the canvas keeps the UA white and the body-root paints
- * its own box (contain-body-bg-001..004 flooded red at ~0.62 before this).
- * The decision itself is the runtime's pure
- * [containmentBlocksCanvasPropagation] so all three canvases share one rule.
- */
-internal fun resolveComposedCanvasBackground(roots: List<IRComponent>): Color {
-    // A document has one body — first `body-root` wins, same as web/iOS.
-    val bodyRoot = roots.firstOrNull { it.role == "body-root" }
-    // Extract the body-root's own background through the SAME extractor the
-    // renderer uses (null when no body-root / no declared background) …
-    val bg = bodyRoot
-        ?.properties?.firstOrNull { it.type == "BackgroundColor" }
-        ?.data?.let { ValueExtractors.extractColor(it) }
-    // … read its `Contain` leaf as the keyword list the converter emits
-    // (`["LAYOUT"]`, `["STRICT"]`, `contain: none` → `["NONE"]`) …
-    val contain = bodyRoot
-        ?.properties?.firstOrNull { it.type == "Contain" }
-        ?.data?.let { containKeywords(it) }
-    // … then let the runtime's pure composed-canvas rule apply the wave-27
-    // containment gate and composite the rest over the corpus-v4 white.
-    return composedCanvasBackground(
-        bg,
-        contained = containmentBlocksCanvasPropagation(contain),
-    )
-}
-
-/**
- * wave-27 A-RC1 — read a `Contain` IR leaf as its keyword list, for
- * [containmentBlocksCanvasPropagation]. Deliberately a LOCAL reader and not
- * a call into PerformanceExtractor: that extractor expands `strict`/`content`
- * into their component keywords and DROPS `none` to an empty set, both of
- * which erase the distinction this gate needs (`none` must stay visible so
- * the shared rule — not this reader — decides). Handles the two shapes the
- * wire actually carries, in the same order the applier-side reader does:
- * the normal keyword ARRAY, and a bare keyword STRING (space-separated).
- * Anything else yields null, which the gate reads as "no containment".
- */
-private fun containKeywords(data: JsonElement): List<String>? = when (data) {
-    // Normal emission: ContainProperty.values serialized as a string array.
-    is JsonArray -> data.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-    // Defensive: a single primitive, possibly a space-separated keyword list.
-    is JsonPrimitive -> data.contentOrNull?.trim()?.split(Regex("\\s+"))
-    // Objects / null / anything else: not a keyword list — no containment.
-    else -> null
-}
-
-/**
- * wave-53 lane L3 (item A) — the root background-IMAGE plan, or null (no
- * body-root / no image layer / contained — the SAME css-contain-2 §2 gate as
- * the colour above). A scroll layer's tile origin is the root box: the ICB
- * plus the margin this canvas owns ([resolveComposedCanvasMargin]). Rule and
- * pins: runtime RootBackgroundPropagation + ComposedCanvasRootBackgroundTest.
- */
-internal fun resolveComposedCanvasRootBackground(roots: List<IRComponent>): RootBackgroundPropagation.Plan? {
-    // One body per document, the same lookup as the colour resolver.
-    val bodyRoot = roots.firstOrNull { it.role == "body-root" } ?: return null
-    // The concrete margin sides the canvas owns (ZERO for a table-internal body).
-    val margin = resolveComposedCanvasMargin(roots)
-    // The colour's containment gate, read through the same local keyword reader.
-    val contained = containmentBlocksCanvasPropagation(
-        bodyRoot.properties.firstOrNull { it.type == "Contain" }?.data?.let { containKeywords(it) })
-    return RootBackgroundPropagation.plan(bodyRoot.properties, margin.top.value, margin.left.value, contained)
-}
-
-/**
- * wave-24 B-RC5 — the composed canvas's per-side pad, in dp. The native twin
- * of the web harness's `resolveCanvasPadding` and iOS's
- * `ComposedCaptureCanvas.resolvedPadding`.
- *
- * WHY (wave 24): capture-browser-ref.mjs used to frame every reference page
- * with a ZERO-specificity `:where(body) { padding: 16px }`. Per CSS Selectors
- * L4 §17 `:where()` contributes no specificity, so a ref declaring its OWN
- * `body { padding: 0 }` (0,0,1) WON and rendered with no body pad. This
- * canvas hardcoded 16dp, so every such test rendered at a (+16,+16) offset
- * against its ref — MEASURED as the ENTIRE divergence of
- * css-masking/clip-path-circle-007, whose test and ref both open with
- * `body, div { padding: 0; margin: 0 }`.
- *
- * WHY IT CHANGED (wave 25 round 3): at CAL-RC1 the ref pipeline stopped
- * injecting that padding entirely. The page renders at 358 wide with
- * `padding: 0` and the 16px frame is memcpy'd around the finished PNG
- * (capture-browser-ref.mjs padPngBuffer). So the two halves that wave 24
- * conflated have SPLIT:
- *   * the FRAME ([CaptureCanvasFrame]) is unconditional — no author rule can
- *     cancel an image-space translation, so a `body { padding: 0 }` ref now
- *     renders its content at (+16,+16) like every other ref;
- *   * the AUTHOR body padding is an ADDITIONAL inset INSIDE that frame,
- *     defaulting to ZERO (the ref's injected value is now 0).
- * Hence each side resolves to `frame + declared`. Concretely: no declaration
- * → 16 (unchanged, so every wave-24-era capture without a body pad is
- * byte-identical); `padding: 0` → 16 (wave 24 gave 0 — that is the stale
- * calibration this round repairs); `padding: 40px` → 56.
- *
- * PER SIDE, because the cascade is per-longhand: a ref declaring only
- * `padding-left: 0` leaves the other three sides at the frame alone. Only
- * CONCRETE px are honored — the converter emits a runtime-dependent length
- * (`em`, `%`, `calc()`) with no absolute value, and this canvas has no honest
- * answer for it, so that side keeps the bare frame rather than guessing.
- */
-internal fun resolveComposedCanvasPadding(roots: List<IRComponent>): CanvasPadding {
-    // Same lookup rule as resolveComposedCanvasBackground — one body per doc.
-    val bodyRoot = roots.firstOrNull { it.role == "body-root" }
-        ?: return CanvasPadding.DEFAULT
-    // One reader for all four sides: find the longhand, extract it through the
-    // SAME ValueExtractors.extractDp path the renderer's appliers use, and add
-    // it to the frame when it resolved to a concrete Dp (null ⇒ property
-    // absent OR runtime-dependent ⇒ this side keeps the bare frame).
-    fun side(type: String): Dp {
-        val dp = bodyRoot.properties.firstOrNull { it.type == type }
-            ?.data?.let { ValueExtractors.extractDp(it) }
-            ?: return CaptureCanvasFrame
-        // CSS 2.1 §8.4 forbids negative padding; clamp defensively so a
-        // malformed IR can never pull content outside the canvas frame.
-        return CaptureCanvasFrame + (if (dp.value < 0f) 0.dp else dp)
-    }
-    return CanvasPadding(
-        top    = side("PaddingTop"),
-        right  = side("PaddingRight"),
-        bottom = side("PaddingBottom"),
-        left   = side("PaddingLeft"),
-    )
-}
-
-/**
- * wave-52 lane L2 (M1) — the composed canvas's resolved BODY MARGIN, in
- * CSS px per PHYSICAL side (zero default), the twin of
- * [resolveComposedCanvasPadding] for the margin half of the body's box.
- *
- * WHY: the extractor emits html+body as ONE synthetic `body-root` whose
- * element children are SIBLINGS (extract-fixture.mjs: "a non-inherited root
- * declaration (background, margin, …) changes nothing for the children"),
- * and the three composed canvases read that root for background and PADDING
- * only — a DECLARED `body { margin-left: 200px }` never reached the flow
- * stack on any platform. The ref keeps it: capture-browser-ref.mjs injects
- * `:where(html, body) { margin: 0 }` at specificity 0, so the author's
- * `body { margin: 0 0 0 200px }` (0,0,1) wins there. css-gaps/flex/
- * flex-gap-decorations-027's whole web page sat exactly 200 px left of the
- * ref (wave51-fix web f 0.9012; natives f 0.9030/0.9085 with two more
- * defects on top). Census over the 1435 per-test IRs
- * (tools/titan/results/wave52-composed-canvas/composed-canvas.census.mjs):
- * 9 tests carry a non-zero concrete body-root margin, 8 after the §8.3
- * table-internal guard below (24 cells); `auto` / `em` leaves (11 tests)
- * stay 0.
- *
- * WHERE IT IS SPENT: on the IN-FLOW root stack only (the composed Column),
- * never on canvas-hoisted abspos/fixed roots — CSS 2.1 §10.1: a static body
- * is no containing block, those anchor at the ICB, so the margin moves only
- * in-flow content (the same lesson as CAL-RC1's padding). Positive sides add
- * to the Column's inset next to the resolved padding (margin lies outside
- * padding, but both are additive offsets on one axis, so the sum places
- * content exactly where Chrome does); a NEGATIVE top/left rides an offset
- * (padding cannot pull content UP). Vertical: the ref's body is a
- * `display: flow-root` BFC, so the declared margin REPLACES today's
- * collapse of the body-root box's own margins into the root-stack fold —
- * which is why [withCanvasOwnedBodyMargin] strips the sides the canvas owns
- * from that box (one owner, never applied twice). CSS 2.1 §8.3: a
- * table-internal body (`display: table-cell`, s-11-1-1b-005) has no used
- * margin at all → ZERO. Only CONCRETE px are honoured — `auto`, `em`, `%`,
- * `calc()` have no absolute value here and keep 0 (documented contract, not
- * a silent fallthrough). Twins: web `resolveCanvasMargin`, iOS
- * `ComposedCaptureCanvas.resolvedMargin`; JVM pins in ComposedCanvasMarginTest.
- */
-internal fun resolveComposedCanvasMargin(roots: List<IRComponent>): CanvasMargin {
-    // Same lookup rule as the background/padding resolvers — one body per doc.
-    val bodyRoot = roots.firstOrNull { it.role == "body-root" }
-        ?: return CanvasMargin.ZERO
-    // CSS 2.1 §8.3 "Applies to: all elements except elements with table
-    // display types other than table-caption, table and inline-table".
-    if (bodyMarginDoesNotApply(bodyRoot)) return CanvasMargin.ZERO
-    // One reader for all four sides (see bodyMarginLeafPx); absent or
-    // runtime-dependent ⇒ 0 for that side.
-    fun side(type: String): Dp = bodyMarginLeafPx(bodyRoot, type)?.dp ?: 0.dp
-    return CanvasMargin(
-        top    = side("MarginTop"),
-        right  = side("MarginRight"),
-        bottom = side("MarginBottom"),
-        left   = side("MarginLeft"),
-    )
-}
-
-/** The four physical body-margin longhands the composed canvas owns. */
-private val CANVAS_MARGIN_TYPES = listOf("MarginTop", "MarginRight", "MarginBottom", "MarginLeft")
-
-/** css-display-3 table-internal boxes — CSS 2.1 §8.3: margins do not apply. */
-private val TABLE_INTERNAL_DISPLAYS = setOf(
-    "TABLE_CELL", "TABLE_ROW", "TABLE_ROW_GROUP", "TABLE_HEADER_GROUP",
-    "TABLE_FOOTER_GROUP", "TABLE_COLUMN", "TABLE_COLUMN_GROUP",
-)
-
-/** True when the body-root's `Display` enum leaf is table-internal (§8.3). */
-private fun bodyMarginDoesNotApply(bodyRoot: IRComponent): Boolean =
-    (bodyRoot.properties.firstOrNull { it.type == "Display" }?.data as? JsonPrimitive)
-        ?.contentOrNull?.uppercase() in TABLE_INTERNAL_DISPLAYS
-
-/**
- * The raw ABSOLUTE-px leaf of one body-root margin longhand: the two shapes
- * the wire carries — top-level `{"px": N}` and the typed-wrapper
- * `{"original": {"px": N}}` — read directly, the way the iOS twin reads
- * them. Deliberately NOT ValueExtractors.extractDp: that reader resolves
- * `em` at a fixed 16 px/em, which would make Android alone move the four
- * em-margin bodies (first-letter-exclude-*, inline-box-border-vlr) that web
- * and iOS keep at 0 — the three resolvers must agree. Null for anything
- * else (`auto`, `em`, `%`, `calc`). Negative values are kept: CSS allows
- * negative margins; §8.4 forbids only negative padding.
- */
-private fun bodyMarginLeafPx(bodyRoot: IRComponent, type: String): Double? {
-    // The first declaration of that longhand, as a JSON object leaf.
-    val d = bodyRoot.properties.firstOrNull { it.type == type }?.data
-        as? kotlinx.serialization.json.JsonObject ?: return null
-    // `{px:N}` first, then the wrapped `{original:{px:N}}`.
-    return (d["px"] as? JsonPrimitive)?.doubleOrNull
-        ?: ((d["original"] as? kotlinx.serialization.json.JsonObject)?.get("px") as? JsonPrimitive)
-            ?.doubleOrNull
-}
-
-/**
- * wave-52 lane L2 (M1) — ONE OWNER for the body margin. The body-root
- * component ALSO renders as the first composed root, and its declared block
- * margins fed the root-stack fold (stripped from the box, emitted as gap
- * Spacers) — so once the Column carries the margin, leaving them on that
- * root would apply it TWICE (collapsed-border-*-rtl-overflow: the fold's
- * 60 + 60 already put the table at 136 where the ref has 76; the Column's
- * 60 on top would make it 196). Returns [roots] with exactly the sides
- * [resolveComposedCanvasMargin] resolved (concrete px leaves) removed from
- * the body-root; `auto`/`em` sides stay on the box (never the canvas's).
- * Identity — the SAME list instance — when the canvas owns no margin, so
- * every other document composes the exact objects it always did.
- */
-internal fun withCanvasOwnedBodyMargin(roots: List<IRComponent>, margin: CanvasMargin): List<IRComponent> {
-    // No margin owned ⇒ untouched list (byte-identical captures).
-    if (margin == CanvasMargin.ZERO) return roots
-    return roots.map { root ->
-        // Only the synthetic html+body bag is rewritten.
-        if (root.role != "body-root") return@map root
-        // The longhands the resolver read (a concrete px leaf on that side).
-        val owned = CANVAS_MARGIN_TYPES.filter { bodyMarginLeafPx(root, it) != null }.toSet()
-        // A data-class copy minus those declarations; id/meta ride verbatim,
-        // so every id-keyed channel (hoist band suppression …) is unchanged.
-        root.copy(properties = root.properties.filterNot { it.type in owned })
-    }
-}
-
-/**
- * wave-53 lane L3 — the two forest rewrites the composed canvas adds AFTER the
- * wave-52 M1 margin strip + T6 hoisted-UA-margin map (the composable applies
- * those first, verbatim, then calls this). Each is identity for a document it
- * does not concern, so 1431 of the 1435 documents come back unchanged:
- *  - item A: the body-root loses the image layers the canvas paints;
- *  - item B: a table body's in-flow run becomes one synthetic table (runtime
- *    TableBodyForest, CSS 2.1 §17.2.1 rule 2 + §8.3).
- * Commutes with T6 (that map touches canvas-hoisted roots only; neither step
- * here touches one). One function so ComposedCanvasTableBodyTest pins the
- * REAL chain the Column stacks.
- */
-internal fun composedCanvasRoots(
-    roots: List<IRComponent>,
-    rootImagePlan: RootBackgroundPropagation.Plan?,
-): List<IRComponent> {
-    // Item A: the body-root minus the image layers the canvas owns.
-    val owned = RootBackgroundPropagation.withCanvasOwnedRootBackground(roots, rootImagePlan)
-    // Item B: a table body's in-flow run as one synthetic table (identity otherwise).
-    val tabled = com.styleconverter.runtime.table.TableBodyForest.rewrite(owned)
-    // wave-56 L13 (U2/U3): floated body children get a block parent, so the
-    // runtime's float rules (CSS 2.1 §9.5) reach them (identity otherwise).
-    val floated = com.styleconverter.runtime.layout.RootFloatForest.rewrite(tabled)
-    // wave-57 L10 U4: a one-item grid's used row and column (identity otherwise).
-    val soled = com.styleconverter.runtime.layout.grid.GridSoleItem.rewrite(floated)
-    // wave-58 L29 U4: form controls next to each other share a line (identity otherwise).
-    return com.styleconverter.runtime.layout.RootControlLine.rewrite(soled)
-}
 
 /**
  * COMPOSED capture host (TITAN Round 3; full-height since the ANDROID-STITCH
@@ -1596,11 +1182,10 @@ internal fun composedCanvasRoots(
  */
 @Composable
 private fun ComposedCaptureView(
-    roots: List<IRComponent>,
+    document: StylePageDocument,
     forceState: String? = null,
     captureWidthDp: Int = 390,
     animationTime: Double? = null,
-    keyframes: Map<String, List<com.styleconverter.runtime.core.ir.IRKeyframeStop>> = emptyMap(),
     graphicsLayer: GraphicsLayer,
     onCanvasPositioned: (Rect) -> Unit,
     onRendered: () -> Unit
@@ -1618,13 +1203,9 @@ private fun ComposedCaptureView(
         contentAlignment = Alignment.TopStart
     ) {
         ComposedCaptureCanvas(
-            // wave-58 L1: what only the tree can say about a lifted box (PagePlacement).
-            roots = androidx.compose.runtime.remember(roots) {
-                com.styleconverter.runtime.layout.position.PagePlacement.rewrite(roots)
-            },
+            document = document,
             forceState = forceState,
             animationTime = animationTime,
-            keyframes = keyframes,
             graphicsLayer = graphicsLayer,
             canvasWidth = captureWidthDp.dp,
             onPositioned = { posInWindow, widthPx, heightPx ->
@@ -1641,40 +1222,16 @@ private fun ComposedCaptureView(
 }
 
 /**
- * The composed capture surface — the native twin of the web harness's
- * ComposedTestCanvas (apps/web-harness/src/ui/ComposedCaptureGallery.tsx),
- * framed to mirror capture-browser-ref.mjs EXACTLY so the composed PNG is
- * directly diffable against the Chromium browser-ref:
- *   - Width       : 390dp            (CANVAS_WIDTH in capture-browser-ref.mjs)
- *   - Min-height  : 600dp            (the ref's min-height:100vh at 600 viewport)
- *   - Background  : WHITE            (CANVAS_BG — the ref html+body since
- *                                     the corpus-v4 white-canvas boundary)
- *   - Padding     : 16dp all sides   (CANVAS_PAD_PX — the ref's :where(body) pad)
- *   - Height      : natural (content), floored at 600dp
- *
- * Unlike the per-component CaptureCanvas (which renders ONE flattened
- * component), this stacks EVERY composed root in a Column in document order —
- * reproducing the reference page's block flow (bar heights, inter-element gaps,
- * vertical positions) that inject's per-component vertical stitch could not.
- * Each root is rendered through the identical ComponentHost.Render entry the
- * bundled gallery and per-component capture use, so the ONLY thing that differs
- * between the two capture strategies is the composition geometry, never the
- * per-node render.
- *
- * Absolute/fixed boxes (wave 17): the composed tree is wrapped in the
- * runtime's CanvasRootHoist.Host, which hoists every out-of-flow descendant —
- * fixed at any depth, absolute with no positioned ancestor — into an overlay
- * anchored at the UNPADDED canvas origin, exactly where the Chromium ref
- * anchors them (css-position-3 §3.1/§3.2). They reserve no flow space; the
- * per-component canvas's standalone out-of-flow trick (wave 1) is unrelated
- * and untouched.
+ * The page as the test app takes its picture of it: the runtime's
+ * [StylePageCanvas], the sheet an app's page is drawn on too, plus what only a
+ * picture needs: the forced states and the animation time, the recording layer,
+ * the reported outline and the signal that the page has settled.
  */
 @Composable
 private fun ComposedCaptureCanvas(
-    roots: List<IRComponent>,
+    document: StylePageDocument,
     forceState: String? = null,
     animationTime: Double? = null,
-    keyframes: Map<String, List<com.styleconverter.runtime.core.ir.IRKeyframeStop>> = emptyMap(),
     graphicsLayer: GraphicsLayer,
     canvasWidth: Dp = CaptureCanvasWidth,
     onPositioned: (androidx.compose.ui.geometry.Offset, Float, Float) -> Unit,
@@ -1682,622 +1239,51 @@ private fun ComposedCaptureCanvas(
 ) {
     // Settle one frame (slightly longer than the per-component 150ms because a
     // whole document has a deeper layout tree), then signal ready for capture.
-    LaunchedEffect(roots) {
+    LaunchedEffect(document) {
         delay(250)
         onRendered()
     }
 
-    // wave-26 (lane RES residual 1) — the composed canvas's MEASURED outer
-    // height in dp, frozen after the first real measurement.
-    //
-    // Mirrors capture-browser-ref.mjs's TWO-PASS document-height rule exactly:
-    // lay out once at the floor viewport, read the document height, set the
-    // viewport to THAT number, screenshot — the ref never re-measures. Freezing
-    // here reproduces the same single re-layout and, crucially, makes the
-    // published `100vh` basis below deterministic instead of a
-    // measure↔publish oscillation. Seeded at the floor so the very first
-    // composition already anchors end-inset boxes at 568 (the wave-25
-    // behaviour) rather than at a degenerate zero.
-    var measuredCanvasHeightDp by androidx.compose.runtime.remember(roots) {
-        androidx.compose.runtime.mutableStateOf(ComposedCanvasMinHeight.value)
-    }
-    // The freeze latch for the state above (one measurement per fixture).
-    var canvasHeightFrozen by androidx.compose.runtime.remember(roots) {
-        androidx.compose.runtime.mutableStateOf(false)
-    }
-    // Density for the px→dp conversion of the measured size below. The
-    // runtime works in a px==dp space, so the ICB numbers MUST be dp.
-    val canvasDensity = androidx.compose.ui.platform.LocalDensity.current
-    // The ICB the hoist overlay and the viewport channel both anchor in.
-    // Width from the LIVE canvas (CAPTURE_WIDTH can override it); height from
-    // the frozen measurement, floored — both minus the frame per side.
-    val composedIcbHeight =
-        com.styleconverter.runtime.core.renderer.composedIcbHeightDp(measuredCanvasHeightDp).dp
-    val composedIcbWidth = composedIcbExtentDp(canvasWidth.value).dp
-
-    // FIX 3 (body/root background propagation) — TITAN Round 4b. The ref frames
-    // every page with a ZERO-specificity `:where(html,body){background:WHITE}`
-    // (the corpus-v4 canvas),
-    // so a reference that sets its OWN `body{background:…}` (specificity 0,0,1)
-    // WINS and paints the whole page that color (css-color/a98rgb-003's grey
-    // page). The reader tags that body background as a `meta.role:'body-root'`
-    // component; we resolve its BackgroundColor and paint the composed canvas
-    // with it (fallback WHITE — WPT_CANVAS_BACKGROUND), mirroring the web
-    // harness's
-    // resolveCanvasBackground exactly. Pure per document → memoise on identity.
-    val canvasBackground = androidx.compose.runtime.remember(roots) {
-        resolveComposedCanvasBackground(roots)
-    }
-    // wave-24 B-RC5 (canvas PAD propagation) — the twin of FIX 3 above for
-    // the other half of the ref's zero-specificity body frame. A ref that
-    // declares `body { padding: 0 }` beats the injected
-    // `:where(body){padding:16px}`, so this canvas must too or the whole
-    // render sits (+16,+16) off (clip-path-circle-007). Defaults to 16dp on
-    // every side, so padding-free documents are byte-identical. Pure per
-    // document → memoise on identity alongside the background.
-    val canvasPadding = androidx.compose.runtime.remember(roots) {
-        resolveComposedCanvasPadding(roots)
-    }
-    // wave-52 lane L2 (M1) — the body-root's DECLARED margin, the twin of the
-    // padding above for the margin half of the body box (see
-    // resolveComposedCanvasMargin). ZERO for every document without a
-    // concrete body margin (1427 of 1435), so those captures are byte-identical.
-    val canvasMargin = androidx.compose.runtime.remember(roots) {
-        resolveComposedCanvasMargin(roots)
-    }
-    // Wave 57 (L7 U1): the body's declared px width, null for all but the
-    // documents that size their body and keep its children as sibling roots.
-    val canvasBodyWidthPx = androidx.compose.runtime.remember(roots) {
-        resolveComposedCanvasBodyWidthPx(roots)
-    }
-    // wave-52 lane L2 (M1) — ONE OWNER for the body margin: from here on the
-    // canvas composes the roots with the body-root's owned margin sides
-    // stripped (see withCanvasOwnedBodyMargin), so the fold, the hoist host,
-    // the inline-row planner and the render all see the box WITHOUT the
-    // margin the Column now carries. Shadowing the parameter (rather than a
-    // second name) is deliberate: no consumer below can reach the unstripped
-    // list by accident. The SAME list instance whenever the margin is ZERO,
-    // so every other document composes exactly what it always did.
-    // wave-52 lane L2 (T6) rides the SAME rewrite: a canvas-hoisted root with
-    // a UA-margin tag and no declared block margin gets its UA margin as two
-    // declared longhands (withUaBlockMarginOnHoistedRoot — CSS 2.1 §9.3.2,
-    // `top` offsets the margin edge); identity for every other root.
-    // wave-53 lane L3 (item A) — the root's background-IMAGE plan (null for
-    // 1432 of 1435 documents) and its surface paint, both read from the
-    // UNSTRIPPED roots: the canvas paints the layers the body-root then loses
-    // below. `Modifier` itself (identity under `then`) without a plan.
-    val rootImagePlan = androidx.compose.runtime.remember(roots) {
-        resolveComposedCanvasRootBackground(roots)
-    }
-    val rootImageModifier = androidx.compose.runtime.remember(roots, canvasBackground) {
-        RootBackgroundPropagation.canvasModifier(
-            roots.firstOrNull { it.role == "body-root" }?.properties.orEmpty(),
-            rootImagePlan, CaptureCanvasFrame, canvasBackground)
-    }
-    // wave-53 L3 (item A) rides the same rewrite: the body-root composes
-    // WITHOUT the image layers the canvas now owns (§2.11.2 "not painted
-    // again") — the same list instance whenever there is no plan.
-    // wave-53 L3 (item B) rides it too: a `display: table` body's in-flow
-    // run becomes ONE synthetic table (CSS 2.1 §17.2.1 rule 2) — see
-    // composedCanvasRoots, the whole rewrite as one testable function.
-    @Suppress("NAME_SHADOWING")
-    val roots = androidx.compose.runtime.remember(roots, canvasMargin, rootImagePlan) {
-        composedCanvasRoots(
-            withCanvasOwnedBodyMargin(roots, canvasMargin).map(::withUaBlockMarginOnHoistedRoot), rootImagePlan)
-    }
-    // FIX 1 (UA default margins) — TITAN Round 4b — per-root effective UA
-    // block margins, still the source of the HORIZONTAL blockquote/figure
-    // insets below (IR-declared sides zeroed — the runtime's margin applier
-    // renders those and wins over UA). Pure/testable helpers in UaBlockMargins.kt.
-    val rootMargins = androidx.compose.runtime.remember(roots) {
-        roots.map { root ->
-            // Wave-17 out-of-flow roots (fixed, or absolute with no
-            // positioned ancestor — the canvas root has none) are hoisted to
-            // the canvas-root overlay and reserve NO flow space (pin S5), so
-            // their UA margins must not inject gap Spacers either — a
-            // browser collapses through an out-of-flow box as if it were
-            // absent (CSS 2.1 §9.3.1). Same decision function the runtime's
-            // hoist uses, so gap math and hoisting can never disagree.
-            if (com.styleconverter.runtime.layout.position.CanvasRootHoist
-                    .shouldHoistToCanvasRoot(root.properties, hasPositionedAncestor = false)
-            ) UaMargins.ZERO
-            else effectiveUaMargins(root)
-        }
-    }
-    // RC-A4 (wave 19) — per-root VERTICAL stack plan. FIX 1 only folded the
-    // UA-INJECTED margins; IR-DECLARED author margins rendered in full on
-    // BOTH adjacent roots and STACKED (safe-001: 20px+20px = 96px root pitch
-    // vs the ref's collapsed 76px — every later root drifted +20/40/60px).
-    // The plan reads each root's declared block margins through the SAME
-    // classifier the runtime's §8.3.1 machinery uses
-    // (BlockMarginCollapse.blockMarginsOrNull over MarginExtractor.extract),
-    // folds them into the collapsed-gap Spacers, and flags the root for a
-    // block-margin STRIP via the LocalCollapsedMargin override channel the
-    // renderer already honors. Auto/negative/relative/calc margins bail to
-    // the FIX 1 behavior (never new wrongness). Wave-19 follow-up: roots
-    // with ZERO flow footprint (canvas-hoisted, or RC1 static-position
-    // under an active host) are margin-TRANSPARENT — §8.3.1 collapses the
-    // neighbors' margins THROUGH them into ONE gap (see
-    // collapsedRootStackGapsPx); only flow-sized out-of-flow roots still
-    // bail.
-    // wave-52 lane L2: the per-root plan is now the PURE
-    // `composedRootStackPlan` in UaBlockMargins.kt (JVM-pinned on the
-    // verbatim per-test IR, UaBlockMarginsTest U1–U6; Swift twin
-    // UABlockMargin.composedRootStackPlan) — the wave-17…46 lambda that used
-    // to live here, verbatim, plus two §8.3.1 corrections: T1 — an RC1
-    // static-position root contributes (0,0) and KEEPS its declared margins
-    // on the box (they were max()-joined into the collapse set and stripped:
-    // clip-path-ellipse-006's `margin: 50px` abspos landed 16 px high); T2 —
-    // an EMPTY in-flow root whose block margins are all in the fold collapses
-    // THROUGH (text-decoration-propagation-shadow's `height: 0` `<p>`s emitted
-    // 16 + 16 for Chrome's one 16). Whether the CanvasRootHoist.Host below
-    // will ACTIVATE is decided once here through the SAME function the Host
-    // runs (wave 21 A-RC7: any out-of-flow box), so margin transparency, the
-    // z-order wrap and the renderer's footprint stay in lockstep.
-    val hostActive = androidx.compose.runtime.remember(roots) {
-        com.styleconverter.runtime.layout.position.CanvasRootHoist.hostActivates(roots)
-    }
-    val rootPlans = androidx.compose.runtime.remember(roots) {
-        roots.map { root -> composedRootStackPlan(root, hostActive) }
-    }
-    // wave-52 lane L2 (T3): which roots the Column lifts above the flow —
-    // CSS 2.1 Appendix E step 8 paints positioned descendants with
-    // `z-index: auto` AFTER (above) in-flow content, but the RC1 slot mounted
-    // in Column order and a LATER in-flow root painted over it
-    // (css-flexbox/align-items-007's red `<img>` covered the abspos green:
-    // wave51-fix android f 0.9966 colour-vetoed). Only an RC1 root with NO
-    // declared z-index, no content and no later step-8 root is lifted (see
-    // composedRootsPaintingAboveFlow: a `z-index: -1` box stays BELOW the
-    // flow). Same host activation as the fold. Consumed by renderRootAt.
-    val rootAboveFlow = androidx.compose.runtime.remember(roots) {
-        composedRootsPaintingAboveFlow(roots, hostActive)
-    }
-    val rootGaps = androidx.compose.runtime.remember(rootPlans) {
-        // Wave-19 follow-up: the transparency-aware fold — collapses the
-        // whole {prev bottom, transparent roots' margins, next top} set to
-        // ONE §8.3.1 max() gap instead of one gap per opaque neighbor.
-        collapsedRootStackGapsPx(rootPlans)
-    }
-    val walk = androidx.compose.runtime.remember(rootPlans) { RootWalk.of(roots, rootPlans, rootGaps) }
-
-    // `onGloballyPositioned` BEFORE `.padding()` so it reports the full outer
-    // 390dp × natural-height rect (including padding + background), matching the
-    // ref's outer canvas — same ordering rationale as CaptureCanvas.
-    Box(
-        modifier = Modifier
-            .width(canvasWidth)
-            .heightIn(min = ComposedCanvasMinHeight)
-            // Offscreen full-height record (ANDROID-STITCH lane): re-record the
-            // canvas's ENTIRE draw pass — the background painted by the chained
-            // .background below plus every padded root — into the hoisted
-            // GraphicsLayer at this node's full laid-out size, then draw the
-            // layer back so the on-window render is visually unchanged. record{}
-            // replays the display list into the layer BEFORE any ancestor
-            // (scroll container / window) clip applies, so content past the
-            // 844px window edge is captured intact; the capture effect then
-            // snapshots the layer via GraphicsLayer.toImageBitmap() (the
-            // documented Compose-1.7 composable-to-bitmap path), mirroring
-            // iOS's window-independent ImageRenderer contract. Placed BEFORE
-            // .background in the chain because an earlier draw modifier wraps
-            // the later ones — drawContent() here includes the background fill.
-            .drawWithContent {
-                // wave-26 lane BF-A — two-pass invalidation anchor. Reading
-                // the coordinator's pass HERE (a snapshot read inside the
-                // canvas's own draw) is what guarantees the layer is
-                // RE-RECORDED when the coordinator flips SAMPLE→COMPOSITE. A
-                // descendant's invalidation alone is not enough to rely on:
-                // the whole point of the flip is that the layer must hold the
-                // composite pass's display list when the capture reads it.
-                BackdropPassCoordinator.current.pass
-                graphicsLayer.record { this@drawWithContent.drawContent() }
-                drawLayer(graphicsLayer)
-            }
-            // wave-49 lane A4 — the DOCUMENT-ELEMENT clip (css-masking-1 §5).
-            // Normally this is one `.background(canvasBackground)`: the
-            // propagated root background painted on the framed surface
-            // (FIX 3 above). When the document element declares a
-            // `clip-path`, that background is INSIDE the root's clip — the
-            // fxtf compositing §rootgroup/§pagebackdrop chain the WPT test
-            // links, and its assert says so outright ("Clip-path on the
-            // document element applies to the root background"). So the
-            // chain splits in three: the WPT canvas default paints the page
-            // backdrop UNCLIPPED, the clip layer follows, and the propagated
-            // background lands inside it — as does every root the content
-            // lambda composes, since a Compose clip layer clips the node's
-            // whole draw pass. `rootCanvasClipShape` translates the shape by
-            // the canvas frame because the clip's lengths are measured from
-            // the ROOT's border box, i.e. the ICB, not the framed image.
-            // Null for every document whose root declares no clip — 1433 of
-            // the corpus's 1435 — and then this is the byte-identical
-            // single `.background(canvasBackground)` of wave 48.
-            .then(
-                com.styleconverter.runtime.effects.clip
-                    .rootCanvasClipShape(roots, CaptureCanvasFrame)
-                    ?.let { shape ->
-                        Modifier
-                            .background(WPT_CANVAS_BACKGROUND)
-                            .clip(shape)
-                            .background(canvasBackground)
-                    }
-                    ?: Modifier.background(canvasBackground)
-            )
-            // wave-53 lane L3 (item A) — the root's image layers, painted ON
-            // the propagated colour and UNDER every root (and inside a root
-            // clip, which the chain above applies first). A uniform stack
-            // covers the framed surface; any other stack gets the frame band
-            // repainted in the colour (capture-frame chrome, padColorFor).
-            // Identity (`then(Modifier)`) for every document without a plan.
-            .then(rootImageModifier)
-            // wave-52 lane L2 (Fix A) — THE HORIZONTAL VIEWPORT CROP. The
-            // browser-ref is RENDERED in a 358-px viewport and padded in
-            // image space (capture-browser-ref.mjs REF_RENDER_WIDTH /
-            // padPngBuffer): ink past content x=358 is scrollable overflow
-            // the PNG never contains, so frame columns 0..15 / 374..389 are
-            // always the pad colour. This canvas had NO clip on that box —
-            // the Column and the CanvasRootHoist.Host overlay both painted
-            // into the frame (css-gaps/flex/flex-gap-decorations-040's
-            // 400-px row ran to x=389: its whole 1664-px mismatch; 208
-            // overrun-right + 84 overrun-left scored wave51-fix cells).
-            // CSS 2.1 §9.1.1: the ICB has the viewport's dimensions, and the
-            // ref's viewport IS the content canvas — so content is clipped
-            // to the ICB's padding edges on the INLINE axis. Placed AFTER
-            // the `.background(canvasBackground)` chain above, because an
-            // earlier draw modifier wraps the later ones: the background
-            // stays outside this clip and the frame keeps the propagated
-            // body colour, while `drawContent()` here is the Column + the
-            // hoist overlay only. The band is the pure runtime helper
-            // (composedIcbClipBandPx — JVM-pinned in ComposedIcbClipTest),
-            // fed the FRAME converted to px, never the resolved body pad:
-            // an author `body { padding }` insets content inside the
-            // viewport but moves neither the viewport nor its crop. The
-            // BOTTOM stays open by a finite slack (the top is clipped at the
-            // frame since wave 56, U2): the
-            // ref's second viewport is max(scrollHeight, 568), so it never
-            // crops the bottom, and a vertical clip would hide abspos content
-            // the ref shows. ComposedCanvasIcbClipSourceTest pins the
-            // placement and the frame argument.
-            .drawWithContent {
-                // Left/right padding edges of the ICB in this DrawScope's px.
-                val band = composedIcbClipBandPx(size.width, CaptureCanvasFrame.toPx())
-                // Clip x to the band and y at its top; the bottom stays open (slack).
-                clipRect(
-                    left = band.leftPx,
-                    // wave-56 L6 (U2): the viewport's top edge — nothing above it is in the ref.
-                    top = band.topPx,
-                    right = band.rightPx,
-                    bottom = size.height + COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX,
-                ) {
-                    // The composed root Column and the hoist overlay.
-                    this@drawWithContent.drawContent()
-                }
-            }
-            .testTag("composed-capture-canvas")
-            .onGloballyPositioned { coords ->
-                val pos = coords.positionInWindow()
-                onPositioned(pos, coords.size.width.toFloat(), coords.size.height.toFloat())
-                // wave-26 lane BF-A — the pass-A bitmap's origin IS this
-                // canvas's top-left, and backdrop elements report their own
-                // box in window space, so the coordinator needs this offset to
-                // map one into the other. Published from the same callback
-                // that already reports the outer rect, so the origin and the
-                // capture geometry can never disagree.
-                BackdropPassCoordinator.current.publishCanvasOrigin(pos)
-                // wave 59: and its size with the frame, where the page ends.
-                BackdropPassCoordinator.current.publishCanvasSize(
-                    coords.size, with(canvasDensity) { CaptureCanvasFrame.roundToPx() },
-                )
-                // wave-26 (lane RES residual 1): the SAME laid-out height the
-                // capture snapshots, in dp, threaded into the ICB extents
-                // computed above. Frozen after the first non-degenerate
-                // measurement — the ref measures once and re-lays-out once,
-                // and freezing is what makes a `100vh` document terminate
-                // instead of oscillating between measure and publish.
-                if (!canvasHeightFrozen && coords.size.height > 0) {
-                    canvasHeightFrozen = true
-                    measuredCanvasHeightDp =
-                        with(canvasDensity) { coords.size.height.toDp().value }
-                }
-            }
-            // Wave 17: the canvas padding lives OFF this outer Box and on the
-            // in-flow Column below, so the CanvasRootHoist overlay (hosted
-            // between the two) starts from the RAW canvas origin and applies
-            // its own `canvasFrame` translation — one place decides where the
-            // initial containing block is. The outer rect reported to
-            // PixelCopy is unchanged. (Wave 17 pinned that translation at
-            // ZERO from the then-correct measurement that the ref anchored an
-            // absolute `left:100` root at canvas x=100, not 116; wave-25
-            // CAL-RC1 moved the ref's frame into image space, so it is now
-            // the frame itself — see CanvasRootHoist.Host's canvasFrame doc.)
+    // The feeder leaves both unset for WPT, so these default to the base state.
+    CompositionLocalProvider(
+        com.styleconverter.runtime.core.states.DynamicStyleResolver.LocalForcedStates provides
+            (forceState?.let { setOf(it) } ?: emptySet()),
+        com.styleconverter.runtime.animations.KeyframeAnimationDriver.LocalForcedAnimationTime provides
+            animationTime,
     ) {
-        // Same dynamic-value channels as CaptureCanvas so composed renders
-        // resolve %/calc, media buckets, forced states and animation-at-t
-        // identically to per-component captures (the feeder leaves force/anim
-        // unset for WPT, so these default to base state).
-        androidx.compose.runtime.CompositionLocalProvider(
-            com.styleconverter.runtime.core.variables.LocalContainingBlock provides
-                com.styleconverter.runtime.core.variables.ContainingBlock(
-                    // Content box = canvas width − the RESOLVED horizontal
-                    // pad (358dp at the 16dp default), the same containing
-                    // block the ref's padded body gives. wave-24 B-RC5: reads
-                    // the resolved pad, not the constant, so a ref that zeroes
-                    // its body padding hands % widths the full 390dp — the
-                    // same number Chromium gives that ref's body content box.
-                    // wave-52 L2 (M1): minus the body's positive horizontal
-                    // margin as well — the ref's body content box is
-                    // 358 − margins (027: 158), which is what its children's
-                    // percentages resolve against.
-                    // Wave 57 (L7 U1): or the width the body declares.
-                    widthPx = canvasBodyWidthPx
-                        ?: (canvasWidth - canvasPadding.horizontal - canvasMargin.insetHorizontal).value
-                ),
-            // wave-26 (lane RES residual 2): the runtime-v1 media width basis
-            // is the ref's RENDER viewport (358 at the 390 default), not the
-            // framed 390 image. capture-browser-ref.mjs lays the ref page out
-            // in a REF_RENDER_WIDTH viewport and memcpy's the 16px frame onto
-            // the finished PNG, where no media query can observe it — so a
-            // `(max-width: 380px)` bucket is ACTIVE in the ref and was
-            // INACTIVE here. Composed capture only (this canvas), so the
-            // per-component 390 basis and the dark stage are untouched.
-            com.styleconverter.runtime.core.media.MediaBucketEvaluator.LocalRenderSurfaceWidthPx provides
-                composedIcbWidth.value,
-            // wave-26 (lane RES residual 2): the SAME viewport for vw/vh —
-            // the runtime's DynamicValueResolver rewrites vw/vh/vmin/vmax
-            // against this channel when it is non-null and keeps its
-            // historical LocalConfiguration screen-dp basis when it is null
-            // (every non-composed path), so the 327 dark-stage baselines
-            // never see it. Height is the frozen measured ICB extent, which
-            // is what the ref's second-pass viewport is.
-            com.styleconverter.runtime.core.renderer.LocalComposedViewport provides
-                com.styleconverter.runtime.core.renderer.composedViewportFor(
-                    canvasWidthDp = canvasWidth.value,
-                    measuredCanvasHeightDp = measuredCanvasHeightDp,
-                ),
-            // Wave 58 (L2 U4): whole-pixel edges for fractional heights.
-            com.styleconverter.runtime.layout.FractionalStack.LocalSlots provides
-                remember(roots, canvasDensity) {
-                    com.styleconverter.runtime.layout.FractionalStack.slots(roots, canvasDensity.density)
+        StylePageCanvas(
+            document = document,
+            geometry = StylePageGeometry.capture(canvasWidth),
+            recording = Modifier
+                // Offscreen full-height record (ANDROID-STITCH lane): re-record the
+                // canvas's ENTIRE draw pass — the background painted by the chained
+                // .background below plus every padded root — into the hoisted
+                // GraphicsLayer at this node's full laid-out size, then draw the
+                // layer back so the on-window render is visually unchanged. record{}
+                // replays the display list into the layer BEFORE any ancestor
+                // (scroll container / window) clip applies, so content past the
+                // 844px window edge is captured intact; the capture effect then
+                // snapshots the layer via GraphicsLayer.toImageBitmap() (the
+                // documented Compose-1.7 composable-to-bitmap path), mirroring
+                // iOS's window-independent ImageRenderer contract. Placed BEFORE
+                // .background in the chain because an earlier draw modifier wraps
+                // the later ones — drawContent() here includes the background fill.
+                .drawWithContent {
+                    // wave-26 lane BF-A — two-pass invalidation anchor. Reading
+                    // the coordinator's pass HERE (a snapshot read inside the
+                    // canvas's own draw) is what guarantees the layer is
+                    // RE-RECORDED when the coordinator flips SAMPLE→COMPOSITE. A
+                    // descendant's invalidation alone is not enough to rely on:
+                    // the whole point of the flip is that the layer must hold the
+                    // composite pass's display list when the capture reads it.
+                    BackdropPassCoordinator.current.pass
+                    graphicsLayer.record { this@drawWithContent.drawContent() }
+                    drawLayer(graphicsLayer)
                 },
-            com.styleconverter.runtime.core.states.DynamicStyleResolver.LocalForcedStates provides
-                (forceState?.let { setOf(it) } ?: emptySet()),
-            com.styleconverter.runtime.animations.KeyframeAnimationDriver.LocalDocumentKeyframes provides
-                keyframes,
-            com.styleconverter.runtime.animations.KeyframeAnimationDriver.LocalForcedAnimationTime provides
-                animationTime
-        ) {
-            // Wave-17 canvas-root host: collects every out-of-flow
-            // descendant (fixed anywhere; absolute with no positioned
-            // ancestor) and renders it in an overlay anchored HERE — the
-            // unpadded canvas origin — while the in-flow tree below skips
-            // it entirely (no reserved space, pin S5). Identity fast path
-            // inside the host keeps fixed-free documents byte-identical.
-            // The dynamic-value CompositionLocals above deliberately wrap
-            // the host so hoisted boxes resolve %/media/keyframes exactly
-            // like their in-flow siblings.
-            // Wave 22 (B-RC3): the canvas extents are the containing block
-            // every hoisted box anchors in (fixed → viewport, css-position-3
-            // §3.2; ICB-anchored absolute → initial containing block, §3.1).
-            // They are needed only to resolve `right`/`bottom`-only insets
-            // from the END edge.
-            //
-            // wave-25 round 3: those extents are the ref's RENDER VIEWPORT
-            // (358×568 — capture-browser-ref.mjs REF_RENDER_WIDTH /
-            // REF_RENDER_MIN_HEIGHT), not the 390×600 outer image, and the
-            // origin is the frame corner. Wave 22 passed 390×600 from an
-            // origin of (0,0), which was right against the OLD refs (their
-            // CSS body pad moved in-flow content only, leaving the ICB at the
-            // image corner). Under the image-space frame both numbers shift
-            // together: the multicol `bottom:0; right:0` root now lands at
-            // image (16+258, 16+468) = (274,484) — flush with the content
-            // corner, framed exactly like the ref raster — instead of the
-            // (290,500) that assumed an unframed ICB.
-            com.styleconverter.runtime.layout.position.CanvasRootHoist.Host(
-                roots,
-                // Width from the LIVE canvas (CAPTURE_WIDTH can override it),
-                // height from the FROZEN measured canvas extent floored at
-                // 600 — both minus the frame on both sides, via the runtime's
-                // pure helpers.
-                //
-                // wave-26 (lane RES residual 1): the height was a CONSTANT
-                // composedIcbExtentDp(600) = 568, i.e. the ref's FLOOR rather
-                // than the ref's height. capture-browser-ref.mjs sets its
-                // second viewport to max(scrollHeight, 568), so on a document
-                // taller than the floor the ref's ICB grows with the content
-                // and a `bottom: 0` hoisted box lands at the CONTENT bottom —
-                // Android anchored it 568dp from the canvas top instead
-                // (iOS reads its live geo.size.height, web's ICB div grows
-                // with the page, so the defect was Android-only). Short
-                // documents still resolve to 568, so every wave-25 capture
-                // whose content fits the floor is byte-identical.
-                canvasWidth = composedIcbWidth,
-                canvasHeight = composedIcbHeight,
-                canvasFrame = CaptureCanvasFrame,
-            ) {
-                // Document flow: roots stacked top-to-bottom. FIX 1 injects the
-                // COLLAPSED UA-default vertical margins as Spacers between roots so
-                // the composed page reproduces the browser-ref's inter-`<p>` gaps
-                // (rootGaps has size roots+1: [beforeFirst, between…, afterLast]).
-                // Any horizontal UA inset (blockquote/figure 40px) wraps the root in
-                // a start/end-padded Box. Mirrors the ref's block flow + the web
-                // composed canvas's `margin: revert` on the stacked roots.
-                // The 16dp canvas padding lives on THIS Column (moved off the
-                // outer Box, wave 17) so in-flow content keeps the ref's padded
-                // body geometry while the hoist overlay stays unpadded.
-                // wave-24 B-RC5: the four sides come from the resolved pad
-                // (16dp each unless the body-root declares its own), applied
-                // as PHYSICAL start/end here because the WPT composed canvas
-                // is always LTR-framed — see CanvasPadding's doc.
-                // wave-52 lane L2 (M1): the body-root's DECLARED margin rides
-                // THIS Column too — the in-flow stack only, never the Host's
-                // hoisted overlay (CSS 2.1 §10.1: a static body is no
-                // containing block; those anchor at the ICB). Positive sides
-                // add to the resolved pad (margin + padding are additive
-                // offsets on one axis, so the sum lands content where Chrome
-                // does and the Column's width shrinks like the body's content
-                // box); a negative top/left is an OFFSET, which is what
-                // a negative body `margin-top` needs (padding cannot
-                // pull content up). CanvasMargin.ZERO ⇒ this chain is the
-                // wave-24 padding alone, byte-identical.
-                Column(modifier = Modifier.fillMaxWidth().padding(
-                    start  = canvasPadding.left + canvasMargin.insetLeft,
-                    top    = canvasPadding.top + canvasMargin.insetTop,
-                    end    = canvasPadding.right + canvasMargin.insetRight,
-                    bottom = canvasPadding.bottom + canvasMargin.insetBottom,
-                ).offset(x = canvasMargin.offsetX, y = canvasMargin.offsetY)
-                    // Wave 58: less the negative gaps between the roots.
-                    .shortenedByPulls(walk.pulls.totalPx)
-                    // Wave 57 (L7 U1): the body's own width; identity without one.
-                    .canvasBodyWidth(canvasBodyWidthPx)) {
-                    // The inline rows among the roots and the gaps to emit
-                    // (RootWalk, ComposedRootInlineFlow.kt).
-                    val rootBoxes = walk.boxes
-                    val rootSegments = walk.segments
-                    val flowGaps = walk.pulls.gapsPx
-                    // The per-root render, extracted VERBATIM from the frozen
-                    // loop so both walks below emit the identical node for a
-                    // given root — only the PLACEMENT ever differs. wave-44
-                    // U3a: the COMPONENT now rides in as a parameter so the
-                    // run branch can hand in a margin-STRIPPED copy (the
-                    // packer owns a run member's margins; rendering them too
-                    // would fight the row's exact member constraints —
-                    // Compose margins are absolutePadding/offset). Every
-                    // other call site passes roots[i] unchanged.
-                    val renderRootAt: @androidx.compose.runtime.Composable (Int, com.styleconverter.runtime.core.ir.IRComponent) -> Unit = { i, root ->
-                        // RC-A4: a stripped root renders with its block margins
-                        // ZEROED through the runtime's §8.3.1 override channel
-                        // (the same substitution MarginApplier performs for
-                        // collapsing block children) — the declared values now
-                        // live in the collapsed gap Spacers instead, so adjacent
-                        // declared margins fold to max() like the browser.
-                        // Inline (left/right) margins are untouched by the
-                        // override and still render on the root. Renderers reset
-                        // the local for children, so the strip is root-only.
-                        // wave-26 (lane RES residual 3a): this root's HOIST
-                        // BAND is now folded into rootGaps above (see
-                        // withHoistBand), so the renderer must NOT emit it a
-                        // second time as padding outside the root's border
-                        // box. The channel names this exact root's id, and the
-                        // extractor's ids are hierarchical, so the suppression
-                        // cannot leak to a descendant container — no reset
-                        // plumbing, and nothing outside this loop is ever
-                        // suppressed.
-                        val hosted: @androidx.compose.runtime.Composable () -> Unit = {
-                            androidx.compose.runtime.CompositionLocalProvider(
-                                com.styleconverter.runtime.spacing.BlockMarginCollapse
-                                    .LocalHoistBandSuppressedFor provides root.id,
-                                // RC-A4 strip rides the SAME provider call: a
-                                // stripped root's block margins are ZEROED
-                                // (they live in the gap Spacers instead), an
-                                // unstripped root keeps null = "no override",
-                                // which is the channel's default and therefore
-                                // byte-identical to the pre-wave-26 branch.
-                                com.styleconverter.runtime.spacing.BlockMarginCollapse
-                                    .LocalCollapsedMargin provides
-                                    (if (rootPlans[i].stripDeclared)
-                                        com.styleconverter.runtime.spacing.CollapsedMargin(0f, 0f)
-                                    else null),
-                            ) { ComponentHost.Render(root) }
-                        }
-                        val m = rootMargins[i]
-                        // The in-flow node: a horizontal UA inset
-                        // (blockquote/figure) pads the root box left/right and
-                        // the runtime renders inside it; otherwise the host alone.
-                        val inFlow: @androidx.compose.runtime.Composable () -> Unit = {
-                            if (m.left > 0 || m.right > 0) {
-                                Box(modifier = Modifier.padding(start = m.left.dp, end = m.right.dp)) {
-                                    hosted()
-                                }
-                            } else {
-                                // Wave 59: below a heading the page goes on where Chromium has it.
-                                val end = HeadingRootEnd.of(roots, flowGaps, i)
-                                if (end == null) hosted()
-                                else Box(Modifier.endsLike(end), propagateMinConstraints = true) { hosted() }
-                            }
-                        }
-                        // Wave 58: moved up by the negative gaps above it.
-                        val pulled: @androidx.compose.runtime.Composable () -> Unit =
-                            { PulledRoot(walk.pulls.shiftPx[i], pulledRootZ(root.properties), inFlow) }
-                        if (rootAboveFlow[i]) {
-                            // wave-52 lane L2 (T3) — CSS 2.1 Appendix E step 8:
-                            // the RC1 static-position root is a positioned box
-                            // with `z-index: auto`, painted AFTER all in-flow
-                            // roots of this stack (a declared z-index, a
-                            // content-bearing root, or a later step-8 root
-                            // keeps the wave-51 order — the else branch).
-                            // `Modifier.zIndex` reorders
-                            // the DRAW of this Column child above its siblings
-                            // without moving anything: the Box wraps the 0×0
-                            // zeroFlowAnchor report, so the Spacer arithmetic
-                            // and every slot origin are byte-identical. Hoisted
-                            // overlays (the Host's own Box, outside this Column)
-                            // still paint above it, as step 8's later-in-order
-                            // positioned boxes should. Both renderers already do
-                            // this for children of positioned containers; the
-                            // root stack was the one path left out.
-                            Box(modifier = Modifier.zIndex(1f)) { pulled() }
-                        } else {
-                            pulled()
-                        }
-                    }
-                    if (rootSegments == null) {
-                        // The FROZEN document flow: roots stacked top-to-bottom,
-                        // one gap Spacer above each.
-                        roots.indices.forEach { i ->
-                            // Gap ABOVE this root (collapsed with the previous root's
-                            // bottom margin; the first root's is its full top margin).
-                            if (flowGaps[i] > 0f) Spacer(Modifier.height(flowGaps[i].dp))
-                            renderRootAt(i, roots[i])
-                        }
-                    } else {
-                        // wave-34 H1 — the segment walk. A RUN of consecutive
-                        // inline-block roots becomes ONE §9.4.2 row item (the
-                        // gap above its FIRST member is the block gap that
-                        // still applies — the interior ones are gone because
-                        // inline-level siblings on a line box have none, which
-                        // H3 already proved via the probe); every other
-                        // segment is a single root stacked exactly as above.
-                        // wave-44 U3a: all Spacers read flowGaps — for run
-                        // members the declared-margin part now lives in the
-                        // row plan, for everything else flowGaps equals the
-                        // frozen rootGaps entry.
-                        rootSegments.forEach { seg ->
-                            val memberBoxes = seg.indices.mapNotNull { rootBoxes[it] }
-                            if (seg.isRun && memberBoxes.size == seg.indices.size) {
-                                val first = seg.indices.first()
-                                if (flowGaps[first] > 0f) Spacer(Modifier.height(flowGaps[first].dp))
-                                ComposedRootInlineRow(memberBoxes) {
-                                    // wave-44 U3a — run members render with
-                                    // their packer-owned margin declarations
-                                    // stripped (the facade's shared rule, so
-                                    // iOS strips the identical type set).
-                                    seg.indices.forEach {
-                                        renderRootAt(
-                                            it,
-                                            com.styleconverter.runtime.layout.InlineBlockAtom
-                                                .packedMarginStripped(roots[it]),
-                                        )
-                                    }
-                                }
-                            } else {
-                                // A run whose boxes went missing between the plan
-                                // and here is a harness bug, not layout state:
-                                // stack its members like the frozen loop rather
-                                // than place them against a short plan.
-                                seg.indices.forEach { i ->
-                                    if (flowGaps[i] > 0f) Spacer(Modifier.height(flowGaps[i].dp))
-                                    renderRootAt(i, roots[i])
-                                }
-                            }
-                        }
-                    }
-                    // Trailing gap = the last root's (uncollapsed) bottom margin
-                    // (flowGaps IS rootGaps for a run-free document; when the
-                    // LAST root is a run member its declared bottom margin is
-                    // packer-owned and the neutralized entry emits 0 — the
-                    // browser consumes it inside the line box, §10.8).
-                    if (flowGaps[roots.size] > 0f) Spacer(Modifier.height(flowGaps[roots.size].dp))
-                }
-            }
-        }
+            onPlaced = { coords ->
+                onPositioned(coords.positionInWindow(), coords.size.width.toFloat(), coords.size.height.toFloat())
+            },
+        )
     }
 }
 

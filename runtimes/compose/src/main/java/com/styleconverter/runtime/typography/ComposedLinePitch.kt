@@ -1,5 +1,6 @@
 package com.styleconverter.runtime.typography
 
+import androidx.compose.ui.unit.Constraints
 import kotlin.math.ceil
 
 /**
@@ -66,6 +67,18 @@ object ComposedLinePitch {
     fun firstLineTopPx(targetPx: Int, placedHeightPx: Int, maxHeightPx: Int): Int =
         (targetPx - placedHeightPx) / 2 - (targetPx - maxHeightPx).coerceAtLeast(0) / 2
 
+    /**
+     * Wave 60, round 7: what to measure a text with. [heights] of the last layout: of its letters, and of its lines
+     * (null before the first). A definite height that holds the lines and not the letters would cut the text's own
+     * height, and the letters were then centred by what was left of it. CSS 2.1 §10.8.1 centres the whole content area.
+     * A letter that is a hair taller than its box is left as it was: the two ways differ by the rounding only.
+     * A height written in whole px may be less than a px short of the lines (54px for a line of 54.8px).
+     */
+    fun uncut(constraints: Constraints, heights: Pair<Float, Float>?): Constraints {
+        val (letters, lines) = heights ?: return constraints
+        if (!constraints.hasBoundedHeight || letters <= constraints.maxHeight * 1.2f || lines > constraints.maxHeight + 1f) return constraints
+        return constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+    }
 
     /** One line's draw instruction: clip the run to [clipTopPx, clipBottomPx)
      *  in the Text's own coordinates, then paint it translated by [deltaYPx]

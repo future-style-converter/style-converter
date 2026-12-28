@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.*
 import app.irmodels.properties.typography.LineClampProperty
 import app.irmodels.properties.typography.LineClampProperty.BlockEllipsis
@@ -57,10 +58,10 @@ object LineClampPropertyParser : PropertyParser {
             val lower = token.lowercase()                                 // CSS keywords are ASCII case-insensitive
             when {
                 // <string> — a custom marker: `""` (block-ellipsis-024) or
-                // `" etc., etc. "`. Quotes stripped, inner text verbatim.
+                // `" etc., etc. "`. Read as css-syntax-3 §4.3.5 says.
                 token.length >= 2 && (token[0] == '"' || token[0] == '\'') -> {
                     if (sawMarker) return null                            // `||` fills the marker slot at most once
-                    marker = BlockEllipsis.Text(token.substring(1, token.length - 1))
+                    marker = BlockEllipsis.Text(CssStringParser.parse(token) ?: return null)
                     sawMarker = true                                      // slot now filled
                 }
                 // `no-ellipsis` — clamp but never draw a marker; content must

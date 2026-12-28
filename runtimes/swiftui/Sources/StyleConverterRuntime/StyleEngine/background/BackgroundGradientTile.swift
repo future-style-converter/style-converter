@@ -89,10 +89,14 @@ struct BackgroundGradientTileView: View {
     /// `shaderSize` is the FRACTIONAL tile pitch the gradient geometry
     /// resolves against (css-images-4 §3.1) — `rect` is the snapped
     /// fill region and may differ from it by up to 1px per axis.
-    private func fill(_ rect: CGRect, shaderSize: CGSize, in context: GraphicsContext) {
+    func fill(_ rect: CGRect, shaderSize: CGSize, in context: GraphicsContext) {
         switch layer {
         case .linear(let angle, let stops):
             fillLinear(rect, shaderSize: shaderSize, in: context, angleDeg: angle, stops: stops)
+        case .radial(let shape, let stops, let cx, let cy) where RadialEndingShape.isOwn(shape, cx, cy):
+            let centre = CGPoint(x: cx.fraction(Double(shaderSize.width)) * shaderSize.width,
+                                 y: cy.fraction(Double(shaderSize.height)) * shaderSize.height)
+            RadialEndingShape.fill(rect, tile: shaderSize, in: context, shape: shape, stops: stops, centre: centre)
         case .radial(let shape, let stops, let cx, let cy):
             // Coords resolve against the FRACTIONAL shader tile — the
             // gradient box per css-images-4 §3.1 (px centers divide by

@@ -177,6 +177,8 @@ struct ReplacedImageView: View {
     let mode: ReplacedBoxSizing.Mode
     let fit: ReplacedImageContent.Fit
     let alignment: Alignment
+    /// Wave 60: `object-position` in px (ObjectOffset); nil for keywords and percentages alone.
+    var offsets: ObjectOffset? = nil
     /// Wave-42 W6 — the §10.4-resolved used content size for the rows that
     /// use an intrinsic dimension (nil falls back to the raster's own size, keeping every
     /// pre-wave-42 construction site byte-identical). Computed by
@@ -184,7 +186,40 @@ struct ReplacedImageView: View {
     /// identity when the wire declares no min/max bounds.
     var resolved: ReplacedBoxSizing.UsedSize? = nil
 
+    /// Wave 60: `image-rendering`; nil leaves the platform's own scaling.
+    var interpolation: Image.Interpolation? = nil
+
+    private var picture: Image {
+        let image = Image(uiImage: decoded.image)
+        return interpolation.map { image.interpolation($0) } ?? image
+    }
+
+    /// Wave 60: the `alt` of the element, for a screen reader (HTML §4.8.4.4).
+    var alt: String? = nil
+
+    enum Spoken: Equatable { case label(String), passedOver, untold }
+
+    /// An empty `alt` says that the picture is a decoration; none at all says nothing.
+    static func spoken(_ alt: String?) -> Spoken {
+        guard let alt else { return .untold }
+        let words = alt.trimmingCharacters(in: .whitespacesAndNewlines)
+        return words.isEmpty ? .passedOver : .label(words)
+    }
+
+    @ViewBuilder
     var body: some View {
+        switch Self.spoken(alt) {
+        case .label(let words):
+            sized.accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: words)).accessibilityAddTraits(.isImage)
+        case .passedOver:
+            sized.accessibilityHidden(true)
+        case .untold:
+            sized
+        }
+    }
+
+    @ViewBuilder
+    private var sized: some View {
         // The §10.3.2 used CONTENT box, expressed as a frame. `.infinity`
         // fills the box the style chain already sized; an explicit intrinsic
         // number makes the surrounding box hug the raster.
@@ -194,13 +229,17 @@ struct ReplacedImageView: View {
         case .widthFillsRatioHeight:
             // §10.6.2 rule 2 — the free axis follows the intrinsic ratio.
             // `aspectRatio(_:contentMode:)` is SwiftUI's own expression of it.
+            // The free axis is not asked for: SwiftUI would fit the picture into the height that a
+            // box with a `height` still has, and it came out too small.
             scaled
                 .aspectRatio(decoded.aspectRatio ?? 1, contentMode: .fit)
                 .frame(maxWidth: .infinity, alignment: alignment)
+                .fixedSize(horizontal: false, vertical: true)
         case .heightFillsRatioWidth:
             scaled
                 .aspectRatio(decoded.aspectRatio ?? 1, contentMode: .fit)
                 .frame(maxHeight: .infinity, alignment: alignment)
+                .fixedSize(horizontal: true, vertical: false)
         // One axis declared and no ratio (wave-56 L19 U1): the declared axis
         // fills, the free one is its own (min/max-clamped) intrinsic dimension
         // — with no ratio `resolved` clamps the axes independently. Two frame
@@ -229,26 +268,45 @@ struct ReplacedImageView: View {
     /// The raster with its css-images-3 §4.5 `object-fit` behaviour applied.
     @ViewBuilder
     private var scaled: some View {
+        if let offsets, fit != .fill {
+            GeometryReader { box in
+                let drawn = ObjectOffset.drawn(fit, box: box.size, image: CGSize(width: decoded.intrinsicWidthPx, height: decoded.intrinsicHeightPx))
+                picture.resizable()
+                    .frame(width: drawn.width, height: drawn.height)
+                    .offset(x: offsets.x.place(free: box.size.width - drawn.width),
+                            y: offsets.y.place(free: box.size.height - drawn.height))
+            }
+            .clipped()
+        } else { fitted }
+    }
+
+    @ViewBuilder
+    private var fitted: some View {
         switch fit {
         case .fill:
             // Stretch to the frame, aspect ratio be damned — §5.5's initial.
-            Image(uiImage: decoded.image).resizable()
+            picture.resizable()
         case .contain:
-            Image(uiImage: decoded.image).resizable().aspectRatio(contentMode: .fit)
+            picture.resizable().aspectRatio(contentMode: .fit)
         case .cover:
             // `.fill` overflows the frame, so the clip is part of the
             // behaviour, not a nicety: without it the raster paints over the
-            // element's siblings.
-            Image(uiImage: decoded.image).resizable().aspectRatio(contentMode: .fill).clipped()
+            // element's siblings. Wave 60: laid over a box of the frame's own
+            // size; an image clipped by itself is clipped at its overflowing size.
+            Color.clear
+                .overlay(alignment: alignment) {
+                    picture.resizable().aspectRatio(contentMode: .fill)
+                }
+                .clipped()
         case .none:
             // Natural size, may overflow — clipped to the content box exactly
             // as a browser clips `object-fit: none`.
-            Image(uiImage: decoded.image).clipped()
+            Color.clear.overlay(alignment: alignment) { picture }.clipped()
         case .scaleDown:
             // "the smaller of none and contain": cap at the intrinsic size,
             // then fit. When the box is larger the cap wins (== none); when it
             // is smaller the fit wins (== contain).
-            Image(uiImage: decoded.image)
+            picture
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(maxWidth: CGFloat(decoded.intrinsicWidthPx),

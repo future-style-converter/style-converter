@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeway Daypack 22L | Northfold Supply</title>
+<style>
+  :root {
+    --color-text: #1f2328;
+    --color-muted: #6b7280;
+    --color-accent: #1d5c4a;
+    --color-border: #e5e7eb;
+    --radius: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: #fff;
+  }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--color-accent); }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .site-header__logo { width: 120px; }
+  .site-header__cart { font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 16px 32px; }
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+  .gallery { margin-bottom: 0; }
+  .summary { min-width: 0; }
+  .breadcrumb li + li::before { content: "/"; margin-right: 6px; }
+  .gallery__main {
+    position: relative;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #f6f7f8;
+  }
+  .gallery__main img { width: 100%; }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .badge--sale { position: absolute; top: 12px; left: 12px; background: #b42318; color: #fff; }
+  .badge--stock { background: #e7f4ee; color: var(--color-accent); }
+  .gallery__thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gallery__thumb {
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    overflow: hidden;
+    aspect-ratio: 1;
+  }
+  .gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery__thumb--active { border: 2px solid var(--color-accent); }
+  h1 { margin: 20px 0 4px; font-size: 1.625rem; line-height: 1.2; }
+  .rating { margin: 0 0 8px; font-size: 0.875rem; color: var(--color-muted); }
+  .rating__stars { color: #e0a100; letter-spacing: 2px; }
+  .price { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 12px; }
+  .price__now { font-size: 1.75rem; font-weight: 700; }
+  .price__was { color: var(--color-muted); text-decoration: line-through; }
+  .options { margin: 20px 0 0; }
+  .options__label { margin: 0 0 8px; font-size: 0.875rem; font-weight: 600; }
+  .options__list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .option {
+    min-width: 64px;
+    padding: 8px 14px;
+    border: 1px solid #cbd0d6;
+    border-radius: var(--radius);
+    background: #fff;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+  .option--selected {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  .option--disabled { color: #a0a6ad; background: #f3f4f6; text-decoration: line-through; }
+  .buy { display: flex; gap: 8px; margin: 24px 0 16px; }
+  .btn {
+    padding: 12px 20px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    font: inherit;
+    font-weight: 600;
+  }
+  .btn--primary { flex: 1; background: var(--color-accent); color: #fff; }
+  .btn--ghost { background: transparent; color: var(--color-accent); }
+  .features { padding-left: 1.25em; }
+  .features li { margin-bottom: 0.35em; }
+  .note {
+    margin-top: 1.5em;
+    padding: 12px 14px;
+    border-left: 4px solid var(--color-accent);
+    background: #f4f8f6;
+    font-size: 0.875rem;
+  }
+  .note p { margin: 0; }
+  @media (min-width: 768px) {
+    .product { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <img class="site-header__logo" src="support/logo.png" width="240" height="64" alt="Northfold Supply">
+    <a class="site-header__cart" href="#">Basket (2)</a>
+  </header>
+  <main class="container">
+    <ul class="breadcrumb">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Bags</a></li>
+      <li>Ridgeway Daypack</li>
+    </ul>
+    <div class="product">
+      <div class="gallery">
+        <div class="gallery__main">
+          <img src="support/product.png" width="300" height="300" alt="Ridgeway Daypack, front view">
+          <span class="badge badge--sale">Save 20%</span>
+        </div>
+        <ul class="gallery__thumbs">
+          <li class="gallery__thumb gallery__thumb--active"><img src="support/product.png" alt="Front"></li>
+          <li class="gallery__thumb"><img src="support/landscape.png" alt="On the trail"></li>
+          <li class="gallery__thumb"><img src="support/portrait.png" alt="Side view"></li>
+          <li class="gallery__thumb"><img src="support/product.png" alt="Back"></li>
+        </ul>
+      </div>
+      <div class="summary">
+        <h1>Ridgeway Daypack 22L</h1>
+        <p class="rating"><span class="rating__stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.3 from <a href="#">128 reviews</a></p>
+        <div class="price">
+          <span class="price__now">&pound;56.00</span>
+          <span class="price__was">&pound;70.00</span>
+          <span class="badge badge--stock">In stock</span>
+        </div>
+        <p>A light, weather-resistant pack for the commute and the weekend. Made from <strong>recycled ripstop</strong> with a padded sleeve that fits most 14-inch laptops.</p>
+        <div class="options">
+          <p class="options__label">Colour: Forest</p>
+          <div class="options__list">
+            <button type="button" class="option option--selected">Forest</button>
+            <button type="button" class="option">Slate</button>
+            <button type="button" class="option">Rust</button>
+            <button type="button" class="option option--disabled" disabled>Sand</button>
+          </div>
+        </div>
+        <div class="options">
+          <p class="options__label">Back length</p>
+          <div class="options__list">
+            <button type="button" class="option">Short</button>
+            <button type="button" class="option option--selected">Regular</button>
+            <button type="button" class="option">Long</button>
+          </div>
+        </div>
+        <div class="buy">
+          <button type="button" class="btn btn--primary">Add to basket</button>
+          <button type="button" class="btn btn--ghost">Save</button>
+        </div>
+        <ul class="features">
+          <li>Weighs 640 g empty</li>
+          <li>Two stretch side pockets for bottles</li>
+          <li>Removable hip belt</li>
+          <li>Five-year repair guarantee</li>
+        </ul>
+        <div class="note">
+          <p><strong>Free delivery</strong> on orders over &pound;40. Returns accepted within 30 days, see our <a href="#">returns policy</a>.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

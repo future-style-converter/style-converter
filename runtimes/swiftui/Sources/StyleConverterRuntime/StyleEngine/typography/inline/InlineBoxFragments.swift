@@ -80,7 +80,7 @@ struct InlineBoxFragments: Equatable {
         // Spaces at a line's end hang outside the box.
         let widths = lines.map { measure(String($0.reversed().drop { $0 == " " }.reversed())) }
         let height = font.ascender.rounded() + (-font.descender).rounded()
-        let advance = lineHeight ?? (font.lineHeight + lineSpacing)
+        let advance = lineHeight ?? (LineBoxMetrics.drawnLineHeight(font, faceName: font.familyName) + lineSpacing)
         let firstTop = lineHeight.map { ($0 - font.lineHeight) / 2 } ?? 0
         let pieces = { (box: CGFloat) in
             Self.pieces(widths: widths, box: box, align: align,

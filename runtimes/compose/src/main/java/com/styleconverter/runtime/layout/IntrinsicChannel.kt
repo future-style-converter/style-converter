@@ -205,7 +205,7 @@ object IntrinsicChannel {
      *   box keeps instead.
      */
     fun Modifier.widthAtMaxIntrinsic(logTag: String, refusalContext: String): Modifier =
-        layout { measurable, constraints ->
+        then(RememberedAnswers.around(Modifier.layout { measurable, constraints ->
             // The max-content width, read exactly the way
             // MaxIntrinsicWidthNode reads it (height hint = incoming
             // maxHeight, Infinity allowed) — or null on refusal.
@@ -223,7 +223,7 @@ object IntrinsicChannel {
             // IntrinsicSizeModifier's exact epilogue (placeRelative, so RTL
             // mirroring stays whatever the original did).
             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
-        }
+        }))
 
     /**
      * `Modifier.height(IntrinsicSize.Min)` with the intrinsic read guarded.
@@ -234,7 +234,7 @@ object IntrinsicChannel {
      * not as tall as it could be).
      */
     fun Modifier.heightAtMinIntrinsic(logTag: String, refusalContext: String): Modifier =
-        layout { measurable, constraints ->
+        then(RememberedAnswers.around(Modifier.layout { measurable, constraints ->
             // The min-content height under the incoming width — or null on
             // refusal (same channel, same throw, same guard).
             val intrinsic = probe(logTag, refusalContext) {
@@ -247,7 +247,7 @@ object IntrinsicChannel {
             )
             // Same epilogue as the width twin.
             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
-        }
+        }))
 
     /**
      * `Modifier.width(IntrinsicSize.Min)` with the intrinsic read guarded.
@@ -261,7 +261,7 @@ object IntrinsicChannel {
      * unguarded-throw hazard as the table reads this file was hoisted for.
      */
     fun Modifier.widthAtMinIntrinsic(logTag: String, refusalContext: String): Modifier =
-        layout { measurable, constraints ->
+        then(RememberedAnswers.around(Modifier.layout { measurable, constraints ->
             // The min-content width, read exactly the way
             // MinIntrinsicWidthNode reads it (height hint = incoming
             // maxHeight, Infinity allowed) — or null on refusal.
@@ -276,7 +276,7 @@ object IntrinsicChannel {
             )
             // IntrinsicSizeModifier's exact epilogue, shared by every twin.
             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
-        }
+        }))
 
     /**
      * `Modifier.height(IntrinsicSize.Max)` with the intrinsic read guarded.
@@ -289,7 +289,7 @@ object IntrinsicChannel {
      * axis/kind twins for SizingApplier's keyword lanes.
      */
     fun Modifier.heightAtMaxIntrinsic(logTag: String, refusalContext: String): Modifier =
-        layout { measurable, constraints ->
+        then(RememberedAnswers.around(Modifier.layout { measurable, constraints ->
             // The max-content height under the incoming width — or null on
             // refusal (same channel, same throw, same guard).
             val intrinsic = probe(logTag, refusalContext) {
@@ -302,5 +302,5 @@ object IntrinsicChannel {
             )
             // Same epilogue as every twin.
             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
-        }
+        }))
 }

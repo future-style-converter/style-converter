@@ -136,7 +136,7 @@ enum InlineRunFlow {
     struct Span: Equatable {
         let start: Int
         let end: Int
-        let style: InlineSpanRing.Style
+        var style: InlineSpanRing.Style
         let statedLossTypes: [String]
     }
 
@@ -167,6 +167,10 @@ enum InlineRunFlow {
         /// Wave 59 (lane L3): the boxes the members paint around their glyphs,
         /// wire order (`MemberBoxLayer` draws them).
         var boxes: [MemberBox] = []
+        /// Wave 60: `text` is in the line's upper or lower case already (MemberCase).
+        var cased = false
+        /// Wave 60: the boxes that stand on the line (LineFold).
+        var items: [LineAtom.Item] = []
     }
 
     /// TEXT-member tag ring: only tags whose UA stylesheet adds NO visual
@@ -317,7 +321,10 @@ enum InlineRunFlow {
         // length-changing transform would move member boundaries, and no
         // corpus runs host carries one, so the fold declines to model it.
         // Wave 57 (L1): `text-transform: none` rewrites nothing.
-        if containerProperties.contains(where: { $0.type == "TextTransform" && !InertInitialValue.holds($0) }) {
+        // Wave 60: upper and lower case are written into the merged text itself
+        // (`cased`); `capitalize` needs the word limits of the whole line.
+        let lineCase = MemberCase.of(containerProperties)
+        if lineCase == .refused {
             return bail("host-text-transform", "text-transform host — merged rewrite unmodelled")
         }
         // The host's DECLARED hyphens keyword (nil = undeclared, which is
@@ -365,7 +372,7 @@ enum InlineRunFlow {
         for run in runs {
             // A text entry: zero-length contributes no glyphs and no box.
             if let text = run.text {
-                if !text.isEmpty { appendCollapsed(&out, text) }
+                if !text.isEmpty { appendCollapsed(&out, lineCase.apply(text)) }
                 continue
             }
             // Exactly-one-member is decoder-enforced; a both-nil entry is
@@ -408,6 +415,8 @@ enum InlineRunFlow {
                 // An isolated member is shaped apart from its neighbours.
                 let isolated = member.properties.contains { $0.type == "UnicodeBidi" && MemberBidi.isolates($0.data) }
                 if isolated { out.append(MemberBidi.BREAK) }
+                let turned = MemberBidi.override(member.properties)
+                if let turned { out.append(turned) }
                 // The member's glyphs — a nested subtree flattens
                 // ({text, <br>} since wave 47; wave 48/W4 adds one-level
                 // nested GLYPH members, subelements-002's `<i>e = mc<sup>
@@ -443,7 +452,7 @@ enum InlineRunFlow {
                         }
                     }
                 } else {
-                    appendCollapsed(&out, member.text ?? "")
+                    appendCollapsed(&out, MemberCase.of(member.properties, over: lineCase).apply(member.text ?? ""))
                     // Only real attribution (or a stated loss to report)
                     // emits a span — plain members render byte-identically
                     // to wave 44.
@@ -457,8 +466,10 @@ enum InlineRunFlow {
                 if var box {
                     box.start = start
                     box.end = out.count
+                    box.linePx = WordBox.linePx(children[index], style: style, host: containerProperties)
                     boxes.append(box)
                 }
+                if turned != nil { out.append(MemberBidi.pop) }
                 if isolated { out.append(MemberBidi.BREAK) }
                 glyphMembers += 1
                 claimed += 1
@@ -539,9 +550,14 @@ enum InlineRunFlow {
         guard out.contains(where: { $0 != "\n" && $0 != LineStrut.mark }) else {
             return bail("empty-merge", "merged paragraph is empty")
         }
+        // Wave 60: a break that ends a block with kept spaces makes no line; LineFold knows how to cut it off.
+        if out.last == "\n", TextAmongBlocks.preservesSpaces(containerProperties) {
+            return bail("kept-last-break", "white-space keeps the break that ends the block")
+        }
         // The faithful fold (spans in wire order — see Span's contract).
         return Folded(text: out, adoptedHyphensMode: adopted,
-                      droppedEmptyMembers: dropped, spans: spans, lines: lines, boxes: boxes)
+                      droppedEmptyMembers: dropped, spans: spans, lines: lines, boxes: boxes,
+                      cased: lineCase != .asWritten)
     }
 
     /// The nested-flatten verdict (wave 48, lane W4). `noNestedGlyphs`
@@ -590,6 +606,7 @@ enum InlineRunFlow {
             return .bail
         }
         let kids = member.children ?? []
+        let memberCase = MemberCase.of(member.properties, over: MemberCase.of(hostProperties))
         // The child's AUTHORING KEY resolves `name` before `id` —
         // InlineRunPlan's exact contract, first occurrence wins.
         var byName: [String: Int] = [:]
@@ -617,7 +634,7 @@ enum InlineRunFlow {
             if let text = run.text {
                 // The member's own glyphs carry the OUTER style.
                 let a = out.count
-                if !text.isEmpty { appendCollapsed(&out, text) }
+                if !text.isEmpty { appendCollapsed(&out, memberCase.apply(text)) }
                 pieces.append((a, out.count, outerStyle, outerLosses))
                 continue
             }
@@ -701,7 +718,9 @@ enum InlineRunFlow {
                 }
                 // The nested member's glyphs, boundary-collapsed like all.
                 let a = out.count
-                if let kidText = kid.text, !kidText.isEmpty { appendCollapsed(&out, kidText) }
+                if let kidText = kid.text, !kidText.isEmpty {
+                    appendCollapsed(&out, MemberCase.of(kid.properties, over: memberCase).apply(kidText))
+                }
                 pieces.append((a, out.count, composed, outerLosses + kidLosses))
                 lines += MemberDecorationLines.lines(of: PhraseMember.dressed(kid, host: hostProperties), style: composed, start: a, end: out.count)
                 sawNestedGlyph = true

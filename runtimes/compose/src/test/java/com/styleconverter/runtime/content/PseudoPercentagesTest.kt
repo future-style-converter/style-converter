@@ -47,9 +47,13 @@ class PseudoPercentagesTest {
     }
 
     @Test
-    fun `without a positioned host of known size the percentage stays refused`() {
+    fun `without a positioned host of known size the percentage goes to the layout`() {
         val decls = cover(""""width":"100%","height":"50%"""")
-        assertNull(host(anchored.replace("ABSOLUTE", "STATIC"), decls).children)
-        assertNull(host("""{"type":"Position","data":"ABSOLUTE"}""", decls).children)
+        // Wave 60: the box stays, and its containing block is found when it is drawn.
+        for (of in listOf(anchored.replace("ABSOLUTE", "STATIC"), """{"type":"Position","data":"ABSOLUTE"}""")) {
+            val box = host(of, decls).children!!.single()
+            assertEquals("""{"type":"percentage","value":100.0}""", box.data("Width"))
+            assertEquals("\"ABSOLUTE\"", box.data("Position"))
+        }
     }
 }

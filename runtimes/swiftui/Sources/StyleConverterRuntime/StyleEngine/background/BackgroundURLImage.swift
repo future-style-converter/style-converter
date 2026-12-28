@@ -33,26 +33,17 @@ enum BackgroundURLImageResolver {
     /// Process-wide decode cache: a capture run resolves the same layer
     /// once per component render pass — decoding per frame would wreck
     /// the live animation clock.
-    private static let cache = NSCache<NSString, UIImage>()
-
-    /// Sentinel for negative caching (avoid re-parsing broken payloads).
-    private static var failed = Set<String>()
-    private static let failedLock = NSLock()
+    /// Wave 60: up to a number of bytes; what could not be decoded is noted in
+    /// it, too (PictureCache).
+    static let cache = PictureCache<UIImage>()
 
     /// UIImage for a url() layer string, or nil (logged) when the layer
     /// is remote / undecodable. Never throws, never blocks on network.
     static func image(for url: String) -> UIImage? {
-        if let hit = cache.object(forKey: url as NSString) { return hit }
-        failedLock.lock()
-        let knownBad = failed.contains(url)
-        failedLock.unlock()
-        if knownBad { return nil }
+        let name = PictureCache<UIImage>.Name(url)
+        if let hit = cache.find(name) { return hit }
         let decoded = decode(url)
-        if let img = decoded {
-            cache.setObject(img, forKey: url as NSString)
-        } else {
-            failedLock.lock(); failed.insert(url); failedLock.unlock()
-        }
+        cache.keep(decoded, bytes: decoded?.decodedBytes ?? 0, as: name)
         return decoded
     }
 
@@ -158,6 +149,8 @@ struct BackgroundURLImageView: View {
     var originInsets: EdgeInsets? = nil
     /// §2.4 the scrolled content a `local` image is placed in (nil = the box).
     var scrolled: BackgroundScrollArea? = nil
+    /// `image-rendering: pixelated` (BackgroundImageConfig).
+    var pixelated = false
 
     var body: some View {
         Canvas { context, size in
@@ -178,7 +171,7 @@ struct BackgroundURLImageView: View {
                 positionX: positionX, positionY: positionY,
                 repeatLayer: repeatLayer)
             plan.area = area
-            let img = Image(uiImage: uiImage)
+            let img = pixelated ? Image(uiImage: uiImage).interpolation(.none) : Image(uiImage: uiImage)
             // Dense lattices (tiny tiles over a big box) blow past the
             // rect cap — a tiled SHADING fills them exactly when the
             // scale is uniform (cover/contain/auto always are). Only

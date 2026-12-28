@@ -62,8 +62,10 @@ test('no space where it would show twice or open a line', () => {
     assert.equal(text(`${TWO} div { display: ${d} }`), 'words', d);
   }
   assert.equal(text(`${TWO} div { display: inline-block }`), ' words');
-  // A box a native runtime may leave out.
-  assert.equal(text('div::before { content: "B"; display: inline-block; width: 5px }'), 'words');
+  // wave 60: out of the line, or on one of its own, there is no space to give back.
+  for (const d of ['position: absolute', 'float: left', 'display: block']) {
+    assert.equal(text(`div::before { content: "B"; ${d} }`), 'words', d);
+  }
 });
 
 test('scope-pseudo-element: a sized inline-block box is a member of the line too', () => {
@@ -71,8 +73,9 @@ test('scope-pseudo-element: a sized inline-block box is a member of the line too
   const text = (html, css) => built(html, css).t__0._text;
   assert.equal(text('<main>\n  Foo\n</main>', `main::before { content: "B"; ${box} }`), ' Foo');
   assert.equal(text('<main>\n  Foo\n</main>', `main::after { content: "A"; ${box} }`), 'Foo ');
-  // Shapes the natives do not draw on the line: more words, an empty box, or one with a margin.
-  assert.equal(text('<main> Foo </main>', `main::before { content: ""; ${box} }`), 'Foo');
-  assert.equal(text('<main> Foo bar </main>', `main::before { content: "B"; ${box} }`), 'Foo bar');
-  assert.equal(text('<main> Foo </main>', `main::before { content: "B"; margin: 1px; ${box} }`), 'Foo');
+  // wave 60: an empty box, more words and a margin too. A list with a drawn bullet before every item is made that way.
+  assert.equal(text('<main> Foo </main>', `main::before { content: ""; ${box} }`), ' Foo');
+  assert.equal(text('<main> Foo bar </main>', `main::before { content: "B"; ${box} }`), ' Foo bar');
+  assert.equal(text('<main> Foo </main>', `main::before { content: "B"; margin: 1px; ${box} }`), ' Foo');
+  assert.equal(text('<main> Foo </main>', 'main::before { content: "\\2713"; color: green; font-weight: bold }'), ' Foo');
 });

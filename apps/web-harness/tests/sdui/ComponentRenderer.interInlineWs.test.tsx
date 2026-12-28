@@ -83,6 +83,15 @@ describe('wave-26 WWS — composed WPT mode spaces marked inline siblings', () =
     vi.unstubAllGlobals();
   });
 
+  it('spaces two links only where the source has a space (wave 60)', () => {
+    const link = (id: string, role?: string): ComposedNode =>
+      makeNode(makeComp({ id, text: id, meta: { sourceTag: 'a', ...(role ? { role } : {}) } } as Partial<IRComponent>));
+    const between = (first: ComposedNode): string =>
+      renderToStaticMarkup(<ComponentRenderer node={makeNode(makeComp({ id: 'nav' }), [first, link('two')])} />);
+    expect(between(link('one'))).not.toMatch(/<\/a> <a/);
+    expect(between(link('one', 'ws-after'))).toMatch(/<\/a> <a/);
+  });
+
   it('re-inserts one space between marked inline-block siblings', () => {
     // The backdrop-filter-clip-rect-2 row: boxes 0/1 carry the marker, box
     // 2 is last and carries none — so exactly TWO gaps get a space.
@@ -153,17 +162,6 @@ describe('wave-26 WWS — composed WPT mode spaces marked inline siblings', () =
       expect(html, `white-space:${kw} must not gain a separator`).not.toMatch(/<\/div> <div/);
     }
   });
-
-  it('leaves the wave-20 widget rule unconditional (no marker needed)', () => {
-    // The widget gap predates the marker and its css-ui captures are
-    // baselined against it — re-gating it would silently move that section.
-    const row = makeNode(makeComp({ id: 'row7' }), [
-      makeNode(makeComp({ id: 'w0', meta: { sourceTag: 'input', attrs: { type: 'button' } } })),
-      makeNode(makeComp({ id: 'w1', meta: { sourceTag: 'input', attrs: { type: 'submit' } } })),
-    ]);
-    const html = renderToStaticMarkup(<ComponentRenderer node={row} />);
-    expect(html).toMatch(/\/> <input/);
-  });
 });
 
 describe('wave-26 WWS — the extension is composed-capture only', () => {
@@ -181,6 +179,17 @@ describe('wave-26 WWS — the extension is composed-capture only', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('leaves the wave-20 widget rule unconditional (no marker needed)', () => {
+    // The widget gap predates the marker. On the composed canvas it asks for
+    // the marker since wave 60 (every scored page has it there).
+    const row = makeNode(makeComp({ id: 'row7' }), [
+      makeNode(makeComp({ id: 'w0', meta: { sourceTag: 'input', attrs: { type: 'button' } } })),
+      makeNode(makeComp({ id: 'w1', meta: { sourceTag: 'input', attrs: { type: 'submit' } } })),
+    ]);
+    const html = renderToStaticMarkup(<ComponentRenderer node={row} />);
+    expect(html).toMatch(/\/> <input/);
   });
 
   it('does not space marked inline siblings in per-component capture', () => {

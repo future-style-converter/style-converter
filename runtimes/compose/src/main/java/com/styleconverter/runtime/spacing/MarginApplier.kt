@@ -158,7 +158,7 @@ object MarginApplier {
             breadcrumb = ElementContainingBlock.SPACING_UNPUBLISHED_BREADCRUMB,
         )
         return if (LocalWptCaptureMode.current) {
-            ctx.copy(parentWidthPx = cb.widthPx, percentIndefiniteAsZero = true)
+            ctx.copy(parentWidthPx = cb.widthPx ?: cb.lineWidthPx, percentIndefiniteAsZero = true)
         } else ctx
     }
 
@@ -272,8 +272,12 @@ object MarginApplier {
         // covered by padding above; the negative block margins are
         // [applyBlockPull]'s (wave 58). Inline axis: an offset, as before.
         val negX = (leftDp - padLeft) - (rightDp - padRight)
-        if (negX.value != 0f) {
-            result = result.offset(x = negX)
+        if (leftDp.value < 0f || rightDp.value < 0f) {
+            // Wave 60, round 3: on a page the box gets wider by them (NegativeSideMargin).
+            result = result.composed {
+                if (com.styleconverter.runtime.core.renderer.LocalWptComposedMode.current) NegativeSideMargin.modifier(leftDp, rightDp)
+                else if (negX.value != 0f) Modifier.offset(x = negX) else Modifier
+            }
         }
 
         // Centering: in CSS, `margin-left: auto; margin-right: auto` centers
@@ -293,10 +297,11 @@ object MarginApplier {
             result = result.wrapContentWidth(Alignment.CenterHorizontally)
         } else if (leftAuto && !rightAuto) {
             // Single left auto pushes the element to the right edge.
-            result = result.wrapContentWidth(Alignment.End)
+            // Sides are physical here, whatever the direction of the page.
+            result = result.wrapContentWidth(androidx.compose.ui.AbsoluteAlignment.Right)
         } else if (rightAuto && !leftAuto) {
             // Single right auto pushes the element to the left edge.
-            result = result.wrapContentWidth(Alignment.Start)
+            result = result.wrapContentWidth(androidx.compose.ui.AbsoluteAlignment.Left)
         }
         if (topAuto && bottomAuto) {
             result = result.wrapContentHeight(Alignment.CenterVertically)

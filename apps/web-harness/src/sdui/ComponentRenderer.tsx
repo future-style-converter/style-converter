@@ -279,6 +279,7 @@ const INLINE_LEVEL_SOURCE_TAGS: ReadonlySet<string> = new Set([
   'u', 's', 'q', 'abbr', 'cite', 'time', 'label', 'mark', 'bdi', 'bdo',
   'samp', 'kbd', 'var', 'img', 'input', 'select', 'button', 'textarea',
   'output', 'meter', 'progress', 'ruby', 'rt', 'rb',
+  'del', 'ins', 'strike', 'tt', 'big', 'data', 'dfn', 'acronym', 'font', // wave 60
 ]);
 
 /**
@@ -808,6 +809,8 @@ const TAG_ALLOWLIST = new Set([
   // is the open native-side residual, not a reason to unmap the tag on web.
   'fieldset', 'legend',
   'blockquote', 'q',
+  // wave 60: <pre> with the browser's margins and face, <address> slanted.
+  'pre', 'address',
   'dl', 'dt', 'dd',
   'figure', 'figcaption',
   'section', 'article', 'nav', 'header', 'footer', 'main', 'aside',
@@ -827,6 +830,8 @@ const TAG_ALLOWLIST = new Set([
   // / whitespace-collapse rules to behave correctly.
   'strong', 'em', 'b', 'i', 'u', 's', 'mark', 'small', 'sub', 'sup',
   'code', 'kbd', 'samp', 'var', 'cite', 'dfn', 'abbr', 'time',
+  // wave 60: the other inline phrase tags. As a <div> an old price stood above the new one, without its strike.
+  'del', 'ins', 'strike', 'tt', 'big', 'data', 'output', 'bdi', 'acronym', 'font',
   // wave-56 L7-U1: <label> is an inline element with no control chrome of its
   // own. Demoted to <div> it became a block box beside its widget instead of
   // following it on the line (css-writing-modes forms *-vertical-*-baseline).
@@ -860,9 +865,6 @@ const TAG_ALLOWLIST = new Set([
  * never silently drift apart.
  *
  * Deliberately EXCLUDED, each for a reason, not an oversight:
- *   - `bdi` — inline-level on the wire but NOT
- *     in TAG_ALLOWLIST, so they render as <div>; promoting them is a
- *     tag-MAPPING change, a different measurable.
  *   - `a`, `button`, `input`, `select`, `textarea`, `option`, `meter`,
  *     `progress` — WIDGET_TAGS, already served by the first branch of the
  *     same early return (wave-20 W1); `img` bypasses into the core's
@@ -881,6 +883,8 @@ const INLINE_ALLOWLISTED_TAGS: ReadonlySet<string> = new Set([
   'span', 'q',
   'strong', 'em', 'b', 'i', 'u', 's', 'mark', 'small', 'sub', 'sup',
   'code', 'kbd', 'samp', 'var', 'cite', 'dfn', 'abbr', 'time',
+  // wave 60: the other inline phrase tags. As a <div> an old price stood above the new one, without its strike.
+  'del', 'ins', 'strike', 'tt', 'big', 'data', 'output', 'bdi', 'acronym', 'font',
   // wave-56 L7-U1: inline like the rest, so its text must stay a bare node.
   'label',
   // wave-56 L7-U2: inline; its mixed runs and bare text stay in one line.
@@ -1060,7 +1064,7 @@ const HARNESS_OPTIONS: RendererOptions = {
     }
     // Wave 57 lane L1 U4: the same bare node when the component's own styles or generated
     // text put the text on a line with something else (bareOwnText.ts has the cases).
-    if (WPT_MODE && ownTextStaysBare(component, styles.display)) return hasText ? text : null;
+    if (WPT_MODE && ownTextStaysBare(component, styles.display, styles.textOverflow)) return hasText ? text : null;
     // Forward the component's IR-resolved line-height (if any) so the
     // composed-mode line-height pin can DEFER to it — a test that declares
     // its own line-height keeps it; only bare text (no declaration) gets the
@@ -1197,8 +1201,8 @@ const HARNESS_OPTIONS: RendererOptions = {
   // (meta.role — see WS_AFTER_ROLE), so it can only ever REPLAY whitespace
   // the source really had; a flush-authored `<span>a</span><span>b</span>`
   // carries no marker and keeps its flush DOM. The wave-20 widget rule
-  // above stays UNCONDITIONAL: it predates the marker, its captures are
-  // baselined against it, and re-gating it would silently move css-ui.
+  // above predates the marker; since wave 60 it asks for it too, on the
+  // composed canvas (the per-component capture keeps the unconditional one).
   renderChildSeparator: (prev, next, ctx) => {
     // P8-style gate: capture calibration only ever fires under ?wpt=1.
     if (!WPT_MODE) return null;
@@ -1207,7 +1211,11 @@ const HARNESS_OPTIONS: RendererOptions = {
     // natives' P15 atom families).
     const prevTag = prev.component.meta?.sourceTag?.toLowerCase();
     const nextTag = next.component.meta?.sourceTag?.toLowerCase();
-    if (prevTag && nextTag && WIDGET_TAGS.has(prevTag) && WIDGET_TAGS.has(nextTag)) return ' ';
+    // Wave 60: on the composed canvas the marker decides here too. `<a>One</a><a>Two</a>` without a space between (a
+    // minified page) stood 4px apart; no scored document has such a pair.
+    if (prevTag && nextTag && WIDGET_TAGS.has(prevTag) && WIDGET_TAGS.has(nextTag)) {
+      return WPT_COMPOSED_MODE && !isWsAfterMarked(prev) ? null : ' ';
+    }
     // ── wave-26 WWS: the inline-level extension ──────────────────────
     // COMPOSED capture only. The composed canvas is the one surface that
     // reproduces the ref PAGE's line boxes, so an inter-atom advance is

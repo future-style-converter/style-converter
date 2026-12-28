@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview - Bakery Dashboard</title>
+<style>
+  :root { --primary: #4f46e5; --success: #16a34a; --danger: #dc2626; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-500: #6b7280; --radius: 0.75rem; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--gray-100); color: #111827; line-height: 1.5; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+  .topbar__title { font-size: 1.125rem; font-weight: 600; }
+  .topbar__user { position: relative; }
+  .avatar { display: block; width: 2.25rem; height: 2.25rem; border-radius: 50%; }
+  .badge-dot { position: absolute; top: -2px; right: -2px; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--danger); border: 2px solid #fff; }
+  main { padding: 1rem; max-width: 960px; margin: 0 auto; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+  @media (min-width: 768px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .card { background: #fff; border-radius: var(--radius); padding: 1rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .stat__label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gray-500); }
+  .stat__value { font-size: 1.5rem; font-weight: 700; }
+  .stat__delta { font-size: 0.8125rem; }
+  .text-success { color: var(--success); }
+  .text-danger { color: var(--danger); }
+  .card--wide { margin-bottom: 1rem; }
+  .card__title { font-size: 1rem; margin-bottom: 0.75rem; }
+  .goal { margin-bottom: 0.75rem; }
+  .goal:last-child { margin-bottom: 0; }
+  .goal__row { display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.25rem; }
+  .progress { height: 0.5rem; background: var(--gray-200); border-radius: 999px; overflow: hidden; }
+  .progress__bar { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 999px; }
+  .progress__bar--success { background: var(--success); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th { text-align: left; font-size: 0.75rem; color: var(--gray-500); text-transform: uppercase; padding: 0 0 0.5rem; }
+  td { padding: 0.6rem 0; border-top: 1px solid var(--gray-200); }
+  .num { text-align: right; }
+  .pill { display: inline-block; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 600; border-radius: 9999px; }
+  .pill--paid { background: #dcfce7; color: #166534; }
+  .pill--due { background: #fef9c3; color: #854d0e; }
+  .pill--late { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="topbar__title">Overview</h1>
+    <div class="topbar__user">
+      <img class="avatar" src="support/avatar.png" alt="Your account">
+      <span class="badge-dot"></span>
+    </div>
+  </header>
+  <main>
+    <section class="stats">
+      <div class="card">
+        <p class="stat__label">Revenue</p>
+        <p class="stat__value">$8,240</p>
+        <p class="stat__delta text-success">&#9650; 12% this week</p>
+      </div>
+      <div class="card">
+        <p class="stat__label">Orders</p>
+        <p class="stat__value">316</p>
+        <p class="stat__delta text-success">&#9650; 4% this week</p>
+      </div>
+      <div class="card">
+        <p class="stat__label">New clients</p>
+        <p class="stat__value">27</p>
+        <p class="stat__delta text-danger">&#9660; 9% this week</p>
+      </div>
+      <div class="card">
+        <p class="stat__label">Waste</p>
+        <p class="stat__value">3.1%</p>
+        <p class="stat__delta text-success">&#9660; 0.6 points</p>
+      </div>
+    </section>
+
+    <section class="card card--wide">
+      <h2 class="card__title">Monthly goals</h2>
+      <div class="goal">
+        <div class="goal__row"><span>Sourdough loaves</span><strong>72%</strong></div>
+        <div class="progress"><div class="progress__bar" style="width: 72%"></div></div>
+      </div>
+      <div class="goal">
+        <div class="goal__row"><span>Catering orders</span><strong>45%</strong></div>
+        <div class="progress"><div class="progress__bar" style="width: 45%"></div></div>
+      </div>
+      <div class="goal">
+        <div class="goal__row"><span>Loyalty sign-ups</span><strong>100%</strong></div>
+        <div class="progress"><div class="progress__bar progress__bar--success" style="width: 100%"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Recent invoices</h2>
+      <table>
+        <thead>
+          <tr><th>Client</th><th>Status</th><th class="num">Amount</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Corner Cafe</td><td><span class="pill pill--paid">Paid</span></td><td class="num">$420.00</td></tr>
+          <tr><td>Hillside School</td><td><span class="pill pill--due">Due</span></td><td class="num">$1,180.50</td></tr>
+          <tr><td>The Reading Room</td><td><span class="pill pill--paid">Paid</span></td><td class="num">$96.25</td></tr>
+          <tr><td>Green Door Deli</td><td><span class="pill pill--late">Late</span></td><td class="num">$310.00</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

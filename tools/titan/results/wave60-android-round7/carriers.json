@@ -1,0 +1,94 @@
+{
+ "U1-table-rows": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-least-width": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-picture-share": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-generated-boxes": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-controls-as-items": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U6-shade": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U7-marker-style": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-no-box": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U9-measured-line": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U10-middle-cell": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U11-clamped-width": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U12-drop-cap": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-writing-modes__bidi-plaintext-br-001"
+  ],
+  "wire": []
+ },
+ "U13-float-sides": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U14-page-change": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U15-rows": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

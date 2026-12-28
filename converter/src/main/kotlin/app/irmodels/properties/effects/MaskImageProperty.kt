@@ -17,7 +17,9 @@ sealed interface MaskImageValue {
     @Serializable data class RadialGradient(val shape: GradientShape?, val size: GradientSize?, val position: Position?, val colorStops: List<ColorStop>, val repeating: Boolean = false) : MaskImageValue
     @Serializable data class ConicGradient(val angle: IRAngle?, val position: Position?, val colorStops: List<ColorStop>, val repeating: Boolean = false) : MaskImageValue
 
-    @Serializable data class ColorStop(val color: IRColor, val position: IRPercentage?)
+    /** `positionLength`: a stop at a length, as in BackgroundImageProperty.ColorStop. Beside `position` it says the same
+     *  place exactly, where the percentage is of a radius the wire cannot state; a reader that knows it prefers it. */
+    @Serializable data class ColorStop(val color: IRColor, val position: IRPercentage?, val positionLength: app.irmodels.IRLength? = null)
     // Gradient center — per-axis <length-percentage>, byte-parallel twin of
     // BackgroundImageProperty.Position (percent = raw number wire form,
     // length = IRLengthPercentage object form). Widened together with the

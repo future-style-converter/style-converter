@@ -20,8 +20,8 @@ package app.parsing.css.properties.shorthands
 //   2. the explicit `/<line-height>` slash form still wins verbatim.
 //   3. a value that does NOT parse as the size/family form emits NOTHING
 //      (no synthesized longhand out of an invalid declaration — CSS2 §4.2).
-//   4. system fonts (`caption`, `menu`, …) stay family-only — the platform
-//      supplies their whole font description, including the line box.
+//   4. system fonts (`caption`, `menu`, …) set every sub-property at once
+//      (wave 60; the name alone used to go out as a font family).
 //   5. global keywords (`inherit`, …) keep forwarding the keyword verbatim to
 //      `line-height`, not the literal string "normal".
 //   6. the reset rides along with the full leading-longhand form so it cannot
@@ -66,14 +66,15 @@ class FontExpanderTest {
         assertFalse("line-height" in out, "no reset synthesized from an invalid value")
     }
 
-    // 4 — system fonts (css-fonts-4 §4.4) resolve their ENTIRE font
-    // description — face, size AND line box — from the platform UI settings,
-    // so the expander deliberately forwards only the family token.
+    // 4 — css-fonts-4 §2.7: a system font name sets size, weight, style and line height too, or `body { font: 13px … }`
+    // stays in force below it. The values are headless Chrome's answer for all six names.
     @Test
-    fun `system font stays family only`() {
-        val out = FontExpander.expand("menu")
-        assertEquals("menu", out["font-family"])
-        assertFalse("line-height" in out, "platform supplies the system-font line box")
+    fun `system font sets every sub-property`() {
+        for (name in listOf("caption", "icon", "menu", "message-box", "small-caption", "STATUS-BAR")) {
+            val out = FontExpander.expand(name)
+            assertEquals(listOf("16px", "normal", "normal", "normal", "Arial"),
+                listOf("font-size", "font-weight", "font-style", "line-height", "font-family").map { out[it] }, name)
+        }
     }
 
     // 5 — CSS-cascade-4 §7.2: a CSS-wide keyword on a shorthand assigns THAT

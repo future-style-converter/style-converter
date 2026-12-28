@@ -85,10 +85,17 @@ object CssStringParser {
     }
 
     /**
+     * The value of a token that is a `<string>` or, where the grammar also takes a bare word, the word itself: `"wght"`
+     * and `wght`, `"\2026"` and `…`. Wave 60: every property that takes a string reads it here, so that an escape means
+     * the same character in all of them.
+     */
+    fun valueOf(token: String): String = parse(token) ?: token.trim()
+
+    /**
      * css-syntax-3 §4.3.7, starting at [start] (just past the backslash).
      * Appends the decoded code point to [out] and returns the new cursor.
      */
-    private fun consumeEscape(s: String, start: Int, out: StringBuilder): Int {
+    internal fun consumeEscape(s: String, start: Int, out: StringBuilder): Int {
         // Cursor over the escape body.
         var i = start
         // A hex escape is 1-6 hex digits.

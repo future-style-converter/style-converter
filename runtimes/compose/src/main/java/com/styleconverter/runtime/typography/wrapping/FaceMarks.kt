@@ -82,10 +82,12 @@ class FaceMarks private constructor(
             if (c.code in BASE until BASE + BLOCK * MAX_FACES) (c.code - BASE) / BLOCK else -1
 
         private fun changesFace(s: InlineSpanRing.Style): Boolean =
-            s.fontWeight != null || s.fontSizePx != null || s.fontSizeEm != null || s.italic || s.mono
+            s.fontWeight != null || s.fontSizePx != null || s.fontSizeEm != null || s.italic || s.mono || s.own.changesWidth
 
         /** The attributes that change an advance; ink and lines do not. */
         private fun faceOf(s: InlineSpanRing.Style) = InlineSpanRing.Style(
-            fontSizePx = s.fontSizePx, fontSizeEm = s.fontSizeEm, fontWeight = s.fontWeight, italic = s.italic, mono = s.mono)
+            fontSizePx = s.fontSizePx, fontSizeEm = s.fontSizeEm, fontWeight = s.fontWeight, italic = s.italic, mono = s.mono,
+            // Wave 60: letter spacing and a family of its own (MemberTextStyle).
+            own = s.own.copy(line = null))
     }
 }

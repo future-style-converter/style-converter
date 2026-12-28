@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riverside Open Data Day 2027</title>
+<style>
+  html { box-sizing: border-box; font-size: 16px; }
+  *, *:before, *:after { box-sizing: inherit; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #212529; line-height: 1.5; }
+  a { color: #5b3cc4; }
+  .banner { background: linear-gradient(135deg, #5b3cc4, #c4417a); color: #fff; padding: 2rem 1rem; }
+  .banner__date { display: inline-block; background: rgba(255,255,255,.2); border-radius: 4px; padding: .2em .6em; font-size: .85rem; font-weight: 600; }
+  .banner h1 { margin: .6rem 0 .4rem; font-size: 1.9rem; line-height: 1.2; }
+  .banner p { margin: 0; opacity: .9; }
+  .content { max-width: 760px; margin: 0 auto; padding: 0 1rem; }
+  h2 { font-size: 1.3rem; margin: 1.75rem 0 .75rem; padding-bottom: .3rem; border-bottom: 3px solid #5b3cc4; }
+  .schedule { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .schedule th, .schedule td { border: 1px solid #dee2e6; padding: .5rem .6rem; text-align: left; vertical-align: top; }
+  .schedule thead th { background: #f1eefb; }
+  .schedule tbody tr:nth-child(even) { background: #f8f9fa; }
+  .schedule td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .schedule .break td { background: #fff4d6; font-style: italic; }
+  .tag { display: inline-block; font-size: .7rem; border-radius: 999px; padding: 0 .5rem; background: #5b3cc4; color: #fff; vertical-align: middle; }
+  .speakers { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+  .speaker { border: 1px solid #dee2e6; border-radius: 8px; padding: 1rem .75rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,.05); }
+  .speaker img { width: 64px; height: 64px; border-radius: 50%; }
+  .speaker h3 { margin: .5rem 0 0; font-size: 1rem; }
+  .speaker p { margin: .2rem 0 0; font-size: .8rem; color: #6c757d; }
+  .venue { margin-top: 1.5rem; padding: 1rem; background: #f8f9fa; border-left: 4px solid #c4417a; font-size: .9rem; }
+  .venue p { margin: 0; }
+  .cta { display: block; margin: 1.5rem 0 2rem; text-align: center; background: #5b3cc4; color: #fff; text-decoration: none; padding: .8rem; border-radius: 6px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <header class="banner">
+    <div class="content">
+      <span class="banner__date">Saturday 6 March 2027</span>
+      <h1>Riverside Open Data Day</h1>
+      <p>A free, friendly day of talks and workshops on maps, budgets and bus times.</p>
+    </div>
+  </header>
+
+  <main class="content">
+    <h2>Schedule</h2>
+    <table class="schedule">
+      <thead>
+        <tr><th scope="col">Time</th><th scope="col">Session</th><th scope="col">Room</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>09:30</td><td>Doors open and coffee</td><td>Foyer</td></tr>
+        <tr><td>10:00</td><td>Keynote: <strong>Data your neighbours can use</strong></td><td>Hall</td></tr>
+        <tr><td>11:00</td><td>Mapping safe walking routes <span class="tag">Workshop</span></td><td>Lab 2</td></tr>
+        <tr class="break"><td>12:30</td><td colspan="2">Lunch (vegetarian options provided)</td></tr>
+        <tr><td>13:30</td><td>Reading a council budget</td><td>Hall</td></tr>
+        <tr><td>14:45</td><td>Cleaning messy spreadsheets <span class="tag">Workshop</span></td><td>Lab 1</td></tr>
+        <tr><td>16:00</td><td>Lightning talks and wrap-up</td><td>Hall</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Speakers</h2>
+    <div class="speakers">
+      <article class="speaker">
+        <img src="support/avatar.png" alt="">
+        <h3>Dr. Amara Osei</h3>
+        <p>Keynote, civic research</p>
+      </article>
+      <article class="speaker">
+        <img src="support/avatar.png" alt="">
+        <h3>Tomas Berg</h3>
+        <p>Volunteer mapper</p>
+      </article>
+      <article class="speaker">
+        <img src="support/avatar.png" alt="">
+        <h3>Priya Raman</h3>
+        <p>Public finance analyst</p>
+      </article>
+      <article class="speaker">
+        <img src="support/avatar.png" alt="">
+        <h3>Leo Martins</h3>
+        <p>Librarian and data tutor</p>
+      </article>
+    </div>
+
+    <div class="venue">
+      <p><strong>Venue:</strong> Old Mill Library, 4 Weir Lane. Step-free access via the <a href="#">side entrance</a>.</p>
+    </div>
+
+    <a class="cta" href="#">Reserve a free place</a>
+  </main>
+</body>
+</html>

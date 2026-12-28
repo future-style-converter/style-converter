@@ -126,8 +126,10 @@ class PercentContentBoxBandTest {
             .substringAfter("fun applySizing(").substringBefore("private fun isDefiniteAxis(")
         // Per axis: the band lane present, then the clamp lane, then the fill/inflate branch.
         for ((a, x, clamp, fill) in listOf(listOf("W", "X", "pctW", "Width"), listOf("H", "Y", "pctH", "Height"))) {
-            val site = body.indexOf("if (PercentContentBoxBand.owns(raw$a, config, config.contentBoxInflate$x, $clamp != null)) " +
-                "r = r.percentFillPlusBand(raw$a, config.contentBoxInflate$x, horizontal = ${a == "W"})")
+            // Wave 60: the width's band also holds what a percentage gets back of the margins (ContainerShare).
+            val site = body.indexOf("if (PercentContentBoxBand.owns(raw$a, config, config.contentBoxInflate$x, $clamp != null)")
+            assertTrue(body.substring(maxOf(site, 0)).substringAfter("r = r.").startsWith(
+                if (a == "W") "percentFillPlusBand(ContainerShare.ofRoom(rawW, config), config.contentBoxInflateX" else "percentFillPlusBand(raw$a, config.contentBoxInflate$x"))
             assertTrue("$a call site missing", site >= 0)
             assertTrue(site < body.indexOf("else if ($clamp != null) r = r.percent${fill}Clamped("))
             assertTrue(site < body.indexOf("r = apply$fill(r, inflateForContentBox("))

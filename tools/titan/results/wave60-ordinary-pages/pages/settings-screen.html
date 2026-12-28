@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings</title>
+<style>
+  :root { --bg: #f2f2f7; --card: #ffffff; --label: #1c1c1e; --secondary: #8a8a8e; --separator: #d1d1d6; --tint: #007aff; --on: #34c759; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 16px; line-height: 1.35; -webkit-font-smoothing: antialiased; }
+  .app-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; padding: 12px 16px; background: rgba(249, 249, 249, 0.94); border-bottom: 1px solid var(--separator); }
+  .app-bar__back { display: flex; align-items: center; gap: 2px; color: var(--tint); text-decoration: none; width: 72px; }
+  .app-bar__title { flex: 1; margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+  .app-bar__spacer { width: 72px; }
+  .screen { max-width: 560px; margin: 0 auto; padding: 16px 16px 32px; }
+  .profile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--card); border-radius: 12px; }
+  .profile__photo { width: 60px; height: 60px; border-radius: 30px; }
+  .profile__name { margin: 0; font-size: 20px; font-weight: 600; }
+  .profile__mail { margin: 2px 0 0; font-size: 13px; color: var(--secondary); }
+  .group__heading { margin: 24px 16px 6px; font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--secondary); }
+  .group { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 12px; overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 16px; }
+  .row + .row { border-top: 1px solid var(--separator); }
+  .row__text { flex: 1; min-width: 0; }
+  .row__hint { display: block; font-size: 13px; color: var(--secondary); }
+  .row__value { display: flex; align-items: center; gap: 8px; color: var(--secondary); }
+  .chevron { width: 8px; height: 14px; color: #c4c4c7; }
+  .switch { position: relative; flex-shrink: 0; width: 51px; height: 31px; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch__track { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #e9e9ea; border-radius: 31px; }
+  .switch__track::before { content: ""; position: absolute; width: 27px; height: 27px; top: 2px; left: 2px; background: #fff; border-radius: 50%; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); }
+  .switch input:checked + .switch__track { background: var(--on); }
+  .switch input:checked + .switch__track::before { transform: translateX(20px); }
+  .group__footer { margin: 6px 16px 0; font-size: 13px; color: var(--secondary); }
+  .signout { display: block; margin-top: 28px; padding: 13px; text-align: center; color: #ff3b30; background: var(--card); border-radius: 12px; text-decoration: none; }
+</style>
+</head>
+<body>
+  <header class="app-bar">
+    <a class="app-bar__back" href="#">
+      <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>
+      Home
+    </a>
+    <h1 class="app-bar__title">Settings</h1>
+    <span class="app-bar__spacer"></span>
+  </header>
+  <main class="screen">
+    <div class="profile">
+      <img class="profile__photo" src="support/avatar.png" alt="">
+      <div>
+        <p class="profile__name">Sam Okafor</p>
+        <p class="profile__mail">sam@example.com</p>
+      </div>
+    </div>
+
+    <h2 class="group__heading">Notifications</h2>
+    <ul class="group">
+      <li class="row">
+        <span class="row__text">Push notifications</span>
+        <label class="switch"><input type="checkbox" checked><span class="switch__track"></span></label>
+      </li>
+      <li class="row">
+        <span class="row__text">Weekly summary<span class="row__hint">Sent every Monday morning</span></span>
+        <label class="switch"><input type="checkbox"><span class="switch__track"></span></label>
+      </li>
+      <li class="row">
+        <span class="row__text">Sounds</span>
+        <label class="switch"><input type="checkbox" checked><span class="switch__track"></span></label>
+      </li>
+    </ul>
+
+    <h2 class="group__heading">Preferences</h2>
+    <ul class="group">
+      <li class="row">
+        <span class="row__text">Language</span>
+        <span class="row__value">English <svg class="chevron" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m1 1 6 6-6 6"/></svg></span>
+      </li>
+      <li class="row">
+        <span class="row__text">Units</span>
+        <span class="row__value">Metric <svg class="chevron" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m1 1 6 6-6 6"/></svg></span>
+      </li>
+      <li class="row">
+        <span class="row__text">Download on Wi-Fi only</span>
+        <label class="switch"><input type="checkbox" checked><span class="switch__track"></span></label>
+      </li>
+    </ul>
+    <p class="group__footer">Large maps are kept on your device for 30 days.</p>
+
+    <h2 class="group__heading">About</h2>
+    <ul class="group">
+      <li class="row"><span class="row__text">Version</span><span class="row__value">3.8.1</span></li>
+      <li class="row"><span class="row__text">Privacy policy</span><svg class="chevron" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m1 1 6 6-6 6"/></svg></li>
+    </ul>
+
+    <a class="signout" href="#">Sign out</a>
+  </main>
+</body>
+</html>

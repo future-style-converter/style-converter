@@ -65,16 +65,17 @@ class PseudoGeneratedBoxTest {
     // ── the refused / not-owned populations ─────────────────────────────
 
     @Test
-    fun `anchor-fieldset-001 refuses because a positioned box is not modeled`() {
+    fun `anchor-fieldset-001 keeps its box and loses the place nobody reads`() {
         // css-anchor-position/anchor-fieldset-001 component __0__0-524,
         // verbatim: a `position: absolute` generated box needs a
-        // containing-block resolution this bridge does not have, so it must
-        // keep its existing render rather than paint an in-flow purple box.
+        // containing-block resolution this bridge does not have. Wave 60: the
+        // anchor's declarations are lost alone (css-syntax-3 §9) and the box,
+        // which stays out of the flow, is drawn where it would stand.
         val p = pseudos(
             """{"before": {"properties": {"content": "\"\"", "display": "block", "width": "10px", "height": "10px", "background": "purple", "position": "absolute", "position-anchor": "auto", "position-area": "bottom right"}}}"""
         )
-        assertNull(PseudoGeneratedBox.claim(
-            p["before"] as JsonObject, role = "before", hostRole = null))
+        val box = PseudoGeneratedBox.claim(p["before"] as JsonObject, role = "before", hostRole = null)!!
+        assertEquals(setOf("Display", "Position", "Width", "Height", "BackgroundColor"), box.properties.map { it.type }.toSet())
     }
 
     @Test

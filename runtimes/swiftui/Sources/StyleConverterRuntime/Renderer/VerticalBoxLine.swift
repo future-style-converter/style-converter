@@ -136,7 +136,9 @@ enum VerticalBoxLine {
     static func rewrite(_ component: IRComponent, effective: [IRProperty]) -> IRComponent? {
         // A word of a line is drawn as text: a shape would be taken apart without end.
         guard let text = component.text, !text.isEmpty, !component.id.contains(wordMark) else { return nil }
-        let children = component.children ?? []
+        // Wave 60: `text-combine-upright` (CombinedUpright).
+        let combined = Set((component.children ?? []).filter(CombinedUpright.isMember).map(\.id))
+        let children = (component.children ?? []).map { combined.contains($0.id) ? CombinedUpright.square($0, line: effective) : $0 }
         let soft = text.contains(SoftHyphenPolicy.softHyphen)
         let shapes = text.unicodeScalars.contains(where: VerticalTextFlow.isShape)
         // A paragraph of text alone is a line here only for its soft hyphens
@@ -193,14 +195,14 @@ enum VerticalBoxLine {
                 parts.append(word.withProperties(span.properties))
             } else if let key = atom.childKey {
                 guard let child = children.first(where: { $0.name == key || $0.id == key }),
-                      !parts.contains(where: { $0.id == child.id }), isLeafInlineBlock(child) else { return nil }
+                      !parts.contains(where: { $0.id == child.id }), isLeafInlineBlock(child) || combined.contains(child.id) else { return nil }
                 parts.append(child)
             } else if let word = atom.text {
                 // Of the upright glyphs only the shapes are known here: they
                 // advance by the em box of the line's own font (UprightLineMetrics).
                 let shape = word.unicodeScalars.allSatisfy(VerticalTextFlow.isShape)
                 let turn = VerticalTextFlow.runOrientation(writingMode: mode, textOrientation: orientation, text: word)
-                if turn == .upright && !shape { return nil }
+                if turn == .upright && !shape && combined.isEmpty { return nil }
                 if turn == .mixed && shapes { return nil }
                 parts.append(leaf(component, "\(wordMark)\(i)", word, hidden: false))
             }

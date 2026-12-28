@@ -34,6 +34,8 @@ struct DecorationRunMeasurer {
     static func strips(of spans: [InlineRunFlow.Span], mapOffset: (Int) -> Int) -> [(at: Int, lead: CGFloat, trail: CGFloat)] {
         var out: [(at: Int, lead: CGFloat, trail: CGFloat)] = []
         for span in spans {
+            // Wave 60: a box on the line is room without letters.
+            if let atom = span.style.atom { out.append((mapOffset(span.start), atom.width, 0)) }
             if span.style.leadPx > 0 { out.append((mapOffset(span.start), span.style.leadPx, 0)) }
             if span.style.trailPx > 0 { out.append((mapOffset(span.end), 0, span.style.trailPx)) }
         }
@@ -48,6 +50,11 @@ struct DecorationRunMeasurer {
             if s.at > lineStart, s.at <= at { total += s.trail }
         }
         return total
+    }
+
+    /// Where the cell of the letter at `at` begins, the room in front of it included.
+    func cellStart(_ lineStart: Int, _ at: Int) -> CGFloat {
+        x(lineStart, at) - strips.filter { $0.at == at && $0.at >= lineStart }.reduce(0) { $0 + $1.lead }
     }
 
     /// From the left edge of the letter at `from` to the right edge of the one before `to`.
@@ -82,7 +89,10 @@ struct DecorationRunMeasurer {
             let piece = pieces.first { $0.range.contains(at) }
             let next = pieces.map(\.range.lowerBound).filter { $0 > at }.min() ?? to
             let end = min(to, piece?.range.upperBound ?? next)
-            total += (piece?.measure ?? base)(String(chars[at..<end]))
+            let letters = String(chars[at..<end].filter { $0 != LineAtom.mark }), measure = piece?.measure ?? base
+            // The size of a right-to-left text leaves its last spaces out; a full stop behind them keeps them in.
+            let hangs = letters.last == " " && MemberBidi.hasRightToLeft(letters)
+            total += hangs ? measure(letters + ".") - measure(".") : measure(letters)
             at = end
         }
         return total
@@ -124,8 +134,9 @@ struct DecorationRangeOverlay: View {
         let own = measurer.advance(from, to)
         guard direction == .rightToLeft else { return (before, before + own) }
         // The text starts at the right edge.
-        let right = lineWidth(line) - before
-        return (right - own, right)
+        let stop = line + 1 < lines.count ? lines[line + 1].start - 1 : measurer.count
+        let band = from < to ? BidiCells.band(from, to, start: lines[line].start, stop: stop, measurer) : (near: before, far: before + own)
+        return (lineWidth(line) - band.far, lineWidth(line) - band.near)
     }
 
     private func color(_ request: DecorationColorOps.DecorationLine) -> Color {

@@ -115,7 +115,7 @@ final class InsideMarkerFirstLineTests: XCTestCase {
         var root = URL(fileURLWithPath: #filePath)
         for _ in 0..<5 { root.deleteLastPathComponent() } // test file → repository root
         let inter = root.appendingPathComponent(
-            "apps/ios-harness/StyleConverterTest/Resources/Inter-Regular.otf") as CFURL
+            "runtimes/swiftui/Sources/StyleConverterRuntime/Resources/Fonts/Inter-Regular.otf") as CFURL
         XCTAssertTrue(CTFontManagerRegisterFontsForURL(inter, .process, nil)
                         || UIFont(name: "Inter", size: 20) != nil)
         defer { _ = CTFontManagerUnregisterFontsForURL(inter, .process, nil) }

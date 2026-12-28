@@ -1,0 +1,1298 @@
+[
+ {
+  "id": "fresh-000",
+  "property": "border-block-start-width",
+  "category": "borders",
+  "decl": "border-block-start-width: 0.75em",
+  "html": "<div class=\"fr0_1c\" data-t>Storage almost full</div>",
+  "css": ".fr0_1c{width:120px;padding:10px;border:2px solid #d97706;background:#fffbeb}",
+  "shows": "The card's top border becomes a thick amber bar"
+ },
+ {
+  "id": "fresh-001",
+  "property": "border-image-width",
+  "category": "borders",
+  "decl": "border-image-width: 6px 16px",
+  "html": "<div class=\"fr0_2c\" data-t>Gift voucher</div>",
+  "css": ".fr0_2c{width:108px;padding:14px 18px;text-align:center;border:3px solid transparent;border-image:linear-gradient(45deg,#f59e0b,#db2777) 1}",
+  "shows": "Thin gradient frame gets thicker, mostly on the sides"
+ },
+ {
+  "id": "fresh-002",
+  "property": "border-inline-end-style",
+  "category": "borders",
+  "decl": "border-inline-end-style: double",
+  "html": "<blockquote class=\"fr0_3q\" data-t>Less, but better.</blockquote>",
+  "css": ".fr0_3q{margin:0;width:110px;padding:12px;border:9px solid #0f766e}",
+  "shows": "The right border turns into two parallel lines"
+ },
+ {
+  "id": "fresh-003",
+  "property": "clip",
+  "category": "effects",
+  "decl": "clip: rect(auto, 96px, 3em, auto)",
+  "html": "<div class=\"fr0_4w\"><div class=\"fr0_4c\" data-t>Summer sale<br>Half price on tents<br>Ends Sunday</div></div>",
+  "css": ".fr0_4w{position:relative;width:150px;height:90px}.fr0_4c{position:absolute;left:5px;top:5px;width:120px;padding:10px;background:#1d4ed8;color:#fff}",
+  "shows": "The card is cut off at the right and bottom"
+ },
+ {
+  "id": "fresh-004",
+  "property": "column-rule-color",
+  "category": "columns",
+  "decl": "column-rule-color: hsl(350 80% 50%)",
+  "html": "<div class=\"fr0_5c\" data-t>Fresh bread is baked every morning and sold until noon at the corner stall.</div>",
+  "css": ".fr0_5c{width:150px;column-count:2;column-gap:16px;column-rule:4px solid #cbd5e1}",
+  "shows": "The line between the columns turns red"
+ },
+ {
+  "id": "fresh-005",
+  "property": "contain",
+  "category": "performance",
+  "decl": "contain: layout",
+  "html": "<div class=\"fr0_6w\"><div class=\"fr0_6c\" data-t>Inbox<span class=\"fr0_6b\">3</span></div></div>",
+  "css": ".fr0_6w{position:relative;box-sizing:border-box;width:150px;height:105px;padding:36px 0 0 14px;background:#f1f5f9}.fr0_6c{width:70px;padding:12px;background:#fff;border:1px solid #94a3b8}.fr0_6b{position:absolute;top:0;right:0;width:20px;line-height:20px;text-align:center;background:#dc2626;color:#fff;border-radius:10px}",
+  "shows": "Red badge moves from the outer corner onto the card"
+ },
+ {
+  "id": "fresh-006",
+  "property": "container-name",
+  "category": "container",
+  "decl": "container-name: fr0_7side fr0_7card",
+  "html": "<div class=\"fr0_7w\" data-t><div class=\"fr0_7c\">Weekly report</div></div>",
+  "css": ".fr0_7w{container-type:inline-size;width:140px}.fr0_7c{padding:14px;background:#e2e8f0}@container fr0_7card (min-width:100px){.fr0_7c{background:#7c3aed;color:#fff;text-align:right}}",
+  "shows": "Card turns purple with white, right-aligned text"
+ },
+ {
+  "id": "fresh-007",
+  "property": "display",
+  "category": "layout/flexbox",
+  "decl": "display: grid",
+  "html": "<div class=\"fr0_8r\" data-t><span class=\"fr0_8c\">Red</span> <span class=\"fr0_8c\">Green</span> <span class=\"fr0_8c\">Blue</span> <span class=\"fr0_8c\">Black</span></div>",
+  "css": ".fr0_8r{width:150px;line-height:26px;grid-template-columns:1fr 1fr;gap:6px}.fr0_8c{padding:3px 8px;background:#dbeafe;border:1px solid #3b82f6;border-radius:10px}",
+  "shows": "Inline chips become a two-by-two grid"
+ },
+ {
+  "id": "fresh-008",
+  "property": "filter",
+  "category": "color",
+  "decl": "filter: drop-shadow(5px 5px 2px rgb(0 0 0 / 50%))",
+  "html": "<div class=\"fr0_9w\"><div class=\"fr0_9b\" data-t>Subscribe</div></div>",
+  "css": ".fr0_9w{width:140px;height:60px;padding:10px}.fr0_9b{width:100px;line-height:34px;text-align:center;border-radius:17px;background:#f97316;color:#fff}",
+  "shows": "A soft dark shadow appears behind the button"
+ },
+ {
+  "id": "fresh-009",
+  "property": "flex-basis",
+  "category": "layout/flexbox",
+  "decl": "flex-basis: 60%",
+  "html": "<div class=\"fr0_10r\"><div class=\"fr0_10a\" data-t>Search</div><div class=\"fr0_10b\">Go</div></div>",
+  "css": ".fr0_10r{display:flex;width:150px}.fr0_10a{padding:8px 0;background:#e2e8f0}.fr0_10b{padding:8px;background:#2563eb;color:#fff}",
+  "shows": "The search field widens to most of the row"
+ },
+ {
+  "id": "fresh-010",
+  "property": "flex-shrink",
+  "category": "layout/flexbox",
+  "decl": "flex-shrink: 3",
+  "html": "<div class=\"fr0_11r\"><div class=\"fr0_11a\" data-t>Draft</div><div class=\"fr0_11b\">Final</div></div>",
+  "css": ".fr0_11r{display:flex;width:150px}.fr0_11a,.fr0_11b{flex-basis:120px;min-width:0;padding:8px 0;text-align:center}.fr0_11a{background:#fde68a}.fr0_11b{background:#86efac}",
+  "shows": "The yellow box gets narrower, the green one wider"
+ },
+ {
+  "id": "fresh-011",
+  "property": "font-feature-settings",
+  "category": "typography",
+  "decl": "font-feature-settings: \"frac\" 1",
+  "html": "<div class=\"fr0_12c\" data-t>1/2 cup oil<br>3/4 tsp salt</div>",
+  "css": ".fr0_12c{width:140px;padding:10px;font:22px/30px system-ui;background:#fef3c7}",
+  "shows": "Slashed numbers become small stacked-style fractions"
+ },
+ {
+  "id": "fresh-012",
+  "property": "font-synthesis-weight",
+  "category": "typography",
+  "decl": "font-synthesis-weight: auto",
+  "html": "<div class=\"fr0_13h\" data-t>SALE TODAY</div>",
+  "css": ".fr0_13h{width:150px;font:bold 24px/36px Monaco;font-synthesis:none}",
+  "shows": "The headline turns bold"
+ },
+ {
+  "id": "fresh-013",
+  "property": "grid-column-end",
+  "category": "layout/grid",
+  "decl": "grid-column-end: -1",
+  "html": "<div class=\"fr0_14g\"><div class=\"fr0_14h\" data-t>Total</div><div class=\"fr0_14c\">Mon</div><div class=\"fr0_14c\">Tue</div><div class=\"fr0_14c\">Wed</div></div>",
+  "css": ".fr0_14g{display:grid;grid-template-columns:repeat(3,48px);gap:3px}.fr0_14h{grid-column-start:1;padding:6px;background:#1e293b;color:#fff}.fr0_14c{padding:6px;background:#e2e8f0}",
+  "shows": "The header cell stretches across all three columns"
+ },
+ {
+  "id": "fresh-014",
+  "property": "grid-row",
+  "category": "layout/grid",
+  "decl": "grid-row: 1 / span 3",
+  "html": "<div class=\"fr0_15g\"><div class=\"fr0_15s\" data-t>Menu</div><div class=\"fr0_15c\">Home</div><div class=\"fr0_15c\">News</div><div class=\"fr0_15c\">Shop</div></div>",
+  "css": ".fr0_15g{display:grid;grid-template-columns:60px 80px;grid-auto-rows:28px;gap:3px}.fr0_15s{background:#0f766e;color:#fff;padding:4px}.fr0_15c{background:#ccfbf1;padding:4px}",
+  "shows": "The menu cell becomes a tall sidebar"
+ },
+ {
+  "id": "fresh-015",
+  "property": "grid-row-start",
+  "category": "layout/grid",
+  "decl": "grid-row-start: span 2",
+  "html": "<div class=\"fr0_16g\"><div class=\"fr0_16a\" data-t>Photo</div><div class=\"fr0_16b\">Title</div><div class=\"fr0_16b\">Date</div><div class=\"fr0_16b\">Tag</div></div>",
+  "css": ".fr0_16g{display:grid;grid-template-columns:70px 70px;grid-auto-rows:32px;gap:4px}.fr0_16a{background:#7c3aed;color:#fff;padding:4px}.fr0_16b{background:#ede9fe;padding:4px}",
+  "shows": "The first cell becomes two rows tall"
+ },
+ {
+  "id": "fresh-016",
+  "property": "image-rendering",
+  "category": "images",
+  "decl": "image-rendering: crisp-edges",
+  "html": "<svg class=\"fr0_17s\" width=\"100\" height=\"100\"><image data-t href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAALUlEQVR4nGO4o6b264zo////VZNfMwBZQAooBOQzADGQBeQDRRmAFJAPZAGFAAptHc1t9HFpAAAAAElFTkSuQmCC\" width=\"100\" height=\"100\"/></svg>",
+  "css": ".fr0_17s{display:block}",
+  "shows": "Blurry colour blocks become sharp squares"
+ },
+ {
+  "id": "fresh-017",
+  "property": "inset-inline-start",
+  "category": "layout/position",
+  "decl": "inset-inline-start: calc(100% - 3em)",
+  "html": "<div class=\"fr0_18c\"><span class=\"fr0_18b\" data-t>New</span>Messages</div>",
+  "css": ".fr0_18c{position:relative;width:140px;height:60px;background:#e2e8f0;text-indent:8px;line-height:60px}.fr0_18b{position:absolute;top:4px;width:3em;line-height:18px;text-indent:0;text-align:center;background:#dc2626;color:#fff}",
+  "shows": "The New badge jumps to the card's right end"
+ },
+ {
+  "id": "fresh-018",
+  "property": "left",
+  "category": "layout/position",
+  "decl": "left: 25%",
+  "html": "<div class=\"fr0_19t\"><div class=\"fr0_19k\" data-t></div></div>",
+  "css": ".fr0_19t{position:relative;width:150px;height:8px;margin:14px 0;background:#cbd5e1}.fr0_19k{position:absolute;top:-8px;width:24px;height:24px;border-radius:12px;background:#2563eb}",
+  "shows": "The slider knob moves a quarter of the way along"
+ },
+ {
+  "id": "fresh-019",
+  "property": "margin-inline-end",
+  "category": "spacing",
+  "decl": "margin-inline-end: auto",
+  "html": "<div class=\"fr0_20n\"><span class=\"fr0_20a\" data-t>Logo</span><span class=\"fr0_20l\">Help</span><span class=\"fr0_20l\">Login</span></div>",
+  "css": ".fr0_20n{display:flex;gap:6px;width:148px;padding:6px;background:#1e293b;color:#fff}.fr0_20a{font-weight:bold}",
+  "shows": "The links are pushed to the right end"
+ },
+ {
+  "id": "fresh-020",
+  "property": "marker-end",
+  "category": "svg",
+  "decl": "marker-end: url(#fr0_21dot)",
+  "html": "<svg width=\"140\" height=\"60\"><defs><marker id=\"fr0_21dot\" markerWidth=\"16\" markerHeight=\"16\" refX=\"8\" refY=\"8\" markerUnits=\"userSpaceOnUse\"><circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"#dc2626\"/></marker></defs><polyline class=\"fr0_21l\" points=\"10,45 50,20 90,38 125,15\" data-t/></svg>",
+  "css": ".fr0_21l{fill:none;stroke:#334155;stroke-width:3}",
+  "shows": "A red dot appears at the line's end"
+ },
+ {
+  "id": "fresh-021",
+  "property": "marker-start",
+  "category": "svg",
+  "decl": "marker-start: url(#fr0_22bar)",
+  "html": "<svg width=\"140\" height=\"50\"><defs><marker id=\"fr0_22bar\" markerWidth=\"6\" markerHeight=\"22\" refX=\"3\" refY=\"11\" markerUnits=\"userSpaceOnUse\"><rect width=\"6\" height=\"22\" fill=\"#7c3aed\"/></marker></defs><path class=\"fr0_22l\" d=\"M12 25 H128\" data-t/></svg>",
+  "css": ".fr0_22l{stroke:#334155;stroke-width:3}",
+  "shows": "A purple end bar appears where the line starts"
+ },
+ {
+  "id": "fresh-022",
+  "property": "math-style",
+  "category": "math",
+  "decl": "math-style: normal",
+  "html": "<div class=\"fr0_23c\"><math data-t><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>i</mi></math></div>",
+  "css": ".fr0_23c{width:120px;padding:10px;font-size:22px;line-height:30px}",
+  "shows": "Sum sign grows and limits move above and below"
+ },
+ {
+  "id": "fresh-023",
+  "property": "min-height",
+  "category": "spacing",
+  "decl": "min-height: 6em",
+  "html": "<div class=\"fr0_24n\" data-t>Write a note here</div>",
+  "css": ".fr0_24n{width:120px;padding:8px;background:#fef9c3;border:1px solid #ca8a04}",
+  "shows": "The note box becomes much taller"
+ },
+ {
+  "id": "fresh-024",
+  "property": "offset-position",
+  "category": "layout/advanced",
+  "decl": "offset-position: 15% 25%",
+  "html": "<div class=\"fr0_25s\"><div class=\"fr0_25d\" data-t>Tag</div></div>",
+  "css": ".fr0_25s{position:relative;width:150px;height:110px;background:#f1f5f9}.fr0_25d{position:absolute;left:0;top:0;width:36px;line-height:22px;text-align:center;background:#db2777;color:#fff;offset-path:ray(90deg);offset-distance:30px;offset-rotate:0deg}",
+  "shows": "The pink tag moves up and to the left"
+ },
+ {
+  "id": "fresh-025",
+  "property": "overflow",
+  "category": "effects",
+  "decl": "overflow: auto",
+  "html": "<div class=\"fr0_26w\"><div class=\"fr0_26c\" data-t>Terms: you may return any item within thirty days if it is unused and boxed.</div></div>",
+  "css": ".fr0_26w{width:140px;height:110px}.fr0_26c{width:130px;height:40px;padding:4px;border:1px solid #64748b;background:#f8fafc}",
+  "shows": "Text below the small box is cut off"
+ },
+ {
+  "id": "fresh-026",
+  "property": "place-content",
+  "category": "layout/grid",
+  "decl": "place-content: end space-between",
+  "html": "<div class=\"fr0_27g\" data-t><span class=\"fr0_27c\">Back</span><span class=\"fr0_27c\">Next</span></div>",
+  "css": ".fr0_27g{display:grid;grid-template-columns:44px 44px;width:150px;height:90px;background:#e2e8f0}.fr0_27c{background:#2563eb;color:#fff;padding:4px 6px}",
+  "shows": "Buttons move to the bottom corners"
+ },
+ {
+  "id": "fresh-027",
+  "property": "place-items",
+  "category": "layout/grid",
+  "decl": "place-items: end center",
+  "html": "<div class=\"fr0_28g\" data-t><span class=\"fr0_28c\">A</span><span class=\"fr0_28c\">B</span></div>",
+  "css": ".fr0_28g{display:grid;grid-template-columns:70px 70px;grid-template-rows:80px;gap:4px;background:#e2e8f0}.fr0_28c{background:#0f766e;color:#fff;padding:4px 10px}",
+  "shows": "Stretched cells shrink to small labels at bottom centre"
+ },
+ {
+  "id": "fresh-028",
+  "property": "position-anchor",
+  "category": "layout/advanced",
+  "decl": "position-anchor: --fr0_29b",
+  "html": "<div class=\"fr0_29w\"><span class=\"fr0_29a\">Cut</span><span class=\"fr0_29b\">Paste</span><div class=\"fr0_29t\" data-t>Tip</div></div>",
+  "css": ".fr0_29w{position:relative;width:150px;height:80px}.fr0_29a,.fr0_29b{position:absolute;top:10px;width:50px;line-height:24px;text-align:center;background:#e2e8f0}.fr0_29a{left:5px;anchor-name:--fr0_29a}.fr0_29b{left:90px;anchor-name:--fr0_29b}.fr0_29t{position:absolute;position-anchor:--fr0_29a;top:anchor(bottom);left:anchor(left);width:50px;line-height:24px;text-align:center;background:#111827;color:#fff}",
+  "shows": "The dark tip moves from Cut to Paste"
+ },
+ {
+  "id": "fresh-029",
+  "property": "position-visibility",
+  "category": "layout/advanced",
+  "decl": "position-visibility: always",
+  "html": "<div class=\"fr0_30r\"><div class=\"fr0_30w\"><span class=\"fr0_30a\">Help</span><div class=\"fr0_30t\" data-t>More info</div></div></div>",
+  "css": ".fr0_30r{width:150px;height:110px}.fr0_30w{position:relative;width:150px;height:40px;background:#f1f5f9}.fr0_30a{position:absolute;left:10px;top:8px;padding:0 8px;background:#cbd5e1;anchor-name:--fr0_30a}.fr0_30t{position:absolute;position-anchor:--fr0_30a;top:anchor(bottom);left:anchor(left);margin-top:4px;width:80px;line-height:30px;text-align:center;background:#111827;color:#fff;position-visibility:no-overflow}",
+  "shows": "A hidden dark tooltip appears below Help"
+ },
+ {
+  "id": "fresh-030",
+  "property": "rx",
+  "category": "svg",
+  "decl": "rx: 1.5em",
+  "html": "<svg width=\"140\" height=\"60\"><rect class=\"fr0_31r\" x=\"10\" y=\"8\" width=\"120\" height=\"44\" data-t/></svg>",
+  "css": ".fr0_31r{fill:#0ea5e9}",
+  "shows": "Sharp rectangle becomes a rounded pill-like shape"
+ },
+ {
+  "id": "fresh-031",
+  "property": "ry",
+  "category": "svg",
+  "decl": "ry: 50%",
+  "html": "<svg width=\"140\" height=\"70\"><rect class=\"fr0_32r\" x=\"10\" y=\"8\" width=\"120\" height=\"54\" data-t/></svg>",
+  "css": ".fr0_32r{fill:#16a34a;rx:14px}",
+  "shows": "Rounded corners stretch into tall elliptical sides"
+ },
+ {
+  "id": "fresh-032",
+  "property": "stop-color",
+  "category": "svg",
+  "decl": "stop-color: currentColor",
+  "html": "<svg class=\"fr0_33s\" width=\"130\" height=\"60\"><defs><linearGradient id=\"fr0_33g\"><stop class=\"fr0_33a\" offset=\"0\" data-t/><stop class=\"fr0_33b\" offset=\"1\"/></linearGradient></defs><rect width=\"130\" height=\"60\" rx=\"8\" fill=\"url(#fr0_33g)\"/></svg>",
+  "css": ".fr0_33s{color:#9333ea}.fr0_33a{stop-color:#facc15}.fr0_33b{stop-color:#0ea5e9}",
+  "shows": "The gradient's left end turns from yellow to purple"
+ },
+ {
+  "id": "fresh-033",
+  "property": "stroke-dashoffset",
+  "category": "svg",
+  "decl": "stroke-dashoffset: 120",
+  "html": "<svg width=\"90\" height=\"90\"><circle class=\"fr0_34t\" cx=\"45\" cy=\"45\" r=\"30\"/><circle class=\"fr0_34p\" cx=\"45\" cy=\"45\" r=\"30\" data-t/></svg>",
+  "css": ".fr0_34t{fill:none;stroke:#e2e8f0;stroke-width:10}.fr0_34p{fill:none;stroke:#16a34a;stroke-width:10;stroke-dasharray:188.5}",
+  "shows": "Full green ring becomes a partial progress arc"
+ },
+ {
+  "id": "fresh-034",
+  "property": "text-underline-position",
+  "category": "typography",
+  "decl": "text-underline-position: right",
+  "html": "<div class=\"fr0_35v\" data-t>Chapter one</div>",
+  "css": ".fr0_35v{writing-mode:vertical-rl;height:110px;width:40px;font-size:18px;line-height:40px;text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:#dc2626}",
+  "shows": "Red underline switches from left of the text to right"
+ },
+ {
+  "id": "fresh-035",
+  "property": "word-wrap",
+  "category": "typography",
+  "decl": "word-wrap: anywhere",
+  "html": "<div class=\"fr0_36r\"><div class=\"fr0_36a\" data-t>Internationalization</div><div class=\"fr0_36b\">is now on for all of your pages</div></div>",
+  "css": ".fr0_36r{display:flex;gap:4px;width:156px}.fr0_36a{background:#fde68a}.fr0_36b{background:#e2e8f0}",
+  "shows": "The long word breaks and its column narrows"
+ },
+ {
+  "id": "fresh-036",
+  "property": "background-attachment",
+  "category": "background",
+  "decl": "background-attachment: local",
+  "html": "<ul class=\"fr1_1\" data-t><li>Inbox</li><li>Drafts</li><li>Sent</li><li>Archive</li><li>Spam</li><li>Trash</li><li>Starred</li><li>Snoozed</li><li>Work</li><li>Family</li></ul>",
+  "css": ".fr1_1{width:140px;height:100px;overflow:hidden;margin:0;padding:0 0 0 10px;list-style:none;background:linear-gradient(#ffd166 0 50%,#8ecae6 50% 100%)}",
+  "shows": "Colour boundary moves lower, since the background spans all scrollable content"
+ },
+ {
+  "id": "fresh-037",
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: 1.5em 1.5em",
+  "html": "<div class=\"fr1_2\" data-t><span>Dotted card</span></div>",
+  "css": ".fr1_2{width:140px;height:90px;background-color:#eef;background-image:radial-gradient(circle,#4455cc 30%,transparent 32%);display:flex;align-items:center;justify-content:center}.fr1_2 span{background:#fff;padding:2px 8px}",
+  "shows": "One huge dot becomes a grid of small dots"
+ },
+ {
+  "id": "fresh-038",
+  "property": "border-bottom-width",
+  "category": "borders",
+  "decl": "border-bottom-width: 0.6em",
+  "html": "<div class=\"fr1_3\" data-t>Buy now</div>",
+  "css": ".fr1_3{width:110px;padding:8px 0;text-align:center;background:#4caf50;color:#fff;border:1px solid #1b5e20;border-radius:6px;font-size:16px}",
+  "shows": "Button gains a thick dark bottom edge"
+ },
+ {
+  "id": "fresh-039",
+  "property": "border-collapse",
+  "category": "table",
+  "decl": "border-collapse: separate",
+  "html": "<table class=\"fr1_4\" data-t><tr><td>Tea</td><td>$2</td></tr><tr><td>Coffee</td><td>$3</td></tr><tr><td>Juice</td><td>$4</td></tr></table>",
+  "css": ".fr1_4{width:140px;border-collapse:collapse;border-spacing:6px}.fr1_4 .fr1_none{display:none}.fr1_4 td{border:2px solid #357;padding:1px 6px}",
+  "shows": "Table cells split apart with gaps and double outlines"
+ },
+ {
+  "id": "fresh-040",
+  "property": "border-top-left-radius",
+  "category": "borders",
+  "decl": "border-top-left-radius: 60% 80%",
+  "html": "<div class=\"fr1_5\" data-t>Summer sale</div>",
+  "css": ".fr1_5{box-sizing:border-box;width:140px;height:90px;background:#e76f51;color:#fff;padding:56px 0 0 40px;font-weight:bold}",
+  "shows": "Top left corner becomes a large oval curve"
+ },
+ {
+  "id": "fresh-041",
+  "property": "border-top-right-radius",
+  "category": "borders",
+  "decl": "border-top-right-radius: calc(1em + 30px) 3em",
+  "html": "<div class=\"fr1_6\" data-t><b>Note</b><br>Call Sam today.</div>",
+  "css": ".fr1_6{box-sizing:border-box;width:140px;height:90px;background:#d8f3dc;border:3px solid #2d6a4f;padding:12px 10px}",
+  "shows": "Top right corner becomes strongly rounded"
+ },
+ {
+  "id": "fresh-042",
+  "property": "border-width",
+  "category": "borders",
+  "decl": "border-width: 2px 1em",
+  "html": "<div class=\"fr1_7\" data-t>Quoted text</div>",
+  "css": ".fr1_7{width:100px;padding:14px 6px;text-align:center;border-style:solid;border-color:#6a4c93;background:#f3eefa}",
+  "shows": "Border turns thin top and bottom, thick on the sides"
+ },
+ {
+  "id": "fresh-043",
+  "property": "column-rule-inset",
+  "category": "columns",
+  "decl": "column-rule-inset: 1.5em",
+  "html": "<div class=\"fr1_8\" data-t>Red<br>Orange<br>Yellow<br>Green<br>Blue<br>Indigo<br>Violet<br>Pink<br>Brown<br>Grey<br>Black<br>White</div>",
+  "css": ".fr1_8{width:150px;height:108px;column-count:2;column-gap:20px;column-fill:auto;column-rule:4px solid #d62828}",
+  "shows": "Divider line is shortened at both ends"
+ },
+ {
+  "id": "fresh-044",
+  "property": "column-rule-inset-cap-end",
+  "category": "columns",
+  "decl": "column-rule-inset-cap-end: 3em",
+  "html": "<div class=\"fr1_9\" data-t><div>Mon<br>Tue<br>Wed<br>Thu<br>Fri</div><div>Gym<br>Work<br>Swim<br>Work<br>Rest</div></div>",
+  "css": ".fr1_9{width:140px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;column-rule:4px solid #1d3557}",
+  "shows": "Divider stops well short of the bottom"
+ },
+ {
+  "id": "fresh-045",
+  "property": "column-width",
+  "category": "columns",
+  "decl": "column-width: 4em",
+  "html": "<div class=\"fr1_10\" data-t><div>Apples</div><div>Pears</div><div>Plums</div><div>Figs</div><div>Dates</div><div>Limes</div></div>",
+  "css": ".fr1_10{width:140px;column-gap:12px;column-rule:1px solid #999;background:#fff8e1}",
+  "shows": "Single list splits into two columns"
+ },
+ {
+  "id": "fresh-046",
+  "property": "column-wrap",
+  "category": "columns",
+  "decl": "column-wrap: wrap",
+  "html": "<div class=\"fr1_11\" data-t>One<br>Two<br>Three<br>Four<br>Five<br>Six<br>Seven<br>Eight</div>",
+  "css": ".fr1_11{width:140px;height:72px;overflow:hidden;column-count:2;column-gap:12px;column-height:36px;column-wrap:nowrap;column-fill:auto;background:#e0fbfc}",
+  "shows": "Hidden extra columns appear as a second row below"
+ },
+ {
+  "id": "fresh-047",
+  "property": "container",
+  "category": "container",
+  "decl": "container: panel / size",
+  "html": "<div class=\"fr1_12\" data-t><div class=\"fr1_12in\">Weather: sunny</div></div>",
+  "css": ".fr1_12{width:140px;height:80px}.fr1_12in{background:#ddd;padding:8px}@container panel (min-height:60px){.fr1_12in{background:#ffb703;padding:28px 8px;font-weight:bold;text-align:center}}",
+  "shows": "Inner box turns orange, taller, bold and centred"
+ },
+ {
+  "id": "fresh-048",
+  "property": "content-visibility",
+  "category": "rendering",
+  "decl": "content-visibility: auto",
+  "html": "<div class=\"fr1_13\"><div class=\"fr1_13card\" data-t>Messages<br>3 unread<span class=\"fr1_13badge\">NEW</span></div></div>",
+  "css": ".fr1_13{width:130px;padding:14px}.fr1_13card{position:relative;background:#dbe7ff;border:2px solid #345;padding:10px}.fr1_13badge{position:absolute;top:-10px;right:-12px;background:#d00;color:#fff;padding:0 5px;font-size:11px}",
+  "shows": "Badge overhanging the card corner gets clipped"
+ },
+ {
+  "id": "fresh-049",
+  "property": "corner-top-left-shape",
+  "category": "borders",
+  "decl": "corner-top-left-shape: scoop",
+  "html": "<div class=\"fr1_14\" data-t>Ticket</div>",
+  "css": ".fr1_14{box-sizing:border-box;width:130px;height:90px;border-radius:36px;background:#7b2cbf;color:#fff;text-align:center;padding-top:36px}",
+  "shows": "Top left corner curves inward instead of outward"
+ },
+ {
+  "id": "fresh-050",
+  "property": "cx",
+  "category": "svg",
+  "decl": "cx: 75%",
+  "html": "<svg class=\"fr1_15\" width=\"150\" height=\"60\"><rect x=\"5\" y=\"27\" width=\"140\" height=\"6\" fill=\"#ccc\"/><circle cx=\"25\" cy=\"30\" r=\"16\" fill=\"#0077b6\" data-t/></svg>",
+  "css": ".fr1_15{display:block}",
+  "shows": "Slider knob moves from left to the right side"
+ },
+ {
+  "id": "fresh-051",
+  "property": "cy",
+  "category": "svg",
+  "decl": "cy: calc(100% - 18px)",
+  "html": "<svg class=\"fr1_16\" width=\"100\" height=\"100\"><rect width=\"100\" height=\"100\" fill=\"#eef2f3\"/><circle cx=\"50\" cy=\"20\" r=\"15\" fill=\"#e63946\" data-t/></svg>",
+  "css": ".fr1_16{display:block}",
+  "shows": "Circle drops from top to near the bottom"
+ },
+ {
+  "id": "fresh-052",
+  "property": "flood-color",
+  "category": "svg",
+  "decl": "flood-color: seagreen",
+  "html": "<svg class=\"fr1_17\" width=\"150\" height=\"90\"><filter id=\"fr1_17f\" x=\"-20%\" y=\"-20%\" width=\"160%\" height=\"160%\"><feDropShadow dx=\"10\" dy=\"10\" stdDeviation=\"1\" data-t/></filter><rect x=\"20\" y=\"10\" width=\"90\" height=\"55\" rx=\"6\" fill=\"#ffd60a\" filter=\"url(#fr1_17f)\"/></svg>",
+  "css": ".fr1_17{display:block}",
+  "shows": "Drop shadow changes from black to green"
+ },
+ {
+  "id": "fresh-053",
+  "property": "grid-auto-flow",
+  "category": "layout/grid",
+  "decl": "grid-auto-flow: row dense",
+  "html": "<div class=\"fr1_18\" data-t><div class=\"fr1_18w\">Photo</div><div class=\"fr1_18w\">Video</div><div>Tag</div></div>",
+  "css": ".fr1_18{display:grid;grid-template-columns:repeat(3,44px);grid-auto-rows:34px;gap:4px}.fr1_18>.fr1_18w{grid-column:span 2}.fr1_18>div{background:#90be6d;text-align:center;line-height:34px}",
+  "shows": "Small tile moves up to fill the gap in row one"
+ },
+ {
+  "id": "fresh-054",
+  "property": "justify-content",
+  "category": "layout/flexbox",
+  "decl": "justify-content: space-evenly",
+  "html": "<div class=\"fr1_19\" data-t><span>Home</span><span>Shop</span><span>Help</span></div>",
+  "css": ".fr1_19{display:flex;width:156px;background:#264653;padding:8px 0}.fr1_19 span{background:#e9c46a;padding:2px 4px}",
+  "shows": "Menu chips spread out with equal spaces"
+ },
+ {
+  "id": "fresh-055",
+  "property": "margin-left",
+  "category": "spacing",
+  "decl": "margin-left: auto",
+  "html": "<div class=\"fr1_20\"><b>My app</b><span class=\"fr1_20btn\" data-t>Log in</span></div>",
+  "css": ".fr1_20{display:flex;align-items:center;gap:6px;width:150px;padding:8px 4px;background:#eee}.fr1_20btn{background:#1d4ed8;color:#fff;padding:2px 8px;border-radius:4px}",
+  "shows": "Log in button jumps to the right end"
+ },
+ {
+  "id": "fresh-056",
+  "property": "mask-composite",
+  "category": "effects",
+  "decl": "mask-composite: intersect",
+  "html": "<div class=\"fr1_21\" data-t></div>",
+  "css": ".fr1_21{width:100px;height:100px;background:#c1121f;mask-image:linear-gradient(90deg,#000 50%,transparent 50%),radial-gradient(circle closest-side,#000 98%,transparent 100%)}",
+  "shows": "Only a half circle remains"
+ },
+ {
+  "id": "fresh-057",
+  "property": "opacity",
+  "category": "color",
+  "decl": "opacity: 60%",
+  "html": "<div class=\"fr1_22\" data-t>Unavailable</div>",
+  "css": ".fr1_22{width:120px;padding:14px 0;text-align:center;background:#1d3557;color:#fff;font-weight:bold;border-radius:8px}",
+  "shows": "Button looks faded"
+ },
+ {
+  "id": "fresh-058",
+  "property": "padding-bottom",
+  "category": "spacing",
+  "decl": "padding-bottom: 20%",
+  "html": "<div class=\"fr1_23\"><div class=\"fr1_23card\" data-t>Daily tip: drink water.</div></div>",
+  "css": ".fr1_23{width:150px}.fr1_23card{background:#ffe5ec;border:2px solid #c9184a;padding:8px 8px 0}",
+  "shows": "Card grows with empty space under the text"
+ },
+ {
+  "id": "fresh-059",
+  "property": "position",
+  "category": "layout/position",
+  "decl": "position: fixed",
+  "html": "<div class=\"fr1_24\"><div class=\"fr1_24b\" data-t>Chat</div><div>Welcome back.</div><div>Your orders</div></div>",
+  "css": ".fr1_24{width:150px;height:100px;background:#f1f1f1;transform:translate(0)}.fr1_24b{right:6px;bottom:6px;width:44px;line-height:24px;text-align:center;background:#06d6a0;border-radius:12px}",
+  "shows": "Chat button leaves the top and pins bottom right"
+ },
+ {
+  "id": "fresh-060",
+  "property": "row-rule-inset-cap-end",
+  "category": "columns",
+  "decl": "row-rule-inset-cap-end: 4em",
+  "html": "<div class=\"fr1_25\" data-t><div>Profile</div><div>Settings</div><div>Sign out</div></div>",
+  "css": ".fr1_25{width:140px;display:grid;row-gap:14px;row-rule:3px solid #e85d04}",
+  "shows": "Row dividers stop short of the right edge"
+ },
+ {
+  "id": "fresh-061",
+  "property": "row-rule-style",
+  "category": "columns",
+  "decl": "row-rule-style: double",
+  "html": "<div class=\"fr1_26\" data-t><div>Starters</div><div>Mains</div><div>Desserts</div></div>",
+  "css": ".fr1_26{width:140px;display:flex;flex-direction:column;row-gap:14px;row-rule-width:6px;row-rule-color:#3a0ca3;text-align:center}",
+  "shows": "Double lines appear between the menu rows"
+ },
+ {
+  "id": "fresh-062",
+  "property": "ruby-overhang",
+  "category": "typography",
+  "decl": "ruby-overhang: auto",
+  "html": "<div class=\"fr1_27\">これは<ruby data-t>橋<rt>はしばし</rt></ruby>です</div>",
+  "css": ".fr1_27{width:156px;font-size:20px;line-height:44px;white-space:nowrap;ruby-overhang:none}",
+  "shows": "Neighbouring characters move closer, under the wide annotation"
+ },
+ {
+  "id": "fresh-063",
+  "property": "scale",
+  "category": "transforms",
+  "decl": "scale: -1 1",
+  "html": "<div class=\"fr1_28\" data-t>Next step &rarr;</div>",
+  "css": ".fr1_28{width:130px;padding:12px 0;text-align:center;background:#fca311;border-left:8px solid #14213d;font-weight:bold}",
+  "shows": "Button is mirrored: text reversed, stripe on the right"
+ },
+ {
+  "id": "fresh-064",
+  "property": "shape-margin",
+  "category": "shapes",
+  "decl": "shape-margin: 2em",
+  "html": "<div class=\"fr1_29\"><div class=\"fr1_29f\" data-t></div>Rain fell all night and the river rose past the steps.</div>",
+  "css": ".fr1_29{width:150px}.fr1_29f{float:left;width:60px;height:90px;shape-outside:inset(0 50px 0 0);background:linear-gradient(90deg,#219ebc 10px,transparent 10px)}",
+  "shows": "Text shifts away from the blue bar"
+ },
+ {
+  "id": "fresh-065",
+  "property": "stroke-miterlimit",
+  "category": "svg",
+  "decl": "stroke-miterlimit: 10",
+  "html": "<svg class=\"fr1_30\" width=\"140\" height=\"100\"><polyline points=\"14,90 28,35 42,90 56,35 70,90 84,35 98,90\" fill=\"none\" stroke=\"#5a189a\" stroke-width=\"9\" data-t/></svg>",
+  "css": ".fr1_30{display:block}",
+  "shows": "Flat bevelled peaks become long sharp points"
+ },
+ {
+  "id": "fresh-066",
+  "property": "text-decoration-color",
+  "category": "typography",
+  "decl": "text-decoration-color: rgb(0 160 120 / 0.6)",
+  "html": "<div class=\"fr1_31\" data-t>Big news today</div>",
+  "css": ".fr1_31{width:156px;font-size:19px;line-height:36px;text-decoration-line:underline;text-decoration-style:wavy;text-decoration-thickness:3px}",
+  "shows": "Wavy underline turns from black to soft green"
+ },
+ {
+  "id": "fresh-067",
+  "property": "text-justify",
+  "category": "typography",
+  "decl": "text-justify: none",
+  "html": "<div class=\"fr1_32\" data-t>We sell fresh bread, warm rolls and sweet buns every single morning of the week.</div>",
+  "css": ".fr1_32{width:140px;text-align:justify;background:#fdf0d5}",
+  "shows": "Justified paragraph becomes ragged on the right"
+ },
+ {
+  "id": "fresh-068",
+  "property": "text-transform",
+  "category": "typography",
+  "decl": "text-transform: none",
+  "html": "<div class=\"fr1_33\"><span>Save</span><span data-t>Export as iOS file</span></div>",
+  "css": ".fr1_33{width:150px;text-transform:uppercase;font-weight:bold}.fr1_33 span{display:block;margin:4px 0;padding:4px 6px;background:#cdd5ff}",
+  "shows": "Second button returns to mixed case"
+ },
+ {
+  "id": "fresh-069",
+  "property": "top",
+  "category": "layout/position",
+  "decl": "top: 50%",
+  "html": "<div class=\"fr1_34\"><span class=\"fr1_34t\" data-t>SALE</span></div>",
+  "css": ".fr1_34{position:relative;width:140px;height:100px;background:#cfe1b9}.fr1_34t{position:absolute;left:10px;background:#bc4749;color:#fff;padding:2px 10px}",
+  "shows": "Label moves down to the middle of the card"
+ },
+ {
+  "id": "fresh-070",
+  "property": "translate",
+  "category": "transforms",
+  "decl": "translate: -50% -50%",
+  "html": "<div class=\"fr1_35\"><div class=\"fr1_35b\" data-t>Play</div></div>",
+  "css": ".fr1_35{position:relative;width:150px;height:100px;background:#222}.fr1_35b{position:absolute;left:50%;top:50%;width:64px;line-height:34px;text-align:center;background:#ffbe0b}",
+  "shows": "Button shifts up and left to the exact centre"
+ },
+ {
+  "id": "fresh-071",
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: top",
+  "html": "<table class=\"fr1_36\"><tr><td class=\"fr1_36a\" data-t>Price</td><td>Ten dollars<br>per month,<br>billed yearly,<br>cancel any time</td></tr></table>",
+  "css": ".fr1_36{width:150px;border-collapse:collapse}.fr1_36 td{border:1px solid #888;padding:4px}.fr1_36a{background:#e2e2ff;font-weight:bold}",
+  "shows": "Label moves from the middle to the cell top"
+ },
+ {
+  "id": "fresh-072",
+  "property": "all",
+  "category": "global",
+  "decl": "all: revert",
+  "html": "<div class=\"fr2_1\"><b>Weekly plan</b><br><button class=\"fr2_1b\" data-t>Subscribe</button></div>",
+  "css": ".fr2_1{width:136px;padding:10px;border:1px solid #ccc;border-radius:8px}.fr2_1b{margin-top:10px;background:#7c3aed;color:#fff;border:0;border-radius:20px;padding:10px 24px;font:bold 15px Arial}",
+  "shows": "Purple pill button turns into a plain browser button"
+ },
+ {
+  "id": "fresh-073",
+  "property": "backdrop-filter",
+  "category": "effects",
+  "decl": "backdrop-filter: grayscale(100%) brightness(1.2)",
+  "html": "<div class=\"fr2_2\"><div class=\"fr2_2p\" data-t>Now playing</div></div>",
+  "css": ".fr2_2{position:relative;width:150px;height:100px;background:linear-gradient(90deg,#e11d48 25%,#f59e0b 25% 50%,#10b981 50% 75%,#3b82f6 75%)}.fr2_2p{position:absolute;left:15px;top:25px;width:120px;height:50px;line-height:50px;text-align:center;font-weight:bold;background:rgba(255,255,255,.15)}",
+  "shows": "Stripes behind the panel turn gray"
+ },
+ {
+  "id": "fresh-074",
+  "property": "background-repeat",
+  "category": "background",
+  "decl": "background-repeat: repeat-x",
+  "html": "<div class=\"fr2_3\" data-t>Summer sale</div>",
+  "css": ".fr2_3{width:144px;height:90px;padding-top:0;line-height:90px;text-align:center;font-weight:bold;border:1px solid #999;background-color:#fff7ed;background-image:radial-gradient(circle,#ea580c 6px,transparent 7px);background-size:18px 18px}",
+  "shows": "Dots remain only in one row at the top"
+ },
+ {
+  "id": "fresh-075",
+  "property": "baseline-source",
+  "category": "typography",
+  "decl": "baseline-source: last",
+  "html": "<div class=\"fr2_4\">Total: <span class=\"fr2_4b\" data-t><span>42 items</span><span>in cart</span></span></div>",
+  "css": ".fr2_4{width:150px;height:70px;padding-top:20px;font:14px/18px Arial}.fr2_4b{display:inline-flex;flex-direction:column;background:#dbeafe;padding:2px 6px}",
+  "shows": "Blue box moves up; its second line aligns with the label"
+ },
+ {
+  "id": "fresh-076",
+  "property": "border-top-style",
+  "category": "borders",
+  "decl": "border-top-style: double",
+  "html": "<div class=\"fr2_5\" data-t><b>Invoice</b><br>Due Friday</div>",
+  "css": ".fr2_5{width:120px;padding:10px;background:#f1f5f9;border-top:9px solid #0f766e}",
+  "shows": "Solid top bar splits into two thin lines"
+ },
+ {
+  "id": "fresh-077",
+  "property": "box-decoration-break",
+  "category": "borders",
+  "decl": "box-decoration-break: slice",
+  "html": "<div class=\"fr2_6\"><span class=\"fr2_6s\" data-t>Fresh bread baked every single morning here</span></div>",
+  "css": ".fr2_6{width:130px;line-height:28px}.fr2_6s{box-decoration-break:clone;border:2px solid #b45309;border-radius:12px;padding:2px 10px;background:#fef3c7}",
+  "shows": "Line ends lose their borders, padding and round corners"
+ },
+ {
+  "id": "fresh-078",
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: ellipse(50% 38% at 50% 50%)",
+  "html": "<div class=\"fr2_7\" data-t>Gallery</div>",
+  "css": ".fr2_7{width:150px;height:100px;line-height:100px;text-align:center;color:#fff;font-weight:bold;background:linear-gradient(135deg,#6366f1,#ec4899)}",
+  "shows": "Rectangle banner becomes an oval"
+ },
+ {
+  "id": "fresh-079",
+  "property": "color",
+  "category": "color",
+  "decl": "color: hsl(340 75% 42%)",
+  "html": "<blockquote class=\"fr2_8\" data-t>“Simple is better than complex.”<br><small>Tim Peters</small></blockquote>",
+  "css": ".fr2_8{margin:0;width:130px;padding:6px 10px;border-left:4px solid currentColor;font-style:italic}",
+  "shows": "Quote text and side bar turn crimson"
+ },
+ {
+  "id": "fresh-080",
+  "property": "column-rule-break",
+  "category": "columns",
+  "decl": "column-rule-break: none",
+  "html": "<div class=\"fr2_9\" data-t><div class=\"fr2_9h\">Today&#39;s lunch menu</div><div>Soup</div><div>Rice</div><div>Tea</div></div>",
+  "css": ".fr2_9{display:grid;grid-template-columns:repeat(3,40px);gap:14px;width:148px;column-rule:4px solid #dc2626}.fr2_9h{grid-column:1/-1;text-align:center;font-weight:bold;line-height:34px}",
+  "shows": "Red column lines run through the spanning heading"
+ },
+ {
+  "id": "fresh-081",
+  "property": "column-span",
+  "category": "columns",
+  "decl": "column-span: none",
+  "html": "<div class=\"fr2_10\"><div class=\"fr2_10h\" data-t>News</div>Rain today. Sun tomorrow. Wind on Friday. Snow this weekend.</div>",
+  "css": ".fr2_10{width:154px;column-count:2;column-gap:10px;font:11px/14px Arial}.fr2_10h{column-span:all;background:#1e293b;color:#fff;text-align:center;font-weight:bold;line-height:20px}",
+  "shows": "Full-width heading shrinks into the first column"
+ },
+ {
+  "id": "fresh-082",
+  "property": "corner-bottom-right-shape",
+  "category": "borders",
+  "decl": "corner-bottom-right-shape: scoop",
+  "html": "<div class=\"fr2_11\" data-t>Coupon<br>20% off</div>",
+  "css": ".fr2_11{width:130px;height:70px;padding:12px;background:#0ea5e9;color:#fff;font-weight:bold;border-radius:36px}",
+  "shows": "Bottom right corner curves inward"
+ },
+ {
+  "id": "fresh-083",
+  "property": "counter-increment",
+  "category": "counters",
+  "decl": "counter-increment: s -1",
+  "html": "<div class=\"fr2_12\"><div class=\"fr2_12i\">Wash</div><div class=\"fr2_12i\">Chop</div><div class=\"fr2_12i\" data-t>Cook</div><div class=\"fr2_12i\">Serve</div></div>",
+  "css": ".fr2_12{width:120px;counter-reset:s 3}.fr2_12i{counter-increment:s}.fr2_12i::before{content:counter(s) '. ';font-weight:bold;color:#2563eb}",
+  "shows": "Third and fourth step numbers drop by two"
+ },
+ {
+  "id": "fresh-084",
+  "property": "empty-cells",
+  "category": "table",
+  "decl": "empty-cells: show",
+  "html": "<table class=\"fr2_13\" data-t><tr><td class=\"fr2_13c\">Mon</td><td class=\"fr2_13c\">9:00</td></tr><tr><td class=\"fr2_13c\">Tue</td><td class=\"fr2_13c\"></td></tr><tr><td class=\"fr2_13c\"></td><td class=\"fr2_13c\">14:00</td></tr></table>",
+  "css": ".fr2_13{empty-cells:hide;border-collapse:separate;border-spacing:4px;width:130px}.fr2_13c{border:2px solid #475569;background:#e2e8f0;padding:2px 6px;height:18px}",
+  "shows": "Empty table cells appear with border and fill"
+ },
+ {
+  "id": "fresh-085",
+  "property": "flex-flow",
+  "category": "layout/flexbox",
+  "decl": "flex-flow: row-reverse wrap",
+  "html": "<div class=\"fr2_14\" data-t><span class=\"fr2_14c\">Oat milk</span><span class=\"fr2_14c\">Dark roast</span><span class=\"fr2_14c\">No sugar</span></div>",
+  "css": ".fr2_14{display:flex;gap:6px;width:150px}.fr2_14c{background:#dcfce7;border:1px solid #16a34a;border-radius:10px;padding:2px 8px}",
+  "shows": "Chips wrap onto lines and run right to left"
+ },
+ {
+  "id": "fresh-086",
+  "property": "float",
+  "category": "layout",
+  "decl": "float: inline-end",
+  "html": "<div class=\"fr2_15\"><span class=\"fr2_15b\" data-t>NEW</span>Our spring menu is here with fresh greens and herbs.</div>",
+  "css": ".fr2_15{width:150px}.fr2_15b{float:left;margin:2px 6px;padding:8px 6px;background:#f43f5e;color:#fff;font-weight:bold}",
+  "shows": "Badge jumps from the left side to the right"
+ },
+ {
+  "id": "fresh-087",
+  "property": "font-variant-caps",
+  "category": "typography",
+  "decl": "font-variant-caps: all-small-caps",
+  "html": "<div class=\"fr2_16\" data-t>The Daily Herald<br>EST. 1924</div>",
+  "css": ".fr2_16{width:155px;text-align:center;font:bold 17px/24px Georgia,serif;border-bottom:3px double #333}",
+  "shows": "All letters become small capitals"
+ },
+ {
+  "id": "fresh-088",
+  "property": "font-variant-east-asian",
+  "category": "typography",
+  "decl": "font-variant-east-asian: full-width",
+  "html": "<div class=\"fr2_17\" data-t>ROOM 204<br>受付 9-17</div>",
+  "css": ".fr2_17{width:156px;padding:6px 0;background:#fef9c3;font:15px/24px 'Hiragino Kaku Gothic ProN','Hiragino Sans',sans-serif}",
+  "shows": "Latin letters and digits become wide"
+ },
+ {
+  "id": "fresh-089",
+  "property": "inset-block-start",
+  "category": "layout/position",
+  "decl": "inset-block-start: calc(100% - 28px)",
+  "html": "<div class=\"fr2_18\">Photo card<div class=\"fr2_18b\" data-t>Caption</div></div>",
+  "css": ".fr2_18{position:relative;width:140px;height:100px;background:#bae6fd;text-align:center}.fr2_18b{position:absolute;left:0;width:140px;line-height:28px;background:#0c4a6e;color:#fff}",
+  "shows": "Caption bar drops to the bottom of the card"
+ },
+ {
+  "id": "fresh-090",
+  "property": "letter-spacing",
+  "category": "typography",
+  "decl": "letter-spacing: 0.25em",
+  "html": "<div class=\"fr2_19\"><div class=\"fr2_19h\" data-t>ARRIVALS</div>Gate information</div>",
+  "css": ".fr2_19{width:156px}.fr2_19h{font:bold 15px/22px Arial}",
+  "shows": "Headline letters spread apart"
+ },
+ {
+  "id": "fresh-091",
+  "property": "margin",
+  "category": "spacing",
+  "decl": "margin: 16px auto 0",
+  "html": "<div class=\"fr2_20\"><div class=\"fr2_20b\" data-t>Sign in</div></div>",
+  "css": ".fr2_20{width:150px;height:80px;background:#f1f5f9;display:flow-root}.fr2_20b{width:80px;line-height:30px;text-align:center;background:#2563eb;color:#fff;border-radius:6px}",
+  "shows": "Button moves down and to the centre"
+ },
+ {
+  "id": "fresh-092",
+  "property": "margin-bottom",
+  "category": "spacing",
+  "decl": "margin-bottom: -14px",
+  "html": "<div class=\"fr2_21\"><div class=\"fr2_21a\" data-t>Header</div><div class=\"fr2_21b\">Card body text</div></div>",
+  "css": ".fr2_21{width:140px}.fr2_21a{height:40px;background:#4f46e5;color:#fff;padding-left:8px}.fr2_21b{position:relative;margin:0 12px;padding:10px;background:#fff;border:2px solid #111}",
+  "shows": "Card body slides up over the header"
+ },
+ {
+  "id": "fresh-093",
+  "property": "margin-right",
+  "category": "spacing",
+  "decl": "margin-right: auto",
+  "html": "<div class=\"fr2_22\"><span class=\"fr2_22i\" data-t>Logo</span><span class=\"fr2_22i\">Help</span><span class=\"fr2_22i\">Exit</span></div>",
+  "css": ".fr2_22{display:flex;width:156px;background:#1f2937;padding:6px 0}.fr2_22i{color:#fff;padding:0 6px;border:1px solid #9ca3af}",
+  "shows": "Other links are pushed to the right edge"
+ },
+ {
+  "id": "fresh-094",
+  "property": "mask-position",
+  "category": "effects",
+  "decl": "mask-position: center",
+  "html": "<div class=\"fr2_23\" data-t>SPOTLIGHT<br>ON STAGE<br>TONIGHT</div>",
+  "css": ".fr2_23{width:150px;height:100px;padding-top:0;background:#7c2d12;color:#fde68a;text-align:center;font:bold 18px/33px Arial;mask-image:radial-gradient(circle,#000 30px,transparent 31px);mask-size:64px 64px;mask-repeat:no-repeat}",
+  "shows": "Round window moves from corner to centre"
+ },
+ {
+  "id": "fresh-095",
+  "property": "order",
+  "category": "layout/flexbox",
+  "decl": "order: -1",
+  "html": "<div class=\"fr2_24\"><div class=\"fr2_24i\">Email</div><div class=\"fr2_24i\">Phone</div><div class=\"fr2_24i fr2_24x\" data-t>Urgent</div></div>",
+  "css": ".fr2_24{display:flex;flex-direction:column;gap:4px;width:130px}.fr2_24i{padding:3px 8px;background:#e5e7eb}.fr2_24x{background:#fecaca;font-weight:bold}",
+  "shows": "Urgent row moves to the top of the list"
+ },
+ {
+  "id": "fresh-096",
+  "property": "padding",
+  "category": "spacing",
+  "decl": "padding: 4px 2em 20px",
+  "html": "<div class=\"fr2_25\"><div class=\"fr2_25b\" data-t>Read our latest story</div></div>",
+  "css": ".fr2_25{width:150px}.fr2_25b{background:#ddd6fe;border:2px solid #6d28d9}",
+  "shows": "Box grows with side and bottom space; text wraps"
+ },
+ {
+  "id": "fresh-097",
+  "property": "paint-order",
+  "category": "svg",
+  "decl": "paint-order: markers",
+  "html": "<svg class=\"fr2_26\" width=\"150\" height=\"80\" viewBox=\"0 0 150 80\"><defs><marker id=\"fr2_26m\" markerUnits=\"userSpaceOnUse\" markerWidth=\"26\" markerHeight=\"26\" refX=\"13\" refY=\"13\"><circle cx=\"13\" cy=\"13\" r=\"12\" fill=\"#f59e0b\"/></marker></defs><path class=\"fr2_26p\" data-t d=\"M20 60 L75 20 L130 60\"/></svg>",
+  "css": ".fr2_26p{fill:none;stroke:#1e3a8a;stroke-width:12px;marker-start:url(#fr2_26m);marker-mid:url(#fr2_26m);marker-end:url(#fr2_26m)}",
+  "shows": "Blue line is drawn on top of the orange dots"
+ },
+ {
+  "id": "fresh-098",
+  "property": "position-try-order",
+  "category": "layout/advanced",
+  "decl": "position-try-order: most-width",
+  "html": "<div class=\"fr2_27\"><div class=\"fr2_27a\">?</div><div class=\"fr2_27t\" data-t>Tip</div></div>",
+  "css": ".fr2_27{position:relative;width:156px;height:80px;background:#f8fafc;border:1px solid #cbd5e1}.fr2_27a{position:absolute;left:34px;top:28px;width:24px;line-height:24px;text-align:center;background:#334155;color:#fff;anchor-name:--fr2_27}.fr2_27t{position:absolute;position-anchor:--fr2_27;position-area:left;position-try-fallbacks:flip-inline;background:#fde047;padding:2px 6px;font-weight:bold}",
+  "shows": "Tooltip moves from left of the button to right"
+ },
+ {
+  "id": "fresh-099",
+  "property": "right",
+  "category": "layout/position",
+  "decl": "right: 25%",
+  "html": "<div class=\"fr2_28\">Inbox<span class=\"fr2_28b\" data-t>New</span></div>",
+  "css": ".fr2_28{position:relative;width:150px;height:60px;line-height:60px;padding-left:0;background:#e0f2fe}.fr2_28b{position:absolute;top:18px;line-height:24px;padding:0 8px;background:#dc2626;color:#fff;border-radius:12px}",
+  "shows": "Badge shifts to a quarter in from the right"
+ },
+ {
+  "id": "fresh-100",
+  "property": "row-rule-width",
+  "category": "columns",
+  "decl": "row-rule-width: 0.6em",
+  "html": "<div class=\"fr2_29\" data-t><div>Espresso</div><div>Cappuccino</div><div>Flat white</div></div>",
+  "css": ".fr2_29{display:flex;flex-direction:column;row-gap:12px;width:130px;row-rule-style:solid;row-rule-color:#92400e}",
+  "shows": "Brown divider lines get thicker"
+ },
+ {
+  "id": "fresh-101",
+  "property": "shape-image-threshold",
+  "category": "shapes",
+  "decl": "shape-image-threshold: 0.7",
+  "html": "<div class=\"fr2_30\"><div class=\"fr2_30f\" data-t></div>Waves roll in slowly and the tide climbs the sand all day long.</div>",
+  "css": ".fr2_30{width:156px;font:11px/14px Arial}.fr2_30f{float:left;width:90px;height:84px;shape-outside:linear-gradient(to bottom right,#000,transparent);background:linear-gradient(to bottom right,rgba(14,116,144,.6),transparent)}",
+  "shows": "Text wraps tighter, overlapping the faded shape"
+ },
+ {
+  "id": "fresh-102",
+  "property": "stroke-width",
+  "category": "svg",
+  "decl": "stroke-width: 10%",
+  "html": "<svg class=\"fr2_31\" width=\"140\" height=\"100\" viewBox=\"0 0 140 100\"><circle class=\"fr2_31c\" data-t cx=\"70\" cy=\"50\" r=\"32\"/><text x=\"70\" y=\"55\" text-anchor=\"middle\">75%</text></svg>",
+  "css": ".fr2_31c{fill:none;stroke:#059669}",
+  "shows": "Thin ring becomes a thick ring"
+ },
+ {
+  "id": "fresh-103",
+  "property": "text-box-edge",
+  "category": "typography",
+  "decl": "text-box-edge: ex alphabetic",
+  "html": "<div class=\"fr2_32\"><div class=\"fr2_32b\" data-t>Hello Bold</div></div>",
+  "css": ".fr2_32{width:150px;padding-top:20px}.fr2_32b{font:bold 28px/48px Arial;background:#fbcfe8;text-box-trim:trim-both}",
+  "shows": "Pink box shrinks to the lowercase letter height"
+ },
+ {
+  "id": "fresh-104",
+  "property": "text-box-trim",
+  "category": "typography",
+  "decl": "text-box-trim: trim-start",
+  "html": "<div class=\"fr2_33\"><div class=\"fr2_33b\" data-t>HEADLINE</div></div>",
+  "css": ".fr2_33{width:150px;border-top:2px solid #000}.fr2_33b{font:bold 26px/60px Arial;background:#bbf7d0;text-box-edge:cap alphabetic}",
+  "shows": "Space above the capitals disappears"
+ },
+ {
+  "id": "fresh-105",
+  "property": "text-decoration-style",
+  "category": "typography",
+  "decl": "text-decoration-style: double",
+  "html": "<div class=\"fr2_34\">Price: <span class=\"fr2_34s\" data-t>$49 today</span></div>",
+  "css": ".fr2_34{width:156px;font:16px/30px Arial}.fr2_34s{text-decoration-line:underline;text-decoration-color:#dc2626;text-decoration-thickness:2px}",
+  "shows": "Single red underline becomes two lines"
+ },
+ {
+  "id": "fresh-106",
+  "property": "transform-origin",
+  "category": "transforms",
+  "decl": "transform-origin: right bottom",
+  "html": "<div class=\"fr2_35\"><div class=\"fr2_35c\" data-t>SALE</div></div>",
+  "css": ".fr2_35{width:150px;height:110px;background:#f3f4f6;display:flow-root}.fr2_35c{margin:35px 0 0 40px;width:70px;line-height:40px;text-align:center;background:#111827;color:#fff;transform:scale(.6) rotate(-20deg)}",
+  "shows": "Shrunk tilted tag moves toward the lower right"
+ },
+ {
+  "id": "fresh-107",
+  "property": "vector-effect",
+  "category": "svg",
+  "decl": "vector-effect: none",
+  "html": "<svg class=\"fr2_36\" width=\"150\" height=\"100\" viewBox=\"0 0 30 20\"><rect class=\"fr2_36r\" data-t x=\"5\" y=\"4\" width=\"20\" height=\"12\" rx=\"2\"/></svg>",
+  "css": ".fr2_36r{fill:#e0e7ff;stroke:#4338ca;stroke-width:2px;vector-effect:non-scaling-stroke}",
+  "shows": "Thin outline becomes five times thicker"
+ },
+ {
+  "id": "fresh-108",
+  "property": "aspect-ratio",
+  "category": "spacing",
+  "decl": "aspect-ratio: 1",
+  "html": "<div class=\"fr3_1\"><div class=\"fr3_1t\" data-t>Photo</div></div>",
+  "css": ".fr3_1{width:160px;height:110px}.fr3_1t{width:96px;background:#c7d2fe;color:#1e1b4b;text-align:center;border-radius:8px}",
+  "shows": "Short flat tile becomes a square"
+ },
+ {
+  "id": "fresh-109",
+  "property": "background",
+  "category": "background",
+  "decl": "background: linear-gradient(135deg, #f59e0b, #db2777)",
+  "html": "<div class=\"fr3_2\" data-t>Upgrade your plan</div>",
+  "css": ".fr3_2{width:150px;padding:30px 0;text-align:center;font-weight:bold;color:#111;border:1px solid #999;border-radius:10px}",
+  "shows": "Plain card gets an orange to pink diagonal gradient"
+ },
+ {
+  "id": "fresh-110",
+  "property": "background-blend-mode",
+  "category": "color",
+  "decl": "background-blend-mode: difference",
+  "html": "<div class=\"fr3_3\" data-t>Summer sale</div>",
+  "css": ".fr3_3{width:150px;height:90px;line-height:90px;text-align:center;font-weight:bold;color:#fff;background-color:#e11d48;background-image:linear-gradient(90deg,#000 0%,#22d3ee 50%,#fde047 100%)}",
+  "shows": "Gradient colours invert and mix with the red backdrop"
+ },
+ {
+  "id": "fresh-111",
+  "property": "background-clip",
+  "category": "background",
+  "decl": "background-clip: padding-box",
+  "html": "<div class=\"fr3_4\" data-t>Drop files here</div>",
+  "css": ".fr3_4{width:110px;padding:22px 8px;border:12px dashed #475569;background-color:#fbbf24;text-align:center}",
+  "shows": "Yellow no longer shows in the gaps of the dashed border"
+ },
+ {
+  "id": "fresh-112",
+  "property": "background-position",
+  "category": "background",
+  "decl": "background-position: calc(100% - 10px) 50%",
+  "html": "<div class=\"fr3_5\" data-t>Settings</div>",
+  "css": ".fr3_5{width:130px;padding:16px 10px;border:1px solid #94a3b8;border-radius:6px;background-image:linear-gradient(#2563eb,#2563eb);background-size:18px 18px;background-repeat:no-repeat}",
+  "shows": "Blue square moves from top left to right middle"
+ },
+ {
+  "id": "fresh-113",
+  "property": "border-left-width",
+  "category": "borders",
+  "decl": "border-left-width: calc(1em + 2px)",
+  "html": "<div class=\"fr3_6\" data-t>Stay hungry, stay foolish.</div>",
+  "css": ".fr3_6{width:120px;padding:8px 10px;border-left:2px solid #7c3aed;background:#f5f3ff;font-style:italic}",
+  "shows": "Thin quote bar becomes a thick purple bar"
+ },
+ {
+  "id": "fresh-114",
+  "property": "border-top-color",
+  "category": "borders",
+  "decl": "border-top-color: hsl(262 80% 50%)",
+  "html": "<div class=\"fr3_7\"><div class=\"fr3_7s\" data-t></div><div>Loading</div></div>",
+  "css": ".fr3_7{width:150px;text-align:center}.fr3_7s{width:50px;height:50px;margin:6px auto;border:10px solid #d1d5db;border-radius:50%}",
+  "shows": "Grey ring gains a purple top arc"
+ },
+ {
+  "id": "fresh-115",
+  "property": "break-after",
+  "category": "paging",
+  "decl": "break-after: avoid",
+  "html": "<div class=\"fr3_8\"><div>Bread</div><div>Milk</div><div class=\"fr3_8h\" data-t>Fruit</div><div>Apple</div><div>Pear</div></div>",
+  "css": ".fr3_8{width:150px;height:54px;column-count:2;column-gap:12px;column-fill:auto;orphans:1;widows:1;background:#f1f5f9}.fr3_8h{font-weight:bold;color:#b91c1c}",
+  "shows": "Fruit heading moves to the second column with its items"
+ },
+ {
+  "id": "fresh-116",
+  "property": "column-count",
+  "category": "columns",
+  "decl": "column-count: 3",
+  "html": "<div class=\"fr3_9\" data-t><div>Red</div><div>Blue</div><div>Green</div><div>Gold</div><div>Pink</div><div>Gray</div></div>",
+  "css": ".fr3_9{width:156px;column-gap:8px;background:#ecfeff}",
+  "shows": "Single list of six splits into three columns"
+ },
+ {
+  "id": "fresh-117",
+  "property": "column-height",
+  "category": "columns",
+  "decl": "column-height: 3em",
+  "html": "<div class=\"fr3_10\" data-t><div>One</div><div>Two</div><div>Three</div><div>Four</div><div>Five</div><div>Six</div><div>Seven</div><div>Eight</div></div>",
+  "css": ".fr3_10{width:150px;font-size:12px;line-height:18px;column-count:2;column-gap:14px;row-gap:12px;background:#fef9c3}",
+  "shows": "Columns become two stacked bands of two lines each"
+ },
+ {
+  "id": "fresh-118",
+  "property": "column-rule",
+  "category": "columns",
+  "decl": "column-rule: 6px double #b45309",
+  "html": "<div class=\"fr3_11\" data-t>Fresh bread is baked each morning and sold until noon at our corner shop.</div>",
+  "css": ".fr3_11{width:156px;column-count:2;column-gap:18px}",
+  "shows": "Double brown line appears between the columns"
+ },
+ {
+  "id": "fresh-119",
+  "property": "counter-set",
+  "category": "counters",
+  "decl": "counter-set: ch 4 sec 9",
+  "html": "<div class=\"fr3_12\"><div class=\"fr3_12r\">Intro</div><div class=\"fr3_12r\" data-t>Setup</div><div class=\"fr3_12r\">Usage</div><div class=\"fr3_12r\">Help</div></div>",
+  "css": ".fr3_12{width:150px;counter-reset:ch 1 sec 0}.fr3_12r{counter-increment:sec}.fr3_12r::before{content:counter(ch) \".\" counter(sec) \" \";font-weight:bold;color:#0369a1}",
+  "shows": "Numbering jumps to 4.9, 4.10, 4.11 from the second row"
+ },
+ {
+  "id": "fresh-120",
+  "property": "flex",
+  "category": "layout/flexbox",
+  "decl": "flex: 0 0 60%",
+  "html": "<div class=\"fr3_13\"><div class=\"fr3_13a\" data-t>Search</div><div class=\"fr3_13b\">Go</div></div>",
+  "css": ".fr3_13{display:flex;width:156px;gap:4px}.fr3_13a{background:#bfdbfe;padding:10px 4px}.fr3_13b{background:#1d4ed8;color:#fff;padding:10px 8px}",
+  "shows": "Search box widens to 60 percent of the bar"
+ },
+ {
+  "id": "fresh-121",
+  "property": "flood-opacity",
+  "category": "svg",
+  "decl": "flood-opacity: 25%",
+  "html": "<svg class=\"fr3_14\" width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><filter id=\"fr3_14f\" x=\"-20%\" y=\"-20%\" width=\"160%\" height=\"160%\"><feDropShadow dx=\"12\" dy=\"12\" stdDeviation=\"1\" flood-color=\"#1e1b4b\" data-t /></filter><rect x=\"15\" y=\"10\" width=\"110\" height=\"65\" rx=\"8\" fill=\"#fbbf24\" filter=\"url(#fr3_14f)\"/></svg>",
+  "css": ".fr3_14{display:block}",
+  "shows": "Dark solid drop shadow turns into a faint one"
+ },
+ {
+  "id": "fresh-122",
+  "property": "font",
+  "category": "typography",
+  "decl": "font: small-caps 600 1.3em/1.6 \"Courier New\", monospace",
+  "html": "<div class=\"fr3_15\" data-t>Daily News Report</div>",
+  "css": ".fr3_15{width:156px;border-bottom:2px solid #111}",
+  "shows": "Headline becomes larger monospace small capitals"
+ },
+ {
+  "id": "fresh-123",
+  "property": "font-family",
+  "category": "typography",
+  "decl": "font-family: \"Courier New\", monospace",
+  "html": "<div class=\"fr3_16\" data-t>npm run build<br>npm test</div>",
+  "css": ".fr3_16{width:140px;padding:12px 8px;background:#111827;color:#a7f3d0;border-radius:6px}",
+  "shows": "Commands switch to a typewriter monospace face"
+ },
+ {
+  "id": "fresh-124",
+  "property": "font-variant-position",
+  "category": "typography",
+  "decl": "font-variant-position: sub",
+  "html": "<div class=\"fr3_17\">Water is H<span data-t>2</span>O</div>",
+  "css": ".fr3_17{width:156px;font-size:22px;line-height:40px}",
+  "shows": "The digit 2 becomes a small subscript"
+ },
+ {
+  "id": "fresh-125",
+  "property": "font-variation-settings",
+  "category": "typography",
+  "decl": "font-variation-settings: \"wght\" 150",
+  "html": "<div class=\"fr3_18\" data-t>Weather</div>",
+  "css": ".fr3_18{width:156px;font-family:system-ui;font-size:34px;line-height:48px}",
+  "shows": "Headline strokes become very thin"
+ },
+ {
+  "id": "fresh-126",
+  "property": "gap",
+  "category": "spacing",
+  "decl": "gap: 0.5em 2em",
+  "html": "<div class=\"fr3_19\" data-t><span>News</span><span>Sport</span><span>Music</span><span>Film</span><span>Food</span></div>",
+  "css": ".fr3_19{display:flex;flex-wrap:wrap;width:156px}.fr3_19 span{background:#dcfce7;border:1px solid #16a34a;border-radius:9px;padding:0 6px}",
+  "shows": "Touching chips spread apart in rows and columns"
+ },
+ {
+  "id": "fresh-127",
+  "property": "grid-area",
+  "category": "layout/grid",
+  "decl": "grid-area: foot",
+  "html": "<div class=\"fr3_20\"><div class=\"fr3_20f\" data-t>Footer</div><div class=\"fr3_20n\">Nav</div><div class=\"fr3_20b\">Body</div></div>",
+  "css": ".fr3_20{display:grid;width:156px;grid-template-columns:50px 1fr;grid-template-rows:50px 30px;grid-template-areas:\"nav body\" \"foot foot\";gap:4px}.fr3_20f{background:#fca5a5}.fr3_20n{background:#93c5fd}.fr3_20b{background:#d9f99d}",
+  "shows": "Footer moves to a full-width bottom row"
+ },
+ {
+  "id": "fresh-128",
+  "property": "margin-top",
+  "category": "spacing",
+  "decl": "margin-top: -1.8em",
+  "html": "<div class=\"fr3_21\"><div class=\"fr3_21b\"></div><div class=\"fr3_21a\" data-t>AB</div><div>Alex Brown</div></div>",
+  "css": ".fr3_21{width:150px;text-align:center}.fr3_21b{height:40px;background:#0ea5e9}.fr3_21a{position:relative;width:40px;height:40px;line-height:40px;margin:0 auto;border-radius:50%;background:#fde68a;border:2px solid #fff}",
+  "shows": "Avatar moves up to overlap the blue banner"
+ },
+ {
+  "id": "fresh-129",
+  "property": "marker-mid",
+  "category": "svg",
+  "decl": "marker-mid: url(#fr3_22d)",
+  "html": "<svg class=\"fr3_22\" width=\"150\" height=\"90\" viewBox=\"0 0 150 90\"><marker id=\"fr3_22d\" markerWidth=\"12\" markerHeight=\"12\" refX=\"6\" refY=\"6\" markerUnits=\"userSpaceOnUse\"><circle cx=\"6\" cy=\"6\" r=\"5\" fill=\"#dc2626\"/></marker><polyline points=\"10,70 45,30 80,55 115,20 140,45\" fill=\"none\" stroke=\"#334155\" stroke-width=\"3\" data-t /></svg>",
+  "css": ".fr3_22{display:block}",
+  "shows": "Red dots appear on the line chart's inner points"
+ },
+ {
+  "id": "fresh-130",
+  "property": "min-width",
+  "category": "spacing",
+  "decl": "min-width: 80%",
+  "html": "<div class=\"fr3_23\"><span class=\"fr3_23b\" data-t>Buy</span></div>",
+  "css": ".fr3_23{width:156px;padding:20px 0}.fr3_23b{display:inline-block;padding:8px 10px;background:#15803d;color:#fff;text-align:center;border-radius:6px}",
+  "shows": "Small button stretches to most of the width"
+ },
+ {
+  "id": "fresh-131",
+  "property": "mix-blend-mode",
+  "category": "color",
+  "decl": "mix-blend-mode: multiply",
+  "html": "<div class=\"fr3_24\"><div class=\"fr3_24a\"></div><div class=\"fr3_24b\" data-t></div></div>",
+  "css": ".fr3_24{position:relative;width:140px;height:90px;background:#fff;isolation:isolate}.fr3_24a,.fr3_24b{position:absolute;top:5px;width:80px;height:80px;border-radius:50%}.fr3_24a{left:10px;background:#22d3ee}.fr3_24b{left:52px;background:#facc15}",
+  "shows": "Overlap of yellow and cyan circles turns green"
+ },
+ {
+  "id": "fresh-132",
+  "property": "offset-anchor",
+  "category": "layout/advanced",
+  "decl": "offset-anchor: 100% 100%",
+  "html": "<div class=\"fr3_25\"><div class=\"fr3_25l\"></div><div class=\"fr3_25t\" data-t>Pin</div></div>",
+  "css": ".fr3_25{position:relative;width:160px;height:110px}.fr3_25l{position:absolute;left:20px;top:69px;width:120px;height:2px;background:#111}.fr3_25t{position:absolute;left:0;top:0;width:48px;height:30px;line-height:30px;text-align:center;background:#f9a8d4;offset-path:path(\"M 20 70 L 140 70\");offset-distance:50%;offset-rotate:0deg}",
+  "shows": "Pink tag shifts up and left, its corner on the line"
+ },
+ {
+  "id": "fresh-133",
+  "property": "outline-width",
+  "category": "borders",
+  "decl": "outline-width: 0.6em",
+  "html": "<div class=\"fr3_26\"><div class=\"fr3_26b\" data-t>Subscribe</div></div>",
+  "css": ".fr3_26{width:150px;height:80px}.fr3_26b{width:90px;margin:20px auto;padding:8px 0;text-align:center;background:#e0e7ff;outline-style:solid;outline-color:#4f46e5}",
+  "shows": "Button outline grows noticeably thicker"
+ },
+ {
+  "id": "fresh-134",
+  "property": "padding-left",
+  "category": "spacing",
+  "decl": "padding-left: 20%",
+  "html": "<div class=\"fr3_27\"><div class=\"fr3_27i\" data-t>Inbox<br>Drafts<br>Sent</div></div>",
+  "css": ".fr3_27{width:150px}.fr3_27i{background:#fee2e2;border:1px solid #b91c1c;line-height:22px}",
+  "shows": "List text indents from the left edge"
+ },
+ {
+  "id": "fresh-135",
+  "property": "row-rule-break",
+  "category": "columns",
+  "decl": "row-rule-break: none",
+  "html": "<div class=\"fr3_28\" data-t><div class=\"fr3_28t\">Tall</div><div>A</div><div>B</div><div>C</div><div>D</div></div>",
+  "css": ".fr3_28{display:grid;width:156px;grid-template-columns:repeat(3,1fr);grid-template-rows:36px 36px;gap:14px 8px;row-rule:4px solid #dc2626}.fr3_28t{grid-row:span 2}",
+  "shows": "Red row line runs on through the tall cell"
+ },
+ {
+  "id": "fresh-136",
+  "property": "row-rule-inset-junction-end",
+  "category": "columns",
+  "decl": "row-rule-inset-junction-end: 1em",
+  "html": "<div class=\"fr3_29\" data-t><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div>",
+  "css": ".fr3_29{display:grid;width:156px;grid-template-columns:repeat(3,1fr);grid-template-rows:30px 30px;gap:16px 8px;row-rule:5px solid #2563eb;row-rule-break:intersection;text-align:center}",
+  "shows": "Row line pieces stop short before each junction"
+ },
+ {
+  "id": "fresh-137",
+  "property": "stroke",
+  "category": "svg",
+  "decl": "stroke: url(#fr3_30g)",
+  "html": "<svg class=\"fr3_30\" width=\"110\" height=\"100\" viewBox=\"0 0 110 100\"><linearGradient id=\"fr3_30g\"><stop offset=\"0\" stop-color=\"#7c3aed\"/><stop offset=\"1\" stop-color=\"#10b981\"/></linearGradient><circle cx=\"55\" cy=\"50\" r=\"38\" fill=\"#f3f4f6\" stroke-width=\"14\" data-t /></svg>",
+  "css": ".fr3_30{display:block}",
+  "shows": "Pale disc gains a purple to green gradient ring"
+ },
+ {
+  "id": "fresh-138",
+  "property": "stroke-linecap",
+  "category": "svg",
+  "decl": "stroke-linecap: square",
+  "html": "<svg class=\"fr3_31\" width=\"150\" height=\"90\" viewBox=\"0 0 150 90\"><path d=\"M35 5V85M115 5V85\" stroke=\"#94a3b8\" stroke-width=\"1\"/><path d=\"M35 25H115M35 65H115\" stroke=\"#0f766e\" stroke-width=\"18\" data-t /></svg>",
+  "css": ".fr3_31{display:block}",
+  "shows": "Thick lines extend past the grey guides with square ends"
+ },
+ {
+  "id": "fresh-139",
+  "property": "tab-size",
+  "category": "typography",
+  "decl": "tab-size: 12px",
+  "html": "<div class=\"fr3_32\" data-t>menu:\n&#9;soup\n&#9;&#9;leek\n&#9;bread</div>",
+  "css": ".fr3_32{width:150px;white-space:pre;font-family:Menlo,monospace;font-size:12px;background:#f3f4f6}",
+  "shows": "Deep indents shrink to small steps"
+ },
+ {
+  "id": "fresh-140",
+  "property": "table-layout",
+  "category": "table",
+  "decl": "table-layout: auto",
+  "html": "<table class=\"fr3_33\" data-t><tr><td>1</td><td>Green apples</td></tr><tr><td>2</td><td>Ripe bananas</td></tr></table>",
+  "css": ".fr3_33{width:156px;table-layout:fixed;border-collapse:collapse}.fr3_33 td{border:1px solid #475569;padding:3px}",
+  "shows": "Number column narrows, name column widens onto one line"
+ },
+ {
+  "id": "fresh-141",
+  "property": "text-decoration",
+  "category": "typography",
+  "decl": "text-decoration: line-through double #b91c1c",
+  "html": "<div class=\"fr3_34\">Was <span data-t>49 dollars</span><br>Now 29</div>",
+  "css": ".fr3_34{width:150px;font-size:20px;line-height:30px}",
+  "shows": "Old price is struck out with a double red line"
+ },
+ {
+  "id": "fresh-142",
+  "property": "text-spacing-trim",
+  "category": "typography",
+  "decl": "text-spacing-trim: trim-start",
+  "html": "<div class=\"fr3_35\" lang=\"ja\" data-t>【News】<br>（Today）<br>「Hello」</div>",
+  "css": ".fr3_35{width:156px;font-family:\"Hiragino Sans\",\"Hiragino Kaku Gothic ProN\",sans-serif;font-size:26px;line-height:36px;border-left:2px solid #dc2626}",
+  "shows": "Opening brackets move flush against the red left line"
+ },
+ {
+  "id": "fresh-143",
+  "property": "visibility",
+  "category": "effects",
+  "decl": "visibility: collapse",
+  "html": "<table class=\"fr3_36\"><tr><td>Tea</td><td>2.00</td></tr><tr data-t><td>Coffee</td><td>3.00</td></tr><tr><td>Juice</td><td>4.00</td></tr></table>",
+  "css": ".fr3_36{width:140px;border-collapse:separate;border-spacing:2px;background:#e2e8f0}.fr3_36 td{background:#fff;padding:3px 6px}",
+  "shows": "Coffee row disappears and the table gets shorter"
+ }
+]

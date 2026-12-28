@@ -64,7 +64,7 @@ class InsideMarkerFirstLineTest {
         // A composition cannot be laid out on the JVM, so the call is checked in the source.
         val source = File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").readText()
         val call = source.indexOf(".split(listConfig?.listStylePosition, child, marker, parentListPairs)")
-        assertTrue(call in 1 until source.indexOf("val markerStyle = ListMarkerTextStyle.forItem(inheritedTextStyle, textColor)"))
+        assertTrue(call in 1 until source.indexOf("ListMarkerTextStyle.forItem(inheritedTextStyle, textColor), child)"))
     }
 
     private companion object {

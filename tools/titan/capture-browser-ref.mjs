@@ -1199,6 +1199,8 @@ export const BROWSER_LAUNCH_ARGS = [
       '--no-default-browser-check',
       '--no-first-run',
       '--disable-features=Translate,MediaRouter,OptimizationHints',
+      // wave 60: `prefers-color-scheme` is light, as in the web harness, whatever the appearance of this computer is.
+      '--blink-settings=preferredColorScheme=1',
 ];
 
 /** Render N tests with one shared browser instance. Returns per-test status. */

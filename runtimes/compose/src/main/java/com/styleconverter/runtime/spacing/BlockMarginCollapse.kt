@@ -55,6 +55,9 @@ data class CollapsedMargin(
     val topPx: Float,
     // Applied bottom margin in px (0 for every child except a non-hoisted last).
     val bottomPx: Float,
+    /** Wave 60: these margins already hold what comes out of the box's own children, so
+     *  it paints no hoist band (BlockMarginRun). */
+    val ownsBands: Boolean = false,
 )
 
 /**
@@ -71,7 +74,12 @@ data class BlockCollapsePlan(
     val hoistBottomPx: Float,
     // Applied block-axis margins per child, in children order.
     val perChild: List<CollapsedMargin>,
-)
+    /** Wave 60: children that keep what they declare (BlockMarginRun). */
+    val untouched: Set<Int> = emptySet(),
+) {
+    /** The margins of the child at [index], null when it keeps its own. */
+    fun override(index: Int): CollapsedMargin? = if (index in untouched) null else perChild.getOrNull(index)
+}
 
 object BlockMarginCollapse {
 

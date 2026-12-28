@@ -142,11 +142,11 @@ final class UAHeadingFoldGateTests: XCTestCase {
         let s = try UAHeadingFaceReplay.site(
             inset011.0.replacingOccurrences(of: "TextUnderlineOffset", with: "WordSpacing"), inset011.1)
         XCTAssertNil(UAHeadingFaceReplay.fold(s.component, s.mergedPreUA))
-        XCTAssertTrue(UAHeadingFoldGate.standsDown(component: s.component,
-                                                   inFlowChildren: UAHeadingFaceReplay.inFlow(s.component),
-                                                   mergedPreUA: s.mergedPreUA))
-        // The control's list is untouched (types and order identical).
-        XCTAssertEqual(UAHeadingFaceReplay.seam(s).map(\.type), s.mergedPreUA.map(\.type))
+        // Wave 60: the line is drawn without that one property (LineFold), so the heading keeps its face.
+        XCTAssertFalse(UAHeadingFoldGate.standsDown(component: s.component,
+                                                    inFlowChildren: UAHeadingFaceReplay.inFlow(s.component),
+                                                    mergedPreUA: s.mergedPreUA))
+        XCTAssertEqual(sizePx(UAHeadingFaceReplay.seam(s)) ?? 0, 32, accuracy: 1e-9)
     }
 
     func testLeafHeadingApplies() throws {

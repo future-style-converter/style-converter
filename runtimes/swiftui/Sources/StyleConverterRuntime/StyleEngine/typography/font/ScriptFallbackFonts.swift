@@ -55,9 +55,8 @@
 //  The runtime is a LIBRARY: it has no Info.plist of its own and cannot ask
 //  a host app to list `UIAppFonts`. So the faces register themselves with
 //  Core Text on first use via `CTFontManagerRegisterFontsForURL(.process)` —
-//  the same mechanism the harness app already uses for Inter
-//  (apps/ios-harness/…/StyleConverterTestApp.swift `registerBundledFonts`),
-//  moved inside the runtime so a consumer gets the fallback faces without
+//  the same mechanism BundledInter.swift uses for Inter — inside the
+//  runtime, so a consumer gets the fallback faces without
 //  any integration step. `registered` is a `static let`, so Swift's
 //  lazy-global initialisation runs it exactly once, thread-safely, at the
 //  first `font(for:size:)` call — that IS the engine-init hook.

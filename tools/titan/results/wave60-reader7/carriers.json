@@ -1,0 +1,68 @@
+{
+ "edge spaces": {
+  "web": [
+   "wpt__CSS2__cascade__inherit-computed-001"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__CSS2__cascade__inherit-computed-001"
+  ]
+ },
+ "picture": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "optgroup": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "body text: a picture": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "background box words": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "gallery-30 quotes": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "body text: line breaks": {
+  "web": [
+   "wpt__css-writing-modes__baseline-with-orthogonal-flow-001"
+  ],
+  "ios": [
+   "wpt__css-writing-modes__baseline-with-orthogonal-flow-001"
+  ],
+  "android": [
+   "wpt__css-writing-modes__baseline-with-orthogonal-flow-001"
+  ],
+  "wire": [
+   "wpt__css-writing-modes__baseline-with-orthogonal-flow-001"
+  ]
+ },
+ "loose font, del, ins": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "iPhone background-clip": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

@@ -22,7 +22,7 @@ import kotlin.math.round
 object UAControlStretch {
 
     /** Half-transparent 1px edge Chromium strokes over tracks and bars. */
-    private const val EDGE = 0x80767676L
+    internal const val EDGE = 0x80767676L
     /** The meter's own, lighter edge and its optimum colour at this size. */
     private const val METER_EDGE = 0xFFCBCBCBL
     private const val METER_VALUE = 0xFF107C10L

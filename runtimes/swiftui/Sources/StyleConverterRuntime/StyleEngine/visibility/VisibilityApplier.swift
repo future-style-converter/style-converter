@@ -36,7 +36,10 @@ struct VisibilityApplier: ViewModifier {
         // Per-axis clip flags from the §3.1-coerced used values.
         let cx = OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(ox, other: oy))
         let cy = OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(oy, other: ox))
-        if cx && cy {
+        if cx && cy, ox == .clip, oy == .clip, let margin = cfg.clipMargin {
+            // Wave 60: css-overflow-3 §3.2, the overflow clip edge grown by `overflow-clip-margin`.
+            v = AnyView(v.clipShape(InsetBoxShape(radius: nil, bands: margin)))
+        } else if cx && cy {
             // Both axes clip → SwiftUI's stock rectangle clip is exact.
             v = AnyView(v.clipped())
         } else if cx || cy {

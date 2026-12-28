@@ -101,6 +101,8 @@ struct FlowLayout: Layout {
     /// cross space for §9.6 to hand to the lines; otherwise the container
     /// hugs its lines and stretch is a no-op.
     var definiteCross: Bool = false
+    /// Wave 60: the least height of a row box without a height (LeastSize); its lines share what it adds.
+    var leastCross: CGFloat? = nil
     /// Container `align-content`. Nil = the CSS initial `normal`, which
     /// behaves as `stretch` for a flex container (css-align-3 §5.1).
     ///
@@ -129,10 +131,21 @@ struct FlowLayout: Layout {
     /// Wave 48 (lane W7) — column-direction wrap (`flex-flow: column
     /// wrap`). False is the pre-wave-48 row flow, byte for byte.
     var vertical: Bool = false
-    /// `flex-direction: column-reverse` — main-start is the bottom edge
-    /// (css-flexbox-1 §5.1), so every column is mirrored; the lines still
-    /// break in document order and still stand left to right.
+    /// `flex-direction: column-reverse` or `row-reverse` — main-start is the
+    /// bottom or the right edge (css-flexbox-1 §5.1), so every line is
+    /// mirrored; the lines still break in document order and keep their order.
     var reverse: Bool = false
+    /// `flex-wrap: wrap-reverse`: cross-start and cross-end change places (css-flexbox-1 §5.2). Rows only.
+    var reversedLines = false
+    /// The longest line a column box without a height may have: its `max-height`, or infinity.
+    var mostMain: CGFloat? = nil
+    /// Wave 60: asked for its ideal width, a row answers with all its items on one line (css-flexbox-1 §9.9.1). SwiftUI
+    /// replaces a width that is not given by 10pt; with that a row of labels inside another row stood as a column.
+    var idealIsOneLine = false
+    /// Wave 60: a text is measured in whole device px, rounded up; a browser counts in fractions. So a line of texts is
+    /// this much per text longer here, on the average, and a box measured on another scale than it is drawn on (a float is
+    /// measured before it is placed) was half a px too narrow for its own items: the last one went to a second line.
+    var textRounding: CGFloat = 0
 
     /// css-align-3 §5.1 — does `align-content` distribute leftover cross
     /// space to the LINES (rather than merely position them)? Delegated
@@ -214,7 +227,7 @@ struct FlowLayout: Layout {
                 guard let flex = placement?.flex, flex.grow == 0 else { return nil }
                 if let px = flex.basisPx { return min(px, maxMain) }
                 if let pct = flex.basisPercent, maxMain.isFinite {
-                    return min(maxMain * pct / 100, maxMain)
+                    return min(max(0, maxMain * pct / 100 + flex.basisExtraPx), maxMain)
                 }
                 return nil
             }()
@@ -230,7 +243,11 @@ struct FlowLayout: Layout {
         // the injected cross size can never belong to a different line.
         let ranges = FlexWrapPlan.breakLines(mainSizes: items.map(\.main),
                                              containerMain: maxMain,
-                                             gap: mainSpacing)
+                                             gap: mainSpacing,
+                                             spare: vertical || textRounding == 0 ? [] : items.map { item in
+                                                 let sized = subviews[item.index][ItemPlacementKey.self]?.explicitWidth ?? false
+                                                 return sized ? 0 : textRounding
+                                             })
         var lines: [Line] = ranges.map { r in
             var line = Line()
             line.items = (r.first...r.last).map { items[$0] }
@@ -250,7 +267,7 @@ struct FlowLayout: Layout {
             base: lines.map(\.cross),
             containerCross: FlexWrapPlan.definiteCross(
                 alignContentStretches: alignContentStretches,
-                hasDefiniteCross: definiteCross,
+                hasDefiniteCross: definiteCross || leastCross != nil,
                 cross: availCross),
             gap: crossSpacing)
         for i in lines.indices { lines[i].cross = stretched[i] }
@@ -265,9 +282,10 @@ struct FlowLayout: Layout {
         // `replacingUnspecifiedDimensions` gives a sane budget when the
         // proposal is `.unspecified` (SwiftUI's ideal-size probe).
         let resolved = proposal.replacingUnspecifiedDimensions()
+        let rowWidth: CGFloat = idealIsOneLine && proposal.width == nil ? .infinity : resolved.width
         let lines = plan(subviews: subviews,
-                         maxMain: vertical ? resolved.height : resolved.width,
-                         availCross: vertical ? proposal.width : proposal.height)
+                         maxMain: vertical ? mostMain ?? resolved.height : rowWidth,
+                         availCross: definiteCross || leastCross == nil ? (vertical ? proposal.width : proposal.height) : leastCross)
         // Content (hugged) extents — the CSS shrink-to-fit report.
         let hugMain = lines.map(\.main).max() ?? 0
         let hugCross = lines.reduce(0) { $0 + $1.cross }
@@ -284,7 +302,7 @@ struct FlowLayout: Layout {
         let proposedCross = (vertical ? proposal.width : proposal.height)
             .flatMap { $0.isFinite ? $0 : nil }
         let main = definiteMain ? max(proposedMain ?? hugMain, hugMain) : hugMain
-        let cross = definiteCross ? max(proposedCross ?? hugCross, hugCross) : hugCross
+        let cross = definiteCross ? max(proposedCross ?? hugCross, hugCross) : max(leastCross ?? 0, hugCross)
         // Land each axis extent back on its coordinate.
         return vertical ? CGSize(width: cross, height: main)
                         : CGSize(width: main, height: cross)
@@ -299,7 +317,7 @@ struct FlowLayout: Layout {
         // authority for both axes (the pre-wave-25 layout already used
         // bounds.width for the wrap decision).
         let lines = plan(subviews: subviews,
-                         maxMain: vertical ? bounds.height : bounds.width,
+                         maxMain: vertical ? mostMain ?? bounds.height : bounds.width,
                          availCross: vertical ? bounds.width : bounds.height)
         // Wave 47 (lane Z7) — §9.6 align-content POSITIONING keywords:
         // line cross positions from the same distribution math the main
@@ -312,7 +330,7 @@ struct FlowLayout: Layout {
         // stretch: a hugging container has no leftover to distribute.
         let lineCrossStarts = CSSFlexMath.mainOffsets(
             sizes: lines.map(\.cross),
-            available: definiteCross ? (vertical ? bounds.width : bounds.height) : nil,
+            available: definiteCross || leastCross != nil ? (vertical ? bounds.width : bounds.height) : nil,
             gap: crossSpacing,
             justify: alignContentStretches ? nil : alignContent)
         for (li, line) in lines.enumerated() {
@@ -333,15 +351,16 @@ struct FlowLayout: Layout {
                 let dCross = CSSFlexMath.crossOffset(itemCross: cross,
                                                      lineCross: line.cross,
                                                      align: item.align)
-                // Measured from the main-start edge, the bottom one when reversed.
+                // Measured from the main-start edge, the bottom or the right one when reversed.
                 let mainStart = reverse
-                    ? FlexWrapPlan.mirrored(container: bounds.height, start: mains[k], size: item.main)
+                    ? FlexWrapPlan.mirrored(container: vertical ? bounds.height : bounds.width, start: mains[k], size: item.main)
                     : mains[k]
                 // Transpose the (main, cross) pair back onto (x, y).
                 let x = vertical ? bounds.minX + lineCross + dCross
-                                 : bounds.minX + mains[k]
-                let y = vertical ? bounds.minY + mainStart
+                                 : bounds.minX + mainStart
+                var y = vertical ? bounds.minY + mainStart
                                  : bounds.minY + lineCross + dCross
+                if reversedLines, !vertical { y = bounds.minY + bounds.height - lineCross - dCross - cross }
                 subviews[item.index].place(
                     at: CGPoint(x: x, y: y),
                     anchor: .topLeading,

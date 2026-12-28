@@ -44,6 +44,8 @@ enum FloatAvoidPlan {
         let kids = container.children ?? []                            // G4 — floats…, then ONE BFC root, last
         guard kids.count >= 2 else { return nil }
         let floats = Array(kids.dropLast()), bfc = kids[kids.count - 1]   // the k floats; the BFC candidate
+        // Wave 60: auto side margins and a largest width share the gap in ways this plan does not know (FloatFlowWalk does).
+        if FloatFlowItems.autoSides(bfc) != (false, false) || bfc.properties.contains(where: { $0.type == "MaxWidth" }) { return nil }
         let sides = floats.compactMap(sideOf)                          // every leading child floats
         guard sides.count == floats.count else { return nil }
         if zip(sides, sides.dropFirst()).contains(where: { $0 == $1 }) { return nil } // G5 — runs: FloatRowPacking

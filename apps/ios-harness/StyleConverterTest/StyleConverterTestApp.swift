@@ -7,33 +7,19 @@
 //
 
 import SwiftUI
-import CoreText
 // The runtime style engine (StyleEngine + Models + Renderer) lives in the
 // local SwiftPM package at the repo root — see Package.swift and
 // runtimes/swiftui/Sources/StyleConverterRuntime. The harness keeps only
 // the capture/gallery chrome.
-import StyleConverterRuntime
-
-/// Register every bundled Inter font with Core Text so SwiftUI's
-/// `.font(.custom("Inter", size:))` resolves at runtime. We do this in
-/// code (not via Info.plist's UIAppFonts) because the project's
-/// Info.plist gets reverted by an auto-format pass between builds, and
-/// runtime registration is otherwise equivalent.
-private func registerBundledFonts() {
-    for name in ["Inter-Regular", "Inter-Medium", "Inter-Bold", "Inter-Black"] {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "otf") else { continue }
-        var error: Unmanaged<CFError>?
-        CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error)
-        // Silently swallow already-registered errors (kCTFontManagerErrorAlreadyRegistered = 105).
-    }
-}
+@_spi(Capture) import StyleConverterRuntime
 
 @main
 struct StyleConverterTestApp: App {
     init() {
         // Load Inter before any view renders so the placeholder font path
         // (.custom("Inter", size:)) doesn't fall back to system on first paint.
-        registerBundledFonts()
+        // The files are in the runtime; an app gets them through StylePage.
+        BundledInter.register()
         // NOTE: the launch-time DEBUG self-tests that used to run here
         // (CoreTypesSelfTest … IRModelsSelfTest, 12 modules) were converted
         // into real XCTest cases when the engine moved into the SwiftPM
@@ -43,8 +29,13 @@ struct StyleConverterTestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .preferredColorScheme(.dark)
+            if let mode = CaptureOverrides.stylePage {
+                // The whole screen and the phone's own light or dark, as in an app.
+                StylePageScreenView(mode: mode)
+            } else {
+                RootView()
+                    .preferredColorScheme(.dark)
+            }
         }
     }
 }

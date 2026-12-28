@@ -71,7 +71,8 @@ class FractionalStackTest {
         for (p in listOf(
             """{"type":"Float","data":"LEFT"}""", """{"type":"Display","data":"TABLE"}""",
             """{"type":"MarginTop","data":{"px":4}}""", """{"type":"Position","data":"ABSOLUTE"}""",
-            """{"type":"PaddingTop","data":{"original":{"v":1,"u":"EM"}}}""",
+            // A length nobody computes here; em has its pixels since wave 60.
+            """{"type":"PaddingTop","data":{"original":{"v":1,"u":"VW"}}}""",
         )) assertEquals(p, emptyMap<String, Int?>(), one(height, p))
     }
 
@@ -84,7 +85,7 @@ class FractionalStackTest {
         }
         assertTrue(source("runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt")
             .contains("FractionalStack.LocalSlots.current[component.id]?.height"))
-        assertTrue(source("apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt")
+        assertTrue(source("runtimes/compose/src/main/java/com/styleconverter/runtime/page/StylePageValues.kt")
             .contains("FractionalStack.slots(roots, canvasDensity.density)"))
     }
 

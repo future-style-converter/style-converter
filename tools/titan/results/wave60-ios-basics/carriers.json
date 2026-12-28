@@ -1,0 +1,96 @@
+{
+ "U1-box-sizing": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-pseudo-without-content": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-em-and-rem": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-fonts": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-lines": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-counter-styles__counter-suffix",
+   "wpt__css-text-decor__text-decoration-inset-025",
+   "wpt__css-text__hyphens__hyphenate-character-005",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U6-margins": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U7-tables": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-replaced-and-alignment": {
+  "web": [],
+  "ios": [
+   "wpt__css-text__bidi__empty-span-001",
+   "wpt__selectors__dir-selector-change-004"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U9-grids": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U10-box-lines": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U11-flex-growth": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U12-whole-boxes-in-columns": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U13-generated-boxes": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U14-styled-controls": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

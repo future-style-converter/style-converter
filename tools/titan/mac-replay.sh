@@ -8,6 +8,8 @@
 #   --build DIR     folder for the package and its build (default <tree>/.dd/mac-replay).
 #                   Trees may share one: only files that differ are compiled again.
 #   --wpt-dir DIR   test sources with fonts and images (default <tree>/tools/wpt)
+#   --view SPEC     the page view of an app instead of the test canvas, e.g.
+#                   page,width=390,height=844,offset=400 (mac-replay/PageViewReplayTests.swift)
 #
 # <tree> is not written to except for the default --build folder. The runtime
 # and the canvas are copied into a package of their own, so broken or slow unit
@@ -15,14 +17,14 @@
 # several trees can draw at the same time. The runtime's own log is <out>/draw.log.
 # Exit: 0 all drawn; 1 some missing (named); 2 usage; 3 build failed or refused.
 set -uo pipefail
-usage() { echo "usage: mac-replay.sh <tree> <out> <stems file|ALL> --run <run dir> [--ir DIR] [--build DIR] [--wpt-dir DIR]" >&2; exit 2; }
+usage() { echo "usage: mac-replay.sh <tree> <out> <stems file|ALL> --run <run dir> [--ir DIR] [--build DIR] [--wpt-dir DIR] [--view SPEC]" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
-RUN=""; IR=""; BUILD=""; WPT=""; ARGS=()
+RUN=""; IR=""; BUILD=""; WPT=""; VIEW=""; ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --run|--ir|--build|--wpt-dir)
+    --run|--ir|--build|--wpt-dir|--view)
       [ $# -ge 2 ] || usage
-      case "$1" in --run) RUN="$2" ;; --ir) IR="$2" ;; --build) BUILD="$2" ;; --wpt-dir) WPT="$2" ;; esac
+      case "$1" in --run) RUN="$2" ;; --ir) IR="$2" ;; --build) BUILD="$2" ;; --wpt-dir) WPT="$2" ;; --view) VIEW="$2" ;; esac
       shift 2 ;;
     # Internal: the half of this script that runs inside the build queue.
     --locked) shift; LOCKED=1 ;;
@@ -43,9 +45,15 @@ BUILD="${BUILD:-$TREE/.dd/mac-replay}"; mkdir -p "$BUILD" || exit 2; BUILD="$(cd
 LOG="$OUT/xcodebuild.log"
 
 PRODUCTS="$STAGE/products"
+# The test files that go into the package beside the canvas.
+DRAWERS=("$HERE/mac-replay/MacReplayTests.swift"); CLASS=MacReplayTests
+if [ -n "$VIEW" ]; then
+  DRAWERS+=("$HERE/mac-replay/PageViewReplayTests.swift" "$TREE/runtimes/swiftui/Tests/StyleConverterRuntimeTests/StylePageScreen.swift")
+  CLASS=PageViewReplayTests
+fi
 # mark <package or tree root> <folder with the canvas sources>: one hash over every source that goes into a build.
 mark() {
-  { cat "$1/Package.swift" "$HERE/mac-replay/MacReplayTests.swift" "$2"/*.swift
+  { cat "$1/Package.swift" "${DRAWERS[@]}" "$2"/*.swift
     cd "$1/runtimes/swiftui/Sources" && find . -type f ! -name .DS_Store -print0 | sort -z | xargs -0 shasum; } | shasum | cut -c1-16
 }
 
@@ -58,7 +66,8 @@ if [ -n "${LOCKED:-}" ]; then
   mirror "$TREE/Package.swift" "$PKG/" &&
     mirror "$TREE/runtimes/swiftui/Sources/" "$PKG/runtimes/swiftui/Sources/" &&
     mirror --include='*.swift' --exclude='*' "$TREE/$SCREEN/" "$TESTS/Screenshot/" &&
-    rsync -c "$HERE/mac-replay/MacReplayTests.swift" "$TESTS/" ||
+    rm -f "$TESTS/PageViewReplayTests.swift" "$TESTS/StylePageScreen.swift" &&
+    rsync -c "${DRAWERS[@]}" "$TESTS/" ||
     { echo "mac-replay: copying the sources failed" >&2; exit 3; }
   cd "$PKG" && xcodebuild build-for-testing -scheme StyleConverterRuntime \
     -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64' -derivedDataPath "$BUILD/dd" -enableCodeCoverage NO \
@@ -83,16 +92,19 @@ staged=$?
 if cp -cR "$BUILD/kept/$(mark "$TREE" "$TREE/$SCREEN")" "$PRODUCTS" 2>/dev/null; then echo "mac-replay: this code is already built"
 else
   rm -rf "$PRODUCTS"
-  ${MAC_REPLAY_QUEUE:-bash "$HERE/build-queue.sh"} xcode bash "$HERE/mac-replay.sh" --locked "$TREE" "$OUT" "$STEMS" --run "$RUN" --build "$BUILD" || exit 3
+  ${MAC_REPLAY_QUEUE:-bash "$HERE/build-queue.sh"} xcode bash "$HERE/mac-replay.sh" --locked "$TREE" "$OUT" "$STEMS" --run "$RUN" --build "$BUILD" ${VIEW:+--view "$VIEW"} || exit 3
 fi
 
 # ── Drawing: Xcode's own test runner, started as xcodebuild starts it (the values are in the .xctestrun file) ─────
+# Inter lies in the runtime since wave 60; a tree from before has it in the test app.
+INTER="$TREE/runtimes/swiftui/Sources/StyleConverterRuntime/Resources/Fonts"
+[ -f "$INTER/Inter-Regular.otf" ] || INTER="$TREE/apps/ios-harness/StyleConverterTest/Resources"
 DEV="$(xcode-select -p)/Platforms/MacOSX.platform/Developer"
 draw() {
   # Platform 6 is Mac Catalyst: without it the runner loads as a plain Mac process and refuses the bundle.
   DYLD_FORCE_PLATFORM=6 DYLD_FRAMEWORK_PATH="$PRODUCTS:$DEV/Library/Frameworks" DYLD_LIBRARY_PATH="$PRODUCTS:$DEV/usr/lib" \
-    LLVM_PROFILE_FILE=/dev/null MAC_REPLAY_STAGE="$STAGE" MAC_REPLAY_OUT="$OUT/cap" MAC_REPLAY_INTER="$TREE/apps/ios-harness/StyleConverterTest/Resources" \
-    "$DEV/Library/Xcode/Agents/xctest" -XCTest StyleConverterRuntimeTests.MacReplayTests \
+    LLVM_PROFILE_FILE=/dev/null MAC_REPLAY_STAGE="$STAGE" MAC_REPLAY_OUT="$OUT/cap" MAC_REPLAY_INTER="$INTER" MAC_REPLAY_VIEW="$VIEW" \
+    "$DEV/Library/Xcode/Agents/xctest" -XCTest StyleConverterRuntimeTests.$CLASS \
     "$PRODUCTS/StyleConverterRuntimeTests.xctest" >> "$OUT/draw.log" 2>&1
 }
 : > "$OUT/draw.log"

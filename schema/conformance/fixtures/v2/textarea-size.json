@@ -1,0 +1,63 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "messagefield-001",
+            "name": "MessageField",
+            "properties": [
+                {
+                    "type": "Width",
+                    "data": {
+                        "type": "percentage",
+                        "value": 100.0
+                    }
+                },
+                {
+                    "type": "PaddingTop",
+                    "data": {
+                        "px": 8.0
+                    }
+                },
+                {
+                    "type": "PaddingRight",
+                    "data": {
+                        "px": 8.0
+                    }
+                },
+                {
+                    "type": "PaddingBottom",
+                    "data": {
+                        "px": 8.0
+                    }
+                },
+                {
+                    "type": "PaddingLeft",
+                    "data": {
+                        "px": 8.0
+                    }
+                }
+            ],
+            "meta": {
+                "sourceTag": "textarea",
+                "attrs": {
+                    "placeholder": "Tell us more",
+                    "rows": "3"
+                }
+            }
+        },
+        {
+            "id": "sizedfield-002",
+            "name": "SizedField",
+            "properties": [],
+            "text": "Two lines\nof text",
+            "meta": {
+                "sourceTag": "textarea",
+                "attrs": {
+                    "rows": "5",
+                    "cols": "40"
+                }
+            }
+        }
+    ]
+}

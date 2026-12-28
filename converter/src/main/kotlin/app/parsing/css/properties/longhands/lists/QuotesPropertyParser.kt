@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.lists
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.content.QuotesProperty
 import app.parsing.css.properties.longhands.PropertyParser
@@ -39,72 +40,14 @@ object QuotesPropertyParser : PropertyParser {
         }
     }
 
-    /**
-     * Parse quoted strings, handling escaped quotes inside strings.
-     * Supports both double and single quoted strings.
-     */
+    /** The `<string>`s of the value, decoded (css-syntax-3 §4.3.5); empty when anything else stands between them. */
     private fun parseQuotedStrings(input: String): List<String> {
-        val result = mutableListOf<String>()
-        var i = 0
-        while (i < input.length) {
-            when {
-                input[i].isWhitespace() -> i++
-                input[i] == '"' -> {
-                    val (str, endIdx) = parseQuotedString(input, i, '"')
-                    if (str != null) {
-                        result.add(str)
-                        i = endIdx
-                    } else {
-                        return emptyList() // Parse error
-                    }
-                }
-                input[i] == '\'' -> {
-                    val (str, endIdx) = parseQuotedString(input, i, '\'')
-                    if (str != null) {
-                        result.add(str)
-                        i = endIdx
-                    } else {
-                        return emptyList() // Parse error
-                    }
-                }
-                else -> return emptyList() // Unexpected character
-            }
-        }
-        return result
+        val tokens = STRING_TOKEN.findAll(input).toList()
+        if (STRING_TOKEN.replace(input, "").isNotBlank()) return emptyList()
+        val strings = tokens.mapNotNull { CssStringParser.parse(it.value) }
+        return if (strings.size == tokens.size) strings else emptyList()
     }
 
-    private fun parseQuotedString(input: String, start: Int, quoteChar: Char): Pair<String?, Int> {
-        if (start >= input.length || input[start] != quoteChar) return Pair(null, start)
-
-        val sb = StringBuilder()
-        var i = start + 1
-        while (i < input.length) {
-            when {
-                input[i] == '\\' && i + 1 < input.length -> {
-                    // Handle escape sequences
-                    i++
-                    when (input[i]) {
-                        '"' -> sb.append('"')
-                        '\'' -> sb.append('\'')
-                        '\\' -> sb.append('\\')
-                        'n' -> sb.append('\n')
-                        't' -> sb.append('\t')
-                        else -> {
-                            // For CSS Unicode escapes like \201C, just append as-is
-                            sb.append(input[i])
-                        }
-                    }
-                    i++
-                }
-                input[i] == quoteChar -> {
-                    return Pair(sb.toString(), i + 1)
-                }
-                else -> {
-                    sb.append(input[i])
-                    i++
-                }
-            }
-        }
-        return Pair(null, i) // Unterminated string
-    }
+    /** One string token with its quotes; an escaped quote does not end it. */
+    private val STRING_TOKEN = Regex(""""(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'""")
 }

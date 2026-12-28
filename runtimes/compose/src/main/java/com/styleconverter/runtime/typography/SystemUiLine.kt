@@ -10,13 +10,17 @@ package com.styleconverter.runtime.typography
 // css-counter-styles/counter-style-at-rule/disclosure-styles ran away from the
 // reference by a pixel each. The shapes of the letters stay Roboto's.
 //
-// WPT capture only: an app wants the metrics of the font it draws.
+// That holds for the pictures. An app's page (StylePageMetrics.DEVICE) takes
+// the metrics of the font it draws with.
 // SwiftUI twin: StyleEngine/typography/font/SystemUiLine.swift.
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.TextUnit
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.page.LocalStylePageMetrics
+import com.styleconverter.runtime.page.StylePageMetrics
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,9 +33,24 @@ import kotlin.math.roundToInt
 
 internal object SystemUiLine {
 
-    /** SF's ascent and descent in em, as CoreText reports them at text sizes. */
-    private const val ASCENT_EM = 0.967
-    private const val DESCENT_EM = 0.211
+    /** Ascent and descent of a system font, in em. */
+    data class Font(val ascentEm: Double, val descentEm: Double)
+
+    /** SF's, as CoreText reports them at text sizes: the reference machine's. */
+    val REFERENCE = Font(0.967, 0.211)
+
+    /** This device's own, read once. */
+    private val device: Font by lazy {
+        val metrics = android.graphics.Paint().apply {
+            typeface = android.graphics.Typeface.DEFAULT
+            textSize = 1000f
+        }.fontMetrics
+        Font(-metrics.ascent / 1000.0, metrics.descent / 1000.0)
+    }
+
+    /** The font whose lines the page being composed has. */
+    @Composable
+    fun font(): Font = if (LocalStylePageMetrics.current == StylePageMetrics.DEVICE) device else REFERENCE
 
     /** The names that mean the system font in the reference browser (css-fonts-4 §2.1.3). */
     private val NAMES = setOf("system-ui", "blinkmacsystemfont")
@@ -49,8 +68,8 @@ internal object SystemUiLine {
     /** The length of ascent and descent together at [fontSizePx], in whole
      *  pixels: the `normal` line, and how far an upright glyph moves a vertical
      *  line down (css-writing-modes-4 §5.1, a font without vertical metrics). */
-    fun linePx(fontSizePx: Double): Double =
-        floor(ASCENT_EM * fontSizePx + 0.5) + floor(DESCENT_EM * fontSizePx + 0.5)
+    fun linePx(fontSizePx: Double, font: Font = REFERENCE): Double =
+        floor(font.ascentEm * fontSizePx + 0.5) + floor(font.descentEm * fontSizePx + 0.5)
 
     /**
      * [properties] with a declared `line-height: normal` as the number it is in
@@ -58,7 +77,7 @@ internal object SystemUiLine {
      * number, because `normal` is inherited as a keyword and scales with the
      * size of each descendant.
      */
-    fun apply(properties: List<IRProperty>, enabled: Boolean): List<IRProperty> {
+    fun apply(properties: List<IRProperty>, enabled: Boolean, font: Font = REFERENCE): List<IRProperty> {
         if (!enabled) return properties
         val at = properties.indexOfLast { it.type == LineHeightNormal.PROPERTY_TYPE }
         if (at < 0 || !LineHeightNormal.isDeclaredNormal(properties[at].data)) return properties
@@ -66,7 +85,7 @@ internal object SystemUiLine {
         val size = com.styleconverter.runtime.core.variables.DynamicValueResolver
             .fontSizePxOf(properties)?.toDouble() ?: 16.0
         if (size <= 0.0) return properties
-        val ratio = linePx(size) / size
+        val ratio = linePx(size, font) / size
         return properties.toMutableList().also { it[at] = IRProperty(LineHeightNormal.PROPERTY_TYPE, number(ratio)) }
     }
 

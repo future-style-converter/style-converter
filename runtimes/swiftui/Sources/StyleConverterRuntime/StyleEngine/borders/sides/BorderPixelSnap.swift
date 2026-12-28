@@ -20,9 +20,11 @@ enum BorderPixelSnap {
     private(set) static var scale: CGFloat = 1
 
     /// The WPT pages are compared at one device pixel per CSS px, whatever the
-    /// screen has.
-    static func bind(displayScale: CGFloat, wptCaptureMode: Bool) {
-        scale = wptCaptureMode || !(displayScale > 0) ? 1 : displayScale
+    /// screen has. An app's page follows the same browser rules (`wptCaptureMode`)
+    /// but lies on a real screen: `metrics` is `device` there (StylePageMetrics).
+    static func bind(displayScale: CGFloat, wptCaptureMode: Bool, metrics: StylePageMetrics = .reference) {
+        let isPicture = wptCaptureMode && metrics == .reference
+        scale = isPicture || !(displayScale > 0) ? 1 : displayScale
     }
 
     /// `width` in CSS px, snapped for `scale` device pixels per CSS px.

@@ -76,6 +76,14 @@ extension GradientApplier {
         })
     }
 
+    /// The fill of letters under `background-clip: text` (css-backgrounds-4 §2.2). Along the sides exact, else the nearest side.
+    static func textFill(angle: Double, stops: [BackgroundImageStop]) -> LinearGradient {
+        let quarter = Int((angle / 90).rounded()) % 4
+        let ends: [(UnitPoint, UnitPoint)] = [(.bottom, .top), (.leading, .trailing), (.top, .bottom), (.trailing, .leading)]
+        let end = ends[(quarter + 4) % 4]
+        return LinearGradient(gradient: toGradient(stops), startPoint: end.0, endPoint: end.1)
+    }
+
     /// The full stop pipeline (wave 46): §3.4.3 fixup → repeating
     /// expansion → unit clip → subdivision. Clause-less gradients
     /// subdivide on the historical sRGB lerp (`srgbSubdivided`, 12

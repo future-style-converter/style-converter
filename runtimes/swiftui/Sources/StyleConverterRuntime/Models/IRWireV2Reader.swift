@@ -320,13 +320,16 @@ enum IRWireV2Reader {
                     // td/th span lane (HTML §4.9.11), read by TableSpanGrid
                     // since wave 57.
                     // Wave-57 (lane L2 U5) added `placeholder` and its two
-                    // colours, read by UAPlaceholder. Eighteen legal
-                    // attributes now.
+                    // colours, read by UAPlaceholder.
+                    // Wave 60 added a textarea's `rows` / `cols`: twenty now.
+                    // Refusing any other key is the spec's own rule
+                    // (schema/spec/05-versioning.md, tolerance rule 2).
                     let attrKeys: Set<String> = ["type", "value", "checked", "multiple",
                                                  "size", "alt", "min", "max", "selected",
                                                  "disabled", "start", "src", "reversed",
                                                  "colspan", "rowspan", "placeholder",
-                                                 "placeholderColor", "placeholderBackground"]
+                                                 "placeholderColor", "placeholderBackground",
+                                                 "rows", "cols"]
                     for k in o.keys where !attrKeys.contains(k) {
                         throw violation("unknown meta.attrs key '\(k)' (wave-20 wire contract)", path: decoder.codingPath)
                     }

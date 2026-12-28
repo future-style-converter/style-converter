@@ -7,7 +7,7 @@
 //  asked. Text is measured in the face the label draws it with; boxes add up as
 //  in a browser: inline boxes share a line, blocks stand one below the other, and
 //  a table in the cell is as wide as its columns. A cell with anything else in it
-//  (an image that did not load, a flex box, a float) gives nil: TableSharedColumns
+//  (an image that did not load, a flex box) gives nil: TableSharedColumns
 //  then leaves the table on the row-by-row layout it had.
 //
 
@@ -46,8 +46,7 @@ struct TableCellExtents {
     /// The outer width of `box`, whose parent hands down `inherited`; nil when unknown.
     func of(_ box: IRComponent, inherited: [IRProperty]) -> Want? {
         guard keyword(box.properties, "Display") != "NONE", !ComponentRenderer.isOutOfFlow(box) else { return Want() }
-        guard keyword(box.properties, "Float").isEmpty || keyword(box.properties, "Float") == "NONE" else { return nil }
-        let properties = InheritedText.merge(own: box.properties, inherited: inherited)
+        let properties = InheritedText.merge(own: Self.sized(box.properties, inherited), inherited: inherited)
         let style = StyleBuilder.build(from: properties)
         guard let margins = px(box, ["MarginLeft", "MarginRight"]) else { return nil }
         var band = Double(StyleBuilder.horizontalPaddingPx(style))
@@ -59,6 +58,9 @@ struct TableCellExtents {
         let role = TableBoxTree.roleOf(box.properties, sourceTag: box.meta?.sourceTag)
         if role == .table { return table(box, inherited: inherited, band: band, margins: margins) }
         let cell = role == .cell
+        // Wave 60: an image with a percentage width gives way to any width (css-sizing-3 §5.2.2),
+        // also one with a width of its own: `width: 240px; max-width: 100%` in an information box.
+        if let width = box.meta?.yieldingWidth ?? yieldingImageWidth(box) { return Want(least: margins, line: width + margins) }
         if !cell, let width = ValueExtractors.extractPx(declared) {
             let outer = Double(width) + (borderBox ? 0 : band) + margins
             return Want(least: outer, line: outer)
@@ -72,11 +74,32 @@ struct TableCellExtents {
         // A cell's declared width is a wish: never below its least width (CSS 2.1 §17.5.2.2).
         if let width = ValueExtractors.extractPx(declared) {
             want.line = max(want.least, Double(width) + (borderBox ? 0 : band))
+            want.declared = Double(width) + (borderBox ? 0 : band)
             want.fixed = true
         } else if declared?["type"]?.stringValue == "percentage" {
             want.percent = declared?["value"]?.doubleValue ?? declared?["percentage"]?.doubleValue
         }
+        // Wave 60: the bounds of a cell hold for its column in every browser (§10.4 leaves them open).
+        let bound = { (type: String) in
+            ValueExtractors.extractPx(box.properties.last { $0.type == type }?.data).map { Double($0) + (borderBox ? 0 : band) }
+        }
+        if let most = bound("MaxWidth") { want.line = max(want.least, min(want.line, most)) }
+        if let least = bound("MinWidth") {
+            want.least = max(want.least, least)
+            want.line = max(want.line, least)
+        }
         return want
+    }
+
+    /// Wave 60: `font-size: 85%` and `0.9em` are of the size handed down (css-fonts-4 §2.5); without pixels the words
+    /// were measured at 16px, and the column was too wide for them.
+    private static func sized(_ own: [IRProperty], _ inherited: [IRProperty]) -> [IRProperty] {
+        let around = inherited.last { $0.type == "FontSize" }?.data["px"]?.doubleValue ?? 16
+        return own.map { property in
+            guard property.type == "FontSize",
+                  let px = DynamicValueResolver.resolveFontSizeWire(property.data, inheritedFontSizePx: around) else { return property }
+            return IRProperty(type: "FontSize", data: .object(["px": .double(px)]))
+        }
     }
 
     /// A table in the cell: its columns side by side with their gaps, or its declared width when that is more.
@@ -107,8 +130,20 @@ struct TableCellExtents {
         return DocumentImageRegistry.shared.resolve(box.meta?.attrs?.src)?.intrinsicWidthPx
     }
 
+    /// The one-line width of an image sized by percentage (`width: 100%`, `max-width: 100%`).
+    private func yieldingImageWidth(_ box: IRComponent) -> Double? {
+        guard ReplacedImageContent.isCandidate(box),
+              box.properties.contains(where: { ["Width", "MaxWidth"].contains($0.type) && TableSpanGrid.isPercentage($0) }),
+              let image = DocumentImageRegistry.shared.resolve(box.meta?.attrs?.src) else { return nil }
+        let width = ValueExtractors.extractPx(box.properties.last { $0.type == "Width" }?.data).map(Double.init)
+        return width ?? image.intrinsicWidthPx
+    }
+
     /// The content box: one paragraph, or lines and blocks.
-    private func content(_ box: IRComponent, properties: [IRProperty]) -> Want? {
+    private func content(_ whole: IRComponent, properties: [IRProperty]) -> Want? {
+        // Wave 60: generated text is part of the element's own.
+        let box = Self.withGeneratedText(whole)
+        if Self.itemDisplays.contains(keyword(box.properties, "Display")) { return items(box, properties: properties) }
         guard ["", "BLOCK", "INLINE", "INLINE_BLOCK", "TABLE_CELL", "FLOW_ROOT", "LIST_ITEM"].contains(keyword(box.properties, "Display")),
               box.pseudos == nil, !Self.replaced.contains(box.meta?.sourceTag ?? ""),
               !box.properties.contains(where: { $0.type == "ColumnCount" || $0.type == "ColumnWidth" }) else { return nil }
@@ -121,14 +156,23 @@ struct TableCellExtents {
                                          containerProperties: properties, containerLang: box.meta?.lang) {
             return text(flow.text, flow.spans, properties, box.meta?.lang)
         }
+        // Wave 60: a line with boxes on it, or with members only the lenient fold takes (LineFold).
+        if let line = LineFold.fold(box, children: kids, properties: properties, font: .asked, measure: { child, inherited, _ in
+            LineAtom.Box(width: CGFloat(of(child, inherited: inherited)?.line ?? 0), up: 1, down: 0)
+        }), !line.items.contains(where: { $0.box.width <= 0 }) {
+            return text(line.text, line.spans, properties, box.meta?.lang)
+        }
         guard let own else { return nil }
         // Text beside boxes that is no paragraph stands on lines of its own here.
         var out = own
         var line = 0.0
+        // Wave 60: the floats stand beside each other and beside the longest line.
+        var floats = 0.0
         let handed = InheritedText.inheritable(from: properties)
         for kid in kids {
             guard let want = of(kid, inherited: handed) else { return nil }
             out.least = max(out.least, want.least)
+            if MarginCollapse.childIsFloated(kid) { floats += want.line; continue }
             let display = keyword(kid.properties, "Display")
             let atom = display.isEmpty && Self.replaced.contains(kid.meta?.sourceTag ?? "") && kid.meta?.sourceTag != "hr"
             let inline = InlineTagShrinkToFit.isInlineLevel(kid) || display == "INLINE_BLOCK" || atom
@@ -137,6 +181,7 @@ struct TableCellExtents {
             // White space behind an inline box is one space on its line.
             if inline, kid.meta?.role == "ws-after" { line += text(" ", nil, properties, nil)?.line ?? 0 }
         }
+        out.line += floats
         return out
     }
 
@@ -144,7 +189,7 @@ struct TableCellExtents {
     private static let replaced: Set<String> = ["img", "svg", "canvas", "video", "iframe", "object", "embed", "input",
                                                 "button", "select", "textarea", "meter", "progress", "hr", "math"]
 
-    private func keyword(_ properties: [IRProperty], _ type: String) -> String {
+    func keyword(_ properties: [IRProperty], _ type: String) -> String {
         ValueExtractors.normalize(ValueExtractors.extractKeyword(properties.last(where: { $0.type == type })?.data))
     }
 

@@ -40,6 +40,14 @@ object BackgroundExpander : ShorthandExpander {
         "border-box", "padding-box", "content-box"
     )
 
+    /** What a layer of several has where it says nothing (the initial values of css-backgrounds-3 §2). */
+    private val LAYER_INITIALS = listOf(
+        "background-position" to "0% 0%",
+        "background-repeat" to "repeat",
+        "background-size" to "auto",
+        "background-attachment" to "scroll",
+    )
+
     override fun expand(value: String): Map<String, String> {
         val trimmed = value.trim()
 
@@ -178,31 +186,19 @@ object BackgroundExpander : ShorthandExpander {
         val layers = TokenizationUtils.splitByTopLevelComma(value)
 
         if (layers.size > 1) {
-            // Multiple backgrounds - extract just the images from each layer
-            val images = mutableListOf<String>()
-            val positions = mutableListOf<String>()
-            val repeats = mutableListOf<String>()
-            val sizes = mutableListOf<String>()
-
-            // The lists are matched to the images by their place (css-backgrounds-3 §2.1), so a layer
-            // that says nothing takes the initial value; without it `url(a) no-repeat, url(b)`
-            // stopped the second image from repeating too. A position list stays as it is: every
-            // runtime reads its first entry only.
-            val parsed = layers.map { parseSingleLayerBackground(it) }
-            val anyRepeat = parsed.any { "background-repeat" in it }
-            val anySize = parsed.any { "background-size" in it }
-            for (layerResult in parsed) {
-                layerResult["background-image"]?.let { images.add(it) }
-                layerResult["background-position"]?.let { positions.add(it) }
-                if ("background-image" !in layerResult) continue          // the colour alone
-                if (anyRepeat) repeats.add(layerResult["background-repeat"] ?: "repeat")
-                if (anySize) sizes.add(layerResult["background-size"] ?: "auto")
+            // The lists are matched to the images by their place (css-backgrounds-3 §2.1), and a shorter list
+            // starts again, so a layer that says nothing takes the initial value: without it
+            // `url(a) no-repeat 10px 10px, url(b)` moved the second image and kept it from repeating, too.
+            val parsed = keepingLastClip(layers.map { parseSingleLayerBackground(it) })
+            val painted = parsed.filter { "background-image" in it }     // the colour alone is no layer
+            if (painted.isNotEmpty()) {
+                result["background-image"] = painted.joinToString(", ") { it.getValue("background-image") }
             }
-
-            if (images.isNotEmpty()) result["background-image"] = images.joinToString(", ")
-            if (positions.isNotEmpty()) result["background-position"] = positions.joinToString(", ")
-            if (repeats.isNotEmpty()) result["background-repeat"] = repeats.joinToString(", ")
-            if (sizes.isNotEmpty()) result["background-size"] = sizes.joinToString(", ")
+            for ((property, initial) in LAYER_INITIALS) {
+                if (painted.none { property in it }) continue            // no layer names it: the shorthand resets it
+                result[property] = painted.joinToString(", ") { it[property] ?: initial }
+            }
+            result += boxLists(painted)
             // Only the last layer may hold a colour (§2.10); it lies under all images.
             parsed.last()["background-color"]?.let { result["background-color"] = it }
 
@@ -211,6 +207,31 @@ object BackgroundExpander : ShorthandExpander {
 
         // Single background - delegate to single layer parser
         return parseSingleLayerBackground(value)
+    }
+
+    /**
+     * The box words of several layers as `background-origin` and `background-clip` lists (css-backgrounds-3 §2.10:
+     * one word sets both, of two the first is the origin); empty when no layer has one. The usual gradient border is
+     * `linear-gradient(#fff,#fff) padding-box, linear-gradient(…) border-box`: without the lists it showed nothing.
+     */
+    private fun boxLists(layers: List<Map<String, String>>): Map<String, String> {
+        if (layers.none { "background-origin" in it || "background-clip" in it }) return emptyMap()
+        return mapOf(
+            "background-origin" to layers.joinToString(", ") { it["background-origin"] ?: "padding-box" },
+            "background-clip" to layers.joinToString(", ") { it["background-clip"] ?: "border-box" },
+        )
+    }
+
+    /**
+     * The colour is cut by the clip of the last layer (§2.4), and a last layer that holds the colour alone is not in the
+     * lists. Where its clip is not that of the layer above, it stays in them as the image `none`.
+     */
+    private fun keepingLastClip(layers: List<Map<String, String>>): List<Map<String, String>> {
+        val last = layers.last()
+        val above = layers.lastOrNull { "background-image" in it } ?: return layers
+        fun clipOf(layer: Map<String, String>) = layer["background-clip"] ?: "border-box"
+        if ("background-image" in last || clipOf(last) == clipOf(above)) return layers
+        return layers.dropLast(1) + (last + ("background-image" to "none"))
     }
 
     /**
@@ -251,6 +272,9 @@ object BackgroundExpander : ShorthandExpander {
                     if (origin == null) origin = token
                     else clip = token
                 }
+
+                // `text` names a painting area only (css-backgrounds-4 §2.4), never the origin.
+                lower == "text" -> clip = token
 
                 // Position keywords or values
                 lower in positionKeywords || isLengthOrPercent(token) -> {

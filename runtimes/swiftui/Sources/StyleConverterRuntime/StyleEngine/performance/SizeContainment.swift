@@ -26,8 +26,7 @@
 //  Byte-parallel twin of Kotlin performance/SizeContainment.kt.
 //
 //  Deliberately NOT handled here, so those boxes keep their old behaviour:
-//   - `contain-intrinsic-*` with `size`, and `aspect-ratio` — both give a
-//     contained box a size other than 0 (css-sizing-4 §5.1, §4);
+//   - `aspect-ratio`, which gives a contained box a size of its own (css-sizing-4 §4);
 //   - the line breaks of inline-size-contained TEXT: the content is measured
 //     with the room it had before, not re-broken at the contained width;
 //   - an INHERITED vertical writing mode: only the box's own is read;
@@ -47,12 +46,6 @@ enum SizeContainment {
         var heightPx: CGFloat = 0
     }
 
-    /// Properties that give a contained box a non-zero automatic size.
-    private static let sizeGivingTypes: Set<String> = [
-        "ContainIntrinsicSize", "ContainIntrinsicWidth", "ContainIntrinsicHeight",
-        "ContainIntrinsicInlineSize", "ContainIntrinsicBlockSize", "AspectRatio",
-    ]
-
     /// The atomic inline-level displays, which CSS 2.1 §10.3.9 shrinks to fit.
     private static let atomicInline: Set<String> = ["INLINE_BLOCK", "INLINE_FLEX", "INLINE_GRID"]
 
@@ -67,21 +60,49 @@ enum SizeContainment {
     static func axes(of component: IRComponent) -> Axes? {
         // Cheap exit first: almost no component declares `contain`. One owner
         // for reading the wire shape of the keyword list.
-        guard let keywords = RootPseudo.containKeywords(of: component)?.map({ $0.uppercased() })
-        else { return nil }
+        let skipped = SkippedContent.skips(component)
+        let keywords = (RootPseudo.containKeywords(of: component) ?? []).map { $0.uppercased() }
+        guard skipped || !keywords.isEmpty else { return nil }
         // `strict` is size + layout + paint + style (§2). `size` already covers
         // the inline axis, so the narrower token is asked second.
-        guard keywords.contains("SIZE") || keywords.contains("STRICT") else {
+        guard skipped || keywords.contains("SIZE") || keywords.contains("STRICT") else {
             let inline = keywords.contains { $0.replacingOccurrences(of: "-", with: "_") == "INLINE_SIZE" }
             return inline ? inlineAxis(of: component) : nil
         }
         let hasContent = !(component.text ?? "").isEmpty || !(component.children ?? []).isEmpty
         let props = component.properties
-        guard hasContent, !props.contains(where: { sizeGivingTypes.contains($0.type) }) else { return nil }
+        // The ratio of the box answers for its automatic size.
+        guard !props.contains(where: { $0.type == "AspectRatio" }) else { return nil }
+        // Wave 60: css-sizing-4 §5.2, the size its content is taken to have.
+        let told = intrinsic(props)
+        guard hasContent || told != .zero else { return nil }
         // A definite axis is sized by its declaration, not by its content.
         let height = !isDefinite(props, ["Height", "BlockSize"])
         let width = !isDefinite(props, ["Width", "InlineSize"]) && shrinksToFit(props)
-        return width || height ? Axes(width: width, height: height) : nil
+        return width || height ? Axes(width: width, height: height, widthPx: told.width, heightPx: told.height) : nil
+    }
+
+    /// `contain-intrinsic-*` in css px, 0 without one. `auto <length>` is the length: nothing was drawn before.
+    static func intrinsic(_ props: [IRProperty]) -> CGSize {
+        func px(_ data: IRValue?) -> CGFloat {
+            guard let data else { return 0 }
+            return ValueExtractors.extractPx(data) ?? data["length"].flatMap { ValueExtractors.extractPx($0) } ?? 0
+        }
+        let vertical = !["", "HORIZONTAL_TB"].contains(keyword(props, ["WritingMode"]))
+        var size = CGSize.zero
+        for p in props {
+            switch p.type {
+            case "ContainIntrinsicSize":
+                let across = p.data["width"] ?? p.data
+                size = CGSize(width: px(across), height: px(p.data["height"] ?? across))
+            case "ContainIntrinsicWidth": size.width = px(p.data)
+            case "ContainIntrinsicHeight": size.height = px(p.data)
+            case "ContainIntrinsicInlineSize": if vertical { size.height = px(p.data) } else { size.width = px(p.data) }
+            case "ContainIntrinsicBlockSize": if vertical { size.width = px(p.data) } else { size.height = px(p.data) }
+            default: break
+            }
+        }
+        return size
     }
 
     /// css-contain-3 §2.2 — the one axis `contain: inline-size` contains.

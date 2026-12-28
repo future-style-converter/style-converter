@@ -30,11 +30,22 @@ object PositionAreaPropertyParser : PropertyParser {
             return PositionAreaProperty(raw, raw)
         }
 
-        val row = parseAreaValue(parts[0])
-        val column = if (parts.size > 1) parseAreaValue(parts[1]) else row
-
-        return PositionAreaProperty(row, column)
+        if (parts.size > 1) {
+            // `right bottom` is `bottom right`: a word that names a column may stand first (css-anchor-position-1 §3.1.1).
+            val swapped = COLUMN.matches(parts[0]) || ROW.matches(parts[1])
+            return PositionAreaProperty(parseAreaValue(parts[if (swapped) 1 else 0]), parseAreaValue(parts[if (swapped) 0 else 1]))
+        }
+        // One word: a side of one axis takes the whole of the other (`bottom` is `bottom span-all`); a word that
+        // belongs to no axis (`center`, `start`, `span-all`, `none`) stands for both.
+        val one = parseAreaValue(parts[0])
+        return PositionAreaProperty(
+            if (COLUMN.matches(parts[0])) PositionAreaValue.SpanAll else one,
+            if (ROW.matches(parts[0])) PositionAreaValue.SpanAll else one
+        )
     }
+
+    private val ROW = Regex("(?:span-)?(?:top|bottom|(?:self-)?(?:y|block)-(?:self-)?(?:start|end))")
+    private val COLUMN = Regex("(?:span-)?(?:left|right|(?:self-)?(?:x|inline)-(?:self-)?(?:start|end))")
 
     private fun parseAreaValue(s: String): PositionAreaValue {
         return when (s) {

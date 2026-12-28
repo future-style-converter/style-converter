@@ -86,10 +86,9 @@ final class ComposedIcbClipTests: XCTestCase {
     }
 
     func testShapeHonoursTheFrameArgument() {
-        // The Shape reads its `frame` — the harness must pass
-        // ComposedCaptureCanvas.padding (= canvasFramePx). A different frame
-        // moves the band, so the harness source pin
-        // (apps/ios-harness ComposedCanvasIcbClipTests) checks the argument.
+        // The Shape reads its `frame` — the page canvas must pass its
+        // geometry's (= canvasFramePx in the pictures). A different frame
+        // moves the band, so ComposedCanvasIcbClipTests checks the argument.
         let rect = WPTCanvas.IcbClipBand(frame: 56)
             .path(in: CGRect(x: 0, y: 0, width: 390, height: 600)).boundingRect
         XCTAssertEqual(rect.minX, 56)

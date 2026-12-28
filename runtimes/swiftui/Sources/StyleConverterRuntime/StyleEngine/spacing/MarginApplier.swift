@@ -29,6 +29,8 @@ struct MarginApplier: ViewModifier {
     // Wave-18 lane 2 — WPT capture flag (existing env key, additive read):
     // selects the containing-block percent basis for margin-% below.
     @Environment(\.wptCaptureMode) private var wptCaptureMode
+    /// Wave 60: `margin-left` is physical, `.padding`, `.offset` and `.frame` follow the direction around the box.
+    @Environment(\.layoutDirection) private var around
 
     func body(content: Content) -> some View {
         // Short-circuit when there's nothing to apply — zero overhead on
@@ -37,14 +39,15 @@ struct MarginApplier: ViewModifier {
 
         // Resolve each side. `isPadding:false` preserves sign + `.auto`.
         let t = SpacingResolver.resolve(cfg.top, ctx: context, isPadding: false)
-        let r = SpacingResolver.resolve(cfg.right, ctx: context, isPadding: false)
+        let turned = around == .rightToLeft
+        let r = SpacingResolver.resolve(turned ? cfg.left : cfg.right, ctx: context, isPadding: false)
         let b = SpacingResolver.resolve(cfg.bottom, ctx: context, isPadding: false)
-        let l = SpacingResolver.resolve(cfg.left, ctx: context, isPadding: false)
+        let l = SpacingResolver.resolve(turned ? cfg.right : cfg.left, ctx: context, isPadding: false)
 
         // If any side is a percent we need parent width — GeometryReader it.
         let needsGeo = isPercent(t) || isPercent(r) || isPercent(b) || isPercent(l)
         // Pull auto flags once; applier will branch on them.
-        let hAuto = cfg.horizontalAutoAlignment
+        let hAuto = turned ? cfg.horizontalAutoAlignment.mirrored : cfg.horizontalAutoAlignment
         let vAuto = cfg.verticalAutoAlignment
 
         if needsGeo {
@@ -123,7 +126,11 @@ struct MarginApplier: ViewModifier {
         let pullBottom = min(0, bpx)
         // Net horizontal pull: negative left pulls left, negative right pulls
         // right; the footprint keeps its width.
-        let pullX = min(0, lpx) - min(0, rpx)
+        // Wave 60: a full-bleed box (`margin: 0 -12px`) keeps its place in the parent and sticks out on
+        // both sides (CSS 2.1 §8.3); the two pulls below would cancel each other out.
+        // A box pulled on its right side alone does not move at all.
+        let bleeds = wptCaptureMode && rpx < 0
+        let pullX = bleeds ? 0 : min(0, lpx) - min(0, rpx)
         // Skip the `.offset` modifier entirely when all margins are ≥ 0.
         let hasPull = pullX != 0
 
@@ -137,7 +144,7 @@ struct MarginApplier: ViewModifier {
             // Negative-margin pulls. Omitted when unused so we don't trigger an
             // extra layout pass for the 95% of components that have
             // non-negative margins.
-            .modifier(BlockPullIf(top: pullTop, bottom: pullBottom))
+            .modifier(BlockPullIf(top: pullTop, bottom: pullBottom, sides: bleeds ? (min(0, lpx), rpx) : (0, 0)))
             .modifier(OffsetIf(dx: pullX, dy: 0, active: hasPull))
             // `margin: auto` → horizontal alignment inside parent's width.
             .modifier(HAutoFrameModifier(mode: hAuto))
@@ -169,9 +176,10 @@ struct MarginApplier: ViewModifier {
 private struct BlockPullIf: ViewModifier {
     let top: CGFloat
     let bottom: CGFloat
+    let sides: (left: CGFloat, right: CGFloat)
     func body(content: Content) -> some View {
-        if top == 0 && bottom == 0 { content } else {
-            content.padding(EdgeInsets(top: top, leading: 0, bottom: bottom, trailing: 0))
+        if top == 0 && bottom == 0 && sides == (0, 0) { content } else {
+            content.padding(EdgeInsets(top: top, leading: sides.left, bottom: bottom, trailing: sides.right))
         }
     }
 }

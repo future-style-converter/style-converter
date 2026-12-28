@@ -30,7 +30,7 @@ test('the declarations reach every paragraph, an own one wins, and <pre> keeps i
   assert.equal(p.properties['overflow-wrap'], 'anywhere');
   assert.equal(own.properties['text-transform'], 'none');
   assert.equal(own.properties['overflow-wrap'], undefined);   // `word-wrap` is its older name
-  assert.equal(pre.properties['white-space'], undefined);
+  assert.equal(pre.properties['white-space'], 'pre');         // the browser's own rule, written out since wave 60
 });
 
 test('the bold words of loose text are bold, alone and on a line with an element', () => {

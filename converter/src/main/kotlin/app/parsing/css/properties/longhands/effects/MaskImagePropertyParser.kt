@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.effects
 
+import app.irmodels.IRPercentage
 import app.irmodels.properties.background.BackgroundImageProperty
 import app.irmodels.properties.effects.MaskImageProperty
 import app.irmodels.properties.effects.MaskImageValue
@@ -64,7 +65,7 @@ object MaskImagePropertyParser : PropertyParser {
                 image.shape?.let { MaskImageValue.GradientShape.valueOf(it.name) },
                 image.size?.let { MaskImageValue.GradientSize.valueOf(it.name) },
                 image.position?.let { MaskImageValue.Position(it.x, it.y) },
-                image.colorStops.map { mapStop(it) },
+                image.colorStops.map { stop -> image.radiusPx?.let { mapStop(stop, it) } ?: mapStop(stop) },
                 image.repeating
             )
         is BackgroundImageProperty.BackgroundImage.ConicGradient ->
@@ -83,4 +84,8 @@ object MaskImagePropertyParser : PropertyParser {
     // ColorStop twin mapping — identical field shapes on both sides.
     private fun mapStop(stop: BackgroundImageProperty.ColorStop): MaskImageValue.ColorStop =
         MaskImageValue.ColorStop(stop.color, stop.position)
+
+    // A circle with a stated radius: the place of the stop in both forms (RadialRadius.kt).
+    private fun mapStop(stop: BackgroundImageProperty.ColorStop, radiusPx: Double): MaskImageValue.ColorStop =
+        MaskImageValue.ColorStop(stop.color, stop.positionLength?.pixels?.let { IRPercentage(it * 100 / radiusPx) }, stop.positionLength)
 }

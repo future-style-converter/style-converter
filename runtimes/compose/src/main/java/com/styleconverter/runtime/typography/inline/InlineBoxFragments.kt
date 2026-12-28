@@ -18,6 +18,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.effects.backdrop.BackdropChain
 import com.styleconverter.runtime.core.types.LengthValue
+import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
 import com.styleconverter.runtime.spacing.PaddingExtractor
 import com.styleconverter.runtime.typography.HalfLeadingBaseline
@@ -90,6 +91,9 @@ class InlineBoxFragments internal constructor(
             val properties = component.properties
             if (!enabled || component._text.isNullOrEmpty() || !component.children.isNullOrEmpty()) return null
             if (!InlineTagShrinkToFit.isInlineLevel(component)) return null
+            // Wave 60 (android-absolute-badge-without-circle): an absolute `<span>` is a block (CSS 2.1 §9.7).
+            if (ValueExtractors.extractKeyword(properties.lastOrNull { it.type == "Position" }?.data)
+                    ?.uppercase() in setOf("ABSOLUTE", "FIXED")) return null
             if (properties.any { it.type in OTHER_PAINT }) return null
             val pairs = properties.map { it.type to it.data }
             val radius = BorderRadiusExtractor.extractRadiusConfig(pairs).takeIf { it.hasRadius } ?: return null

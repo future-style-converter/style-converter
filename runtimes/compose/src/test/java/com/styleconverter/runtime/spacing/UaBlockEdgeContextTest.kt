@@ -80,10 +80,13 @@ class UaBlockEdgeContextTest {
     @Test
     fun `an empty list and a list without markers still collapse through`() {
         // No marker, no generated text: nothing separates the list's margins,
-        // which the pairwise fold cannot express, so the bail stays.
+        // which the pairwise fold cannot express. Since wave 60 both leave the container,
+        // one at each edge: 32px as before, where the browser has 16.
         val none = markersOnly.replace(Regex(""","markerText":"[A-C]\.""""), "")
             .replace("\"foo\"", "\"NONE\"")
-        assertNull(rootPlan(none).plan)
+        val plan = requireNotNull(rootPlan(none).plan)
+        assertEquals(listOf(CollapsedMargin(0f, 0f)), plan.perChild)
+        assertEquals(listOf(16f, 16f), listOf(plan.hoistTopPx, plan.hoistBottomPx))
     }
 
     /** css-lists/counter-reset-reversed-siblings-003: `div > [div > div, div]`, all text in ::before. */
@@ -105,7 +108,10 @@ class UaBlockEdgeContextTest {
         // A generated box out of the flow is no line: the first box may be empty.
         for (css in listOf(""""position":"absolute"""", """"float":"left"""", """"display":"none"""")) {
             val out = p.replace(""""content":"\"4\""""", """"content":"\"4\"",$css""")
-            assertEquals(css, "nested-hoist chain", rootPlan(out).fallbackReason)
+            // Wave 60: not proved empty, so the paragraph's margin stays below it.
+            val made = requireNotNull(rootPlan(out).plan)
+            assertEquals(css, listOf(CollapsedMargin(0f, 0f), CollapsedMargin(16f, 0f)), made.perChild)
+            assertEquals(css, 0f, made.hoistTopPx, 0f)
         }
     }
 

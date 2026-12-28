@@ -160,6 +160,8 @@ object UAWidgetsGeometry {
         val labelInk: Long = BLACK,
         val labelBand: Long? = null,
         val field: Field = Field.TEXT,
+        /** Drawn in the colours of a dark scheme (DarkControls). */
+        val dark: Boolean = false,
     )
 
     /** Intrinsic border-box size — the component box the mount hook sizes

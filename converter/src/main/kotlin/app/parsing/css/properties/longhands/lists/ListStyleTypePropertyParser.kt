@@ -88,7 +88,7 @@ object ListStyleTypePropertyParser : PropertyParser {
 
         // Extract symbols (quoted strings)
         val symbols = tokens.drop(symbolStart).map { token ->
-            token.removeSurrounding("\"").removeSurrounding("'")
+            CssStringParser.valueOf(token)
         }
 
         if (symbols.isEmpty()) return null

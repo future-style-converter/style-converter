@@ -61,6 +61,14 @@ struct CSSGridLayout: Layout {
     /// distinct axis from the per-item justifyItems default above). nil =
     /// unset → the adapter folds it to start.
     var justifyContent: AlignmentKeyword? = nil
+    /// Wave 60: the same for the rows, in a grid with a height of its own (css-align-3 §5.1); nil otherwise.
+    var alignContent: AlignmentKeyword? = nil
+    /// Wave 60: the `auto` rows share out what a height of its own leaves over (css-grid-1 §11.8).
+    var stretchesRows = false
+    /// Wave 60: the box has a height of its own; without one the proposal says nothing.
+    var ownHeight = true
+    /// Wave 60: its least height, which is its height when the rows are lower (LeastSize).
+    var leastHeight: CGFloat? = nil
     // Wave-19 RC-A2 note: there is deliberately NO `rtl` input here.
     // `direction: rtl` reaches this Layout as the ambient SwiftUI
     // layoutDirection environment (TypographyApplier sets it from the
@@ -113,7 +121,7 @@ struct CSSGridLayout: Layout {
 
     /// Shared geometry solver for both protocol methods: places every
     /// subview, returning cell rects + total size + per-item alignment.
-    private func solve(proposalWidth: CGFloat?,
+    private func solve(proposalWidth: CGFloat?, proposalHeight: CGFloat? = nil,
                        subviews: Subviews) -> (size: CGSize, frames: [CGRect], items: [CGSize],
                                                justify: [GridItemAlign], align: [GridItemAlign]) {
         // Intrinsic (ideal) size per item — the min-floor frame inside
@@ -141,10 +149,17 @@ struct CSSGridLayout: Layout {
                                                    columnGap: columnGap,
                                                    maxContent: maxContent)
         // Row heights from template/auto-rows/content.
-        let rowHts = GridTrackMath.rowHeights(template: rowTemplate,
+        let plainRows = GridTrackMath.rowHeights(template: rowTemplate,
                                               autoRows: autoRows,
                                               rowCount: rowCount,
                                               items: zip(cells, sizes).map { ($0, $1.height) })
+        let given = ownHeight ? proposalHeight.flatMap { $0.isFinite ? $0 : nil } : nil
+        let natural = plainRows.reduce(0, +) + rowGap * CGFloat(max(0, rowCount - 1))
+        let height = LeastSize.room(leastHeight, content: given ?? natural) ?? given
+        // Flexible rows take the free room first, whatever `align-content` says.
+        let flexed = GridFlexRows.grown(plainRows, template: rowTemplate, gap: rowGap, height: height)
+        let rowHts = !stretchesRows || flexed != nil ? flexed ?? plainRows : GridTrackMath.stretched(
+            plainRows, template: rowTemplate, autoRows: autoRows, gap: rowGap, height: height)
         // Prefix offsets for columns and rows (gap between tracks).
         var colX: [CGFloat] = [0]
         for w in colWidths { colX.append(colX.last! + w + columnGap) }
@@ -187,6 +202,13 @@ struct CSSGridLayout: Layout {
             contentExtent: Double(extent),
             justify: GridContentDistribution.justify(of: justifyContent),
             rtl: false)
+        // Wave 60: `align-content` places the group of rows in the definite height.
+        let definiteH: CGFloat? = alignContent == nil ? nil : height
+        let rowOrigins = definiteH.map {
+            GridContentDistribution.trackOrigins(trackWidths: rowHts.map(Double.init), gap: Double(rowGap),
+                                                 contentExtent: Double($0),
+                                                 justify: GridContentDistribution.justify(of: alignContent), rtl: false)
+        }
         // Cell rectangle per item (span-aware: width spans cover the
         // inner gaps too).
         let frames: [CGRect] = cells.map { cell in
@@ -206,7 +228,8 @@ struct CSSGridLayout: Layout {
             let rEnd = min(cell.row + cell.rowSpan, rowCount)
             let y = rowY[r]
             let h = max(0, rowY[rEnd] - rowGap - y)
-            return CGRect(x: x, y: y, width: w, height: h)
+            let shifted = rowOrigins.flatMap { r < $0.count ? CGFloat($0[r]) : nil } ?? y
+            return CGRect(x: x, y: shifted, width: w, height: h)
         }
         // Wave-19: a DEFINITE grid reports the definite content width, not
         // the track footprint — the outer SizeApplier .frame then has zero
@@ -217,7 +240,7 @@ struct CSSGridLayout: Layout {
         // frame anchored the smaller box at the same top-leading corner).
         // Indefinite grids keep the footprint hug byte-for-byte (and an
         // infinite probe reports the footprint, never infinity).
-        return (CGSize(width: definiteW ?? totalW, height: totalH),
+        return (CGSize(width: definiteW ?? totalW, height: definiteH ?? totalH),
                 frames, sizes, justify, align)
     }
 
@@ -225,14 +248,14 @@ struct CSSGridLayout: Layout {
     /// definite proposal width; height is always the row-track sum.
     func sizeThatFits(proposal: ProposedViewSize,
                       subviews: Subviews, cache: inout ()) -> CGSize {
-        let solved = solve(proposalWidth: proposal.width, subviews: subviews)
+        let solved = solve(proposalWidth: proposal.width, proposalHeight: proposal.height, subviews: subviews)
         return solved.size
     }
 
     /// Anchor each item inside its cell per the resolved alignments.
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize,
                        subviews: Subviews, cache: inout ()) {
-        let solved = solve(proposalWidth: proposal.width, subviews: subviews)
+        let solved = solve(proposalWidth: proposal.width, proposalHeight: proposal.height, subviews: subviews)
         for (i, sub) in subviews.enumerated() {
             let cell = solved.frames[i]
             let item = solved.items[i]
@@ -258,9 +281,11 @@ struct CSSGridLayout: Layout {
             // are pre-baked into the child via the gridStretchHeight
             // environment (see ComponentRenderer), so no cell-size
             // proposal is needed.
+            // Wave 60: an item that fills its row gets the height of its area (FillsLine).
+            let height = sub[FillsLineValue.self] ? max(item.height, cell.height) : item.height
             sub.place(at: CGPoint(x: bounds.minX + jx, y: bounds.minY + jy),
                       anchor: .topLeading,
-                      proposal: ProposedViewSize(item))
+                      proposal: ProposedViewSize(width: item.width, height: height))
         }
     }
 }

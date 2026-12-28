@@ -1,7 +1,7 @@
 // phrase-boxes.mjs — bold and slanted words beside a box of their sentence (wave 59).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { extractBodyTreeNested } from './extract-fixture.mjs';
+import { buildComponents, extractBodyTreeNested } from './extract-fixture.mjs';
 
 const walk = (body, styled = []) =>
   extractBodyTreeNested(`<!DOCTYPE html><body>${body}</body>`, undefined, { styledTags: new Set(styled) })[0];
@@ -31,4 +31,12 @@ test('a sentence without a box keeps one text and its ranges', () => {
 test('a page with right-to-left text keeps the folding its bake counts on', () => {
   const node = walk('<p>a right-to-left <i>space+kashida</i> sequence "<span dir=rtl>&nbsp;&#x0640;</span>", <i>not</i></p>', ['span']);
   assert.deepEqual(node.children.map((c) => c.tag), ['span']);
+});
+
+test('a <code> in a sentence is a box of its own, for its font (wave 60)', () => {
+  // "for example <code>HF-20931</code>" of one of wave 60's ordinary pages.
+  const at = (html) => Object.values(buildComponents(`<body>${html}</body>`, [], 't').components.t__0.children ?? {}).map((c) => [c._tag, c._text]);
+  assert.deepEqual(at('<p>within <strong>one day</strong>, number (for example <code>HF-20931</code>) ready.</p>'), [['strong', 'one day'], ['code', 'HF-20931']]);
+  assert.deepEqual(at('<pre>a <code>b</code></pre>'), []);
+  assert.deepEqual(at('<p>within <strong>one day</strong>.</p>'), []);
 });

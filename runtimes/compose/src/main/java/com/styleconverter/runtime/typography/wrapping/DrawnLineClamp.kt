@@ -56,6 +56,15 @@ object DrawnLineClamp {
     }
 
     /**
+     * Wave 60, round 8 — the mark ClampBox leaves on the older `-webkit-line-clamp` with `-webkit-box-orient: vertical`
+     * (css-overflow-4 §5.1): Chrome then cuts line N between any two letters.
+     */
+    internal val LETTERS = IRProperty("ClampLetters", kotlinx.serialization.json.JsonPrimitive(true))
+
+    @JvmStatic
+    fun cutsLetters(properties: List<IRProperty>): Boolean = properties.any { it.type == LETTERS.type }
+
+    /**
      * Wave 58 (lane L31) — does content of the clamped element stand behind
      * this box? Never on the wire: ClampHandoff writes `followed` on the
      * `line-clamp` it hands to the block that holds the first lines.

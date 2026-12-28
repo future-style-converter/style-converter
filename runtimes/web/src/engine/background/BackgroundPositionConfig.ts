@@ -12,6 +12,7 @@ export type AxisValue = string;
 export interface BackgroundPositionConfig {
   x?: AxisValue;                                                      // horizontal axis CSS token
   y?: AxisValue;                                                      // vertical axis CSS token
+  layers?: { x: AxisValue; y: AxisValue }[];                          // one place per image layer, where they differ
 }
 
 // IR property types recognised.

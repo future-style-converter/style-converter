@@ -17,13 +17,18 @@ final class InlineNotTransformableTests: XCTestCase {
         try JSONDecoder().decode(IRDocument.self, from: Data(doc.utf8)).components[0]
     }
 
+    /// The span: since wave 60 its line is folded, so it stands in an anonymous box beside the <p>.
+    private func span(_ box: IRComponent) throws -> IRComponent {
+        try XCTUnwrap(PageExcerpts.all(box).first { $0.meta?.sourceTag == "span" })
+    }
+
     /// The span of the document with one more declaration of its own, as wire JSON.
     private func spanWith(_ type: String, _ json: String) throws -> IRComponent {
         let added = Self.spanHead + "{\"type\":\"\(type)\",\"data\":\(json)},"
         let doc = Self.doc.replacingOccurrences(of: Self.spanHead, with: added)
         // The anchor must be in the document, or the variant would be the original.
         XCTAssertNotEqual(doc, Self.doc)
-        return try XCTUnwrap(try root(doc).children?.first)
+        return try span(root(doc))
     }
 
     /// One property from its wire JSON.
@@ -38,7 +43,7 @@ final class InlineNotTransformableTests: XCTestCase {
     }
 
     func testTheSpanLosesItsTransformAndKeepsTheRest() throws {
-        let span = try XCTUnwrap(try root().children?.first)
+        let span = try span(root())
         XCTAssertEqual(span.meta?.sourceTag, "span")
         XCTAssertEqual(kept(span), ["TransformStyle"])
         // Without the strip the list still turns the text edge-on.
@@ -56,7 +61,7 @@ final class InlineNotTransformableTests: XCTestCase {
         // A span with a display that makes a box.
         XCTAssertTrue(kept(try spanWith("Display", "\"INLINE_BLOCK\"")).contains("Transform"))
         // The same display, but from a state: only the list has it.
-        let span = try XCTUnwrap(div.children?.first)
+        let span = try span(div)
         XCTAssertTrue(kept(span, [try prop("Display", "\"INLINE_BLOCK\"")]).contains("Transform"))
         XCTAssertFalse(kept(span, [try prop("Display", "\"INLINE\"")]).contains("Transform"))
         // Blockified by itself (css-display-3 §2.7).

@@ -1,0 +1,51 @@
+{
+ "depth": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "strings": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "system-fonts": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "tags": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "sheets": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-cascade__layer-media-toggle"
+  ]
+ },
+ "small": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-view-transitions__dialog-in-top-layer-during-transition-old"
+  ]
+ },
+ "page-defaults": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-view-transitions__html-becomes-fixed",
+   "wpt__selectors__invalidation__any-link-attribute-removal"
+  ]
+ }
+}

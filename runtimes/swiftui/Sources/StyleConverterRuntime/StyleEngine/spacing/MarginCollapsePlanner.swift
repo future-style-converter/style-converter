@@ -105,6 +105,11 @@ extension MarginCollapse {
         // The full children list (pre-sort). Empty → nothing to collapse.
         let allChildren = component.children ?? []
         guard !allChildren.isEmpty else { return nil }
+        // Wave 60: on a page the plan is made pair by pair (BlockMarginRun);
+        // what follows is the plan of a document outside one, as it was.
+        if uaBlockMargins {
+            return pagePlan(component, style: style, text: textAt, inlineBlock: inlineBlock, above: above)
+        }
         // B4 — any absolutely/fixed-positioned child bails the WHOLE
         // container. A browser would skip the out-of-flow box and still
         // collapse the remaining siblings, but filtering it here would
@@ -261,5 +266,20 @@ extension MarginCollapse {
                     hoistBottomAllowed: bottomOpen,
                     breaks: textAt)
         return EmptyBlockMargins.around(plan, empty: empty)
+    }
+
+    /// The plan of a container on a page: which edges are open, then BlockMarginRun.
+    private static func pagePlan(_ component: IRComponent, style: ComponentStyle, text: Set<Int>,
+                                 inlineBlock: Bool, above: UABlockEdgeContext) -> Plan? {
+        // A formatting context of its own keeps its children's margins inside
+        // (CSS 2.1 §9.4.1, css-display-3 §2.5).
+        let flowRoot = FlowRoot.isDeclared(component.properties) || childIsFloated(component) || inlineBlock
+        // So does, here, a container whose own margin is negative or cannot be read.
+        let own = above.edges(component, enabled: true)
+        let open = !flowRoot && own != nil
+        return BlockMarginRun.plan(component, text: text, own: own ?? (0, 0),
+                                   topOpen: open && hoistAllowed(style: style, topEdge: true),
+                                   bottomOpen: open && hoistAllowed(style: style, topEdge: false),
+                                   within: above.inside(component))
     }
 }

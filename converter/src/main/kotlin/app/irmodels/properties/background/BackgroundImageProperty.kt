@@ -27,7 +27,12 @@ data class BackgroundImageProperty(
         // gradient written without one is byte-identical to the pre-wave-37 wire.
         @Serializable data class LinearGradient(val angle: IRAngle?, val colorStops: List<ColorStop>, val repeating: Boolean = false, val interp: String? = null) : BackgroundImage
         // radial-gradient() — shape/size prefix per css-images-3 §3.2.
-        @Serializable data class RadialGradient(val shape: GradientShape?, val size: GradientSize?, val position: Position?, val colorStops: List<ColorStop>, val repeating: Boolean = false, val interp: String? = null) : BackgroundImage
+        @Serializable data class RadialGradient(
+            val shape: GradientShape?, val size: GradientSize?, val position: Position?, val colorStops: List<ColorStop>,
+            val repeating: Boolean = false, val interp: String? = null,
+            /** The stated radius the px stops were made from; not on the wire (RadialRadius.kt). */
+            @kotlinx.serialization.Transient val radiusPx: Double? = null
+        ) : BackgroundImage
         // conic-gradient() — `from <angle> at <position>` per css-images-4 §3.3.
         @Serializable data class ConicGradient(val angle: IRAngle?, val position: Position?, val colorStops: List<ColorStop>, val repeating: Boolean = false, val interp: String? = null) : BackgroundImage
         // A bare `<color>` used *as an image* — only valid inside

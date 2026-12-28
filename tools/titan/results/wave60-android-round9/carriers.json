@@ -1,0 +1,70 @@
+{
+ "U29-blend-group": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U30-no-break-cell": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U31-bare-controls": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U32-depth": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U33-tables": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "css-writing-modes/direction-upright-002"
+  ],
+  "wire": []
+ },
+ "U34-gradient-frame": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U35-columns": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U36-item-margins": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U37-words": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U38-text-box": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U39-page-in-apps": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

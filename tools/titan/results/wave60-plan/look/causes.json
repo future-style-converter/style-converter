@@ -1,0 +1,1659 @@
+[
+ {
+  "id": "box-sizing-refuses-inline-line",
+  "title": "box-sizing on a word in a sentence breaks the sentence into blocks",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "interview-bold-questions",
+   "recipe-floated-photo",
+   "portfolio-masonry",
+   "api-reference",
+   "docs-getting-started",
+   "library-hebrew",
+   "restaurant-menu",
+   "blog-pull-quote-drop-cap",
+   "encyclopedia-entry-infobox",
+   "magazine-feature",
+   "pricing-plans",
+   "news-article-floated-photo",
+   "shopping-cart",
+   "event-schedule-speakers",
+   "comment-thread",
+   "faq-membership",
+   "product-page",
+   "signup-form",
+   "contact-corporate",
+   "weather-forecast"
+  ],
+  "weight": 10,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.3.1: box-sizing has no effect on an inline box, whatever its value (typed or Generic). Do first. Also step 0a of both float designs; build it once.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InertInitialValue.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InertInitialValue.kt"
+  ]
+ },
+ {
+  "id": "android-text-align-needs-declared-width",
+  "title": "Centred or right-aligned text stands left when no width is declared",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "portfolio-masonry",
+   "recipe-floated-photo",
+   "press-release-floated-logo",
+   "library-hebrew",
+   "restaurant-menu",
+   "docs-getting-started",
+   "pricing-plans",
+   "encyclopedia-entry-infobox",
+   "news-article-floated-photo",
+   "product-grid",
+   "event-schedule-speakers",
+   "club-homepage-2008",
+   "signup-form",
+   "greenfold-landing",
+   "order-confirmation-email",
+   "weather-forecast"
+  ],
+  "weight": 9,
+  "size": "small",
+  "verified": true,
+  "fix": "css-text-3 7.1, CSS 2.1 10.3.3: fill the text line in every block whose width is given by layout. Build one shared helper for 'width known by layout' first (replaces hasDefiniteSize, ComponentRenderer.kt:7340-7365).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ]
+ },
+ {
+  "id": "pseudo-without-content-makes-a-box",
+  "title": "::before / ::after without content becomes a real box",
+  "stage": "page reader",
+  "platforms": "all (seen on web; on the phones it closes other paths)",
+  "pages": [
+   "curriculum-vitae",
+   "recipe-floated-photo",
+   "api-reference",
+   "docs-getting-started",
+   "pricing-plans",
+   "blog-pull-quote-drop-cap",
+   "magazine-feature",
+   "product-grid",
+   "event-schedule-speakers",
+   "product-page",
+   "signup-form",
+   "faq-membership",
+   "greenfold-landing",
+   "property-listings"
+  ],
+  "weight": 9,
+  "size": "small",
+  "verified": true,
+  "fix": "css-content-3 section 2: content absent, none or normal generates no box; an empty string does. Do not write the bag in the reader (:11358-11381, :11914-11962); same guard in the web renderer. Phone guard is step 0b of the float designs.",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "runtimes/web/src/renderer/PseudoNodeRenderer.ts"
+  ]
+ },
+ {
+  "id": "margin-in-em-or-rem-stops-collapse",
+  "title": "One margin in em or rem switches margin collapsing off for the whole block",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "signup-form",
+   "restaurant-menu",
+   "property-listings",
+   "product-grid",
+   "pricing-plans",
+   "news-article-floated-photo",
+   "library-hebrew",
+   "interview-bold-questions",
+   "event-schedule-speakers",
+   "docs-getting-started",
+   "admin-dashboard",
+   "product-page",
+   "curriculum-vitae",
+   "greenfold-landing"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 8.3.1 works on used values: resolve em, rem and percent to px first; if a plan is still refused, keep the default margins of p and headings.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/MarginCollapse.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/MarginCollapsePlanner.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/BlockMarginCollapse.kt"
+  ]
+ },
+ {
+  "id": "custom-properties-dropped",
+  "title": "Custom properties (--x) are thrown away, var() is never replaced",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "admin-dashboard",
+   "curriculum-vitae",
+   "docs-getting-started",
+   "product-page",
+   "signup-form",
+   "greenfold-landing",
+   "property-listings",
+   "settings-screen"
+  ],
+  "weight": 10,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-variables-1: cascade and inherit custom properties per element (also from @media), replace var() with fallback and nesting before shorthands are split, body included. Places: :1437 and :6983 (not :7816, that is the @keyframes parser).",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "tools/titan/post-load-extract.mjs"
+  ]
+ },
+ {
+  "id": "radius-does-not-clip-replaced-content",
+  "title": "Pictures ignore border-radius",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "admin-dashboard",
+   "curriculum-vitae",
+   "interview-bold-questions",
+   "portfolio-masonry",
+   "recipe-floated-photo",
+   "library-hebrew",
+   "event-schedule-speakers",
+   "shopping-cart",
+   "comment-thread",
+   "greenfold-landing",
+   "property-listings"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "css-backgrounds-3 5.3: always clip replaced content to the content edge curve (radius minus border and padding), whatever overflow says.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/images/ReplacedImageContent.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/borders/radius/BorderRadiusApplier.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/images/ReplacedImageContent.kt"
+  ]
+ },
+ {
+  "id": "text-beside-floats",
+  "title": "No text beside a floated picture",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "news-article-floated-photo",
+   "club-homepage-2008",
+   "shopping-cart",
+   "comment-thread",
+   "recipe-floated-photo",
+   "blog-pull-quote-drop-cap",
+   "encyclopedia-entry-infobox",
+   "magazine-feature"
+  ],
+  "weight": 9,
+  "size": "large",
+  "verified": true,
+  "fix": "COVERED by the float designs (float-ios.md, float-android.md). CSS 2.1 9.5: shorten lines beside the float; a box with its own formatting context stands beside it.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidPlan.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidPlan.kt"
+  ]
+ },
+ {
+  "id": "styled-controls-keep-native-look",
+  "title": "Buttons and fields with author styles are drawn as grey native controls inside the styled box",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "comment-thread",
+   "product-page",
+   "signup-form",
+   "shopping-cart",
+   "product-grid",
+   "contact-corporate"
+  ],
+  "weight": 10,
+  "size": "large",
+  "verified": true,
+  "fix": "css-ui-4 7: an author background or border on a button, text field, select or textarea turns the native look off; draw an ordinary box with author font, colour and padding, label centred, value or placeholder inside. Checkbox and radio stay native. (Flexed field width is assumed part of this, not proven.)",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/UAWidgetsResolve.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/UAButtonBox.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/widgets/UAWidgetsResolve.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/widgets/UAButtonBox.kt"
+  ]
+ },
+ {
+  "id": "collapse-plan-gives-up-for-whole-block",
+  "title": "Lists, floats and nested blocks switch margin collapsing off",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "recipe-floated-photo",
+   "news-article-floated-photo",
+   "press-release-floated-logo",
+   "club-homepage-2008",
+   "shopping-cart",
+   "comment-thread",
+   "portfolio-masonry",
+   "product-page",
+   "greenfold-landing",
+   "weather-forecast",
+   "settings-screen",
+   "property-listings",
+   "faq-membership",
+   "newsletter-email",
+   "restaurant-menu",
+   "pricing-plans"
+  ],
+  "weight": 6,
+  "size": "large",
+  "verified": true,
+  "fix": "CSS 2.1 8.3.1: refuse the pair, not the block; skip floats and out-of-flow boxes, collapse list items, join nested first and last margins into one maximum. Only the float reason is covered by the float designs.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/MarginCollapsePlanner.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/BlockMarginCollapse.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ]
+ },
+ {
+  "id": "inherited-text-properties-refuse-inline-member",
+  "title": "letter-spacing, small caps, colour inherit, line-height or direction on a word break the sentence",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "club-homepage-2008",
+   "product-page",
+   "interview-bold-questions",
+   "magazine-feature",
+   "portfolio-masonry",
+   "encyclopedia-entry-infobox",
+   "restaurant-menu",
+   "library-hebrew",
+   "api-reference",
+   "docs-getting-started",
+   "event-schedule-speakers"
+  ],
+  "weight": 7,
+  "size": "medium",
+  "verified": true,
+  "fix": "CSS 2.1 9.4.2: a style never takes an inline box out of its line. Add these properties (and em padding) to the member styles; values equal to the inherited one have no effect. Shows only after box-sizing-refuses-inline-line.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InlineSpanRing.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineSpanRing.kt"
+  ]
+ },
+ {
+  "id": "named-entities-missing",
+  "title": "Named characters such as &ldquo; &rsquo; &euro; are printed as code",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "interview-bold-questions",
+   "portfolio-masonry",
+   "press-release-floated-logo",
+   "pricing-plans",
+   "news-article-floated-photo",
+   "comment-thread",
+   "greenfold-landing",
+   "order-confirmation-email"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "HTML 13.5: use the full table of named character references, longest match, including the old names without semicolon (:3415, :3465-3492).",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "android-grid-auto-width-hugs",
+  "title": "A grid without a declared width shrinks to its content",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "admin-dashboard",
+   "curriculum-vitae",
+   "weather-forecast",
+   "greenfold-landing",
+   "product-page",
+   "event-schedule-speakers"
+  ],
+  "weight": 9,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-grid-1 5.1, CSS 2.1 10.3.3: a block-level grid fills its container; fr and percent tracks share that width. Same helper as android-text-align-needs-declared-width.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt"
+  ]
+ },
+ {
+  "id": "grid-items-not-stretched",
+  "title": "Grid items keep the width of their content",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "admin-dashboard",
+   "curriculum-vitae",
+   "event-schedule-speakers",
+   "weather-forecast",
+   "greenfold-landing",
+   "product-page"
+  ],
+  "weight": 9,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-grid-1 6.2, css-align-3 6.1: an auto-size item fills its area, then takes its height at that width (also aspect-ratio). Weather temperature bars on iPhone follow from this.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/CSSGridLayout.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/GridStretchWidth.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt"
+  ]
+ },
+ {
+  "id": "android-flex-row-needs-declared-width",
+  "title": "flex-grow, flex-basis and shrinking need a declared width",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "recipe-floated-photo",
+   "docs-getting-started",
+   "restaurant-menu",
+   "signup-form",
+   "product-page",
+   "weather-forecast",
+   "contact-corporate"
+  ],
+  "weight": 8,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-flexbox-1 9.2 and 9.7: solve the line at measuring time with the incoming width (ComponentRenderer.kt:6233, 6463, 6936).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ]
+ },
+ {
+  "id": "grid-track-forms-not-read",
+  "title": "Grid columns in rem, percent, max-content, minmax() and auto-fit are dropped",
+  "stage": "both phone runtimes and web",
+  "platforms": "all",
+  "pages": [
+   "curriculum-vitae",
+   "contact-corporate",
+   "weather-forecast",
+   "product-grid",
+   "greenfold-landing"
+  ],
+  "weight": 9,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-grid-1 7.2: one track reader per runtime for every form (length units, percent, keywords, flat min/max, auto-fill/auto-fit). Three builders, one part each; after minmax-in-repeat-not-parsed.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/GridExtractor.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt",
+   "runtimes/web/src/engine/layout/grid/_grid_shared.ts"
+  ]
+ },
+ {
+  "id": "android-item-flag-leaks",
+  "title": "One flex or grid item makes all its descendants shrink",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "admin-dashboard",
+   "curriculum-vitae",
+   "recipe-floated-photo",
+   "pricing-plans"
+  ],
+  "weight": 9,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.3.3: only the item is sized by its container. Read LocalSelfAlignmentHandled once at the item and reset it for its children.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt"
+  ]
+ },
+ {
+  "id": "inherit-on-non-inherited-property",
+  "title": "inherit on box-sizing and other non-inherited properties is sent as a word",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "api-reference",
+   "event-schedule-speakers",
+   "product-grid",
+   "blog-pull-quote-drop-cap"
+  ],
+  "weight": 9,
+  "size": "small",
+  "verified": true,
+  "fix": "css-cascade-4 7.3: resolve inherit (and unset, revert) against the computed value of the parent; body takes it from html (:7151-7281).",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "table-rows-with-box-sizing-refused",
+  "title": "A table loses its common columns when rows carry box-sizing",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "encyclopedia-entry-infobox",
+   "event-schedule-speakers",
+   "api-reference",
+   "library-hebrew"
+  ],
+  "weight": 9,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 17.5: ignore every property without effect on rows and groups (isPlainTrack, isBorderBand).",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableSpanGrid.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableSpanGrid.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/CollapsedBorderConflict.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/CollapsedBorderConflict.kt"
+  ]
+ },
+ {
+  "id": "used-sizes-pinned-by-browser-pass",
+  "title": "Second reading pass in the browser writes used pixel sizes for auto sizes",
+  "stage": "page reader",
+  "platforms": "all (seen on phones)",
+  "pages": [
+   "blog-pull-quote-drop-cap",
+   "magazine-feature",
+   "settings-screen",
+   "faq-membership"
+  ],
+  "weight": 9,
+  "size": "medium",
+  "verified": true,
+  "fix": "CSS 2.1 10.2, 10.5: auto stays auto; write a size only when declared or set by a script. Also stop counting matched [attr] selectors as unsupported, so fewer pages take this pass.",
+  "files": [
+   "tools/titan/post-load-extract.mjs",
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "android-wrap-row-items-fill-line",
+  "title": "Every item of a wrapping row takes a whole line",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "portfolio-masonry",
+   "docs-getting-started",
+   "library-hebrew",
+   "property-listings",
+   "product-page"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "css-flexbox-1 4: mark items as flex items in the wrap paths too (:2806-2838, :2974); use the full wrap layout for lists that show no marker (:7064).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ]
+ },
+ {
+  "id": "lone-or-textless-inline-content-has-no-line",
+  "title": "A single button, link or picture ignores text-align; inline boxes without text are stacked",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "portfolio-masonry",
+   "faq-membership",
+   "event-schedule-speakers",
+   "shopping-cart",
+   "product-grid",
+   "comment-thread"
+  ],
+  "weight": 7,
+  "size": "medium",
+  "verified": true,
+  "fix": "CSS 2.1 9.4.2, css-text-3 7.1: one line path for all inline-level children, from one box on, placed by text-align.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/InlineAtomFlow.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/InlineRunPlan.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/InlineAtomFlow.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/InlineRunPlan.kt"
+  ]
+ },
+ {
+  "id": "block-fill-for-non-block-boxes",
+  "title": "Floats, inline-flex boxes and block pictures are stretched over the page",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "club-homepage-2008",
+   "pricing-plans",
+   "shopping-cart",
+   "newsletter-email"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.3.4, 10.3.5, 10.3.9: leave floats, inline-flex, inline-grid and replaced elements out of the block fill (ComponentRenderer.swift:1381-1412). The float part is also in float-ios.md.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ]
+ },
+ {
+  "id": "pseudo-declarations-half-understood",
+  "title": "::before / ::after with position, margin, radius or shadow are refused",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "recipe-floated-photo",
+   "settings-screen",
+   "docs-getting-started",
+   "product-page"
+  ],
+  "weight": 8,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-pseudo-4 4.1: a generated box is an ordinary child box. Converter sends typed declarations for pseudo elements; phones insert an ordinary generated child, also beside runs.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/content/PseudoBoxBridge.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/content/PseudoGeneratedBox.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/content/PseudoBucketExtractor.kt"
+  ]
+ },
+ {
+  "id": "inline-svg-content-dropped",
+  "title": "Inline <svg> pictures arrive empty",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "settings-screen",
+   "pricing-plans",
+   "greenfold-landing",
+   "property-listings",
+   "weather-forecast"
+  ],
+  "weight": 7,
+  "size": "large",
+  "verified": true,
+  "fix": "HTML 4.8.16: write the svg (use, currentColor, CSS fill and stroke resolved) as one replaced element with a data address and its size; the phones need a rasterised copy.",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "html-presentational-attributes",
+  "title": "width, height, align, valign, bgcolor and image size attributes are ignored",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "newsletter-email",
+   "order-confirmation-email",
+   "club-homepage-2008"
+  ],
+  "weight": 9,
+  "size": "medium",
+  "verified": true,
+  "fix": "HTML 15 (rendering): map them to declarations below all author rules; img width and height also give the ratio (:11039-11090, :5463-5490).",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "italic-measured-upright",
+  "title": "Italic text is measured with another face than it is drawn with",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "interview-bold-questions",
+   "news-article-floated-photo",
+   "greenfold-landing",
+   "magazine-feature",
+   "blog-pull-quote-drop-cap",
+   "restaurant-menu"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "Measure with the face that is drawn (:6795 draws, :6942 measures); slant only when the family has no italic. restaurant-menu is probable, not proven.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ]
+ },
+ {
+  "id": "object-fit-cover-spills",
+  "title": "object-fit: cover paints outside its box",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "product-grid",
+   "shopping-cart",
+   "property-listings"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "css-images-3 5.5: set the frame first, then clip (cases cover and none).",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/images/ReplacedImageContent.swift"
+  ]
+ },
+ {
+  "id": "minmax-in-repeat-not-parsed",
+  "title": "repeat(2, minmax(0, 1fr)) is kept as an unread expression",
+  "stage": "converter",
+  "platforms": "phones (web passes it through)",
+  "pages": [
+   "product-grid",
+   "greenfold-landing"
+  ],
+  "weight": 9,
+  "size": "small",
+  "verified": true,
+  "fix": "css-grid-1 7.2: match max(, min(, calc(, clamp( only as whole function names; contains(\"max(\") also hits minmax(.",
+  "files": [
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/layout/grid/GridTemplateColumnsPropertyParser.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/layout/grid/GridTemplateRowsPropertyParser.kt"
+  ]
+ },
+ {
+  "id": "pre-without-default-white-space",
+  "title": "<pre> loses its line breaks",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "api-reference",
+   "docs-getting-started"
+  ],
+  "weight": 9,
+  "size": "small",
+  "verified": true,
+  "fix": "HTML 15.3.3: pre, listing, plaintext default to white-space pre, textarea to pre-wrap, inherited; drop the first line break after <pre>; send the value too.",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "element-attributes-not-sent",
+  "title": "details[open] and textarea rows/cols do not reach the runtimes",
+  "stage": "page reader",
+  "platforms": "web (details), all (textarea)",
+  "pages": [
+   "faq-membership",
+   "comment-thread",
+   "signup-form"
+  ],
+  "weight": 7,
+  "size": "small",
+  "verified": true,
+  "fix": "HTML 4.11.1 and 15.5.16: send open, rows and cols; web passes them on, phones use rows times line height as default size.",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "runtimes/web/src/renderer/WidgetAttrs.ts"
+  ]
+ },
+ {
+  "id": "body-padding-applied-twice",
+  "title": "Body padding is added twice at top and bottom",
+  "stage": "page assembly (test apps)",
+  "platforms": "all",
+  "pages": [
+   "restaurant-menu",
+   "encyclopedia-entry-infobox",
+   "club-homepage-2008"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 8.4: one owner; take the sides the canvas used off the body box, as withCanvasOwnedBodyMargin does for margins. The page-view designs move this code but do not name the fault: repair it there.",
+  "files": [
+   "apps/web-harness/src/ui/ComposedCaptureGallery.tsx",
+   "apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift",
+   "apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt"
+  ]
+ },
+ {
+  "id": "android-auto-margin-hugs",
+  "title": "A box with margin: 0 auto shrinks to its content",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "greenfold-landing",
+   "contact-corporate"
+  ],
+  "weight": 7,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.3.3 and 10.4: fill up to max-width, then centre.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/MarginApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/BlockFillMaxWidth.kt"
+  ]
+ },
+ {
+  "id": "android-flex-column-not-stretched",
+  "title": "Items of a column flex box hug their text",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "pricing-plans",
+   "product-grid"
+  ],
+  "weight": 7,
+  "size": "small",
+  "verified": true,
+  "fix": "css-flexbox-1 9.4 step 11: stretch to the width the container was laid out with (same helper as the other declared-width entries).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/FlexCrossStretch.kt"
+  ]
+ },
+ {
+  "id": "links-in-sentence-taken-as-atom-row",
+  "title": "Two links in a sentence tear the sentence apart",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "signup-form",
+   "newsletter-email"
+  ],
+  "weight": 7,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 9.2.2: <a> is a plain inline box. When the block has runs use the text line; count <a> as an atom only in a block without text.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/InlineAtomFlow.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/InlineAtomFlow.kt"
+  ]
+ },
+ {
+  "id": "text-width-in-flex-item",
+  "title": "Text in a flex item breaks at the width of the row, not of the item",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "greenfold-landing",
+   "api-reference"
+  ],
+  "weight": 7,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-flexbox-1 9.7: hand the solved item width down as wrap width (textWrapWidth, :3367-3382). api-reference is probable, not proven.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ]
+ },
+ {
+  "id": "web-line-height-inherit-dropped",
+  "title": "line-height: inherit is dropped",
+  "stage": "web runtime",
+  "platforms": "web",
+  "pages": [
+   "comment-thread",
+   "contact-corporate",
+   "product-grid",
+   "product-page",
+   "shopping-cart",
+   "signup-form"
+  ],
+  "weight": 4,
+  "size": "small",
+  "verified": true,
+  "fix": "Pass CSS-wide keywords on, as FontSizeExtractor.ts does; check the other font properties too.",
+  "files": [
+   "runtimes/web/src/engine/typography/LineHeightExtractor.ts"
+  ]
+ },
+ {
+  "id": "shorthand-expanded-over-winning-longhand",
+  "title": "A losing shorthand overwrites a longhand that won",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "newsletter-email",
+   "product-grid"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "css-cascade-4 6: decide importance, specificity and order per longhand, after the shorthand is split (:6907, :7034, :1530).",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "android-wrap-percent-items",
+  "title": "Percent widths in a wrapping row are taken of the item content",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "contact-corporate"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "css-flexbox-1 9.2 step 3: resolve percent and px against the line before asking for content widths.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/FlexWrapLayout.kt"
+  ]
+ },
+ {
+  "id": "body-root-is-an-empty-sibling",
+  "title": "The body is sent as an empty box before its children",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "signup-form"
+  ],
+  "weight": 8,
+  "size": "medium",
+  "verified": true,
+  "fix": "CSS 2.1 9.1, 10.7: nest the children when body declares height, min-height, or display flex or grid. Decide together with body-padding-applied-twice and the page-view designs.",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "font-family-table",
+  "title": "Georgia, Menlo, Verdana, Helvetica and others are replaced by Inter",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "pricing-plans",
+   "encyclopedia-entry-infobox",
+   "blog-pull-quote-drop-cap",
+   "magazine-feature"
+  ],
+  "weight": 4,
+  "size": "small",
+  "verified": true,
+  "fix": "css-fonts-4 5.3: ask the system for each family in order. Keep the test pictures' font rule behind the capture switch.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/font/FontFamilyApplier.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/font/FontFamilyExtractor.swift"
+  ]
+ },
+ {
+  "id": "image-size-in-rem-ignored",
+  "title": "Picture sizes in rem, em or vw are ignored",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "admin-dashboard"
+  ],
+  "weight": 8,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.3.2: any declared length counts; use the resolved length. Check the Kotlin twin with the same picture.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/images/ReplacedBoxSizing.swift"
+  ]
+ },
+ {
+  "id": "multicol-order",
+  "title": "Columns are filled by height instead of in order",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "portfolio-masonry"
+  ],
+  "weight": 8,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-multicol-1 3 and 7.1: resolve border-box sizes instead of refusing box-sizing; the fallback must keep source order too.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolBoxTree.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolBoxTree.kt"
+  ]
+ },
+ {
+  "id": "heading-loses-bold-with-child",
+  "title": "A heading with a link inside is drawn thin",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "property-listings",
+   "shopping-cart"
+  ],
+  "weight": 5,
+  "size": "small",
+  "verified": true,
+  "fix": "HTML 15.3.6: always put the default weight and size on the heading; children inherit. Read tools/titan/results/wave54-ua-heading-face first.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/UAHeadingFoldGate.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/UAHeadingFoldGate.kt"
+  ]
+ },
+ {
+  "id": "android-relative-box-fills",
+  "title": "position: relative makes a box take all the space",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "admin-dashboard"
+  ],
+  "weight": 7,
+  "size": "small",
+  "verified": true,
+  "fix": "css-position-3 3.1: keep the size of the flow; only the layer for absolute children matches the parent size (:4122).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ]
+ },
+ {
+  "id": "table-cell-with-display-block",
+  "title": "<td style=\"display:block\"> is not drawn as a block",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "order-confirmation-email"
+  ],
+  "weight": 7,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 17.2.1: accept every tag whose display is block and give it an anonymous cell.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableContentsFixup.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableContentsFixup.kt"
+  ]
+ },
+ {
+  "id": "bold-lost-when-text-has-pieces",
+  "title": "<strong> loses its weight when the text also has a <br> or a kept child",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "club-homepage-2008",
+   "order-confirmation-email",
+   "library-hebrew"
+  ],
+  "weight": 4,
+  "size": "small",
+  "verified": true,
+  "fix": "Keep the element (phones can join it since wave 59) or write ranges per piece.",
+  "files": [
+   "tools/titan/phrase-runs.mjs",
+   "tools/titan/phrase-styles.mjs"
+  ]
+ },
+ {
+  "id": "android-hidden-pseudo-painted",
+  "title": "The hidden dot of a clearfix is drawn",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "club-homepage-2008"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 11.2: draw nothing for hidden generated text, keep the clearing. The clearfix height is in float-android.md, the visible dot is not.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/content/PseudoBucketExtractor.kt"
+  ]
+ },
+ {
+  "id": "android-image-percent-max-width",
+  "title": "max-width: 100% on a picture is ignored",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "encyclopedia-entry-infobox"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.4: resolve percent limits against the container (constrainedAutoContentSize).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/images/ReplacedImageContent.kt"
+  ]
+ },
+ {
+  "id": "android-relative-host-ignores-runs",
+  "title": "Text and words are out of order in a position: relative box",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "recipe-floated-photo"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 9.4.3: relative position does not change the inline layout; drop the exception at :3913.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ]
+ },
+ {
+  "id": "radius-in-rem-lost",
+  "title": "border-radius in rem or em is lost",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "pricing-plans"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "css-backgrounds-3 5.1: use the common length reader. More pages after custom-properties-dropped.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/borders/radius/BorderRadiusExtractor.swift"
+  ]
+ },
+ {
+  "id": "text-align-right-mirrored-in-rtl",
+  "title": "text-align: right becomes left in right-to-left text",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "library-hebrew"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": true,
+  "fix": "css-text-3 7.1: left and right are physical; turn them into leading or trailing with the direction of the box.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/wrapping/TextAlignExtractor.swift"
+  ]
+ },
+ {
+  "id": "small-caps-shrinks-capitals",
+  "title": "small-caps also shrinks real capitals",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "interview-bold-questions",
+   "restaurant-menu",
+   "magazine-feature"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": true,
+  "fix": "css-fonts-4 6.6: use lowercaseSmallCaps(); smallCaps() only for all-small-caps.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/font-variant/FontVariantCapsApplier.swift"
+  ]
+ },
+ {
+  "id": "android-auto-width-button-fills",
+  "title": "A button without a declared display fills the line",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "comment-thread"
+  ],
+  "weight": 5,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.3.9: take the default display of the tag (inline-block for controls) into account.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/AtomicInlineShrinkToFit.kt"
+  ]
+ },
+ {
+  "id": "android-bottom-inset",
+  "title": "bottom: 0 counts from the top when the parent has auto height",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "property-listings"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": true,
+  "fix": "css-position-3 4: place absolute children after the parent is measured.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/PositionedAncestorAnchor.kt"
+  ]
+ },
+ {
+  "id": "caption-wrapper-too-wide",
+  "title": "A table caption takes the page width, not the table width",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "encyclopedia-entry-infobox"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": true,
+  "fix": "CSS 2.1 17.4: give the wrapper the measured table width.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableCaptionWrapper.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableCaptionWrapper.kt"
+  ]
+ },
+ {
+  "id": "rounded-fieldset-refused",
+  "title": "A <fieldset> with round corners shows its legend inside",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "signup-form"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": true,
+  "fix": "HTML 15.3.13: draw the rounded border as one path with a gap for the legend.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/borders/FieldsetBox.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/borders/FieldsetBox.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/borders/FieldsetFrame.kt"
+  ]
+ },
+ {
+  "id": "state-pseudo-classes-not-matched",
+  "title": ":checked, :disabled and similar never match",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "settings-screen"
+  ],
+  "weight": 5,
+  "size": "small",
+  "verified": true,
+  "fix": "selectors-4 12: match them from the attributes in the static matcher.",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "viewport-height-from-content",
+  "title": "100vh follows the content height on the phones",
+  "stage": "page assembly (test apps)",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "signup-form"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": true,
+  "fix": "COVERED by page-ios.md and page-android.md: a real viewport height as parameter.",
+  "files": [
+   "apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift"
+  ]
+ },
+ {
+  "id": "web-del-ins-not-inline",
+  "title": "<del> and <ins> become <div>",
+  "stage": "web runtime",
+  "platforms": "web (test app)",
+  "pages": [
+   "product-grid"
+  ],
+  "weight": 5,
+  "size": "small",
+  "verified": true,
+  "fix": "HTML 15.3.4: add del and ins to TAG_ALLOWLIST, INLINE_ALLOWLISTED_TAGS and INLINE_LEVEL_SOURCE_TAGS.",
+  "files": [
+   "apps/web-harness/src/sdui/ComponentRenderer.tsx"
+  ]
+ },
+ {
+  "id": "android-percent-width-minus-own-margin",
+  "title": "A percent width is taken after the own margin is subtracted",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "news-article-floated-photo",
+   "club-homepage-2008"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": true,
+  "fix": "CSS 2.1 10.2: measure against the containing block width.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/SizingApplier.kt"
+  ]
+ },
+ {
+  "id": "lang-lost-in-re-extraction",
+  "title": "The second reading pass forgets lang and dir of <html>",
+  "stage": "page reader",
+  "platforms": "phones",
+  "pages": [
+   "magazine-feature",
+   "blog-pull-quote-drop-cap"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": true,
+  "fix": "Copy the attributes of <html> and <body> into the rebuilt page.",
+  "files": [
+   "tools/titan/post-load-extract.mjs"
+  ]
+ },
+ {
+  "id": "flex-basis-em-ignored",
+  "title": "flex-basis in em or rem is ignored",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "api-reference"
+  ],
+  "weight": 4,
+  "size": "small",
+  "verified": true,
+  "fix": "css-flexbox-1 7.2.1: use the common length reader.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/FlexboxExtractor.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/placement/ItemPlacementExtractor.kt"
+  ]
+ },
+ {
+  "id": "table-cell-text-align",
+  "title": "text-align in a table cell has no effect without a width",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "order-confirmation-email"
+  ],
+  "weight": 4,
+  "size": "small",
+  "verified": true,
+  "fix": "The line is as wide as the cell: fill inside cells laid out by the table tracks (:5213). Plain blocks are fine on iPhone.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ]
+ },
+ {
+  "id": "android-grid-auto-row-align",
+  "title": "align-items has no effect in rows of auto height",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "weather-forecast"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": true,
+  "fix": "css-align-3 6.2: offset the item inside the resolved row.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt"
+  ]
+ },
+ {
+  "id": "del-strike-lost-outside-a-line",
+  "title": "<del>, <ins>, <s> lose their line when they stand alone",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "product-grid"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": true,
+  "fix": "HTML 15.3.4: use the tag table of PhraseMember for the default style of any element.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/PhraseMember.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/PhraseMember.kt"
+  ]
+ },
+ {
+  "id": "font-shorthand-does-not-reset",
+  "title": "font: leaves style and weight of the old value",
+  "stage": "converter",
+  "platforms": "all",
+  "pages": [
+   "restaurant-menu"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": true,
+  "fix": "css-fonts-4 2.7: write style, weight, variant-caps and stretch as normal when missing.",
+  "files": [
+   "converter/src/main/kotlin/app/parsing/css/properties/shorthands/FontExpander.kt"
+  ]
+ },
+ {
+  "id": "code-font-lost-in-merged-text",
+  "title": "<code> inside a merged sentence loses its font",
+  "stage": "page reader",
+  "platforms": "all",
+  "pages": [
+   "contact-corporate"
+  ],
+  "weight": 2,
+  "size": "small",
+  "verified": true,
+  "fix": "Add font family and size to the text ranges, or keep the element.",
+  "files": [
+   "tools/titan/phrase-styles.mjs"
+  ]
+ },
+ {
+  "id": "font-smoothing-not-inherited",
+  "title": "-webkit-font-smoothing on body does not reach the text",
+  "stage": "page reader",
+  "platforms": "web",
+  "pages": [
+   "settings-screen"
+  ],
+  "weight": 2,
+  "size": "small",
+  "verified": true,
+  "fix": "Add the name to ROOT_INHERITED_TRIGGER_PROPS.",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "rtl-table-refused",
+  "title": "Right-to-left tables have no common columns",
+  "stage": "both phone runtimes",
+  "platforms": "Android (seen), iPhone by code",
+  "pages": [
+   "library-hebrew"
+  ],
+  "weight": 8,
+  "size": "medium",
+  "verified": false,
+  "fix": "The refusal is in the code, but the table in the IR has no direction of its own, so the row check may be the only stop. Repair table-rows-with-box-sizing-refused first, look again, then mirror the tracks instead of refusing.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableSpanGrid.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableSpanGrid.kt"
+  ]
+ },
+ {
+  "id": "column-flex-items-not-stretched",
+  "title": "Items of a column flex box hug their text",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "product-grid",
+   "admin-dashboard"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": false,
+  "fix": "css-flexbox-1 9.4 step 11: take the width the container was laid out with (:4417, :4610). Not proven that the width is unknown there.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ]
+ },
+ {
+  "id": "android-display-table-box-with-blocks",
+  "title": "display: table on a box with blocks inside is laid out wrong",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "encyclopedia-entry-infobox"
+  ],
+  "weight": 6,
+  "size": "medium",
+  "verified": false,
+  "fix": "CSS 2.1 17.2.1: generate the missing row and cell, shrink to fit. Trace first.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableContentsFixup.kt"
+  ]
+ },
+ {
+  "id": "float-right-in-cart-stands-left",
+  "title": "The price with float:right stands at the left",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "shopping-cart"
+  ],
+  "weight": 6,
+  "size": "small",
+  "verified": false,
+  "fix": "Not traced. Expected to go with the float designs; look again after them."
+ },
+ {
+  "id": "single-column-table-not-fitted",
+  "title": "A table with one column runs out of the page",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "newsletter-email"
+  ],
+  "weight": 6,
+  "size": "medium",
+  "verified": false,
+  "fix": "Recheck after html-presentational-attributes, then allow one column in TableSharedColumns (requires cols > 1 today).",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableSharedColumns.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableSharedColumns.kt"
+  ]
+ },
+ {
+  "id": "line-pitch-one-px-more",
+  "title": "Lines are 1px further apart",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "interview-bold-questions",
+   "recipe-floated-photo"
+  ],
+  "weight": 4,
+  "size": "small",
+  "verified": false,
+  "fix": "Guess: natural height rounded up before spacing is added. Measure on one page first.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ]
+ },
+ {
+  "id": "grown-empty-item-keeps-min-width",
+  "title": "An empty item with flex:1 paints only its least width",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "restaurant-menu"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": false,
+  "fix": "css-flexbox-1 9.7: paint the grown size. Find where the empty item is painted."
+ },
+ {
+  "id": "paragraph-measured-one-line-short",
+  "title": "A paragraph is measured with 4 lines and drawn with 5",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "product-page"
+  ],
+  "weight": 5,
+  "size": "small",
+  "verified": false,
+  "fix": "Not traced; look again after italic-measured-upright."
+ },
+ {
+  "id": "right-float-below-left-float",
+  "title": "A right float stands below the left float",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "press-release-floated-logo"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": false,
+  "fix": "CSS 2.1 9.5.1. Part of the float work (float-ios.md)."
+ },
+ {
+  "id": "text-with-inline-block-gets-no-runs",
+  "title": "Order of text and inline boxes is not written for some lines",
+  "stage": "page reader",
+  "platforms": "phones",
+  "pages": [
+   "comment-thread"
+  ],
+  "weight": 5,
+  "size": "medium",
+  "verified": false,
+  "fix": "CSS 2.1 9.4.2: write runs whenever inline boxes and text stand together; first find the rule that skips it.",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ]
+ },
+ {
+  "id": "android-drop-cap-too-low",
+  "title": "Drop caps stand 7 to 10px too low",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "blog-pull-quote-drop-cap",
+   "magazine-feature"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": false,
+  "fix": "Not traced; do with the float work (float-android.md)."
+ },
+ {
+  "id": "android-absolute-badge-without-circle",
+  "title": "The Sale badge has no red circle",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "product-grid"
+  ],
+  "weight": 4,
+  "size": "small",
+  "verified": false,
+  "fix": "Not traced; look again after minmax-in-repeat-not-parsed."
+ },
+ {
+  "id": "column-start-margin",
+  "title": "The first box of the second column keeps its top margin",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "portfolio-masonry"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": false,
+  "fix": "css-break-3 5.2: cut the margin at an unforced break; do with multicol-order. The reported line :5021 only hands a value down.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ]
+ },
+ {
+  "id": "pill-row-too-short",
+  "title": "Table rows with a pill are 41 instead of 43px high",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "admin-dashboard"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": false,
+  "fix": "Guess: a single inline-block gets no line; expected to go with lone-or-textless-inline-content-has-no-line."
+ },
+ {
+  "id": "rtl-number-ranges",
+  "title": "Number ranges are turned round in Hebrew text",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "library-hebrew"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": false,
+  "fix": "Recheck after inherited-text-properties-refuse-inline-member (direction on a word)."
+ },
+ {
+  "id": "table-column-widths-off",
+  "title": "Columns of a table stand 14px too far left",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "admin-dashboard"
+  ],
+  "weight": 3,
+  "size": "small",
+  "verified": false,
+  "fix": "Not traced; look again after custom-properties-dropped."
+ },
+ {
+  "id": "android-image-least-width",
+  "title": "A picture does not count for the least width of its column",
+  "stage": "Android runtime",
+  "platforms": "Android",
+  "pages": [
+   "order-confirmation-email"
+  ],
+  "weight": 2,
+  "size": "small",
+  "verified": false,
+  "fix": "Recheck after html-presentational-attributes."
+ },
+ {
+  "id": "button-text-weight",
+  "title": "Button text is a little too bold or thin",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "pricing-plans"
+  ],
+  "weight": 2,
+  "size": "small",
+  "verified": false,
+  "fix": "Maybe only letter shapes; low priority."
+ },
+ {
+  "id": "corner-ticks-on-one-sided-border",
+  "title": "Small ticks at the ends of a one-sided border",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "docs-getting-started"
+  ],
+  "weight": 2,
+  "size": "small",
+  "verified": false,
+  "fix": "Suspect BorderRingPlan.swift:53; trace."
+ },
+ {
+  "id": "hyphens-auto-not-done",
+  "title": "hyphens: auto does nothing",
+  "stage": "both phone runtimes",
+  "platforms": "iPhone and Android",
+  "pages": [
+   "magazine-feature"
+  ],
+  "weight": 2,
+  "size": "medium",
+  "verified": false,
+  "fix": "css-text-3 5.4; leave for later, needs lang-lost-in-re-extraction."
+ },
+ {
+  "id": "web-rows-one-px-off",
+  "title": "Rows drift by 1px",
+  "stage": "web runtime",
+  "platforms": "web",
+  "pages": [
+   "comment-thread",
+   "contact-corporate"
+  ],
+  "weight": 1,
+  "size": "small",
+  "verified": false,
+  "fix": "Not traced; ignore for now."
+ },
+ {
+  "id": "hebrew-italic-upright",
+  "title": "Hebrew italic is upright",
+  "stage": "iPhone runtime",
+  "platforms": "iPhone",
+  "pages": [
+   "library-hebrew"
+  ],
+  "weight": 1,
+  "size": "small",
+  "verified": false,
+  "fix": "css-fonts-4 2.4: slant the face when no italic exists; low priority."
+ }
+]

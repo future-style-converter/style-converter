@@ -63,8 +63,9 @@ describe('composed WPT capture', () => {
     const page = (b: ReturnType<typeof br>) =>
       renderToStaticMarkup(<ComponentRenderer node={{ component: p, children: [text('a', 'one'), b, text('c', 'two')] }} />);
     expect(page(br(inline))).toMatch(/>one<\/span><br[^>]*\/><span[^>]*>two</);
-    // Without a declared display the br stays the block it was, in every other capture.
-    expect(page(br([]))).not.toMatch(/<br/);
+    // Without a declared display too (wave 60): the lines of `<p>one<br>two</p>` are lines of the paragraph, or `widows` and
+    // a column of a stated height count none.
+    expect(page(br([]))).toMatch(/>one<\/span><br[^>]*\/><span[^>]*>two</);
   });
 
   it('keeps the marker and the text of a display:list-item div in one line (U5)', () => {
@@ -74,6 +75,13 @@ describe('composed WPT capture', () => {
       text: 'text',
     });
     expect(html(item)).toMatch(/display:list-item[^>]*>text<\/div>$/);
+  });
+
+  // wave 60: the property samples of text-overflow and empty-cells.
+  it('leaves the text bare that text-overflow cuts, and a cell without text empty', () => {
+    const cut = [{ type: 'TextOverflow', data: { type: 'ellipsis' } }] as unknown as IRComponent['properties'];
+    expect(html(comp({ properties: cut, text: 'A long line' }))).toMatch(/text-overflow:ellipsis[^>]*>A long line<\/div>$/);
+    expect(html(comp({ meta: { sourceTag: 'td' } }))).not.toMatch(/<span/);
   });
 
   it('still wraps the text of a plain block that holds nothing else', () => {

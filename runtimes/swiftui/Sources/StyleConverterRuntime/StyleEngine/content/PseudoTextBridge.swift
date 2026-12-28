@@ -62,6 +62,7 @@ enum PseudoTextBridge {
     /// by the extractor's bake — re-running it here could only disagree.
     static let inertDeclarations: Set<String> = [
         "content", "counter-increment", "counter-reset", "counter-set",
+        "box-sizing",   // wave 60: a run of text has no width or height it could change
     ]
 
     /// Box-model declarations that are SPEC-DEAD when the same bucket

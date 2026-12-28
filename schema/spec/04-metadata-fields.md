@@ -173,6 +173,12 @@ one droppable string instead of three new channels.
   reader's own placeholder colour (Chromium: `#757575`, no background). A
   reader that shows a non-empty `value` ignores all three.
 
+- **`meta.attrs` gained `rows` and `cols` in wave 60**, for `textarea`
+  alone: the size of the field in lines and characters (HTML §4.10.11),
+  as verbatim source strings. No CSS longhand says it. Absent means 2 lines
+  and 20 characters. The web renderer hands both to the real element; the
+  native runtimes decode them and keep the default size for now.
+
 ## `meta.attrs.src` — the replaced-element source (wave-36)
 
 A third *disjoint* attr lane: `img`, `embed`, `object`, `video`. These

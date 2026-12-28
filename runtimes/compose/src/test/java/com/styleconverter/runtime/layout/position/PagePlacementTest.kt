@@ -8,12 +8,12 @@ import java.io.File
 class PagePlacementTest {
 
     @Test
-    fun `the capture canvas calls the rewrites`() {
-        val path = "apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt"
+    fun `the page canvas calls the rewrites`() {
+        val path = "runtimes/compose/src/main/java/com/styleconverter/runtime/page/StylePageCanvas.kt"
         var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
         while (dir != null && !File(dir, path).exists()) dir = dir.parentFile
         val screen = File(requireNotNull(dir) { "repo root not found" }, path).readText()
-        val call = screen.substringAfter("        ComposedCaptureCanvas(\n").substringBefore("rootImagePlan")
-        assertTrue(call, call.contains("position.PagePlacement.rewrite(roots)"))
+        val call = screen.substringAfter("fun StylePageCanvas(\n").substringBefore("rootImagePlan")
+        assertTrue(call, call.contains("PagePlacement.rewrite(document.roots)"))
     }
 }

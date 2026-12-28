@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.FontNamedInstanceProperty
 import app.irmodels.properties.typography.FontNamedInstanceValue
@@ -13,7 +14,7 @@ object FontNamedInstancePropertyParser : PropertyParser {
             FontNamedInstanceValue.Auto
         } else {
             // Named instance should be a quoted string
-            val name = value.trim().removeSurrounding("\"").removeSurrounding("'")
+            val name = CssStringParser.valueOf(value)
             FontNamedInstanceValue.Named(name)
         }
 

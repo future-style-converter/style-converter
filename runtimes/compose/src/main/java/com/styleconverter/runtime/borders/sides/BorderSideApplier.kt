@@ -123,22 +123,15 @@ object BorderSideApplier {
 
             // Each side is painted with its own sideRole so groove/ridge/
             // inset/outset can shade top/bottom differently from left/right.
-            paintSide(
-                side = Side.TOP, width = topWidth,
-                style = config.top.style, color = config.top.color, zoom = usedZoom
-            )
-            paintSide(
-                side = Side.END, width = endWidth,
-                style = config.end.style, color = config.end.color, zoom = usedZoom
-            )
-            paintSide(
-                side = Side.BOTTOM, width = bottomWidth,
-                style = config.bottom.style, color = config.bottom.color, zoom = usedZoom
-            )
-            paintSide(
-                side = Side.START, width = startWidth,
-                style = config.start.style, color = config.start.color, zoom = usedZoom
-            )
+            fun side(at: Side, width: Float, own: BorderSideConfig) = paintSide(at, width, own.style, own.color, usedZoom)
+            val each = listOf(Triple(Side.TOP, topWidth, config.top), Triple(Side.END, endWidth, config.end),
+                Triple(Side.BOTTOM, bottomWidth, config.bottom), Triple(Side.START, startWidth, config.start))
+            // Wave 60: sides of different styles share the corner (MixedBorderMitre).
+            val cuts = MixedBorderMitre.cuts(config)
+            val widths = com.styleconverter.runtime.borders.radius.EdgeBands(topWidth, endWidth, bottomWidth, startWidth)
+            for ((at, width, own) in each) {
+                if (cuts.any { it }) with(MixedBorderMitre) { within(at, widths, cuts) { side(at, width, own) } } else side(at, width, own)
+            }
         }
         // Band then content through the shared drawInOrder (L6 U2), else the legacy content-then-band.
         return target.drawWithContent { if (behindContent) drawInOrder({ paintSides() }, { drawContent() }) else { drawContent(); paintSides() } }

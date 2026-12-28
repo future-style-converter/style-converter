@@ -71,8 +71,11 @@ test('css-text-decor/text-decoration-skip-spaces-001: slanted words before a <br
   assert.equal(p._textStyles, undefined);
 });
 
-test('bold words before a <br> stay in the text: the native runtimes do not join a <strong>', () => {
+test('bold words before a <br> are a <strong> of the line (wave 60: both phones join one since wave 59)', () => {
+  // From the opening hours of one of wave 60's ordinary pages: the names of the days were not bold.
   const p = first('<p>there is <strong>no red</strong>.<br>None.</p>');
-  assert.equal(p._runs.length, 3);
+  const kids = Object.values(p.children);
+  assert.deepEqual(p._runs.map((r) => r.text ?? p.children[r.child]._text ?? '|'), ['there is ', 'no red', '.', '|', 'None.']);
+  assert.deepEqual([kids[0]._tag, kids[0].properties], ['strong', {}]);
   assert.equal(p._textStyles, undefined);
 });

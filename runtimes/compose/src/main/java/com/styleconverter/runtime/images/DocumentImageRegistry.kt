@@ -171,16 +171,18 @@ object DocumentImageRegistry {
     @Volatile
     private var baseDir: File? = null
 
-    /** Decode cache for the CURRENT document, keyed by the wire `src`.
-     *
-     *  Not an optimisation so much as a correctness convenience: one support
-     *  image is routinely painted by many boxes (css-grid's abspos family
-     *  paints colors-8x16.png from 41 components), and re-decoding per box
-     *  would multiply capture time by the component count. Cleared with the
-     *  document so a stale raster can never outlive the run that delivered it.
-     *  A null VALUE is a cached DECLINE — it stops the log from repeating the
-     *  same decline once per box. */
-    private val cache = HashMap<String, DecodedImage?>()
+    /** The decoded pictures, keyed by the wire `src`: one picture is routinely painted by many boxes. Cleared with the
+     *  document's folder; pages without one share it, so it has a limit (PictureCache). */
+    private val cache = PictureCache<DecodedImage>(PictureCache.limit(Runtime.getRuntime().maxMemory())) { key, picture ->
+        4L * picture.intrinsicWidthPx * picture.intrinsicHeightPx + (if (key.startsWith("data:", ignoreCase = true)) 2L * key.length else 0L) }
+
+    /** The sources that gave no picture, with the state of the file then ([stamp]). One that has a file now, or another
+     *  file, is tried again; any other is not, and is logged once. */
+    private val missed = HashMap<String, Long>()
+
+    /** When the file of [src] was written: 0 without a file; a `data:` source never changes. */
+    private fun stamp(src: String): Long =
+        if (src.startsWith("data:", ignoreCase = true)) 0L else baseDir?.let { File(it, src).lastModified() } ?: 0L
 
     /** Outcome of the current document's resolutions. Exposed so the harness
      *  can log a per-document line and a test can assert delivery without
@@ -215,6 +217,7 @@ object DocumentImageRegistry {
     fun configure(dir: File?) {
         baseDir = dir
         cache.clear()
+        missed.clear()
         lastReport = Report()
     }
 
@@ -234,14 +237,13 @@ object DocumentImageRegistry {
     fun resolve(src: String?): DecodedImage? {
         val key = src?.trim().orEmpty()
         if (key.isEmpty()) return null
-        // Cached, including cached declines (a null VALUE) — `containsKey`
-        // rather than `get() ?: decode` so a decline is not re-attempted (and
-        // re-logged) once per painting box.
-        if (cache.containsKey(key)) return cache[key]
+        cache[key]?.let { return it }
+        val before = missed[key]
+        if (before != null && before == stamp(key)) return null
         // The ratio flag comes from the NAME, the one thing the decode cannot
         // see, so it is set here where the name still is.
         val decoded = decodeSource(key)?.copy(hasIntrinsicRatio = !isRatiolessPreRaster(key))
-        cache[key] = decoded
+        if (decoded != null) { cache[key] = decoded; missed.remove(key) } else missed[key] = stamp(key)
         val preRaster = decoded != null && isHostPreRaster(key)
         // `decoded != null` is repeated so the compiler smart-casts it inside
         // the block (a Boolean computed one line up carries no such proof).
@@ -265,7 +267,7 @@ object DocumentImageRegistry {
         lastReport = Report(
             requested = r.requested + 1,
             decoded = r.decoded + (if (decoded != null) 1 else 0),
-            declined = if (decoded == null) r.declined + key else r.declined,
+            declined = if (decoded == null) (r.declined - key) + key else r.declined - key,
             preRastered = r.preRastered + (if (preRaster) 1 else 0),
         )
         return decoded
@@ -327,9 +329,13 @@ object DocumentImageRegistry {
         }
         val meta = src.substring(5, comma)
         val payload = src.substring(comma + 1)
-        // Only base64 is decoded: a percent-encoded data: URI is text (the
-        // corpus uses it for SVG, which this platform cannot rasterise anyway),
-        // so declining says the true thing instead of half-decoding.
+        // A percent-encoded URI is mostly text (SVG, which this platform cannot
+        // rasterise): declining says the true thing instead of half-decoding. Wave 60,
+        // round 3: a raster picture may be written so too, and DataUri reads its bytes.
+        if (Regex("image/(png|jpe?g|gif|webp)", RegexOption.IGNORE_CASE).matches(meta)) {
+            val raw = com.styleconverter.runtime.core.images.DataUri.decode(src) ?: return null
+            return decodeBytes({ opts -> BitmapFactory.decodeByteArray(raw, 0, raw.size, opts) }, "data:")
+        }
         if (!meta.contains("base64", ignoreCase = true)) {
             logw("declined image: non-base64 data: URI — the payload is text " +
                 "(typically SVG), which BitmapFactory cannot parse")

@@ -213,4 +213,14 @@ class InheritedDefaultResolutionTest {
         // runtimes, which is the whole point of the resolution.
         assertTrue(para.properties.none { it.propertyName == "font-size" })
     }
+
+    @Test
+    fun `inherit stays on every element the browser's sheet gives a font or a colour (wave 60)`() {
+        for (tag in listOf("code", "kbd", "small", "sub", "sup", "pre", "i", "em", "address", "mark"))
+            assertEquals(1, parseBase("font-family" to "inherit", sourceTag = tag).size, tag)
+        for (tag in listOf("small", "sub", "sup")) assertEquals(1, parseBase("font-size" to "inherit", sourceTag = tag).size, tag)
+        // The sheet gives these a family only: `font-size: inherit` is what they do anyway.
+        for (tag in listOf("code", "kbd", "pre")) assertEquals(0, parseBase("font-size" to "inherit", sourceTag = tag).size, tag)
+        assertEquals(0, parseBase("font-size" to "inherit", sourceTag = "span").size)
+    }
 }

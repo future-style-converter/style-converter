@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.print
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.print.LeaderProperty
 import app.irmodels.properties.print.LeaderValue
@@ -15,13 +16,7 @@ object LeaderPropertyParser : PropertyParser {
             "space" -> LeaderProperty(LeaderValue.Space)
             else -> {
                 // Handle quoted string
-                val str = if ((trimmed.startsWith("\"") && trimmed.endsWith("\"")) ||
-                    (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
-                    trimmed.removeSurrounding("\"").removeSurrounding("'")
-                } else {
-                    trimmed
-                }
-                LeaderProperty(LeaderValue.String(str))
+                LeaderProperty(LeaderValue.String(CssStringParser.valueOf(trimmed)))
             }
         }
     }

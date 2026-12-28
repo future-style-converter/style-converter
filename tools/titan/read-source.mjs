@@ -19,5 +19,9 @@ export function stripByteOrderMark(text) {
 /** Read an HTML/CSS file as text without its byte order mark. Errors (missing file) pass through to the caller,
  *  exactly like the `fs.readFile` calls this replaces: some callers tolerate them, some must not. */
 export async function readSource(path) {
-  return stripByteOrderMark(await fs.readFile(path, 'utf8'));
+  return replaced.get(path) ?? stripByteOrderMark(await fs.readFile(path, 'utf8'));
 }
+
+/** Pages written out again from the browser's tree (browser-tree.mjs): from then on every pass reads that text. */
+const replaced = new Map();
+export function replaceSource(path, text) { replaced.set(path, text); }

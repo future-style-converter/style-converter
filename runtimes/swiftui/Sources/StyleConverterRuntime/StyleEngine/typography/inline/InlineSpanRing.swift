@@ -129,6 +129,13 @@ enum InlineSpanRing {
         /// Wave 59: an empty inline-block that stands here on the baseline
         /// (LineStrut); it paints nothing and makes the line taller.
         var strut: LineStrut.Size? = nil
+        /// Wave 60: a box that stands on the line (LineAtom).
+        var atom: LineAtom.Box? = nil
+        /// Wave 60: letter spacing, small capitals, family and line-height of
+        /// the member's own (MemberTextStyle).
+        var own = MemberTextStyle.Values()
+        /// Wave 60: the gradient seen in the member's letters (`background-clip: text`).
+        var letters: LetterGradient? = nil
 
         /// True when no attribute differs from plain inherited text.
         var isPlain: Bool { self == Style() }
@@ -222,6 +229,8 @@ enum InlineSpanRing {
         // Wave 52 (lane L9) — the member's `hanging-punctuation` keywords,
         // kept only to NAME the stated loss below (nil = not declared).
         var hangingKeywords: String? = nil
+        // Wave 60: `-webkit-text-fill-color`, in place of `color` for the letters.
+        var fill: CSSTokenParser.RGBA? = nil
         // Wave 57 (L1) — the member paints an image behind its glyphs.
         var imageBehind = false
         // Wave 56 (L15 U2): a declaration that only restates the initial value
@@ -232,6 +241,13 @@ enum InlineSpanRing {
         let errorMarker = ErrorMarkerLine.of(properties)
         for prop in properties where !InertInitialValue.holds(prop) {
             if errorMarker != nil, ErrorMarkerLine.owns(prop) { continue }
+            // Wave 60: what the line has anyway, what an inline box does not take,
+            // and the text properties a span can carry.
+            switch MemberTextStyle.answer(prop, among: properties, tag: tag, host: hostProperties, into: &style.own) {
+            case .inert, .read: continue
+            case .refused(let reason): return .refused(reason)
+            case nil: break
+            }
             switch prop.type {
             // Wave 59: `font-family` of a phrase tag (PhraseMember).
             case "FontFamily":
@@ -377,6 +393,10 @@ enum InlineSpanRing {
             // (css-pseudo/first-letter-background-image).
             case "BackgroundImage":
                 imageBehind = true
+            // Wave 60: read after the loop, with the background it clips.
+            case "BackgroundClip" where LetterGradient.isText(prop): continue
+            case "Generic" where GlyphInk.of([prop], fontSizePx: 16)?.fill != nil:
+                fill = GlyphInk.of([prop], fontSizePx: 16)?.fill
             // Wave 58 (L10): a declared `vertical-align`; resolved after the
             // loop, once the member's own size is known.
             case "VerticalAlign":
@@ -386,7 +406,7 @@ enum InlineSpanRing {
                 align = value
             // Wave 58 (L10): the fold's member arm answers for this itself.
             case "UnicodeBidi":
-                guard foldOwned, MemberBidi.isOrderNeutral(prop.data) else {
+                guard foldOwned, MemberBidi.isOrderNeutral(prop.data) || MemberBidi.override(properties) != nil else {
                     return .refused("member-prop:UnicodeBidi")
                 }
             default:
@@ -422,6 +442,18 @@ enum InlineSpanRing {
         // Wave 58 (L11 U7): the picture of one pixel is a colour, over the background colour.
         let picture = imageBehind ? OnePixelPicture.ink(properties) : nil
         if let picture { style.background = bandOver(picture, style.background) }
+        if let fill { style.ink = Ink(r: fill.r, g: fill.g, b: fill.b, a: fill.a) }
+        // Wave 60: css-backgrounds-4 §2.2, the background is seen in the letters, not as a box. Letters with an ink
+        // of their own cover it.
+        let inLetters = LetterGradient.fill(properties)
+        if let inLetters {
+            if style.ink?.a == 0 {
+                if case .gradient(let letters) = inLetters { style.letters = letters }
+                if inLetters == .color, let seen = style.background { style.ink = seen }
+            }
+            style.background = nil
+            if inLetters != .other { imageBehind = false }
+        }
         // A styleless border never paints — only report a REAL box.
         var stated: [String] = borderStyleSeen ? ["\(borderLoss)(\(losses.joined(separator: ",")))"] : []
         // Wave 52 (lane L9): the un-hung punctuation, named per keyword so
@@ -487,8 +519,11 @@ enum InlineSpanRing {
             composed.shift = outer.shift
         }
         composed.ink = nested.ink ?? outer.ink
+        // The outer box spans its nested members; one with an ink of its own covers it.
+        composed.letters = nested.letters ?? (nested.ink.map { $0.a > 0 } == true ? nil : outer.letters)
         composed.fontWeight = nested.fontWeight ?? outer.fontWeight
         composed.mono = outer.mono || nested.mono
+        composed.own = nested.own.over(outer.own)
         // OR is the §6.1 approximation: a nested `font-style: normal`
         // cannot un-slant an italic outer here — no corpus member
         // declares one, and modeling it needs a tri-state the ring does
@@ -551,6 +586,15 @@ enum InlineSpanRing {
         // Blink's keyword resolution — the direction carries the sign
         // (positive raises, Text.baselineOffset's own convention).
         return shift.up ? parentPx / 3 + 1 : -(parentPx / 5 + 1)
+    }
+
+    /// The declared size in `properties`: px, or a factor of the parent's.
+    static func fontSize(_ properties: [IRProperty]) -> (px: CGFloat?, em: CGFloat?) {
+        switch properties.last(where: { $0.type == "FontSize" }).flatMap({ extractFontSize($0.data) }) {
+        case .px(let px): return (px, nil)
+        case .factor(let em): return (nil, em)
+        case nil: return (nil, nil)
+        }
     }
 
     /// FontSize wire → absolute px or a parent-relative factor.
@@ -734,6 +778,11 @@ enum InlineSpanRing {
             }
             // A collapsible space rewritten as the break it became.
             if oc == " ", j < trans.count, trans[j] == "\n" {
+                map[i] = j; i += 1; j += 1
+                continue
+            }
+            // Wave 60: a tab drawn as one wide space (TabStops).
+            if oc == "\t", j < trans.count, trans[j] == " " {
                 map[i] = j; i += 1; j += 1
                 continue
             }

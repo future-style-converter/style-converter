@@ -34,8 +34,10 @@ final class DocumentFontRegistryTests: XCTestCase {
         // Any installed face will do — we need real font BYTES, not a
         // particular typeface. Skip (rather than fail) if the machine has none
         // at the expected path: an environment without it is not a defect in
-        // the code under test.
-        let candidates = ["/System/Library/Fonts/Supplemental/Arial.ttf",
+        // the code under test. Impact first (wave 60): after this test the copy is gone, and
+        // CoreText draws boxes for the face of that name; the pages of later tests are in Arial.
+        let candidates = ["/System/Library/Fonts/Supplemental/Impact.ttf",
+                          "/System/Library/Fonts/Supplemental/Arial.ttf",
                           "/System/Library/Fonts/Supplemental/Courier New.ttf",
                           "/Library/Fonts/Arial.ttf"]
         guard let source = candidates.first(where: { FileManager.default.fileExists(atPath: $0) })

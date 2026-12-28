@@ -1,0 +1,43 @@
+{
+ "U7-hard-cases": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S3-float-calculator": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S4-float-host": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003",
+   "wpt__CSS2__floats-clear__clear-with-top-margin-after-cleared-empty-block",
+   "wpt__css-flexbox__abspos__flex-abspos-staticpos-fallback-justify-content-001",
+   "wpt__css-position__position-absolute-dynamic-relayout-004"
+  ],
+  "wire": []
+ },
+ "S8-float-in-the-body": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S9-float-edges": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-badges-in-lines": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

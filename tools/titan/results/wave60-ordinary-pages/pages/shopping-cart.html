@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your basket - Green Shelf Books &amp; Gifts</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0; background: #fff; color: #212529; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.5; }
+  a { color: #0d6efd; }
+  .header { padding: 12px 15px; background: #f8f9fa; border-bottom: 1px solid #dee2e6; }
+  .header img { display: block; width: 130px; height: auto; }
+  .container { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 15px 30px; }
+  h1 { margin: 20px 0 4px; font-size: 24px; }
+  h1 small { font-size: 14px; font-weight: normal; color: #6c757d; }
+  .alert { margin: 12px 0; padding: 10px 12px; border: 1px solid #badbcc; border-radius: 4px; background: #d1e7dd; color: #0f5132; font-size: 14px; }
+  .progress { height: 8px; margin-top: 8px; border-radius: 4px; background: #fff; overflow: hidden; }
+  .progress-bar { height: 100%; background: #198754; }
+  .cart { margin: 0; padding: 0; list-style: none; }
+  .cart-item { padding: 14px 0; border-bottom: 1px solid #dee2e6; }
+  .cart-item::after { content: ""; display: table; clear: both; }
+  .cart-item__thumb { float: left; width: 72px; height: 72px; margin-right: 12px; border: 1px solid #dee2e6; border-radius: 4px; object-fit: cover; }
+  .cart-item__info { overflow: hidden; }
+  .cart-item__price { float: right; margin-left: 8px; font-weight: bold; }
+  .cart-item__name { margin: 0; font-size: 15px; }
+  .cart-item__meta { margin: 0 0 8px; font-size: 13px; color: #6c757d; }
+  .qty { display: inline-flex; border: 1px solid #ced4da; border-radius: 4px; vertical-align: middle; }
+  .qty button { width: 30px; height: 30px; border: 0; background: #f8f9fa; font-size: 16px; }
+  .qty input { width: 40px; height: 30px; border: 0; border-left: 1px solid #ced4da; border-right: 1px solid #ced4da; text-align: center; font: inherit; }
+  .remove { margin-left: 12px; font-size: 13px; }
+  .coupon { display: flex; gap: 8px; margin: 16px 0; }
+  .coupon input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #ced4da; border-radius: 4px; font: inherit; }
+  .btn { display: inline-block; padding: 8px 16px; border: 1px solid transparent; border-radius: 4px; font: inherit; text-align: center; text-decoration: none; }
+  .btn-secondary { border-color: #6c757d; background: #fff; color: #6c757d; }
+  .btn-success { background: #198754; color: #fff; }
+  .btn-block { display: block; width: 100%; padding: 12px; font-size: 17px; font-weight: bold; }
+  .totals { width: 100%; margin-bottom: 16px; border-collapse: collapse; }
+  .totals caption { padding: 0 0 6px; text-align: left; font-size: 18px; font-weight: bold; }
+  .totals th, .totals td { padding: 8px 10px; border: 1px solid #dee2e6; }
+  .totals th { width: 60%; background: #f8f9fa; text-align: left; font-weight: normal; }
+  .totals td { text-align: right; }
+  .totals tr.grand th, .totals tr.grand td { font-size: 17px; font-weight: bold; }
+  .text-center { text-align: center; }
+  .text-muted { color: #6c757d; font-size: 13px; }
+  @media (max-width: 600px) {
+    h1 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <img src="support/logo.png" alt="Green Shelf">
+  </div>
+  <div class="container">
+    <h1>Your basket <small>(3 items)</small></h1>
+    <div class="alert">
+      You are <strong>&pound;6.50</strong> away from free delivery.
+      <div class="progress"><div class="progress-bar" style="width: 84%;"></div></div>
+    </div>
+    <ul class="cart">
+      <li class="cart-item">
+        <img class="cart-item__thumb" src="support/portrait.png" alt="">
+        <div class="cart-item__info">
+          <span class="cart-item__price">&pound;14.99</span>
+          <h2 class="cart-item__name">The Quiet Orchard</h2>
+          <p class="cart-item__meta">Paperback</p>
+          <div class="qty"><button type="button">&minus;</button><input type="text" value="1" aria-label="Quantity"><button type="button">+</button></div>
+          <a class="remove" href="#">Remove</a>
+        </div>
+      </li>
+      <li class="cart-item">
+        <img class="cart-item__thumb" src="support/product.png" alt="">
+        <div class="cart-item__info">
+          <span class="cart-item__price">&pound;12.00</span>
+          <h2 class="cart-item__name">Dotted notebook, A5</h2>
+          <p class="cart-item__meta">Colour: moss &middot; &pound;6.00 each</p>
+          <div class="qty"><button type="button">&minus;</button><input type="text" value="2" aria-label="Quantity"><button type="button">+</button></div>
+          <a class="remove" href="#">Remove</a>
+        </div>
+      </li>
+      <li class="cart-item">
+        <img class="cart-item__thumb" src="support/landscape.png" alt="">
+        <div class="cart-item__info">
+          <span class="cart-item__price">&pound;6.50</span>
+          <h2 class="cart-item__name">Coastline postcard set</h2>
+          <p class="cart-item__meta">Pack of 8</p>
+          <div class="qty"><button type="button">&minus;</button><input type="text" value="1" aria-label="Quantity"><button type="button">+</button></div>
+          <a class="remove" href="#">Remove</a>
+        </div>
+      </li>
+    </ul>
+    <form class="coupon" action="#">
+      <input type="text" placeholder="Discount code">
+      <button type="button" class="btn btn-secondary">Apply</button>
+    </form>
+    <table class="totals">
+      <caption>Order summary</caption>
+      <tbody>
+        <tr><th scope="row">Subtotal</th><td>&pound;33.49</td></tr>
+        <tr><th scope="row">Delivery</th><td>&pound;3.95</td></tr>
+        <tr><th scope="row">VAT (included)</th><td>&pound;2.14</td></tr>
+        <tr class="grand"><th scope="row">Total</th><td>&pound;37.44</td></tr>
+      </tbody>
+    </table>
+    <a class="btn btn-success btn-block" href="#">Proceed to checkout</a>
+    <p class="text-center"><a href="#">Continue shopping</a></p>
+    <p class="text-center text-muted">Secure payment. Items are not reserved until you check out.</p>
+  </div>
+</body>
+</html>

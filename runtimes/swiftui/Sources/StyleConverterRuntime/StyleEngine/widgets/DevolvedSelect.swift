@@ -79,6 +79,9 @@ enum DevolvedSelect {
         "InlineSize", "BlockSize", "MinWidth", "MinHeight", "MaxWidth", "MaxHeight",
     ]
 
+    /// Does the drop-down have a font or a size of its own?
+    static func leaves(_ select: IRComponent) -> Bool { select.properties.contains { unmodelled.contains(StyledControl.declaredName($0)) } }
+
     static func length(_ v: Double) -> IRValue { .object(["type": .string("length"), "px": .double(v)]) }
 
     static func declares(_ c: IRComponent, _ type: String) -> Bool {

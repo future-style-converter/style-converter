@@ -51,7 +51,7 @@ test('a tree as deep as the limit is whole, one level more is cut and says so', 
   const cut = extractBodyTreeNested(nested(BODY_WALK_MAX_DEPTH + 1));
   assert.equal(levels(cut), BODY_WALK_MAX_DEPTH);
   assert.deepEqual(cutElements(cut), [Array(BODY_WALK_MAX_DEPTH).fill('div').join('>')]);
-  assert.match(cutNote(cut, 'deep-001'), /^\[walk-depth\] deep-001: content below level 12 is not extracted/);
+  assert.ok(cutNote(cut, 'deep-001').startsWith(`[walk-depth] deep-001: content below level ${BODY_WALK_MAX_DEPTH} is not extracted`));
 });
 
 test('text that an element takes over from a plain inline child is no loss at the limit', () => {
@@ -83,4 +83,16 @@ test('every walker takes the limit from this module', () => {
     assert.match(source, /BODY_WALK_MAX_DEPTH/, file);
     assert.doesNotMatch(source, /maxDepth: *\d|extractBodyTreeNested\([a-zA-Z]+, *\d/, file);
   }
+});
+
+test('a page of thirty wrappers keeps its innermost words, and levels do not multiply the work (wave 60)', () => {
+  assert.equal(BODY_WALK_MAX_DEPTH, 512);                                    // where Chrome's parser stops nesting too
+  // At every level a phrase stands beside the next box: the sentence that once made the walk read each level twice.
+  const deep = (n) => `<body>${'<div><p>Say <b>this</b> now</p>'.repeat(n)}<p>Bottom</p>${'</div>'.repeat(n)}</body>`;
+  const started = performance.now();
+  for (const n of [30, 60]) {
+    const text = JSON.stringify(buildComponents(deep(n), parseCss('b { color: red }'), 'deep').components);
+    assert.ok(text.includes('"_text":"Bottom"'), `${n} levels`);
+  }
+  assert.ok(performance.now() - started < 20_000, 'twice the work per level would never end');
 });

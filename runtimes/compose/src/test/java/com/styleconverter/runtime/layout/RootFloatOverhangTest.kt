@@ -65,8 +65,11 @@ class RootFloatOverhangTest {
         assertNull(RootFloatOverhang.reach(root(all, "__3-263")))
         assertNull(marginLeft(root(RootFloatForest.rewrite(all), "__4-266").children!!.single()))
         // The same for the text's own margin in the next box.
-        val next = root(roots(emAfter(FLOW_ROOT_001, "__4-266", "MarginTop")), "__4-266")
+        val margin = emAfter(FLOW_ROOT_001, "__4-266", "MarginTop")
+        val next = root(roots(margin.replace("\"u\":\"EM\"", "\"u\":\"VW\"")), "__4-266")
         assertNull(RootFloatOverhang.narrowed(next, 1.0, 21.0))
+        // Wave 60: the em margin itself has its pixels.
+        assertNotNull(RootFloatOverhang.narrowed(root(roots(margin), "__4-266"), 1.0, 21.0))
     }
 
     /** [doc] with the first 20px [wire] after the component [idTail] in the converter's em form. */

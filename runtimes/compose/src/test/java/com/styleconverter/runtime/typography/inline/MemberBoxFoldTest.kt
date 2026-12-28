@@ -90,7 +90,7 @@ class MemberBoxFoldTest {
             Triple("MarginLeft", """{"px":-4}""", "member-prop:MarginLeft-unresolved"),
             Triple("PaddingRight", """{"original":{"v":1,"u":"VW"}}""", "member-prop:PaddingRight-unresolved"),
             Triple("VerticalAlign", """{"type":"keyword","value":"TOP"}""", "member-prop:VerticalAlign"),
-            Triple("UnicodeBidi", "\"BIDI_OVERRIDE\"", "member-prop:UnicodeBidi"),
+            Triple("UnicodeBidi", "\"PLAINTEXT\"", "member-prop:UnicodeBidi"),
         )) {
             assertEquals(type, InlineRunFold.Outcome.Bailed(reason), fold(withMember(ISOLATE_008, type, json)))
         }

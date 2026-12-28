@@ -13,9 +13,9 @@
 //  Here layout itself does the measuring: the child is taken at its natural
 //  height and aligned inside a frame of the container's content height.
 //
-//  VERTICAL axis only. The horizontal twin would have to measure the child
-//  at shrink-to-fit width, which `.fixedSize` does not express (it would
-//  stop long text from wrapping); no corpus document needs it.
+//  The horizontal twin (wave 60, AbsposMeasuredAcross) lays the child out at
+//  shrink-to-fit width, which `.fixedSize` does not express (it would stop long
+//  text from wrapping), and only moves it.
 //
 
 import SwiftUI
@@ -86,5 +86,56 @@ struct AbsposMeasuredAlign: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// Wave 60 — the same across: where to align a child whose width is known once it is laid out.
+struct AbsposAcrossPlan: Equatable {
+    /// The container's content-box width.
+    let width: CGFloat
+    let spec: AbsposStaticPosition.AxisSpec
+}
+
+extension AbsposStaticPosition {
+
+    /// The horizontal claim of a child without a width; nil when staticOffset's own answer stands.
+    static func measuredHorizontalPlan(containerProperties: [IRProperty], childProperties: [IRProperty],
+                                       containerW: CGFloat?) -> AbsposAcrossPlan? {
+        let sized = childProperties.contains { p in
+            (p.type == "Width" || p.type == "InlineSize") && ValueExtractors.extractKeyword(p.data)?.lowercased() != "auto"
+        }
+        guard let containerW, !sized, !hasNonAutoInset(childProperties, vertical: false) else { return nil }
+        let pos = withAlignItemsFallback(
+            resolveStatic(containerProperties: containerProperties, childProperties: childProperties),
+            containerProperties: containerProperties, childProperties: childProperties,
+            alignItems: StyleBuilder.build(from: containerProperties).layout7?.alignItems)
+        guard let spec = pos.x, spec.base != .start || spec.reversed else { return nil }
+        return AbsposAcrossPlan(width: containerW, spec: spec)
+    }
+}
+
+/// Moves the one child by the free room its size leaves; the reported size stays the child's.
+struct AbsposAcrossLayout: Layout {
+    let plan: AbsposAcrossPlan
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(proposal) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let child = subviews.first else { return }
+        let size = child.sizeThatFits(proposal)
+        let dx = AbsposStaticPosition.axisOffset(childPx: Double(size.width), containerPx: Double(plan.width), spec: plan.spec)
+        child.place(at: CGPoint(x: bounds.minX + CGFloat(dx), y: bounds.minY), anchor: .topLeading, proposal: proposal)
+    }
+}
+
+/// Applies the plan; identity when there is none.
+struct AbsposMeasuredAcross: ViewModifier {
+    let plan: AbsposAcrossPlan?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let plan { AbsposAcrossLayout(plan: plan) { content } } else { content }
     }
 }
