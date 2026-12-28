@@ -1,13 +1,20 @@
 // capture-canvas-place.test.mjs — a composed page's canvas stands on a whole pixel, in its reference's window (wave 60).
 
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { after, test } from 'node:test';
+
+import puppeteer from 'puppeteer';
 
 import { captureWindow, inPageCanvasesOnWholePixels } from '../../apps/web-harness/capture-canvas-place.mjs';
 import { REF_RENDER_MIN_HEIGHT, REF_RENDER_WIDTH } from './capture-browser-ref.mjs';
 import { closePostLoadBrowser, getBrowser } from './post-load-extract.mjs';
 
 after(() => closePostLoadBrowser());
+
+// The tooling job on GitHub installs no Chrome: the test that lays out a page skips there and runs on every machine that captures.
+// Asked before the first test: an await between two tests lets after() close the browser too early, and the file never ends.
+const hasBrowser = await (async () => { try { return existsSync(await puppeteer.executablePath()); } catch { return false; } })();
 
 test('a composed page is laid out in the window of its reference, a single component in the phones\'', () => {
   assert.deepEqual(captureWindow(390, true), { width: REF_RENDER_WIDTH, height: REF_RENDER_MIN_HEIGHT, deviceScaleFactor: 1 });
@@ -16,7 +23,7 @@ test('a composed page is laid out in the window of its reference, a single compo
   assert.equal(captureWindow(600, true).width, 568);
 });
 
-test('a canvas of a broken height does not put the next ones between two pixels', async () => {
+test('a canvas of a broken height does not put the next ones between two pixels', { skip: hasBrowser ? false : 'no Chrome installed' }, async () => {
   const page = await (await getBrowser()).newPage();
   try {
     await page.setViewport(captureWindow(390, true));
