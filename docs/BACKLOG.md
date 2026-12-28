@@ -834,6 +834,10 @@ pictures in 155 documents)
   `<object>` on a line of its own.
 - Test page boxes-125: a box with `overflow-clip-margin` stands 10 px too far
   left in the document.
+- The code scanner on GitHub names ten places in the tools (none in a runtime).
+  Worth doing: `doctypeOf` in `tools/titan/browser-tree.mjs` and the same pattern in
+  `tools/titan/quirks-mode.mjs` can take very long on many `--><!--` in a row
+  before the doctype. The others build a pattern from a tag name of our own pages.
 - Evidence: `tools/titan/results/wave60-reader7/_note.md`,
   `tools/titan/results/wave60-android-round9/_note.md`,
   `tools/titan/results/wave60-android-layers/_note.md`,

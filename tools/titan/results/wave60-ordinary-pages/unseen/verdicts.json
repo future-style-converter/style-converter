@@ -9,7 +9,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-001",
@@ -21,7 +26,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-002",
@@ -33,7 +43,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-003",
@@ -45,7 +60,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "iPhone clips only the right side, not the bottom; Android's bottom clip sits about 9 px too low.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-004",
@@ -57,7 +77,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-005",
@@ -69,7 +94,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-006",
@@ -81,7 +111,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-007",
@@ -93,7 +128,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-008",
@@ -105,7 +145,12 @@
   "ios": "partly",
   "android": "works",
   "note": "iPhone also casts a shadow from the text, smearing under \"Subscribe\" inside the button.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-009",
@@ -117,7 +162,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-010",
@@ -129,7 +179,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-011",
@@ -141,7 +196,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-012",
@@ -165,7 +225,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-014",
@@ -177,7 +242,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-015",
@@ -189,7 +259,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-016",
@@ -201,7 +276,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-017",
@@ -213,7 +293,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-018",
@@ -225,7 +310,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-019",
@@ -237,7 +327,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-020",
@@ -249,7 +344,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-021",
@@ -261,7 +361,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-022",
@@ -273,7 +378,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-023",
@@ -285,7 +395,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "iPhone and Android boxes grow, but only to about 78 px tall instead of 96.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-024",
@@ -297,7 +412,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone puts the Tag in the top-left corner instead of at 15% 25%.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-025",
@@ -309,7 +429,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-026",
@@ -321,7 +446,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-027",
@@ -333,7 +463,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-028",
@@ -345,7 +480,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-029",
@@ -357,7 +497,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "partly",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-030",
@@ -369,7 +514,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-031",
@@ -381,7 +531,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "Web, iPhone and Android round the horizontal radius too, giving a wide oval instead of narrow curved ends.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-032",
@@ -393,7 +548,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "Web, iPhone and Android: first stop turns purple, but the second stop is black, not blue.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-033",
@@ -405,7 +565,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-034",
@@ -417,7 +582,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "iPhone and Android keep the underline on the left of the vertical text, not the right.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-035",
@@ -429,7 +599,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "Web, iPhone and Android do not break the long word; layout matches Chrome without.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-036",
@@ -441,7 +616,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-037",
@@ -453,7 +633,12 @@
   "ios": "broken",
   "android": "partly",
   "note": "Web and iPhone draw no dot tiling; Android dots are larger and spaced too wide.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-038",
@@ -465,7 +650,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-039",
@@ -477,7 +667,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-040",
@@ -489,7 +684,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-041",
@@ -501,7 +701,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "iPhone and Android leave the top-right corner square.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "partly",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-042",
@@ -513,7 +718,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-043",
@@ -525,7 +735,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "iPhone and Android draw the column rule full height, without the inset.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-044",
@@ -537,7 +752,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone draws the column rule full height; the end inset is ignored.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-045",
@@ -549,7 +769,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone keeps a single column with no rule.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-046",
@@ -561,7 +786,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-047",
@@ -573,7 +803,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-048",
@@ -585,7 +820,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "iPhone and Android do not clip the NEW badge to the box.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-049",
@@ -597,7 +837,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-050",
@@ -609,7 +854,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-051",
@@ -621,7 +871,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-052",
@@ -633,7 +888,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-053",
@@ -645,7 +905,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone does not backfill: Tag stays on the second row.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-054",
@@ -657,7 +922,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-055",
@@ -669,7 +939,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-056",
@@ -681,7 +956,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-057",
@@ -693,7 +973,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-058",
@@ -705,7 +990,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-059",
@@ -717,7 +1007,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-060",
@@ -729,7 +1024,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone draws the row rules full width; the end inset is ignored.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-061",
@@ -741,7 +1041,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-062",
@@ -753,7 +1058,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "iPhone and Android keep gaps around the base character; ruby does not overhang.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-063",
@@ -765,7 +1075,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-064",
@@ -777,7 +1092,12 @@
   "ios": "broken",
   "android": "partly",
   "note": "iPhone ignores the shape margin; Android pushes text about 6px too far right.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-065",
@@ -789,7 +1109,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-066",
@@ -801,7 +1126,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-067",
@@ -813,7 +1143,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-068",
@@ -825,7 +1160,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-069",
@@ -837,7 +1177,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-070",
@@ -849,7 +1194,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-071",
@@ -861,7 +1211,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-072",
@@ -873,7 +1228,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-073",
@@ -885,7 +1245,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-074",
@@ -897,7 +1262,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-075",
@@ -909,7 +1279,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-076",
@@ -921,7 +1296,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "partly",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-077",
@@ -933,7 +1313,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-078",
@@ -945,7 +1330,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-079",
@@ -957,7 +1347,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-080",
@@ -969,7 +1364,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "Web, iPhone and Android keep short column rules; they do not run up through the title.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-081",
@@ -981,7 +1381,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "iPhone text ignores columns, full width under News; Android puts all text in second column, News left-aligned.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-082",
@@ -993,7 +1398,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-083",
@@ -1005,7 +1415,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-084",
@@ -1017,7 +1432,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-085",
@@ -1029,7 +1449,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-086",
@@ -1041,7 +1466,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-087",
@@ -1053,7 +1483,12 @@
   "ios": "broken",
   "android": "partly",
   "note": "iPhone shows no small caps; Android keeps original capitals full size, shrinking only lowercase letters.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-088",
@@ -1065,7 +1500,12 @@
   "ios": "works",
   "android": "broken",
   "note": "Android draws normal-width letters and digits, as if full-width were absent.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-089",
@@ -1077,7 +1517,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "iPhone and Android place the caption below the card; on Android it is almost out of view.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-090",
@@ -1089,7 +1534,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-091",
@@ -1101,7 +1551,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": "the dark bar belongs to the sample above it (fresh-089); margin itself is right"
+  "corrected": "the dark bar belongs to the sample above it (fresh-089); margin itself is right",
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-092",
@@ -1113,7 +1568,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-093",
@@ -1125,7 +1585,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-094",
@@ -1137,7 +1602,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "Web, iPhone and Android centre the mask but draw a soft faded square, not a solid circle.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "partly",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-095",
@@ -1149,7 +1619,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-096",
@@ -1161,7 +1636,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-097",
@@ -1173,7 +1653,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-098",
@@ -1185,7 +1670,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-099",
@@ -1197,7 +1687,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-100",
@@ -1209,7 +1704,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone keeps thin row rules, as if the width were not declared.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-101",
@@ -1221,7 +1721,12 @@
   "ios": "partly",
   "android": "works",
   "note": "iPhone text wraps correctly, but the gradient image turns greyish instead of pale blue.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-102",
@@ -1233,7 +1738,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-103",
@@ -1245,7 +1755,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-104",
@@ -1257,7 +1772,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-105",
@@ -1269,7 +1789,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-106",
@@ -1281,7 +1806,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-107",
@@ -1293,7 +1823,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-108",
@@ -1305,7 +1840,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-109",
@@ -1317,7 +1857,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-110",
@@ -1329,7 +1874,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-111",
@@ -1341,7 +1891,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-112",
@@ -1353,7 +1908,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-113",
@@ -1365,7 +1925,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "Web, iPhone and Android keep a thin left border; the calc width is ignored.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-114",
@@ -1377,7 +1942,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-115",
@@ -1389,7 +1959,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "iPhone scrambles items across columns; Android leaves Fruit at the foot of column one.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-116",
@@ -1401,7 +1976,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-117",
@@ -1413,7 +1993,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone ignores the column height: four items per column, no second row.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-118",
@@ -1425,7 +2010,12 @@
   "ios": "works",
   "android": "partly",
   "note": "Android draws a solid rule instead of double, and the first column wraps differently.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-119",
@@ -1437,7 +2027,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-120",
@@ -1449,7 +2044,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": "the sample asks for no bold text; Chrome on a Mac draws light text on a dark ground heavier"
+  "corrected": "the sample asks for no bold text; Chrome on a Mac draws light text on a dark ground heavier",
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-121",
@@ -1461,7 +2061,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-122",
@@ -1473,7 +2078,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-123",
@@ -1485,7 +2095,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": "right face and size; Chrome on a Mac draws light text on a dark ground heavier"
+  "corrected": "right face and size; Chrome on a Mac draws light text on a dark ground heavier",
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-124",
@@ -1509,7 +2124,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "iPhone and Android draw the word much thinner and fainter than Chrome.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-126",
@@ -1521,7 +2141,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-127",
@@ -1533,7 +2158,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-128",
@@ -1545,7 +2175,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-129",
@@ -1557,7 +2192,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-130",
@@ -1569,7 +2209,12 @@
   "ios": "partly",
   "android": "partly",
   "note": "iPhone button is too narrow (125 px) and Android's too wide (156 px); Chrome's is 145 px.",
-  "corrected": "Measured the green button on the sheet: Chrome and web 145 px, iPhone 125 px, Android 156 px. The reader's note named only the iPhone width; Android is also off by 11 px, beyond the 1-2 px allowance. Verdicts unchanged, note completed."
+  "corrected": "Measured the green button on the sheet: Chrome and web 145 px, iPhone 125 px, Android 156 px. The reader's note named only the iPhone width; Android is also off by 11 px, beyond the 1-2 px allowance. Verdicts unchanged, note completed.",
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "partly"
+  }
  },
  {
   "id": "fresh-131",
@@ -1581,7 +2226,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-132",
@@ -1593,7 +2243,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-133",
@@ -1605,7 +2260,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone draws no outline at all.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-134",
@@ -1617,7 +2277,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-135",
@@ -1629,7 +2294,12 @@
   "ios": "broken",
   "android": "broken",
   "note": "Web, iPhone and Android still break the row rule under the tall item.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-136",
@@ -1641,7 +2311,12 @@
   "ios": "broken",
   "android": "works",
   "note": "iPhone ignores the junction inset; rule segments stay full length.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-137",
@@ -1653,7 +2328,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-138",
@@ -1665,7 +2345,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "broken",
+   "ios": "broken",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-139",
@@ -1677,7 +2362,12 @@
   "ios": "works",
   "android": "broken",
   "note": "Android ignores the tab size and keeps wide default tabs.",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "broken"
+  }
  },
  {
   "id": "fresh-140",
@@ -1689,7 +2379,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-141",
@@ -1701,7 +2396,12 @@
   "ios": "works",
   "android": "works",
   "note": "",
-  "corrected": null
+  "corrected": null,
+  "atStart": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
  },
  {
   "id": "fresh-142",
@@ -1725,6 +2425,11 @@
   "ios": "partly",
   "android": "broken",
   "note": "iPhone hides Coffee but keeps its empty row and pushes prices out of the table; Android keeps Coffee, loses all prices.",
-  "corrected": "On iPhone the Coffee row's text and price are gone, so the declaration clearly acts (like visibility: hidden), but the row space stays and the price column is clipped: that fits 'partly', not 'broken'. Android still shows Coffee and no prices, so 'broken' stands."
+  "corrected": "On iPhone the Coffee row's text and price are gone, so the declaration clearly acts (like visibility: hidden), but the row space stays and the price column is clipped: that fits 'partly', not 'broken'. Android still shows Coffee and no prices, so 'broken' stands.",
+  "atStart": {
+   "web": "works",
+   "ios": "partly",
+   "android": "broken"
+  }
  }
 ]

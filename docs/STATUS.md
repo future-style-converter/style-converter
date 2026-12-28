@@ -3372,7 +3372,8 @@ beside Chrome (`tools/titan/results/wave60-ordinary-pages/`). Of
 the 417 samples that a picture can judge, right at the start of the wave and now:
 web 353 and 410, iPhone 224 and 412, Android 233 and 405. These are the samples the
 work was done with. Of 141 more, written afterwards without sight of the first and
-with other values, right now: web 133 (94 %), iPhone 107 (76 %), Android 115 (82 %)
+with other values, right at the start and now: web 109 and 133 (94 %), iPhone 60 and
+107 (76 %), Android 56 and 115 (82 %)
 (`tools/titan/results/wave60-ordinary-pages/unseen/`). The largest known group among
 their failures is lengths in `em` (queue item 61.76). One model judged, a second
 checked every verdict.
