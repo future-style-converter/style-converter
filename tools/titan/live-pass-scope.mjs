@@ -9,11 +9,11 @@ import { longhands } from './cascade-order.mjs';
 import { isLoneGradient } from './gradient-shorthand-keep.mjs';
 
 /** A <script> that holds data (a shop's product as JSON) or a template runs nothing. */
-const DATA = /<script\b[^>]*\btype\s*=\s*["']?(?:application\/(?:[\w.]+\+)?json|text\/(?:template|html|x-[\w-]+))\b[^>]*>/gi;
+const DATA = /\btype\s*=\s*["']?(?:application\/(?:[\w.]+\+)?json|text\/(?:template|html|x-[\w-]+))\b[^>]*>$/i;
 
 /** Does anything run in this page that can change it after it was read? */
 export function isScripted(html) {
-  return /<script\b/i.test(String(html).replace(DATA, '')) || /<[a-z][^>]*\son[a-z]+\s*=/i.test(html);
+  return (String(html).match(/<script\b[^>]*>?/gi) ?? []).some((tag) => !DATA.test(tag)) || /<[a-z][^>]*\son[a-z]+\s*=/i.test(html);
 }
 
 const FLOW = { 'block-size': 'height', 'inline-size': 'width', 'min-block-size': 'min-height', 'max-block-size': 'max-height', 'min-inline-size': 'min-width', 'max-inline-size': 'max-width' };

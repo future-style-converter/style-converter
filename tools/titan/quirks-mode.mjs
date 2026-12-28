@@ -6,11 +6,22 @@
 // the top of a cell or of the page, nor that of a paragraph at the end of a cell (§15.3.10). The runtimes know one way of layout; the
 // difference is written out as declarations of the browser's own sheet, which any author rule beats.
 
+/** What may stand before the doctype, one piece at a time: a single pattern for all of it takes very long on many `--><!--`. */
+const BEFORE = /\s+|<!--(?:-?>|[\s\S]*?--!?>)|<\?[^>]*>/y;
+
+/** The doctype of a page: `said` between its name and the `>`, `end` the place behind it; null when there is none. */
+export function doctypeOf(html) {
+  let at = 0;
+  for (BEFORE.lastIndex = 0; BEFORE.test(html); at = BEFORE.lastIndex);
+  const found = /^<!doctype([^>]*)>/i.exec(html.slice(at));
+  return found && { said: found[1], end: at + found[0].length };
+}
+
 /** HTML §13.2.6.4.1, without the public identifiers of the drafts before HTML 4, which no page in use has. */
 export function isQuirks(html) {
-  const doctype = /^\s*(?:<!--[\s\S]*?-->\s*|<\?[^>]*>\s*)*<!doctype([^>]*)>/i.exec(String(html ?? ''));
+  const doctype = doctypeOf(String(html ?? ''));
   if (!doctype) return true;
-  const said = doctype[1];
+  const { said } = doctype;
   if (!/^\s*html\b/i.test(said)) return true;
   if (/-\/\/w3c\/\/dtd html (?:3|4\.0 (?:frameset|transitional))|-\/\/ietf\/\/dtd html/i.test(said)) return true;
   // HTML 4.01 Transitional counts as old only without the address of its DTD.

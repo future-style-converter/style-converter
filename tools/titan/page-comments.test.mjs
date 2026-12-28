@@ -12,6 +12,7 @@ test('a comment of a style sheet in the text of a page is text', () => {
   assert.equal(stripPageComments(html), html);
   assert.equal(stripPageComments('<p style="color: /* no */ red">a<!-- c -->b</p>'), '<p style="color:   red">ab</p>');
   assert.equal(stripPageComments('<textarea><!-- kept --></textarea>'), '<textarea><!-- kept --></textarea>');
+  assert.equal(stripPageComments('<script>/* c */x()</script\n type=a><!-- c -->b'), '<script> x()</script\n type=a>b');
 });
 
 test('a comment separates two tokens, and a string is none', () => {

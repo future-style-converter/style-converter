@@ -5,7 +5,7 @@
 // the rules between them count, but the page came out without any. And `/* a note */` in the text of a page about code is
 // text: only a sheet, a style attribute and a script have such comments.
 
-/** A string (left alone: `content: "/*"`), a mark without a meaning, or a comment. */
+/** A string (left alone: `content: "/*"`), a mark without a meaning, or a comment. The mark is `-->` alone: `--!>` ends a comment in HTML only. */
 const IN_CSS = /"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|<!--|-->|\/\*[\s\S]*?\*\//g;
 
 /** A comment separates two tokens like white space (css-syntax-3 §4.3.2), so one space stays: `hsl(120/**\/75%)`. */
@@ -15,7 +15,7 @@ const IN_PAGE = new RegExp([
   '<!--[\\s\\S]*?-->',
   '(<style\\b[^>]*>)([\\s\\S]*?)(</style\\s*>)',
   '<(textarea|title|xmp)\\b[^>]*>[\\s\\S]*?</\\4\\s*>',               // text only (HTML §13.2.5.2)
-  '<script\\b[^>]*>[\\s\\S]*?</script\\s*>',
+  '<script\\b[^>]*>[\\s\\S]*?</script(?=[\\s/>])[^>]*>',                 // an end tag may hold more than its name
   '<[a-z](?:"[^"]*"|\'[^\']*\'|[^\'">])*>',
 ].join('|'), 'gi');
 

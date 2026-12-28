@@ -13,6 +13,7 @@ import { emptyUnshown } from './unshown-content.mjs';
 import { decodeReferences } from './decode-references.mjs';
 import { readSource, replaceSource } from './read-source.mjs';
 import { getBrowser, runWithBrowserRecovery } from './post-load-extract.mjs';
+import { doctypeOf } from './quirks-mode.mjs';
 
 /** Elements whose content is not walked: text only (HTML §13.2.5.1), or a picture that is read as one. */
 const CLOSED = new Set(['textarea', 'xmp', 'iframe', 'noembed', 'noframes', 'svg', 'math', 'select']);
@@ -80,7 +81,7 @@ export function inPageCompareTrees({ source, tree, leftOut }) {
 }
 
 /** Everything up to the end of the doctype: it decides the mode of the page (quirks-mode.mjs) and is not in the tree. */
-const doctypeOf = (html) => /^\s*(?:<!--[\s\S]*?-->\s*|<\?[^>]*>\s*)*<!doctype[^>]*>/i.exec(html)?.[0] ?? '';
+const headOf = (html) => html.slice(0, doctypeOf(html)?.end ?? 0);
 
 /** The browser knows <noscript> only as text while scripts run; this parse has none, so it is emptied before. */
 const emptyNoscript = (html) => html.replace(/<!--[\s\S]*?--!?>|<!--?>|(<noscript\b[^>]*>)[\s\S]*?(<\/noscript\s*>)/gi, (m, open, close) => (open ? open + close : m));
@@ -92,7 +93,7 @@ export async function compareWithBrowser(html) {
     const ask = (source) => page.evaluate(inPageCompareTrees, { source: emptyNoscript(source), tree: readerTree(source), leftOut: [...LEFT_OUT] });
     const first = await ask(html);
     if (!first.at || !first.html) return { at: null };
-    const written = `${doctypeOf(html)}\n${first.html}\n`;
+    const written = `${headOf(html)}\n${first.html}\n`;
     return { at: first.at, html: written, still: (await ask(written)).at };
   } finally {
     await page.close().catch(() => {});

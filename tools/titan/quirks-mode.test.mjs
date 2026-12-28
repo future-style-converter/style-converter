@@ -1,12 +1,18 @@
 // Tests for quirks-mode.mjs. The numbers were asked of headless Chrome. Run: node --test tools/titan/quirks-mode.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isQuirks } from './quirks-mode.mjs';
+import { doctypeOf, isQuirks } from './quirks-mode.mjs';
 import { buildComponents, parseCss } from './extract-fixture.mjs';
 
 test('the doctype decides', () => {
   assert.equal(isQuirks('<HTML><BODY>'), true);
   assert.equal(isQuirks('<!-- a comment --><!DOCTYPE html><p>'), false);
+  const head = '<?xml version="1.0"?>\n<!-- a --!> <!--> <!DOCTYPE html>';
+  assert.deepEqual(doctypeOf(`${head}<p>`), { said: ' html', end: head.length });
+  // Many comment marks in a row: read once from left to right, not in every possible way.
+  const start = performance.now();
+  assert.equal(isQuirks(`<!--${'--><!--'.repeat(20000)}`), true);
+  assert.ok(performance.now() - start < 2000);
   assert.equal(isQuirks('<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"><p>'), true);
   assert.equal(isQuirks('<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"><p>'), false);
   assert.equal(isQuirks('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><p>'), false);

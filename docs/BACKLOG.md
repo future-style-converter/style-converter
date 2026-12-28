@@ -708,6 +708,14 @@ ones have items of their own)
   `tools/titan/results/wave60-gate/checks/check7-properties-reader-view.json`,
   `tools/titan/results/wave60-gate/checks/check8-iphone-properties.json`.
 
+61.77. **`all-small-caps` lost its small capitals on the iPhone** (made by wave 60)
+- The text is now drawn in the named face. Georgia has no small capitals, and
+  `Models/DrawnSmallCaps.swift` makes them only for `small-caps`. Wanted: the same for
+  `all-small-caps` (css-fonts-4 §6.6: the capitals become small too, so every letter
+  takes 0.7 of the size). `petite-caps` and `all-petite-caps` likewise.
+- Found after the closing device run, so not repaired there: it needs one again.
+- Evidence: `tools/titan/results/wave60-ordinary-pages/unseen/samples.json`, fresh-087.
+
 61.76. **Lengths in `em` and in `calc()` are ignored by single properties** (iPhone
 most, Android, web in places)
 - Found by 144 samples written after the work was done, by a writer who did not
@@ -834,10 +842,8 @@ pictures in 155 documents)
   `<object>` on a line of its own.
 - Test page boxes-125: a box with `overflow-clip-margin` stands 10 px too far
   left in the document.
-- The code scanner on GitHub names ten places in the tools (none in a runtime).
-  Worth doing: `doctypeOf` in `tools/titan/browser-tree.mjs` and the same pattern in
-  `tools/titan/quirks-mode.mjs` can take very long on many `--><!--` in a row
-  before the doctype. The others build a pattern from a tag name of our own pages.
+- The code scanner on GitHub names four places in `tools/titan/extract-fixture.mjs`:
+  three build a pattern from a tag name of our own pages, one replaces nothing by nothing.
 - Evidence: `tools/titan/results/wave60-reader7/_note.md`,
   `tools/titan/results/wave60-android-round9/_note.md`,
   `tools/titan/results/wave60-android-layers/_note.md`,

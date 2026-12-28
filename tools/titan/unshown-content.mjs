@@ -8,8 +8,10 @@
 
 /** One tag with its attributes, a `>` in quotes included. */
 const TAG = /<(\/?)([a-z][^\s\/>]*)(?:"[^"]*"|'[^']*'|[^'">])*>/gi;
-/** Their content is text, not markup (HTML §13.2.5.1): a script may write `"<template>"`. */
-const TEXT_ONLY = /^(?:script|style|textarea|title|xmp|iframe|noembed|noframes)$/;
+
+/** The end tag of every element whose content is text, not markup (HTML §13.2.5.1): a script may write `"<template>"`. */
+const CLOSE = Object.fromEntries(['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript']
+  .map((name) => [name, new RegExp(`</${name}(?=[\\s/>])`, 'gi')]));
 
 /** Every tag of `html` that a browser reads as one, from `from` on; `<noscript>` holds text with scripts on. */
 export function* tagsOf(html, from = 0) {
@@ -18,8 +20,8 @@ export function* tagsOf(html, from = 0) {
   for (let m; (m = tag.exec(html));) {
     const name = m[2].toLowerCase();
     yield { name, end: Boolean(m[1]), at: m.index, after: tag.lastIndex, source: m[0] };
-    if (m[1] || !(TEXT_ONLY.test(name) || name === 'noscript')) continue;
-    const close = new RegExp(`</${name}(?=[\\s/>])`, 'gi');
+    if (m[1] || !Object.hasOwn(CLOSE, name)) continue;
+    const close = CLOSE[name];
     close.lastIndex = tag.lastIndex;
     const found = close.exec(html);
     if (found) tag.lastIndex = found.index;                          // never closed: read on, as before
