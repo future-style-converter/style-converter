@@ -221,7 +221,9 @@ enum UAWidgetsResolve {
             accent: accentFor(properties),
             labelInk: field.ink,
             labelBand: field.band,
-            field: kind == .textfield ? fieldFor(attrs) : .text
+            field: kind == .textfield ? fieldFor(attrs) : .text,
+            fieldWidth: kind == .textfield ? UAFieldSize.width(attrs) : nil,
+            dark: DarkControls.isDark(properties) == true
         )
     }
 

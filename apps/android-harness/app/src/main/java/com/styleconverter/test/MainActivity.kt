@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
      * canvas, byte-identical captures. Non-positive values are rejected.
      */
     private fun readCaptureWidthExtra(): Int {
-        val raw = intent?.getIntExtra("captureWidth", 390) ?: 390
+        val raw = intent?.getStringExtra("captureWidth")?.toIntOrNull() ?: intent?.getIntExtra("captureWidth", 390) ?: 390
         return if (raw > 0) raw else {
             Log.w(TAG, "Ignoring non-positive captureWidth extra $raw — using default 390")
             390
@@ -122,6 +122,14 @@ class MainActivity : ComponentActivity() {
             null
         }
     }
+
+    /**
+     * captureDensity — device pixels per css px of the pictures (wave 60). Every
+     * picture is taken at 1, where a place that takes the one for the other
+     * cannot be seen. Give the screen as many pixels too (feed-android.mjs --screen).
+     */
+    private fun readCaptureDensityExtra(): Float? =
+        intent?.getStringExtra("captureDensity")?.toFloatOrNull()?.takeIf { it > 0f }
 
     /**
      * titanInbox — TITAN inbox-capture activation flag (this lane's new rail on
@@ -195,7 +203,10 @@ class MainActivity : ComponentActivity() {
         // Check/request storage permissions
         checkStoragePermission()
 
-        setContent {
+        if (intent?.getStringExtra("capturePlaces") == "true")
+            com.styleconverter.test.screenshot.TextPlaces.density = readCaptureDensityExtra() ?: resources.displayMetrics.density
+        val stage = com.styleconverter.test.screenshot.StylePageStage.of { intent?.getStringExtra(it) }
+        setContent { AtDensity(readCaptureDensityExtra()) {
             // Outer: dark frame matching web's #111 body background
             Box(
                 modifier = Modifier
@@ -221,8 +232,8 @@ class MainActivity : ComponentActivity() {
                 // gone for good.
                 Box(
                     modifier = Modifier
-                        .width(390.dp)
-                        .height(844.dp)
+                        // A page view of an app gets the whole window.
+                        .then(if (stage != null) Modifier.fillMaxSize() else Modifier.width(maxOf(390, readCaptureWidthExtra()).dp).height(844.dp))
                         .background(Color(0xFF1A1A2E))
                 ) {
                     MainContent(
@@ -239,11 +250,12 @@ class MainActivity : ComponentActivity() {
                         // loops on the on-device inbox instead.
                         inboxMode = readInboxModeExtra(),
                         // TITAN Round-3 composed capture (whole-doc → one PNG).
-                        composedMode = readComposedModeExtra()
+                        composedMode = readComposedModeExtra(),
+                        stage = stage
                     )
                 }
             }
-        }
+        } }
     }
 
     private fun checkStoragePermission() {
@@ -288,6 +300,17 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** [content] with [density] device pixels per css px; null = the screen's own. */
+@Composable
+private fun AtDensity(density: Float?, content: @Composable () -> Unit) {
+    val own = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides
+            (if (density == null) own else androidx.compose.ui.unit.Density(density, own.fontScale)),
+        content = content,
+    )
+}
+
 @Composable
 private fun MainContent(
     hasPermission: Boolean,
@@ -296,7 +319,8 @@ private fun MainContent(
     captureWidthDp: Int = 390,
     animationTime: Double? = null,
     inboxMode: Boolean = false,
-    composedMode: Boolean = false
+    composedMode: Boolean = false,
+    stage: com.styleconverter.test.screenshot.StylePageStage? = null
 ) {
     var captureComplete by remember { mutableStateOf(false) }
 
@@ -318,6 +342,7 @@ private fun MainContent(
             animationTime = animationTime,
             inboxMode = inboxMode,
             composedMode = composedMode,
+            stage = stage,
             onCaptureComplete = {
                 captureComplete = true
             }

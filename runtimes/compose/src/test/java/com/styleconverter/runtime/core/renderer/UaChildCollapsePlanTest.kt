@@ -223,20 +223,20 @@ class UaChildCollapsePlanTest {
     // ── B11: the UA-only nested-hoist-chain conservatism ───────────────
 
     /** B11 — with UA injection ON, an INTERIOR child that is itself a
-     *  hoisting block container bails the whole plan: its own hoisted band
-     *  would stack on top of this fold's sibling gap, where the browser
-     *  resolves the whole adjoining chain into one max(). B10 already
-     *  covers the first/last positions; this widens it for the UA branch
-     *  only, so no declared-margin plan changes shape. */
+     *  hoisting block container. Its band is part of the gap to its
+     *  neighbours, one max() as in the browser, and the child does not paint
+     *  it again (`ownsBands`). Before wave 60 the whole plan bailed here. */
     @Test
-    fun `B11 - interior nested hoisting container bails the ua plan`() {
+    fun `B11 - interior nested hoisting container joins the ua plan`() {
         val nested = container(listOf(bar("inner", "p"))).let {
             IRComponent(id = "mid", name = "mid", properties = it.properties,
                         children = it.children, _tag = "div")
         }
         val r = uaPlan(container(listOf(bar("p1", "p"), nested, bar("p2", "p"))))
-        assertNull(r.plan)
-        assertEquals("nested-hoist chain (ua)", r.fallbackReason)
+        val plan = requireNotNull(r.plan)
+        assertEquals(listOf(CollapsedMargin(0f, 0f), CollapsedMargin(16f, 0f, ownsBands = true), CollapsedMargin(16f, 0f)), plan.perChild)
+        assertEquals(16f, plan.hoistTopPx, 0f)
+        assertEquals(16f, plan.hoistBottomPx, 0f)
         // With the flag OFF the same tree is silent (no margins anywhere).
         val off = ComponentRenderer.blockCollapsePlanFor(
             container(listOf(bar("p1", "p"), nested, bar("p2", "p"))))

@@ -63,16 +63,8 @@ object GridShorthandExpander : ShorthandExpander {
             }
         }
 
-        // Simple syntax: rows / columns
-        val slashParts = trimmed.split("/").map { it.trim() }
-        if (slashParts.size == 2) {
-            result["grid-template-rows"] = slashParts[0]
-            result["grid-template-columns"] = slashParts[1]
-        } else {
-            result["grid-template-rows"] = trimmed
-        }
-
-        return result
+        // Without `auto-flow` it is `grid-template` (css-grid-2 §7.8).
+        return GridTemplateExpander.expand(trimmed)
     }
 }
 
@@ -166,26 +158,6 @@ private val CUSTOM_IDENT = Regex("""-?[A-Za-z_\u0080-\uFFFF][-\w\u0080-\uFFFF]*|
 
 /** Words that fit the ident grammar and are still not a line name (css-values-4 §4.2). */
 private val NOT_A_LINE_NAME = setOf("auto", "span", "inherit", "initial", "unset", "revert", "revert-layer")
-
-/**
- * Expands the `grid-template` shorthand property.
- *
- * Simplified: only handles "rows / columns" syntax.
- */
-object GridTemplateExpander : ShorthandExpander {
-    override fun expand(value: String): Map<String, String> {
-        val parts = value.split("/").map { it.trim() }
-
-        return when (parts.size) {
-            1 -> mapOf("grid-template-rows" to parts[0])
-            2 -> mapOf(
-                "grid-template-rows" to parts[0],
-                "grid-template-columns" to parts[1]
-            )
-            else -> emptyMap()
-        }
-    }
-}
 
 /**
  * Expands the `grid-gap` shorthand property (deprecated, use `gap`).

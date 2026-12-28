@@ -46,6 +46,8 @@ data class OverflowConfig(
     /** Wave 58 (L29 U7) — a resizable scroll container of the WPT capture,
      *  which shows the browser's resize grip ([StyleApplier] draws it). */
     val resizeGrip: Boolean = false,
+    /** Wave 60, round 3: the colour of a drop-down's arrow (widgets/SelectArrow), or null. */
+    val selectArrow: androidx.compose.ui.graphics.Color? = null,
 ) {
     val hasOverflow: Boolean
         get() = overflowX != OverflowBehavior.VISIBLE || overflowY != OverflowBehavior.VISIBLE
@@ -101,6 +103,14 @@ data class OverflowConfig(
     /** Check if any scroll behavior is enabled */
     val isScrollable: Boolean
         get() = isScrollableX || isScrollableY
+
+    /**
+     * How far, in css px, the content of a box that clips both axes with `clip` may reach past the padding box.
+     * A hidden or scrolling box has no such margin; one counted from another box is not read here.
+     */
+    val clipOutsetPx: Float
+        get() = if (usedOverflowX == OverflowBehavior.CLIP && usedOverflowY == OverflowBehavior.CLIP &&
+            clipMarginBox == OverflowClipMarginBox.PADDING_BOX) clipMargin?.value?.coerceAtLeast(0f) ?: 0f else 0f
 
     /** Get effective clip margin (default 0) */
     val effectiveClipMargin: Dp

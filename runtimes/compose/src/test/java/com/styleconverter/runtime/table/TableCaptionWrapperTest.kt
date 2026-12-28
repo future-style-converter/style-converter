@@ -66,7 +66,8 @@ class TableCaptionWrapperTest {
         // The outer box keeps the id its parent planned margins for, and is no table.
         assertEquals(table.id, wrapper.id)
         assertEquals(TableBoxTree.Role.NONE, TableBoxTree.roleOf(wrapper, useUaTagDefaults = true))
-        assertEquals(listOf("Display"), types(wrapper))
+        // Wave 60: without a width of its own the grid gives it, not the caption (CSS 2.1 §17.4).
+        assertEquals(listOf("Width", "Display"), types(wrapper))
         val (caption, grid) = wrapper.children!!
         assertEquals("caption", caption._tag)
         assertEquals("table", grid._tag)
@@ -94,7 +95,7 @@ class TableCaptionWrapperTest {
     @Test
     fun `position moves to the wrapper, so the caption's absolute child keeps its containing block`() {
         val wrapper = TableCaptionWrapper.resolve(root(positioned))
-        assertEquals(listOf("Position", "Display"), types(wrapper))
+        assertEquals(listOf("Position", "Width", "Display"), types(wrapper))
         assertTrue(TableBoxTree.establishesContainingBlock(wrapper))
         assertEquals("caption", wrapper.children!!.single()._tag)
     }

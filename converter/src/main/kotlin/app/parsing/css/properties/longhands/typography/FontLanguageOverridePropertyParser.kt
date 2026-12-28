@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.FontLanguageOverrideProperty
 import app.irmodels.properties.typography.FontLanguageOverrideValue
@@ -13,7 +14,7 @@ object FontLanguageOverridePropertyParser : PropertyParser {
             FontLanguageOverrideValue.Normal
         } else {
             // Language tag should be a quoted string
-            val tag = value.trim().removeSurrounding("\"").removeSurrounding("'")
+            val tag = CssStringParser.valueOf(value)
             FontLanguageOverrideValue.LanguageTag(tag)
         }
 

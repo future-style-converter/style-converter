@@ -995,9 +995,18 @@ object CanvasRootHoist {
      * read by RenderComponent's out-of-flow branch alone: percentages inside
      * calc() and the box's in-flow descendants see what they saw before.
      * [canvasHeightPx] null (a caller with no canvas geometry) is identity.
+     *
+     * Wave 60 — the width too: the page publishes the width of its FLOW, which
+     * the body's padding and margin narrow. A static body is no containing
+     * block (CSS 2.1 §10.1), so `left: 0; right: 0` spans [canvasWidthPx].
      */
-    internal fun hoistedContainingBlock(cb: ContainingBlock, canvasHeightPx: Float?): ContainingBlock =
-        if (canvasHeightPx == null) cb else cb.copy(absHeightPx = canvasHeightPx)
+    internal fun hoistedContainingBlock(
+        cb: ContainingBlock,
+        canvasHeightPx: Float?,
+        canvasWidthPx: Float? = null,
+    ): ContainingBlock =
+        if (canvasHeightPx == null) cb
+        else cb.copy(widthPx = canvasWidthPx ?: cb.widthPx, absHeightPx = canvasHeightPx)
 
     /**
      * The canvas-root host. Wrap the document content (INCLUDING its canvas
@@ -1049,10 +1058,16 @@ object CanvasRootHoist {
         // wave-17/18/22 placement, so the hostless paths and the frozen
         // baselines are untouched.
         canvasFrame: Dp = 0.dp,
+        // Wave 60 — which of the lifted boxes are drawn here; null = all. An
+        // app's page draws its `fixed` ones in a [Layer] outside its scroller.
+        // The others still count: they stay out of the flow either way.
+        shows: ((IRComponent) -> Boolean)? = null,
         content: @Composable () -> Unit,
     ) {
         // Pure walks, memoized on the document identity.
-        val hoisted = remember(roots) { collectCanvasHoisted(roots) }
+        val hoisted = remember(roots, shows == null) {
+            collectCanvasHoisted(roots).let { all -> if (shows == null) all else all.filter(shows) }
+        }
         // Wave 21 (A-RC7): activation is BROADER than the overlay — see
         // hostActivates. hoisted non-empty implies activates (the hoist
         // class is one of the two the activation walk counts).
@@ -1082,35 +1097,53 @@ object CanvasRootHoist {
             // Activate interception for the whole in-flow tree.
             CompositionLocalProvider(LocalActive provides true) { content() }
             // Overlay slots in document order (tree paint order for equal z).
-            hoisted.forEach { node ->
-                CompositionLocalProvider(
-                    // Interception stays active INSIDE the hoisted subtree
-                    // (a deeper fixed box must still drop out of ITS flow).
-                    LocalActive provides true,
-                    // …but this node itself renders (see LocalBypass docs).
-                    LocalBypass provides node,
-                    // Wave 56 (lane L6, U3) — its containing block is the
-                    // ICB, whose height is known HERE and nowhere above.
-                    LocalContainingBlock provides
-                        hoistedContainingBlock(LocalContainingBlock.current, canvasHeight?.value),
-                ) {
-                    // Render through the SAME engine entry as flow content —
-                    // parity is inherited, not re-implemented. The anchor
-                    // modifier rides the itemModifier channel (outermost
-                    // slot), exactly like absposOverflowMeasure does.
-                    com.styleconverter.runtime.core.renderer.ComponentRenderer
-                        .RenderComponent(
-                            node,
-                            // Per-node anchor (wave 22 + wave 25 round 3):
-                            // start-anchored boxes sit at the ICB's start
-                            // corner (the canvas frame); an end-only-inset
-                            // box anchors flush with the ICB's right/bottom
-                            // edge, both measured inside the frame.
-                            itemModifier = canvasAnchor(
-                                node.properties, canvasWidth, canvasHeight, canvasFrame,
-                            ),
-                        )
-                }
+            Slots(hoisted, canvasWidth, canvasHeight, canvasFrame)
+        }
+    }
+
+    /**
+     * Wave 60 — the lifted boxes of [roots] that [shows] picks, without the
+     * page they come from: the layer of an app's page that stays on screen.
+     * Must stand in a Box; the boxes that are not picked are drawn by the [Host].
+     */
+    @Composable
+    internal fun Layer(
+        roots: List<IRComponent>, canvasWidth: Dp, canvasHeight: Dp, canvasFrame: Dp, shows: (IRComponent) -> Boolean,
+    ) {
+        Slots(remember(roots) { collectCanvasHoisted(roots).filter(shows) }, canvasWidth, canvasHeight, canvasFrame)
+    }
+
+    /** One slot per lifted box, each at the corner or the edge its insets name. */
+    @Composable
+    private fun Slots(hoisted: List<IRComponent>, canvasWidth: Dp?, canvasHeight: Dp?, canvasFrame: Dp) {
+        hoisted.forEach { node ->
+            CompositionLocalProvider(
+                // Interception stays active INSIDE the hoisted subtree
+                // (a deeper fixed box must still drop out of ITS flow).
+                LocalActive provides true,
+                // …but this node itself renders (see LocalBypass docs).
+                LocalBypass provides node,
+                // Wave 56 (lane L6, U3) — its containing block is the
+                // ICB, whose height is known HERE and nowhere above.
+                LocalContainingBlock provides
+                    hoistedContainingBlock(LocalContainingBlock.current, canvasHeight?.value, canvasWidth?.value),
+            ) {
+                // Render through the SAME engine entry as flow content —
+                // parity is inherited, not re-implemented. The anchor
+                // modifier rides the itemModifier channel (outermost
+                // slot), exactly like absposOverflowMeasure does.
+                com.styleconverter.runtime.core.renderer.ComponentRenderer
+                    .RenderComponent(
+                        node,
+                        // Per-node anchor (wave 22 + wave 25 round 3):
+                        // start-anchored boxes sit at the ICB's start
+                        // corner (the canvas frame); an end-only-inset
+                        // box anchors flush with the ICB's right/bottom
+                        // edge, both measured inside the frame.
+                        itemModifier = canvasAnchor(
+                            node.properties, canvasWidth, canvasHeight, canvasFrame,
+                        ),
+                    )
             }
         }
     }

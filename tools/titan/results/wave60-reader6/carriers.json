@@ -1,0 +1,78 @@
+{
+ "stray </p>": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-003"
+  ]
+ },
+ "broken HTML": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "capitals": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "rem": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "empty element": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__selectors__dir-selector-change-001",
+   "wpt__selectors__dir-selector-change-003",
+   "wpt__selectors__dir-selector-change-004"
+  ]
+ },
+ "form widgets": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "web pages": {
+  "web": [
+   "wpt__css-counter-styles__bengali__css3-counter-styles-118",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-009",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-116",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-158",
+   "wpt__css-counter-styles__armenian__css3-counter-styles-008",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-001",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "wpt__css-counter-styles__bengali__css3-counter-styles-117",
+   "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-004",
+   "wpt__css-counter-styles__cambodian__css3-counter-styles-159",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "drop caps": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "edge spaces": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

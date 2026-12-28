@@ -62,11 +62,12 @@ class HarnessLabelChromeSourceTest {
     private val captureCanvasRegion: String by lazy {
         // Slice start: the per-component canvas's declaration.
         val start = "private fun CaptureCanvas("
-        // Slice end: the first top-level helper declared after it.
-        val end = "internal fun isOutOfFlowRoot("
+        // Slice end: the first top-level helper declared after it (wave 60:
+        // isOutOfFlowRoot, the old mark, moved to the runtime's page folder).
+        val end = "internal fun harnessLabelRects("
         // Both anchors must exist or the slice would silently be the whole file.
         assertTrue("CaptureCanvas declaration missing", screenSource.contains(start))
-        assertTrue("isOutOfFlowRoot declaration missing", screenSource.contains(end))
+        assertTrue("harnessLabelRects declaration missing", screenSource.contains(end))
         // The text between the two anchors.
         screenSource.substringAfter(start).substringBefore(end)
     }

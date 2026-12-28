@@ -101,13 +101,14 @@ final class RadialGradientShapeKeyTests: XCTestCase {
         XCTAssertNil(shape)
     }
 
-    func testANonDefaultSizeKeywordLeavesABreadcrumb() throws {
-        // `size` is still unread on iOS; the breadcrumb is the honest signal.
-        _ = BackgroundImageExtractor.extract(from: [IRProperty(
+    func testANonDefaultSizeKeywordRidesWithTheShape() throws {
+        // Wave 60: RadialEndingShape draws it.
+        let config = BackgroundImageExtractor.extract(from: [IRProperty(
             type: "BackgroundImage",
             data: .array([.object(["type": .string("radial-gradient"), "shape": .string("circle"),
                                    "size": .string("closest-side"), "stops": .array([])])]))])
-        // logOnce returns false once the key has already been logged.
-        XCTAssertFalse(PropertyTracker.logOnce(key: "radial-gradient-size:closest-side", message: "dup"))
+        guard case .radial(let shape, _, _, _)? = config?.layers.first else { return XCTFail("expected a radial layer") }
+        XCTAssertEqual(shape, RadialEndingShape.named("circle", size: "closest-side"))
+        XCTAssertTrue(RadialEndingShape.isOwn(shape, .center, .center))
     }
 }

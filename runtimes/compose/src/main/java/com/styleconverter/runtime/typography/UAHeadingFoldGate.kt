@@ -66,19 +66,25 @@ object UAHeadingFoldGate {
      *   composed `children` and `lang` are read).
      * @param mergedPreUa the inheritance-merged list BEFORE the UA font
      *   step (the seam's ListStyleUaRule output) — the fold's host list.
+     * @param onAPage the document is drawn as a page (LocalWptComposedMode).
      * @return false for a leaf (the face applies, as on iOS since wave 40);
      *   true for a non-heading with children (the old flag value — the rule
      *   reads it for headings only, so this is never consulted); for a
      *   heading with children, true exactly when its runs do NOT fold.
      */
-    fun standsDown(component: IRComponent, mergedPreUa: List<IRProperty>): Boolean {
+    fun standsDown(component: IRComponent, mergedPreUa: List<IRProperty>, onAPage: Boolean = false): Boolean {
         // The element's composed children (null / empty = a leaf).
         val children = component.children
         // A leaf heading takes the face: the wave-40 BETTER case.
         if (children.isNullOrEmpty()) return false
+        // Wave 60 (floats): the lines of a float host are anonymous blocks, which inherit the face; nothing stacks.
+        if (component.flowsAroundFloats) return false
         // Not a heading: no heading half to gate — keep the old answer and
         // skip the fold, so no non-heading container ever pays for it.
         if (!UAElementFontRule.isBold(component._tag)) return true
+        // Wave 60, round 5: on a page nothing stacks any more. The words beside a picture or a badge share its lines
+        // (LinePieces), and blocks in a heading inherit its face like any other (css-cascade-4 §7.1).
+        if (onAPage) return false
         // No runs: the children paint as a block stack — stand down.
         val runs = component.runs
         if (runs.isNullOrEmpty()) return true

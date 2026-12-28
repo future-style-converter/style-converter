@@ -19,7 +19,9 @@ enum AbsposBlockStaticPosition {
     /// every parent and every axis another rule owns.
     static func staticOffset(parent: IRComponent, style: ComponentStyle,
                              properties: [IRProperty], child: IRComponent) -> CGSize {
-        guard isPlainBlock(parent, style: style, properties: properties) else { return .zero }
+        // Wave 60: a `::before` stands in front of the text, so at the start of its first line.
+        let leads = child.id == parent.id + "::before"
+        guard isPlainBlock(parent, style: style, properties: properties, beforeText: leads) else { return .zero }
         let rtl = DirectionExtractor.extract(from: properties)?.direction == .rightToLeft
         var shift = CGSize.zero
         if !declares(["Left", "Right", "InsetInlineStart", "InsetInlineEnd"], child.properties) {
@@ -29,7 +31,9 @@ enum AbsposBlockStaticPosition {
         }
         // Below in-flow siblings the static place is not the content's top; that
         // height is not known here, so the old anchor stays for such a child.
-        let hasFlow = (parent.children ?? []).contains { !ComponentRenderer.isOutOfFlow($0) }
+        // Wave 60: in front of them it is (`li::before` beside its line).
+        let earlier = (parent.children ?? []).prefix { $0.id != child.id }
+        let hasFlow = earlier.contains { !ComponentRenderer.isOutOfFlow($0) }
         if !hasFlow, !declares(["Top", "Bottom", "InsetBlockStart", "InsetBlockEnd"], child.properties) {
             shift.height = AbsposGridStaticPosition.paddingEdge(style, \.top)
         }
@@ -40,7 +44,7 @@ enum AbsposBlockStaticPosition {
     /// its own: beside text the static place is one on a line, and an inline
     /// box's padding is only on its first line.
     private static func isPlainBlock(_ parent: IRComponent, style: ComponentStyle,
-                                     properties: [IRProperty]) -> Bool {
+                                     properties: [IRProperty], beforeText: Bool) -> Bool {
         let display = properties.last { $0.type == "Display" }
             .flatMap { ValueExtractors.extractKeyword($0.data) }?
             .uppercased().replacingOccurrences(of: "-", with: "_")
@@ -49,7 +53,13 @@ enum AbsposBlockStaticPosition {
               WritingModeExtractor.extract(from: properties)?.isVertical != true
         else { return false }
         let hasText = parent.text?.isEmpty == false || parent.meta?.runs?.isEmpty == false
-        return !hasText && !InlineTagShrinkToFit.isInlineLevel(parent)
+        return (!hasText || beforeText && startsLines(properties)) && !InlineTagShrinkToFit.isInlineLevel(parent)
+    }
+
+    /// Do the lines start at the start side? Else the place depends on their length.
+    private static func startsLines(_ properties: [IRProperty]) -> Bool {
+        let align = ValueExtractors.normalize(ValueExtractors.extractKeyword(properties.last { $0.type == "TextAlign" }?.data))
+        return ["", "START", "LEFT", "JUSTIFY"].contains(align)
     }
 
     /// Any inset of the axis that is not `auto`.

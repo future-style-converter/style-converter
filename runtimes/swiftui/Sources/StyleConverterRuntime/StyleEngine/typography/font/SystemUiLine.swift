@@ -37,15 +37,76 @@ enum SystemUiLine {
     /// PostScript name that `UIFont(name:size:)` accepts.
     static let faceName = "system-ui"
 
-    /// `UIFont(name:size:)` that also knows the system font.
-    static func uiFont(name: String, size: CGFloat) -> UIFont? {
-        name == faceName ? UIFont.systemFont(ofSize: size) : UIFont(name: name, size: size)
+    /// `UIFont(name:size:)` that also knows the system font, in `weight` (CSS number).
+    static func uiFont(name: String, size: CGFloat, weight: Int? = nil, otherLetters: String? = nil) -> UIFont? {
+        name == faceName ? with(otherLetters, system(size: size, weight: weight)) : UIFont(name: name, size: size)
+    }
+
+    /// Wave 60: the system font with `font-optical-sizing: auto`, the initial value
+    /// (css-fonts-4 §8.1). UIKit's own system font keeps the spacing of its text
+    /// styles: below 20px every letter stands 0.3px further from the next than in
+    /// the reference, and lines broke a word too early.
+    private static func system(size: CGFloat, weight: Int?) -> UIFont {
+        opticallySized(UIFont.systemFont(ofSize: size, weight: uiWeight(weight)), axis: weight)
+    }
+
+    /// Wave 60: the system font has no Hebrew and no Arabic letters. A browser takes them from the next family of the
+    /// list that has them (css-fonts-4 §5.3); CoreText took its own choice, wider ones, and lines broke a word early.
+    private static func with(_ face: String?, _ font: UIFont) -> UIFont {
+        guard let face else { return font }
+        let next = CTFontDescriptorCreateWithNameAndSize(face as CFString, font.pointSize)
+        let listed = CTFontDescriptorCreateCopyWithAttributes(
+            CTFontCopyFontDescriptor(font as CTFont), [kCTFontCascadeListAttribute: [next]] as CFDictionary)
+        return CTFontCreateWithFontDescriptor(listed, font.pointSize, nil) as UIFont
+    }
+
+    /// The italic face as it is drawn; the change of face loses the optical size.
+    static func italic(_ font: UIFont) -> UIFont? {
+        font.fontDescriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits.union(.traitItalic))
+            .map { opticallySized(UIFont(descriptor: $0, size: font.pointSize)) }
+    }
+
+    /// `axis`: the weight as CSS names it. UIKit's own medium is 510 and its semibold 590 on the axis of the font; a
+    /// browser puts the number itself there (css-fonts-4 §2.2), and a button full to its last pixel lost a word.
+    private static func opticallySized(_ font: UIFont, axis: Int? = nil) -> UIFont {
+        var wanted: [CFString: Any] = [kCTFontOpticalSizeAttribute: "auto"]
+        if let axis, axis == 500 || axis == 600 { wanted[kCTFontVariationAttribute] = [weightAxis: axis] }
+        let sized = CTFontDescriptorCreateCopyWithAttributes(
+            CTFontCopyFontDescriptor(font as CTFont), wanted as CFDictionary)
+        return CTFontCreateWithFontDescriptor(sized, font.pointSize, nil) as UIFont
+    }
+
+    /// `wght` as the number of the axis.
+    private static let weightAxis = 0x7767_6874
+
+    private static func uiWeight(_ css: Int?) -> UIFont.Weight {
+        switch css ?? 400 {
+        case ..<150: return .ultraLight
+        case ..<250: return .thin
+        case ..<350: return .light
+        case ..<450: return .regular
+        case ..<550: return .medium
+        case ..<650: return .semibold
+        case ..<750: return .bold
+        case ..<850: return .heavy
+        default: return .black
+        }
+    }
+
+    /// Wave 60: `measure` for the question whether a line fits. SF moves its letters by a tracking value for each size.
+    /// At whole sizes Chrome and CoreText have the same line to a hundredth of a pixel; at a size between two of them
+    /// (15.2px) Chrome's line is up to half a font unit (1/2048 em) a letter narrower.
+    static func fitting(_ measure: @escaping (String) -> CGFloat, face: String?, size: CGFloat?) -> (String) -> CGFloat {
+        let size = size ?? 16
+        guard face == faceName, size != size.rounded() else { return measure }
+        let half = size / 2048 / 2
+        return { measure($0) - half * CGFloat($0.utf16.count) }
     }
 
     /// `Font.custom` that also knows the system font.
     /// With the reader's `textSize` a named face is drawn at exactly `size` (ExactFontSize).
-    static func font(name: String, size: CGFloat, textSize: DynamicTypeSize? = nil) -> Font {
-        if name == faceName { return .system(size: size) }
+    static func font(name: String, size: CGFloat, textSize: DynamicTypeSize? = nil, weight: Int? = nil, otherLetters: String? = nil) -> Font {
+        if name == faceName { return Font(with(otherLetters, system(size: size, weight: weight)) as CTFont) }
         guard let textSize else { return .custom(name, size: size) }
         return .css(name, size: size, textSize: textSize)
     }

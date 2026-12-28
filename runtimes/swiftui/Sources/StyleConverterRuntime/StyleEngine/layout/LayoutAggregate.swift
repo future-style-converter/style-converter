@@ -177,6 +177,8 @@ enum FlexBasisValue: Equatable {
     /// `flex-basis: 100%` items collapsed to intrinsic 0 width on iOS
     /// (blank capture at wave48-cal).
     case percent(CGFloat)
+    /// Wave 60: `calc(50% - 8px)`, a part of the container's main size and some px.
+    case mixed(percent: CGFloat, px: CGFloat)
     /// `auto` — main-size from width/height or content.
     case auto
     /// `content` — main-size strictly from content, ignore width/height.
@@ -207,12 +209,17 @@ struct GridTrack: Equatable {
         /// `repeat(auto-fill|auto-fit, minmax(a, b))` — collapses to
         /// a single GridItem(.adaptive(minimum: a, maximum: b)).
         case adaptive(min: CGFloat?, max: CGFloat?)
+        /// Wave 60: `max-content` / `min-content` — as wide as the content and
+        /// never stretched (css-grid-1 §11.8 stretches `auto` tracks only).
+        case content
     }
 
     /// The kind of track. Phase 7 step 3 initialises this directly; the
     /// scaffold used a bare optional `px` field — the `fixed(px:)` case
     /// is the migration target.
     var kind: Kind
+    /// Wave 60: an adaptive track of `auto-fit`, whose empty copies collapse.
+    var collapses = false
 }
 
 /// `grid-template-columns` / `grid-template-rows` list. Shell today.

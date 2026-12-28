@@ -60,6 +60,8 @@ object ObjectFitExtractor {
             // The old bare `.jsonPrimitive` threw on every object axis,
             // aborting StyleApplier.extractConfig for the whole element
             // (Images_C01: the 200x64 green box collapsed to a bare label).
+            // Wave 60, round 3: px, % and an offset from a side.
+            ObjectOffset.of(obj)?.let { return it }
             val x = axisKeyword(obj["x"])
             val y = axisKeyword(obj["y"])
 
@@ -110,10 +112,7 @@ object ObjectFitExtractor {
 
     /**
      * One object-position axis → lowercase keyword string, or null when the
-     * axis is a percent/length offset (those fall back to the centered
-     * default — Compose's Alignment lambda has no per-axis pixel channel
-     * here, and object-position only matters for replaced content which
-     * the harness never exercises with offsets). Never throws: safe casts
+     * axis is a percent/length offset (ObjectOffset reads those). Never throws: safe casts
      * only, per the ValueExtractors.extractKeyword precedent.
      */
     private fun axisKeyword(el: JsonElement?): String? {

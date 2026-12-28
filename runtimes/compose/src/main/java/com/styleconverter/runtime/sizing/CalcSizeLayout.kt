@@ -39,6 +39,8 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import com.styleconverter.runtime.layout.IntrinsicChannel
@@ -94,6 +96,9 @@ internal class CalcSizePreferredModifier(
     private val ratioPx: Int? = null,
 ) : LayoutModifier {
 
+    /** [ratioPx] is css px, the sizes measured here are pixels. */
+    private val Density.ratio: Int? get() = ratioPx?.let { (it * density).roundToInt() }
+
     override fun MeasureScope.measure(
         measurable: Measurable,
         constraints: Constraints,
@@ -111,7 +116,7 @@ internal class CalcSizePreferredModifier(
         // REFUSED ⇒ no basis is knowable: measure with the constraints the
         // parent handed down — byte-for-byte the dropped-declaration
         // geometry this lane replaces (logged once by the probe).
-        val intrinsics = ratioPx?.let { it to it }
+        val intrinsics = ratio?.let { it to it }
             ?: probeIntrinsics(measurable, rowAxis, crossHint, "preferred size")
         if (intrinsics == null) {
             val placeable = measurable.measure(constraints)
@@ -127,7 +132,7 @@ internal class CalcSizePreferredModifier(
                 val placeable = measurable.measure(constraints)
                 return layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
             }
-        val target = spec.targetPx(basisPx)
+        val target = spec.targetPx(basisPx, density)
         // House overflow split (ExactWidthOverflow.measureSpec): measure the
         // content at the DECLARED size; report the envelope-clamped size so
         // the parent's flow geometry cannot grow; ink spills start-anchored.
@@ -164,28 +169,28 @@ internal class CalcSizePreferredModifier(
     ): Int = if (!rowAxis) measurable.minIntrinsicWidth(height) // height lane: width passes through
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = true,
-        ratioPx ?: measurable.minIntrinsicWidth(height), ratioPx ?: measurable.maxIntrinsicWidth(height)))
+        ratio ?: measurable.minIntrinsicWidth(height), ratio ?: measurable.maxIntrinsicWidth(height)), density)
 
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurable: IntrinsicMeasurable, height: Int,
     ): Int = if (!rowAxis) measurable.maxIntrinsicWidth(height)
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = false,
-        ratioPx ?: measurable.minIntrinsicWidth(height), ratioPx ?: measurable.maxIntrinsicWidth(height)))
+        ratio ?: measurable.minIntrinsicWidth(height), ratio ?: measurable.maxIntrinsicWidth(height)), density)
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurable: IntrinsicMeasurable, width: Int,
     ): Int = if (rowAxis) measurable.minIntrinsicHeight(width) // width lane: height passes through
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = true,
-        ratioPx ?: measurable.minIntrinsicHeight(width), ratioPx ?: measurable.maxIntrinsicHeight(width)))
+        ratio ?: measurable.minIntrinsicHeight(width), ratio ?: measurable.maxIntrinsicHeight(width)), density)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurable: IntrinsicMeasurable, width: Int,
     ): Int = if (rowAxis) measurable.maxIntrinsicHeight(width)
     else spec.targetPx(CalcSizeMath.intrinsicBasis(
         spec.basis, wantMin = false,
-        ratioPx ?: measurable.minIntrinsicHeight(width), ratioPx ?: measurable.maxIntrinsicHeight(width)))
+        ratio ?: measurable.minIntrinsicHeight(width), ratio ?: measurable.maxIntrinsicHeight(width)), density)
 }
 
 /** Factory helper so SizingApplier reads declaratively. */

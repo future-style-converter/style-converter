@@ -43,6 +43,8 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        // The page's test-app entry points are ordinary code inside this module.
+        optIn.add("com.styleconverter.runtime.page.StylePageCaptureApi")
     }
 }
 
@@ -57,6 +59,8 @@ kotlin {
 tasks.withType<Test>().configureEach {
     inputs.dir(projectDir.resolve("../../schema").normalize())
     inputs.dir(projectDir.resolve("../../fixtures").normalize())
+    // The page examples shared with the SwiftUI tests (page/StylePageExample).
+    inputs.dir(projectDir.resolve("../../tools/titan/fixtures/page-view").normalize())
     // The corpus tests read the gate run this pointer names (CorpusRun.kt).
     // Without it a moved pointer left the suite up to date, so the census
     // kept reporting the old run's green. runs/ itself stays undeclared

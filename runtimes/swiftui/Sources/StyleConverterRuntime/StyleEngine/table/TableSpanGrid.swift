@@ -26,7 +26,7 @@ enum TableSpanGrid {
 
     /// The slot table of HTML §4.9.12. `tableWidth` is the declared px width, if any.
     struct Grid {
-        let cells: [Cell]
+        var cells: [Cell]
         let rows: Int, cols: Int
         var tableWidth: Double?
         /// The width is a percentage: only the layout knows it, as its proposal.
@@ -36,6 +36,9 @@ enum TableSpanGrid {
         /// CollapsedBorderConflict resolved this table: its borders are whole lines
         /// painted in the background phase (CSS 2.1 Appendix E).
         var resolved = false
+        /// Wave 60: the least height of every row, and the room a declared height gives them (TableTrackSizes).
+        var floors: [Double] = []
+        var innerHeight: Double?
     }
 
     /// One slot of the grid.
@@ -67,8 +70,15 @@ enum TableSpanGrid {
     }
 
     /// A box the slot table can take as it stands: no paint or size of its own.
+    /// Wave 60: a row or a group has no margin and no padding (CSS 2.1 §8.3, §8.4)
+    /// and, without a size, nothing for `box-sizing` to act on. `* { box-sizing;
+    /// margin: 0; padding: 0 }` puts all three on every row of a page.
     private static func isPlainTrack(_ c: IRComponent) -> Bool {
-        c.properties.allSatisfy { $0.type == "Display" }
+        c.properties.allSatisfy { p in
+            p.type == "Display" || InertInitialValue.isBoxSizing(p)
+                || p.type.hasPrefix("Margin") || p.type.hasPrefix("Padding")
+                || TableTrackSizes.isTrackSize(p, of: c) || TrackPaintsNothing.holds(p, on: c)
+        }
             && (c.selectors ?? []).isEmpty && (c.media ?? []).isEmpty
     }
 
@@ -87,11 +97,32 @@ enum TableSpanGrid {
         guard var grid = slots(TableRowStyles.onCells(table), accepts: isPlainTrack) else { return nil }
         // Equal collapsed borders overlap between the rows; resolve() took the tables of text.
         let spans = grid.cells.contains { $0.rowSpan > 1 || $0.colSpan > 1 }
-        guard resolved || spans || (TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlap(
+        // Wave 60: a text in a cell with a height of its own stands in the middle of it, too.
+        let middle = grid.cells.contains { TableCellLayers.centresText($0.component) }
+        guard resolved || spans || isMirrored(table) || ((middle || TableSharedColumns.fromText(table, grid)) && CollapsedTableGeometry.overlap(
             properties: table.properties, sourceTag: table.meta?.sourceTag, children: table.children) == nil) else { return nil }
         grid.resolved = resolved
+        for i in grid.cells.indices where grid.cells[i].rowSpan == 1 {
+            let cell = grid.cells[i]
+            guard let (box, floor) = TableTrackSizes.floored(cell.component) else { continue }
+            grid.floors[cell.row] = max(grid.floors[cell.row], floor)
+            grid.cells[i] = Cell(component: box, row: cell.row, col: cell.col, rowSpan: 1, colSpan: cell.colSpan, fixedWidth: cell.fixedWidth)
+        }
+        grid.innerHeight = TableTrackSizes.innerHeight(table.properties, resolved: resolved)
         grid.fills = table.properties.last { $0.type == "Width" || $0.type == "InlineSize" }.map(isPercentage) ?? false
         return grid
+    }
+
+    /// The first column of a right-to-left table is the right one (CSS 2.1 §17.5); only this path knows that.
+    static func isMirrored(_ table: IRComponent) -> Bool { keyword(table, "Direction") == "RTL" }
+
+    /// Is the left border of every box of the table like its right one?
+    private static func hasEqualSides(_ box: IRComponent) -> Bool {
+        let same = ["Width", "Style", "Color"].allSatisfy { part in
+            let side = { (name: String) in box.properties.last { $0.type == "Border\(name)\(part)" }?.data }
+            return side("Left") == side("Right")
+        }
+        return same && (box.children ?? []).allSatisfy(hasEqualSides)
     }
 
     /// The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number.
@@ -108,8 +139,10 @@ enum TableSpanGrid {
     /// `accepts` takes; nil for every other shape.
     static func slots(_ table: IRComponent, accepts: (IRComponent) -> Bool) -> Grid? {
         guard let children = table.children, role(table) == .table else { return nil }
-        // Mirrored or sideways tracks are not modelled here.
-        guard keyword(table, "Direction") != "RTL",
+        // Sideways tracks are not modelled here. Mirrored ones are the layout's own (it places from the right in a
+        // right-to-left table), but a border keeps its physical side, so the two of a cell have to be equal
+        // (CollapsedBorderConflict turns its own).
+        guard !isMirrored(table) || CollapsedBorderConflict.isResolved(table) || hasEqualSides(table),
               ["", "HORIZONTAL_TB"].contains(keyword(table, "WritingMode")) else { return nil }
         var rows: [IRComponent] = []
         var groupEnd: [Int] = []            // per row: one past its group's last row
@@ -137,7 +170,9 @@ enum TableSpanGrid {
         guard !rows.isEmpty, rows.allSatisfy({ role($0) == .row && accepts($0) }) else { return nil }
         bands.rows = rows.enumerated().map { .init(box: $1, range: $0..<($0 + 1)) }
         bands.settle()
-        return place(rows, groupEnd, widthPx(table), bands)
+        var grid = place(rows, groupEnd, widthPx(table), bands)
+        grid?.floors = rows.map(TableTrackSizes.floor)
+        return grid
     }
 
     /// HTML §4.9.12: each cell takes the first free slot of its row.

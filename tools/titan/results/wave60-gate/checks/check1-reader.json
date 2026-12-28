@@ -1,0 +1,160 @@
+{
+ "verdicts": [
+  {
+   "what": "No row got worse than the wave-59 base (same pages drawn in trees/base and trees/reader, compared with Chrome row by row)",
+   "verdict": "HOLDS",
+   "evidence": "15 pages of my own, 539 fixed-height case rows. First nine pages: 223 of 353 rows differed from Chrome at the base, 56 differ now; no row that was right at the base is wrong now (rows0.txt vs rows1.txt, rows3.txt vs rows2.txt, base run ck5 vs rows4.txt). Every defect below is therefore a gap or an older fault, not a regression."
+  },
+  {
+   "what": "U1 custom properties resolved by the reader (cycles, fallbacks with commas, nested var, border/font/background shorthands, calc, media rules, 4-level inheritance, inline style, invalid at computed-value time, case-different names, !important, ::before content, @property, second sheet, body/html/star scopes)",
+   "verdict": "HOLDS",
+   "evidence": "ck-vars: 53 of 55 rows equal to Chrome (base: 7 of 55); ck-more rows 33-36 (theme attribute, gradient/rgb from vars, var holding calc) equal. The two failing rows are the keyframes case (next verdict) and a lost space before ::after text that is older than the wave."
+  },
+  {
+   "what": "U1 'animations untouched': an element with an animation whose @keyframes use var()",
+   "verdict": "DEFECT",
+   "evidence": "ck-more row 15 and ck-vars row 28: `.bx{background:#0a7;animation:k 2s infinite}` with `@keyframes k{from{background:var(--brand)}to{background:var(--brand)}}` goes out as `background: var(--brand)` (_lossyReasons var()-reference, sampled-animation) and web draws no background. The same row without var() (ck-more row 14) is right."
+  },
+  {
+   "what": "U2 ::before/::after without content make no box",
+   "verdict": "HOLDS",
+   "evidence": "ck-pseudo-refs rows 1-3, 12-16, 20, 24-27 equal to Chrome (none / normal / no content / star reset in flex and grid / clearfix / weaker vs stronger content / !important). Only `content: inherit` still makes a box (row 17), a nit."
+  },
+  {
+   "what": "U3 character references (named with and without semicolon, numeric, windows-1252 range, in attributes, input value, textarea, option, inline style, pre, not decoded inside <style>)",
+   "verdict": "HOLDS",
+   "evidence": "ck-pseudo-refs rows 22, 23, 28-40, 42 equal to Chrome. Only exotic leftovers: `&am<b>p;</b>` is decoded to `&` after the inline merge, U+007F draws no box glyph (ck-more row 37)."
+  },
+  {
+   "what": "U4 layout attributes below every author rule and above the browser defaults; invalid values",
+   "verdict": "DEFECT",
+   "evidence": "Right: img width/height incl. \"60px\", \"abc\", \"0\", \"50%\", attr vs type rule, star rule and inline style, hspace/vspace/border, float align, table/td/tr/col attributes, bgcolor legacy values, font size/face, list type, br clear (36 of 48 rows of ck-hints equal). Wrong: a sized block inside <center>, <div align=center> or <td align=center> stays left (ck-hints 20, 23; ck-more 28, 29); width=\"+30\" is read as 30 where Chrome ignores it; align=middle on img is plain middle; <font color=chucknorris>, body link=, caption align=bottom, input type=image are not done."
+  },
+  {
+   "what": "U5 cascade order: the winner stands behind the shorthand it beat",
+   "verdict": "DEFECT",
+   "evidence": "53 of 60 rows of ck-cascade equal to Chrome (base 26), incl. !important longhand vs shorthand, three shuffled levels, layers, inline vs important, border/outline/flex/gap/grid/list-style pairs. Wrong: logical against physical longhands (`.a.b{margin-inline-start:40px}` then weaker `p{margin-left:5px}` gives 5px, rows 22 and 25): overlap() only knows shorthand/longhand pairs. Rows 16 and 18 have the right order in the fixture but the picture is still wrong (converter, see mustFix)."
+  },
+  {
+   "what": "U6 a page without scripts asks the browser only for what its unreadable rules declare",
+   "verdict": "DEFECT",
+   "evidence": "Holds on ck-live3 (no script): 0 components with text carry a px height from Chrome, picture equal; the scripted twin ck-live-js still takes everything and shows the script's class and added element. Refuted for a script-free page with a drop cap: ck-fl (one `p::first-letter` rule, no script) has every used value on 7 of 8 components, 3 of them text boxes with a baked px height (unrelated wrapped paragraph included); ck-live2 110 of 111. The first-fragment bake reads the whole live page without the scope. Web picture is equal, so the harm is on the phones only."
+  },
+  {
+   "what": "U7 bold beside <br> become <strong> pieces",
+   "verdict": "HOLDS",
+   "evidence": "ck-text2 rows 0-6, 12-15 equal to Chrome (bold/br, Q and A with italic, nested b/i/a, br inside bold, bold in li and td). On ck-text the same rows 2, 13, 33 lose their italics because one right-to-left row stands elsewhere on the page (bidiBakeTrigger is page-wide); the note names the right-to-left gap but not that one Hebrew or Arabic word anywhere switches it on for the whole page."
+  },
+  {
+   "what": "U8 box-sizing: inherit resolved; <pre> keeps its lines",
+   "verdict": "HOLDS",
+   "evidence": "ck-more rows 30, 31 (the usual html/star reset, and under a content-box parent) equal; ck-text rows 16-22, 24 (leading newline, two newlines, tabs, tab-size, trailing newline, pre>code>span, CR LF) equal; pre with white-space overridden equal (ck-more 38)."
+  },
+  {
+   "what": "U9 minmax() tracks and U10b (inline phrase tags, rem/em tracks, line-height: inherit)",
+   "verdict": "HOLDS",
+   "evidence": "ck-mq rows 9-17 equal to Chrome (repeat(2,minmax(0,1fr)), px/fr mix, auto-fit, auto-fill, minmax with a real max(), min-content/fit-content, rem and em tracks, row minmax, line-height: inherit); rem/em tracks and the del/ins row were wrong at the base (2714 and 1287 pixels) and are right now."
+  },
+  {
+   "what": "U10 body box does not repeat the canvas padding and minimum height",
+   "verdict": "NOT-CHECKED",
+   "evidence": "My one page (ck-body: `body{min-height:100vh;padding:1.5rem 1rem 2rem;max-width:300px;margin:0 auto}`) is 988 px tall on web against 600 in Chrome (base: 932). 956 = 900 + 56, so the height is counted once now, but 100vh is 900 px in the web harness and 568 in the reference; I could not separate the unit's effect from that."
+  },
+  {
+   "what": "U11 inline <svg> as a picture",
+   "verdict": "DEFECT",
+   "evidence": "Right in 30 of 39 svg rows: use/symbol from a zero-size and from a display:none sprite, use inside one svg, currentColor, class paints, viewBox only, 300x150 default, title not drawn, svg text, em size, css size over attrs, flex/button/link, hidden svg, nested svg, border/padding/border-box, opacity and transform on the root, feather-style root attributes, symbol styled by a page class. Wrong: a gradient or clip-path defined in ANOTHER svg (ck-more 22: shape not drawn at all / not clipped), a css transform on an inner element (ck-more 26, chevron points the other way), <image href> inside (not drawn), overflow: visible (cut). And one <template> or <noscript> holding an <svg> makes the two lists differ in length: 0 of 2 drawn, every svg of the page is a 100x100 hole again (ck-tpl, ck-nos)."
+  },
+  {
+   "what": "U12 the font shorthand undoes slant and weight around it",
+   "verdict": "DEFECT",
+   "evidence": "Right for ancestors and tags (ck-text2 rows 25-29, 32, 33, 35-37). Wrong when the weight or slant was declared on the SAME element by an earlier or weaker declaration: `h3{font-weight:bold} h3.t{font:14px/16px Arial}` is bold (ck-more 41), `p{font-weight:bold;font-style:italic} .a.b{font:13px/16px Arial}` is bold italic (ck-cascade 18), `.x{font-weight:bold;font:12px serif}` is bold (ck-text 30). small-caps is not reset either (row 31, the note limits the unit to slant and weight)."
+  },
+  {
+   "what": "U14/U15 details open, closed, nested, triangle",
+   "verdict": "HOLDS",
+   "evidence": "ck-svg-details rows 29-43 equal to Chrome: closed, open, open with summary only, open and closed without summary, bare text body, closed in open, open in closed, open in open, list-style none, display block/flex summary, summary not first, two summaries, in a flex row. Only `summary::marker{content:\"+ \";color:green}` keeps the default triangle (row 44)."
+  },
+  {
+   "what": "Scored corpus: does a document change for a reason the note does not name?",
+   "verdict": "HOLDS",
+   "evidence": "Script over all 1435 documents of docs2/corpus against wave59-final per-test-ir: 43 files differ by bytes; 24 of them (all css-display) only by the running number at the end of component ids (-190 became -189, because display-contents-first-line-002 has one component less); the other 19 are exactly the 19 of the note, and their leaves are what it names: two contentless pseudos (U2), one `&quot` rawValue (U3), the rest used values no longer written (U6). The id renumbering is not mentioned in the note."
+  },
+  {
+   "what": "Security of the svg path (svg text into a data URL, drawn on a canvas)",
+   "verdict": "HOLDS",
+   "evidence": "ck-fo: an svg with <script>, onload=, foreignObject, an http image and a javascript: link was drawn (3 of 3), the fixture holds only `data:image/png;base64` (3234, 2002 and 9798 characters), no svg markup reaches the wire. The copy is serialised by XMLSerializer and percent-encoded, loaded as an <img> (no script, no outside fetch in that mode), ids go through CSS.escape. The page itself is opened from file:// with scripts on, as the reference capture already does. No scored test has an inline <svg> (grep over the 1435 sources: 0)."
+  }
+ ],
+ "mustFix": [
+  {
+   "defect": "An <hr> that carries ANY author declaration is not drawn at all, even only a margin, or only `box-sizing` from the universal reset. Older than this wave, named as a residual in the code, but nearly every ordinary page has `*{box-sizing:border-box}` or `hr{margin:…}`. The hr attributes of U4 are lost with it.",
+   "repro": "`<style>*,*::before,*::after{box-sizing:border-box}</style><hr>` or `<style>hr{margin:12px 0}</style><hr>`: Chrome draws the line, web draws nothing; fixture: hr with `_lossyReasons: [\"ua-hr-separator-declined\"]` and no border (ck-more rows 0-3, ck-hr rows 5 and 8; ck-hr rows 0-4 without author rule are right).",
+   "where": "tools/titan/extract-fixture.mjs uaHrProps / UA_HR_GUARDS (about lines 10598-10637): any guarded key declines the whole browser box"
+  },
+  {
+   "defect": "Content the browser never shows is drawn: `hidden` attribute, <noscript> (the reference runs scripts), <template>, closed <dialog>, <datalist>. Older than this wave; U4 covers HTML 15.3 but not its hidden elements.",
+   "repro": "`before <noscript>PLEASE ENABLE JAVASCRIPT</noscript> after`, `<template><p>TEMPLATE TEXT</p></template>`, `<p hidden>HIDDEN</p>`: all three texts are in the fixture as ordinary components and on the web picture (ck-nos2 rows 0-3).",
+   "where": "tools/titan/extract-fixture.mjs element walker (noscript/template are only skipped as head metadata, about line 2395; no rule for the hidden attribute); tools/titan/presentational-hints.mjs has no `[hidden]{display:none}`"
+  },
+  {
+   "defect": "U11: when the page and the fixture disagree on the number of <svg> elements, no svg is drawn and each becomes a 100x100 empty box again that pushes the text away.",
+   "repro": "`<template><svg width=24 height=24><rect width=24 height=24 fill=red/></svg></template><svg width=24 height=24><rect width=24 height=24 fill=green/></svg> one green`: log `[inline svg: 0 of 2 drawn]`, row empty on web (ck-tpl, same with <noscript>: ck-nos).",
+   "where": "tools/titan/inline-svg-picture.mjs placeDrawings (`if (svgs.length !== drawings.length) return 0`) against inPageDrawings (`document.querySelectorAll('svg')` does not see template/noscript content, the static reader does)"
+  },
+  {
+   "defect": "U11: a gradient, clip-path (also mask, filter, pattern, marker) defined in another <svg> of the page is not taken into the picture; only <use> targets are. A shape filled with such a gradient is not drawn at all.",
+   "repro": "`<svg width=0 height=0 style=position:absolute><defs><linearGradient id=gx><stop offset=0 stop-color=green /><stop offset=1 stop-color=yellow /></linearGradient></defs></svg><svg width=24 height=24><rect width=24 height=24 fill=\"url(#gx)\"/></svg>`: Chrome shows the gradient square, web nothing (ck-more row 22; ck-svg-details row 3 third svg).",
+   "where": "tools/titan/inline-svg-picture.mjs inPageDrawings: the loop over `use` elements is the only place that copies outside definitions; `url(#id)` references in fill/stroke/clip-path/mask/filter are not followed"
+  },
+  {
+   "defect": "U12: the font shorthand does not reset a weight or slant declared on the same element by an earlier or weaker declaration.",
+   "repro": "`<style>h3{font-weight:bold} h3.t{font:14px/16px Arial}</style><h3 class=t>normal</h3>` is bold on web, normal in Chrome (ck-more row 41); `<p style=\"font-weight:bold;font:12px serif\">` is bold (ck-text row 30).",
+   "where": "tools/titan/font-shorthand-reset.mjs resetByFontShorthand: `if (props[name] !== undefined || says(head(font))) return false` does not look whether the name stands BEFORE `font` in the bag (U5 has already put the loser in front)"
+  },
+  {
+   "defect": "`background: <colour>` does not take away a `background-image` of a weaker (or earlier) declaration. The reader's order is right since U5, the converter's expansion keeps the image. `background: none` does work.",
+   "repro": "`<style>.b{height:20px;background-image:linear-gradient(red,red)} .b.f{background:#9c9}</style><div class=\"b f\"></div>`: Chrome green, web red; fixture `{\"background-image\":\"linear-gradient(red,red)\",\"background\":\"#9c9\"}` (ck-more rows 10, 11; ck-cascade row 16). Older than this wave.",
+   "where": "converter/src/main/kotlin/app/parsing/css/properties/shorthands/BackgroundExpander.kt: a value with only a colour emits no `background-image: none` (and none of the other longhands it resets)"
+  },
+  {
+   "defect": "U1: var() inside @keyframes is not put in place. The sampled animation writes the raw text over the element's own value and the box loses its background.",
+   "repro": "`<style>:root{--brand:#0a7} @keyframes k{from{background:var(--brand)}to{background:var(--brand)}} .bx{width:120px;height:20px;background:#0a7;animation:k 2s infinite}</style><div class=bx></div>`: fixture `\"background\":\"var(--brand)\"`, web empty (ck-more row 15, ck-vars row 28; without var() row 14 is right).",
+   "where": "tools/titan/extract-fixture.mjs bakeSampledAnimation / sampleKeyframesAnimation (about lines 8298-8467): the baked values never pass through ctx.custom.settle (custom-properties.mjs), which runs before, at lines 7012 and 7037"
+  },
+  {
+   "defect": "U4: a block with a width inside <center>, <div align=center> or <td align=center> is not centred (Chrome's -webkit-center moves the box, not only the text). Old pages and mail are built this way.",
+   "repro": "`<center><div style=\"width:200px;background:#cde\">wrapper</div></center>`: Chrome centres the box, web leaves it at the left with centred text (ck-more rows 28, 29; ck-hints rows 20, 23).",
+   "where": "tools/titan/presentational-hints.mjs: sideFromAncestors is used for tables (lines 82-86) and replaced elements (line 119) only; block children get no auto margins"
+  },
+  {
+   "defect": "U5: a logical and a physical longhand of the same side are not ordered by strength, so the weaker one wins when it stands later.",
+   "repro": "`<style>.a.b{margin-inline-start:40px} p{margin-left:5px}</style><p class=\"a b\">text</p>`: Chrome 40px, web 5px; fixture order `margin-inline-start, margin-left` (ck-cascade rows 22, 25).",
+   "where": "tools/titan/cascade-order.mjs overlap(): `if (!COVERS.has(a) && !COVERS.has(b)) return false` — two longhands never overlap, and COVERS has no pairs such as margin-left / margin-inline-start, padding-left / padding-inline"
+  },
+  {
+   "defect": "`font: inherit` on a button or input (in almost every reset) takes family and size but not weight and slant on web.",
+   "repro": "`<div style=\"font-weight:bold;font-style:italic\">ctx <button style=\"font:inherit\">button</button></div>`: Chrome bold italic button text, web regular upright (ck-more row 12, ck-text row 34). Older than this wave.",
+   "where": "converter/src/main/kotlin/app/parsing/css/properties/shorthands/FontExpander.kt (global keywords, about lines 36-65: font-weight/font-style `inherit` go out as unmapped values) and the web runtime's reading of them"
+  },
+  {
+   "defect": "The reference of a page with dark-mode CSS depends on the Mac's appearance: this host is in Dark mode (`defaults read -g AppleInterfaceStyle` = Dark), headless Chrome therefore matches `prefers-color-scheme: dark`, while the reader matches neither dark nor light. Any ordinary page with a dark block is compared against a dark reference.",
+   "repro": "`<style>.bx{width:120px;height:20px;background:#0a7} @media (prefers-color-scheme:dark){.bx{background:red}}</style><div class=bx></div>`: reference red, web green (ck-mq rows 0 and 8; row 1 with `light` is red on both).",
+   "where": "tools/titan/capture-browser-ref.mjs and post-load-extract.mjs (no emulateMediaFeatures for prefers-color-scheme); tools/titan/extract-fixture.mjs mediaQueryListMatches (about line 476) proves neither value"
+  }
+ ],
+ "shouldKnow": [
+  "Everything is in <scratch>/check-reader/ : pages/ (15 pages and their row tables), gen/ (generators), sheets1..sheets5 (Chrome beside ours, only the rows that differ), rows0..rows4.txt, evidence/ (pictures, references, fixtures of both trees), corpusdiff.txt. Runs ck0-ck5, the section css/ck-pages, its references, fixtures and bucket entries were removed from trees/reader and trees/base again; both trees are clean and their bucket lists have the old length.",
+  "None of the mustFix items is a regression of the 15 commits: each row was already wrong at the wave-59 base. Five lie inside what a unit claims (U1 keyframes, U4 centred blocks, U5 logical sides, U11 two items, U12), the others are older faults of the reader, the converter or the capture that ordinary pages hit.",
+  "U7 and right-to-left: one Hebrew or Arabic character anywhere in the page (a language link in the footer is enough) switches off the phrase pieces for the whole page; then `<p><b>Q:</b> a<br><b>A:</b> b <i>c</i></p>` loses its italics (ck-text rows 2, 13, 33 wrong, the same rows on ck-text2 without the Hebrew row right). Place: phrase-boxes.mjs losesPhrases `!bidiBakeTrigger(page)`.",
+  "U6 does not reach pages with ::first-letter or ::first-line: the first-fragment bake (tools/titan/first-fragment-bake.mjs, structureExtractFromLivePage) writes every used value of Chrome on nearly every box, text boxes with a px height included (ck-fl, ck-live2). blog-pull-quote-drop-cap of the 30 pages is such a page. Also by design one unreadable rule with font, font-size, `all` or a custom property turns the narrowing off for the whole page.",
+  "An empty element without any rule becomes a 100x100 box (the old 'empty node' placeholder, extract-fixture.mjs about line 11869): `<p>before</p><div></div><p>after</p>` pushes 'after' 100 px down, and <wbr>, <area>, <param> get it too (ck-text row 9, ck-nos2 row 5). On my ck-more rows 6-8 with the box-sizing reset the empty div had a rule and was fine, so it hits unstyled pages mostly.",
+  "The reader does not check values: a later invalid declaration replaces a valid one (`color:green;color:notacolor`, `width:100px;width:-5px` go out as the invalid value; ck-cascade row 39). Fallback pairs whose later value is valid are right (row 40).",
+  "Conditions the reader cannot prove are dropped: `@supports (display:grid) and (not (display:nonsense))` and `or` (ck-more 18; plain `@supports (display:grid)` and `not (display:grid)` are right, yet ck-cascade row 57 with a false `@supports (display:nonsense)` beside a true one is wrong), media range syntax `(width >= 300px)`, `(prefers-reduced-motion: no-preference)`, `(max-aspect-ratio:1/1)` (ck-mq rows 3, 5, 6). min/max-width in px and em, screen, print, hover, orientation are right.",
+  "White space beside generated content: `<li>\\n  Item text\\n</li>` with `li::before{content:\"\\2713\"}` reads '✓Item text' (Chrome '✓ Item text'); the same after an empty inline-block ::before and before ::after text (`<p>text </p>` gives 'textafter'). ck-more rows 19-21, ck-pseudo-refs rows 0 and 5, ck-vars row 43. Older than the wave.",
+  "Body: `html{background:#dde} body{background:#fff;max-width:300px;margin:0 auto}` loses the body's own white, the root bag keeps only the html colour (ck-body, same at the base). `min-height:100vh` gives a 988 px picture against 600 in Chrome because 100vh is 900 px in the web harness and 568 in the reference.",
+  "Smaller svg gaps: css `transform` on an element inside the svg is not copied (list `read` in inPageDrawings has no transform; a css-rotated chevron group points the wrong way), `<image href>` inside an svg is not drawn (an svg used as an image loads nothing from outside), `overflow: visible` is cut at the box, a second svg that defines an id again uses its own definition where Chrome uses the first of the page. The picture is a PNG data URL at three times the size inside the document; a full-width 342x100 drawing was about 10 kB, a large illustration will be much more.",
+  "Other nits seen: `content: inherit` on ::before makes a box; li::marker colour and summary::marker content are ignored; `br::before` content is drawn; an <img> without src shows no alt text; a leading <br> in a paragraph gives no empty line; a textarea's line breaks are folded; plain <code> has no monospace face (the dropped U13); `font: caption` comes out bold serif; `all: unset` in a weaker rule with a stronger padding-left loses the padding; input:read-only is not matched; <hr noshade> is much paler than Chrome's; <xmp> content is parsed as markup; width=\"+30\" counts as 30.",
+  "The corpus comparison finds 43 differing files, not 19: the 24 extra ones differ only in the number at the end of component ids. Harmless for pictures, but anything keyed on full ids across wave59-final and the new documents (carriers, review sheets) will see them as changed."
+ ]
+}

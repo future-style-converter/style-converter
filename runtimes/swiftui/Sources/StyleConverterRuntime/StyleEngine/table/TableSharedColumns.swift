@@ -13,11 +13,13 @@ import Foundation
 
 enum TableSharedColumns {
 
-    /// Do the columns of `grid` come from the texts in its cells? Not under `table-layout: fixed`, and a
-    /// declared height is shared among the rows, which the tracks do not do (FixedTableTracks has both).
+    /// Do the columns of `grid` come from the texts in its cells? Not when FixedTableTracks has the table.
+    /// Wave 60: a height in px and `table-layout: fixed` with a width go on the tracks too (TableTrackSizes).
     static func fromText(_ table: IRComponent, _ grid: TableSpanGrid.Grid) -> Bool {
-        guard !table.properties.contains(where: { heights.contains($0.type) || isFixed($0) }) else { return false }
-        guard grid.cols > 1, grid.cells.contains(where: { !$0.fixedWidth && holdsText($0.component) }) else { return false }
+        guard !table.properties.contains(where: isUnknownHeight), FixedTableTracks.cell(of: table) == nil else { return false }
+        if TableTrackSizes.isFixed(table.properties), !table.properties.contains(where: { $0.type == "Width" }) { return false }
+        // Wave 60: a picture with `max-width: 100%` gives way to its column like a text.
+        guard grid.cells.contains(where: { !$0.fixedWidth && (holdsText($0.component) || holdsYieldingImage($0.component)) }) else { return false }
         // A percentage height counts from the row's, which the tracks do not hand down.
         guard !grid.cells.contains(where: { hasPercentHeight($0.component) }) else { return false }
         // Only a table whose cells can all be measured gets its columns fitted to the page
@@ -30,13 +32,20 @@ enum TableSharedColumns {
         return own || (c.children ?? []).contains(where: holdsText)
     }
 
+    private static func holdsYieldingImage(_ c: IRComponent) -> Bool {
+        let own = ReplacedImageContent.isCandidate(c)
+            && c.properties.contains { ["Width", "MaxWidth"].contains($0.type) && TableSpanGrid.isPercentage($0) }
+        return own || (c.children ?? []).contains(where: holdsYieldingImage)
+    }
+
     private static func hasPercentHeight(_ c: IRComponent) -> Bool {
         let own = c.properties.contains { heights.contains($0.type) && TableSpanGrid.isPercentage($0) }
         return own || (c.children ?? []).contains(where: hasPercentHeight)
     }
 
-    private static func isFixed(_ p: IRProperty) -> Bool {
-        p.type == "TableLayout" && ValueExtractors.extractKeyword(p.data)?.uppercased() == "FIXED"
+    /// A height other than px on `height` itself: nothing here resolves it.
+    private static func isUnknownHeight(_ p: IRProperty) -> Bool {
+        heights.contains(p.type) && !(p.type == "Height" && ValueExtractors.extractPx(p.data) != nil)
     }
 
     private static let heights: Set<String> = ["Height", "BlockSize", "MinHeight", "MaxHeight"]

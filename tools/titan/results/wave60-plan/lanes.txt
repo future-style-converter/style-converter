@@ -1,0 +1,34 @@
+# wave 60, phase 1 of the plan: three lanes (the page reader with converter and web, iPhone, Android), built from
+# carriers.json beside this file. No pass was forecast (PLAN.md): the wave is measured on ordinary pages, and the scored
+# pages must not lose. Every scored picture that the lanes' own drawings showed to change is a "may move" row here;
+# every other picture belongs to the complement and must not move.
+_extra = _read_json(os.path.join(ROOT, PLAN_DIR, 'carriers.json'))
+_order = ['L1-reader', 'L2-ios', 'L3-android']
+# The plan tool wants one owner per picture: a phone's own lane first, else the page reader.
+_own = {}
+for _ln in ['L2-ios', 'L3-android', 'L1-reader']:
+    for _c in _extra[_ln].values():
+        for _pl in PLATS:
+            for _s in _c[_pl]: _own.setdefault((_pl, _s), _ln)
+lanes = {}
+for _ln in _order:
+    _units, _may, _seen = {}, {}, set()
+    for _u, _c in sorted(_extra[_ln].items()):
+        _d = {}
+        for _pl in PLATS:
+            _d[_pl] = {_s for _s in _c[_pl] if _own[(_pl, _s)] == _ln}
+            for _s in _d[_pl]: _may.setdefault(f'{test_of(_s)} {_pl}', []).append(_u)
+        _units[_u] = {'commit': f'wave60/{_ln} {_u}', 'captures': caps(**_d), 'wire': sorted(_c['wire']), 'revertOrder': [_u]}
+    _out = []
+    for _k, _us in sorted(_may.items()):
+        if _k not in CELLS: continue
+        _stays = CELLS[_k].split()[0]
+        _out.append(pred(_k, CELLS[_k], f'{_stays}, same verdict', 'may move (measured carrier)', 'LOW', units=tuple(sorted(set(_us))), direction='undirected',
+                         directionWhy='found by the lane\'s own drawing; its sign was not forecast', **({'floorNA': FLOOR_NA} if _stays == 'f' else {})))
+    _all = caps(**{p: {s for v in _units.values() for s in v['captures'][p]} for p in PLATS})
+    _secs = sorted({section_of(s) for p in PLATS for s in _all[p]})
+    lanes[_ln] = {'dir': {'L1-reader': 'tools/titan/results/wave60-reader', 'L2-ios': 'tools/titan/results/wave60-ios', 'L3-android': 'tools/titan/results/wave60-android-page'}[_ln],
+                  'captureCarriers': _all, 'wireCarriers': sorted({s for v in _units.values() for s in v['wire']}),
+                  'predictions': _out, 'mustNotMove': [], 'geometryProbes': [], 'revertUnits': _units,
+                  'probeSections': _secs, 'stage1Sections': _secs, 'from': 'queue'}
+RING = T('filter-effects', 'backdrop-filter-basic-blur')   # BACKLOG standing constraint: never a target, never carved out

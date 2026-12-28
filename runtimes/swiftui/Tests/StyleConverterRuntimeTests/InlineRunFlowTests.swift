@@ -348,18 +348,22 @@ final class InlineRunFlowTests: XCTestCase {
 
     // MARK: - Host gates (X1 parity rails)
 
-    func testHostTextTransformRefuses() {
-        // text-transform rewrites the merged string downstream (the label
-        // applies it to the WHOLE paragraph); a length-changing transform
-        // would move member boundaries — refuse (zero corpus hosts carry
-        // one, so this is a pure safety rail, Compose parity).
+    func testHostTextTransformIsWrittenByTheFold() {
+        // The label would apply text-transform to the WHOLE merged string and
+        // move the members' boundaries. Since wave 60 the fold writes upper and
+        // lower case piece by piece (MemberCase); `capitalize` needs its
+        // neighbours' letters and is still refused.
         let span = member("a", text: "alpha")
-        XCTAssertNil(InlineRunFlow.fold(
-            runs: [IRRun(text: "x "), IRRun(child: "a")],
-            children: [span], totalChildCount: 1,
-            containerProperties: [IRProperty(type: "TextTransform",
-                                             data: .string("UPPERCASE"))],
-            containerLang: nil))
+        func fold(_ keyword: String) -> InlineRunFlow.Folded? {
+            InlineRunFlow.fold(
+                runs: [IRRun(text: "x "), IRRun(child: "a")],
+                children: [span], totalChildCount: 1,
+                containerProperties: [IRProperty(type: "TextTransform", data: .string(keyword))],
+                containerLang: nil)
+        }
+        XCTAssertEqual(fold("UPPERCASE")?.text, "X ALPHA")
+        XCTAssertEqual(fold("UPPERCASE")?.cased, true)
+        XCTAssertNil(fold("CAPITALIZE"))
     }
 
     func testTabInMergedTextRefuses() {

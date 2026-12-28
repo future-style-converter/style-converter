@@ -32,8 +32,14 @@ final class ClosedEdgesPlanTests: XCTestCase {
         XCTAssertEqual(p.hoistBottom, 0)
     }
 
-    func testWithOneOpenEdgeTheUnknownMarginStillBails() throws {
-        XCTAssertNil(try plan("\(margins),\(border("Top"))", "\(list),\(paragraph)"))
+    /// Wave 60: 1em is 16px (ComputedLengths), so the open bottom edge can be judged:
+    /// the paragraph's 16px leaves through it and meets the box's own 16px.
+    func testWithOneOpenEdgeTheEmMarginIsKnown() throws {
+        let p = try XCTUnwrap(plan("\(margins),\(border("Top"))", "\(list),\(paragraph)"))
+        XCTAssertEqual(p.overrides, [MarginCollapseOverride(top: 16, bottom: 0),
+                                     MarginCollapseOverride(top: 16, bottom: 0)])
+        XCTAssertEqual(p.hoistTop, 0)
+        XCTAssertEqual(p.hoistBottom, 0)
     }
 
     /// css-cascade/scope-pseudo-element, the third box: a list in an inline-block.

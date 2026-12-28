@@ -30,9 +30,6 @@ enum InertInitialValue {
     private static let initialKeywords: [String: String] = [
         // css-position-3 §2: `static` = laid out by the normal flow.
         "Position": "STATIC",
-        // css-sizing-3 §3: the initial value; an inline box takes no
-        // width/height anyway (CSS 2.1 §10.3.1).
-        "BoxSizing": "CONTENT_BOX",
         // css-display-3 §2: the member IS an inline box.
         "Display": "INLINE",
         // css-overflow-3 §3.1: no clip and no scroll container.
@@ -64,6 +61,13 @@ enum InertInitialValue {
     static func holds(_ prop: IRProperty) -> Bool {
         // List-item family — inert by type, see the set's note.
         if listItemOnly.contains(prop.type) { return true }
+        // Wave 60 (S1): an inline box takes no width and no height (CSS 2.1
+        // §10.3.1), so `box-sizing` has nothing to act on, whatever its value.
+        // `* { box-sizing: border-box }` stands on nearly every page. A member
+        // with a size of its own (an inline-block) is refused by its `Display`
+        // or its `Width`, or read by a size reader that asks for the keyword
+        // itself (InlineBlockAtom).
+        if isBoxSizing(prop) { return true }
         // Keyword family — compare the normalised keyword exactly.
         if let initial = initialKeywords[prop.type] {
             return ValueExtractors.normalize(ValueExtractors.extractKeyword(prop.data)) == initial
@@ -74,6 +78,13 @@ enum InertInitialValue {
         }
         // css-backgrounds-3 §2.2: the initial background is `transparent`.
         return prop.type == "BackgroundColor" && alphaIsZero(prop.data)
+    }
+
+    /// The typed declaration, or the raw one the converter keeps for a word
+    /// it does not know (`Generic`).
+    static func isBoxSizing(_ prop: IRProperty) -> Bool {
+        if prop.type == "BoxSizing" { return true }
+        return prop.type == "Generic" && prop.data["propertyName"]?.stringValue == "box-sizing"
     }
 
     /// The wire colour's alpha is exactly 0. A missing alpha means opaque

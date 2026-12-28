@@ -1,0 +1,145 @@
+{
+ "verdicts": [
+  {
+   "what": "Sentences with boxes (links that wrap, badges, li > a > b, br, nowrap, long words, right / centre / justify, rtl, line-height below 1, tall inline-block, picture in a heading, pre, ellipsis, line-clamp): page k4-lines, 52 rows",
+   "verdict": "DEFECT",
+   "evidence": "Right on both phones: wrapping links with and without ground, badge at the line end and after nbsp, li > a > b, br between boxes, nowrap paragraph and member, tall inline-blocks (baseline, middle, top), status dot, checkbox label, inline-flex chip, sentence in a flex item and in a table cell, nested inline-blocks, select in a sentence, meta line, 240-word paragraph with 80 boxes. Wrong: iPhone rows 12, 14 (aligned line ending in a box), 29 (ellipsis), 42 (bigger member), 9 (long word); Android rows 24, 25 (heading with picture not bold), 27, 28 (pre-wrap, pre-line), 44 (input and button leave the line); both rows 30 to 33 (ellipsis, line-clamp). Justify (row 15) is not justified on either phone. Sheets: <scratch>/w60/check-4/sheets/k4-lines-0.png to -7.png (Chrome | iPhone | Android)."
+  },
+  {
+   "what": "Generated boxes (counters, attr(), quotes, absolute ::before in li, clearfix, ::before as flex or grid item): page k4-gen, 48 rows",
+   "verdict": "DEFECT",
+   "evidence": "Right on both: counter steps, upper-roman, counters() in nested ol, attr() before and after, missing attr, stacked table labels, absolute dash / square / check in li (also wrapping), clearfix with display table or block and empty content, ::before / ::after as flex items (gap, grow, margin-left auto, space-between), ::before as grid item, block ::before and ::after, icon box on a wrapping paragraph, tag on a heading, overlay, centred with translate, count badge, \\A with pre, two strings and a counter. Wrong: both rows 18 (clearfix with content \" \"), 44 (relative link with absolute ::after), 5; iPhone rows 2, 47 (inline members stacked), 23 (flex heading not bold), 27 (arrow after a wrapping link lost); Android rows 4 (cell lost), 24 (order on a pseudo ignored), 12 (q without marks). Sheets k4-gen-0.png to -5.png in the same folder."
+  },
+  {
+   "what": "Flex solver (nowrap rows with pictures, min-width 0, gap, order, wrap with grow, nested rows, percent basis in an auto-width parent, column with max-height): page k4-flex, 50 rows",
+   "verdict": "DEFECT",
+   "evidence": "Right on both: picture + growing text + picture, picture flex none with wrapping text, min-width 0 with wrapping text, gap with flex 1 and with justify center, order, wrap with grow (last row alone, basis 40%, grow 1 and 3), wrapping tags, rows nested two and three deep, row > column > text, basis 50% border-box, column with max-height, column with height and wrap, space-between, shrink with padding, row-reverse, column-reverse, auto margins, absolute child, bare text items, max-width and min-width items, nav list, 200 wrapping items. Wrong: iPhone row 35 (input flex 1 does not grow), 20, 21 (percent in inline-flex and absolute flex), 25 (column wrap drawn as a row), 41 (wrap-reverse), 3 (pictures with min-width 0 shrink to 50px); Android rows 1 to 3 (pictures never shrink), 37; both row 7 (long URL not broken). Sheets k4-flex-0.png to -7.png."
+  },
+  {
+   "what": "Grid columns, tables (colspan, percent widths, vertical-align, fixed layout), multi-column text: page k4-grid, 42 rows",
+   "verdict": "DEFECT",
+   "evidence": "Right on both: 2fr 1fr 1fr, 80px auto 1fr, repeat(4,1fr), minmax(0,1fr) with long text, auto-fill and auto-fit, span 2, lines 2 / 4, areas, px tracks wider than the box, percent tracks, pictures in 1fr 1fr, space-between tracks, dl grid; colspan in body and header, colspan with percent widths, 10/60/30, percent on th, table 80%, vertical-align top / middle / bottom, valign, fixed layout with colspan, rowspan + colspan, long cell, nowrap right cells, spacing 0; plain multicol 2 and 3 on the iPhone. Wrong: Android row 24 (fixed layout at 100%), 25, 33 to 35 (column text 3px too high, first line cut), 34 (no column rule), 38 (bullets lost), 41 (column widths in a padded box); iPhone row 36 (columns with bold and link scrambled), 39 (heading alone in column one), 21 (baseline cell), and grid rows do not stretch in a grid with a height (rows 2, 4, 6). Sheets k4-grid-0.png to -5.png."
+  },
+  {
+   "what": "ResolvedOnce (iPhone U9): own declarations after a change of dark mode or of the document",
+   "verdict": "HOLDS",
+   "evidence": "Test in my copy (Check4ResolvedOnceTests, saved as <scratch>/w60/check-4/Check4ResolvedOnceTests.swift): one ImageRenderer kept alive, wptCaptureMode on. A box with background light-dark(): red channel 236, then 17 after the scheme turned dark. A text box whose tag changes from h1 to div with the same id and declarations: 1761 dark pixels, then 460, equal to a fresh draw. The state of the tree lived on between the two draws (probe token count 0 or 1, never 2). The same with the cache off gives the same numbers. Reason in the code: what is painted goes through displayProperties -> resolvedProperties(now:), which never reads the cache; only the computed value `resolvedProperties` does."
+  },
+  {
+   "what": "ResolvedOnce: what a box hands down to its children after dark mode changes; document reload, size, text size",
+   "verdict": "NOT-CHECKED",
+   "evidence": "By reading only, no test (the queue budget was used up). The key (ResolvedOnce.Key) has no colour scheme, no tag and no text; the cached value feeds `.environment(\\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))` at ComponentRenderer.swift lines 1805 and 3698. A parent with `color: light-dark(...)` and no media or state rules would hand the old arm to its children after a switch, and the children's keys would be equal too. Size is safe (viewport and containing width are in the key); text size is not read by the resolver (dynamicTypeSize is read when the font is made). StylePageCanvas turns wptCaptureMode on for every page it shows, so the cache is not limited to test captures."
+  },
+  {
+   "what": "Crashes, endless loops, very slow drawing (deep nesting, zero width, 200 list items)",
+   "verdict": "DEFECT",
+   "evidence": "iPhone: all ten pages drawn, 13.6 s for the lot, no crash. Android: nine of ten drawn; no exception in the log. Times on the emulator: 200 list items with link, bold and badge 7.4 s, 240-word paragraph with 80 boxes 4.4 s, 80 x 6 table 2.5 s, 200 wrapping items + 150 grid cells 1.4 s, zero-width page 1.2 s (ordinary 50-row pages 1.7 to 3.7 s). The deep page timed out twice at 30 s; cut by chain: blocks, flex rows, spans, lists, tables, inline-blocks 12 deep each 1.1 to 2.1 s, grids 12 deep time out twice at 12 s, 9 deep 1.9 s, 6 deep 1.1 s (see mustFix). Zero-width boxes differ a little on the iPhone (grid 0 0, inline-block 0, fixed table 0) without harm."
+  }
+ ],
+ "mustFix": [
+  {
+   "platform": "iOS and Android",
+   "defect": "The usual clearfix `::before, ::after { content: \" \"; display: table }` (Bootstrap 3 .row, .container, .clearfix) adds an empty text line above the content and pushes what follows down. Chrome gives such a box no height. With `content: \"\"` both phones are right.",
+   "repro": "`<style>.r::before,.r::after{content:\" \";display:table}.r::after{clear:both}</style><div class=\"r\"><div>inner block</div></div>after` : Chrome 'inner block' then 'after' right below; both phones an empty line, then 'inner block' (k4-gen row 18, sheets/k4-gen-2.png).",
+   "where": "Android: runtimes/compose/src/main/java/com/styleconverter/runtime/content/PseudoSpan.kt, box(): `if (text.isEmpty() && typed.none(::shows)) return null` and the mapping `display == \"table\" -> BLOCK`; a text of collapsible white space only is kept as a line. iOS: runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/content/PseudoChild.swift, box(): `text.isEmpty ? nil : text`."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "A clamped paragraph (`display:-webkit-box; -webkit-line-clamp:2`) that holds a link or a badge is drawn as a flex row: the link becomes a narrow column in the middle of the words, or lies over them; with a badge in front the badge's words stand below each other and the iPhone does not clamp at all. The wire says Display FLEX for -webkit-box, and both phones then refuse the line.",
+   "repro": "`<p style=\"display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden\">Short words in a row make a line. <a href=\"#\">A link in it</a> The quick brown fox jumps over the lazy dog and runs far away from here.</p>` (k4-lines rows 32, 33, sheets/k4-lines-4.png and -5.png). iPhone log: `line-clamp keeps the height cap: display: flex`.",
+   "where": "iOS: StyleEngine/typography/inline/ClampCut.swift (refusal, line 215) and the rule 'not a line: a flex container' of LineFold; Android: typography/inline/ClampCut.kt and layout/flexbox/FlexboxExtractor.kt (BoxOrient read as a flex direction). A box with LineClamp and BoxOrient VERTICAL is a block of text, not a flex container."
+  },
+  {
+   "platform": "iOS",
+   "defect": "A right-aligned or centred line whose last piece is a box is laid out wrongly: the picture lies over the first word, the bold word is gone, the inline-block link lies over the words before it.",
+   "repro": "`<p style=\"text-align:right\">Total <img src=\"icon.png\" width=\"14\" height=\"14\"> <b>12.50</b> <span style=\"display:inline-block;background:#c00;color:#fff;padding:0 5px\">tag one</span></p>` : iPhone shows the icon over 'Total', no '12.50' (k4-lines row 12). `<p style=\"text-align:center\">Short words in a row make a line that has to be folded by the box. <a style=\"display:inline-block;padding:2px 10px;border:1px solid\" href=\"#\">Go on now</a></p>` : the button lies over 'the box.' (row 14). The same lines ending in a word are right (row 13).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/LineAtomLayer.swift and LineRows.swift (place of an atom on an aligned line), with U8's TextAlignExtractor.isItsText."
+  },
+  {
+   "platform": "Android",
+   "defect": "A heading that holds a picture loses its bold weight (logo or icon before a title).",
+   "repro": "`<h3><img src=\"logo.png\" width=\"24\" height=\"24\"> Title of the page</h3>` : Chrome and iPhone bold, Android regular; also with a badge behind the title (k4-lines rows 24, 25, sheets/k4-lines-4.png).",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/LinePieces.kt and PieceLines.kt (the word pieces of a line with a box): the words do not get the browser sheet's weight of h1 to h6 that the one-paragraph path applies."
+  },
+  {
+   "platform": "iOS",
+   "defect": "A search row does not grow its field: `input { flex: 1; min-width: 0 }` beside buttons keeps the default 153px and the buttons stand at the far right.",
+   "repro": "`<div style=\"display:flex;gap:4px\"><input type=\"text\" value=\"search\" style=\"flex:1;min-width:0\"><button>Go</button><button>Clear</button></div>` : Chrome and Android field 250px, iPhone 153px (k4-flex row 35, sheets/k4-flex-5.png).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/FlexRowContent.swift, item(): `guard let content else { return nil }` gives up the whole row when one item (a native button) has no measured extent, and the older path does not size the field."
+  },
+  {
+   "platform": "Android",
+   "defect": "A text field and a default button inside a sentence leave their line: the words are drawn as one line and the controls stand on a line below.",
+   "repro": "`<div>Name <input type=\"text\" size=\"8\" value=\"abc\"> then <button>Send</button> done</div>` : Android 'Name then done' and below it the field and the button (k4-lines row 44, sheets/k4-lines-6.png). A select and a checkbox in a sentence are right.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/LinePieces.kt (isAtom, the list of controls at line 61) against the tree order of the note: pages are drawn from the tree after StyledControl / widgets/NativeFrame.kt."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "`text-overflow: ellipsis` is lost as soon as the line holds a member: the text is cut hard at the edge. iPhone: already with one bold word; both phones: with a badge or with a picture and a link.",
+   "repro": "`<p style=\"white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">Start <b>bold words</b> The quick brown fox jumps over the lazy dog and runs far away from here.</p>` (iPhone, k4-lines row 29); the same with `<span style=\"display:inline-block\">tag one</span>` or `<img> <a href=\"#\">A link in front</a>` in front (both phones, rows 30, 31; table cell: k4-grid row 25).",
+   "where": "iOS: StyleEngine/typography/inline/LineFold.swift (no reader of TextOverflow in the folded line); Android: typography/inline/PieceLines.kt / layout/BoxLine.kt place (pieces beyond the width are placed, never replaced by the mark)."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "A long URL is not broken where the author allows it (`overflow-wrap: anywhere`): in a flex item with min-width 0 both phones cut it at the edge; in a paragraph with a badge the iPhone cuts it, Android breaks it.",
+   "repro": "`<div style=\"display:flex;gap:6px\"><div style=\"flex:1;min-width:0;overflow-wrap:anywhere\">https://example.com/a/very/long/path/that/does/not/end/soon/index.html</div><div style=\"flex:none\">fixed side</div></div>` (k4-flex row 7); `<p style=\"overflow-wrap:anywhere\">See https://example.com/a/very/long/path/that/does/not/end/soon/and/more/index.html <span style=\"display:inline-block\">tag one</span></p>` (iPhone, k4-lines row 9). `word-break: break-all` breaks at the hyphen only on both (row 11).",
+   "where": "iOS: StyleEngine/typography/wrapping/WordBreakOpportunities.swift with LineFold (the property on the block is not applied to the folded line) and FlexItemExtent (least width = the longest word although it may break); Android: typography/inline/LinePieces.kt (the 24-letter rule) and layout/flexbox/FlexAutoMinSize.kt."
+  },
+  {
+   "platform": "iOS (one case also Android)",
+   "defect": "Inline elements are stacked as blocks: `dt` and `dd` with `display: inline`, and spans that carry `counter-increment` with a generated box. On both phones the visible siblings are stacked when one inline sibling is `display: none`.",
+   "repro": "`<dl><dt style=\"display:inline;font-weight:bold\">Size</dt><dd style=\"display:inline;margin:0\">12 MB</dd></dl>` with `dt::after{content:\": \"}` : iPhone 'Size:' and '12 MB' on two lines (k4-gen row 47). `<div style=\"counter-reset:c 10\"><span>a</span> <span>b</span> <span>c</span></div>` with `span{counter-increment:c 2} span::after{content:\" [\" counter(c) \"]\"}` : iPhone three lines (row 2). `<i>a</i> <i style=\"display:none\">b</i> <i>c</i>` with `i::before{content:counter(c) \"-\"}` : two lines on both phones (row 5).",
+   "where": "iOS: StyleEngine/typography/inline/InlineSpanRing.swift (refusal `member-prop:Display`, seen in the log) and LenientMember.swift, which should drop CounterIncrement and take Display INLINE; Android: core/ir/AnonymousLine.kt and typography/inline/LinePieces.kt line 148 (a member with Display NONE)."
+  },
+  {
+   "platform": "iOS",
+   "defect": "A member in a larger font is wrapped as if it had the small size: its first line runs over the right edge and is cut.",
+   "repro": "`<div>Small text <span style=\"font-size:18px;color:#06c\">big words that go over the end of the line and wrap</span> small again.</div>` at 13px: iPhone first line ends in 'end of th', cut (k4-lines row 42, sheets/k4-lines-6.png). Android is right.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/LineFold.swift with MemberTextStyle.swift (the member's FontSize is not in the measured paragraph)."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "An inline link with `position: relative` and an absolute `::after` (underline bar of an active tab) becomes a block as wide as the page: the bar runs over the whole width and the words after the link go to the next line.",
+   "repro": "`<style>a{position:relative;text-decoration:none} a::after{content:\"\";position:absolute;left:0;bottom:-2px;width:100%;height:2px;background:#c00}</style><a href=\"#\">Active tab</a> other` (k4-gen row 44, sheets/k4-gen-5.png).",
+   "where": "iOS: StyleEngine/content/PseudoChild.swift (a host that gets a placed child is no longer a member of the line; LINES.md: 'a member that holds a placed box stands on the line as one piece', but it takes the full width); Android: content/PositionedPseudo.kt with typography/inline/LinePieces.kt."
+  },
+  {
+   "platform": "Android",
+   "defect": "A table cell with a `::before` text makes the next cell of its row disappear.",
+   "repro": "`<style>table{counter-reset:r;border-collapse:collapse} tr{counter-increment:r} td:first-child::before{content:counter(r) \". \";color:#c00}</style><table><tr><td>alpha</td><td>x</td></tr><tr><td>beta</td><td>y</td></tr></table>` : Android shows '1. alpha' and '2. beta', no 'x' and 'y' (k4-gen row 4, sheets/k4-gen-0.png). The iPhone is right.",
+   "where": "Not traced. runtimes/compose/src/main/java/com/styleconverter/runtime/content/PseudoSpan.kt (HOSTS holds TABLE_CELL) is the reader of this bucket; the row's cells are regrouped after it."
+  },
+  {
+   "platform": "Android",
+   "defect": "`table-layout: fixed` on a table of `width: 100%`: the widths of the first row do not hold for the later rows, so the cell edges of the rows do not line up.",
+   "repro": "`<table style=\"table-layout:fixed;width:100%;border-collapse:collapse\"><tr><td style=\"width:60px\">a</td><td>b</td><td>c</td></tr><tr><td>longer text than sixty px</td><td>b2</td><td>c2</td></tr></table>` : second row's first cell 110px wide, its borders beside those of row one (k4-grid row 24, sheets/k4-grid-2.png). With a nowrap cell the table is narrower than 100% (row 25).",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/table/PageTableSizes.kt, fixedWidths(): its header says 'table-layout: fixed with a width in px'; a percent width falls through to the automatic layout row by row."
+  },
+  {
+   "platform": "iOS",
+   "defect": "A multi-column paragraph with a bold phrase or a link is scrambled: the plain words fill column one, the bold phrase and the link stand alone at the top of column two.",
+   "repro": "`<p style=\"column-count:2;margin:0\">The <b>quick brown</b> fox jumps <a href=\"#\">over the lazy dog</a> and runs far away from here. The quick brown fox jumps over the lazy dog and runs far away from here.</p>` (k4-grid row 36, sheets/k4-grid-4.png). Android is right. Log: `multicol: no box plan, text of the container`.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolWholeBoxes.swift (areTexts, U7) and the column path of ComponentRenderer: the members of a text are taken for boxes to distribute."
+  },
+  {
+   "platform": "Android",
+   "defect": "Grids nested in grids cost three times as much per level: 6 deep 1.1 s, 9 deep 1.9 s, 12 deep no picture within 12 s (twice) nor 30 s (twice), no exception. The app is wedged until restarted. Whether it is older than this round was not measured; the file is of this wave.",
+   "repro": "Twelve nested `<div style=\"display:grid;grid-template-columns:1fr;padding:1px\">` around one span (documents <scratch>/w60/check-4/droid2/in/wpt__ordinary-pages__k4s-deep-grid.json, -grid9, -grid6; times in droid2/feed.txt).",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridPageLayout.kt, GridPagePolicy.measure: every item is asked `minIntrinsicHeight(w[i])` twice (in `placed` and again in `height(i)`) and then measured; the intrinsic height of a nested grid runs this measure again, so 3 to the power of the depth. columns() adds a max and a min intrinsic width per content-sized track."
+  }
+ ],
+ "shouldKnow": [
+  "Everything is in <scratch>/w60/check-4/ : pages/ (k4-lines, k4-gen, k4-flex, k4-grid with row tables; six stress pages k4s-*), gen/ (the generators), sheets/ (Chrome | iPhone | Android, row by row), psheets/ (stress pages, Chrome | web | iPhone | Android), mac1/cap and droid1/cap (pictures), droid2/ (cut deep documents, feed.txt), ir/ (the documents), xc3.log (test output). On web all four pages equal Chrome except the quote rows.",
+  "Queue use: six entries. Web run, iPhone drawing, Android build and drawing, one xcodebuild call that ended at once because I started it in the wrong folder (nothing was built), the test run, and a last entry that ran the tests again (changed test, incremental) and then fed the cut documents to the emulator with the app already built. So the last entry held two parts, one after the other.",
+  "My copy is <scratch>/w60/trees/check4 (branch wave60/check4, nothing committed). It holds one untracked test file, Check4ResolvedOnceTests.swift, the registered section css/ordinary-pages with my pages and a changed wpt-buckets.json; the run folder k4a is removed. <scratch>/w60/k4-tests.txt and k4-stems.txt are mine. The joined tree was not touched.",
+  "ResolvedOnce, cost: `if key == self.key { return value }` never replaces the stored key. Once a parent hands down an equal list in a new array (every new evaluation of its body), the cheap storage test fails for good and each of the ninety reads compares both property lists element by element. Storing the new key on a hit would keep the comparison cheap. Not measured.",
+  "The reader drops everything below 12 levels of nesting (walk-depth, logged as `content below level 12 is not extracted`): on k4s-deep the innermost text of every chain is missing on web and both phones, web score 0.73. It is a known limit of the reader and older than this round, but real pages with a wrapper per layout level reach 12.",
+  "Fixed heights in my rows exposed differences that an automatic height would hide; not ranked: on the iPhone the lines of a wrapping flex row and the rows of a grid do not stretch in a container with a height (k4-flex rows 10, 12, 37, 40; k4-grid rows 2, 4, 6); on Android a wrap row of height 72px whose first item is `flex: 0 0 100%` gives that item the whole height, and the two `flex: 1` items of the second line are not seen (k4-flex row 37). I did not test that row without the height.",
+  "Nowrap flex rows of pictures: Chrome shrinks four pictures of width=\"120\" to fit 342px; neither phone shrinks them (k4-flex row 1). With `max-width:100%; height:auto` the iPhone fits them, Android does not (row 2). With `min-width:0; height:30px` Android does not shrink and the iPhone shrinks each to about 50px, keeping the ratio where Chrome keeps the height (row 3). A picture in a row with a height is not stretched on Android (row 5).",
+  "iPhone, smaller: `a::after { content: \" \\2192\" }` is lost when the link wraps (k4-gen row 27); an h4 that is `display:flex` with a ::after rule loses its bold weight (row 23); `line-height` below 1 is drawn as about 1.1 (k4-lines rows 18, 19); percent basis in an inline-flex and percent widths in an absolute flex box are wrong (k4-flex rows 20, 21); `flex-flow: column wrap` with max-height is drawn as one row (row 25); wrap-reverse is not reversed (row 41); a multicol box with a heading and one paragraph puts the heading alone in column one (k4-grid row 39); a baseline cell beside a larger one stands at the top (row 21).",
+  "Android, smaller: `white-space: pre-wrap` with a badge loses the badge's text and the words after it, and `pre-line` with a picture ignores the line feed (k4-lines rows 27, 28); multi-column text stands about 3px too high, so the first line is cut in a clipped box, the column rule is not drawn, a list in columns loses its bullets, and columns in a padded bordered box are too narrow (k4-grid rows 33 to 35, 34, 38, 41); `order` on a ::before in a flex row is ignored (k4-gen row 24); `q` has no quotation marks (row 12); the arrow of `a::before` on an inline-block link stands outside its border (row 38).",
+  "Both phones ignore the `size` attribute of a text input (it is on the wire as attrs.size): `size=\"8\"` and `size=\"10\"` are drawn 153px wide where Chrome has 66 and 80px (k4-lines row 44, k4-gen row 39). Both leave `text-align: justify` unjustified in a line with boxes (k4-lines row 15).",
+  "Reader, all three platforms: `quotes: \"\\00ab\" \"\\00bb\"` reaches the wire with the escapes not decoded, so 00ab and 00bb are printed as letters (k4-gen row 10; web differs from Chrome there too). An `<i>` or `<b>` inside a list item beside a badge loses its slant on both phones (k4-lines row 5), which is the bold-ranges gap both notes already list.",
+  "Seen and left out because both notes or LINES.md list them: right-to-left lines with a box on the iPhone (k4-lines rows 16, 17: there the words after the box are not drawn at all, which is more than 'old path' suggests), ellipsis with min-width 0 in a flex row, a line 2 to 4px too high under a larger member."
+ ]
+}

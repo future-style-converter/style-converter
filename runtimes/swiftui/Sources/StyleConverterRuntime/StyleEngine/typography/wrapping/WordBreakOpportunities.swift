@@ -31,7 +31,10 @@
 //     not suppress line wrapping after … an actual hyphen-minus"). The
 //     glyph is already in the text, so nothing is painted at the break.
 //
-//  En/em dashes, ZWSP and ideographs stay UNmodeled on purpose: the fold
+//   * U+200B ZERO WIDTH SPACE (UAX #14 class ZW, wave 60) — a break after it,
+//     nothing painted. Unmodelled, the box had one line and TextKit drew more.
+//
+//  En/em dashes and ideographs stay UNmodeled on purpose: the fold
 //  leaves such words whole and `hasUnbreakableOverflowingLine`'s
 //  `hasSoftWrapOpportunity` veto keeps rule B from firing on them — the
 //  platform breaker then owns those breaks exactly as before this wave.
@@ -101,6 +104,14 @@ enum WordBreakOpportunities {
                     ops.append(Op(offset: utf16Len, paintsHyphen: false))
                 }
                 pendingHyphen = false
+            }
+            // Wave 60: a line may end beside a box that stands on it.
+            if let last = text.last, LineAtom.breaks(between: last, and: scalar), ops.last?.offset != utf16Len {
+                ops.append(Op(offset: utf16Len, paintsHyphen: false))
+            }
+            // Wave 60: after a zero-width space.
+            if text.last?.value == 0x200B, scalar.value != 0x200B, ops.last?.offset != utf16Len {
+                ops.append(Op(offset: utf16Len, paintsHyphen: false))
             }
             text.append(scalar)
             utf16Len += UTF16.width(scalar)

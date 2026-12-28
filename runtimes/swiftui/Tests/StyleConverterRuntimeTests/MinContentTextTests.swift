@@ -18,7 +18,7 @@ final class MinContentTextTests: XCTestCase {
     private var interURL: URL {
         var root = URL(fileURLWithPath: #filePath)
         for _ in 0..<5 { root.deleteLastPathComponent() }
-        return root.appendingPathComponent("apps/ios-harness/StyleConverterTest/Resources/Inter-Regular.otf")
+        return root.appendingPathComponent("runtimes/swiftui/Sources/StyleConverterRuntime/Resources/Fonts/Inter-Regular.otf")
     }
 
     override func setUpWithError() throws {

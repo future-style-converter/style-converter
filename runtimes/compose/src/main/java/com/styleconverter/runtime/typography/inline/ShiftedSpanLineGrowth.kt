@@ -47,7 +47,11 @@ object ShiftedSpanLineGrowth {
     data class Range(val start: Int, val end: Int, val style: InlineSpanRing.Style)
 
     /** The plan of one laid-out run: its box height and the per-line draw bands. */
-    data class Layout(val heightPx: Int, val plan: ComposedLinePitch.Plan)
+    data class Layout(val heightPx: Int, val plan: ComposedLinePitch.Plan) {
+        /** In the pixels of a screen with [density] of them in a css px. */
+        fun scaled(density: Float): Layout = if (density == 1f) this else Layout(Math.round(heightPx * density),
+            plan.copy(bands = plan.bands.map { ComposedLinePitch.Band(it.clipTopPx * density, it.clipBottomPx * density, it.deltaYPx * density) }))
+    }
 
     /**
      * An inline box's ascent and descent once `line-height` is split around it.
@@ -55,7 +59,7 @@ object ShiftedSpanLineGrowth {
      * the half-leading into the ascent (FontHeight::AddLeading) and lets the
      * descent take the rest — the rule HalfLeadingBaseline is pinned on.
      */
-    private fun box(sizePx: Float, lineHeightPx: Float): Pair<Float, Float> {
+    internal fun box(sizePx: Float, lineHeightPx: Float): Pair<Float, Float> {
         // Rounded one by one: rounding their sum would lose a row at some sizes.
         val ascent = HalfLeadingBaseline.blinkRound(HalfLeadingBaseline.ASCENT_EM * sizePx)
         val descent = HalfLeadingBaseline.blinkRound(HalfLeadingBaseline.DESCENT_EM * sizePx)
@@ -95,7 +99,9 @@ object ShiftedSpanLineGrowth {
             // The member's used size, the same rule InlineSpanContent paints with.
             val size = style.fontSizePx ?: ((style.fontSizeEm ?: 1f) * fontSizePx)
             // The member's own line-height, by the inheritance rule above.
-            val own = if (lineHeightScales) lineHeightPx / fontSizePx * size else lineHeightPx
+            // Wave 60: or the one it declares (`sup { line-height: 0 }` moves no line).
+            val own = style.own.line?.usedPx(size)
+                ?: if (lineHeightScales) lineHeightPx / fontSizePx * size else lineHeightPx
             val (up, down) = box(size, own)
             // Positive = raised: the box top climbs and its bottom climbs with it.
             val raise = style.shift?.let { InlineSpanRing.shiftPx(it, fontSizePx) } ?: 0f
@@ -157,7 +163,8 @@ object ShiftedSpanLineGrowth {
 
     /** Any other member has the line box of the host (scope, header). */
     private fun canGrow(style: InlineSpanRing.Style): Boolean =
-        style.shift != null || style.fontSizePx != null || style.fontSizeEm != null || style.strutPx != null
+        style.shift != null || style.fontSizePx != null || style.fontSizeEm != null || style.strutPx != null ||
+            style.own.line != null
 
     /**
      * The fold's shifted or resized members mapped into the final string, or an empty

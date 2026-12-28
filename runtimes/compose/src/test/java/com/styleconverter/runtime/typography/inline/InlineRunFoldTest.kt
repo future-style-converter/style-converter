@@ -440,14 +440,17 @@ class InlineRunFoldTest {
 
     @Test
     fun `host gates - text-transform and vertical writing modes bail`() {
-        // text-transform rewrites the merged string downstream.
-        val tt = InlineRunFold.fold(
+        // text-transform would rewrite the merged string downstream and move the members'
+        // boundaries. Since wave 60 the fold writes upper and lower case piece by piece
+        // (MemberCase); `capitalize` needs its neighbours' letters and is still refused.
+        fun tt(keyword: String) = InlineRunFold.fold(
             entries = entries("x "),
             children = listOf(member("span", "y")),
-            hostProperties = listOf(IRProperty("TextTransform", JsonPrimitive("UPPERCASE"))),
+            hostProperties = listOf(IRProperty("TextTransform", JsonPrimitive(keyword))),
             hostEffectiveLang = null,
         )
-        assertEquals("host-text-transform", (tt as InlineRunFold.Outcome.Bailed).reason)
+        assertEquals("X Y", (tt("UPPERCASE") as InlineRunFold.Outcome.Folded).text)
+        assertEquals("host-text-transform", (tt("CAPITALIZE") as InlineRunFold.Outcome.Bailed).reason)
         // A vertical host renders through the rotated branch — uncalibrated.
         val wm = InlineRunFold.fold(
             entries = entries("x "),
@@ -708,10 +711,8 @@ class InlineRunFoldTest {
     }
 
     @Test
-    fun `nested ring - depth two keeps the wall (a nested member with its own structure)`() {
-        // ONE level only: the nested member itself carrying children/runs
-        // is the depth-2 wall — no corpus shape needs it, and refusing
-        // keeps decorating-box-001-class trees on their frozen path.
+    fun `nested ring - depth two folds (wave 60 round 6, tokens in tokens)`() {
+        // Highlighters nest tokens to any depth; each level is flattened.
         val leaf = member("sup", "w")
         val inner = member("span", "z w").copy(
             children = listOf(leaf),
@@ -733,7 +734,7 @@ class InlineRunFoldTest {
             hostProperties = emptyList(),
             hostEffectiveLang = null,
         )
-        assertEquals("nested-member-depth", (outcome as InlineRunFold.Outcome.Bailed).reason)
+        assertEquals("x y z w", (outcome as InlineRunFold.Outcome.Folded).text)
     }
 
     @Test

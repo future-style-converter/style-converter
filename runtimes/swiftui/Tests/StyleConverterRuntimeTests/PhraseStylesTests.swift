@@ -121,8 +121,11 @@ final class PhraseStylesTests: XCTestCase {
         let bold = InlineRunFlow.Span(start: 2, end: 10, style: style, statedLossTypes: [])
         let marked = Array(try XCTUnwrap(FaceMarks(text: text, original: text, spans: [bold])).text)
         XCTAssertEqual(marked.count, text.count)
-        // The hyphen and the full stop are where lines may break.
-        XCTAssertEqual([marked[5], marked[9]], ["-", "."])
+        // The hyphen is where a line may break.
+        XCTAssertEqual(marked[5], "-")
+        // Wave 60: a sign is as wide as in its own face; a break after it goes by the sign (FaceMarks.plain).
+        XCTAssertNotEqual(marked[9], ".")
+        XCTAssertEqual(FaceMarks.plain(try XCTUnwrap(marked[9].unicodeScalars.first)), ".")
         XCTAssertNotEqual(marked[2], "n")
         XCTAssertEqual(FaceMarks.unmark(String(marked)), text)
         // An underline does not move the letters.

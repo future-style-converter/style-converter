@@ -553,6 +553,15 @@ data class FontSynthesisConfig(
     val hasFontSynthesis: Boolean
         get() = !weight || !style || !smallCaps || !position
 
+    /** What the platform may still make up itself: a weight, a slant, both or nothing (css-fonts-4 §2.8). */
+    val allowed: androidx.compose.ui.text.font.FontSynthesis
+        get() = when {
+            weight && style -> androidx.compose.ui.text.font.FontSynthesis.All
+            weight -> androidx.compose.ui.text.font.FontSynthesis.Weight
+            style -> androidx.compose.ui.text.font.FontSynthesis.Style
+            else -> androidx.compose.ui.text.font.FontSynthesis.None
+        }
+
     companion object {
         val Default = FontSynthesisConfig()
         val None = FontSynthesisConfig(weight = false, style = false, smallCaps = false, position = false)

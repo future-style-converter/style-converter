@@ -1,0 +1,18 @@
+{
+ "_note": "Numbers of tools/titan/results/wave60-plan/design/DESIGN-page.md section 4, read by the unit tests of both phone libraries. a.json and b.json are converter output of a.html and b.html beside this file. Units: CSS px. Boxes are [x, y, width, height] on the page; a pinned box is on the screen. Line height 'normal' is 1.25 times the font size.",
+ "a": {
+  "blocks": {"hero": 100, "main": 900},
+  "body": {"margin": 10, "padding": 20, "minHeight": null},
+  "capture": {"input": {"width": 390, "frame": 16, "minHeight": 600}, "icbWidth": 358, "flowWidth": 298, "pageHeight": 1092, "viewportHeight": 1060, "hero": [46, 46, 298, 100], "main": [46, 146, 298, 900], "tag": [314, 1046, 50, 20], "bar": [16, 1028, 358, 48]},
+  "page": {"input": {"width": 360, "viewportHeight": 640}, "icbWidth": 360, "flowWidth": 300, "pageHeight": 1060, "viewportHeight": 640, "hero": [30, 30, 300, 100], "main": [30, 130, 300, 900], "tag": [300, 610, 50, 20], "bar": [0, 592, 360, 48], "pinned": ["bar"]},
+  "host": {"input": {"width": 360, "viewportHeight": 640}, "icbWidth": 360, "flowWidth": 300, "pageHeight": 1060, "viewportHeight": 640, "hero": [30, 30, 300, 100], "main": [30, 130, 300, 900], "tag": [300, 610, 50, 20], "bar": [0, 592, 360, 48], "pinned": []},
+  "withoutMain": {"page": {"pageHeight": 640}, "host": {"pageHeight": 160}}
+ },
+ "b": {
+  "body": {"margin": 0, "padding": 20, "minHeight": "100vh"},
+  "page": {"input": {"width": 360, "viewportHeight": 640}, "flowWidth": 320, "h1": [20, 20, 320, 40], "hero": [20, 60, 320, 320], "bodyHeight": 640, "pageHeight": 640},
+  "pageRotated": {"input": {"width": 640, "viewportHeight": 360}, "flowWidth": 600, "h1": [20, 20, 600, 40], "hero": [20, 60, 600, 180], "bodyHeight": 360, "pageHeight": 360},
+  "capture": {"input": {"width": 390, "frame": 16, "minHeight": 600}, "flowWidth": 318, "h1": [36, 36, 318, 40], "hero": [36, 76, 318, 284], "bodyHeight": 364, "pageHeight": 600, "viewportHeight": 568, "_minHeight": "the vh minimum height is ignored in capture: there the viewport is measured from the page itself"}
+ },
+ "borders": {"_note": "BorderPixelSnap: down to whole device pixels, at least one", "reference": {"1.5": 1, "0.4": 1}, "density3": {"1.5": 1.3333333333, "0.4": 0.3333333333}, "density2.625": {"1": 0.7619047619}}
+}

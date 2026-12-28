@@ -251,10 +251,11 @@ async function resetAndLaunch(adbx, opts) {
   try { adbx(['logcat', '-c']); } catch { /* logcat clear is best-effort */ }
   // Match the shared 390×844 @160dpi capture canvas. Composed mode layers
   // `--ez titanComposed true`: same inbox poll, whole doc onto one canvas.
-  adbx(['shell', 'wm', 'size', '390x844']);
+  adbx(['shell', 'wm', 'size', opts.screen]);
   adbx(['shell', 'wm', 'density', '160']);
   const launchArgs = ['shell', 'am', 'start', '-n', ACTIVITY, '--ez', 'titanInbox', 'true'];
   if (opts.composed) launchArgs.push('--ez', 'titanComposed', 'true');
+  for (const [name, value] of opts.extras) launchArgs.push('--es', name, value);
   adbx(launchArgs);
   // Grep the run-config marker (same verification philosophy as test-all's
   // animationTime/forceState gate) — proves the app really entered the mode.
@@ -474,10 +475,20 @@ function expandFixtures(arg) {
   return arg.split(',').map((s) => path.resolve(s.trim())).filter(Boolean);
 }
 
+/** Wave 60, for pictures that no test is scored on: `--screen WxH` (default the
+ *  shared 390x844 canvas) and any number of `--extra name=value`, start options
+ *  of the app such as captureDensity or stylePage. */
+export function appOptions(argv) {
+  const at = argv.indexOf('--screen');
+  const extras = argv.flatMap((a, i) => (a === '--extra' ? [argv[i + 1] ?? ''] : []))
+    .map((e) => [e.slice(0, e.indexOf('=')), e.slice(e.indexOf('=') + 1)]);
+  return { screen: at < 0 ? '390x844' : argv[at + 1], extras };
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  const opts = { ...parseArgs(process.argv.slice(2)), ...appOptions(process.argv.slice(2)) };
   if (!opts.fixtures || !opts.out) {
     log('usage: feed-android.mjs --fixtures <dir|a.json,b.json> --out <dir> [--timeout-per-fixture N] [--udid S] [--skip-install] [--composed]');
     process.exit(2);

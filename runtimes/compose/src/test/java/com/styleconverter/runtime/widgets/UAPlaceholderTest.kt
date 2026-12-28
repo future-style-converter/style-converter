@@ -70,4 +70,12 @@ class UAPlaceholderTest {
         assertEquals("", UAPlaceholder.shown(null).text)
         assertNull(UAPlaceholder.shown(null).band)
     }
+
+    @Test
+    fun `a textarea keeps its lines and characters and is not refused`() {
+        // wave 60: the golden schema/conformance/fixtures/v2/textarea-size.json carries both keys.
+        val attrs = field("""{"rows":"5","cols":"40"}""").attrs
+        assertEquals("5", attrs?.rows)
+        assertEquals("40", attrs?.cols)
+    }
 }

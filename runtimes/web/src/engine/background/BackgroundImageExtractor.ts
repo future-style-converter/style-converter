@@ -61,8 +61,9 @@ interface IRStop { color?: unknown; position?: unknown; positionLength?: unknown
 // bottom right, white, black, white 30px)`) painted one full-box ramp against a
 // 30px-striped reference, web 0.6458 / 0.6504.
 function stopPosCss(s: IRStop): string {
-  if (typeof s.position === 'number') return ` ${s.position}%`;        // percentage arm (raw-number wire)
   const len = s.positionLength;                                        // length arm (absent on most stops)
+  // percentage arm (raw-number wire); a mask stop may carry both, and then the length is the exact one
+  if (typeof s.position === 'number' && !len) return ` ${s.position}%`;
   if (len && typeof len === 'object') {
     const o = len as Record<string, unknown>;
     const orig = o.original as Record<string, unknown> | undefined;

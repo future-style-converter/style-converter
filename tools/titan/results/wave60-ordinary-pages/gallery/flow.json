@@ -1,0 +1,770 @@
+[
+ {
+  "property": "column-count",
+  "category": "columns",
+  "decl": "column-count: 2",
+  "html": "<div class=\"fl1\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl1{width:150px;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "text splits into two columns"
+ },
+ {
+  "property": "column-width",
+  "category": "columns",
+  "decl": "column-width: 65px",
+  "html": "<div class=\"fl2\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl2{width:150px;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "text splits into columns about 65 px wide"
+ },
+ {
+  "property": "columns",
+  "category": "columns",
+  "decl": "columns: 3",
+  "html": "<div class=\"fl3\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl3{width:156px;column-gap:8px;font:11px/14px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "text splits into three columns"
+ },
+ {
+  "property": "column-gap",
+  "category": "columns",
+  "decl": "column-gap: 40px",
+  "html": "<div class=\"fl4\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl4{width:150px;column-count:2;column-gap:6px;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "wide space between the two columns"
+ },
+ {
+  "property": "column-fill",
+  "category": "columns",
+  "decl": "column-fill: auto",
+  "html": "<div class=\"fl5\" data-t>Small boats rest in the quiet harbor while gulls circle above.</div>",
+  "css": ".fl5{width:150px;height:112px;column-count:2;column-gap:14px;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "first column fills before the second starts"
+ },
+ {
+  "property": "column-height",
+  "category": "columns",
+  "decl": "column-height: 32px",
+  "html": "<div class=\"fl6\" data-t>One<br>Two<br>Three<br>Four<br>Five<br>Six</div>",
+  "css": ".fl6{width:150px;column-count:2;column-gap:14px;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "columns are two lines tall and wrap into new rows"
+ },
+ {
+  "property": "column-wrap",
+  "category": "columns",
+  "decl": "column-wrap: nowrap",
+  "html": "<div class=\"fl7\" data-t>One<br>Two<br>Three<br>Four<br>Five<br>Six</div>",
+  "css": ".fl7{width:100px;column-count:2;column-gap:8px;column-height:32px;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "extra columns go sideways and not below"
+ },
+ {
+  "property": "column-rule",
+  "category": "columns",
+  "decl": "column-rule: 3px solid #2563eb",
+  "html": "<div class=\"fl8\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl8{width:150px;column-count:2;column-gap:20px;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "a blue line between the columns"
+ },
+ {
+  "property": "column-rule-color",
+  "category": "columns",
+  "decl": "column-rule-color: #16a34a",
+  "html": "<div class=\"fl9\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl9{width:150px;column-count:2;column-gap:20px;column-rule:4px solid #d33;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "the line between columns turns green"
+ },
+ {
+  "property": "column-rule-style",
+  "category": "columns",
+  "decl": "column-rule-style: dashed",
+  "html": "<div class=\"fl10\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl10{width:150px;column-count:2;column-gap:20px;column-rule:4px solid #d33;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "the line between columns is dashed"
+ },
+ {
+  "property": "column-rule-width",
+  "category": "columns",
+  "decl": "column-rule-width: 10px",
+  "html": "<div class=\"fl11\" data-t>Small boats rest in the quiet harbor while gulls circle above the old stone pier and the tide slowly comes back in again.</div>",
+  "css": ".fl11{width:150px;column-count:2;column-gap:20px;column-rule:4px solid #d33;font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "the line between columns is thicker"
+ },
+ {
+  "property": "column-span",
+  "category": "columns",
+  "decl": "column-span: all",
+  "html": "<div class=\"fl12\"><h4 data-t>Harbor notes</h4>Small boats rest in the quiet harbor while gulls circle above the old stone pier.</div>",
+  "css": ".fl12{width:150px;column-count:2;column-gap:14px;font:13px/16px Arial,sans-serif;margin:0}.fl12 h4{margin:0;background:#fde68a;font-size:13px}",
+  "visible": true,
+  "shows": "the heading stretches across both columns"
+ },
+ {
+  "property": "row-rule-width",
+  "category": "columns",
+  "decl": "row-rule-width: 12px",
+  "html": "<div class=\"fl13\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl13{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb}.fl13 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "lines between rows are thicker"
+ },
+ {
+  "property": "row-rule-color",
+  "category": "columns",
+  "decl": "row-rule-color: #16a34a",
+  "html": "<div class=\"fl14\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl14{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb}.fl14 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "lines between rows turn green"
+ },
+ {
+  "property": "row-rule-style",
+  "category": "columns",
+  "decl": "row-rule-style: dashed",
+  "html": "<div class=\"fl15\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl15{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb}.fl15 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "lines between rows are dashed"
+ },
+ {
+  "property": "column-rule-break",
+  "category": "columns",
+  "decl": "column-rule-break: intersection",
+  "html": "<div class=\"fl16\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl16{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb;column-rule:4px solid #d33}.fl16 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "column lines break where they cross row gaps"
+ },
+ {
+  "property": "row-rule-break",
+  "category": "columns",
+  "decl": "row-rule-break: intersection",
+  "html": "<div class=\"fl17\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl17{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb;column-rule:4px solid #d33}.fl17 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "row lines break where they cross column gaps"
+ },
+ {
+  "property": "column-rule-inset",
+  "category": "columns",
+  "decl": "column-rule-inset: 14px",
+  "html": "<div class=\"fl18\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl18{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;column-rule:4px solid #d33}.fl18 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "column lines are shortened at their ends"
+ },
+ {
+  "property": "column-rule-inset-cap-start",
+  "category": "columns",
+  "decl": "column-rule-inset-cap-start: 20px",
+  "html": "<div class=\"fl19\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl19{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;column-rule:4px solid #d33}.fl19 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "column lines stop 20 px short at the start edge"
+ },
+ {
+  "property": "column-rule-inset-cap-end",
+  "category": "columns",
+  "decl": "column-rule-inset-cap-end: 20px",
+  "html": "<div class=\"fl20\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl20{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;column-rule:4px solid #d33}.fl20 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "column lines stop 20 px short at the end edge"
+ },
+ {
+  "property": "column-rule-inset-junction-start",
+  "category": "columns",
+  "decl": "column-rule-inset-junction-start: 8px",
+  "html": "<div class=\"fl21\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl21{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb;column-rule:4px solid #d33;column-rule-break:intersection}.fl21 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "column line pieces are shortened on their start side at crossings"
+ },
+ {
+  "property": "column-rule-inset-junction-end",
+  "category": "columns",
+  "decl": "column-rule-inset-junction-end: 8px",
+  "html": "<div class=\"fl22\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl22{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb;column-rule:4px solid #d33;column-rule-break:intersection}.fl22 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "column line pieces are shortened on their end side at crossings"
+ },
+ {
+  "property": "row-rule-inset",
+  "category": "columns",
+  "decl": "row-rule-inset: 14px",
+  "html": "<div class=\"fl23\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl23{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb}.fl23 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "row lines are shortened at their ends"
+ },
+ {
+  "property": "row-rule-inset-cap-start",
+  "category": "columns",
+  "decl": "row-rule-inset-cap-start: 20px",
+  "html": "<div class=\"fl24\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl24{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb}.fl24 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "row lines stop 20 px short at the start edge"
+ },
+ {
+  "property": "row-rule-inset-cap-end",
+  "category": "columns",
+  "decl": "row-rule-inset-cap-end: 20px",
+  "html": "<div class=\"fl25\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl25{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb}.fl25 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "row lines stop 20 px short at the end edge"
+ },
+ {
+  "property": "row-rule-inset-junction-start",
+  "category": "columns",
+  "decl": "row-rule-inset-junction-start: 8px",
+  "html": "<div class=\"fl26\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl26{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb;column-rule:4px solid #d33;row-rule-break:intersection}.fl26 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "row line pieces are shortened on their start side at crossings"
+ },
+ {
+  "property": "row-rule-inset-junction-end",
+  "category": "columns",
+  "decl": "row-rule-inset-junction-end: 8px",
+  "html": "<div class=\"fl27\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl27{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:4px solid #2563eb;column-rule:4px solid #d33;row-rule-break:intersection}.fl27 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "row line pieces are shortened on their end side at crossings"
+ },
+ {
+  "property": "rule-overlap",
+  "category": "columns",
+  "decl": "rule-overlap: column-over-row",
+  "html": "<div class=\"fl28\" data-t><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>",
+  "css": ".fl28{display:grid;grid-template-columns:repeat(3,36px);grid-auto-rows:24px;gap:16px;width:140px;font:13px/16px Arial,sans-serif;margin:0;row-rule:8px solid #2563eb;column-rule:8px solid #d33}.fl28 i{background:#e5e7eb;text-align:center;font-style:normal}",
+  "visible": true,
+  "shows": "column lines are painted over row lines where they cross"
+ },
+ {
+  "property": "border-collapse",
+  "category": "table",
+  "decl": "border-collapse: collapse",
+  "html": "<table class=\"fl29\" data-t><tr><td>Tea</td><td>2.50</td></tr><tr><td>Coffee</td><td>3.00</td></tr></table>",
+  "css": ".fl29{font:13px/16px Arial,sans-serif;margin:0}.fl29 td{border:3px solid #555;padding:4px 10px}",
+  "visible": true,
+  "shows": "neighbouring cell borders merge into one"
+ },
+ {
+  "property": "border-spacing",
+  "category": "table",
+  "decl": "border-spacing: 12px",
+  "html": "<table class=\"fl30\" data-t><tr><td>Tea</td><td>2.50</td></tr><tr><td>Coffee</td><td>3.00</td></tr></table>",
+  "css": ".fl30{font:13px/16px Arial,sans-serif;margin:0}.fl30 td{border:3px solid #555;padding:4px 10px}",
+  "visible": true,
+  "shows": "wide space between cells"
+ },
+ {
+  "property": "caption-side",
+  "category": "table",
+  "decl": "caption-side: bottom",
+  "html": "<table class=\"fl31\" data-t><caption>Price list</caption><tr><td>Tea</td><td>2.50</td></tr><tr><td>Coffee</td><td>3.00</td></tr></table>",
+  "css": ".fl31{font:13px/16px Arial,sans-serif;margin:0}.fl31 td{border:3px solid #555;padding:4px 10px}",
+  "visible": true,
+  "shows": "the caption sits below the table"
+ },
+ {
+  "property": "empty-cells",
+  "category": "table",
+  "decl": "empty-cells: hide",
+  "html": "<table class=\"fl32\" data-t><tr><td>Tea</td><td></td></tr><tr><td></td><td>3.00</td></tr></table>",
+  "css": ".fl32{border-collapse:separate;border-spacing:4px;font:13px/16px Arial,sans-serif;margin:0}.fl32 td{border:3px solid #555;background:#fde68a;width:50px;height:24px}",
+  "visible": true,
+  "shows": "empty cells lose border and background"
+ },
+ {
+  "property": "table-layout",
+  "category": "table",
+  "decl": "table-layout: fixed",
+  "html": "<table class=\"fl33\" data-t><tr><td>Extraordinarily long</td><td>A</td></tr><tr><td>Tea</td><td>B</td></tr></table>",
+  "css": ".fl33{width:150px;border-collapse:collapse;font:13px/16px Arial,sans-serif;margin:0}.fl33 td{border:2px solid #555;overflow:hidden;white-space:nowrap}",
+  "visible": true,
+  "shows": "both columns get equal width"
+ },
+ {
+  "property": "list-style-type",
+  "category": "lists",
+  "decl": "list-style-type: square",
+  "html": "<ul class=\"fl34\" data-t><li>Apples</li><li>Pears</li><li>Plums</li></ul>",
+  "css": ".fl34{width:110px;padding:0 0 0 30px;font:13px/16px Arial,sans-serif;margin:0}.fl34 li{line-height:22px}",
+  "visible": true,
+  "shows": "square bullets"
+ },
+ {
+  "property": "list-style-type",
+  "category": "lists",
+  "decl": "list-style-type: decimal",
+  "html": "<ul class=\"fl35\" data-t><li>Apples</li><li>Pears</li><li>Plums</li></ul>",
+  "css": ".fl35{width:110px;padding:0 0 0 30px;font:13px/16px Arial,sans-serif;margin:0}.fl35 li{line-height:22px}",
+  "visible": true,
+  "shows": "numbered items"
+ },
+ {
+  "property": "list-style-type",
+  "category": "lists",
+  "decl": "list-style-type: upper-roman",
+  "html": "<ul class=\"fl36\" data-t><li>Apples</li><li>Pears</li><li>Plums</li></ul>",
+  "css": ".fl36{width:110px;padding:0 0 0 30px;font:13px/16px Arial,sans-serif;margin:0}.fl36 li{line-height:22px}",
+  "visible": true,
+  "shows": "roman numeral markers"
+ },
+ {
+  "property": "list-style-image",
+  "category": "lists",
+  "decl": "list-style-image: url(support/icon.png)",
+  "html": "<ul class=\"fl37\" data-t><li>Apples</li><li>Pears</li><li>Plums</li></ul>",
+  "css": ".fl37{width:90px;padding:0 0 0 60px;font:13px/16px Arial,sans-serif;margin:0}.fl37 li{line-height:36px;height:36px}",
+  "visible": true,
+  "shows": "a picture replaces each bullet"
+ },
+ {
+  "property": "list-style-position",
+  "category": "lists",
+  "decl": "list-style-position: inside",
+  "html": "<ul class=\"fl38\" data-t><li>Apples</li><li>Pears</li><li>Plums</li></ul>",
+  "css": ".fl38{width:110px;padding:0 0 0 24px;font:13px/16px Arial,sans-serif;margin:0}.fl38 li{background:#dbeafe;margin:0 0 4px}",
+  "visible": true,
+  "shows": "bullets move inside the item box"
+ },
+ {
+  "property": "list-style",
+  "category": "lists",
+  "decl": "list-style: inside upper-alpha",
+  "html": "<ul class=\"fl39\" data-t><li>Apples</li><li>Pears</li><li>Plums</li></ul>",
+  "css": ".fl39{width:110px;padding:0 0 0 24px;font:13px/16px Arial,sans-serif;margin:0}.fl39 li{background:#dbeafe;margin:0 0 4px}",
+  "visible": true,
+  "shows": "letter markers inside the item box"
+ },
+ {
+  "property": "content",
+  "category": "content",
+  "decl": "content: \"New: \"",
+  "html": "<p class=\"fl40\"><span data-t>Summer menu</span></p>",
+  "css": ".fl40{font:13px/16px Arial,sans-serif;margin:0}.fl40 span::before{content:inherit;color:#d33;font-weight:bold}",
+  "visible": true,
+  "shows": "the word New: appears before the text"
+ },
+ {
+  "property": "quotes",
+  "category": "content",
+  "decl": "quotes: \"«\" \"»\"",
+  "html": "<p class=\"fl41\"><q data-t>Fresh bread daily</q></p>",
+  "css": ".fl41{font:13px/16px Arial,sans-serif;margin:0}",
+  "visible": true,
+  "shows": "angle quotation marks around the text"
+ },
+ {
+  "property": "counter-increment",
+  "category": "counters",
+  "decl": "counter-increment: s 5",
+  "html": "<div class=\"fl42\"><p>Mix</p><p data-t>Knead</p><p>Bake</p></div>",
+  "css": ".fl42{counter-reset:s;font:13px/16px Arial,sans-serif;margin:0}.fl42 p{margin:0;line-height:20px;counter-increment:s}.fl42 p::before{content:counter(s) '. '}",
+  "visible": true,
+  "shows": "the second number jumps by five"
+ },
+ {
+  "property": "counter-reset",
+  "category": "counters",
+  "decl": "counter-reset: s 7",
+  "html": "<div class=\"fl43\"><p>Mix</p><p data-t>Knead</p><p>Bake</p></div>",
+  "css": ".fl43{counter-reset:s;font:13px/16px Arial,sans-serif;margin:0}.fl43 p{margin:0;line-height:20px;counter-increment:s}.fl43 p::before{content:counter(s) '. '}",
+  "visible": true,
+  "shows": "numbering restarts at the second item, which reads 8"
+ },
+ {
+  "property": "counter-set",
+  "category": "counters",
+  "decl": "counter-set: s 20",
+  "html": "<div class=\"fl44\"><p>Mix</p><p data-t>Knead</p><p>Bake</p></div>",
+  "css": ".fl44{counter-reset:s;font:13px/16px Arial,sans-serif;margin:0}.fl44 p{margin:0;line-height:20px;counter-increment:s}.fl44 p::before{content:counter(s) '. '}",
+  "visible": true,
+  "shows": "the second item is numbered 20"
+ },
+ {
+  "property": "break-before",
+  "category": "paging",
+  "decl": "break-before: column",
+  "html": "<div class=\"fl45\"><div>Alpha<br>Bravo</div><div class=\"fl45b\" data-t>Charlie<br>Delta</div><div>Echo<br>Foxtrot<br>Golf<br>Hotel</div></div>",
+  "css": ".fl45{width:150px;column-count:2;column-gap:14px;font:13px/16px Arial,sans-serif;margin:0}.fl45b{background:#fde68a}",
+  "visible": true,
+  "shows": "the highlighted block starts the second column"
+ },
+ {
+  "property": "break-after",
+  "category": "paging",
+  "decl": "break-after: column",
+  "html": "<div class=\"fl46\"><div class=\"fl46b\" data-t>Charlie<br>Delta</div><div>Echo<br>Foxtrot<br>Golf<br>Hotel<br>India<br>Juliet</div></div>",
+  "css": ".fl46{width:150px;column-count:2;column-gap:14px;font:13px/16px Arial,sans-serif;margin:0}.fl46b{background:#fde68a}",
+  "visible": true,
+  "shows": "the text after the highlighted block starts the second column"
+ },
+ {
+  "property": "break-inside",
+  "category": "paging",
+  "decl": "break-inside: avoid",
+  "html": "<div class=\"fl47\"><div>One<br>Two<br>Three</div><div class=\"fl47b\" data-t>Charlie<br>Delta<br>Echo</div></div>",
+  "css": ".fl47{width:150px;height:64px;column-count:2;column-fill:auto;column-gap:14px;orphans:1;widows:1;font:13px/16px Arial,sans-serif;margin:0}.fl47b{background:#fde68a}",
+  "visible": true,
+  "shows": "the highlighted block is not split between columns"
+ },
+ {
+  "property": "page-break-inside",
+  "category": "paging",
+  "decl": "page-break-inside: avoid",
+  "html": "<div class=\"fl48\"><div>One<br>Two<br>Three</div><div class=\"fl48b\" data-t>Charlie<br>Delta<br>Echo</div></div>",
+  "css": ".fl48{width:150px;height:64px;column-count:2;column-fill:auto;column-gap:14px;orphans:1;widows:1;font:13px/16px Arial,sans-serif;margin:0}.fl48b{background:#fde68a}",
+  "visible": true,
+  "shows": "the highlighted block is not split between columns"
+ },
+ {
+  "property": "page-break-after",
+  "category": "paging",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "page-break-before",
+  "category": "paging",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "margin-break",
+  "category": "paging",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "page",
+  "category": "print",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "size",
+  "category": "print",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "bleed",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "bookmark-label",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "bookmark-level",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "bookmark-state",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "bookmark-target",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "footnote-display",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "footnote-policy",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "leader",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "marks",
+  "category": "print",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "continue",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "copy-into",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "flow-from",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "flow-into",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "region-fragment",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "wrap-after",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "wrap-before",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "wrap-flow",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "wrap-inside",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "wrap-through",
+  "category": "regions",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "block-step",
+  "category": "rhythm",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "block-step-align",
+  "category": "rhythm",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "block-step-insert",
+  "category": "rhythm",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "block-step-round",
+  "category": "rhythm",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "block-step-size",
+  "category": "rhythm",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "azimuth",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "cue",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "cue-after",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "cue-before",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "elevation",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "pause",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "pause-after",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "pause-before",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "pitch",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "pitch-range",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "rest",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "rest-after",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "rest-before",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "richness",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "speak",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "speak-as",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "speech-rate",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "stress",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-balance",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-duration",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-family",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-pitch",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-range",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-rate",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-stress",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "voice-volume",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ },
+ {
+  "property": "volume",
+  "category": "speech",
+  "visible": false,
+  "why": "speech"
+ }
+]

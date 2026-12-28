@@ -71,3 +71,24 @@ test('live: a soft line end eats its space (first-line-line-height-001)', live, 
   // Read in the page itself: the extraction trims the text and would hide a space left in front of line two.
   assert.deepEqual(value, ['Lorem ipsum dolor', 'sit amet']);
 });
+
+test('live: an Arabic word elsewhere on the page is no obstacle, a page turned round is, and of one paragraph only that one is left out (wave 60)', live, async () => {
+  const word = '<p><a href="#">\u0627\u0644\u0639\u0631\u0628\u064A\u0629</a></p>';
+  const { reason, note } = await rewritten('first-letter-005', word);
+  assert.equal(reason, undefined);
+  assert.match(note, /letters/);
+  assert.equal((await rewritten('first-letter-005', '<style>body { direction: rtl }</style>')).reason, 'bidi');
+  // Before, one such paragraph cost the whole page its letters.
+  const one = await rewritten('first-letter-005', word + '<style>p::first-line { color: blue }</style>');
+  assert.match(one.note, /letters.*left out \(bidi\)/);
+});
+
+test('live: ::first-letter and ::first-line of a linked sheet are found (wave 60)', live, async () => {
+  writeFileSync(join(TMP, 'linked.css'), 'section::first-letter { font-size: 40px; color: red } section::first-line { color: green }');
+  const { note, value } = await rewritten('first-letter-005', '<link rel="stylesheet" href="linked.css"><section>Once upon a time</section>', () => {
+    const s = document.querySelector('section');
+    return [...s.querySelectorAll('*')].map((e) => [e.textContent, getComputedStyle(e).fontSize]).find(([t]) => t === 'O');
+  });
+  assert.match(note, /letters/);
+  assert.deepEqual(value, ['O', '40px']);
+});

@@ -13,7 +13,7 @@
 //
 
 // Foundation only — no SwiftUI dependency so SizeConfig stays testable.
-import Foundation
+import SwiftUI
 
 // css-sizing-3 §3 `box-sizing` keyword. Only the two spec values exist —
 // the TRI-STATE the sizing lane needs (unset ≠ content-box!) is carried
@@ -39,6 +39,8 @@ struct SizeConfig: Equatable {
 
     // Min/Max constraints. `.none` arrives here when `max-*: none`.
     var minWidth: LengthValue? = nil
+    /// Wave 60: where a line narrower than `minWidth` stands (LineInMinWidth); nil is the leading edge.
+    var lineAlign: HorizontalAlignment? = nil
     var maxWidth: LengthValue? = nil
     var minHeight: LengthValue? = nil
     var maxHeight: LengthValue? = nil
@@ -61,6 +63,8 @@ struct SizeConfig: Equatable {
     // Wave 58 (L27): this box holds a calc-size() width, so its `fit-content`
     // must be the real clamp (FitContentWidthLayout). Set by the renderer.
     var clampsFitContentWidth: Bool = false
+    /// Wave 60: an automatic height takes what the row proposes (FillsLine).
+    var fillsLine: Bool = false
 
     // css-sizing-3 §3 `box-sizing`. Nil = the IR never declared it (the
     // border-box status quo must not change); `.contentBox` makes the
@@ -78,11 +82,19 @@ struct SizeConfig: Equatable {
         width != nil || height != nil ||
         minWidth != nil || maxWidth != nil ||
         minHeight != nil || maxHeight != nil ||
-        aspectRatio != nil ||
+        aspectRatio != nil || fillsLine ||
         // calc-size slots size the box too — without these the applier's
         // fast path would skip a component whose ONLY sizing is a typed
         // calc-size width (exactly the calc-size-min-max inner-div shape).
         widthCalc != nil || heightCalc != nil ||
         minWidthCalc != nil || minHeightCalc != nil
+    }
+
+    /// Wave 60: `auto` is the initial value: the box is sized as if nothing was declared (css-sizing-3 §3.1.1). It is
+    /// written to take a length back (`.b { width: 200px } @media … { .b { width: auto } }`), and an empty box with it
+    /// got no width at all, because every rule that fills a line asks "is there a width?".
+    mutating func dropAuto() {
+        if width == .auto { width = nil }
+        if height == .auto { height = nil }
     }
 }

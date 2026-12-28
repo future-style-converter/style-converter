@@ -65,4 +65,13 @@ final class UAPlaceholderTests: XCTestCase {
         XCTAssertEqual(UAPlaceholder.shown(nil).text, "")
         XCTAssertNil(UAPlaceholder.shown(nil).band)
     }
+
+    /// Wave 60: the golden schema/conformance/fixtures/v2/textarea-size.json carries both keys.
+    func testATextareaKeepsItsLinesAndCharactersAndIsNotRefused() throws {
+        let attrs = try field(#"{"rows":"5","cols":"40"}"#).meta?.attrs
+        XCTAssertEqual(attrs?.rows, "5")
+        XCTAssertEqual(attrs?.cols, "40")
+        // Any other key still refuses the document (schema/spec/05-versioning.md, rule 2).
+        XCTAssertThrowsError(try field(#"{"wrap":"hard"}"#))
+    }
 }

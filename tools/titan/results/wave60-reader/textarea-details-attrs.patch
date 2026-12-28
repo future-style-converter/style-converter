@@ -1,0 +1,46 @@
+diff --git a/runtimes/web/src/renderer/WidgetAttrs.ts b/runtimes/web/src/renderer/WidgetAttrs.ts
+index 5ce085262..b8881df57 100644
+--- a/runtimes/web/src/renderer/WidgetAttrs.ts
++++ b/runtimes/web/src/renderer/WidgetAttrs.ts
+@@ -98,7 +98,7 @@ export function widgetDomProps(
+   // No wire attrs, or the skin resolved a non-widget element (e.g. the
+   // legacy-capture <div> demotion) → nothing to apply, byte-stable DOM.
+   if (!attrs || !(WIDGET_TAGS.has(elementName)
+-      || LIST_ATTR_TAGS.has(elementName) || CELL_SPAN_TAGS.has(elementName))) return {};
++      || LIST_ATTR_TAGS.has(elementName) || CELL_SPAN_TAGS.has(elementName) || elementName === 'details')) return {};
+   const out: Record<string, unknown> = {};
+   for (const [key, value] of Object.entries(attrs)) {
+     switch (key) {
+@@ -163,12 +163,17 @@ export function widgetDomProps(
+       case 'colspan':
+         out.colSpan = value;
+         break;
++      case 'open':      // wave 60: a <details> that shows its content
++        out.open = value === true;
++        break;
+       case 'rowspan':
+         out.rowSpan = value;
+         break;
+       // Plain passthrough attributes — same name in React DOM.
+       case 'type':      // input chrome selector (§4.10.5) / button type
+       case 'multiple':  // select listbox-vs-menulist switch (§4.10.7)
++      case 'rows':      // wave 60: a <textarea>'s height in lines …
++      case 'cols':      // … and its width in characters
+       case 'size':      // select rows / input width in characters
+       case 'alt':       // input[type=image] fallback text
+       case 'min':       // range/meter/progress lower bound
+diff --git a/tools/titan/inline-pieces.mjs b/tools/titan/inline-pieces.mjs
+index d7cc97bca..a412d8655 100644
+--- a/tools/titan/inline-pieces.mjs
++++ b/tools/titan/inline-pieces.mjs
+@@ -125,7 +125,9 @@ export function piecesOf(id, c, bag = {}, allowReset = false) {
+     const inside = entriesOf(c)?.every((e) => typeof e === 'string' || piecesOf(e[0], e[1]));
+     return inside ? [{ id, child: { ...c, properties: { ...bag, ...props } } }, ...space] : null;
+   }
+-  if (Object.keys(c).some((k) => !PLAIN_KEYS.has(k)) || OPAQUE_TAGS.has(c._tag)) return null;
++  // An open <details> without a box has nothing to open (wave 60).
++  const opens = (k) => k === '_attrs' && Object.keys(c._attrs).join() === 'open';
++  if (Object.keys(c).some((k) => !PLAIN_KEYS.has(k) && !opens(k)) || OPAQUE_TAGS.has(c._tag)) return null;
+   if (Object.keys(c._pseudo ?? {}).some((k) => k !== 'before' && k !== 'after')) return null;
+   const own = textBag(c.properties, allowReset);
+   const used = own && through(bag, own);

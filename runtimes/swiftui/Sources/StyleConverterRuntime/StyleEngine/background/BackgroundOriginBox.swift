@@ -28,11 +28,16 @@ struct BackgroundOriginBoxes: Equatable {
     var local: [Bool] = []
     /// What the box scrolls; only read when a layer is `local`.
     var scrollArea: BackgroundScrollArea?
+    /// Where the layers are cut at different boxes: what to add for layer i, whose painted box is another one.
+    var shifts: [EdgeInsets] = []
 
     /// The scroll area is the same element's in both, so it says nothing here.
     static func == (a: Self, b: Self) -> Bool {
         a.authored == b.authored && a.paddingBox == b.paddingBox && a.fixed == b.fixed && a.local == b.local
+            && a.shifts == b.shifts
     }
+
+    func isFixed(_ index: Int) -> Bool { !fixed.isEmpty && fixed[index % fixed.count] }
 
     /// The scrolled content layer `index` is placed in; nil = it is placed in the box.
     func scrollFor(_ index: Int) -> BackgroundScrollArea? {
@@ -50,7 +55,8 @@ struct BackgroundOriginBoxes: Equatable {
         // viewport). Only that layer is exempt; the list cycles (§2.3).
         if !fixed.isEmpty, fixed[index % fixed.count] { return nil }
         // §2.3 lists cycle
-        let insets = authored.isEmpty ? paddingBox : authored[index % authored.count]
+        var insets = authored.isEmpty ? paddingBox : authored[index % authored.count]
+        if index < shifts.count { insets = Self.sum(insets, shifts[index], sign: 1) }
         // Zero insets = the painted box itself: nothing to move.
         return insets == EdgeInsets() ? nil : insets
     }
@@ -61,10 +67,7 @@ struct BackgroundOriginBoxes: Equatable {
         guard style.backgroundImage?.hasAny == true else { return nil }
         let clip = StyleBuilder.backgroundClipInsets(style)
         // The paint views are already padded by the clip band, so measure from there.
-        func fromClip(_ e: EdgeInsets) -> EdgeInsets {
-            EdgeInsets(top: e.top - clip.top, leading: e.leading - clip.leading,
-                       bottom: e.bottom - clip.bottom, trailing: e.trailing - clip.trailing)
-        }
+        func fromClip(_ e: EdgeInsets) -> EdgeInsets { sum(e, clip, sign: -1) }
         let padding = fromClip(StyleBuilder.backgroundBoxInsets(style, contentBox: false))
         let authored = (style.backgroundOrigin?.layers ?? []).map { mode -> EdgeInsets in
             switch mode {
@@ -77,7 +80,16 @@ struct BackgroundOriginBoxes: Equatable {
         return BackgroundOriginBoxes(
             authored: authored, paddingBox: padding,
             fixed: attachments.map { $0 == .fixed },
-            local: attachments.map { $0 == .local }, scrollArea: scrollArea)
+            local: attachments.map { $0 == .local }, scrollArea: scrollArea,
+            shifts: BackgroundClipBox.bands(style).map { sum(clip, $0, sign: -1) })
+    }
+
+    private static func sum(_ a: EdgeInsets, _ b: EdgeInsets, sign: CGFloat) -> EdgeInsets {
+        let top: CGFloat = a.top + sign * b.top
+        let leading: CGFloat = a.leading + sign * b.leading
+        let bottom: CGFloat = a.bottom + sign * b.bottom
+        let trailing: CGFloat = a.trailing + sign * b.trailing
+        return EdgeInsets(top: top, leading: leading, bottom: bottom, trailing: trailing)
     }
 }
 

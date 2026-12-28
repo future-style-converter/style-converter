@@ -47,7 +47,7 @@ enum TextRanges {
         }
     }
 
-    private static func isRanged(_ d: IRDecoration) -> Bool { d.start != nil || d.end != nil }
+    static func isRanged(_ d: IRDecoration) -> Bool { d.start != nil || d.end != nil }
 
     /// Every range moved by `by` and cut to a text of `length` units; one with
     /// nothing left goes.

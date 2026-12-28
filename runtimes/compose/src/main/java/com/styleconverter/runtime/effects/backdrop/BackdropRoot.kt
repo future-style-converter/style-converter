@@ -62,7 +62,7 @@ internal object BackdropRoot {
         val alpha = ((last["Opacity"] as? JsonObject)?.get("alpha") as? JsonPrimitive)?.contentOrNull?.toFloatOrNull()
         if (alpha != null && alpha < 1f) return true
         if (effects.filters.filters.isNotEmpty() || effects.clipPath.hasClipPath) return true
-        if (effects.mask.hasMask || effects.blendMode.hasBlendMode) return true
+        if (effects.masked || effects.blendMode.hasBlendMode) return true
         return (last["WillChange"] as? JsonArray).orEmpty().any {
             ((it as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull?.lowercase() in WILL_CHANGE
         }

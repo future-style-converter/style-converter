@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.content
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.irmodels.properties.content.*
@@ -82,8 +83,7 @@ object ContentPropertyParser : PropertyParser {
                 if (trimmed.length >= 2 &&
                     ((trimmed.startsWith("\"") && endsWithUnescapedQuote(trimmed, '"')) ||
                     (trimmed.startsWith("'") && endsWithUnescapedQuote(trimmed, '\'')))) {
-                    val unescaped = unescapeString(trimmed.substring(1, trimmed.length - 1))
-                    return ContentValue.StringValue(unescaped)
+                    return CssStringParser.parse(trimmed)?.let { ContentValue.StringValue(it) }   // css-syntax-3 §4.3.5
                 }
                 // Try parsing as function
                 if (lowered.startsWith("url(")) {
@@ -256,8 +256,7 @@ object ContentPropertyParser : PropertyParser {
         if (altPart.length >= 2 &&
             ((altPart.startsWith("\"") && endsWithUnescapedQuote(altPart, '"')) ||
              (altPart.startsWith("'") && endsWithUnescapedQuote(altPart, '\'')))) {
-            val altText = unescapeString(altPart.substring(1, altPart.length - 1))
-            return ContentValue.UrlWithAlt(url, altText)
+            return CssStringParser.parse(altPart)?.let { ContentValue.UrlWithAlt(url, it) }
         }
 
         return null
@@ -277,34 +276,5 @@ object ContentPropertyParser : PropertyParser {
         }
         // If even number of backslashes, the quote is unescaped
         return backslashCount % 2 == 0
-    }
-
-    /**
-     * Unescape a string, handling common escape sequences.
-     */
-    private fun unescapeString(s: String): String {
-        val sb = StringBuilder()
-        var i = 0
-        while (i < s.length) {
-            if (s[i] == '\\' && i + 1 < s.length) {
-                i++
-                when (s[i]) {
-                    '"' -> sb.append('"')
-                    '\'' -> sb.append('\'')
-                    '\\' -> sb.append('\\')
-                    'n' -> sb.append('\n')
-                    't' -> sb.append('\t')
-                    'r' -> sb.append('\r')
-                    else -> {
-                        // For unknown escapes, keep the character
-                        sb.append(s[i])
-                    }
-                }
-            } else {
-                sb.append(s[i])
-            }
-            i++
-        }
-        return sb.toString()
     }
 }

@@ -1,0 +1,169 @@
+{
+ "verdicts": [
+  {
+   "what": "Item 1 (hr with any author declaration is not drawn)",
+   "verdict": "HOLDS",
+   "evidence": "cv-hr, 24 rows, all equal to Chrome on web: star box-sizing reset, margin only, class rules, two rules of unlike strength, !important colour, shorthand after longhand and the reverse, var() in the border shorthand, media query, width attribute with a class margin, color / border-color / border-style / height / background alone, noshade, flex column, display none, inline style, all: unset. The older ck-hr page is equal too."
+  },
+  {
+   "what": "Item 2 (hidden, noscript, template, closed dialog, datalist are drawn)",
+   "verdict": "DEFECT",
+   "evidence": "Right on cv-hidden: nested hidden content, hidden beaten by an author display, [hidden] important rule, hidden=false, noscript with markup in a paragraph, template in template, a comment naming <noscript>, hidden input, datalist, nth-child counting a template, hidden tr and li, noembed/noframes/rp. Wrong: a script string naming <template> deletes the page text up to the next </template> (cv-script row 0: 'a VISIBLE b' becomes 'a b'); hidden=until-found is still drawn (in the note); a dialog is full width where Chrome shrinks it (cv-hidden rows 4, 5). And the emptying is missing on the live-page path, see mustFix 1."
+  },
+  {
+   "what": "Item 3 (one svg in template/noscript makes every svg a 100x100 hole)",
+   "verdict": "HOLDS",
+   "evidence": "cv-hidden rows 10 to 15 and 23 equal to Chrome: svg in a hidden div, in a closed dialog, in template and noscript, display none by class, in closed and open details, and the last svg of the page is still drawn (log: inline svg 11 of 11 drawn). ck-tpl and ck-nos: 2 of 2 drawn."
+  },
+  {
+   "what": "Item 4 (gradient, clip-path, mask, filter, pattern, marker defined in another svg)",
+   "verdict": "HOLDS",
+   "evidence": "cv-svg: gradient in another svg, two svgs sharing it, gradient href to a gradient elsewhere, gradient defined after its user, stops coloured by class, fill url from a css rule, clip-path by css, mask, pattern, filter, marker, the same id in two svgs, symbol with a gradient of a third svg, non-scaling-stroke, css transform on an inner group: equal apart from 4 to 21 edge pixels. One case is the other way round: a gradient inside a display:none svg or a hidden div is drawn by us, Chrome draws nothing (rows 10, 11, 1200 px each)."
+  },
+  {
+   "what": "Item 5 (font shorthand does not undo a weaker or earlier weight or slant on the same element)",
+   "verdict": "HOLDS",
+   "evidence": "cv-font rows 0 to 10, 12, 19 to 21 equal: weak bold then strong font, inline bold then font and the reverse, strong bold with a weaker later font, !important both ways, font from var(), b/strong/em/th with a font rule, line-height reset and kept, media query, em size, font: initial. Only `p{font-variant:small-caps} p.a.b{font:13px/16px Arial}` stays in small capitals (row 11)."
+  },
+  {
+   "what": "Item 6 (background: colour does not take away a weaker background-image), and the other shorthands of U1",
+   "verdict": "DEFECT",
+   "evidence": "cv-short: all 8 background rows equal (weak image, strong image kept, !important image kept, var() in the shorthand, none, image after, size/repeat, media query), also border, border-image, margin, padding, radius, outline, flex, gap, overflow, grid-template, columns, inset, place-items, mask, inline shorthand over a rule longhand. Wrong: text-decoration and list-style are not in the reset table (rows 21, 22; page td-a: a red 3px underline stays under `text-decoration: underline`)."
+  },
+  {
+   "what": "Item 7 (var() inside @keyframes)",
+   "verdict": "HOLDS",
+   "evidence": "cv-flow rows 18 to 25 equal to Chrome: same from/to, fallback of an undefined name, a name defined on the element, var inside a border shorthand, nested var with calc, undefined name keeps the element's own value, paused with fill, a name set in a media query."
+  },
+  {
+   "what": "Item 8 (sized block in center, div align=center, td align=center)",
+   "verdict": "DEFECT",
+   "evidence": "cv-centre, 29 of 32 rows equal on web (center, align=center/right, td and tr align, nested plain div, text-align left or centre in between, css text-align alone, flex child of a centre, max-width, margin 0 0 4px, margin auto, class width, float, absolute, inline-block, p/h4/hr/fieldset/section, rtl, justify, min-width only, mail wrapper three tables deep). Wrong: `<center style=\"display:flex\">` centres its item where Chrome leaves it left (row 13); `table{margin:0}` inside a center stays left (row 5); a kept margin-left is not centred with (row 17). On Android the reader's answer is lost for tables without a width, see mustFix."
+  },
+  {
+   "what": "Item 9 (logical and physical longhand of one side ordered by strength)",
+   "verdict": "DEFECT",
+   "evidence": "cv-flow rows 0 to 4 and 6 to 16 equal: both orders, same strength, !important, padding-inline, margin-inline shorthand, inline-size, max-inline-size, block-size, inset-inline-start, border-inline-start and its colour, margin-block-start, vertical-rl. Wrong in right-to-left: `p{direction:rtl} p.a.b{margin-inline-start:40px} p{margin-left:20px}` gives a left margin of 40 where Chrome has 20 left and 40 right (row 5); corner radii have no pairs (row 17, border-start-start-radius against border-top-left-radius)."
+  },
+  {
+   "what": "Item 10 (font: inherit on button and input)",
+   "verdict": "HOLDS",
+   "evidence": "cv-font rows 13 to 17 equal to Chrome: bold italic context, a reset beside a weaker button bold, font-weight: inherit alone, two levels with a Georgia shorthand, font: inherit on h4 and b. Still wrong and named in the first check: font: caption / menu (row 18)."
+  },
+  {
+   "what": "Item 11 and U22 (reference depends on the Mac's dark appearance)",
+   "verdict": "HOLDS",
+   "evidence": "This Mac is still in Dark mode. Fresh references of cv-flow rows 26 to 31 are light and equal to ours: prefers dark, prefers light, not dark, screen and light, a var() theme, light-dark(), color-scheme: dark with Canvas, dark controls. Every browser launch (reference, post-load, bidi, view-transition) uses the same argument list. But the flag does not change the reference cache name, so references drawn before stay dark: ck-mq rows 0, 1, 8 and ck-more row 32 are compared against the dark pictures of 03:16."
+  },
+  {
+   "what": "U22 proof that no scored test uses the query",
+   "verdict": "HOLDS",
+   "evidence": "Own script from the 1435 scored tests through href, src, url() and @import: 2587 files reached (258 names not on disk), 0 with prefers-color-scheme, color-scheme or light-dark(. No scored reference can move."
+  },
+  {
+   "what": "Chrome's answers baked into a page (U4, U11, U16, U18) at phone width",
+   "verdict": "DEFECT",
+   "evidence": "The answers are taken at 358 px, which is the content width of the 390 px phone picture, so media and container answers match the phone: cv-cq rows 0 to 9 and 12 to 15 are right on web AND on Android (two containers, nested, named, weaker and !important rule, shorthand, media + var, ::before, percent-wide container, style query). What does not hold on Android: container units go out raw (50cqw of a 200px container is drawn 195px wide, row 11); an anchored box gets Chrome's text width and height in px, so 'fallback 150' wraps on Android's wider font (row 18), and a box anchored to a word stays at Chrome's place when the line breaks elsewhere (row 21); a formula picture in a sentence stands on its own line (the known text-and-picture fault). First-letter: see mustFix 1 and 2."
+  },
+  {
+   "what": "Does a repair change a page without the feature (the 33 changed scored documents)",
+   "verdict": "HOLDS",
+   "evidence": "Script over docs3 against docs2: 17 first-letter documents lose only used sizes and browser defaults, 5 differ in property order only, 4 lose Width/Height of an empty box, 3 attachment-local documents lose BackgroundPosition while the measured BackgroundPositionX/Y stay, css-image-fallbacks loses the earlier background-color under the `background` shorthand, gradient-single-stop-005 has its stops in px, active-selection-057 gains the hr colour, display-contents-suppression-dynamic-001 keeps the textarea line break. Nothing beyond the note."
+  },
+  {
+   "what": "New wire keys in schema, spec, golden, and both phone readers",
+   "verdict": "DEFECT",
+   "evidence": "rows and cols: in the schema enum, spec 01 and 04, golden textarea-size.json, both decoders; Android drew two documents with 42 textareas carrying them. All meta.attrs keys of my 48 documents are in the enum. Not covered: MaskImage colour stops gained `positionLength` (U3, MaskImageProperty.kt) with no schema text, no golden and no reader on any platform; the note says 'no new wire key'. The iPhone reader was read, not run."
+  },
+  {
+   "what": "Android: crash or endless loop on small documents (17 stress pages, then 130 cut documents)",
+   "verdict": "DEFECT",
+   "evidence": "13 of 17 pages drawn (absolute, columns, controls, grids, lines, margins 40 deep, nesting, percent, right-to-left, scroll containers, tables, zero width). Not drawn: two grid pages and ka-intrinsic hang without an exception, ka-img crashes with IllegalArgumentException. Of the 130 cut documents 127 are drawn. See mustFix 3, 4, 5."
+  },
+  {
+   "what": "Android code read for wrong assumptions (KnownWidth, flex, grid policy, margin runs, absolute layer, box lines)",
+   "verdict": "DEFECT",
+   "evidence": "Sound: every intrinsic question goes through IntrinsicChannel.probe, unbounded widths are handled (room null, available.isFinite), empty flex containers and unknown track forms fall back, the two solver loops end, AbsoluteLayer always has one node per mount. Wrong: auto side margins in right-to-left (KnownWidth.LEFTS holds MarginInlineStart whatever the direction), a table without a width ignores auto margins, a block in a container-type flex item hugs its text."
+  }
+ ],
+ "mustFix": [
+  {
+   "defect": "A page with a <noscript> that holds markup (the usual tag-manager iframe) or a <template> with content loses every pass that reads the live page: first-letter and first-line (drop caps are drawn as plain text), post-load, bidi. U7 empties the two elements in extractFixture but not in the walk the live page is compared with, so the element counts differ and the pass gives up.",
+   "repro": "`<style>p.d::first-letter{float:left;font-size:32px;line-height:32px;color:#06c}</style><noscript><iframe src=\"about:blank\" height=\"0\" width=\"0\" style=\"display:none\"></iframe></noscript><p class=\"d\">Drop cap paragraph ...</p>`: log `first-fragment: bailed — structure-remap-mismatch (element count: static 5 vs browser 4)`, web SSIM 0.9618, no drop cap. Same with `<template><p>x</p></template>` and `<noscript><p>..</p></noscript>`; the page without them bakes (pages fl-noscript, fl-noscript2, fl-template, fl-plain; picture check-3/fl-sheet.png).",
+   "where": "tools/titan/post-load-extract.mjs:610 staticPathsForHtml (`escapeQuotedGtInMeta(stripComments(html))` without emptyUnshown, which extract-fixture.mjs:9202 has)"
+  },
+  {
+   "defect": "One Arabic or Hebrew word anywhere on a page switches the first-letter pass off for the whole page: drop caps, ::first-line and initial-letter are drawn as plain text. U15 removed this page-wide switch for bold phrases only.",
+   "repro": "The drop-cap page above plus `<p><a href=\"#\">العربية</a></p>`: log `first-fragment: declined — bidi`, no drop cap (page fl-arabic; cv-misc row 13 loses its initial-letter the same way).",
+   "where": "tools/titan/first-fragment-bake.mjs:57 (`if (bidiBakeTrigger(src)) return { decline: 'bidi' }`)"
+  },
+  {
+   "defect": "Android hangs for good (no picture, no exception) on a grid item whose column start and span reach past the last column. Chrome adds a column. The loop is older than the wave, and the new page grid calls it with the auto-fit count too.",
+   "repro": "`<div style=\"display:grid;grid-template-columns:1fr 1fr\"><div>a</div><div style=\"grid-column:2 / span 2\">wide</div></div>` (document b-hang2-span: timeout twice); also `grid-template-columns:repeat(auto-fill,minmax(150px,1fr))` with the same item at 390 px (ka-grid-hang1). `grid-column:3` alone in two columns is drawn.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt:617 placeItems (`while (!fits(row, col, cs, rs)) row++` can never be true when col + cs > columnCount)"
+  },
+  {
+   "defect": "Android never draws the page ka-intrinsic (timeout at 30 s and at 10 s, twice each, no exception in the log). Each of its ten items alone in a flex row, flex column, grid, inline-block, fit-content box and absolute box is drawn (60 documents), so it needs several items together or one of the containers not cut out: wrapping flex, grid of min-content/max-content, width max-content, width min-content, float, table cells, a styled button. Not narrowed further (the five jobs were used); not known whether it is older than the wave.",
+   "repro": "check-3/apages/ka-intrinsic.html, document check-3/droid/in/wpt__ck-pages__ka-intrinsic.json: 13 containers, each holding a scroll box, a sticky box, a line-clamp box, a two-column box, a container-type box, an auto-fill grid, a nowrap scroller, a textarea, a select and an aspect-ratio box.",
+   "where": "Not located. Candidates: the older flex path (a child with columns sends the whole container there, FlexFlowContainer.isItem), GridPageLayout with content tracks, KnownWidth.shrinkToFit around layouts that refuse intrinsic sizes"
+  },
+  {
+   "defect": "Android crashes: `IllegalArgumentException: Can't represent a width of 99999 and height of 99999 in Constraints` for an absolute picture with a very large width and `max-width:100%`. In an absolute box the incoming width is unbounded, so the limit is Int.MAX_VALUE and the px width goes on unchanged into aspectRatio.",
+   "repro": "`<div style=\"position:relative;height:30px\"><img src=\"icon.png\" style=\"position:absolute;width:99999px;max-width:100%\"></div>` (page ka-img; trace in check-3/droid2/crash-log.txt). The same picture in a block, a flex row and a scroll container is drawn.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/ContainerShare.kt:47-50 ExactWidthUpTo.measure (`else Int.MAX_VALUE`), then images/ReplacedPageSize.kt:70 ReplacedYieldingWidth and AspectRatioNode"
+  },
+  {
+   "defect": "Android: a table without a width ignores auto side margins, so a table in <center>, in `td align=center`, or with `margin: 0 auto` stands at the left. Old pages and mail centre their content tables this way. With a width it is centred.",
+   "repro": "`<center><table border=\"1\"><tr><td>cell</td></tr></table></center>` and `<table width=\"100%\"><tr><td align=\"center\"><table border=\"1\"><tr><td>inner</td></tr></table></td></tr></table>`: Chrome and web centre, Android left (cv-centre rows 3 and 7, check-3/droid-cv-centre-0.png).",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/KnownWidth.kt kind(): a shrink-to-fit table is UNKNOWN and takes the old path, which has no autoSide"
+  },
+  {
+   "defect": "`text-decoration` (and `list-style`) do not undo their earlier longhands; U1's table has no entry for them.",
+   "repro": "`<style>a{text-decoration-line:underline;text-decoration-color:red;text-decoration-thickness:3px} a.v{text-decoration:underline}</style><a class=\"v\" href=\"#\">plain underline</a>`: Chrome thin underline in the link colour, web thick red (td-a; cv-short row 21 wavy red). `ul{list-style-type:square;list-style:inside}` keeps the square (cv-short row 22).",
+   "where": "converter/src/main/kotlin/app/parsing/css/properties/shorthands/ShorthandReset.kt RESETS"
+  },
+  {
+   "defect": "A <wbr> cuts its paragraph into separate lines. U14 took the 100x100 box away, but the element still splits the text into blocks.",
+   "repro": "`<p>one<wbr>two long<wbr>word <b>bold</b></p>`: Chrome one line 'onetwo longword bold', web three lines; `<div>a<wbr>b</div>` gives 'a' and 'b' below each other (page ph-a; ck-nos2 row 5).",
+   "where": "tools/titan/extract-fixture.mjs: wbr is in the void lists (lines 1934, 3626, 4097) but not among the tags merged into the text"
+  },
+  {
+   "defect": "Android, right-to-left: auto side margins land on the wrong side. `margin-left:auto` on a sized block or a flex item puts it left (Chrome right), and `margin-inline-start:auto` on a max-width block puts it right (Chrome left). Centring with two auto margins is right.",
+   "repro": "`<div dir=\"rtl\"><div style=\"width:100px;margin-left:auto\">a</div><div style=\"max-width:100px;margin-inline-start:auto\">b</div><div style=\"display:flex\"><div style=\"margin-left:auto\">c</div><div>x</div></div></div>` (ka-rtl, check-3/droid-ka-rtl.png).",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/KnownWidth.kt LEFTS / RIGHTS / autoSide (flow names counted as left and right whatever the direction) and the placing in sizing/BlockFillMaxWidth.kt; FlexAutoMargins for the item"
+  },
+  {
+   "defect": "emptyUnshown reads <template> and <noscript> inside script text as tags and deletes the page up to the next closing tag of that name.",
+   "repro": "`a <script>var t = \"<template>\";</script> VISIBLE <script>var u = \"</template>\";</script> b`: web shows 'a b' (cv-script row 0).",
+   "where": "tools/titan/unshown-content.mjs emptyUnshown (a regular expression over the whole source; script, style, textarea and attribute text are not skipped)"
+  },
+  {
+   "defect": "U8 centres a child of a centre that is itself a flex or grid container, where Chrome does not; and a table whose own rule says `margin:0` is not centred in a <center>, where Chrome does.",
+   "repro": "`<center style=\"display:flex\"><div style=\"width:100px\">left</div></center>`: Chrome left, web centred (cv-centre row 13). `<style>table{margin:0}</style><center><table border=\"1\"><tr><td>cell</td></tr></table></center>`: Chrome centred, web left (row 5).",
+   "where": "tools/titan/presentational-hints.mjs:64 legacySide (`if (hint) return hint` stands before the flex/grid test of the same element); tools/titan/legacy-centre.mjs centreBlock asks for a width, and the table's hint margins lose to the author's"
+  },
+  {
+   "defect": "Android: a block inside a flex item that has `container-type` and a declared width is only as wide as its text; container units are not resolved (50cqw is half the page).",
+   "repro": "`<div style=\"display:flex;gap:4px\"><div style=\"container-type:inline-size;width:260px\"><div style=\"border:1px solid\">green</div></div></div>`: inner box 260px in Chrome, text-wide on Android (cv-cq row 2); `width:50cqw` in a 200px container is 195px wide (row 11; check-3/droid-cv-cq-0.png).",
+   "where": "runtimes/compose: the container-query wrapper breaks the KnownWidth.Local chain (not traced further); tools/titan/container-rules.mjs settles the rules but leaves cq units"
+  },
+  {
+   "defect": "An anchored box goes out with Chrome's computed width and height even when the author wrote none, so its text wraps or is cut where the phone's font is wider.",
+   "repro": "`.tip{position:absolute;position-anchor:--a;left:anchor(right,150px);top:anchor(top,4px)}` with the text 'fallback 150': one line in Chrome, two lines on Android (cv-cq row 18, check-3/droid-cv-cq-1.png).",
+   "where": "tools/titan/anchored-boxes.mjs:54 (`width: cs.width, height: cs.height`) and placeAnchoredBox, which deletes and rewrites both"
+  }
+ ],
+ "shouldKnow": [
+  "Everything is in <scratch>/w60/check-3/ : pages/ (10 variant pages cv-*), apages/ (17 Android stress pages ka-*), allpages/ (all 61 with row tables), gen/, sheetsA/ (Chrome beside web, rows that differ), fl-sheet.png, droid/ and droid2/ (Android pictures, documents, feed results, crash-log.txt), droid-*.png (Chrome beside Android), evidence/ (web pictures, documents, references, extract logs of runs ck3a, ck3b, ck3c).",
+  "Five heavy jobs were used: three web runs and two Android runs (the second with the app already installed, 130 cut documents, 10 s limit). Nothing was built besides the app of trees/reader.",
+  "trees/reader is clean again: runs ck3a/b/c, the section css/ck-pages, its fixtures and my references are removed and wpt-buckets.json is byte-equal to what I found. The 21 reference pictures ck-*.png of the first check (02:46 to 03:16) were already in the tree's reference folder and I left them; they are the dark ones.",
+  "U22 does not change the reference cache name (CANVAS_REV), so a reference drawn before it on this dark Mac is reused. No scored test is touched, but gallery-14-with.html names color-scheme: if its reference was drawn before the commit it should be drawn again. I did not check its date.",
+  "Not checked: the iPhone. Its reader was read (rows and cols are in the allowed list), no document was drawn there. Whether the two Android hangs and the crash are older than the nine commits was not measured against a base build; by the code the grid loop is older.",
+  "The first-letter rows of cv-cq (two rules of unlike strength, !important, var() colour, media query, float cap with a quote, first-line) could not be judged: the page holds a <template>, so the pass gave up (mustFix 1). ck-fl and the fl-* pages without it bake correctly.",
+  "U3: a radial circle with a px radius writes `positionLength` on MaskImage colour stops. No schema text, no golden, and no mask reader on web, Android or iPhone uses it, so a mask with such a gradient is drawn as before.",
+  "Smaller reader gaps seen on web: `font-variant: small-caps` is not undone by a stronger `font` shorthand; `white-space-collapse: preserve-breaks` with `text-wrap: nowrap` still wraps; a gradient inside a display:none svg or hidden div is drawn where Chrome draws nothing; border-start-start-radius and border-top-left-radius are not ordered by strength; a kept margin-left in a <center> is not centred with; on a page with an Arabic word an <i> and a <code> in the same sentence lose their face while bold stays (cv-misc row 11); a text and a <span> after a <script> lose the space between them (cv-script row 1).",
+  "Right-to-left on web: a strong margin-inline-start with a weaker margin-left ends as a left margin of 40px where Chrome has both sides (cv-flow row 5). U6 treats the two names as one side whatever the direction.",
+  "Android, seen on the stress pages and not analysed: in an auto-fit grid an item with `span 3`, `span 9` or `grid-column: 5` gets no added column as in Chrome (ka-grid-span); on ka-abs several hosts are taller than in Chrome and an absolute picture of `width:50%` is small; an `inset-inline-start` box in a right-to-left host is not where Chrome puts it.",
+  "Android draws all the styled controls, tables, margins 40 deep, zero-width and scroll-container pages without a crash, and decodes textarea rows and cols."
+ ]
+}

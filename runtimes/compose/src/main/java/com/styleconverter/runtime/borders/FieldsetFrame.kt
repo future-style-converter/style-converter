@@ -37,12 +37,14 @@ internal data class FieldsetFrameMetrics(
     val height: Double?,                                                        // border-box height, when declared
     val marginLeft: Double = 0.0,                                               // set for an auto-width fieldset only
     val marginRight: Double = 0.0,
+    val padRight: Double = 0.0,
 ) {
     constructor(props: List<IRProperty>) : this(
         FieldsetValues.border(props, "Top"), FieldsetValues.border(props, "Right"),
         FieldsetValues.border(props, "Bottom"), FieldsetValues.border(props, "Left"),
         FieldsetValues.padding(props, "Left"), FieldsetValues.px(props, "Height"),
         FieldsetValues.px(props, "MarginLeft") ?: 0.0, FieldsetValues.px(props, "MarginRight") ?: 0.0,
+        FieldsetValues.padding(props, "Right"),
     )
 
     /** The row the legend and the top border share. */
@@ -78,6 +80,8 @@ internal object FieldsetFrame {
         val merged = ComponentRenderer.mergeInherited(props, ComponentRenderer.LocalInheritedProperties.current)
         val sides = BorderSideExtractor.extractBorderConfig(merged.map { it.type to it.data }, wptCaptureMode = true)
         val fill = ValueExtractors.extractColor(props.lastOrNull { it.type == "BackgroundColor" }?.data) ?: Color.Transparent
+        val round = FieldsetRound.of(props)
+        val gap = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0 to 0) }
         val legendWidth = FieldsetValues.staticWidth(legend)
         // Wave 58 (L2 U4): fractional edges, already rounded in place.
         val edges = FractionalStack.LocalSlots.current[component.id]
@@ -85,10 +89,10 @@ internal object FieldsetFrame {
             modifier = modifier,
             content = {
                 // Children 0…3: the background and the three pieces of the border.
-                Box(Modifier.background(fill))
-                Bands(sides, top = true, start = true)
-                Bands(sides, top = true, end = true)
-                Bands(sides, start = true, end = true, bottom = true)
+                Box(round?.draw(fill, sides.top.color ?: Color.Black) { gap.value } ?: Modifier.background(fill))
+                Bands(sides, top = round == null, start = round == null)
+                Bands(sides, top = round == null, end = round == null)
+                Bands(sides, start = round == null, end = round == null, bottom = round == null)
                 // Nothing this box's parent decided about margins is meant for them.
                 CompositionLocalProvider(
                     BlockMarginCollapse.LocalCollapsedMargin provides null,
@@ -110,16 +114,20 @@ internal object FieldsetFrame {
             val before = px(metrics.marginLeft)                                 // where the border box starts
             val width = maxOf(0, outer - before - px(metrics.marginRight))
             val left = px(metrics.left)
-            val inset = px(metrics.left + metrics.padLeft)
+            val start = px(metrics.left + metrics.padLeft)
             val inner = maxOf(0, width - left - px(metrics.right))
             // A legend with fixed content overflows a narrower fieldset, it does not shrink.
             val room = maxOf(inner, px(legendWidth ?: 0.0))
             val label = boxes[4].measure(Constraints(maxWidth = room))
+            // `<legend align=center>` is `text-align` on the wire, and `justify-self` for a legend (HTML §15.3.13).
+            val free = (width - start - px(metrics.right + metrics.padRight) - label.width).coerceAtLeast(0)
+            val inset = start + when (FieldsetValues.keyword(legend.properties, "TextAlign")) { "CENTER" -> free / 2; "RIGHT" -> free; else -> 0 }
             val body = boxes[5].measure(Constraints(minWidth = inner, maxWidth = inner))
             val row = edges?.contentTop ?: maxOf(px(metrics.top), label.height)
             val top = edges?.borderTop ?: px(metrics.borderTop(label.height.toDp().value.toDouble()))
             val height = edges?.height ?: metrics.height?.let { px(it) } ?: (row + body.height + px(metrics.bottom))
             val gapEnd = inset + label.width                                    // the border resumes here
+            if (round != null) gap.value = inset to gapEnd
             fun fixed(w: Int, h: Int) = Constraints.fixed(maxOf(0, w), maxOf(0, h))
             val ground = boxes[0].measure(fixed(width, height - top))
             val lead = boxes[1].measure(fixed(inset, row - top))

@@ -189,16 +189,8 @@ describe('FontStyle', () => {
 });
 
 describe('FontStretch', () => {
-  // Decision record (2026-07): these tests used to assert that the applier
-  // emitted `{ fontStretch: 'condensed' }` / `{ fontStretch: '110%' }`.
-  // That encoded a pre-parity product decision. The applier is now a
-  // DELIBERATE no-op (see FontStretchApplier.ts kdoc): iOS SwiftUI and
-  // Android Compose have no width-axis rendering path, so emitting the CSS
-  // on web alone made web the only platform with visible stretch and sank
-  // Typography_FontUltraCondensed/_FontUltraExpanded to SSIM ~0.46. The
-  // EXTRACTOR is unchanged and still correct per CSS Fonts Level 4
-  // §font-stretch (keywords AND <percentage> values are both valid), so we
-  // assert extraction fidelity directly and pin the applier's no-op.
+  // Wave 60: written as declared again. From 2026-07 on web dropped it so that it looked like the phones; the picture
+  // to match is Chrome's, and a family with a condensed face is drawn with it there (FontStretchApplier.ts).
   it('extracts keyword when the IR preserves author intent', () => {
     expect(extractFontStretch([p('FontStretch', {
       percentage: 75, original: { keyword: 'condensed', type: 'keyword' },
@@ -209,12 +201,10 @@ describe('FontStretch', () => {
       percentage: 110, original: { type: 'percent' },
     })])).toEqual({ value: '110%' });
   });
-  it('applier is a deliberate no-op for cross-platform SSIM parity', () => {
-    // Keyword and percentage configs alike must emit NO css — if this
-    // starts failing because someone re-enabled emission, re-check that
-    // iOS/Android grew real width-axis support first (FontStretchApplier.ts).
-    expect(applyFontStretch({ value: 'condensed' })).toEqual({});
-    expect(applyFontStretch({ value: '110%' })).toEqual({});
+  it('writes the declared width', () => {
+    expect(applyFontStretch({ value: 'condensed' })).toEqual({ fontStretch: 'condensed' });
+    expect(applyFontStretch({ value: '110%' })).toEqual({ fontStretch: '110%' });
+    expect(applyFontStretch({})).toEqual({});
   });
 });
 
@@ -276,7 +266,7 @@ describe('FontSizeAdjust', () => {
   });
   it('numeric', () => {
     expect(applyFontSizeAdjust(extractFontSizeAdjust([p('FontSizeAdjust', { type: 'number', value: 0.5 })])))
-      .toEqual({ fontSizeAdjust: 0.5 });
+      .toEqual({ fontSizeAdjust: '0.5' });   // wave 60: a string, or React writes 0.5px
   });
   it('metric-value pair', () => {
     expect(applyFontSizeAdjust(extractFontSizeAdjust([p('FontSizeAdjust', { type: 'metric-value', metric: 'cap-height', value: 0.7 })])))

@@ -73,6 +73,8 @@ enum MulticolTextColumns {
         let lines = breakText(nil)
         guard let share = share(lineCount: lines.count, columns: box.used.count, capacity: capacity,
                                 fillAuto: box.columns.fillAuto, discard: discard) else {
+            // Wave 60: without a height the columns are as low as `orphans` and `widows` let them be (MulticolParagraphs).
+            if capacity == nil, !discard, let cut = balanced(lines, columns: box.used.count) { return cut }
             _ = PropertyTracker.logOnce(
                 key: "multicol-text:\(component.id)",
                 message: "multicol text: widows/orphans would move a line — the text stays in one column")
@@ -85,5 +87,14 @@ enum MulticolTextColumns {
         }
         guard share.kept < lines.count, marked else { return columns(lines, share) }
         return columns(breakText(GreedyLineBreaker.Clamp(lines: share.kept)), share)
+    }
+
+    /// The lines of the lowest columns that keep two lines on both sides of a break.
+    private static func balanced(_ lines: [String], columns: Int) -> [String]? {
+        let block = MulticolParagraphs.Block(gap: 0, lines: lines.count, height: 1)
+        guard let bands = MulticolParagraphs.bands([block], columns: columns, limit: nil, fillAuto: false) else { return nil }
+        return bands.map { band in
+            lines[Int(band.top.rounded())..<Int(band.bottom.rounded())].joined(separator: "\n")
+        }
     }
 }

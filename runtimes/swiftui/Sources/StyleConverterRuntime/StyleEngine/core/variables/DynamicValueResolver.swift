@@ -74,6 +74,8 @@ enum DynamicValueResolver {
             // em inside font-size resolves against the INHERITED size.
             var fsCtx = baseCtx
             fsCtx.fontSizePx = inheritedFontSizePx
+            // …and so does a share in per cent (css-fonts-4 §2.5).
+            fsCtx.percentBasisPx = inheritedFontSizePx
             // Static px shape → adopt directly; dynamic → resolve now.
             if let px = staticPx(p.data) {
                 elementFontSizePx = px
@@ -187,6 +189,14 @@ enum DynamicValueResolver {
                 continue
             }
 
+            // Wave 60: a track list is no single length: the grid reads the whole expression
+            // (`repeat(auto-fit, minmax(80px, 1fr))`, css-grid-1 §7.2).
+            if trackLists.contains(prop.type) {
+                out.append(substituted == expr ? prop
+                    : IRProperty(type: prop.type, data: .object(["expr": .string(substituted)])))
+                continue
+            }
+
             // Colors ride `original` string shapes; lengths ride expr
             // shapes. Try the color lane first ONLY for original-string
             // shapes (a length can't arrive there); expr shapes go
@@ -224,6 +234,8 @@ enum DynamicValueResolver {
         }
         return out
     }
+
+    private static let trackLists: Set<String> = ["GridTemplateColumns", "GridTemplateRows", "GridAutoColumns", "GridAutoRows"]
 
     // MARK: - Lanes
 

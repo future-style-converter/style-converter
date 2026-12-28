@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -34,7 +35,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 object UAWidgets {
 
@@ -65,7 +65,7 @@ object UAWidgets {
     /** Paint one resolved widget replica at its intrinsic size, or — a control
      *  stretched between its insets — at the used [box] (UAControlStretch). */
     @Composable
-    fun Render(spec: UAWidgetsGeometry.Spec, box: Pair<Float, Float>? = null) {
+    fun Render(spec: UAWidgetsGeometry.Spec, box: Pair<Float, Float>? = null, scale: Float = 1f) {
         // Text measurer for glyph rasterisation + the face ascent probe.
         val measurer = rememberTextMeasurer()
         // A-RC2: the plan's width probe is the PURE Arial-metric table —
@@ -79,9 +79,13 @@ object UAWidgets {
             else UAWidgetsGeometry.plan(spec, measure)
         // Nothing to paint (input type=hidden) → no box at all.
         if (w <= 0f || h <= 0f) return
-        Canvas(Modifier.size(w.dp, h.dp)) {
-            // Replay in plan order — ops are authored back-to-front.
-            ops.forEach { op -> draw(op, measurer) }
+        val ink: (Long) -> Long = if (!spec.dark) { { it } } else if (spec.kind == UAWidgetsGeometry.Kind.RANGE || spec.kind == UAWidgetsGeometry.Kind.PROGRESS) DarkControls::barInk else DarkControls::ink
+        Canvas(Modifier.size((w * scale).dp, (h * scale).dp)) {
+            // Replay in plan order — ops are authored back-to-front. [scale]: a check box with a size of its own (CheckSize).
+            // The ops are css px, the canvas has [density] pixels in each.
+            val pixels = scale * density
+            if (pixels == 1f) ops.forEach { op -> draw(op, measurer, ink) }
+            else scale(pixels, Offset.Zero) { ops.forEach { op -> draw(op, measurer, ink) } }
         }
     }
 
@@ -89,36 +93,37 @@ object UAWidgets {
     private fun androidx.compose.ui.graphics.drawscope.DrawScope.draw(
         op: UAWidgetOp,
         measurer: TextMeasurer,
+        ink: (Long) -> Long,
     ) {
         when (op) {
             // Plain fill — field interiors, color swatch, chrome slabs.
             is UAWidgetOp.FillRect ->
-                drawRect(argb(op.color), Offset(op.x, op.y), Size(op.w, op.h))
+                drawRect(argb(ink(op.color)), Offset(op.x, op.y), Size(op.w, op.h))
             // 1px hairline: Stroke(1f) centered on the half-pixel inset
             // rectangle the plan pre-computed (x.5 coords → crisp 1px).
             is UAWidgetOp.StrokeRect ->
-                drawRect(argb(op.color), Offset(op.x, op.y), Size(op.w, op.h), style = Stroke(1f))
+                drawRect(argb(ink(op.color)), Offset(op.x, op.y), Size(op.w, op.h), style = Stroke(1f))
             is UAWidgetOp.FillRRect ->
-                drawRoundRect(argb(op.color), Offset(op.x, op.y), Size(op.w, op.h), CornerRadius(op.r, op.r))
+                drawRoundRect(argb(ink(op.color)), Offset(op.x, op.y), Size(op.w, op.h), CornerRadius(op.r, op.r))
             is UAWidgetOp.StrokeRRect ->
-                drawRoundRect(argb(op.color), Offset(op.x, op.y), Size(op.w, op.h), CornerRadius(op.r, op.r), style = Stroke(1f))
+                drawRoundRect(argb(ink(op.color)), Offset(op.x, op.y), Size(op.w, op.h), CornerRadius(op.r, op.r), style = Stroke(1f))
             is UAWidgetOp.FillCircle ->
-                drawCircle(argb(op.color), op.r, Offset(op.cx, op.cy))
+                drawCircle(argb(ink(op.color)), op.r, Offset(op.cx, op.cy))
             // A-RC4: circle strokes (the radio ring) draw at the shared
             // RING_SW (1.0px) so the ring stays INSIDE the 13px box —
             // see the constant's ref probe in UAWidgetsGeometry.
             is UAWidgetOp.StrokeCircle ->
-                drawCircle(argb(op.color), op.r, Offset(op.cx, op.cy), style = Stroke(UAWidgetsGeometry.RING_SW))
+                drawCircle(argb(ink(op.color)), op.r, Offset(op.cx, op.cy), style = Stroke(UAWidgetsGeometry.RING_SW))
             // Check mark and drop-down arrow: one path, square ends, mitred.
             is UAWidgetOp.Polyline -> {
                 val path = Path().apply {
                     moveTo(op.x1, op.y1); lineTo(op.x2, op.y2); lineTo(op.x3, op.y3)
                 }
-                drawPath(path, argb(op.color), style = Stroke(op.sw, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
+                drawPath(path, argb(ink(op.color)), style = Stroke(op.sw, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
             }
             // Label — see drawLabel for the baseline + pinned-advance
             // contract (A-RC2/A-RC4).
-            is UAWidgetOp.Label -> drawLabel(op, measurer)
+            is UAWidgetOp.Label -> drawLabel(op, measurer, ink)
         }
     }
 
@@ -135,11 +140,13 @@ object UAWidgets {
     private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLabel(
         op: UAWidgetOp.Label,
         measurer: TextMeasurer,
+        ink: (Long) -> Long,
     ) {
         // The face this op asks for (mono = textarea content).
         val family = if (op.mono) MONO_FAMILY else CONTROL_FAMILY
+        // `toSp`: the canvas is scaled already, so the letters are op.size of ITS px.
         // Style shared by the ascent probe and every glyph draw.
-        val style = TextStyle(fontFamily = family, fontSize = op.size.sp, color = argb(op.color))
+        val style = TextStyle(fontFamily = family, fontSize = op.size.toSp(), color = argb(ink(op.color)))
         // Ascent probe: any glyph run in this style has the same first
         // baseline, so one measurement converts baseline → layout top.
         val top = op.baseline - measurer.measure(AnnotatedString("Hg"), style).firstBaseline

@@ -56,16 +56,17 @@ data class CalcSizeValue(
     val offsetPx: Double,
 ) {
     /**
-     * The resolved target in px for a basis measured as [basisPx].
+     * The resolved target in px for a basis measured as [basisPx]; the offset
+     * is css px, of which the basis has [density] pixels each.
      * Floored at zero: css-values-4 §10 clamps negative calc() results on
      * properties whose value space is non-negative, which every sizing
      * longhand is (calc-size-aspect-ratio-003/004's `size - 50px` over a
      * zero basis must clamp to 0, not go negative).
      */
-    fun targetPx(basisPx: Int): Int {
+    fun targetPx(basisPx: Int, density: Float = 1f): Int {
         // Affine evaluation in Double, then round like Compose's Dp→px
         // pipeline (roundToPx rounds half up) and clamp at the zero floor.
-        val raw = factor * basisPx + offsetPx
+        val raw = factor * basisPx + offsetPx * density
         return kotlin.math.max(0, kotlin.math.round(raw).toInt())
     }
 

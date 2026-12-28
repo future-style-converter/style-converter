@@ -98,7 +98,10 @@ final class VerticalFlowContentTests: XCTestCase {
         var text = TextConfig()
         InstalledNamedFonts.apply(to: &text, properties: font, enabled: true)
         XCTAssertEqual(text.fontFaceName, SystemUiLine.faceName)
-        XCTAssertEqual(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 16), UIFont.systemFont(ofSize: 16))
+        // The same face and size; since wave 60 with the optical size the drawn text has.
+        let ui = try XCTUnwrap(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 16))
+        XCTAssertEqual(ui.fontName, UIFont.systemFont(ofSize: 16).fontName)
+        XCTAssertEqual(ui.pointSize, 16)
         // `-apple-system` is WebKit's name; Chromium (155, measured) passes it by.
         func first(_ names: String...) -> Bool {
             SystemUiLine.isFirstFamily([IRProperty(type: "FontFamily", data: .array(names.map { .string($0) }))])

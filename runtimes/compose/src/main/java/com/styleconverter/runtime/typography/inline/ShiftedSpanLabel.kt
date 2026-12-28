@@ -47,24 +47,26 @@ object ShiftedSpanLabel {
         lineHeightPx: Float,
         lineHeightScales: Boolean,
         naturalHeightPx: Int,
+        /** The members count in css px, the laid out text in pixels: the rule works in css px, whatever the screen. */
+        density: Float = 1f,
     ): ShiftedSpanLineGrowth.Layout? {
         // Almost every label: leave before reading the layout line by line.
         if (members.isEmpty()) return null
         val n = settled.lineCount
         return ShiftedSpanLineGrowth.layout(
-            members, fontSizePx, lineHeightPx, lineHeightScales,
+            members, fontSizePx / density, lineHeightPx / density, lineHeightScales,
             // Which characters sit on which line decides which line grows.
             lineStarts = IntArray(n) { settled.getLineStart(it) },
             lineEnds = IntArray(n) { settled.getLineEnd(it) },
             // The bands the draw pass clips to are Compose's own line edges.
-            lineTopsPx = FloatArray(n) { settled.getLineTop(it) },
-            lineBottomsPx = FloatArray(n) { settled.getLineBottom(it) },
+            lineTopsPx = FloatArray(n) { settled.getLineTop(it) / density },
+            lineBottomsPx = FloatArray(n) { settled.getLineBottom(it) / density },
             // Measured, not modelled: see ShiftedSpanLineGrowth.layout.
-            baselinesPx = FloatArray(n) { settled.getLineBaseline(it) },
-            naturalHeightPx = naturalHeightPx,
+            baselinesPx = FloatArray(n) { settled.getLineBaseline(it) / density },
+            naturalHeightPx = Math.round(naturalHeightPx / density),
             lineDescends = settled.layoutInput.text.text.let { text ->
                 BooleanArray(n) { ShiftedSpanLineGrowth.descends(text.subSequence(settled.getLineStart(it), minOf(settled.getLineEnd(it), text.length))) }
             },
-        )
+        )?.scaled(density)
     }
 }

@@ -38,11 +38,14 @@ class ClosedEdgesPlanTest {
         assertEquals(0f, plan.hoistBottomPx, 0f)
     }
 
+    /** Wave 60: 1em is 16px (ComputedLengths), so the open bottom edge can be judged:
+     *  the paragraph's 16px leaves through it and meets the box's own 16px. */
     @Test
-    fun `with one open edge the unknown margin still bails`() {
-        val open = plan("$margins,${border("Top")}", prose)
-        assertNull(open.plan)
-        assertNotNull(open.fallbackReason)
+    fun `with one open edge the em margin is known`() {
+        val open = requireNotNull(plan("$margins,${border("Top")}", prose).plan)
+        assertEquals(listOf(CollapsedMargin(16f, 0f), CollapsedMargin(16f, 0f)), open.perChild)
+        assertEquals(0f, open.hoistTopPx, 0f)
+        assertEquals(0f, open.hoistBottomPx, 0f)
     }
 
     /** css-cascade/scope-pseudo-element, the third box: a list in an inline-block. */

@@ -83,7 +83,15 @@ data class ContainingBlock(
      * [widthPx] because in-flow percentages already resolve in the layout
      * pass; only the out-of-flow branch reads this field.
      */
-    val absWidthPx: Float? = null
+    val absWidthPx: Float? = null,
+    /**
+     * Wave 60, round 3 — the width of the publisher's content on a composed page
+     * when it has no `width` and fills its line (CSS 2.1 §10.3.3), found from
+     * above (layout/LineWidth.kt). Separate from [widthPx] because the sizes in
+     * percent resolve in the layout pass; the readers are percentages of margins
+     * and paddings and `calc()`.
+     */
+    val lineWidthPx: Float? = null
 )
 
 /**
@@ -135,7 +143,9 @@ object DynamicValueResolver {
          * declaration to the wire's 100% shape in block context only; flex
          * items keep the true drop (auto = content-based, css-flexbox-1 §9.2).
          */
-        val blockLevelWidthAuto: Boolean = false
+        val blockLevelWidthAuto: Boolean = false,
+        /** Wave 60: on a page GridTrackForms reads `repeat(auto-fit, …)`; as ONE length it was a column of 240px. */
+        val keepsRepeatedTracks: Boolean = false
     )
 
     /**
@@ -336,6 +346,7 @@ object DynamicValueResolver {
         // typed {"type":"expression","expr":E} (sizing longhands).
         val topExpr = (obj["expr"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         if (topExpr != null) {
+            if (ctx.keepsRepeatedTracks && p.type.startsWith("GridTemplate") && topExpr.startsWith("repeat(") && "var(" !in topExpr) return p
             val substituted = substitute(topExpr, scope)
                 ?: return invalidWidthFallback(p.type, ctx) // guaranteed-invalid
             val typed = (obj["type"] as? JsonPrimitive)?.contentOrNull == "expression"

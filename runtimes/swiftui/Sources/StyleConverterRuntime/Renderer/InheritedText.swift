@@ -46,7 +46,7 @@ enum InheritedText {
         // Glyph-run spacing (css-text-4).
         "LetterSpacing", "LineHeight", "WordSpacing",
         // Paragraph-level text behaviour.
-        "TextAlign", "TextTransform", "TextIndent",
+        "TextAlign", "TextTransform", "TextIndent", "TextAutospace",
         // Whitespace / writing direction (css-writing-modes).
         "WhiteSpace", "TabSize", "Direction",
         // css-text-4 §5: `text-wrap` inherits (wave 59, a table under a nowrap box).
@@ -84,7 +84,7 @@ enum InheritedText {
         // css-text-decor-3 §3: all three text-emphasis longhands inherit
         // (emphasis-color defaults to currentColor — the inherited Color
         // above keeps that chain honest).
-        "TextEmphasisStyle", "TextEmphasisColor", "TextEmphasisPosition",
+        "TextEmphasis", "TextEmphasisStyle", "TextEmphasisColor", "TextEmphasisPosition",
         // css-ruby-1 §4: ruby annotation layout properties inherit.
         "RubyAlign", "RubyPosition", "RubyMerge", "RubyOverhang",
         // CSS 2.1 §17 table model: table-scoped inherited properties.
@@ -111,16 +111,10 @@ enum InheritedText {
         // property "acts as inherit", and `inherit` says so outright. An
         // own `Color: unset|inherit` keyword must NOT block the ancestor
         // value (accent-color-parent-currentcolor's checkbox declares
-        // `color: unset` and must resolve red through the parent). Same
-        // Color-only scope as the Compose twin's mergeInherited fix.
-        let effectiveOwn = own.filter { p in
-            // Keep everything that isn't an inherit-taking Color keyword
-            // (wire shape: {"original":"unset"|"inherit"}, no srgb).
-            guard p.type == "Color", p.data["srgb"] == nil,
-                  let orig = p.data["original"]?.stringValue?.lowercased(),
-                  orig == "unset" || orig == "inherit" else { return true }
-            return false
-        }
+        // `color: unset` and must resolve red through the parent). Wave 60:
+        // every inherited property, not the colour alone (`font: inherit` on a
+        // link kept the parent's `line-height: 1.5` from it).
+        let effectiveOwn = own.filter { !takesInherited($0) }
         // Types the component declares itself (these block inheritance).
         let declared = Set(effectiveOwn.map { $0.type })
         // Parent values first so the child's own later entries would win
@@ -128,6 +122,16 @@ enum InheritedText {
         // last-match per family, so keep the own list intact and only
         // PREPEND the missing inherited entries.
         return inherited.filter { !declared.contains($0.type) } + effectiveOwn
+    }
+
+    /// Is `p` an inherited property that declares `inherit` or `unset`? The wire writes the
+    /// keyword as `{"original":"inherit"}`, `{"original":{"keyword":"inherit"}}` or `["inherit"]`.
+    static func takesInherited(_ p: IRProperty) -> Bool {
+        guard inheritedTypes.contains(p.type), p.data["srgb"] == nil else { return false }
+        let original = p.data["original"]
+        let list = p.data.arrayValue
+        let word = original?.stringValue ?? original?["keyword"]?.stringValue ?? (list?.count == 1 ? list?.first?.stringValue : nil)
+        return ["inherit", "unset"].contains(word?.lowercased() ?? "")
     }
 
     /// The subset of a (merged) declaration list that flows to children.

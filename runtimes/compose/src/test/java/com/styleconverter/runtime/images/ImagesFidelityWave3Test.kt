@@ -57,9 +57,9 @@ class ImagesFidelityWave3Test {
     }
 
     @Test
-    fun `object-position percentage objects fall back to center without throwing`() {
-        // {"type":"percentage","percentage":25} — the offset channel isn't
-        // wired into the Alignment lambda; the contract is "never crash".
+    fun `object-position percentages place the image by its free space`() {
+        // css-images-3 §4.6: 25% of the free space from the left, 75% from the top. The pin said the centre
+        // while percentages were not read (wave 60).
         val config = ObjectFitExtractor.extractObjectFitConfig(
             listOf(
                 "ObjectPosition" to
@@ -67,8 +67,8 @@ class ImagesFidelityWave3Test {
             )
         )
         val offset = config.alignment.align(IntSize.Zero, IntSize(100, 100), LayoutDirection.Ltr)
-        assertEquals(50, offset.x)
-        assertEquals(50, offset.y)
+        assertEquals(25, offset.x)
+        assertEquals(75, offset.y)
     }
 
     @Test

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenfold - Plan your garden in minutes</title>
+<style>
+  :root { --brand: #2f7d4f; --brand-dark: #1f5a38; --ink: #1c2420; --muted: #5d6b63; --bg-soft: #f3f7f4; --radius: 10px; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); line-height: 1.5; background: #fff; }
+  img { max-width: 100%; display: block; }
+  h1, h2, h3, p { margin-top: 0; }
+  a { color: var(--brand); }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+  .site-header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e2e9e4; z-index: 10; }
+  .site-header__inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .site-header__logo { width: 120px; }
+  .btn { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+  .btn--primary { background: var(--brand); color: #fff; }
+  .btn--ghost { border: 2px solid var(--brand); color: var(--brand); padding: calc(0.6rem - 2px) 1.1rem; }
+  .btn--small { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+  .hero { background: linear-gradient(180deg, #e4f2e8 0%, #fff 100%); padding: 2rem 0 1.5rem; text-align: center; }
+  .hero h1 { font-size: 2rem; line-height: 1.15; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+  .hero__lead { color: var(--muted); font-size: 1.05rem; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-bottom: 1.5rem; }
+  .hero__image { border-radius: var(--radius); box-shadow: 0 12px 28px rgba(20, 50, 30, 0.18); width: 100%; height: auto; }
+  .features { padding: 1.5rem 0; }
+  .features h2 { text-align: center; font-size: 1.4rem; }
+  .feature-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .feature { display: flex; gap: 0.9rem; align-items: flex-start; }
+  .feature__icon { flex: 0 0 44px; height: 44px; border-radius: 12px; background: var(--bg-soft); display: flex; align-items: center; justify-content: center; color: var(--brand); }
+  .feature h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+  .feature p { font-size: 0.9rem; color: var(--muted); margin: 0; }
+  .testimonial { background: var(--bg-soft); padding: 1.5rem 0; }
+  .testimonial blockquote { margin: 0 0 1rem; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.1rem; }
+  .testimonial__author { display: flex; align-items: center; gap: 0.75rem; }
+  .testimonial__author img { width: 48px; height: 48px; border-radius: 50%; }
+  .testimonial__author span { display: block; font-size: 0.85rem; color: var(--muted); }
+  .site-footer { background: var(--ink); color: #c9d3cd; font-size: 0.85rem; padding: 1.5rem 0 1rem; }
+  .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .footer-grid h4 { color: #fff; margin: 0 0 0.5rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .footer-grid ul { list-style: none; margin: 0; padding: 0; }
+  .footer-grid li { margin-bottom: 0.3rem; }
+  .site-footer a { color: #c9d3cd; text-decoration: none; }
+  .site-footer__legal { border-top: 1px solid #36423b; margin: 1rem 0 0; padding-top: 0.75rem; text-align: center; }
+  @media (min-width: 700px) {
+    .hero h1 { font-size: 2.75rem; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <img class="site-header__logo" src="support/logo.png" alt="Greenfold">
+      <a class="btn btn--primary btn--small" href="#">Sign in</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Plan a garden that actually grows</h1>
+        <p class="hero__lead">Sketch your beds, pick your plants and get a <strong>week-by-week plan</strong> for your own climate.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#">Start free</a>
+          <a class="btn btn--ghost" href="#">See a sample</a>
+        </div>
+        <img class="hero__image" src="support/landscape.png" width="640" height="360" alt="A planned garden">
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="container">
+        <h2>Why gardeners stay</h2>
+        <ul class="feature-list">
+          <li class="feature">
+            <div class="feature__icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+            </div>
+            <div>
+              <h3>Sowing calendar</h3>
+              <p>Dates adjust to your last frost, so nothing goes out too early.</p>
+            </div>
+          </li>
+          <li class="feature">
+            <div class="feature__icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            </div>
+            <div>
+              <h3>Sun mapping</h3>
+              <p>Mark shady corners once and get plants that will cope there.</p>
+            </div>
+          </li>
+          <li class="feature">
+            <div class="feature__icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>
+            </div>
+            <div>
+              <h3>Watering nudges</h3>
+              <p>A short reminder on dry weeks, and silence when it rains.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="testimonial">
+      <div class="container">
+        <blockquote>&ldquo;I used to buy seeds on a whim. Now I harvest something from April to November.&rdquo;</blockquote>
+        <div class="testimonial__author">
+          <img src="support/avatar.png" alt="">
+          <div><strong>Ines Carvalho</strong><span>Allotment holder, plot 17</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Product</h4>
+          <ul><li><a href="#">Planner</a></li><li><a href="#">Pricing</a></li><li><a href="#">Updates</a></li></ul>
+        </div>
+        <div>
+          <h4>Learn</h4>
+          <ul><li><a href="#">Guides</a></li><li><a href="#">Seed list</a></li><li><a href="#">Forum</a></li></ul>
+        </div>
+        <div>
+          <h4>About</h4>
+          <ul><li><a href="#">Our story</a></li><li><a href="#">Contact</a></li><li><a href="#">Privacy</a></li></ul>
+        </div>
+      </div>
+      <p class="site-footer__legal">&copy; 2026 Greenfold. Grown with patience.</p>
+    </div>
+  </footer>
+</body>
+</html>

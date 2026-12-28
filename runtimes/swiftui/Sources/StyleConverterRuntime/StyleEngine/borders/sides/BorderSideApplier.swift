@@ -346,10 +346,16 @@ struct BorderSideApplier: ViewModifier {
     // Per-side Canvas renderer. Draws four trapezoid-clipped edges so
     // widths can differ per side without bleed at the corners.
     private func drawPerSide(ctx: inout GraphicsContext, size: CGSize, cfg: AllBordersConfig) {
-        drawEdge(&ctx, size: size, side: .top,    c: cfg.top)
-        drawEdge(&ctx, size: size, side: .right,  c: cfg.end)
-        drawEdge(&ctx, size: size, side: .bottom, c: cfg.bottom)
-        drawEdge(&ctx, size: size, side: .left,   c: cfg.start)
+        // Wave 60: beside a dotted side a corner is shared on the diagonal (MixedBorderMitre).
+        let cuts = MixedBorderMitre.cuts(cfg)
+        var top = MixedBorderMitre.within(.top, cfg, size, cuts, ctx)
+        drawEdge(&top, size: size, side: .top, c: cfg.top)
+        var right = MixedBorderMitre.within(.right, cfg, size, cuts, ctx)
+        drawEdge(&right, size: size, side: .right, c: cfg.end)
+        var bottom = MixedBorderMitre.within(.bottom, cfg, size, cuts, ctx)
+        drawEdge(&bottom, size: size, side: .bottom, c: cfg.bottom)
+        var left = MixedBorderMitre.within(.left, cfg, size, cuts, ctx)
+        drawEdge(&left, size: size, side: .left, c: cfg.start)
     }
 
     // Axis tag — simplifies the geometry code below.

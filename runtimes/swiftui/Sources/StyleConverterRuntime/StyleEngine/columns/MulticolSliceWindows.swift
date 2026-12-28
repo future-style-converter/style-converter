@@ -31,14 +31,14 @@ struct MulticolSliceWindows<Content: View>: View {
                                     // the strip lives inside the window.
                                     shiftPx: Double(window.translate.height - window.clipRect.minY),
                                     widthPx: Double(window.clipRect.width),
-                                    itemWidthsPx: plan.itemWidthsPx) { content() }
+                                    itemWidthsPx: plan.itemWidthsPx, stacks: plan.stacks) { content() }
                     // The window is the column box …
                     .frame(width: window.clipRect.width, height: window.clipRect.height,
                            alignment: .topLeading)
                     // … and only this band of the strip shows through it.
                     // Hard edges, like `.clipped()`: a fractional column width
                     // must not blend a column's last pixel with its neighbour.
-                    .clipShape(ColumnWindowClip(overhangPx: CGFloat(plan.inlineOverhangPx)),
+                    .clipShape(ColumnWindowClip(overhangPx: CGFloat(plan.inlineOverhangPx), beforePx: CGFloat(plan.startOverhangPx)),
                                style: FillStyle(antialiased: false))
                     // To its column (and, below a spanner, down to its row).
                     .offset(x: window.clipRect.minX, y: window.clipRect.minY)
@@ -57,9 +57,11 @@ struct MulticolSliceWindows<Content: View>: View {
 struct ColumnWindowClip: Shape {
     /// The extra width in px.
     let overhangPx: CGFloat
+    /// And before its start, for the marks of a list (css-lists-3 §3.5: outside of the item's box).
+    var beforePx: CGFloat = 0
 
     func path(in rect: CGRect) -> Path {
-        Path(CGRect(x: rect.minX, y: rect.minY, width: rect.width + overhangPx, height: rect.height))
+        Path(CGRect(x: rect.minX - beforePx, y: rect.minY, width: rect.width + beforePx + overhangPx, height: rect.height))
     }
 }
 
@@ -74,6 +76,8 @@ struct MulticolStripLayout: Layout {
     let widthPx: Double
     /// One width per child instead, or nil (MulticolSlicePlan.itemWidthsPx).
     var itemWidthsPx: [Double]? = nil
+    /// The children stand flush, as they measure.
+    var stacks = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         // The window's frame decides the size; nothing here may widen it.
@@ -84,7 +88,7 @@ struct MulticolStripLayout: Layout {
         // One offset per child, or the plan describes a different child list
         // than the one composed: say so and stack, never guess.
         let aligned = subviews.count == offsetsPx.count
-        if !aligned {
+        if !aligned, !stacks {
             PropertyTracker.logOnce(
                 key: "multicol-slice-windows-mismatch",
                 message: "multicol slice windows: \(offsetsPx.count) offsets for "
@@ -101,7 +105,7 @@ struct MulticolStripLayout: Layout {
             let y = (aligned ? offsetsPx[index] : stackedPx) + shiftPx
             sub.place(at: CGPoint(x: bounds.minX, y: bounds.minY + CGFloat(y)),
                       anchor: .topLeading, proposal: offer)
-            // Only the logged fallback needs the real heights.
+            // Only flush children need the real heights.
             if !aligned { stackedPx += Double(sub.sizeThatFits(offer).height) }
         }
     }

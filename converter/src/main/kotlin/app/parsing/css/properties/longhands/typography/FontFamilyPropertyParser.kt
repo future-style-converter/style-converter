@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.FontFamilyProperty
 import app.parsing.css.properties.longhands.PropertyParser
@@ -43,7 +44,7 @@ object FontFamilyPropertyParser : PropertyParser {
 
         // Otherwise, it's a named font family
         // Remove quotes if present
-        val name = value.trim().removeSurrounding("\"").removeSurrounding("'")
+        val name = CssStringParser.valueOf(value)
         return FontFamilyProperty.FontFamily.Named(name)
     }
 }

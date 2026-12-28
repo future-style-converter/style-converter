@@ -33,7 +33,36 @@ enum InstalledNamedFonts {
         "times new roman": ["Times New Roman"],
         "times": ["Times", "Times New Roman"],
         "courier new": ["Courier New"],
+        // Wave 60 (font-family-table): the families ordinary pages name. All of
+        // them ship with iOS and with the Mac of the reference pictures.
+        "helvetica": ["Helvetica"],
+        "helvetica neue": ["Helvetica Neue"],
+        "georgia": ["Georgia"],
+        "verdana": ["Verdana"],
+        "menlo": ["Menlo"],
+        "courier": ["Courier", "Courier New"],
+        "trebuchet ms": ["Trebuchet MS"],
+        "palatino": ["Palatino"],
+        "iowan old style": ["Iowan Old Style"],
+        "avenir next": ["Avenir Next"],
+        "avenir": ["Avenir"],
+        "hiragino kaku gothic pron": ["Hiragino Sans"],   // an iPhone has it under this name; it carries `trad`
+        "tahoma": ["Tahoma"],                       // a Mac has it, an iPhone goes on to the next name
     ]
+
+    /// Is `name` (lower case) a family of this list?
+    static func names(_ name: String) -> Bool { families[name] != nil }
+
+    /// Is `family` (its installed name) one of the families above?
+    static func vouchesFor(_ family: String) -> Bool { families.values.contains { $0.contains(family) } }
+
+    /// Wave 60 (round 7): is `face` the bold one that `faceName` found for this weight? Asked for 600 once more,
+    /// CoreText would go back to the family's medium face (Helvetica Neue).
+    static func isBoldAlready(_ face: String, for weight: Int?) -> Bool {
+        if CondensedFace.isCondensed(face) { return true }
+        guard let weight, weight >= 600, let family = UIFont(name: face, size: 16)?.familyName, vouchesFor(family) else { return false }
+        return FontFaceMatcher.weight(ofFaceName: face, family: family).map { $0 >= 600 } ?? false
+    }
 
     /// The PostScript name of the face for the declared family list, or nil
     /// when the list does not reach one of ours.
@@ -47,6 +76,8 @@ enum InstalledNamedFonts {
             let key = entry.lowercased()
             // Wave 59: the system font itself, where the list reaches it first.
             if SystemUiLine.names.contains(key) { return SystemUiLine.faceName }
+            // Wave 60: css-fonts-4 §2.1.3 names Chrome does not know: it takes the next one.
+            if key.hasPrefix("ui-") { continue }
             guard let candidates = families[key] else {
                 // A generic always matches; its own branch paints it.
                 if FontFamilyExtractor.isGeneric(key) { return nil }
@@ -103,6 +134,10 @@ enum InstalledNamedFonts {
         let names = Array(cfg.walk[..<(defined ?? cfg.walk.endIndex)])
         // nil leaves the face as it was, i.e. the generic / Inter path.
         guard let face = faceName(walk: names, weight: text.fontWeightNumeric) else { return }
-        text.fontFaceName = face
+        text.fontFaceName = CondensedFace.of(face, properties, weight: text.fontWeightNumeric) ?? face
+        if face == SystemUiLine.faceName, let at = names.firstIndex(where: { SystemUiLine.names.contains($0.lowercased()) }) {
+            text.otherLettersFace = faceName(walk: Array(names[(at + 1)...]), weight: text.fontWeightNumeric)
+                .flatMap { $0 == SystemUiLine.faceName ? nil : $0 }
+        }
     }
 }

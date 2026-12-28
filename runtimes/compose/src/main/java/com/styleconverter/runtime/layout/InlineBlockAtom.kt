@@ -1042,6 +1042,8 @@ object InlineBlockAtom {
         marginLeftsPx: List<Double> = emptyList(),
         alignTop: Boolean = false,
         spaceAfter: List<Boolean> = emptyList(),
+        /** Pixels of the measured sizes in one css px: the strut is css px. */
+        strutScale: Double = 1.0,
     ): RootRowPlan {
         // Index-tolerant margin reads: a short (or empty, the default)
         // list means zero — the margin-free wave-34 shape.
@@ -1054,7 +1056,8 @@ object InlineBlockAtom {
         // §10.8.1 `top`: "align the top of the aligned subtree with the top of
         // the line box". A box that hangs entirely BELOW the baseline does
         // that, and the 20px strut then hangs with it (wave 57, U3).
-        val strut = UAWidgetIntrinsics.STRUT_ASCENT_PX + UAWidgetIntrinsics.STRUT_DESCENT_PX
+        val ascent = UAWidgetIntrinsics.STRUT_ASCENT_PX * strutScale
+        val descent = UAWidgetIntrinsics.STRUT_DESCENT_PX * strutScale
         val plan = InlineAtomFlow.layout(
             // §10.8 — the inline box the row packs is the MARGIN box on
             // both axes. Signed sums: a negative side legitimately shrinks
@@ -1075,8 +1078,8 @@ object InlineBlockAtom {
             gapPx = gapPx,
             // P17b — the §10.8.1 line-box strut of the composed canvas's
             // 20px line box (the ref's injected `line-height`).
-            strutAscentPx = if (alignTop) 0.0 else UAWidgetIntrinsics.STRUT_ASCENT_PX,
-            strutDescentPx = if (alignTop) strut else UAWidgetIntrinsics.STRUT_DESCENT_PX,
+            strutAscentPx = if (alignTop) 0.0 else ascent,
+            strutDescentPx = if (alignTop) ascent + descent else descent,
             // Two boxes with no whitespace between them touch.
             spaceAfter = spaceAfter,
         )

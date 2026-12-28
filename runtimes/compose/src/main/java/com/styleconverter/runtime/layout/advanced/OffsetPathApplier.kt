@@ -188,8 +188,8 @@ object OffsetPathApplier {
                 val (inParent, parentSize) = placement.value
                 // Ray start point in the containing block, then re-expressed
                 // relative to the element's own top-left.
-                val startX = (pos.x / 100f) * parentSize.width - inParent.x
-                val startY = (pos.y / 100f) * parentSize.height - inParent.y
+                val startX = (pos.x / 100f) * parentSize.width + pos.xPx * density - inParent.x
+                val startY = (pos.y / 100f) * parentSize.height + pos.yPx * density - inParent.y
                 // Move the anchor onto the start point, advance by distance.
                 translationX = startX - anchorX * size.width + dirX * distPx
                 translationY = startY - anchorY * size.height + dirY * distPx

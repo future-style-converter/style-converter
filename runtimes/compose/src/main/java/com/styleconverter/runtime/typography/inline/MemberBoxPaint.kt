@@ -69,10 +69,12 @@ internal object MemberBoxPaint {
             PropertyTracker.markUnhandled("inline box range (text rewritten)")
             return emptyList()
         }
-        return boxes.mapNotNull { box ->
-            val size = box.style.fontSizePx ?: ((box.style.fontSizeEm ?: 1f) * fontPx)
-            val mono = box.style.mono || MonospaceFace.isFirst(text.layoutInput.style.fontFamily)
+        return boxes.mapNotNull { plain ->
+            val size = plain.style.fontSizePx ?: ((plain.style.fontSizeEm ?: 1f) * fontPx)
+            val mono = plain.style.mono || MonospaceFace.isFirst(text.layoutInput.style.fontFamily)
             val (ascent, descent) = if (mono) MonospaceFace.contentArea(size) else InlineBoxFragments.contentArea(size)
+            // Wave 60: an inline-block member holds a whole line.
+            val box = plain.withOwnLine(ascent, descent)
             val raise = box.style.shift?.let { InlineSpanRing.paintedShiftPx(it, fontPx) } ?: 0
             val lines = fragments(box, text, map) { pitch.value?.bands?.getOrNull(it)?.deltaYPx ?: 0f }
             // The box is computed in CSS px, the layout is in the screen's.

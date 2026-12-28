@@ -1,0 +1,159 @@
+{
+ "verdicts": [
+  {
+   "what": "Regression hunt, iPhone: 5 fresh ordinary pages (shop, settings form, article, dashboard, tables) + 48 small rows, new code (campaign/wave60 d4d477dfb in trees/check4) against the code before the round (cd0d827b3 in trees/base), same documents",
+   "verdict": "HOLDS",
+   "evidence": "No row and no page part got worse. Per-row count of pixels unlike Chrome (5x5 px tolerance, colour difference > 80): every row is equal or lower with the new code; the only rise is row 12 (2 -> 5 px, not visible). 20 of the 48 rows got clearly better (e.g. row-reverse wrap 3725 -> 0, reset field width:100% 502 -> 0, z-index of flex items 1822 -> 0); shop page top 35289 -> 27, settings page 20727 -> 0. Sheets: <scratch>/w60/check-9/s-b/ (Chrome | iPhone before | iPhone after)."
+  },
+  {
+   "what": "Regression hunt, Android: same 6 documents, new app (trees/android tip 9adcf4c50, built) against the kept app android8/k9.apk (built 20:58 on 27 Dec, end of round eight; I took it as 'before the round', I did not build cd0d827b3)",
+   "verdict": "HOLDS",
+   "evidence": "No row and no page part got worse; 19 rows better (p as flex item in a column 9549 -> 0, grid h3+p 7490 -> 0, col ground 1025 -> 3 and 2022 -> 0, bare fields 489 -> 3), table page 39593 -> 10 in its last part. All other rows have exactly the same number as before. Sheets: <scratch>/w60/check-9/s-ab/ (Chrome | Android before | Android after)."
+  },
+  {
+   "what": "Web runtime on the 6 fresh pages (page reader + converter of the round included)",
+   "verdict": "HOLDS",
+   "evidence": "All six 0.0 % clearly different pixels against Chrome, same heights (web.log, websheets/). Every one of the 48 rows 0 px on web."
+  },
+  {
+   "what": "Negative z-index: nested stacking contexts, under an image in an isolating host, host with opacity (::before), transformed card, z-index on flex items without position (rows 0, 2, 4, 5, 6)",
+   "verdict": "HOLDS",
+   "evidence": "iPhone 0 / 0 / 11 / 0 / 0 px, Android 0 / 70 / 0 / 0 / 0 px. Android row 2: layers right, but the word after the picture stands about 18 px too far right (as before the round). The dashboard's corner under a panel with z-index:1 and the note with isolation:isolate are right on both phones."
+  },
+  {
+   "what": "Negative z-index where the host is NO stacking context (row 1 real child under an image, row 3 ::before in an inline link on a coloured parent, article: ::before ground of a block)",
+   "verdict": "DEFECT",
+   "evidence": "Not a regression (same numbers before). Article aside: the ground drawn by ::before is missing on both phones (mustFix 1). Row 3: both phones draw the green bar that Chrome hides under the parent's ground (iPhone 200, Android 209). Row 1 Android: picture small and on a second line, words at the top left (326 px, same with the old app); iPhone right."
+  },
+  {
+   "what": "Plain buttons with children in flex rows, in a table cell, inline in a sentence (rows 7 to 10); buttons in the table and shop pages",
+   "verdict": "DEFECT",
+   "evidence": "Android right (22, 8, 4, 43 px = font only; bold, italic and the icon are there). iPhone: icon and italic are there now (row 8: 457 -> 6), but <b> inside a PLAIN button is not bold: row 7 'Bold text' and row 10 'Cancel' are drawn regular (120 px). In a styled button bold is kept (row 39, shop 'Buy 42.00')."
+  },
+  {
+   "what": "Reset fields (appearance:none): width:100%, flex:1 in a row, placeholder only, no width in a flex row, select and textarea, border:0 field in a rounded box (rows 15 to 20); the whole settings form",
+   "verdict": "HOLDS",
+   "evidence": "iPhone 0, 21, 0, 3, 1, 0 px; Android 3, 18, 0, 3, 3, 0 px. Settings page: iPhone 49 / 0 / 0, Android 192 / 18 / 60 per part; the only visible fault there is the label of the stretched button (mustFix 2)."
+  },
+  {
+   "what": "Columns: a list, headings with paragraphs, pictures in break-inside:avoid cards, p with default margins (rows 21 to 24)",
+   "verdict": "HOLDS",
+   "evidence": "iPhone 0, 1, 0, 1 px (254, 1, 757, 437 before). Android 254, 13, 0, 3: row 21 (<div columns><ul>) is still ONE column on Android, as before the round; the iPhone got it in U45, the twin is missing."
+  },
+  {
+   "what": "Columns on an ordinary article (h3, p, ul, card with picture, h3, p, card in column-count:2) and column-width without a count (row 25)",
+   "verdict": "DEFECT",
+   "evidence": "iPhone only, both as before the round: mixed children are put into the shortest column, so the reading order is wrong (mustFix 6); column-width:100px alone gives one column (491 px, mustFix 8). Android right in both (row 25: 5 px)."
+  },
+  {
+   "what": "Negative margins between buttons (rows 12 to 14) and overlapped avatars",
+   "verdict": "HOLDS",
+   "evidence": "iPhone 5, 5, 0 px. Android 64, 95, 2: row 13 (plain buttons in a flex row, margin-right:-6px) does not overlap on Android, as before (named 'left out' in the lane's note). Article byline with margin-left:-14px right on both."
+  },
+  {
+   "what": "row-reverse, row-reverse wrap, wrap-reverse, wrap with flex-basis, inline-flex wrap, column-reverse, all with gap (rows 26 to 31); dashboard cards and pills",
+   "verdict": "HOLDS",
+   "evidence": "0 or 1 px on both phones in all six rows (Android row 30: 5). Dashboard: wrap-reverse pills, wrapping cards with negative outer margin and row-reverse avatars right on both."
+  },
+  {
+   "what": "<col> backgrounds with striped rows, with a cell ground and colspan (rows 32, 33; invoice table)",
+   "verdict": "DEFECT",
+   "evidence": "Android right (3 and 0 px; invoice table column tinted). iPhone paints no column ground at all (779 and 1650 px, same before): the twin of ColumnGrounds.onCells is missing. Worse, with <colgroup> the iPhone loses the table's columns (mustFix 4)."
+  },
+  {
+   "what": "Empty cells, a cell with &nbsp;, a cell with a space, collapsed and separate borders; text in the middle of a high cell (rows 34 to 36; 'Week' table)",
+   "verdict": "HOLDS",
+   "evidence": "iPhone 10, 0, 0 px; Android 0, 0, 3 px. All cells keep ground and border as in Chrome."
+  },
+  {
+   "what": "Spaces between inline elements at line ends, between links and words, inside buttons, with pre-wrap, with nbsp, between inline-blocks (rows 37 to 42)",
+   "verdict": "HOLDS",
+   "evidence": "iPhone 0, 6, 0, 0, 0, 0 px. Android 84, 63, 9, 11, 35, 4 px, all font width (Roboto for Arial); line breaks and every space are in the same place as in Chrome."
+  },
+  {
+   "what": "p as a flex item with own margins, with default margins in a column, margin:0 beside an icon, h3 and p in a grid, under a reset (rows 43 to 47)",
+   "verdict": "HOLDS",
+   "evidence": "0 px on both phones in all five rows (Android row 45: 1)."
+  },
+  {
+   "what": "Reader units of the round: <picture>, optgroup, loose words in the body, box words in the background shorthand; converter text-box shorthand",
+   "verdict": "NOT-CHECKED",
+   "evidence": "None of my pages has them (background layers were excluded by the task). Only the edge-space rule of the reader was exercised (rows 37 to 42, right)."
+  },
+  {
+   "what": "Page view for apps (iPhone U47, Android U39), picture cache, fixed backgrounds, alt texts",
+   "verdict": "NOT-CHECKED",
+   "evidence": "Not drawn; the six heavy jobs went to the pages."
+  }
+ ],
+ "mustFix": [
+  {
+   "defect": "The ground a block draws with ::before and z-index:-1 is missing when the block is only position:relative (no z-index, so no stacking context). Chrome paints it whenever no ancestor has a ground of its own, which is the usual way to write a tinted note or card. Text stays, the coloured box and its left border are gone.",
+   "platforms": "iPhone and Android",
+   "repro": "<aside style=\"position:relative;padding:10px 14px\">Visits rose</aside> with aside::before{content:\"\";position:absolute;top:0;right:0;bottom:0;left:0;background:#fff6d6;z-index:-1} on a page whose body has no background. iPhone: still missing with inset:0, without the border-left and without a child heading (three variants drawn, probe-a.png). The same ::before on an INLINE host (mark) and on hosts with z-index:0, opacity or isolation is drawn.",
+   "where": "iPhone: runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift:921-933 (negativeZChildren / holdsNegativeZ: outside a stacking context the box goes behind everything the element paints) with StyleEngine/layout/position/StackingContext.swift. Android: runtimes/compose/.../layout/position/AbsoluteMount.kt (of(): 'a generated box stays here in any case') and content/PseudoGeneratedBox.kt:183; the comment promises the box, the picture has none, not traced further. Page: <scratch>/w60/check-9/pages/c9-article.html",
+   "regression": false
+  },
+  {
+   "defect": "The label of a button that a flex row stretches higher than its text sits at the top edge instead of the middle (Chrome centres a button's content whatever its height). Seen on every 'field + button' search bar.",
+   "platforms": "iPhone and Android",
+   "repro": "<div style=\"display:flex;border:1px solid #bbb\"><input style=\"flex:1;border:0;padding:6px 8px\"><button style=\"border:0;background:#333;color:#fff;padding:0 12px\">Go</button></div>: 'Go' stands about 7 px too high (go.png). Also x9-rows row 16 ('Send').",
+   "where": "Not traced. The button drawn as a box: Android runtimes/compose/.../widgets/NativeFrame.kt (needsBox, line 67 on) and widgets/ControlAsItem.kt; iPhone StyleEngine/widgets/PlainControl.swift. Page: check-9/pages/c9-settings.html",
+   "regression": false
+  },
+  {
+   "defect": "Words do not run beside a float; the paragraph starts below it. Read in the code, not proven by a drawing: the block that holds the float gives up text-beside-floats as soon as ANY of its children has a negative side margin, and my article has the usual full-width figure (margin:0 -14px) in the same wrapper. Making the paragraph plain text or the float 150px wide changed nothing.",
+   "platforms": "iPhone and Android",
+   "repro": "<div style=\"padding:0 14px\"><figure style=\"margin:0 -14px 12px\"><img src=a.png style=\"display:block;width:100%\"></figure><aside style=\"float:right;width:45%;margin:4px 0 8px 12px\">Quote</aside><p>Long paragraph ...</p></div>",
+   "where": "runtimes/swiftui/.../StyleEngine/layout/FloatFlowItems.swift:29-35 (refusal 'negative-margin', called for every child in FloatFlowHost.claim) and the twin runtimes/compose/.../layout/FloatFlowItems.kt:67. The refusal is logged as float-flow:<reason>:<id>; I found no such line in the capture logs, so check the reason first.",
+   "regression": false
+  },
+  {
+   "defect": "A table with <colgroup><col> loses its columns: with width:100% only the first column is drawn, the others are pushed out of the table; without a width every row sizes its cells alone. Removing the colgroup from the document draws the table right (probe-t.png, second picture).",
+   "platforms": "iPhone",
+   "repro": "<table style=\"width:100%;border-collapse:collapse\"><colgroup><col><col><col></colgroup><tr><td>Northwind</td><td>1,200.00</td><td>Paid</td></tr><tr><td>Blue Harbor Ltd</td><td>86.50</td><td>Late</td></tr></table>. Still broken without thead/tfoot, without right-aligned cells, without the width.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableBoxTree.swift:197-200 (generatesNoBoxes: the comment says the column boxes are deliberately not taken out of the in-flow children) and columnChains 241-257; TableTrackSizes.swift. Page: check-9/pages/c9-table.html",
+   "regression": false
+  },
+  {
+   "defect": "A picture that is a flex item with a side margin is drawn as wide as picture plus margin: a round 20px avatar with margin-right:6px becomes an oval 26px wide and the name touches it.",
+   "platforms": "Android",
+   "repro": "<div style=\"display:flex;align-items:center\"><img src=avatar.png style=\"width:20px;height:20px;border-radius:50%;margin-right:6px\">Ana Lima</div> under *{box-sizing:border-box}. Seen in the members table and in the article byline (28px + 8px). A span of the same kind and a picture with gap instead of a margin are right.",
+   "where": "Not traced; the size of a flex item: runtimes/compose/.../layout/flexbox/FlexFlowItem (margins and paddings counted in the item's size). Pictures: check-9/av.png, check-9/by.png",
+   "regression": false
+  },
+  {
+   "defect": "Columns with children of different kinds are filled like a masonry: every block goes into the shortest column, so the second paragraph stands in column two while later headings and lists are in column one. Chrome fills the first column, then the second.",
+   "platforms": "iPhone",
+   "repro": "<div style=\"column-count:2\"><h3>What changed</h3><p>Opening hours were moved to the evening, when people are free.</p><ul><li>a</li><li>b</li><li>c</li></ul><div style=\"border:1px solid\">box</div><h3>What stayed</h3><p>text</p></div>. Still wrong without break-inside and without the list.",
+   "where": "runtimes/swiftui/.../Renderer/ComponentRenderer.swift:2320 and StyleEngine/columns/MulticolGreedyLayout.swift:183: the in-order filling (MulticolWholeBoxes.distribute) is used only when ALL children have break-inside:avoid (holds) or ALL are bare texts (areTexts); a list or a box with a picture among them falls back to the shortest-column distribution.",
+   "regression": false
+  },
+  {
+   "defect": "<button style=\"display:flex\"> (icon and label) fills the whole line; in Chrome a button stays as wide as its content also with display:flex.",
+   "platforms": "iPhone and Android",
+   "repro": "<button style=\"display:flex;align-items:center;gap:6px;border:1px solid #888;padding:2px 8px\"><img src=icon.png style=\"width:16px;height:16px\"><span>Download</span></button> (x9-rows row 11)",
+   "where": "Not traced; the width of a button with a display of its own: Android widgets/NativeFrame.kt / ControlAsItem.kt, iPhone StyleEngine/widgets/PlainControl.swift.",
+   "regression": false
+  },
+  {
+   "defect": "column-width without column-count gives one column; Chrome makes as many columns as fit (three of 100px in a 374px box).",
+   "platforms": "iPhone",
+   "repro": "<div style=\"column-width:100px;column-gap:10px\">Plain words flow in as many columns as fit the width of this box, one after the other, until the end.</div> (x9-rows row 25, 491 px; Android 5 px)",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/ (ColumnsExtractor.swift / MulticolMath.swift: the used count from column-width); not traced to the line.",
+   "regression": false
+  }
+ ],
+ "shouldKnow": [
+  "No regression found: nothing in the 5 pages and 48 rows is worse than before the round on either phone. All eight mustFix items were already wrong before; they are ranked by how often ordinary pages are written that way.",
+  "The Android 'before' is the kept app android8/k9.apk (end of round eight), not a build of cd0d827b3. The lab emulator (emulator-5580) still has that older app installed from my fifth job; droid.sh installs the tree's app before it draws, so the next run replaces it, but anything that draws without installing would use the old app.",
+  "Six heavy jobs used: web, iPhone new, Android new, iPhone old, Android old, one iPhone probe of 7 hand-changed documents. The Android side of mustFix 1, 2, 3 and 7 is seen on the pages only, not reduced by a probe. mustFix 3's cause is read from the code, not proven.",
+  "Twins missing: <col> background is painted on Android (U33) but not on the iPhone (rows 32, 33); a list inside a column container is split on the iPhone (U45) but stays one column on Android (row 21).",
+  "iPhone: <b> inside a plain (unstyled) button is drawn regular (rows 7 and 10); italic, a span and an icon are kept. Android draws the bold.",
+  "Both phones draw a ::before with z-index:-1 of an inline link OVER the ground of a coloured parent, where Chrome hides it under that ground (row 3). It is the price of the rule 'a generated box stays with its host'; mustFix 1 is the opposite case and the more common one.",
+  "Android, as before the round: a position:relative box with a ground, a negative z-index child, a picture and words lays the picture small on a second line (row 1); plain buttons with margin-right:-6px in a flex row do not overlap (row 13); a mark with position:relative and a ::before starts a new line in the middle of a sentence (article).",
+  "The rule for negative layers on the iPhone is behind wptCaptureMode (ComponentRenderer.swift:932). StylePageCanvas binds that flag to true for the page view, so apps get it too; I did not test the page view.",
+  "Web is 0.0 % on all six pages, so every fault above is in the two native runtimes, not in the reader or the converter.",
+  "Everything is in <scratch>/w60/check-9/ : pages/ (sources; x9-rows.rows.json names the rows), ir/per-test-ir and ir2 (documents and probe variants), after, before, droid, droid0, probe (captures), s-b, s-ab, s-i, s-a (sheets), gen/sheet.py. The run folder c9a was moved out of trees/check4 into check-9/runs; trees/check4 is clean on campaign/wave60 and trees/base stands on cd0d827b3. Nothing was committed or edited in any tree."
+ ]
+}

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started - Lanternfish Docs</title>
+<style>
+  :root {
+    --color-text: #1f2933;
+    --color-muted: #616e7c;
+    --color-accent: #2563eb;
+    --color-border: #e4e7eb;
+    --color-code-bg: #f5f7fa;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text);
+    background: #fff;
+  }
+  a { color: var(--color-accent); text-decoration: none; }
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .navbar__brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--color-text); }
+  .navbar__brand img { width: 24px; height: 24px; }
+  .navbar__version { font-size: 0.75rem; padding: 0.1em 0.6em; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); }
+  .content { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 2rem; }
+  .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.5rem; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--color-muted); }
+  .breadcrumbs li + li::before { content: "/"; margin-right: 0.4rem; color: #9aa5b1; }
+  h1 { font-size: 1.875rem; line-height: 1.25; margin: 0.5rem 0 0.75rem; }
+  h2 { font-size: 1.3rem; margin: 1.75rem 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); }
+  p { margin: 0 0 1rem; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+  }
+  pre {
+    margin: 0 0 1rem;
+    padding: 0.875rem 1rem;
+    overflow-x: auto;
+    background: #1f2430;
+    color: #e6e6e6;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  .tok-comment { color: #7f8c98; font-style: italic; }
+  .tok-string { color: #a5d6a7; }
+  .tok-keyword { color: #82aaff; }
+  .admonition {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid;
+    border-radius: 0 6px 6px 0;
+  }
+  .admonition p:last-child { margin-bottom: 0; }
+  .admonition__title { margin: 0 0 0.25rem; font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .admonition--note { border-color: var(--color-accent); background: #eff6ff; }
+  .admonition--warning { border-color: #d97706; background: #fffbeb; }
+  .pager { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+  .pager__link { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid var(--color-border); border-radius: 6px; }
+  .pager__link--next { text-align: right; }
+  .pager__label { display: block; font-size: 0.75rem; color: var(--color-muted); }
+</style>
+</head>
+<body>
+  <header class="navbar">
+    <a class="navbar__brand" href="#"><img src="support/icon.png" alt="">Lanternfish</a>
+    <span class="navbar__version">v2.4</span>
+  </header>
+  <main class="content">
+    <ul class="breadcrumbs">
+      <li><a href="#">Docs</a></li>
+      <li><a href="#">Guides</a></li>
+      <li>Getting started</li>
+    </ul>
+    <h1>Getting started</h1>
+    <p>Lanternfish is a small command line tool that watches a folder and rebuilds your notes into a static site. This guide takes about <strong>five minutes</strong>.</p>
+
+    <h2>Installation</h2>
+    <p>Install the package with your preferred package manager. You need version <code>18</code> or newer of the runtime.</p>
+<pre><code><span class="tok-comment"># install globally</span>
+npm install --global lanternfish
+
+<span class="tok-comment"># check that it worked</span>
+lanternfish --version</code></pre>
+
+    <div class="admonition admonition--note">
+      <p class="admonition__title">Note</p>
+      <p>On shared machines, you can skip the global install and run it with <code>npx lanternfish</code> instead.</p>
+    </div>
+
+    <h2>Create a project</h2>
+    <p>Run <code>lanternfish init</code> inside an empty folder. It writes a config file that looks like this:</p>
+<pre><code><span class="tok-keyword">export default</span> {
+  title: <span class="tok-string">"Field Notes"</span>,
+  source: <span class="tok-string">"./notes"</span>,
+  output: <span class="tok-string">"./public"</span>,
+};</code></pre>
+    <p>The most useful options are:</p>
+    <ul>
+      <li><code>title</code> appears in the page header.</li>
+      <li><code>source</code> is the folder that is watched.</li>
+      <li><code>output</code> is where the built files go. See <a href="#">deployment</a>.</li>
+    </ul>
+
+    <div class="admonition admonition--warning">
+      <p class="admonition__title">Warning</p>
+      <p>The <code>output</code> folder is <em>emptied</em> before every build. Never point it at a folder that holds your only copy of something.</p>
+    </div>
+
+    <nav class="pager">
+      <a class="pager__link" href="#"><span class="pager__label">Previous</span>Overview</a>
+      <a class="pager__link pager__link--next" href="#"><span class="pager__label">Next</span>Configuration</a>
+    </nav>
+  </main>
+</body>
+</html>

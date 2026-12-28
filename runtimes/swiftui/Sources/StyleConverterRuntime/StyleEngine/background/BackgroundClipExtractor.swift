@@ -19,8 +19,13 @@ enum BackgroundClipExtractor {
             layers = parseArray(prop.data)
         }
         guard seen, !layers.isEmpty else { return nil }
-        // Collapse to the first layer's mode for the render path.
-        return BackgroundClipConfig(mode: layers[0], layers: layers, hasAny: true)
+        return BackgroundClipConfig(mode: oneMode(of: layers), layers: layers, hasAny: true)
+    }
+
+    // The colour's box is that of the last layer (css-backgrounds-3 §2.4).
+    // `text` is no box: it is the answer only where no layer has one.
+    static func oneMode(of layers: [BackgroundClipMode]) -> BackgroundClipMode {
+        layers.last { $0 != .text } ?? .text
     }
 
     // Parse the outer array.

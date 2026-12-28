@@ -43,6 +43,9 @@ struct MarginCollapseOverride: Equatable {
     /// Used bottom margin (interior children carry 0 — the gap below
     /// them rides the NEXT child's collapsed top; see Plan docs).
     let bottom: CGFloat
+    /// Wave 60: `top` and `bottom` already hold the margins that come out of
+    /// this box's own children, so it paints no hoist band (BlockMarginRun).
+    var ownsBands = false
 }
 
 /// Environment key threading the override parent → child. Default nil =
@@ -117,6 +120,13 @@ enum MarginCollapse {
         /// Last child's bottom margin when it collapses through (0 when
         /// blocked by padding/border/definite height).
         var hoistBottom: CGFloat
+        /// Wave 60: children that keep what they declare (BlockMarginRun).
+        var untouched: Set<Int> = []
+
+        /// The margins of the child at `index`, nil when it keeps its own.
+        func override(at index: Int) -> MarginCollapseOverride? {
+            untouched.contains(index) || !overrides.indices.contains(index) ? nil : overrides[index]
+        }
     }
 
     // MARK: - Static value classification
@@ -227,6 +237,7 @@ enum MarginCollapse {
     ///   G4 position: an absolutely/fixed-positioned parent closes BOTH
     ///      gates (out of flow, establishes its own context).
     ///   G6 contain: layout / paint (also strict, content) closes BOTH gates.
+    ///   G7 columns: a multicol container closes BOTH gates.
     ///   G5 bottom only: Height / BlockSize / MinHeight / MinBlockSize /
     ///      AspectRatio pin the bottom edge (§8.3.1 needs computed
     ///      `height: auto`); MaxHeight / MaxBlockSize do NOT close it.
@@ -262,6 +273,9 @@ enum MarginCollapse {
         // formatting-context root too (css-contain-2 §3.2 / §3.4), so its
         // margins never meet its children's. Closes BOTH gates.
         if style.isContained { return false }
+        // G7 (wave 60) — a container with columns is a formatting-context
+        // root (css-multicol-1 §2).
+        if style.columns?.isMulticolContainer == true { return false }
         // G5 — bottom edge only: a definite height (or min-height, or an
         // aspect-ratio that derives one — css-sizing-4 §4.2) separates the
         // last child's bottom margin from the parent's bottom edge

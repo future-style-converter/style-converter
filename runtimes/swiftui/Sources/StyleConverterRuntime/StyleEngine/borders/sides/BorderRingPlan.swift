@@ -230,6 +230,14 @@ struct BorderRingView: View {
                 if inner.rect.width > 0, inner.rect.height > 0 { ring.addPath(inner.path()) }
                 // A copy keeps the cut local to this piece.
                 var c = ctx
+                // Wave 60: where two sides without a border meet, both edges are one curve, and only the soft
+                // pixels of the two paths are left of it.
+                let bare = outline.bareCorners(widths)
+                if !bare.isEmpty {
+                    var kept = Path(CGRect(origin: .zero, size: box))
+                    bare.forEach { kept.addRect($0) }
+                    c.clip(to: kept, style: FillStyle(eoFill: true))
+                }
                 if piece.side != nil {
                     c.clip(to: polygon(BorderRingPlan.mitre(piece, widths: widths, in: box)))
                 }

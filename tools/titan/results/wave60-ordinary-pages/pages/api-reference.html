@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create a booking | API Reference</title>
+<style>
+  html { box-sizing: border-box; font-size: 16px; }
+  *, *:before, *:after { box-sizing: inherit; }
+  body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; color: #24292f; background-color: #ffffff; }
+  a { color: #0969da; }
+  .api-header { padding: 14px 16px; background: #24292f; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .api-header a { color: #c9d1d9; font-size: 14px; text-decoration: none; }
+  .api-header strong { font-size: 15px; }
+  .wrapper { max-width: 720px; margin: 0 auto; padding: 0 16px 32px; }
+  h1 { font-size: 1.6rem; margin: 20px 0 8px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 10px; }
+  p { margin: 0 0 12px; }
+  .endpoint { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #d0d7de; border-radius: 8px; background: #f6f8fa; font-family: Menlo, Consolas, monospace; font-size: 13px; }
+  .method { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; color: #fff; }
+  .method--post { background: #1a7f37; }
+  .endpoint__path { word-break: break-all; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 85%; background: rgba(175, 184, 193, 0.2); padding: .2em .4em; border-radius: 6px; }
+  table.params { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .params th, .params td { border: 1px solid #d0d7de; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .params th { background: #f6f8fa; font-weight: 600; }
+  .params tbody tr:nth-child(even) { background-color: #fbfcfd; }
+  .required { display: block; font-size: 11px; color: #cf222e; text-transform: uppercase; }
+  .type { color: #6e7781; font-family: Menlo, Consolas, monospace; font-size: 12px; }
+  pre { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; font-size: 12.5px; line-height: 1.45; overflow: auto; margin: 0 0 12px; }
+  pre code { background: transparent; padding: 0; font-size: 100%; }
+  .status { list-style: none; padding: 0; margin: 0; border-top: 1px solid #d0d7de; }
+  .status li { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #d0d7de; font-size: 14px; }
+  .status__code { flex: 0 0 3em; font-weight: 700; font-family: Menlo, Consolas, monospace; }
+  .status__code--ok { color: #1a7f37; }
+  .status__code--err { color: #cf222e; }
+  @media (max-width: 600px) {
+    h1 { font-size: 1.4rem; }
+    .params th, .params td { padding: 5px 6px; }
+  }
+</style>
+</head>
+<body>
+  <header class="api-header">
+    <strong>Harborline API</strong>
+    <a href="#">All endpoints</a>
+  </header>
+  <div class="wrapper">
+    <h1>Create a booking</h1>
+    <p>Reserves a berth for a boat on a given date. The request must be authenticated with a <a href="#">bearer token</a>.</p>
+    <div class="endpoint">
+      <span class="method method--post">POST</span>
+      <span class="endpoint__path">/v1/marinas/{marina_id}/bookings</span>
+    </div>
+
+    <h2>Body parameters</h2>
+    <table class="params">
+      <thead>
+        <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>boat_id</code><span class="required">required</span></td>
+          <td class="type">string</td>
+          <td>Identifier of a boat on your account.</td>
+        </tr>
+        <tr>
+          <td><code>arrival</code><span class="required">required</span></td>
+          <td class="type">date</td>
+          <td>First night, as <code>YYYY-MM-DD</code>.</td>
+        </tr>
+        <tr>
+          <td><code>nights</code></td>
+          <td class="type">integer</td>
+          <td>Defaults to <code>1</code>. At most 30.</td>
+        </tr>
+        <tr>
+          <td><code>power</code></td>
+          <td class="type">boolean</td>
+          <td>Ask for a shore power hookup.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Example request</h2>
+<pre><code>curl -X POST "$BASE_URL/v1/marinas/m_42/bookings" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"boat_id": "b_917",
+       "arrival": "2027-05-14",
+       "nights": 2}'</code></pre>
+
+    <h2>Example response</h2>
+<pre><code>{
+  "id": "bk_30518",
+  "status": "confirmed",
+  "berth": "C-14",
+  "total": 76.00
+}</code></pre>
+
+    <h2>Status codes</h2>
+    <ul class="status">
+      <li><span class="status__code status__code--ok">201</span><span>The booking was created.</span></li>
+      <li><span class="status__code status__code--err">409</span><span>No berth is free for those dates.</span></li>
+      <li><span class="status__code status__code--err">422</span><span>A parameter is missing or has the wrong format.</span></li>
+    </ul>
+  </div>
+</body>
+</html>

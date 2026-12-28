@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing - Tallyboard</title>
+<style>
+  *, ::before, ::after { box-sizing: border-box; border: 0 solid #e2e8f0; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5; color: #0f172a; background: #f8fafc; }
+  h1, h2, h3, p, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  .hero { padding: 2.5rem 1rem 3.5rem; text-align: center; color: #fff; background: linear-gradient(135deg, #312e81 0%, #6d28d9 100%); }
+  .text-3xl { font-size: 1.875rem; line-height: 2.25rem; font-weight: 800; }
+  .mt-2 { margin-top: 0.5rem; }
+  .opacity-80 { opacity: 0.8; }
+  .toggle { display: inline-flex; margin-top: 1.25rem; padding: 4px; border-radius: 9999px; background: rgba(255, 255, 255, 0.15); font-size: 0.875rem; }
+  .toggle span { padding: 0.25rem 1rem; border-radius: 9999px; }
+  .toggle .is-active { background: #fff; color: #312e81; font-weight: 600; }
+  .plans { display: flex; flex-direction: column; gap: 1.25rem; max-width: 64rem; margin: -1.5rem auto 0; padding: 0 1rem; }
+  .plan { position: relative; padding: 1.5rem; border-width: 1px; border-radius: 1rem; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+  .plan--featured { border-width: 2px; border-color: #6d28d9; box-shadow: 0 10px 25px -5px rgba(109, 40, 217, 0.25); }
+  .plan__tag { position: absolute; top: -0.75rem; right: 1.25rem; padding: 0.125rem 0.75rem; border-radius: 9999px; background: #6d28d9; color: #fff; font-size: 0.75rem; font-weight: 700; }
+  .plan__name { font-size: 1.125rem; font-weight: 700; }
+  .plan__desc { font-size: 0.875rem; color: #64748b; }
+  .plan__price { margin-top: 0.75rem; font-size: 2.5rem; font-weight: 800; line-height: 1.1; }
+  .plan__price small { font-size: 0.875rem; font-weight: 500; color: #64748b; }
+  .features { margin-top: 1rem; padding-top: 0.75rem; border-top-width: 1px; font-size: 0.9375rem; }
+  .features li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; }
+  .features svg { flex-shrink: 0; width: 1rem; height: 1rem; color: #16a34a; }
+  .features .is-off { color: #94a3b8; }
+  .features .is-off svg { color: #cbd5e1; }
+  .cta { display: block; margin-top: 1.25rem; padding: 0.625rem 1rem; border-width: 1px; border-color: #6d28d9; border-radius: 0.5rem; color: #6d28d9; font-weight: 600; text-align: center; text-decoration: none; }
+  .cta--solid { background: #6d28d9; color: #fff; }
+  .footnote { margin: 1.5rem auto 2rem; padding: 0 1.5rem; max-width: 32rem; text-align: center; font-size: 0.8125rem; color: #64748b; }
+  .footnote a { color: #6d28d9; }
+  @media (min-width: 768px) {
+    .plans { flex-direction: row; align-items: flex-start; }
+    .plan { flex: 1 1 0; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <h1 class="text-3xl">Simple, honest pricing</h1>
+    <p class="mt-2 opacity-80">Start free. Upgrade when your team grows.</p>
+    <div class="toggle"><span class="is-active">Monthly</span><span>Yearly</span></div>
+  </header>
+  <main class="plans">
+    <section class="plan">
+      <h2 class="plan__name">Starter</h2>
+      <p class="plan__desc">For trying things out.</p>
+      <p class="plan__price">&euro;0 <small>/ month</small></p>
+      <ul class="features">
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>1 board</li>
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>Up to 3 members</li>
+        <li class="is-off"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 10h10"/></svg>Automations</li>
+      </ul>
+      <a class="cta" href="#">Get started</a>
+    </section>
+    <section class="plan plan--featured">
+      <span class="plan__tag">Most popular</span>
+      <h2 class="plan__name">Team</h2>
+      <p class="plan__desc">For small teams that ship.</p>
+      <p class="plan__price">&euro;9 <small>/ user / month</small></p>
+      <ul class="features">
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>Unlimited boards</li>
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>Up to 25 members</li>
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>500 automations a month</li>
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>Email support</li>
+      </ul>
+      <a class="cta cta--solid" href="#">Start 14-day trial</a>
+    </section>
+    <section class="plan">
+      <h2 class="plan__name">Business</h2>
+      <p class="plan__desc">For larger organisations.</p>
+      <p class="plan__price">&euro;19 <small>/ user / month</small></p>
+      <ul class="features">
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>Everything in Team</li>
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>Single sign-on</li>
+        <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 10l4 4 8-8"/></svg>Audit history</li>
+      </ul>
+      <a class="cta" href="#">Contact sales</a>
+    </section>
+  </main>
+  <p class="footnote">Prices exclude VAT. You can cancel at any time. <a href="#">Compare all features</a></p>
+</body>
+</html>

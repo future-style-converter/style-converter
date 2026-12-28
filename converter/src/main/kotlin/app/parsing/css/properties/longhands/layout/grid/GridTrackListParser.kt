@@ -149,4 +149,14 @@ object GridTrackListParser {
         }
         return max
     }
+
+    /** `min(` / `max(` / `clamp(` as functions of their own: `minmax(` ends in the same letters (wave 60). */
+    private val mathFunction = Regex("(?<![-\\w])(?:min|max|clamp)\\(")
+
+    /**
+     * `repeat(auto-fit, minmax(…))`: how many tracks there are depends on the width, so nothing is known here that the
+     * text does not say, and both phones read it from the text (GridSoleItem, GridExtractor). It stays an expression.
+     */
+    private val autoMinmax = Regex("repeat\\(\\s*auto-fi(?:t|ll)\\s*,.*minmax\\(", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    fun hasMathFunction(value: String): Boolean = mathFunction.containsMatchIn(value) || autoMinmax.containsMatchIn(value)
 }

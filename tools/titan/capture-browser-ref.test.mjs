@@ -436,6 +436,7 @@ import {
   UA_BODY_CSS, UA_BODY_MARGIN_PX, bodyDeclaresMargin, pageDeclaresBodyMargin, uaBodyMarginFor,
 } from './capture-browser-ref.mjs';
 import { readFileSync as _readFileSyncB } from 'node:fs';
+import { BROWSER_LAUNCH_ARGS } from './capture-browser-ref.mjs';
 
 test('L12-B rootbg: the canvas background sits on :where(html) and on no rule that reaches body', async () => {
   const css = await canvasFrameCss();
@@ -524,4 +525,8 @@ test('L12-B re-freeze: the masking refs moved by exactly the UA 8 px and stayed 
     }
     assert.deepEqual([x0, y0, x1, y1], [24, 24, 123, 123], `${t}: green must sit at the UA-margin origin`);
   }
+});
+
+test('wave 60: the pages are asked for in a light scheme, whatever this computer is set to', () => {
+  assert.ok(BROWSER_LAUNCH_ARGS.includes('--blink-settings=preferredColorScheme=1'));
 });

@@ -136,6 +136,8 @@ object ListMarkerOutsideHang {
         // See [place].
         insetStartPx: Int = 0,
         insetTopPx: Int = 0,
+        // Where the first line begins beside a float, asked for when the item has its size.
+        lineStartPx: () -> Int = { 0 },
         modifier: Modifier = Modifier,
         marker: @Composable () -> Unit,
         item: @Composable () -> Unit
@@ -163,7 +165,7 @@ object ListMarkerOutsideHang {
                 itemP.place(0, 0)
                 // Absolute `place`, not `placeRelative`: the RTL mirror is
                 // already in `p.markerX` (see the header).
-                markerP.place(p.markerX, p.markerY)
+                markerP.place(p.markerX + lineStartPx(), p.markerY)
             }
         }
     }

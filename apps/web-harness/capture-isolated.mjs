@@ -29,6 +29,7 @@ import { resolve } from 'node:path';
 // The shared URL builder — `only` rides the same query string as every
 // other capture flag so the React app needs no second entry point.
 import { buildCaptureUrl } from './capture-url.mjs';
+import { captureWindow } from './capture-canvas-place.mjs';
 // The ONE canonical compare-pipeline sanitiser (dot KEPT) — the isolated
 // PNG must land at exactly the `<safe(testKey)>.png` name the batch path
 // would have written and inject-wpt-block.mjs globs for.
@@ -64,9 +65,9 @@ export async function captureIsolatedTest({
   const page = await browser.newPage();
   try {
     // Same 1x viewport pin as the batch page (iOS scale=1 / Android 160dpi
-    // parity — see capture-screenshots.mjs). Height is nominal: composed
-    // canvases are element-screenshotted, not viewport-cropped.
-    await page.setViewport({ width: captureWidth, height: 844, deviceScaleFactor: 1 });
+    // parity — see capture-screenshots.mjs), in the reference's window: an
+    // isolated page is always a composed one (capture-canvas-place.mjs).
+    await page.setViewport(captureWindow(captureWidth, true));
     // Same explicit color-scheme pin — "unset means pin light, never
     // inherit the host OS appearance" (the batch page's contract).
     await page.emulateMediaFeatures([

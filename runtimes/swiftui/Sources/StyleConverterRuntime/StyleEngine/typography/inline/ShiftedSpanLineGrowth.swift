@@ -90,16 +90,34 @@ enum ShiftedSpanLineGrowth {
                 out.top = max(out.top, CGFloat(strut.heightPx) - strutBox.up)
                 continue
             }
+            // Wave 60: a box on the line; `top` and `bottom` ones come after the walk.
+            if let atom = style.atom {
+                guard atom.align == .line else { continue }
+                out.top = max(out.top, atom.up - strutBox.up)
+                out.bottom = max(out.bottom, atom.down - strutBox.down)
+                continue
+            }
             // The member's used size, the rule segmentConfig paints with.
             let size = style.fontSizePx ?? (style.fontSizeEm ?? 1) * fontSizePx
             // Its own line-height, by the inheritance rule above.
-            let own = box(size: size, lineHeight: lineHeightScales
-                          ? lineHeightPx / fontSizePx * size : lineHeightPx, face: face)
+            var line = lineHeightScales ? lineHeightPx / fontSizePx * size : lineHeightPx
+            // Wave 60: or the one it declares (`sup { line-height: 0 }` moves no line).
+            switch style.own.line {
+            case .factor(let f)?: line = f * size
+            case .px(let px)?: line = px
+            case nil: break
+            }
+            let own = box(size: size, lineHeight: line, face: face)
             // Positive = raised: the box top climbs, its bottom with it.
             let raise = style.shift.map { InlineSpanRing.shiftPx($0, paragraphFontSizePx: fontSizePx) } ?? 0
             // Only what passes the strut's edge counts, and the tallest wins.
             out.top = max(out.top, own.up + raise - strutBox.up)
             out.bottom = max(out.bottom, own.down - raise - strutBox.down)
+        }
+        // §10.8.1: these only make the line as high as they are.
+        for atom in styles.compactMap(\.atom) where atom.align != .line {
+            let missing = max(0, atom.height - lineHeightPx - out.top - out.bottom)
+            if atom.align == .top { out.bottom += missing } else { out.top += missing }
         }
         return out
     }
@@ -107,6 +125,7 @@ enum ShiftedSpanLineGrowth {
     /// Any other member has the line box of the host (scope, header).
     private static func canGrow(_ style: InlineSpanRing.Style) -> Bool {
         style.shift != nil || style.fontSizePx != nil || style.fontSizeEm != nil || style.strut != nil
+            || style.own.line != nil || style.atom != nil
     }
 
     /// One Edge per hard line of `displayText`, or [] when nothing grows (no

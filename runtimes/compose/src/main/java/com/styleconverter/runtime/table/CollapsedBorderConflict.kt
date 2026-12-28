@@ -93,7 +93,8 @@ object CollapsedBorderConflict {
                 "BackgroundColor" -> ValueExtractors.extractColor(p.data)?.alpha == 0f  // surely transparent
                 "Display", "BoxSizing", "WillChange", "VerticalAlign" -> true
                 // Neither padding nor margin applies to these boxes (§8.3, §8.4).
-                else -> BORDER.matches(p.type) || p.type.startsWith("Padding") || p.type.startsWith("Margin")
+                // Wave 60, round 7: `tr { cursor: pointer }`, a row that counts.
+                else -> BORDER.matches(p.type) || TableSpanGrid.paintsNothing(p) || p.type.startsWith("Padding") || p.type.startsWith("Margin")
             }
         }
     }
@@ -103,7 +104,10 @@ object CollapsedBorderConflict {
      * that CollapsedTableGeometry already shares, or a case one border per cell side
      * cannot express. The result is a separated table, so it is never resolved twice.
      */
-    fun resolve(source: IRComponent): IRComponent {
+    fun resolve(source: IRComponent): IRComponent = if (keyword(source, "Direction") == "RTL") MirroredTable.resolve(source) else resolve(source, always = false)
+
+    /** @param always also where the overlap of equal borders would do: that path does not know the other direction. */
+    internal fun resolve(source: IRComponent, always: Boolean): IRComponent {
         val collapse = ValueExtractors.extractKeyword(
             source.properties.lastOrNull { it.type == "BorderCollapse" }?.data)?.uppercase()
         if (collapse != "COLLAPSE") return source                                       // the cheap test first
@@ -112,7 +116,7 @@ object CollapsedBorderConflict {
         // One border everywhere and no span: the overlap draws that already, unless the
         // columns have to be found (wave 59).
         val spans = TableSpanGrid.hasSpan(grid)
-        if (!spans && !TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlapPx(table) > 0.0) return source
+        if (!always && !spans && !TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlapPx(table) > 0.0) return source
         val own = SIDES.associateWith { edge(table, it) }
         // A baked `0px none` is no frame.
         val framed = own.values.any { it != null && it.px > 0 && it.style != "NONE" }
@@ -178,6 +182,8 @@ object CollapsedBorderConflict {
         if (owned) return line                                                          // the whole line is this cell's
         return if (leads) line else NOTHING                                             // one owner per line
     }
+
+    private fun keyword(c: IRComponent, type: String) = ValueExtractors.extractKeyword(c.properties.lastOrNull { it.type == type }?.data)?.uppercase()
 
     /** No border on this line. */
     private val NOTHING = Edge(0.0, "NONE", null)

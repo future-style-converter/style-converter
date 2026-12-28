@@ -37,12 +37,14 @@ enum RowHostBreaks {
         guard let children = component.children, !children.isEmpty else { return false }
         let breaksOnly = children.allSatisfy { $0.meta?.sourceTag == "br" }
         guard breaksOnly || textFollowsAnElement(component.meta?.runs ?? []) else { return false }
-        return InlineRunFlow.fold(runs: component.meta?.runs,
-                                  children: children,
-                                  totalChildCount: children.count,
-                                  containerProperties: effective,
-                                  containerLang: component.meta?.lang,
-                                  hostIsRow: true) != nil
+        if InlineRunFlow.fold(runs: component.meta?.runs,
+                              children: children,
+                              totalChildCount: children.count,
+                              containerProperties: effective,
+                              containerLang: component.meta?.lang,
+                              hostIsRow: true) != nil { return true }
+        // Wave 60: the same text with a box on its line.
+        return LineFold.fold(component, children: children, properties: effective, font: .asked) != nil
     }
 
     /// A run of real text somewhere behind a child element.

@@ -16,13 +16,16 @@
 import {
   collectStyledTags, extractBodyTextRuns, extractBodyTreeNested, extractLeadingBodyTextInfo, stripComments,
 } from './extract-fixture.mjs';
-import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+import { escapeQuotedAngles } from './meta-quoted-gt.mjs';
+import { emptyUnshown } from './unshown-content.mjs';
+import { foldWordBreaks } from './word-breaks.mjs';
 import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';   // compare text as deep as the document ships it
 
 /** The body's own text and that of every element a document would ship, as `[path, text]`. `rules` is the
  *  document's own parsed sheet: it decides which plain inline elements merge into their parent, so it must match. */
 export function documentTexts(html, rules) {
-  const cleaned = escapeQuotedGtInMeta(stripComments(html));             // the same first steps extractFixture takes
+  // The same first steps extractFixture takes.
+  const cleaned = foldWordBreaks(emptyUnshown(escapeQuotedAngles(stripComments(html))), rules.map((r) => r.selector).join(','));
   const ctx = { styledTags: collectStyledTags(rules) };                  // the same merge guard buildComponents uses
   const lead = extractLeadingBodyTextInfo(cleaned, ctx).text;
   const out = lead ? [['the body start', lead]] : [];

@@ -1,0 +1,1013 @@
+[
+ {
+  "property": "alignment-baseline",
+  "category": "typography",
+  "decl": "alignment-baseline: hanging",
+  "html": "<svg class=\"ty1\" width=\"150\" height=\"80\" viewBox=\"0 0 150 80\"><line x1=\"0\" y1=\"40\" x2=\"150\" y2=\"40\" stroke=\"#c33\"/><text x=\"10\" y=\"40\">Base <tspan data-t>Shifted</tspan></text></svg>",
+  "css": ".ty1 { font:20px Arial,sans-serif; display:block } ",
+  "visible": true,
+  "shows": "the second word hangs below the line"
+ },
+ {
+  "property": "baseline-shift",
+  "category": "typography",
+  "decl": "baseline-shift: super",
+  "html": "<svg class=\"ty2\" width=\"150\" height=\"80\" viewBox=\"0 0 150 80\"><text x=\"10\" y=\"40\">Area m<tspan data-t>2</tspan> total</text></svg>",
+  "css": ".ty2 { font:20px Arial,sans-serif; display:block } ",
+  "visible": true,
+  "shows": "the digit is raised"
+ },
+ {
+  "property": "baseline-source",
+  "category": "typography",
+  "decl": "baseline-source: first",
+  "html": "<div class=\"ty3\">Label <span class=\"ty3b\" data-t>First line<br>Second line</span></div>",
+  "css": ".ty3 { width:150px; font:13px/18px Arial,sans-serif;margin:0; padding-top:20px } .ty3b { display:inline-block; background:#dde }",
+  "visible": true,
+  "shows": "the outside label lines up with the first line of the box, not the last"
+ },
+ {
+  "property": "block-ellipsis",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "caret-color",
+  "category": "typography",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "direction",
+  "category": "typography",
+  "decl": "direction: rtl",
+  "html": "<p class=\"ty4\" data-t>Order 25 shipped today.</p>",
+  "css": ".ty4 { width:140px; font:13px/18px Arial,sans-serif;margin:0; border:1px solid #999 }",
+  "visible": true,
+  "shows": "text starts at the right and the full stop moves left"
+ },
+ {
+  "property": "dominant-baseline",
+  "category": "typography",
+  "decl": "dominant-baseline: hanging",
+  "html": "<svg class=\"ty5\" width=\"150\" height=\"80\" viewBox=\"0 0 150 80\"><line x1=\"0\" y1=\"40\" x2=\"150\" y2=\"40\" stroke=\"#c33\"/><text x=\"10\" y=\"40\" data-t>Baseline text</text></svg>",
+  "css": ".ty5 { font:20px Arial,sans-serif; display:block } ",
+  "visible": true,
+  "shows": "text hangs below the line"
+ },
+ {
+  "property": "dominant-baseline-adjust",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "font-display",
+  "category": "typography",
+  "visible": false,
+  "why": "hint only"
+ },
+ {
+  "property": "font-family",
+  "category": "typography",
+  "decl": "font-family: Georgia, serif",
+  "html": "<p class=\"ty6\" data-t>Typography sample 123</p>",
+  "css": ".ty6 { width:140px; font-size:16px;line-height:22px;font-family:Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "text is drawn in a serif face"
+ },
+ {
+  "property": "font-feature-settings",
+  "category": "typography",
+  "decl": "font-feature-settings: \"smcp\"",
+  "html": "<p class=\"ty7\" data-t>Small capitals here</p>",
+  "css": ".ty7 { width:155px; font:16px/24px 'Avenir Next',sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lowercase letters become small capitals"
+ },
+ {
+  "property": "font-kerning",
+  "category": "typography",
+  "decl": "font-kerning: none",
+  "html": "<p class=\"ty8\" data-t>AVAWA To Ya</p>",
+  "css": ".ty8 { width:158px; font:22px/30px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "letter pairs sit farther apart"
+ },
+ {
+  "property": "font-language-override",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "font-max-size",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "font-min-size",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "font-named-instance",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "font-optical-sizing",
+  "category": "typography",
+  "decl": "font-optical-sizing: none",
+  "html": "<p class=\"ty9\" data-t>Optical size</p>",
+  "css": ".ty9 { width:158px; font:28px/36px system-ui,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "large text keeps the small-size letter shapes and spacing"
+ },
+ {
+  "property": "font-palette",
+  "category": "typography",
+  "decl": "font-palette: --ty-alt",
+  "html": "<p class=\"ty10\" data-t>AAA</p>",
+  "css": "@font-face { font-family:'ty-pal'; src:url(data:font/ttf;base64,AAEAAAAMAIAAAwBAQ09MUgAHACcAAALQAAAAHENQQUxM6AMUAAAC7AAAACBPUy8yRSBGKQAAAUgAAABgY21hcAAMAJQAAAG0AAAANGdseWZhOOP1AAAB9AAAAE5oZWFkMURMvgAAAMwAAAA2aGhlYQamAvAAAAEEAAAAJGhtdHgD6ABkAAABqAAAAApsb2NhADQAGgAAAegAAAAKbWF4cAAGAAYAAAEoAAAAIG5hbWUaEUDEAAACRAAAAFpwb3N0Mi9voAAAAqAAAAAwAAEAAAABAAAntKoZXw889QABA+gAAAAA51YEXwAAAADnVgRfADIAAANSAyAAAAADAAIAAAAAAAAAAQAAAyD/OAAAA4QAMgAyA1IAAQAAAAAAAAAAAAAAAAAAAAEAAQAAAAQABAABAAAAAAACAAAAAAAAAAAAAAAAAAAAAAADA4QBkAAFAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAA/Pz8/AAAAQQBBAyAAAAAAAyAAyAAAAAAAAAAAAAAAAAAAACAAAAOEADIAMgAyADIAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAAQf//AAAAQf///8AAAQAAAAAAAAAAAA0AGgAnAAAAAQAyAAADUgMgAAMAADMRIREyAyADIPzgAAABADIAAANSAyAAAwAAMxEhETIDIAMg/OAAAAEA+gDIAooCWAADAAA3ESER+gGQyAGQ/nAAAAAAAAQANgABAAAAAAABAAUAAAABAAAAAAACAAcABQADAAEECQABAAoADAADAAEECQACAA4AFlR5UGFsUmVndWxhcgBUAHkAUABhAGwAUgBlAGcAdQBsAGEAcgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAACQBAgEDAmwxAmwyAAAAAQAAAA4AAAAUAAIAAQAAAAIAAgAAAAMAAQAAAAIAAgAEAAAAEAAAAALMTBr/AMz//zMazP9Mshr/) } @font-palette-values --ty-alt { font-family:'ty-pal'; base-palette:1 } .ty10 { font:40px/48px 'ty-pal'; margin:0 }",
+  "visible": true,
+  "shows": "colour squares change from blue and yellow to red and green"
+ },
+ {
+  "property": "font-size",
+  "category": "typography",
+  "decl": "font-size: 24px",
+  "html": "<p class=\"ty11\" data-t>Bigger text</p>",
+  "css": ".ty11 { width:140px; font-family:Arial,sans-serif;font-size:13px;line-height:1.4;margin:0;  }",
+  "visible": true,
+  "shows": "text is larger"
+ },
+ {
+  "property": "font-size-adjust",
+  "category": "typography",
+  "decl": "font-size-adjust: 0.7",
+  "html": "<p class=\"ty12\" data-t>Adjusted x-height text</p>",
+  "css": ".ty12 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "letters grow so the x-height is larger"
+ },
+ {
+  "property": "font-smooth",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "font-stretch",
+  "category": "typography",
+  "decl": "font-stretch: condensed",
+  "html": "<p class=\"ty13\" data-t>Condensed headline text</p>",
+  "css": ".ty13 { width:155px; font:15px/20px 'Helvetica Neue',sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "letters are narrower"
+ },
+ {
+  "property": "font-style",
+  "category": "typography",
+  "decl": "font-style: italic",
+  "html": "<p class=\"ty14\" data-t>Italic sample text</p>",
+  "css": ".ty14 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "text slants"
+ },
+ {
+  "property": "font-synthesis-position",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "font-synthesis-small-caps",
+  "category": "typography",
+  "decl": "font-synthesis-small-caps: none",
+  "html": "<p class=\"ty15\" data-t>Small Caps Test</p>",
+  "css": ".ty15 { width:155px; font:16px/22px Monaco,monospace;margin:0; font-variant-caps:small-caps }",
+  "visible": true,
+  "shows": "faked small capitals disappear"
+ },
+ {
+  "property": "font-synthesis-style",
+  "category": "typography",
+  "decl": "font-synthesis-style: none",
+  "html": "<p class=\"ty16\" data-t>No fake italic</p>",
+  "css": ".ty16 { width:155px; font:16px/22px Monaco,monospace;margin:0; font-style:italic }",
+  "visible": true,
+  "shows": "the faked slant disappears"
+ },
+ {
+  "property": "font-synthesis-weight",
+  "category": "typography",
+  "decl": "font-synthesis-weight: none",
+  "html": "<p class=\"ty17\" data-t>No fake bold</p>",
+  "css": ".ty17 { width:155px; font:18px/24px Monaco,monospace;margin:0; font-weight:700 }",
+  "visible": true,
+  "shows": "the faked bold disappears"
+ },
+ {
+  "property": "font-variant-alternates",
+  "category": "typography",
+  "decl": "font-variant-alternates: historical-forms",
+  "html": "<p class=\"ty18\" data-t>assist system</p>",
+  "css": ".ty18 { width:155px; font:18px/24px 'PT Mono',monospace;margin:0;  }",
+  "visible": true,
+  "shows": "s is drawn as a long s"
+ },
+ {
+  "property": "font-variant-caps",
+  "category": "typography",
+  "decl": "font-variant-caps: small-caps",
+  "html": "<p class=\"ty19\" data-t>Chapter One Begins</p>",
+  "css": ".ty19 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lowercase becomes small capitals"
+ },
+ {
+  "property": "font-variant-east-asian",
+  "category": "typography",
+  "decl": "font-variant-east-asian: traditional",
+  "html": "<p class=\"ty20\" lang=\"ja\" data-t>国学芸</p>",
+  "css": ".ty20 { width:140px; font:28px/36px 'Hiragino Kaku Gothic ProN',sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "characters take traditional forms"
+ },
+ {
+  "property": "font-variant-emoji",
+  "category": "typography",
+  "decl": "font-variant-emoji: emoji",
+  "html": "<p class=\"ty21\" data-t>&#9728; &#10084; &#9992;</p>",
+  "css": ".ty21 { width:140px; font:26px/34px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "symbols turn into colour emoji"
+ },
+ {
+  "property": "font-variant-ligatures",
+  "category": "typography",
+  "decl": "font-variant-ligatures: none",
+  "html": "<p class=\"ty22\" data-t>office fluffy file</p>",
+  "css": ".ty22 { width:155px; font:22px/30px 'Hoefler Text',serif;margin:0;  }",
+  "visible": true,
+  "shows": "joined fi and fl letters separate"
+ },
+ {
+  "property": "font-variant-numeric",
+  "category": "typography",
+  "decl": "font-variant-numeric: oldstyle-nums",
+  "html": "<p class=\"ty23\" data-t>Total 0123456789</p>",
+  "css": ".ty23 { width:155px; font:16px/22px 'Avenir Next',sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "digits become old-style with descenders"
+ },
+ {
+  "property": "font-variant-position",
+  "category": "typography",
+  "decl": "font-variant-position: super",
+  "html": "<p class=\"ty24\">Note<span data-t>123</span> ends</p>",
+  "css": ".ty24 { width:140px; font:20px/30px 'Avenir Next',sans-serif; margin:0 }",
+  "visible": true,
+  "shows": "digits are raised and small"
+ },
+ {
+  "property": "font-variation-settings",
+  "category": "typography",
+  "decl": "font-variation-settings: \"wght\" 900",
+  "html": "<p class=\"ty25\" data-t>Variable weight</p>",
+  "css": ".ty25 { width:158px; font:18px/24px system-ui,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "strokes become very heavy"
+ },
+ {
+  "property": "font-weight",
+  "category": "typography",
+  "decl": "font-weight: 700",
+  "html": "<p class=\"ty26\" data-t>Bold sample text</p>",
+  "css": ".ty26 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "strokes are bold"
+ },
+ {
+  "property": "font",
+  "category": "typography",
+  "decl": "font: italic bold 18px/24px Georgia, serif",
+  "html": "<p class=\"ty27\" data-t>Font shorthand sample</p>",
+  "css": ".ty27 { width:140px; font:13px/18px Arial,sans-serif;margin:0 }",
+  "visible": true,
+  "shows": "larger bold italic serif text"
+ },
+ {
+  "property": "glyph-orientation-horizontal",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "glyph-orientation-vertical",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "hanging-punctuation",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "hyphenate-character",
+  "category": "typography",
+  "decl": "hyphenate-character: \"=\"",
+  "html": "<p class=\"ty28\" data-t>extra&shy;ordinarily inter&shy;nationalization</p>",
+  "css": ".ty28 { width:85px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "the break mark is = instead of a hyphen"
+ },
+ {
+  "property": "hyphenate-limit-chars",
+  "category": "typography",
+  "decl": "hyphenate-limit-chars: 30",
+  "html": "<p class=\"ty29\" lang=\"en\" data-t>The internationalization process</p>",
+  "css": ".ty29 { width:100px; font:13px/18px Arial,sans-serif;margin:0; hyphens:auto }",
+  "visible": true,
+  "shows": "the long word is no longer hyphenated"
+ },
+ {
+  "property": "hyphenate-limit-last",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "hyphenate-limit-lines",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "hyphenate-limit-zone",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "hyphens",
+  "category": "typography",
+  "decl": "hyphens: auto",
+  "html": "<p class=\"ty30\" lang=\"en\" data-t>Extraordinary internationalization responsibilities</p>",
+  "css": ".ty30 { width:90px; font:13px/18px Arial,sans-serif;margin:0; border:1px solid #ccc }",
+  "visible": true,
+  "shows": "long words break with hyphens"
+ },
+ {
+  "property": "initial-letter",
+  "category": "typography",
+  "decl": "initial-letter: 3",
+  "html": "<p class=\"ty31\" data-t>Once the garden was quiet and the morning light came slowly over the wall.</p>",
+  "css": ".ty31 { width:150px; font:13px/18px Arial,sans-serif;margin:0 } .ty31::first-letter { initial-letter:inherit; margin-right:4px; color:#236 }",
+  "visible": true,
+  "shows": "the first letter is a three line drop cap"
+ },
+ {
+  "property": "initial-letter-align",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "kerning",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "letter-spacing",
+  "category": "typography",
+  "decl": "letter-spacing: 3px",
+  "html": "<p class=\"ty32\" data-t>Spaced letters</p>",
+  "css": ".ty32 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "gaps between letters widen"
+ },
+ {
+  "property": "line-break",
+  "category": "typography",
+  "decl": "line-break: anywhere",
+  "html": "<p class=\"ty33\" data-t>Some wonderful reasonable words</p>",
+  "css": ".ty33 { width:70px; font:13px/18px Arial,sans-serif;margin:0; border:1px solid #ccc }",
+  "visible": true,
+  "shows": "lines break in the middle of words"
+ },
+ {
+  "property": "line-clamp",
+  "category": "typography",
+  "decl": "-webkit-line-clamp: 2",
+  "html": "<p class=\"ty34\" data-t>This paragraph is long enough to need four or five lines of text in such a narrow box.</p>",
+  "css": ".ty34 { width:120px; font:13px/18px Arial,sans-serif;margin:0; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden }",
+  "visible": true,
+  "shows": "text stops after two lines with an ellipsis (prefixed form, the one Chrome supports)"
+ },
+ {
+  "property": "line-height",
+  "category": "typography",
+  "decl": "line-height: 30px",
+  "html": "<p class=\"ty35\" data-t>Two or three lines of short sample text that wrap.</p>",
+  "css": ".ty35 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lines sit farther apart"
+ },
+ {
+  "property": "line-grid",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "line-height-step",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "line-snap",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "max-lines",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "orphans",
+  "category": "typography",
+  "decl": "orphans: 1",
+  "html": "<div class=\"ty36\"><p>Alpha<br>Bravo<br>Charlie</p><p data-t>Delta<br>Echo<br>Foxtrot<br>Golf</p></div>",
+  "css": ".ty36 { width:150px; height:72px; columns:2; column-gap:10px; column-fill:auto; font:13px/18px Arial,sans-serif;margin:0 } .ty36 p { margin:0 }",
+  "visible": true,
+  "shows": "one line of the second paragraph stays at the foot of column one"
+ },
+ {
+  "property": "overflow-wrap",
+  "category": "typography",
+  "decl": "overflow-wrap: anywhere",
+  "html": "<p class=\"ty37\" data-t>Code Pneumonoultramicroscopic</p>",
+  "css": ".ty37 { width:90px; font:13px/18px Arial,sans-serif;margin:0; border:1px solid #999 }",
+  "visible": true,
+  "shows": "the long word breaks inside the box"
+ },
+ {
+  "property": "ruby-align",
+  "category": "typography",
+  "decl": "ruby-align: start",
+  "html": "<ruby class=\"ty38\" data-t>Wide base word<rt>ab</rt></ruby>",
+  "css": ".ty38 { font:16px/40px Arial,sans-serif }",
+  "visible": true,
+  "shows": "the small annotation moves to the left edge"
+ },
+ {
+  "property": "ruby-merge",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "ruby-overhang",
+  "category": "typography",
+  "decl": "ruby-overhang: none",
+  "html": "<p class=\"ty39\">これは<ruby data-t>字<rt>ながいよみかた</rt></ruby>ですね</p>",
+  "css": ".ty39 { width:155px; font:16px/40px 'Hiragino Kaku Gothic ProN',sans-serif; margin:0 }",
+  "visible": true,
+  "shows": "the annotation no longer hangs over neighbouring characters"
+ },
+ {
+  "property": "ruby-position",
+  "category": "typography",
+  "decl": "ruby-position: under",
+  "html": "<ruby class=\"ty40\" data-t>漢字<rt>かんじ</rt></ruby>",
+  "css": ".ty40 { font:24px/56px 'Hiragino Kaku Gothic ProN',sans-serif }",
+  "visible": true,
+  "shows": "the annotation is below the characters"
+ },
+ {
+  "property": "tab-size",
+  "category": "typography",
+  "decl": "tab-size: 2",
+  "html": "<pre class=\"ty41\" data-t>a\tone\n\ttwo\n\t\tsix</pre>",
+  "css": ".ty41 { font:13px/18px Menlo,monospace; margin:0 }",
+  "visible": true,
+  "shows": "tab indents are much narrower"
+ },
+ {
+  "property": "text-align",
+  "category": "typography",
+  "decl": "text-align: center",
+  "html": "<p class=\"ty42\" data-t>Short lines of sample text that wrap onto more lines.</p>",
+  "css": ".ty42 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lines are centred"
+ },
+ {
+  "property": "text-align",
+  "category": "typography",
+  "decl": "text-align: right",
+  "html": "<p class=\"ty43\" data-t>Short lines of sample text that wrap onto more lines.</p>",
+  "css": ".ty43 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lines align to the right"
+ },
+ {
+  "property": "text-align",
+  "category": "typography",
+  "decl": "text-align: justify",
+  "html": "<p class=\"ty44\" data-t>Short lines of sample text that wrap onto more lines.</p>",
+  "css": ".ty44 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lines stretch to both edges"
+ },
+ {
+  "property": "text-align-all",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "text-align-last",
+  "category": "typography",
+  "decl": "text-align-last: center",
+  "html": "<p class=\"ty45\" data-t>Short lines of sample text that wrap onto more lines.</p>",
+  "css": ".ty45 { width:140px; font:13px/18px Arial,sans-serif;margin:0; text-align:justify }",
+  "visible": true,
+  "shows": "only the last line is centred"
+ },
+ {
+  "property": "text-anchor",
+  "category": "typography",
+  "decl": "text-anchor: end",
+  "html": "<svg class=\"ty46\" width=\"150\" height=\"80\" viewBox=\"0 0 150 80\"><line x1=\"75\" y1=\"0\" x2=\"75\" y2=\"80\" stroke=\"#c33\"/><text x=\"75\" y=\"45\" data-t>Anchor</text></svg>",
+  "css": ".ty46 { font:20px Arial,sans-serif; display:block } ",
+  "visible": true,
+  "shows": "the word ends at the line instead of starting there"
+ },
+ {
+  "property": "text-autospace",
+  "category": "typography",
+  "decl": "text-autospace: normal",
+  "html": "<p class=\"ty47\" lang=\"ja\" data-t>日本ABC語123文字</p>",
+  "css": ".ty47 { width:158px; font:16px/24px 'Hiragino Kaku Gothic ProN',sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "small gaps appear between Japanese and Latin text"
+ },
+ {
+  "property": "text-box-edge",
+  "category": "typography",
+  "decl": "text-box-edge: cap alphabetic",
+  "html": "<p class=\"ty48\" data-t>HELLO Type</p>",
+  "css": ".ty48 { width:150px; font:24px/48px Arial,sans-serif;margin:0;background:#cde; text-box-trim:trim-both }",
+  "visible": true,
+  "shows": "the background hugs capitals and baseline"
+ },
+ {
+  "property": "text-box-trim",
+  "category": "typography",
+  "decl": "text-box-trim: trim-both",
+  "html": "<p class=\"ty49\" data-t>HELLO Type</p>",
+  "css": ".ty49 { width:150px; font:24px/48px Arial,sans-serif;margin:0;background:#cde; text-box-edge:cap alphabetic }",
+  "visible": true,
+  "shows": "space above and below the letters is removed"
+ },
+ {
+  "property": "text-combine-upright",
+  "category": "typography",
+  "decl": "text-combine-upright: all",
+  "html": "<p class=\"ty50\">平成<span data-t>31</span>年</p>",
+  "css": ".ty50 { writing-mode:vertical-rl; height:110px; font:22px/30px 'Hiragino Mincho ProN',serif; margin:0 }",
+  "visible": true,
+  "shows": "the two digits sit upright side by side"
+ },
+ {
+  "property": "text-decoration-color",
+  "category": "typography",
+  "decl": "text-decoration-color: red",
+  "html": "<p class=\"ty51\" data-t>Underlined words</p>",
+  "css": ".ty51 { width:155px; font:18px/28px Arial,sans-serif;margin:0; text-decoration-line:underline; text-decoration-thickness:2px }",
+  "visible": true,
+  "shows": "the underline is red"
+ },
+ {
+  "property": "text-decoration-line",
+  "category": "typography",
+  "decl": "text-decoration-line: underline",
+  "html": "<p class=\"ty52\" data-t>Decorated words</p>",
+  "css": ".ty52 { width:155px; font:18px/28px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "a line under the text"
+ },
+ {
+  "property": "text-decoration-line",
+  "category": "typography",
+  "decl": "text-decoration-line: line-through",
+  "html": "<p class=\"ty53\" data-t>Old price 49</p>",
+  "css": ".ty53 { width:155px; font:18px/28px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "a line through the text"
+ },
+ {
+  "property": "text-decoration-line",
+  "category": "typography",
+  "decl": "text-decoration-line: overline",
+  "html": "<p class=\"ty54\" data-t>Overlined words</p>",
+  "css": ".ty54 { width:155px; font:18px/28px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "a line above the text"
+ },
+ {
+  "property": "text-decoration-skip",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "text-decoration-skip-ink",
+  "category": "typography",
+  "decl": "text-decoration-skip-ink: none",
+  "html": "<p class=\"ty55\" data-t>gypsy jumping</p>",
+  "css": ".ty55 { width:158px; font:24px/36px Georgia,serif;margin:0; text-decoration-line:underline }",
+  "visible": true,
+  "shows": "the underline crosses the descenders"
+ },
+ {
+  "property": "text-decoration-style",
+  "category": "typography",
+  "decl": "text-decoration-style: wavy",
+  "html": "<p class=\"ty56\" data-t>Misspelled word</p>",
+  "css": ".ty56 { width:155px; font:18px/28px Arial,sans-serif;margin:0; text-decoration-line:underline; text-decoration-color:red }",
+  "visible": true,
+  "shows": "the underline is wavy"
+ },
+ {
+  "property": "text-decoration-thickness",
+  "category": "typography",
+  "decl": "text-decoration-thickness: 5px",
+  "html": "<p class=\"ty57\" data-t>Thick underline</p>",
+  "css": ".ty57 { width:155px; font:18px/28px Arial,sans-serif;margin:0; text-decoration-line:underline }",
+  "visible": true,
+  "shows": "the underline is thick"
+ },
+ {
+  "property": "text-decoration",
+  "category": "typography",
+  "decl": "text-decoration: underline wavy red 2px",
+  "html": "<p class=\"ty58\" data-t>Shorthand line</p>",
+  "css": ".ty58 { width:155px; font:18px/28px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "a red wavy underline"
+ },
+ {
+  "property": "text-emphasis",
+  "category": "typography",
+  "decl": "text-emphasis: filled circle red",
+  "html": "<p class=\"ty59\" data-t>Stress this</p>",
+  "css": ".ty59 { width:140px; font:20px/40px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "red dots above each letter"
+ },
+ {
+  "property": "text-emphasis-color",
+  "category": "typography",
+  "decl": "text-emphasis-color: red",
+  "html": "<p class=\"ty60\" data-t>Stress this</p>",
+  "css": ".ty60 { width:140px; font:20px/40px Arial,sans-serif;margin:0; text-emphasis-style:filled dot }",
+  "visible": true,
+  "shows": "the emphasis dots are red"
+ },
+ {
+  "property": "text-emphasis-position",
+  "category": "typography",
+  "decl": "text-emphasis-position: under right",
+  "html": "<p class=\"ty61\" data-t>Stress this</p>",
+  "css": ".ty61 { width:140px; font:20px/40px Arial,sans-serif;margin:0; text-emphasis:filled dot }",
+  "visible": true,
+  "shows": "the dots are below the letters"
+ },
+ {
+  "property": "text-emphasis-style",
+  "category": "typography",
+  "decl": "text-emphasis-style: open triangle",
+  "html": "<p class=\"ty62\" data-t>Stress this</p>",
+  "css": ".ty62 { width:140px; font:20px/40px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "open triangles above each letter"
+ },
+ {
+  "property": "text-group-align",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "text-indent",
+  "category": "typography",
+  "decl": "text-indent: 30px",
+  "html": "<p class=\"ty63\" data-t>Two lines of short sample text that wrap.</p>",
+  "css": ".ty63 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "the first line starts 30 px in"
+ },
+ {
+  "property": "text-justify",
+  "category": "typography",
+  "decl": "text-justify: inter-character",
+  "html": "<p class=\"ty64\" data-t>Wide gaps appear between words here now.</p>",
+  "css": ".ty64 { width:110px; font:13px/18px Arial,sans-serif;margin:0; text-align:justify }",
+  "visible": true,
+  "shows": "extra space goes between letters rather than words"
+ },
+ {
+  "property": "text-orientation",
+  "category": "typography",
+  "decl": "text-orientation: upright",
+  "html": "<p class=\"ty65\" data-t>ABC 123</p>",
+  "css": ".ty65 { writing-mode:vertical-rl; height:115px; font:14px/20px Arial,sans-serif; margin:0 }",
+  "visible": true,
+  "shows": "Latin letters stand upright in the vertical line"
+ },
+ {
+  "property": "text-overflow",
+  "category": "typography",
+  "decl": "text-overflow: ellipsis",
+  "html": "<p class=\"ty66\" data-t>A very long single line of text that is cut</p>",
+  "css": ".ty66 { width:140px; font:13px/18px Arial,sans-serif;margin:0; white-space:nowrap; overflow:hidden }",
+  "visible": true,
+  "shows": "the cut end shows an ellipsis"
+ },
+ {
+  "property": "text-rendering",
+  "category": "typography",
+  "decl": "text-rendering: optimizeSpeed",
+  "html": "<p class=\"ty67\" data-t>AVAWA To office</p>",
+  "css": ".ty67 { width:158px; font:20px/30px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "kerning and ligatures are switched off"
+ },
+ {
+  "property": "text-shadow",
+  "category": "typography",
+  "decl": "text-shadow: 3px 3px 2px #888",
+  "html": "<p class=\"ty68\" data-t>Shadowed</p>",
+  "css": ".ty68 { width:140px; font:bold 26px/36px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "a grey shadow behind the letters"
+ },
+ {
+  "property": "text-size-adjust",
+  "category": "typography",
+  "visible": false,
+  "why": "hint only"
+ },
+ {
+  "property": "text-space-collapse",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "text-space-trim",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "text-spacing",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "text-spacing-trim",
+  "category": "typography",
+  "decl": "text-spacing-trim: space-all",
+  "html": "<p class=\"ty69\" lang=\"ja\" data-t>「あ」「い」。（う）</p>",
+  "css": ".ty69 { width:158px; font:16px/24px 'Hiragino Kaku Gothic ProN',sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "full-width punctuation keeps all its space"
+ },
+ {
+  "property": "text-transform",
+  "category": "typography",
+  "decl": "text-transform: uppercase",
+  "html": "<p class=\"ty70\" data-t>Mixed case sample</p>",
+  "css": ".ty70 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "all capitals"
+ },
+ {
+  "property": "text-transform",
+  "category": "typography",
+  "decl": "text-transform: lowercase",
+  "html": "<p class=\"ty71\" data-t>Mixed CASE Sample</p>",
+  "css": ".ty71 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "all lowercase"
+ },
+ {
+  "property": "text-transform",
+  "category": "typography",
+  "decl": "text-transform: capitalize",
+  "html": "<p class=\"ty72\" data-t>each word starts big</p>",
+  "css": ".ty72 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "each word starts with a capital"
+ },
+ {
+  "property": "text-underline-offset",
+  "category": "typography",
+  "decl": "text-underline-offset: 7px",
+  "html": "<p class=\"ty73\" data-t>Offset underline</p>",
+  "css": ".ty73 { width:155px; font:18px/32px Arial,sans-serif;margin:0; text-decoration-line:underline }",
+  "visible": true,
+  "shows": "the underline sits lower"
+ },
+ {
+  "property": "text-underline-position",
+  "category": "typography",
+  "decl": "text-underline-position: under",
+  "html": "<p class=\"ty74\" data-t>gypsy jumping</p>",
+  "css": ".ty74 { width:155px; font:22px/36px Arial,sans-serif;margin:0; text-decoration-line:underline }",
+  "visible": true,
+  "shows": "the underline is below the descenders"
+ },
+ {
+  "property": "text-wrap",
+  "category": "typography",
+  "decl": "text-wrap: balance",
+  "html": "<p class=\"ty75\" data-t>A balanced heading wraps into even lines</p>",
+  "css": ".ty75 { width:150px; font:16px/22px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lines have similar length"
+ },
+ {
+  "property": "text-wrap",
+  "category": "typography",
+  "decl": "text-wrap: nowrap",
+  "html": "<p class=\"ty76\" data-t>Stays on one long line</p>",
+  "css": ".ty76 { width:80px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "the text does not wrap"
+ },
+ {
+  "property": "text-wrap-mode",
+  "category": "typography",
+  "decl": "text-wrap-mode: nowrap",
+  "html": "<p class=\"ty77\" data-t>Stays on one long line</p>",
+  "css": ".ty77 { width:80px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "the text does not wrap"
+ },
+ {
+  "property": "text-wrap-style",
+  "category": "typography",
+  "decl": "text-wrap-style: balance",
+  "html": "<p class=\"ty78\" data-t>A balanced heading wraps into even lines</p>",
+  "css": ".ty78 { width:150px; font:16px/22px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "lines have similar length"
+ },
+ {
+  "property": "unicode-bidi",
+  "category": "typography",
+  "decl": "unicode-bidi: bidi-override",
+  "html": "<p class=\"ty79\">Code: <span class=\"ty79s\" data-t>ABC 123</span></p>",
+  "css": ".ty79 { font:13px/18px Arial,sans-serif;margin:0 } .ty79s { direction:rtl }",
+  "visible": true,
+  "shows": "the characters are written in reverse order"
+ },
+ {
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: super",
+  "html": "<p class=\"ty80\">Water<span data-t>note</span> text</p>",
+  "css": ".ty80 { font:13px/18px Arial,sans-serif;margin:0 }",
+  "visible": true,
+  "shows": "the word is raised"
+ },
+ {
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: middle",
+  "html": "<p class=\"ty81\">Icon <img class=\"ty81i\" src=\"support/icon.png\" alt=\"\" data-t> label</p>",
+  "css": ".ty81 { width:150px; font:13px/18px Arial,sans-serif; margin:0 } .ty81i { width:40px; height:40px }",
+  "visible": true,
+  "shows": "the picture is centred on the text"
+ },
+ {
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: bottom",
+  "html": "<table class=\"ty82\"><tr><td>Tall<br>cell<br>here</td><td data-t>Low</td></tr></table>",
+  "css": ".ty82 { font:13px/18px Arial,sans-serif;margin:0; border-collapse:collapse } .ty82 td { border:1px solid #888; padding:4px 10px }",
+  "visible": true,
+  "shows": "the table cell text drops to the bottom"
+ },
+ {
+  "property": "vertical-align-last",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "white-space",
+  "category": "typography",
+  "decl": "white-space: pre",
+  "html": "<p class=\"ty83\" data-t>Keep   these   spaces\nand this break in place please.</p>",
+  "css": ".ty83 { width:110px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "spaces and line break are kept, no wrapping"
+ },
+ {
+  "property": "white-space",
+  "category": "typography",
+  "decl": "white-space: nowrap",
+  "html": "<p class=\"ty84\" data-t>This sentence stays on a single line.</p>",
+  "css": ".ty84 { width:90px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "no wrapping"
+ },
+ {
+  "property": "white-space",
+  "category": "typography",
+  "decl": "white-space: pre-wrap",
+  "html": "<p class=\"ty85\" data-t>Keep   these   spaces\nand this break in place please.</p>",
+  "css": ".ty85 { width:110px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "spaces and break kept, long lines still wrap"
+ },
+ {
+  "property": "white-space-collapse",
+  "category": "typography",
+  "decl": "white-space-collapse: preserve",
+  "html": "<p class=\"ty86\" data-t>Keep   these   spaces\nand this break in place please.</p>",
+  "css": ".ty86 { width:130px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "spaces and line break are kept"
+ },
+ {
+  "property": "widows",
+  "category": "typography",
+  "decl": "widows: 4",
+  "html": "<div class=\"ty87\"><p data-t>One<br>Two<br>Three<br>Four<br>Five<br>Six</p></div>",
+  "css": ".ty87 { width:150px; height:72px; columns:2; column-gap:10px; column-fill:auto; font:13px/18px Arial,sans-serif;margin:0 } .ty87 p { margin:0 }",
+  "visible": true,
+  "shows": "four lines move to column two instead of two"
+ },
+ {
+  "property": "word-break",
+  "category": "typography",
+  "decl": "word-break: break-all",
+  "html": "<p class=\"ty88\" data-t>Some extraordinarily long words</p>",
+  "css": ".ty88 { width:80px; font:13px/18px Arial,sans-serif;margin:0; border:1px solid #ccc }",
+  "visible": true,
+  "shows": "words break at any letter to fill lines"
+ },
+ {
+  "property": "word-space-transform",
+  "category": "typography",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "word-spacing",
+  "category": "typography",
+  "decl": "word-spacing: 10px",
+  "html": "<p class=\"ty89\" data-t>Words with wider gaps between them</p>",
+  "css": ".ty89 { width:140px; font:13px/18px Arial,sans-serif;margin:0;  }",
+  "visible": true,
+  "shows": "gaps between words widen"
+ },
+ {
+  "property": "word-wrap",
+  "category": "typography",
+  "decl": "word-wrap: break-word",
+  "html": "<p class=\"ty90\" data-t>Code Pneumonoultramicroscopic</p>",
+  "css": ".ty90 { width:90px; font:13px/18px Arial,sans-serif;margin:0; border:1px solid #999 }",
+  "visible": true,
+  "shows": "the long word breaks inside the box"
+ },
+ {
+  "property": "writing-mode",
+  "category": "typography",
+  "decl": "writing-mode: vertical-rl",
+  "html": "<p class=\"ty91\" data-t>Vertical text runs down</p>",
+  "css": ".ty91 { width:100px; font:13px/18px Arial,sans-serif;margin:0; height:110px }",
+  "visible": true,
+  "shows": "lines run top to bottom"
+ }
+]

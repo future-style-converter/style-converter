@@ -1,0 +1,169 @@
+{
+ "run": "wave60-final",
+ "against": "wave59-final",
+ "_": "The 32 cells whose score moved by 0.002 or more, the one gained cell among them, read by Fable 5.2 from side-by-side sheets (Chrome reference, wave59-final, now). `change` compares with wave59-final. The orchestrator (Opus 5.6) looked at eight of them and saw the same. The other pictures that changed were read before the closing run (../../wave60-*/_note.md).",
+ "gained": {
+  "css-writing-modes/bidi-plaintext-br-001.html android": {
+   "label": "DEGENERATE",
+   "change": "SAME",
+   "what": "Line order and left/right alignment in all six boxes match the reference. As before, the long Hebrew lines stick out a few pixels past the right border of the box, and the Hebrew letters are drawn in a thinner, slanted face than Chrome's bold ones; the only change is a one-pixel vertical shift."
+  }
+ },
+ "otherChanged": {
+  "css-counter-styles/bengali/css3-counter-styles-116.html web": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Both columns of Bengali digits match the reference. The only movement is about one pixel in the position of some rows, which cannot be seen at normal size."
+  },
+  "css-counter-styles/bengali/css3-counter-styles-117.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Same digits, same order and same columns as the reference. Before, rows sat about one pixel lower; now they line up, which is visible only when zoomed."
+  },
+  "css-counter-styles/cambodian/css3-counter-styles-158.html web": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Khmer digits match the reference in both columns. The change is a sub-pixel row shift I cannot see without zooming."
+  },
+  "css-counter-styles/cambodian/css3-counter-styles-159.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Same content and layout as the reference. Rows that sat about one pixel off before now line up; visible only when zoomed."
+  },
+  "css-counter-styles/cjk-decimal/css3-counter-styles-001.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Identical to the reference by eye. Before, the rows were about one pixel off vertically; now they coincide."
+  },
+  "css-counter-styles/cjk-decimal/css3-counter-styles-004.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Same numerals and the same line wrapping as the reference. The one-pixel row offset seen before is gone."
+  },
+  "css-counter-styles/cjk-earthly-branch/css3-counter-styles-201.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "All twelve rows match the reference. Before, rows drifted about one pixel; now they coincide."
+  },
+  "css-counter-styles/cjk-earthly-branch/css3-counter-styles-202.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Same glyphs and the same wrapping as the reference. The small vertical drift of the before picture is gone."
+  },
+  "css-counter-styles/cjk-heavenly-stem/css3-counter-styles-204.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Ten rows identical to the reference. Only a one-pixel row offset was corrected."
+  },
+  "css-counter-styles/cjk-heavenly-stem/css3-counter-styles-205.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Matches the reference, including where the long numbers wrap. The before picture was the same apart from about one pixel of vertical drift."
+  },
+  "css-counter-styles/cjk-heavenly-stem/css3-counter-styles-206.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Two rows with their suffixes, same as the reference. Before, the second row sat about one pixel low; now it is exact."
+  },
+  "css-gaps/flex/flex-gap-decorations-046.html android": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Three blue bars with yellow gap lines, now pixel-identical to the reference. Before, the lower bars were about one pixel lower."
+  },
+  "css-overflow/line-clamp/block-ellipsis-015.tentative.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Now one line of text followed by a line holding only the ellipsis, exactly as the reference. Before, the second line showed real text ('any social gathering…') instead of the ellipsis, which was plainly wrong."
+  },
+  "css-overflow/line-clamp/block-ellipsis-023.html ios": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Four lines, the last two identical, as in the reference. Zoomed in, lines 3 and 4 now sit one pixel lower than before (line 2 was already one pixel low), so it is a hair further from the reference but not visible at normal size."
+  },
+  "css-overflow/line-clamp/block-ellipsis-024.html ios": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Same as 023: correct four lines, with lines 3 and 4 moved one pixel down against before. That is a real but invisible step away from the reference, with no content change."
+  },
+  "css-overflow/line-clamp/block-ellipsis-025.html ios": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Four lines, the last holding only the ellipsis, as in the reference. Zoomed in, line 3 is one pixel lower than before; the ellipsis line did not move."
+  },
+  "css-overflow/line-clamp/discard/discard-multicol-001.html ios": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Two identical three-column boxes as in the reference. The second box moved up about one pixel, and the text inside both boxes still sits about one pixel lower than in Chrome; neither is visible without zooming."
+  },
+  "css-overflow/line-clamp/discard/discard-multicol-002.html ios": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Both boxes show 'Line 6…' with the ellipsis, as in the reference. Only a one-pixel shift of the second box changed."
+  },
+  "css-overflow/line-clamp/discard/discard-multicol-004.html ios": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "Two identical boxes matching the reference. Only a one-pixel shift of the second box changed."
+  },
+  "css-pseudo/first-letter-capitalize-supplementary-char.html android": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Green bold serif 'A' followed by 'bc Def', as in the reference. The line was about 4 pixels too low before and is now about 1 to 2 pixels low; the letters are still drawn a little thinner than Chrome's."
+  },
+  "css-pseudo/first-letter-with-preceding-new-line.html ios": {
+   "label": "FAITHFUL",
+   "change": "WORSE",
+   "what": "Two indented lines of the right text and size, as in the reference. Both lines now sit one to two pixels lower than the reference, where before they were within a pixel; a person would not notice, but it is a small real step back."
+  },
+  "css-text/hyphens/hyphenate-character-001.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Words broken at the same places with no hyphens, identical to the reference. Before, the last word group ('hy/phen/ation') sat one pixel low."
+  },
+  "css-text/hyphens/hyphenate-character-003.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Bullet hyphens in the same places as the reference. The one-pixel drop of the last group is fixed."
+  },
+  "css-text/hyphens/hyphenate-character-004.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "'/-/' hyphen strings and line breaks match the reference. The one-pixel drop of the last group is fixed."
+  },
+  "css-text-decor/text-decoration-inset-025.html ios": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "Before, the boxes were piled on top of each other in an unreadable heap; now they form a tidy two-column grid like the reference. It is still wrong: each box has three lines ('now testing / text-decoration / inset') instead of four, the boxes are narrower, later lines lose their left indent and touch the border, the over- and underlines span the full box width on the middle line, and the last left box wraps differently again."
+  },
+  "css-writing-modes/baseline-with-orthogonal-flow-001.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Now 'aaa bbb ccc' on a single line, identical to the reference. Before, 'bbb ccc' had dropped to a second line."
+  },
+  "css-writing-modes/baseline-with-orthogonal-flow-001.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "The three words are now on one line and share a baseline, where before they were stacked on three lines. But there is a wide empty gap (about 30 pixels instead of one space) between 'bbb' and 'ccc', and the whole line sits about 5 pixels lower than in the reference."
+  },
+  "css-writing-modes/baseline-with-orthogonal-flow-001.html android": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "Now one line at the right height and baseline-aligned, where before it was three stacked lines. The same wide gap between 'bbb' and 'ccc' remains, which the reference does not have."
+  },
+  "css-writing-modes/direction-upright-002.html web": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "Both rows of boxes match the reference in colour, order and orientation. Before, the small rotated boxes were about two pixels out of place; I see no difference now (a raw pixel count still reports faint differences I could not find by eye, so slightly unsure)."
+  },
+  "css-writing-modes/direction-upright-002.html ios": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "Still wrong overall: the boxes are stacked in one column instead of side by side, the first two boxes put the letters in a single vertical column, and the fourth and fifth boxes are too tall with scrambled letters. The third box improved clearly: it was a huge full-width box with one column of letters and is now a small box with the right arrangement (purple C, B, pink A, then BA, A B, EDCB A), close to the reference."
+  },
+  "css-writing-modes/direction-upright-002.html android": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "Still wrong: boxes stacked in one column, first two boxes with letters in a single column, fourth and fifth boxes with run-together text ('ABbC cDdE e'). The third box is partly better: no longer a tall list, it now shows the highlighted C B A, BA, A B rows like the reference, but it is still stretched to full width and its last line reads 'DEBC A' with small 'd e b c' instead of 'E DC B A' with 'e d c b'. Unsure whether to count this as better or merely different; the score fell slightly."
+  }
+ }
+}

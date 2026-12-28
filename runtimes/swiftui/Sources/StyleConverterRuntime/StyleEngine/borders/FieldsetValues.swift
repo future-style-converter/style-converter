@@ -90,7 +90,7 @@ enum FieldsetValues {
     /// `margin: 0 2px; padding: .35em .75em .625em; border: 2px groove`.
     /// `all` resets them, and a stretched content-box fieldset keeps its
     /// size (the stretch does not subtract the padding it would gain).
-    static func withFieldsetDefaults(_ declared: [IRProperty]) -> [IRProperty] {
+    static func withFieldsetDefaults(_ declared: [IRProperty], inherited: [IRProperty] = []) -> [IRProperty] {
         if declared.contains(where: { $0.type == "All" }) { return declared }
         var out = declared
         func add(_ p: IRProperty) {                                              // an author declaration wins
@@ -98,8 +98,8 @@ enum FieldsetValues {
         }
         add(length("MarginLeft", 2))
         add(length("MarginRight", 2))
-        // em of the element's own font size; an inherited one is not visible here.
-        let em = px(declared, "FontSize") ?? 16
+        // em of the element's own font size, or the one it inherits.
+        let em = px(declared, "FontSize") ?? px(inherited, "FontSize") ?? 16
         let outOfFlow = ["ABSOLUTE", "FIXED"].contains(keyword(declared, "Position") ?? "")
         if !outOfFlow || keyword(declared, "BoxSizing") == "BORDER_BOX" {
             add(length("PaddingTop", 0.35 * em))

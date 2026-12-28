@@ -36,9 +36,6 @@ object InertInitialValue {
     private val INITIAL_KEYWORDS = mapOf(
         // css-position-3 §2: `static` = laid out by the normal flow.
         "Position" to "STATIC",
-        // css-sizing-3 §3: the initial value; an inline box takes no
-        // width/height anyway (CSS 2.1 §10.3.1).
-        "BoxSizing" to "CONTENT_BOX",
         // css-display-3 §2: the member IS an inline box.
         "Display" to "INLINE",
         // css-overflow-3 §3.1: no clip and no scroll container.
@@ -70,6 +67,13 @@ object InertInitialValue {
     fun holds(prop: IRProperty): Boolean {
         // List-item family — inert by type, see the set's note.
         if (prop.type in LIST_ITEM_ONLY) return true
+        // Wave 60 (S1): an inline box takes no width and no height (CSS 2.1
+        // §10.3.1), so `box-sizing` has nothing to act on, whatever its value.
+        // `* { box-sizing: border-box }` stands on nearly every page. A member
+        // with a size of its own (an inline-block) is refused by its `Display`
+        // or its `Width`, or read by a size reader that asks for the keyword
+        // itself (InlineBlockAtom).
+        if (isBoxSizing(prop)) return true
         // Keyword family — compare the normalised keyword exactly.
         INITIAL_KEYWORDS[prop.type]?.let { initial ->
             return ValueExtractors.extractKeyword(prop.data)?.uppercase()?.replace('-', '_') == initial
@@ -88,4 +92,9 @@ object InertInitialValue {
         val srgb = (data as? JsonObject)?.get("srgb") as? JsonObject ?: return false
         return (srgb["a"] as? JsonPrimitive)?.floatOrNull == 0f
     }
+
+    /** The typed declaration, or the raw one the converter keeps for a word it
+     *  does not know (`Generic`). */
+    fun isBoxSizing(prop: IRProperty): Boolean = prop.type == "BoxSizing" ||
+        (prop.type == "Generic" && ((prop.data as? JsonObject)?.get("propertyName") as? JsonPrimitive)?.content == "box-sizing")
 }

@@ -1,0 +1,84 @@
+{
+ "R1-noscript": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R2-one-word": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R3-phrases": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R4-shorthands": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R5-wbr": {
+  "web": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-015.tentative"
+  ]
+ },
+ "R6-tags": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R7-centre": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R8-anchored": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R9-container-units": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R10-right-to-left": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R11-small-gaps": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R11-drop-cap-pages": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "R11-linked-sheets": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

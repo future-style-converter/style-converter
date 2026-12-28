@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.TextEmphasisStyle
 import app.irmodels.properties.typography.TextEmphasisStyleProperty
@@ -13,7 +14,7 @@ object TextEmphasisStylePropertyParser : PropertyParser {
         // Check for custom string (quoted character)
         if ((trimmed.startsWith("\"") && trimmed.endsWith("\"")) ||
             (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
-            val character = trimmed.substring(1, trimmed.length - 1)
+            val character = CssStringParser.parse(trimmed) ?: return null
             return TextEmphasisStyleProperty(TextEmphasisStyle.Custom(character))
         }
 

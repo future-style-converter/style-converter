@@ -168,7 +168,12 @@ enum PseudoBoxBridge {
             // box property this bridge cannot type (border, position,
             // anchor-name, …) — refuse and name it.
             default:
-                return refuse(role, prop, "is beyond the generated-box bridge")
+                // Wave 60: radius, shadow, shift and the style of its text (PseudoBoxStyle).
+                guard let typed = PseudoBoxStyle.typed(
+                    prop.trimmingCharacters(in: .whitespaces).lowercased(), value, in: decls) else {
+                    return refuse(role, prop, "is beyond the generated-box bridge")
+                }
+                properties.append(contentsOf: typed)
             }
         }
         // The producer's baked resolution wins (the `generated-content-baked`

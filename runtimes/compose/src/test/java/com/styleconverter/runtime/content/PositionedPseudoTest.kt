@@ -46,10 +46,15 @@ class PositionedPseudoTest {
         assertNull(claim("$chain,\"display\":\"none\""))
         assertNull(claim(chain.replace("\"content\":\"\\\"\\\"\",", "")))
         assertNull(claim(chain.replace("\"\\\"\\\"\"", "\"none\"")))
-        // An unresolved anchor, a percentage, a position-area.
-        assertNull(claim(chain.replace("60px", "calc(anchor(--box right) + 10px)")))
-        assertNull(claim(chain.replace("\"left\":\"60px\"", "\"left\":\"50%\"")))
-        assertNull(claim("$chain,\"position-area\":\"bottom right\""))
+        // Wave 60: a declaration nobody reads is lost alone (css-syntax-3 §9), the box and its other values stay:
+        // an unresolved anchor, a percentage without a known host, a position-area.
+        for (odd in listOf(chain.replace("60px", "calc(anchor(--box right) + 10px)"), chain.replace("\"left\":\"60px\"", "\"left\":\"50%\""),
+            "$chain,\"position-area\":\"bottom right\"")) {
+            val p = claim(odd)!!.properties.associate { it.type to it.data.toString() }
+            assertEquals(odd, """{"type":"length","px":50.0}""", p["Width"])
+            assertEquals(odd, "position-area" in odd, p["Left"] == """{"px":60.0}""")
+            assertNull(p["PositionArea"])
+        }
         // The same insets on a box in flow stay refused.
         assertNull(claim(chain.replace("absolute", "relative") + ",\"display\":\"block\""))
     }
@@ -64,7 +69,9 @@ class PositionedPseudoTest {
         val three = PositionedPseudo.insets("1px 2px 3px")!!.associate { it.type to it.data.toString() }
         assertEquals(mapOf("Top" to 1.0, "Right" to 2.0, "Bottom" to 3.0, "Left" to 2.0)
             .mapValues { """{"px":${it.value}}""" }, three)
-        assertNull(PositionedPseudo.insets("0 auto"))
+        // Wave 60, round 6: `auto` declares nothing; `inset: auto 0 0 0` is a strip along the bottom.
+        assertEquals(listOf("Right", "Bottom", "Left"), PositionedPseudo.insets("auto 0 0 0")!!.map { it.type })
+        assertNull(PositionedPseudo.insets("0 anchor(--a bottom)"))
         assertNull(PositionedPseudo.insets("0 0 0 0 0"))
         // Which of the two is later is not on the wire: no box, on both runtimes.
         for (clash in listOf("$strip,\"bottom\":\"10px\"", "\"top\":\"7px\",$strip")) assertNull(claim(clash))
@@ -74,10 +81,11 @@ class PositionedPseudoTest {
     fun `the box is a child of its host before anything is rendered`() {
         val host = compose(chain, ""","after":{"properties":{"background-color":"#99cf99"}}""")
         assertEquals(listOf("host::before"), host.children!!.map { it.id })
-        // Used up, so the renderer's fold cannot draw it twice; the other stays.
-        assertEquals(setOf("after"), host.pseudos!!.keys)
+        // Used up, so the renderer's fold cannot draw it twice; the other has no `content`
+        // and therefore no box (wave 60, PseudoWithoutBox).
+        assertNull(host.pseudos)
         assertSame(host, PositionedPseudo.mounted(host))
-        // A box in flow is still the renderer's own business.
-        assertNull(compose("""%s""".format(""""content":"\"\"","display":"block","background":"green"""")).children)
+        // Wave 60: so is an empty box in flow with a ground of its own.
+        assertEquals(listOf("host::before"), compose("""%s""".format(""""content":"\"\"","display":"block","background":"green"""")).children!!.map { it.id })
     }
 }

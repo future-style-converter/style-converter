@@ -50,9 +50,11 @@ class SizeContainmentTest {
         for (other in listOf("CONTENT", "LAYOUT", "PAINT", "NONE")) {
             assertNull(other, SizeContainment.axes(div { it.replace(contain, """["$other"]""") }))
         }
-        // An intrinsic size or a ratio gives the box a size this file does not know.
+        // Wave 60: css-sizing-4 §5.2, one length counts for both axes. (The older pin refused it.)
+        assertEquals(SizeContainment.Axes(width = true, height = true, widthPx = 500.0, heightPx = 500.0), SizeContainment.axes(div {
+            it.replace("""{"type":"Position"""", """{"type":"ContainIntrinsicSize","data":{"width":{"type":"length","px":500}}},{"type":"Position"""") }))
+        // A ratio gives the box a size this file does not know.
         for (extra in listOf(
-            """{"type":"ContainIntrinsicSize","data":{"width":{"type":"length","px":500}}}""",
             """{"type":"AspectRatio","data":{"ratio":{"w":1,"h":1},"normalizedRatio":1}}""",
         )) {
             assertNull(extra, SizeContainment.axes(div { it.replace(

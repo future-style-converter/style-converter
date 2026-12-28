@@ -55,8 +55,12 @@ enum ContainingBlockBasis {
         }
         // Width axis — the same wave-3 lane SizeApplier paints with:
         // percent of the threaded containing block (canvas at root).
-        return SizeApplierResolve.exact(style.size.width, ctx: ctx,
-                                        parent: ctx.containingBlockWidth)
+        guard let width = SizeApplierResolve.exact(style.size.width, ctx: ctx, parent: ctx.containingBlockWidth) else { return nil }
+        // Wave 60: and with its limits (CSS 2.1 §10.4). The box was drawn 300px wide for `max-width: 300px`, but its
+        // children counted from the whole line, and their text crossed its edge.
+        let most = SizeApplierResolve.constraint(style.size.maxWidth, ctx: ctx, parent: ctx.containingBlockWidth)
+        let least = SizeApplierResolve.constraint(style.size.minWidth, ctx: ctx, parent: ctx.containingBlockWidth)
+        return max(min(width, most ?? width), least ?? 0)
     }
 
     /// The resolved padding band on one axis (left+right or top+bottom),

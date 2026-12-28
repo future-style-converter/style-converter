@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us | Halden Freight Services</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #2d3440; }
+  a { color: #0b5cab; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 3px solid #0b5cab; }
+  .topbar img { width: 120px; height: auto; }
+  .topbar a { font-size: 13px; font-weight: 600; text-decoration: none; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  .breadcrumb { font-size: 12px; color: #788; margin: 0; }
+  h1 { font-size: 28px; font-weight: 300; margin: 8px 0 12px; }
+  h2 { font-size: 18px; margin: 24px 0 8px; }
+  .office { background: #f4f6f9; border: 1px solid #dde2ea; padding: 14px 16px; border-radius: 4px; }
+  .office h2 { margin-top: 0; }
+  address { font-style: normal; }
+  .details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+  .details dt { font-weight: 700; }
+  .details dd { margin: 0; }
+  .site-footer { background: #14243b; color: #b8c4d6; font-size: 13px; margin-top: 8px; }
+  .site-footer a { color: #dbe5f5; text-decoration: none; }
+  .site-footer__cols { display: flex; flex-wrap: wrap; padding: 20px 16px 8px; max-width: 1000px; margin: 0 auto; }
+  .site-footer__col { width: 25%; padding-right: 12px; margin-bottom: 16px; }
+  .site-footer__col h3 { margin: 0 0 8px; font-size: 13px; color: #fff; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #34486a; padding-bottom: 4px; }
+  .site-footer__col ul { list-style: none; padding: 0; margin: 0; }
+  .site-footer__newsletter { margin: 0 16px 16px; padding: 12px; border: 1px solid #34486a; border-radius: 4px; }
+  .site-footer__newsletter p { margin: 0 0 8px; }
+  .subscribe { display: flex; gap: 8px; }
+  .subscribe input { flex: 1; min-width: 0; padding: 6px 8px; border: 0; border-radius: 3px; font: inherit; }
+  .subscribe button { padding: 6px 14px; border: 0; border-radius: 3px; background: #f2a900; color: #14243b; font: inherit; font-weight: 700; }
+  .site-footer__bottom { background: #0e1a2c; padding: 10px 16px; font-size: 11px; text-align: center; }
+  .site-footer__bottom p { margin: 0; }
+  @media (max-width: 600px) {
+    .site-footer__col { width: 50%; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <img src="support/logo.png" width="240" height="64" alt="Halden Freight Services">
+    <a href="#">Track a shipment</a>
+  </header>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="#">Home</a> / Contact us</p>
+    <h1>Contact us</h1>
+    <p>Our customer desk answers most enquiries within <strong>one working day</strong>. For damaged goods, please have your consignment number (for example <code>HF-20931</code>) ready.</p>
+
+    <div class="office">
+      <h2>Head office</h2>
+      <address>
+        Halden Freight Services Ltd.<br>
+        Unit 12, Quayside Business Park<br>
+        Eastmoor Road<br>
+        Port Ellery PE4 7QT
+      </address>
+    </div>
+
+    <h2>Departments</h2>
+    <dl class="details">
+      <dt>Bookings</dt>
+      <dd><a href="#">bookings@example.com</a></dd>
+      <dt>Claims</dt>
+      <dd><a href="#">claims@example.com</a></dd>
+      <dt>Accounts</dt>
+      <dd>01632 960 418</dd>
+      <dt>Night desk</dt>
+      <dd>01632 960 977</dd>
+      <dt>Hours</dt>
+      <dd>Monday to Friday, 7am to 7pm.<br>Saturday, 8am to noon.</dd>
+    </dl>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__cols">
+      <div class="site-footer__col">
+        <h3>Services</h3>
+        <ul><li><a href="#">Road haulage</a></li><li><a href="#">Warehousing</a></li><li><a href="#">Customs</a></li><li><a href="#">Cold chain</a></li></ul>
+      </div>
+      <div class="site-footer__col">
+        <h3>Company</h3>
+        <ul><li><a href="#">About us</a></li><li><a href="#">Careers</a></li><li><a href="#">News</a></li><li><a href="#">Safety</a></li></ul>
+      </div>
+      <div class="site-footer__col">
+        <h3>Support</h3>
+        <ul><li><a href="#">Help centre</a></li><li><a href="#">Claims</a></li><li><a href="#">Rate card</a></li></ul>
+      </div>
+      <div class="site-footer__col">
+        <h3>Legal</h3>
+        <ul><li><a href="#">Terms of carriage</a></li><li><a href="#">Privacy</a></li><li><a href="#">Cookies</a></li></ul>
+      </div>
+    </div>
+    <div class="site-footer__newsletter">
+      <p>Monthly service updates, no sales calls.</p>
+      <form class="subscribe" action="#">
+        <input type="email" placeholder="Work email" aria-label="Work email">
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+    <div class="site-footer__bottom">
+      <p>&copy; 2026 Halden Freight Services Ltd. Registered company no. 0000000.</p>
+    </div>
+  </footer>
+</body>
+</html>

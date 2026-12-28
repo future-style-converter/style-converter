@@ -69,10 +69,21 @@ object TableCaptionWrapper {
         val rest = children.filter { c -> captions.none { it === c } }
         // Inherited values go to the wrapper: the caption inherits them from the
         // table, and an em font size must not be applied twice.
-        val (outer, inner) = table.properties.partition {
+        var (outer, inner) = table.properties.partition {
             it.type in WRAPPER_TYPES ||
                 (it.type in ComponentRenderer.INHERITED_PROPERTY_TYPES && it.type !in GRID_INHERITED)
         }
+        // Wave 60: the wrapper is as wide as the grid (§17.4). A `<table>` counts its
+        // border into its width, so the same declaration makes both boxes equal; a
+        // percentage is the wrapper's, of which the grid takes all.
+        val width = inner.lastOrNull { it.type == "Width" }
+        val isShare = TableSpanGrid.percentage(width) != null
+        if (width != null && table._tag?.lowercase() == "table" && (isShare || ValueExtractors.extractDp(width.data) != null)) {
+            outer = outer + width + IRProperty("BoxSizing", JsonPrimitive("BORDER_BOX"))
+            if (isShare) inner = inner.map { if (it.type == "Width") IRProperty("Width", TableSpanGrid.FULL) else it }
+        }
+        // Without a width it is the grid that says it; the caption breaks its text inside (CaptionWidth).
+        else if (width == null) outer = outer + IRProperty("Width", JsonPrimitive("max-content"))
         val grid = table.copy(id = table.id + "#grid", name = table.name + "#grid",
             properties = inner, children = rest)
         // No rows and no declared box: the grid is 0 high and has no spacing band.

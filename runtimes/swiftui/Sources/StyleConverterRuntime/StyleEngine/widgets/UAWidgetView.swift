@@ -27,6 +27,8 @@ struct UAWidgetView: View {
     /// The used box of a control stretched between its insets (UAControlStretch);
     /// nil — every other widget — paints at the intrinsic size.
     var box: CGSize? = nil
+    /// The size of a mark against its own 13px (`markScale`).
+    var scale: CGFloat = 1
 
     /// Packed-ARGB → SwiftUI color (sRGB — the plan speaks UInt32 for
     /// cross-native pin parity).
@@ -59,6 +61,25 @@ struct UAWidgetView: View {
         UAControlFontMetrics.advance(s, UAWidgetsGeometry.FONT)
     }
 
+    /// Wave 60: a check box or radio button with both sizes set shows a larger or smaller mark, as large as the
+    /// shorter side allows. 1 for every other control.
+    static func markScale(_ kind: UAWidgetsGeometry.Kind, _ properties: [IRProperty]) -> CGFloat {
+        func px(_ types: Set<String>) -> CGFloat? {
+            properties.last { types.contains($0.type) }.flatMap { ValueExtractors.extractPx($0.data) }.map { CGFloat($0) }
+        }
+        guard kind == .checkbox || kind == .radio, let width = px(["Width", "InlineSize"]), let height = px(["Height", "BlockSize"]),
+              width > 0, height > 0 else { return 1 }
+        return min(width, height) / 13
+    }
+
+    /// Wave 60: a check box or radio button wider than its mark keeps the mark's size and shows it in the
+    /// middle (`input { width: 100% }` over a whole form). nil for every other control and width.
+    static func markRoom(_ kind: UAWidgetsGeometry.Kind, _ properties: [IRProperty]) -> CGFloat? {
+        guard kind == .checkbox || kind == .radio, let width = properties.last(where: { $0.type == "Width" })?.data,
+              ValueExtractors.extractPx(width).map({ $0 > 13 }) ?? (width["type"]?.stringValue == "percentage") else { return nil }
+        return .infinity
+    }
+
     var body: some View {
         // Pure geometry: intrinsic border-box + ordered op list.
         let size = box.map { (w: $0.width, h: $0.height) }
@@ -68,11 +89,12 @@ struct UAWidgetView: View {
         // Nothing to paint (input type=hidden) → no box at all.
         if size.w > 0 && size.h > 0 {
             Canvas { ctx, _ in
+                ctx.scaleBy(x: scale, y: scale)
                 // Replay in plan order — ops are authored back-to-front.
-                for op in ops { Self.draw(op, in: &ctx) }
+                for op in ops { Self.draw(spec.dark ? op.inked(DarkControls.ink) : op, in: &ctx) }
             }
             // The widget box IS the component's content size.
-            .frame(width: size.w, height: size.h)
+            .frame(width: size.w * scale, height: size.h * scale)
         }
     }
 

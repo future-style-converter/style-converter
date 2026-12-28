@@ -85,12 +85,21 @@ import { fileURLToPath } from 'node:url';
 import { fixtureStem } from './safe-name.mjs';
 // Every HTML/CSS read below goes through this: it drops the byte order mark a browser never shows as text.
 import { readSource } from './read-source.mjs';
-// The named character references of U+00A0 to U+00FF (&pound; and friends).
-import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
+// wave 60: all named and numeric character references.
+import { decodeReferences } from './decode-references.mjs';
 // calc() inside a media feature's length.
 import { calcLengthPx } from './mq-calc.mjs';
 // Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
-import { adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
+import { adoptsUnclosedText, elementOfEndTag, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
+import { attributesOf } from './tag-attributes.mjs';   // wave 60
+import { inLowerCase } from './declaration-case.mjs'; // wave 60
+import { remInAttributes, remInSheet, rootFontPx, settleBodyFont, settleTopFont } from './root-rem.mjs'; // wave 60
+import { browserSheetSays } from './browser-sheet-fonts.mjs';   // wave 60
+import { documentSheets } from './document-sheets.mjs';   // wave 60
+import { breakInNowrap } from './nowrap-breaks.mjs';   // wave 60
+import { isQuirks, quirkHints } from './quirks-mode.mjs';   // wave 60
+import { withRootClassRules } from './root-class-rules.mjs';   // wave 60
+import { stripCssComments, stripPageComments } from './page-comments.mjs';   // wave 60
 import { closeDetails, noteDetails } from './closed-details.mjs';   // wave 59 (L6)
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
@@ -111,12 +120,15 @@ import { assignSampled, constantAnimationBake, revertedFrames } from './settled-
 import { attributeSelectorMatches, readAttributeSelector } from './selector-attributes.mjs';
 import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
 // wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
+import { joinWhiteSpace } from './white-space-longhands.mjs';
 import { collapseSpaces, dropFinalBreaks, trimEnd, trimStart, whiteSpaceMode } from './white-space-modes.mjs';
 import { ROOT_TEXT_FLOW_PROPS, bodyText, browserSheetDecides } from './root-text-flow.mjs';
 import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
 import { hoistClearingBreaks } from './clearing-break.mjs';
 import { placeWrappedFloats } from './settled-float-rows.mjs';
+import { uaAbbreviationProps } from './ua-abbreviation.mjs';   // wave 60
 import { uaHeaderCellProps } from './ua-header-cell.mjs';
+import { withImpliedBodies } from './implied-tbody.mjs';   // wave 60
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
@@ -155,6 +167,9 @@ import { joinContentsTexts } from './contents-texts.mjs';
 import { inheritDisplays } from './all-inherit-display.mjs'; // wave-58 L30
 // wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
 import { wrapBodyRuns } from './body-runs.mjs';
+import { keepEdgeSpaces } from './edge-spaces.mjs'; // wave 60
+import { placePictures } from './picture-place.mjs'; // wave 60
+import { liftGroupedOptions } from './optgroup-options.mjs'; // wave 60
 // wave-58 L12 U5: inline children without text of the parent between them share one line too.
 import { markInlineOnlyParents } from './inline-only-runs.mjs';
 import { noteTextEdges, passTextEdges } from './text-edges.mjs';
@@ -185,7 +200,7 @@ import { uaHeadingPropsForMode, usedWritingMode } from './ua-heading-axis.mjs';
 // height, inherited from the table row or row group that declares them.
 import { rowInheritedProps, ROW_LINE_HEIGHT_DROPPED_REASON } from './table-row-inherit-bake.mjs';
 // wave-56: a quoted `>` in a <meta> value must not end the tag for the scans.
-import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+import { escapeQuotedAngles } from './meta-quoted-gt.mjs';
 // Wave 57 (lane L3, U3): the part of a run each decorating box draws over.
 import {
   countElements, decorationModifiers, elementRanges, isEmptyRange, ownInsetEntries, wireEntries,
@@ -198,7 +213,27 @@ import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
 import { inkNeedsBrowser } from './ink-colours.mjs';
 // wave 58: the bold and slanted words of a folded text.
 import { noteTextStyles, phraseStyles, settleTextStyles } from './phrase-styles.mjs';
-import { keepingPhrases, losesPhrases } from './phrase-boxes.mjs';
+// wave 60: custom properties and var().
+import { customPropertyScope } from './custom-properties.mjs';
+import { dropContentless } from './contentless-pseudo.mjs';
+import { settleBoxSizing } from './box-sizing-inherit.mjs';
+import { fontPxAt, resetByFontShorthand, FACED_PHRASES, undoesFace } from './font-shorthand-reset.mjs';
+import { drawInlineSvgs } from './inline-svg-picture.mjs';
+import { drawMath } from './math-picture.mjs';
+import { hasTextlessPart, isScripted, livePassNames } from './live-pass-scope.mjs';
+import { byStrength, longhands, overlap, redeclare } from './cascade-order.mjs';
+import { clearedBackground, legacyColour, presentationalHints, ruleHints } from './presentational-hints.mjs';
+import { hasCode, keepingPhrases, losesPhrases, keepsOtherThanBreaks } from './phrase-boxes.mjs';
+import { hasPhrases, noteMarkup, notePhrases, passPiece } from './phrase-pieces.mjs';
+import * as chrome from './chrome-facts.mjs';
+import { paperBody } from './body-box.mjs';
+import { inPageContainerPlaces, placeOf } from './container-rules.mjs';
+import { inPageContainerUnits, settleContainerUnits, usesContainerUnits } from './container-units.mjs';
+import { inPageAnchoredBoxes, placeAnchoredBox, placesByAnchor } from './anchored-boxes.mjs';
+import { emptyUnshown } from './unshown-content.mjs';
+import { foldWordBreaks, inPageFoldWordBreaks, stylesWbr } from './word-breaks.mjs';
+import { settleDarkColours } from './dark-scheme.mjs';
+import { centreBlock } from './legacy-centre.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -255,12 +290,9 @@ async function bucketIndex() {
  *    role; CSS never distinguishes one space from many, so no value can
  *    over-separate. */
 export function stripComments(html) {
-  // HTML comments first (can contain `*/`). Empty replacement — see the
-  // DOM text-node-concatenation rationale in the doc comment above.
-  let out = html; for (let prev = null; prev !== out; ) { prev = out; out = out.replace(/<!--[\s\S]*?-->/g, ''); }
-  // CSS comments inside <style> blocks. Single-SPACE replacement — the
-  // css-syntax-3 comment-as-token-separator rule in the doc comment above.
-  out = out.replace(/\/\*[\s\S]*?\*\//g, ' ');
+  // A bare sheet (a caller's or a test's) has no tag; a page has its comments where page-comments.mjs says.
+  if (!/<[a-z!]/i.test(html)) return stripCssComments(html);
+  let out = html; for (let prev = null; prev !== out; ) { prev = out; out = stripPageComments(out); }
   return out;
 }
 
@@ -274,23 +306,31 @@ export function extractInlineStyle(html) {
   return out.join('\n');
 }
 
-/** Find <link rel="stylesheet" href="..."> tags. Returns hrefs in document
- *  order. Tolerant of attribute order + quoting. */
+/** The hrefs of the linked style sheets that count, in document order (document-sheets.mjs). */
 export function extractLinkedStylesheets(html) {
-  const out = [];
-  const re = /<link\b[^>]*?rel=["']?stylesheet\b[\s\S]*?>/gi;
-  let m;
-  while ((m = re.exec(html)) !== null) {
-    const tag = m[0];
-    const hm = /\bhref=["']([^"']+)["']/i.exec(tag);
-    if (hm) out.push(hm[1]);
+  return documentSheets(html).filter((sheet) => sheet.href).map((sheet) => sheet.href);
+}
+
+/** The text of every style sheet of a page, in the order of the page, its imports in place. `html` has no comments. */
+export async function documentCss(html, docAbs) {
+  const docDir = dirname(docAbs);
+  const texts = [];
+  for (const { css, href, media } of documentSheets(html)) {
+    let text = css;
+    let sheetDir = docDir;                          // css-values-4 §4.5: imports resolve against their own sheet
+    if (href) {
+      if (/^https?:\/\//i.test(href)) continue;    // the bucketer filtered remote sheets already
+      const cssAbs = href.startsWith('/') ? join(WPT_DIR, href.slice(1)) : resolve(docDir, href);
+      try { text = stripCssComments(await readSource(cssAbs)); } catch { continue; }   // some tests link an optional sheet
+      sheetDir = dirname(cssAbs);
+    }
+    // css-values-4 §4.5: an address in a sheet counts from the sheet, `css/site.css` with `url(../img/a.png)`. Wave 60:
+    // only imported sheets were rewritten, so the pictures of a linked sheet in a folder of its own were lost.
+    text = rebaseUrls((await resolveImports(text, sheetDir, sheetDir)).css, sheetDir, docDir);
+    // What is not known to be on goes out as the block it stands for; parseCss asks Chrome about it like any other.
+    texts.push(!media || mediaQueryListMatches(media) ? text : `@media ${media} {\n${text}\n}`);
   }
-  // Also catch the rare reverse order: href before rel.
-  const re2 = /<link\b[^>]*?href=["']([^"']+)["'][\s\S]*?rel=["']?stylesheet\b[^>]*>/gi;
-  while ((m = re2.exec(html)) !== null) {
-    if (!out.includes(m[1])) out.push(m[1]);
-  }
-  return out;
+  return texts.join('\n');
 }
 
 // ── @import resolution (wave-38 lane N4) ─────────────────────────────────────
@@ -466,7 +506,10 @@ export function mqQuery(query) {
  *  (MQ-4 §2.1). Only a PROVEN match returns true. Exported for tests. */
 export function mediaQueryListMatches(list) {
   const queries = splitPreludeTopLevel(String(list), (s, i) => (s[i] === ',' ? 1 : 0));
-  return queries.some((q) => mqQuery(q) === true);
+  const answers = queries.map((q) => mqQuery(q));
+  if (answers.some((a) => a === true)) return true;
+  // wave 60: what the closed table cannot decide (range syntax, preferences) Chrome does (chrome-facts.mjs).
+  return answers.some((a) => a === null) && chrome.mediaIsTrue(String(list).trim());
 }
 
 // The closed `supports()` table (see the banner's WHY CHROMIUM SEMANTICS
@@ -570,7 +613,8 @@ export function importConditionMatches(rest) {
  *  font one directory too high and silently deliver no face at all. Absolute
  *  (`/…`), data:, http(s): and fragment payloads already resolve identically
  *  from either base and are left untouched. */
-function rebaseUrls(css, sheetDir, baseDir) {
+export function rebaseUrls(css, sheetDir, baseDir) {
+  if (sheetDir === baseDir) return css;
   return css.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]+))\s*\)/gi, (whole, dq, sq, bare) => {
     const payload = dq ?? sq ?? bare ?? '';
     if (!payload || /^(?:data:|https?:|\/\/|#)/i.test(payload) || payload.startsWith('/')) return whole;
@@ -666,7 +710,7 @@ export async function resolveImports(css, sheetDir, baseDir, seen = new Set(), d
     if (seen.has(abs)) { out += statement; declined++; re.lastIndex = end; continue; }
     let text;
     try {
-      text = stripComments(await readSource(abs));
+      text = stripCssComments(await readSource(abs));
     } catch {
       out += statement;                            // not on disk — verbatim
       declined++;
@@ -1082,7 +1126,8 @@ export function provablyInvalidDeclaration(prop, value) {
   if (pct !== null) {
     return `color-mix() percentage ${pct} outside [0,100] (css-color-5 §3.1 <percentage [0,100]>)`;
   }
-  return null;
+  // R3 (wave 60): Chrome refuses it, asked where two declarations of one name meet.
+  return chrome.isRefused(prop, value) ? 'Chrome refuses it (css-syntax-3 §2.2)' : null;
 }
 
 /**
@@ -1210,17 +1255,20 @@ export function assignDeclaration(target, key, value) {
  *
  * @param {Record<string,string>} props     the bag being collapsed
  * @param {Record<string,true>}   important which of its keys are important
- * @param {string}  k    property name
- * @param {string}  v    value, `!important` already stripped
+ * @param {string}  name  property name
+ * @param {string}  value value, `!important` already stripped
  * @param {boolean} bang whether the declaration carried `!important`
  */
-function collapseDeclaration(props, important, k, v, bang) {
+function collapseDeclaration(props, important, name, value, bang) {
+  const [k, v] = inLowerCase(name, value); // wave 60: declaration-case.mjs
   // Rule 1 — a normal declaration loses to a VALID important one, whatever
   // the order; the earlier important value stays in force.
   if (important[k] && !bang && provablyInvalidDeclaration(k, props[k]) === null) return;
   // The guarded write (wave-50 B1) still decides validity; rule 2 then
   // records importance only for the write it actually took.
+  const again = k in props;
   if (!assignDeclaration(props, k, v)) return;
+  if (again) { redeclare(props, k); props[k] = v; } // wave 60: `padding-top` after `padding` is reset by a second `padding`
   if (bang) important[k] = true;
   else delete important[k];
 }
@@ -1285,7 +1333,7 @@ export function assignDeclarations(target, source) {
 //   block and `important` ONLY when the rule carries `!important`;
 //   `specificity` (wave-52 lane L5 F-D) is on every rule — a `[a,b,c]`
 //   triple, or null for a selector selectorSpecificity cannot rank.
-export function parseCss(css) {
+export function parseCss(css, { custom = false } = {}) {
   const rules = [];
   // Layer names in DECLARATION order — the css-cascade-5 §6.4.1 layer order.
   // A name's position is fixed by its FIRST appearance, whether that is a
@@ -1302,6 +1350,7 @@ export function parseCss(css) {
   // identity for them. revert-layer-007's four anonymous layers are the
   // reason this must not collapse to a single bucket.
   let anonSeq = 0;
+  let containerSeq = 0;
   scanRules(css, { layerPath: [], scopeStart: null, inScope: false });
   // Second pass: names → numeric ranks. Deferred because a layer's index is
   // only final once the whole sheet has been seen.
@@ -1387,6 +1436,10 @@ export function parseCss(css) {
         // wave 56: a `@media` block whose query is PROVEN true for the ref viewport is transparent, so its rules join the
         // sheet at this place and keep the enclosing layer/scope. False and undecidable queries keep the skip.
         else if (atName === 'media' && mediaQueryListMatches(prelude)) scanRules(body, ctx);
+        // wave 60: the same for a condition Chrome says is true (chrome-facts.mjs) …
+        else if (atName === 'supports' && chrome.supportsIsTrue(prelude)) scanRules(body, ctx);
+        // … and an @container block, whose rules wait for the elements it is on for (container-rules.mjs).
+        else if (atName === 'container') scanRules(body, { ...ctx, blocks: [...(ctx.blocks ?? []), containerSeq++] });
         // Every other at-rule keeps the historical wholesale skip.
         i = k;
         continue;
@@ -1429,12 +1482,12 @@ export function parseCss(css) {
         if (colon < 0) continue;
         const k = decl.slice(0, colon).trim();
         let v = decl.slice(colon + 1).trim();
-        if (!k || !v) continue;
+        if (!k || (!v && !(custom && k.startsWith('--')))) continue;
         // Strip !important — IR has no concept of it; the rendered value wins.
         const bang = /\s*!important\s*$/i.test(v);
         v = v.replace(/\s*!important\s*$/i, '').trim();
-        // Skip custom properties (the bucketer flagged them as B already).
-        if (k.startsWith('--')) continue;
+        // Custom properties are read in a pass of their own (wave 60, custom-properties.mjs): `custom` asks for them alone.
+        if (k.startsWith('--') !== custom) continue;
         // THE SEAM (wave 50 lane B1; importance added by wave-52 lane L5 F1).
         // Was a bare `props[k] = v` — an unconditional last-wins collapse
         // that let a PROVABLY INVALID later declaration delete an earlier
@@ -1470,6 +1523,7 @@ export function parseCss(css) {
         const rule = { selector: scoped, props, specificity: selectorSpecificity(s) };
         if (layerName != null) rule.layerName = layerName;
         if (hasImportant) rule.important = important;
+        if (ctx.blocks) rule.blocks = ctx.blocks;
         rules.push(rule);
       }
       scanNested();
@@ -1597,8 +1651,10 @@ export function resolveLayeredCascade(groups, layerCount) {
       for (const c of win) if (invalidReason(c) !== null && better(c, best)) skipped.add(c);
     }
     if (best.value === REVERT_LAYER) return resolveOne(name, best.rank, depth + 1);
+    winners.set(name, best);
     return best.value;
   };
+  const winners = new Map();
   const out = {};
   for (const name of declared) {
     // `all: revert-layer` alone was expanded onto `names` above and is not
@@ -1614,7 +1670,10 @@ export function resolveLayeredCascade(groups, layerCount) {
       invalidShadowDrops.push({ prop: name, kept: v, dropped: c.value, reason: c.invalid });
     }
   }
-  return out;
+  // wave 60: an `!important` longhand stands behind the shorthand it beat (cascade-order.mjs).
+  const keys = Object.keys(out);
+  const inOrder = byStrength(keys, (a, b) => better(winners.get(a), winners.get(b)));
+  return inOrder === keys ? out : Object.fromEntries(inOrder.map((k) => [k, out[k]]));
 }
 
 /** True when a declaration bag needs the layered resolver — i.e. it carries a
@@ -1879,11 +1938,13 @@ export function walkChildren(html, opts = {}) {
     }
     // Closing tag at this level — the parent's recursion already paired ours, so
     // this one closes nothing that is open here. HTML ignores such a tag and
-    // reads on (wave 56, see skipStrayEndTag); the two it does not ignore still
-    // end the fragment, as every stray end tag did before.
+    // reads on (wave 56, see skipStrayEndTag), but for the two that make an
+    // element (wave 60: `</p>`, `</br>`).
     if (html.startsWith('</', i)) {
       const past = skipStrayEndTag(html, i);
       if (past < 0) break;
+      const made = elementOfEndTag(html, i);
+      if (made) lastElemIdx = out.push({ tag: made, attrs: {}, raw: `<${made}>`, innerHtml: '' }) - 1;
       i = past;
       continue;
     }
@@ -1993,26 +2054,12 @@ export function walkChildren(html, opts = {}) {
         innerEnd = lastCloseStart >= 0 ? lastCloseStart : cursor;
       }
     }
-    // Parse attrs of the opening tag.
-    // The unquoted-value alternative excludes `>` (and `/`, for self-closing
-    // tags) so `<div class=test>` parses `class="test"` instead of including
-    // the closing bracket — a regression that surfaced in
-    // css/css-text/hanging-punctuation/hanging-punctuation-first-002.html.
-    const attrs = {};
-    const attrRe = /([A-Za-z_:][A-Za-z0-9_.\-:]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>/]+)))?/g;
-    // Skip past `<tagName` so the attr regex doesn't pick up the tag name.
-    const afterName = tagOpen.replace(/^<\s*[A-Za-z][A-Za-z0-9-]*\s*/, '<');
-    let am;
-    attrRe.lastIndex = 1; // past the leading '<'
-    while ((am = attrRe.exec(afterName)) !== null) {
-      const k = am[1].toLowerCase();
-      const v = am[2] ?? am[3] ?? am[4] ?? '';
-      attrs[k] = v;
-    }
+    const attrs = attributesOf(tagOpen);
     out.push({
       tag: tagName, attrs,
       raw: html.slice(i, elementEnd),
-      innerHtml: html.slice(innerStart, innerEnd),
+      // wave 60: the newline right behind <pre> is no part of its text (HTML §13.2.6.4.7).
+      innerHtml: html.slice(innerStart, innerEnd).replace(/^(?:pre|listing|textarea)$/.test(tagName) ? /^\r?\n/ : /^$/, ''),
     });
     // wave-26 WWS: this is now the element any following whitespace run
     // belongs to. Text items (collectText) deliberately never claim it —
@@ -2614,26 +2661,6 @@ export function extractOwnText(innerHtml) {
 // element-for-element aligned with the static traversal.
 export const INLINE_MERGE_TAGS = new Set(['strong', 'em', 'b', 'i', 'span', 'code']);
 
-/** Parse the attribute map out of a raw open tag (`<strong title="x">`).
- *  Mirrors walkChildren's attr scan exactly (same regex, same
- *  unquoted-value exclusions) so merge decisions made from a raw tagOpen
- *  agree with decisions made from walkChildren's parsed kids. */
-function parseAttrsFromTagOpen(tagOpen) {
-  const attrs = {};
-  // Strip the tag name so the attr regex can't capture it as an attribute
-  // (same normalisation walkChildren applies before its attr scan).
-  const afterName = tagOpen.replace(/^<\s*[A-Za-z][A-Za-z0-9-]*\s*/, '<');
-  // Attr tokens: name, then optionally = "double" | 'single' | unquoted.
-  const attrRe = /([A-Za-z_:][A-Za-z0-9_.\-:]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>/]+)))?/g;
-  attrRe.lastIndex = 1; // past the leading '<'
-  let am;
-  while ((am = attrRe.exec(afterName)) !== null) {
-    // Lowercased key + first non-undefined value alternative ('' for bare).
-    attrs[am[1].toLowerCase()] = am[2] ?? am[3] ?? am[4] ?? '';
-  }
-  return attrs;
-}
-
 /**
  * Collect every tag name that appears as the RIGHTMOST compound's tag in
  * any CSS rule. Used as a merge guard: a pure-inline child whose tag is
@@ -2752,6 +2779,7 @@ export function collectStyledTags(rules) {
       if (tag && tag !== '*') out.add(tag);
       continue;
     }
+    if (rightmost === '*' && undoesFace(r.props)) for (const t of FACED_PHRASES) out.add(t);   // font-shorthand-reset.mjs
     // Record the concrete host tag; '*' is excluded (see doc comment).
     if (parsed.needTag && parsed.needTag !== '*') out.add(parsed.needTag);
   }
@@ -3407,85 +3435,14 @@ export function extractOwnTextMerged(innerHtml, mergeCtx = null, preserveWhitesp
 // output, so `&amp;#9;` decodes to the LITERAL '&#9;' — the same answer a
 // real HTML tokenizer gives.
 
-// The named character references we decode. HTML defines ~2200 named refs
-// (all case-sensitive); the WPT corpus uses a small stable subset — the XML
-// core five plus the whitespace/bidi-control/punctuation names below. Names
-// NOT in this map are left verbatim (conservative: an unknown `&foo;` stays
-// visible in the capture instead of silently vanishing).
-const NAMED_CHARACTER_REFS = {
-  // The whole Latin-1 block (wave 56); the few of its names repeated below map to the same characters.
-  ...LATIN1_CHARACTER_REFS,
-  // XML core five — the escaping set every HTML author uses.
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
-  // Non-ASCII spaces — preserved verbatim by the §4.1 ASCII-only collapse,
-  // so decoding them here is what makes NBSP-family tests honest.
-  nbsp: '\u00A0', ensp: '\u2002', emsp: '\u2003', thinsp: '\u2009',
-  // Bidi controls + joiners — load-bearing for the css-text bidi family.
-  // All zero-width/invisible characters, hence escapes not literals.
-  zwnj: '\u200C', zwj: '\u200D', lrm: '\u200E', rlm: '\u200F', shy: '\u00AD',
-  // Common punctuation/symbol names seen across WPT instruction prose.
-  mdash: '—', ndash: '–', hellip: '…', middot: '·',
-  bull: '•', laquo: '«', raquo: '»', copy: '©',
-  times: '×', minus: '−',
-  rarr: '→', larr: '←', uarr: '↑', darr: '↓',
-  // wave-29 S-RC2 — the two ASCII-whitespace names. HTML's named-reference
-  // table spells them with capitals (`&NewLine;` = U+000A LINE FEED,
-  // `&Tab;` = U+0009 CHARACTER TABULATION) and the lookup below is
-  // case-sensitive by design, so these keys must carry that exact casing.
-  // Load-bearing for css-pseudo/active-selection-057, whose third subtest is
-  // `<div id="subtest3">&NewLine;&NewLine;</div>` under `white-space: pre`:
-  // the test asserts that div paints nothing because both references are
-  // line-break CONTROL characters, not glyphs. Undecoded, `_text` carried
-  // the literal 18-character string '&NewLine;&NewLine;' and every runtime
-  // painted ampersand prose at font-size:100px — the exact opposite of the
-  // "nothing should be painted or viewable" assertion. Decoded, the
-  // pre-family preserve path (WHITESPACE_PRESERVING) keeps both newlines
-  // verbatim and the div becomes the empty two-line box the browser draws.
-  // `&Tab;` rides along as the same-class name for U+0009: the numeric
-  // `&#9;` spelling is already decoded (wave-15 bidi-tab-001), so omitting
-  // its named twin would be an arbitrary split of one tokenizer rule.
-  NewLine: '\n', Tab: '\t',
-};
-
 /**
- * Decode numeric (`&#9;` / `&#x41;`) and known named (`&amp;` …) character
- * references in a TEXT-ONLY string (markup already stripped by the caller).
+ * Decode the character references of a TEXT-ONLY string (markup already
+ * stripped by the caller): numeric ones (`&#9;` / `&#x41;`) and every name of
+ * the HTML table (wave 60, html-entities.mjs). Unknown names stay verbatim.
  *
- * Numeric refs outside Unicode (> U+10FFFF), the NUL code point, and lone
- * surrogates decode to U+FFFD REPLACEMENT CHARACTER, mirroring the HTML
- * spec's numeric-character-reference-end error handling (§13.2.5.80) —
- * String.fromCodePoint would throw on them otherwise. The HTML C1-control
- * remap table (e.g. `&#150;` → U+2013) is NOT implemented: the corpus
- * never uses C1 numeric refs, and a raw C1 control renders invisibly on
- * every platform anyway — documented gap, not a silent one.
- *
- * Exported so the unit tests can pin the contract (bidi-tab-001's
- * '&#9;0' → TAB + '0' is the load-bearing pin).
+ * bidi-tab-001's '&#9;0' → TAB + '0' is the load-bearing pin.
  */
-export function decodeCharacterReferences(text) {
-  // Fast path: no ampersand means no reference — return the same string.
-  if (!text || !text.includes('&')) return text;
-  // One alternation, one pass: hex numeric | decimal numeric | named.
-  // Replacements are never rescanned, so `&amp;#9;` → literal '&#9;'.
-  return text.replace(
-    /&(?:#[xX]([0-9a-fA-F]+)|#([0-9]+)|([a-zA-Z][a-zA-Z0-9]*));/g,
-    (whole, hex, dec, name) => {
-      if (hex !== undefined || dec !== undefined) {
-        // Numeric reference — parse in the matching radix.
-        const cp = hex !== undefined ? parseInt(hex, 16) : parseInt(dec, 10);
-        // Spec-shaped error handling: NUL, out-of-range, and surrogate
-        // code points become U+FFFD (see doc comment).
-        if (!Number.isFinite(cp) || cp === 0 || cp > 0x10FFFF ||
-            (cp >= 0xD800 && cp <= 0xDFFF)) return '\uFFFD';
-        return String.fromCodePoint(cp);
-      }
-      // Named reference — exact (case-sensitive) match against our subset;
-      // unknown names stay verbatim (conservative, see map comment).
-      const mapped = NAMED_CHARACTER_REFS[name];
-      return mapped !== undefined ? mapped : whole;
-    },
-  );
-}
+export const decodeCharacterReferences = (text) => decodeReferences(text);
 
 // ── wave-15 BIDI-EXTRACT part 3: the pre family ──────────────────────────────
 //
@@ -3503,10 +3460,12 @@ const WHITESPACE_PRESERVING = new Set(['pre', 'pre-wrap', 'break-spaces']);
  * items and not the words "A B" (css-writing-modes/direction-upright-002).
  */
 function holdsInlineItems(kid, mergeCtx, ancestors, pos) {
-  if (!mergeCtx?.resolveProps) return false;
+  // `resolveItems`: post-load-extract.mjs, which counts the children and collapses nothing (wave 60)
+  const resolve = mergeCtx?.resolveItems ?? mergeCtx?.resolveProps;
+  if (!resolve) return false;
   if (!walkChildren(kid.innerHtml ?? '').some((c) =>
     isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx.styledTags ?? null))) return false;
-  const { display } = mergeCtx.resolveProps(kid.tag, kid.attrs, ancestors, pos).props;
+  const { display } = resolve(kid.tag, kid.attrs, ancestors, pos).props;
   return /^(inline[\s-]+)?(flex|grid)$/.test(String(display ?? '').trim());
 }
 
@@ -3645,11 +3604,11 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
   // order by construction.
   const segments = [];
   /** Append source text, coalescing with a preceding text piece. */
-  const pushText = (s) => {
+  const pushText = (s, markup = s) => {
     if (!s) return;
     const last = segments[segments.length - 1];
-    if (last && last.t === 'text') last.raw += s;
-    else segments.push({ t: 'text', raw: s });
+    if (last && last.t === 'text') { last.raw += s; last.html += markup; }
+    else segments.push({ t: 'text', raw: s, html: markup }); // wave 60: `html` for phrase-pieces.mjs
   };
   // Set once a NON-absorbed child element (component path) has been seen;
   // any subsequent non-whitespace own text is by definition out-of-order.
@@ -3684,10 +3643,10 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
       i = close < 0 ? n : close + 1;
       continue;
     }
-    // Closing tag at this level — should never happen if innerHtml is
-    // well-formed (the parent's walker pairs them), but tolerate by
-    // breaking out of the scan.
+    // Closing tag at this level: closes nothing that is open here.
     if (innerHtml.startsWith('</', i)) {
+      const made = elementOfEndTag(innerHtml, i); // wave 60: a child for walkChildren, so one here
+      if (made) { sawKeptChild = true; segments.push({ t: 'el', tag: made }); }
       // Skip past this stray close tag and continue — it's not text.
       const close = innerHtml.indexOf('>', i);
       i = close < 0 ? n : close + 1;
@@ -3701,6 +3660,13 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
     const tagOpen = innerHtml.slice(i, tagOpenEnd + 1);
     const tagName = (/^<\s*([A-Za-z][A-Za-z0-9-]*)/i.exec(tagOpen)?.[1] || '').toLowerCase();
     if (!tagName) { i = tagOpenEnd + 1; continue; }
+    // wave 60: a <script> or <style> in the middle of a sentence is no child of it (the tree walk leaves it out too),
+    // and the two halves are one text.
+    if (TEXT_ONLY_HEAD_TAGS.has(tagName)) {
+      const close = new RegExp(`</${tagName}\\s*>`, 'gi');
+      close.lastIndex = tagOpenEnd + 1;
+      if (close.test(innerHtml)) { i = close.lastIndex; continue; }
+    }
     const selfClose = tagOpen.endsWith('/>') || VOID.has(tagName);
     if (selfClose) {
       // B-RC9a: a void child (<br>, <img>, …) always stays a component —
@@ -3828,7 +3794,7 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
       const childInner = innerHtml.slice(tagOpenEnd + 1, lastCloseStart);
       // Attributes parsed from the raw open tag (same scan walkChildren
       // uses) so the predicate here agrees with the tree walker's.
-      const attrs = parseAttrsFromTagOpen(tagOpen);
+      const attrs = attributesOf(tagOpen);
       if (isPureInlineMergeable(tagName, attrs, childInner, mergeCtx.styledTags ?? null)) {
         // Absorb the run; the shared whitespace collapse below normalises
         // any boundary spacing per CSS Text §4.1.
@@ -3840,7 +3806,7 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
         // wave-32 lane R: an absorbed run is TEXT at this position — it
         // coalesces with the neighbouring pieces, which is why merging can
         // never produce a `_runs` entry of its own.
-        pushText(childInner);
+        pushText(childInner, `<${tagName}>${childInner}</${tagName}>`);
         merged++;
         childKept = false; // absorbed — not a component, order preserved
       }
@@ -3981,7 +3947,7 @@ export function buildRunProto(segments, preserveWhitespace = false) {
   const normalised = segments.map((seg) => {
     if (seg.t !== 'text') return seg;
     const decoded = decodeCharacterReferences(seg.raw);
-    return { t: 'text', raw: collapseSpaces(decoded, preserveWhitespace) };
+    return { t: 'text', raw: collapseSpaces(decoded, preserveWhitespace), html: seg.html };
   });
   // Step 3b: the OUTER trim. Same ASCII class as the whole-buffer trim; the
   // pre family is exempt for the same reason it skips the collapse.
@@ -3999,7 +3965,7 @@ export function buildRunProto(segments, preserveWhitespace = false) {
     // `tag` rides along purely so alignRuns can PROVE the two walks agree
     // (see its banner); it never reaches the wire.
     if (seg.t === 'el') { out.push({ el: keptSeq, tag: seg.tag }); keptSeq += 1; continue; }
-    if (seg.raw.length > 0) out.push({ text: seg.raw });
+    if (seg.raw.length > 0) out.push(noteMarkup({ text: seg.raw }, seg.html ?? ''));
   }
   return out.length > 0 ? out : null;
 }
@@ -4044,7 +4010,7 @@ export function alignRuns(proto, children) {
   // already say, so it is not worth a wire key (and a lone `{child}` with
   // no text is not a reorder at all).
   if (proto.length < 2) return null;
-  return proto.map((e) => (e.el === undefined ? { text: e.text } : { childIndex: e.el }));
+  return proto.map((e) => (e.el === undefined ? passPiece(e, { text: e.text }) : { childIndex: e.el }));
 }
 
 /**
@@ -4189,7 +4155,7 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
             // absorbed here is guaranteed to be skipped there (no double
             // emission) and vice versa.
             const childInner = inner.slice(tagOpenEnd + 1, c.index);
-            const attrs = parseAttrsFromTagOpen(tagOpen);
+            const attrs = attributesOf(tagOpen);
             if (isPureInlineMergeable(tagName, attrs, childInner, mergeCtx.styledTags ?? null)) {
               // Absorb the run in reading order and continue scanning —
               // the whitespace collapse at the end normalises boundaries.
@@ -4350,7 +4316,7 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
  *     the legacy unit tests + the matched-rule logic that wants every
  *     descendant with its ancestor chain. Keep it back-compat.
  *   - extractBodyTreeNested returns a TREE, down to BODY_WALK_MAX_DEPTH
- *     (walk-depth.mjs: why 12, and why one number for every walker), and is
+ *     (walk-depth.mjs: why 512, and why one number for every walker), and is
  *     consumed by buildComponents to emit IRComponent.children. An element
  *     at the limit that still holds element children carries `pos.cut`.
  *
@@ -4403,6 +4369,16 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
    * merged away), which is precisely the case `pos.kids` must not miss.
    */
   function recurse(fragment, ancestors, depth, domSink = null, itemsParent = false, levelCtx = mergeCtx) {
+    /** The children of `k` with its bold and slanted words as boxes (phrase-boxes.mjs), and what `k` says then; null
+     *  when the text cannot be put in order between them. */
+    const withPhraseBoxes = (k, chain, level, preserve, sink, asItems = false) => {
+      const ctx = keepingPhrases(mergeCtx);
+      const own = extractOwnTextMerged(k.innerHtml, ctx, preserve);
+      const children = recurse(k.innerHtml, chain, level, sink, asItems, ctx);
+      const runs = own.runProto && alignRuns(own.runProto, children);
+      return runs || !own.text ? { children, fields: { ownText: own.text, runs: runs || undefined,
+        inlineMerged: own.merged > 0 || undefined, inlineReordered: own.reordered || undefined } } : null;
+    };
     // Head-only scaffolding never becomes components (Bug 5), at any depth.
     const rawKids = walkChildren(fragment).filter((k) => !HEAD_ONLY_TAGS.has(k.tag));
     // wave-12 EXTRACTOR-INLINE: drop the pure-inline kids whose text was
@@ -4513,6 +4489,10 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         // sibling-index() as domSibIndex + 1 (the function is 1-based).
         domSibIndex: k.domIdx ?? idx,
       };
+      if (mergeCtx?.quirks) {                                         // quirks-mode.mjs
+        if (k.domIdx === 0 && /^\s*</.test(fragment)) pos.leads = true;
+        if (k.domIdx === rawKids.length - 1 && fragment.trimEnd().endsWith(k.raw.trimEnd())) pos.ends = true;
+      }
       const childAncestor = { tag: k.tag, attrs: k.attrs, pos };
       // wave-15 BIDI-EXTRACT part 3: resolve this element's effective
       // white-space BEFORE extracting its text. buildComponents supplies
@@ -4557,7 +4537,15 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // test to the post-load browser that CAN see it. No silent fallthrough.
       const kidSink = {};
       let walkedKids = false;
-      if (depth + 1 < maxDepth && k.innerHtml) {
+      // wave-59: beside a kept box the ranges have no text to count in; the phrases become boxes too. Decided before the
+      // children are read (wave 60): reading them twice doubles the work of every level, and pages nest thirty deep.
+      const phraseBoxes = !itemsBox && ownRes.merged > 0 && depth + 1 < maxDepth
+        && keepsOtherThanBreaks(k.innerHtml, mergeCtx) && losesPhrases(k.innerHtml, mergeCtx, k.attrs, ancestors, html)
+        ? withPhraseBoxes(k, [...ancestors, childAncestor], depth + 1, preserve, kidSink) : null;
+      if (phraseBoxes) {
+        children = phraseBoxes.children;
+        walkedKids = true;
+      } else if (depth + 1 < maxDepth && k.innerHtml) {
         children = recurse(
           k.innerHtml,
           [...ancestors, childAncestor],
@@ -4629,7 +4617,11 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // collapseInlineRun's banner for the full contract). `resolveProps`
       // is supplied only by buildComponents, so every legacy caller of
       // extractBodyTreeNested keeps its pre-wave-22 tree byte-for-byte.
-      const collapsed = mergeCtx?.resolveProps && !itemsBox
+      if (phraseBoxes) {
+        Object.assign(node, phraseBoxes.fields);
+        if (!preserve) noteTextEdges(node, k.innerHtml);
+      }
+      const collapsed = mergeCtx?.resolveProps && !itemsBox && !phraseBoxes
         ? collapseInlineRun(
             node, k.innerHtml,
             mergeCtx.resolveProps(k.tag, k.attrs, ancestors, pos).props,
@@ -4677,19 +4669,26 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         pos.isEmpty = false;
       }
       // wave-58: which words of the folded text were bold or slanted (phrase-styles.mjs).
-      if (node.children.every((c) => c.tag === 'br') && (node.inlineMerged || collapsed)) {
-        node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
-      } else if (node.inlineMerged && depth + 1 < maxDepth && losesPhrases(k.innerHtml, mergeCtx, html)) {
-        // wave-59: beside a kept box the ranges have no text to count in; the phrases become boxes too.
-        const ctx = keepingPhrases(mergeCtx);
-        const own = extractOwnTextMerged(k.innerHtml, ctx, preserve);
-        const kids = recurse(k.innerHtml, [...ancestors, childAncestor], depth + 1, null, itemsBox, ctx);
-        const runs = own.runProto && alignRuns(own.runProto, kids);
-        if (runs || !own.text) {
-          Object.assign(node, { ownText: own.text, children: kids, runs: runs || undefined,
-            inlineMerged: own.merged > 0 || undefined, inlineReordered: own.reordered || undefined });
+      const code = !collapsed && node.inlineMerged && hasCode(k.innerHtml, k.tag, ancestors) && !mergeCtx?.styledTags?.has('code'); // wave 60
+      if (phraseBoxes) {
+        // Nothing was folded: each phrase is a box.
+      } else if (node.children.every((c) => c.tag === 'br') && (node.inlineMerged || collapsed)
+          && !(code && depth + 1 < maxDepth && losesPhrases(k.innerHtml, mergeCtx, k.attrs, ancestors, html))) {
+        // wave 60: `<code>` is no range. Where it may not be kept, the text goes out as one piece with its phrases noted.
+        const piece = code && !node.children.length && notePhrases([noteMarkup({ text: node.ownText }, k.innerHtml)], preserve, decodeCharacterReferences);
+        if (hasPhrases(piece)) node.runs = piece;
+        else node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
+      } else if (node.inlineMerged && depth + 1 < maxDepth && node.children.every((c) => c.tag === 'br')
+          && losesPhrases(k.innerHtml, mergeCtx, k.attrs, ancestors, html)) {
+        // Beside a <br> only (what stands beside a box was decided above).
+        const boxes = withPhraseBoxes(k, [...ancestors, childAncestor], depth + 1, preserve, null, itemsBox);
+        if (boxes) {
+          Object.assign(node, boxes.fields, { children: boxes.children });
           if (!preserve) noteTextEdges(node, k.innerHtml);
         }
+      } else if (node.inlineMerged && !collapsed) {
+        // wave 60: they were not kept because this text is turned round; noted beside their piece (phrase-pieces.mjs).
+        notePhrases(node.runs, preserve, decodeCharacterReferences);
       }
       out.push(node);
     });
@@ -4905,7 +4904,7 @@ export function documentTagAttrs(html, tag) {
   // Reuse the walker's own attr scanner so `<body class="active">` parses
   // exactly as any other element's attributes do (lowercased keys, '' for
   // bare attributes) — one attribute grammar, never two.
-  const attrs = parseAttrsFromTagOpen(tagOpen);
+  const attrs = attributesOf(tagOpen);
   // Omit-when-empty: an attribute-less body keeps the frozen sentinel.
   return Object.keys(attrs).length > 0 ? attrs : null;
 }
@@ -4934,6 +4933,7 @@ export function documentTagAttrs(html, tag) {
 export const HEAD_ONLY_TAGS = new Set([
   'title', 'meta', 'link', 'style', 'script', 'base', 'head',
 ]);
+const TEXT_ONLY_HEAD_TAGS = new Set(['style', 'script']);
 
 // Bug 1 fix (css3-counter-styles-101): tags considered "generic" — i.e.
 // the renderer treats them as a plain styled container. We DON'T emit
@@ -5029,7 +5029,7 @@ const INLINE_LEVEL_TAGS = new Set([
   'span', 'a', 'b', 'i', 'em', 'strong', 'code', 'small', 'sub', 'sup',
   'u', 's', 'q', 'abbr', 'cite', 'time', 'label', 'mark', 'bdi', 'bdo',
   'samp', 'kbd', 'var', 'img', 'input', 'select', 'button', 'textarea',
-  'output', 'meter', 'progress', 'ruby', 'rt', 'rb',
+  'output', 'meter', 'progress', 'ruby', 'rt', 'rb', 'picture',
 ]);
 
 // ── wave-26 lane WWS: the inter-sibling whitespace marker (the ws-after wire) ─
@@ -5148,6 +5148,8 @@ export const WIDGET_ATTR_KEYS = [
   'min', 'max', 'selected', 'disabled',
   // wave-57 L2 U5: the hint an empty text field shows (HTML §4.10.5.3.10).
   'placeholder',
+  // wave 60: a <textarea>'s size in lines and characters (HTML §4.10.11); no CSS property says it.
+  'rows', 'cols',
 ];
 
 // HTML boolean attributes (HTML §2.3.2): PRESENCE means true — '', the
@@ -5382,6 +5384,7 @@ export function widgetAttrsFor(tag, attrs) {
   for (const key of WIDGET_ATTR_KEYS) {
     // Present-only contract: absent source attribute ⇒ absent wire key.
     if (!attrs || !(key in attrs)) continue;
+    if ((key === 'rows' || key === 'cols') && tag !== 'textarea') continue;   // wave 60: only there they mean anything
     // Boolean lane: presence IS the value (see WIDGET_BOOLEAN_ATTR_KEYS).
     if (WIDGET_BOOLEAN_ATTR_KEYS.has(key)) { out[key] = true; continue; }
     // walkChildren stores '' for bare attributes and raw strings otherwise.
@@ -5556,6 +5559,8 @@ export async function resolveReplacedSrc(payload, baseDir) {
  */
 const SUPPORTED_PSEUDOS = new Set([
   'root', 'first-child', 'last-child', 'only-child', 'empty',
+  'link', 'any-link', // wave 60
+  'checked', // wave 60: as the page stands; a scripted page still asks the browser (countUnsupportedRules)
   'first-of-type', 'last-of-type', 'only-of-type',
   // swarm-003 Bug 3 (selectors__nth-child-of-pseudo-class): :defined matches
   // every built-in HTML element + any custom element whose tag name has been
@@ -6369,6 +6374,14 @@ export function splitAnBOfSelector(arg) {
  * position data — bail and treat the selector as non-matching).
  */
 function evalPseudo(pseudo, pos, tag = null, attrs = null, ctx = {}, ancestors = null) {
+  // wave 60 (Selectors-4 §7.1, §7.2): an empty href leads to this very page, which has been visited.
+  if (pseudo.name === 'any-link') return (tag === 'a' || tag === 'area') && attrs?.href !== undefined;
+  if (pseudo.name === 'link') return (tag === 'a' || tag === 'area') && !!attrs?.href;
+  // wave 60 (Selectors-4 §12.3): a checkbox or radio button by its attribute, an option by its own.
+  if (pseudo.name === 'checked') {
+    if (tag === 'option') return attrs?.selected !== undefined;
+    return tag === 'input' && attrs?.checked !== undefined && /^(?:checkbox|radio)$/i.test(attrs.type ?? '');
+  }
   // wave-22 EX2 A-RC1: `:not()` is evaluated BEFORE the `!pos` bail
   // because negation of a purely structural compound (`*:not(#drop-down-
   // select)` — the css-ui menulist-button rule) needs no position data at
@@ -6862,12 +6875,18 @@ export function selectorMatchesPseudoElement(
  * Exported so the unit tests and post-load-extract share ONE definition of
  * "the matcher dropped this".
  */
-export function countUnsupportedRules(rules) {
-  let n = 0;
+export function countUnsupportedRules(rules, scripted = true) {
+  return missedRules(rules, scripted).length;
+}
+
+/** The same rules one by one, for livePassNames. In a page without scripts an attribute stays what it is. */
+function missedRules(rules, scripted) {
+  const missed = [];
   for (const r of rules ?? []) {
+    const onElement = !/::?first-l(?:etter|ine)\s*$/i.test(r.selector);
     const chain = splitSelectorChain(r.selector);
     // Malformed / untokenisable selector — nothing to match against.
-    if (!chain || chain.compounds.length === 0) { n++; continue; }
+    if (!chain || chain.compounds.length === 0) { missed.push({ props: r.props, onElement }); continue; }
     // Any unsupported compound kills the WHOLE rule in our matcher
     // (selectorMatchesPseudoElement pre-flights every compound), so the
     // count must use the same all-compounds test, not just the rightmost.
@@ -6879,9 +6898,10 @@ export function countUnsupportedRules(rules) {
     const lastIdx = chain.compounds.length - 1;
     // Wave 58: an attribute selector is matched now, but still counts here. Attributes are what scripts change, and
     // the live page these tests have always been checked against tells the state after them.
-    if (chain.compounds.some((c, ci) => c.includes('[') || parseCompound(c, ci === lastIdx).unsupported)) n++;
+    const changes = (c) => scripted && /\[|:checked|:(?:any-)?link/i.test(c);
+    if (chain.compounds.some((c, ci) => changes(c) || parseCompound(c, ci === lastIdx).unsupported)) missed.push({ props: r.props, onElement });
   }
-  return n;
+  return missed;
 }
 
 /** wave-52 lane L5 F-D — a rule's specificity: the triple parseCss stamped,
@@ -6904,10 +6924,12 @@ function bySpecificity(rs) {
  *  bag is in `merged` (assignDeclaration always writes a key's first value),
  *  so this is a pure re-ordering — the key order the historical document-
  *  order merge produced, whatever order the specificity sort merged in. */
-function copyInDocumentOrder(target, merged, bags) {
-  for (const bag of bags) {
-    for (const k of Object.keys(bag)) if (!(k in target) && k in merged) target[k] = merged[k];
-  }
+function copyInDocumentOrder(target, merged, bags, ranked) {
+  const keys = [...new Set(bags.flatMap((bag) => Object.keys(bag)))].filter((k) => k in merged);
+  // wave 60: names that set the same longhand stand in the order of their strength (cascade-order.mjs).
+  const place = (k) => { const i = ranked.findLastIndex((bag) => k in bag); return [i, Object.keys(ranked[i]).indexOf(k)]; };
+  const stronger = (a, b) => { const [p, q] = [place(a), place(b)]; return p[0] > q[0] || (p[0] === q[0] && p[1] > q[1]); };
+  for (const k of byStrength(keys, stronger)) target[k] = merged[k];
 }
 
 /** Compute IR property dict for a body element by collecting every CSS
@@ -6958,17 +6980,25 @@ export function propsForElement(rules, tag, attrs, ancestors = null, pos = null,
   const bodySentinel = (ctx.bodyAttrs && Object.keys(ctx.bodyAttrs).length > 0)
     ? { ...BODY_SENTINEL_ANCESTOR, attrs: ctx.bodyAttrs }
     : BODY_SENTINEL_ANCESTOR;
-  const chain = ancestors ? [ROOT_SENTINEL_ANCESTOR, bodySentinel, ...ancestors] : null;
+  // wave 60: the custom property pass hands in whole chains, its own root entries included.
+  const htmlSentinel = ctx.htmlAttrs ? { ...ROOT_SENTINEL_ANCESTOR, attrs: ctx.htmlAttrs } : ROOT_SENTINEL_ANCESTOR;
+  const plain = ctx.customOnly || !ancestors ? ancestors : [htmlSentinel, bodySentinel, ...ancestors];
+  const { chain, pos: place } = ctx.parsedAsHtml ? withImpliedBodies(tag, pos, plain) : { chain: plain, pos };   // wave 60
   // wave-37 lane W8: the matched bags are collected FIRST so the layered
   // path can see all of them at once. `buckets['']` is the host, the rest
   // are pseudo-element names.
   const buckets = { '': [] };
   for (const r of rules) {
-    const m = selectorMatchesPseudoElement(r.selector, tag, attrs, chain, pos, ctx);
+    const m = selectorMatchesPseudoElement(r.selector, tag, attrs, chain, place, ctx);
     if (m === null) continue;
+    if (r.blocks && !r.blocks.every((n) => ctx.containerPlaces?.[n]?.has((placeOf(ancestors, pos) ?? '?') + (m ? `::${m}` : '')))) continue;
     matchedRules.push(r);
     (buckets[m] ??= []).push(r);
   }
+  // wave 60: layout attributes, below every author rule and layer.
+  const hints = ctx.customOnly ? null : presentationalHints(tag, attrs, ancestors);
+  const old = ctx.quirks && !ctx.customOnly ? quirkHints(tag, ancestors, pos) : null;
+  if (hints || old) buckets[''].unshift({ selector: tag, props: { ...old, ...hints }, specificity: [-1, 0, 0], layerIdx: -1 });
   // Inline style="..." — parsed once, importance kept for the layered path.
   const inlineProps = {};
   const inlineImportant = {};
@@ -6980,7 +7010,7 @@ export function propsForElement(rules, tag, attrs, ancestors = null, pos = null,
       const k = decl.slice(0, colon).trim();
       const raw = decl.slice(colon + 1).trim();
       const v = raw.replace(/\s*!important\s*$/i, '').trim();
-      if (k && v && !k.startsWith('--')) {
+      if (k && (v || ctx.customOnly) && k.startsWith('--') === !!ctx.customOnly) {
         // Collapsed exactly like a rule block (wave-52 lane L5 F1): a
         // style="" attribute can repeat a property too, css-syntax-3 §2.2
         // ignores the invalid one, and css-cascade-5 §6.1 keeps an important
@@ -7029,20 +7059,23 @@ export function propsForElement(rules, tag, attrs, ancestors = null, pos = null,
     // The bag's KEY order stays first appearance in DOCUMENT order, so the
     // IR property order of every unchanged declaration does not move.
     const merged = {};
-    for (const r of bySpecificity(buckets[''])) assignDeclarations(merged, r.props);
-    assignDeclarations(merged, inlineProps);
-    copyInDocumentOrder(props, merged, [...buckets[''].map((r) => r.props), inlineProps]);
+    const ranked = [...bySpecificity(buckets['']).map((r) => r.props), inlineProps];
+    for (const bag of ranked) assignDeclarations(merged, bag);
+    copyInDocumentOrder(props, merged, [...buckets[''].map((r) => r.props), inlineProps], ranked);
     for (const [m, rs] of Object.entries(buckets)) {
       if (m === '') continue;
       // A pseudo-element bucket ranks by the same §6.1 order (`.a::before`
       // (0,1,1) beats a later `div::before` (0,0,2)); it has no style
       // attribute of its own.
       const mergedPe = {};
-      for (const r of bySpecificity(rs)) assignDeclarations(mergedPe, r.props);
+      const rankedPe = bySpecificity(rs).map((r) => r.props);
+      for (const bag of rankedPe) assignDeclarations(mergedPe, bag);
       pseudo[m] = {};
-      copyInDocumentOrder(pseudo[m], mergedPe, rs.map((r) => r.props));
+      copyInDocumentOrder(pseudo[m], mergedPe, rs.map((r) => r.props), rankedPe);
     }
-    return { props, matchedRules: matchedRules.length, pseudo };
+    ctx.custom?.settle({ props, pseudo }, tag, attrs, chain, pos);
+    if (!ctx.customOnly) dropContentless(pseudo);
+    return { props: joinWhiteSpace(props), matchedRules: matchedRules.length, pseudo };
   }
   // Layered path — css-cascade-5 §6.4.4 sort order, `revert-layer` resolved.
   const layerCount = layerCountOf(rules);
@@ -7065,7 +7098,9 @@ export function propsForElement(rules, tag, attrs, ancestors = null, pos = null,
   }
   // The names an `!important` declaration decided: animations must not write over them (assignSampled).
   const important = Object.keys(props).filter((name) => inlineImportant[name] || buckets[''].some((r) => r.important?.[name]));
-  return { props, matchedRules: matchedRules.length, pseudo, important };
+  ctx.custom?.settle({ props, pseudo }, tag, attrs, chain, pos);
+  if (!ctx.customOnly) dropContentless(pseudo);
+  return { props: joinWhiteSpace(props), matchedRules: matchedRules.length, pseudo, important };
 }
 
 /**
@@ -7168,9 +7203,11 @@ export function propsForBodyRoot(rules) {
   // keeps accumulating exactly as before, which keeps insertion order (and
   // therefore the emitted property order, and therefore the IR bytes) stable
   // for every document that has no conflict.
-  const scoped = { html: {}, body: {} };
+  const scoped = { html: {}, body: {}, star: {} };
   let matchedRules = 0;
-  for (const r of rules) {
+  // wave 60: `*` ranks below `html` and `body` wherever it stands (specificity 0).
+  const star = (r) => /^\*(?::|$)/.test(r.selector.trim());
+  for (const r of [...rules.filter(star), ...rules.filter((r) => !star(r))]) {
     // We treat body / html / * / :root (and combinations like `html, body`)
     // as root-scope. The parser already split comma-lists into one rule per
     // selector, so each `r.selector` is a single selector.
@@ -7260,6 +7297,7 @@ export function propsForBodyRoot(rules) {
     // wave-50 B7: the same declarations, recorded per SCOPE (same assign, so
     // the same validity guard and the same last-write-wins WITHIN a scope).
     assignDeclarations(scoped[rootScopeOf(parsed)], r.props);
+    if (star(r)) assignDeclarations(scoped.star, r.props);
   }
   // wave-50 B7 — re-decide ONLY the keys that <html> and <body> both declare
   // (see the ROOT-SCOPE CONFLICT RESOLUTION banner). Overwriting an existing
@@ -7356,7 +7394,7 @@ export function propsForBodyRoot(rules) {
   // second closed table to maintain and would buy zero corpus bytes today.
   for (const key of Object.keys(scoped.body)) {
     if (scoped.html[key] === undefined) continue;         // no conflict
-    props[key] = CANVAS_BACKGROUND_PROPS.has(key)
+    props[key] = CANVAS_BACKGROUND_PROPS.has(key) || /^inherit$/i.test(scoped.body[key])   // wave 60: <body> asks <html>
       ? scoped.html[key]                                  // canvas background
       : scoped.body[key];                                 // the body box
   }
@@ -7371,10 +7409,12 @@ export function propsForBodyRoot(rules) {
   // reaches every list item through propsForElement — this scope is the
   // only place it does not apply.
   if (pseudo.marker && !isListItemDisplay(props.display)) delete pseudo.marker;
+  settleBoxSizing(props, pseudo, [() => scoped.html['box-sizing']]);
   // wave-56 L6 (U3): `bodyDisplay` is the display <body> ITSELF declares — the
   // merged bag cannot say which of the two elements a `display` came from.
   // wave-58 L1: `scopes` for tableRootWithCellBody, which needs the two apart.
-  return { props, matchedRules, pseudo, bodyDisplay: scoped.body.display, scopes: scoped };
+  dropContentless(pseudo);
+  return { props: joinWhiteSpace(props), matchedRules, pseudo, bodyDisplay: scoped.body.display, scopes: scoped };
 }
 
 /**
@@ -9165,6 +9205,18 @@ export async function resolveFontFaces(rawFaces, baseDir) {
   return out;
 }
 
+/** One `rem` of this page in px, the font size of its root. Only the browser knows a root size that hangs on the window or on calc(). */
+async function rootRemPx(html, css, testAbs, htmlOverride) {
+  const used = /rem\b/i.test(css) || /\sstyle\s*=[^>]*rem\b/i.test(html);
+  if (!used && !/(?:html|:root|\*)[^{}]*\{[^}]*font|<html\b[^>]*\sstyle\s*=[^>]*font/i.test(css + html)) return 16;
+  const { props } = propsForElement(parseCss(css), 'html', documentTagAttrs(html, 'html') ?? {}, [], ROOT_SENTINEL_ANCESTOR.pos, {});
+  const px = rootFontPx(props);
+  if (px !== null) return px;
+  if (!used || process.env.POST_LOAD_EXTRACT !== '1') return 16;
+  const { settleWithChrome } = await import('./chrome-page.mjs');
+  return await settleWithChrome(testAbs, { root: () => parseFloat(getComputedStyle(document.documentElement).fontSize) }, (answers) => answers.root, htmlOverride) ?? 16;
+}
+
 // ── Main extractor ───────────────────────────────────────────────────────────
 //
 // extractFixture(testRel) → { fixture, refFixture }
@@ -9198,32 +9250,14 @@ export async function extractFixture(testRel, opts = {}) {
   const html = opts.htmlOverride ?? await readSource(testAbs);
   // wave-56: a `>` inside a quoted <meta> value must not end the tag — see
   // meta-quoted-gt.mjs (the leaked sentence of caret-color-block-shape-*-001).
-  const cleaned = escapeQuotedGtInMeta(stripComments(html));
+  let cleaned = emptyUnshown(escapeQuotedAngles(stripComments(html)));
 
-  const inlineCss = extractInlineStyle(cleaned);
-  const linkedHrefs = extractLinkedStylesheets(cleaned);
-  // wave-38 lane N4: each sheet's `@import`s resolve against ITS OWN
-  // directory (css-values-4 §4.5) while every downstream url() consumer
-  // resolves against the DOCUMENT's — hence the two dir arguments. Only
-  // provably-matching imports are inlined; see the resolveImports banner.
-  const docDir = dirname(testAbs);
-  let allCss = (await resolveImports(inlineCss, docDir, docDir)).css;
-  for (const href of linkedHrefs) {
-    // Skip http(s) — bucketer should have filtered already.
-    if (/^https?:\/\//i.test(href)) continue;
-    const cssAbs = href.startsWith('/')
-      ? join(WPT_DIR, href.slice(1))
-      : resolve(docDir, href);
-    try {
-      const cssRaw = await readSource(cssAbs);
-      const linked = await resolveImports(stripComments(cssRaw), dirname(cssAbs), docDir);
-      allCss += '\n' + linked.css;
-    } catch {
-      // Missing linked CSS is expected on some WPT tests with optional
-      // resources; we proceed with what we have rather than failing.
-    }
-  }
-  const rules = parseCss(allCss);
+  const quirks = { ...(isQuirks(html) ? { quirks: true } : {}), ...(/\.html?$/i.test(testRel) ? { parsedAsHtml: true } : {}) };   // quirks-mode.mjs, implied-tbody.mjs
+  let allCss = await documentCss(cleaned, testAbs);   // url()s in it resolve against the document
+  const remPx = await rootRemPx(cleaned, allCss, testAbs, opts.htmlOverride); // wave 60: root-rem.mjs
+  if (remPx !== 16) { quirks.rootPx = remPx; allCss = remInSheet(allCss, remPx); cleaned = remInAttributes(cleaned, remPx); }
+  cleaned = foldWordBreaks(cleaned, allCss); // wave 60: <wbr>
+  let rules = parseCss(allCss);
   // wave-13 KEYFRAMES-SAMPLER: @keyframes blocks are invisible to parseCss
   // (it skips @-rules by design) — collect them in a separate pass over the
   // same comment-stripped sheet so buildComponents can statically sample
@@ -9251,7 +9285,24 @@ export async function extractFixture(testRel, opts = {}) {
 
   // wave-13: pass the keyframes map so the sampler can run (5th arg; the
   // 4th stays the ctx default — buildComponents harvests :defined itself).
-  const built = buildComponents(cleaned, rules, stem, null, keyframes);
+  let built = buildComponents(cleaned, rules, stem, { css: allCss, ...quirks }, keyframes);
+  // wave 60: what the reader could not decide by itself is put to Chrome, and the page is read again with the answers.
+  const containers = rules.some((r) => r.blocks);
+  const inBrowser = process.env.POST_LOAD_EXTRACT === '1';
+  const anchors = inBrowser && placesByAnchor(cleaned + allCss) && !isScripted(html)
+    && !await (await import('./post-load-extract.mjs')).shouldPostLoadExtractFor(testRel);   // that pass places them itself
+  const units = usesContainerUnits(cleaned + allCss);
+  if (inBrowser && (containers || anchors || units || chrome.hasOpenQuestions())) {
+    const { settleWithChrome } = await import('./chrome-page.mjs');
+    const ask = { ...(stylesWbr(allCss) ? {} : { words: inPageFoldWordBreaks }), ...(containers ? { containers: inPageContainerPlaces } : {}), ...(anchors ? { anchored: inPageAnchoredBoxes } : {}),
+      ...(units ? { units: inPageContainerUnits } : {}) };
+    built = await settleWithChrome(testAbs, ask, (answers) => {
+      rules = parseCss(allCss);
+      return buildComponents(cleaned, rules, stem, { css: allCss, ...quirks,
+        containerPlaces: answers.containers?.map((list) => new Set(list)), anchored: new Map(answers.anchored), units: new Map(answers.units) }, keyframes);
+    }, opts.htmlOverride);
+  }
+  chrome.forgetQuestions();
 
   // wave-37 lane W8: THE COUNTER TREE BAKE, a strict PRE-PASS to the
   // generated-content bake below. It rewrites `counter()` / `counters()`
@@ -9340,35 +9391,15 @@ export async function extractFixture(testRel, opts = {}) {
   let refFixture = null;
   try {
     const refHtml = await readSource(refAbs);
-    const refCleaned = escapeQuotedGtInMeta(stripComments(refHtml)); // wave-56: as the test half
-    const refInline = extractInlineStyle(refCleaned);
-    const refLinks  = extractLinkedStylesheets(refCleaned);
-    // wave-38 lane N4: the ref half of the @import resolution, resolved
-    // against the REF file's dir. Symmetric with the keyframes / @font-face
-    // passes below for the same reason — a test/ref pair must stay
-    // comparable, and several corpus refs import the same support sheet
-    // their test does.
-    const refDir = dirname(refAbs);
-    let refCss = (await resolveImports(refInline, refDir, refDir)).css;
-    for (const href of refLinks) {
-      if (/^https?:\/\//i.test(href)) continue;
-      const cssAbs = href.startsWith('/')
-        ? join(WPT_DIR, href.slice(1))
-        : resolve(refDir, href);
-      try {
-        const linkedRef = await resolveImports(
-          stripComments(await readSource(cssAbs)), dirname(cssAbs), refDir,
-        );
-        refCss += '\n' + linkedRef.css;
-      } catch { /* tolerate missing */ }
-    }
+    const refCleaned = emptyUnshown(escapeQuotedAngles(stripComments(refHtml))); // wave-56: as the test half
+    const refCss = await documentCss(refCleaned, refAbs);
     const refRules = parseCss(refCss);
     // wave-13: refs get the same sampler over THEIR stylesheet (refs of the
     // time-stable family are static paint, so this is normally a no-op —
     // but symmetric handling keeps the test/ref pair comparable if a ref
     // ever animates).
     const refKeyframes = parseKeyframes(refCss);
-    const refBuilt = buildComponents(refCleaned, refRules, `${stem}__ref`, null, refKeyframes);
+    const refBuilt = buildComponents(foldWordBreaks(refCleaned, refCss), refRules, `${stem}__ref`, { css: refCss, ...(isQuirks(refHtml) ? { quirks: true } : {}) }, refKeyframes);
     // wave-34 lane F2: the ref half of the @font-face scan, resolved against
     // the REF file's dir. Symmetric with the keyframes sampler above for the
     // same reason — the ref is normally a static page with no webfont, but a
@@ -9399,10 +9430,14 @@ export async function extractFixture(testRel, opts = {}) {
   // consume (schema/spec/05-versioning.md: unknown envelope keys are an
   // error, so a diagnostic must not ride in the document). post-load-extract
   // reads it to widen its activation gate; see shouldPostLoadExtract.
+  const scripted = isScripted(html);
+  const ink = inkNeedsBrowser(fixture.components);
+  const livePass = scripted || ink ? null : livePassNames(missedRules(rules, false)); // wave 60: live-pass-scope.mjs
   return {
     fixture, refFixture, refRel, section, stem,
     // wave-58: a `color` worked out from currentcolor is a gap of the same kind.
-    unsupportedRules: countUnsupportedRules(rules) + (inkNeedsBrowser(fixture.components) ? 1 : 0),
+    unsupportedRules: livePass?.size === 0 && !hasTextlessPart(fixture.components) ? 0 : countUnsupportedRules(rules) + (ink ? 1 : 0),
+    livePass,
   };
 }
 
@@ -9754,7 +9789,7 @@ export function mintDocumentDirection(root, documentDir) {
 /** Read a `lang` attribute value off an attrs bag, or null when absent. */
 function langAttrOf(attrs) {
   if (!attrs || typeof attrs !== 'object') return null;
-  // The walkers lowercase attribute NAMES (parseAttrsFromTagOpen), so one
+  // The walkers lowercase attribute NAMES (attributesOf), so one
   // key lookup covers `lang`, `LANG` and `Lang`.
   const raw = attrs.lang;
   return typeof raw === 'string' ? raw.trim() : null;
@@ -10460,13 +10495,18 @@ export function rootInheritedBakeProps(rootProps, childProps, childTag = undefin
   for (const prop of ROOT_INHERITED_TRIGGER_PROPS) {
     const value = effectiveRoot[prop];
     if (value === undefined) continue;            // root never declared it
+    // `a { color: inherit }` asks for this very value (css-cascade-5 §7.3.2, §7.3.3); the root is no parent of it here.
+    if (/^(?:inherit|unset)$/i.test(String(childProps[prop] ?? '').trim())) { out[prop] = value; continue; }
     if (childProps[prop] !== undefined) continue; // guard 1: own longhand
     if (browserSheetDecides(childTag, prop)) continue; // `<pre>` keeps its white space
     // guard 2: a shorthand the child declares already covers this longhand.
     const covers = INHERITED_COVERING_SHORTHANDS[prop] ?? [];
-    if (covers.some((sh) => childProps[sh] !== undefined)) continue;
+    const by = covers.filter((sh) => childProps[sh] !== undefined);
+    if (by.length && by.every((sh) => /^(?:inherit|unset)$/i.test(String(childProps[sh]).trim()))) { out[prop] = value; continue; }   // `button { font: inherit }`
+    if (by.length) continue;
     if (!ALL_SHORTHAND_EXEMPT.has(prop) && childProps.all !== undefined) continue;
-    out[prop] = value;
+    const said = browserSheetSays(childTag, prop, value, childProps, effectiveRoot);   // wave 60: a heading, a button …
+    if (said !== null) out[prop] = said;
   }
   return Object.keys(out).length > 0 ? out : null;
 }
@@ -10567,90 +10607,62 @@ const UA_HR_PROPS = {
   // x 16–373 of a 390px canvas, exactly the 16px-inset content box.
 };
 
-// Per-key author guards. A key is baked ONLY when the element's own
-// declaration bag names none of its guards — same contract as UA_LINK_GUARDS
-// above ("author declarations that mean the UA default is not the used value
-// here"), because these are UA-ORIGIN declarations and any author declaration
-// beats them (css-cascade-5 §6.2 origin order).
-const UA_HR_GUARDS = {
-  display: ['display'],
-  // A declared block size (or either clamp) replaces the 0 used height.
-  height: ['height', 'block-size', 'min-height', 'max-height', 'min-block-size', 'max-block-size'],
-  // box-sizing exists here only to make the UA 0-height inflate by the
-  // border band: if the author gave the box a height of its own, or named
-  // box-sizing, the inflation is not ours to invent.
-  'box-sizing': ['box-sizing', 'height', 'block-size'],
-  // Each side's width: the side longhand, its logical twin, the
-  // per-side/axis shorthands, and the two whole-box shorthands.
-  'border-top-width': ['border', 'border-width', 'border-top', 'border-top-width',
-    'border-block', 'border-block-start', 'border-block-width', 'border-block-start-width'],
-  'border-right-width': ['border', 'border-width', 'border-right', 'border-right-width',
-    'border-inline', 'border-inline-end', 'border-inline-width', 'border-inline-end-width'],
-  'border-bottom-width': ['border', 'border-width', 'border-bottom', 'border-bottom-width',
-    'border-block', 'border-block-end', 'border-block-width', 'border-block-end-width'],
-  'border-left-width': ['border', 'border-width', 'border-left', 'border-left-width',
-    'border-inline', 'border-inline-start', 'border-inline-width', 'border-inline-start-width'],
-  // Style/colour are whole-box in the UA rule, so ANY author border
-  // declaration that could name them declines the bake wholesale — a
-  // half-author half-UA border is the "silent fallthrough" this campaign
-  // forbids, not an approximation.
-  'border-style': ['border', 'border-style', 'border-top-style', 'border-right-style',
-    'border-bottom-style', 'border-left-style', 'border-top', 'border-right',
-    'border-bottom', 'border-left', 'border-block', 'border-inline'],
-  'border-color': ['border', 'border-color', 'border-top-color', 'border-right-color',
-    'border-bottom-color', 'border-left-color', 'border-top', 'border-right',
-    'border-bottom', 'border-left', 'border-block', 'border-inline'],
-  'margin-top': ['margin', 'margin-top', 'margin-block', 'margin-block-start'],
-  'margin-bottom': ['margin', 'margin-bottom', 'margin-block', 'margin-block-end'],
-  overflow: ['overflow', 'overflow-x', 'overflow-y', 'overflow-block', 'overflow-inline'],
-};
-
 // The LOUD marker (same role as UA_LINK_REASON): a component wearing it
 // carries declarations its source element never wrote, so a residual against
 // a ref is OUR UA model, not a renderer divergence.
 const UA_HR_REASON = 'ua-hr-separator-baked';
-// …and the marker for the DECLINED case, so the bail is never silent (the
-// campaign's no-silent-fallthrough rule). A component wearing this one is an
-// <hr> the author re-declared: it keeps its author bag byte-for-byte AND it
-// is missing the UA margins/overflow that the browser would still apply —
-// a STATED modelling gap, not an approximation. Named residual: an author
-// who declares only `margin: 0` on hr loses the UA border too; no corpus
-// test does that today (the census below is exhaustive for the gate set).
-const UA_HR_DECLINED_REASON = 'ua-hr-separator-declined';
+
+/** Sizes that take the place of the 0 used height, by any of their names. */
+const HR_HEIGHTS = ['height', 'block-size', 'min-height', 'max-height', 'min-block-size', 'max-block-size'];
 
 /**
- * UA-origin declarations for an <hr>, or null for anything else / for an
- * <hr> whose author bag has already redefined part of the separator box.
+ * UA-origin declarations for an <hr>, or null for anything else.
  *
- * ATOMIC BY DESIGN. The UA rule is one box: a 1px inset frame, a 0 content
- * height, and the 0.5em block margins that space it from its neighbours.
- * Baking a SUBSET of that produces a box that is neither the author's nor the
- * browser's — e.g. UA margins moving an author-sized 100px block that carries
- * no UA rule at all — so any author declaration on any key declines the whole
- * bake. MEASURED consequence on the gate corpus (the exhaustive `<hr>` census
- * over the 1435 wave49-final tests: gradient-hue-direction,
- * active-selection-057, direction-upright-001, direction-upright-002):
- * active-selection-057 declares `height: 100px` and `border: none 0px` on its
- * <hr>, so it declines and stays BYTE-IDENTICAL — which matters, because it
- * is the only one of the four that PASSES today (wave49-final
- * css-pseudo/active-selection-057 web P 1.0000 · ios P 0.9994 · android
- * P 0.9986). The other three declare nothing the guards name (two declare
- * only `clear: both`) and take the full bake.
+ * Each of them stands for itself, below every author declaration (css-cascade-5
+ * §6.2): `hr { margin: 12px 0 }` moves the line, `hr { border: 0; height: 1px;
+ * background: #ddd }` replaces it. Until wave 60 one declaration of the author
+ * — `*, *::before { box-sizing: border-box }` was enough — declined them all,
+ * and the line was not drawn.
  *
  * @param tag   lowercased element tag.
  * @param props the element's own (author) declaration bag, post-cascade.
- * @returns `{ props }` to fold OVER the bag, `{ declined: true }` when an
- *          author declaration took the box over, or null for a non-<hr>.
+ * @param attrs its attributes: color=, size=, width=, noshade (ruleHints).
+ * @param fontPx its font size, for the margin of 0.5em.
+ * @returns `{ props, sheet }`: the whole bag, browser first, and which part is the browser's.
  */
-export function uaHrProps(tag, props) {
+export function uaHrProps(tag, props = {}, attrs = null, fontPx = 16) {
   // Only the separator element has this UA rule.
   if (tag !== 'hr') return null;
-  // Author-wins, atomically (banner): ANY guard on ANY key declines the box.
-  for (const guards of Object.values(UA_HR_GUARDS)) {
-    if (guards.some((g) => props?.[g] !== undefined)) return { declined: true };
+  const own = Object.keys(props);
+  const flowName = /-(?:block|inline)(?:-|$)/;
+  const said = (name) => own.some((o) => longhands(o).includes(name));
+  const sheet = {};
+  const margin = `${fontPx / 2}px`;
+  // A line the author draws himself has the element's colour, which is grey (HTML §15.3.12); #eee is the inset one's.
+  const drawn = own.some((o) => longhands(o).some((n) => /^border-.*-style$/.test(n))) ? { 'border-color': 'gray', color: 'gray' } : {};
+  for (const [name, value] of Object.entries({ ...UA_HR_PROPS, 'margin-top': margin, 'margin-bottom': margin, ...drawn, ...ruleHints(attrs) })) {
+    const parts = longhands(name).filter((part) => !flowName.test(part));
+    const left = parts.filter((part) => !said(part));
+    // A shorthand of ours over a longhand of the author's: only the other sides are the browser's.
+    if (left.length === parts.length) sheet[name] = value;
+    else for (const part of left) sheet[part] = value;
   }
-  // A fresh copy per call — the caller Object.assigns it into a live bag.
-  return { props: { ...UA_HR_PROPS } };
+  // The sheet's 0 px height and the content box that goes with it (see the table) leave together.
+  if (own.some((o) => HR_HEIGHTS.includes(o))) { delete sheet.height; delete sheet['box-sizing']; }
+  // `margin-inline: auto` shows only beside a width.
+  if (own.some((o) => /^(?:max-)?(?:width|inline-size)$/.test(o))) for (const side of ['margin-left', 'margin-right']) if (!said(side)) sheet[side] = 'auto';
+  // A border box 0 px high still has its border around it. On the wire that is a content box of the same height.
+  const boxed = sheet.height !== undefined && props['box-sizing'] !== undefined ? { ...props, 'box-sizing': 'content-box' } : props;
+  // … and as large as it was: a width or a height in px loses its two borders.
+  if (boxed !== props && /^border-box$/i.test(String(props['box-sizing']).trim())) {
+    for (const [size, sides] of [['width', ['left', 'right']], ['height', ['top', 'bottom']]]) {
+      const borders = sides.map((s) => (said(`border-${s}-width`) ? NaN : parseFloat(sheet[`border-${s}-width`]))).reduce((x, y) => x + y);
+      for (const bag of [sheet, boxed]) if (/^[\d.]+px$/.test(bag[size] ?? '') && borders > 0) bag[size] = `${Math.max(0, parseFloat(bag[size]) - borders)}px`;
+    }
+  }
+  // In front of the author's only where the two meet: the order says who wins.
+  const meet = own.some((o) => Object.keys(sheet).some((n) => overlap(o, n)));
+  return { sheet, props: meet ? { ...sheet, ...boxed } : { ...boxed, ...sheet } };
 }
 
 
@@ -10737,6 +10749,10 @@ export function selectorCouldTargetLink(selector) {
   return UA_LINK_STATE_PSEUDO_RX.test(sel) || UA_LINK_BARE_A_RX.test(sel);
 }
 
+/** wave 60: `a:hover { color: red }` and `a:visited { … }` say nothing about a link to somewhere else that nobody has
+ *  touched, and took the blue of every link away. A link to the page itself (`href=""`) has been visited. */
+const OTHER_STATE = /:(?:hover|active|focus|focus-visible|focus-within|visited)(?![\w-])(?![^(]*\))/i;
+
 /**
  * wave-30 fix-T1: the UA link properties this stylesheet forbids us to bake.
  *
@@ -10774,16 +10790,18 @@ export function selectorCouldTargetLink(selector) {
  * resolved a selector we could not parse, and the 50 colour cases it repairs
  * were each a guaranteed-wrong pixel.
  */
-export function uaLinkSuppressedProps(rules) {
+export function uaLinkSuppressedProps(rules, href = '') {
   const out = new Set();
   for (const r of rules ?? []) {
     // The SAME droppedness test countUnsupportedRules uses — one definition
     // of "the matcher never applies this rule", so the two can never drift.
     const chain = splitSelectorChain(r.selector);
     const dropped = !chain || chain.compounds.length === 0
-      || chain.compounds.some((c) => parseCompound(c).unsupported);
+      || chain.compounds.some((c) => parseCompound(c).unsupported)
+      || (!href && /:link(?![\w-])/i.test(r.selector));   // wave 60: matched, but not by a visited link
     if (!dropped) continue;
     if (!selectorCouldTargetLink(r.selector)) continue;
+    if (href && OTHER_STATE.test(r.selector)) continue;
     // Per-property, matching the per-property cascade: a dropped
     // `a:link { color: red }` must not stop the UA underline from baking.
     for (const [key, spellings] of Object.entries(UA_LINK_GUARDS)) {
@@ -10803,7 +10821,7 @@ export function uaLinkSuppressedProps(rules) {
  * the resolved bag can never reveal. Exported so the unit tests can pin the
  * fill, the guards and the suppression.
  */
-export function uaLinkProps(tag, attrs, props, suppressed = null) {
+export function uaLinkProps(tag, attrs, props, suppressed = null, bodyAttrs = null) {
   // Hyperlink identity per HTML §4.6.1 / Selectors-4 §11.1 — an <a> with an
   // href attribute, whatever its value (`href=""` is still a hyperlink).
   if (tag !== 'a' || attrs?.href === undefined) return null;
@@ -10827,7 +10845,7 @@ export function uaLinkProps(tag, attrs, props, suppressed = null) {
     if (UA_LINK_GUARDS[key].some((g) => props?.[g] !== undefined)) continue;
     // …and skip any the sheet decides through a rule we could not parse.
     if (suppressed?.has(key)) continue;
-    out[key] = value;
+    out[key] = (key === 'color' && legacyColour(bodyAttrs?.link)) || value;   // <body link=…> (HTML §15.3.1)
   }
   return Object.keys(out).length > 0 ? out : null;
 }
@@ -10886,9 +10904,8 @@ export function uaLinkProps(tag, attrs, props, suppressed = null) {
 //     per-group internal borders. Modelling half of that would make those
 //     tests WORSE, so a table carrying either attribute declines the WHOLE
 //     bake and is marked with the unmodelled reason below.
-//   - `bordercolor=` turns outset/inset into SOLID in that colour. Zero
-//     corpus occurrences, so it is not modelled; a table carrying it takes
-//     the same decline path as rules/frame.
+//   - `bordercolor=` turns outset/inset into SOLID in that colour, on the
+//     table and on its cells (HTML §15.3.8; modelled since wave 60).
 //   - the UA `border-spacing: 2px` DEFAULT is not emitted, only the
 //     `cellspacing` override. On web the browser supplies it (the universal
 //     reset touches margin/padding/box-sizing only), so emitting it would be
@@ -10908,15 +10925,15 @@ export function uaLinkProps(tag, attrs, props, suppressed = null) {
  *  and/or border-spacing). Provenance only — the fixture is MORE faithful. */
 const HTML_TABLE_PRESENTATION_REASON = 'html-table-presentation-baked';
 /** The table carries a presentational attribute this module does not model
- *  (`rules` / `frame` / `bordercolor`), so NOTHING was baked for it or its
+ *  (`rules` / `frame`), so NOTHING was baked for it or its
  *  cells. The loud half of the scope cut above. */
 const HTML_TABLE_PRESENTATION_UNMODELLED_REASON = 'html-table-presentation-unmodelled';
 export { HTML_TABLE_PRESENTATION_REASON, HTML_TABLE_PRESENTATION_UNMODELLED_REASON };
 
 /** Attributes whose table-level effect (border-collapse / border-style:hidden
- *  / per-group rules / solid recolouring) this module does not model. Their
+ *  / per-group rules) this module does not model. Their
  *  presence disables the bake for the whole table subtree. */
-const TABLE_UNMODELLED_ATTRS = ['rules', 'frame', 'bordercolor'];
+const TABLE_UNMODELLED_ATTRS = ['rules', 'frame'];
 
 /** Blink clamps a presentational border width at the LayoutUnit ceiling —
  *  `border="2026722966"` (css-tables/html-to-css-mapping-2) computes to
@@ -11034,7 +11051,7 @@ export function nearestTableAncestor(ancestors) {
  *                            rules + inline style) — the cascade guard
  * @returns {{props: object, unmodelled: boolean}|null}
  *          `props` are the declarations to assign; `unmodelled` is true when
- *          an owning table carries rules/frame/bordercolor and the bake
+ *          an owning table carries rules/frame and the bake
  *          declined (in which case `props` is empty).
  */
 export function htmlTablePresentationProps(tag, attrs, ancestors, props) {
@@ -11061,10 +11078,12 @@ export function htmlTablePresentationProps(tag, attrs, ancestors, props) {
   // said — that asymmetry is in the spec's own rule text.
   if (borderPx > 0 && !TABLE_BORDER_GUARDS.some((g) => props?.[g] !== undefined)) {
     const width = isCell ? 1 : borderPx;
-    const style = isCell ? 'inset' : 'outset';
+    const colour = legacyColour(table.attrs?.bordercolor);
+    const style = colour ? 'solid' : isCell ? 'inset' : 'outset';
     for (const side of TABLE_BORDER_SIDES) {
       out[`border-${side}-width`] = `${width}px`;
       out[`border-${side}-style`] = style;
+      if (colour && !['border-color', `border-${side}-color`].some((g) => props?.[g] !== undefined)) out[`border-${side}-color`] = colour;
     }
   }
   // ── the cellpadding half (cells only) ─────────────────────────────────
@@ -11170,7 +11189,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // The ctx is empty `{}` when neither a caller-provided one nor any
   // <script> registration exists, which is the byte-identical-fixture
   // path for the existing visual-test corpus.
-  const baseCtx = ctx ?? { definedTags: collectDefinedTags(cleaned) };
+  const baseCtx = { definedTags: collectDefinedTags(cleaned), ...ctx };
   // The document-element directionality rung for `:dir()` (see
   // resolveDirectionality rung 2b): `<html dir>` / `<body dir>` are real
   // ancestors of every component, but the walker's chain starts INSIDE body,
@@ -11193,18 +11212,25 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // tag, null when absent/attribute-less (the frozen empty sentinel stays).
   // Caller-supplied wins (unit-test injection), copy-not-mutate — the exact
   // shape of the dir and lang rungs above.
-  const effectiveCtx = withDocLang.bodyAttrs !== undefined ? withDocLang
+  const withBody = withDocLang.bodyAttrs !== undefined ? withDocLang
     : { ...withDocLang, bodyAttrs: documentBodyAttrs(cleaned) };
+  // wave 60: `html.dark .card` needs the attributes of <html> as well, and var() needs both elements.
+  const htmlAttrs = documentTagAttrs(cleaned, 'html');
+  const custom = customPropertyScope(cleaned, withBody.css ?? '', { parseCss, cascade: propsForElement }, {
+    html: { ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} },
+    body: { ...BODY_SENTINEL_ANCESTOR, attrs: withBody.bodyAttrs ?? {} },
+  });
+  const effectiveCtx = { ...withBody, ...(htmlAttrs ? { htmlAttrs } : {}), ...(custom ? { custom } : {}) };
   // wave-12 EXTRACTOR-INLINE: merge context for pure-inline run merging.
   // styledTags guards the merge — any tag a rule directly targets keeps
   // its child-component path so the declarations under test survive (see
   // collectStyledTags). Merging is ALWAYS on in production extraction;
   // only legacy direct calls to the walkers (unit tests) run without it.
-  const mergeCtx = { styledTags: collectStyledTags(rules) };
+  const mergeCtx = { styledTags: collectStyledTags(rules), ...(effectiveCtx.quirks ? { quirks: true } : {}) };
 
   // wave-30 fix-T1: computed ONCE per sheet (it is a fact about the rule
   // list, not about any element) and handed to every uaLinkProps call below.
-  const uaLinkSuppressed = uaLinkSuppressedProps(rules);
+  const uaLinkSuppressed = { self: uaLinkSuppressedProps(rules), other: uaLinkSuppressedProps(rules, 'x') };
 
   // wave-36 THE WIDGET-APPEARANCE BAKE: the recognised generated script's
   // mutated element set, expressed as synthetic marker RULES so the real
@@ -11231,10 +11257,19 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // The root bag itself is never rewritten by either path — the composed
   // canvases read background/padding straight off it.
   // Wave 57 (lane L5, U1): a style attribute on <html> or <body> joins them.
-  const root = propsForBodyRoot(withRootInlineStyles(rules, [
-    ['html', documentTagAttrs(cleaned, 'html')],
+  const bodyHints = presentationalHints('body', effectiveCtx.bodyAttrs);
+  const rootRules = withRootInlineStyles(bodyHints ? [{ selector: 'body', props: bodyHints }, ...rules] : rules, [
+    ['html', htmlAttrs],
     ['body', effectiveCtx.bodyAttrs],
-  ], parseCss));
+  ], parseCss);
+  const allRootRules = withRootClassRules(rootRules, (selector, scope) => (scope === 'html'
+    ? selectorMatchesPseudoElement(selector, 'html', htmlAttrs ?? {}, [], ROOT_SENTINEL_ANCESTOR.pos, effectiveCtx)
+    : selectorMatchesPseudoElement(selector, 'body', effectiveCtx.bodyAttrs ?? {},
+      [{ ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} }], BODY_SENTINEL_ANCESTOR.pos, effectiveCtx)),
+  ruleSpecificity, compareSpecificity);
+  const root = propsForBodyRoot(custom ? custom.settleRootRules(allRootRules) : allRootRules);
+  if (effectiveCtx.rootPx) settleBodyFont(root.props, propsForElement(rules, 'body', effectiveCtx.bodyAttrs ?? {}, // wave 60: root-rem.mjs
+    [{ ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} }], BODY_SENTINEL_ANCESTOR.pos, effectiveCtx).props, effectiveCtx.rootPx);
 
   // wave-39 lane A5 — THE dir-ATTRIBUTE BODY ROOT. `<body dir=rtl>` /
   // `<html dir=rtl>` is HTML §15.3.4's presentational hint for `direction`,
@@ -11271,6 +11306,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     propsForElement(rules, tag, attrs, ancestors, pos, effectiveCtx);
 
   mergeCtx.resolveWhiteSpace = (tag, attrs, ancestors, pos) => {
+    if (tag === 'textarea') return 'pre-wrap';   // the browser's own (HTML §15.5.16): its lines are the user's
     // The element's own cascaded value wins (inline style already merged
     // last inside propsForElement, matching the cascade).
     const own = propsForElement(rules, tag, attrs, ancestors, pos, effectiveCtx)
@@ -11399,7 +11435,8 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   let bodyCmp = components[`${idPrefix}__body`];
   // wave-58 L1 (U3): a table <html> keeps the body-root; its cell <body> follows as
   // a box of its own and is what the children nest in, whatever its size.
-  const tableRoot = bodyCmp === undefined ? null : tableRootWithCellBody(root);
+  const paper = bodyCmp === undefined ? null : paperBody(root, MQ_VIEWPORT_HEIGHT_PX); // wave 60 (body-box.mjs)
+  const tableRoot = paper ? { table: paper.canvas, cell: paper.box } : bodyCmp === undefined ? null : tableRootWithCellBody(root);
   if (tableRoot) {
     bodyCmp.properties = tableRoot.table;
     // The two are siblings on the wire, so what the cell inherits is copied, as for any other child below.
@@ -11466,6 +11503,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       // placeholder decision, the br sizing and the UA bakes all still see
       // the element's REAL declarations, never a handed-down one), and only
       // for keys the child does not already speak for.
+      settleTopFont(cmp.properties, root.props); // wave 60: root-rem.mjs
       if (bakeRootInherited) {
         const baked = rootInheritedBakeProps(root.props, cmp.properties, cmp._tag);
         if (baked) {
@@ -11543,7 +11581,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // in swarm-001 without unbounded blow-up. wave-12: the mergeCtx switches
   // on pure-inline run merging (see extractBodyTreeNested's doc comment).
   const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, mergeCtx);
-  // A page deeper than the limit still loses content, so the extract log names it.
+  // A page deeper than the limit still loses content, so the extract log and the fixture name it.
   const depthNote = cutNote(tree, idPrefix);
   if (depthNote) console.warn(depthNote);
 
@@ -11598,10 +11636,21 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     return [...chain.reverse(), { tag: 'body', bag: rootPropsWithFontShorthand(root.props) }];
   }
 
+  const documentKeyframes = keyframes;
+  const namesScheme = /color-scheme\s*:/i.test(cleaned + (ctx?.css ?? ''));
   function buildNode(node, id, lineCtx = null) {
-    const { props, matchedRules, pseudo, important } = propsForElement(
+    const { props: cascaded, matchedRules, pseudo, important } = propsForElement(
       rules, node.tag, node.attrs, node.ancestors, node.pos ?? null, effectiveCtx,
     );
+    // wave 60: the ancestors' own declarations, nearest first, read only when asked for.
+    const above = [
+      ...(node.ancestors ?? []).map((a, i) => () => ({ tag: a.tag, attrs: a.attrs,
+        props: propsForElement(rules, a.tag, a.attrs, node.ancestors.slice(0, i), a.pos ?? null, effectiveCtx).props })).reverse(),
+      () => ({ tag: 'body', props: root.props }),
+    ];
+    if (effectiveCtx.units?.size) settleContainerUnits(cascaded, pseudo, effectiveCtx.units, placeOf(node.ancestors, node.pos)); // wave 60: 50cqw
+    settleBoxSizing(cascaded, pseudo, above.map((one) => () => one().props['box-sizing']));
+    const props = resetByFontShorthand(cascaded, node.tag, above);
     // wave-22 EX2 B-RC4a: fold a collapsed inline chain's declarations into
     // the flat bag FIRST, so every downstream step (sibling-index baking,
     // keyframe sampling, the lossy scan, the line-context rules) sees the
@@ -11628,8 +11677,9 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // attr() / keyframe passes and the lossy scan, so every later step sees
     // the final bag. uaLinkProps has already applied the author-wins guards,
     // so this assign can never overwrite a declaration.
-    const uaLink = uaLinkProps(node.tag, node.attrs, props, uaLinkSuppressed);
+    const uaLink = uaLinkProps(node.tag, node.attrs, props, uaLinkSuppressed[node.attrs?.href ? 'other' : 'self'], effectiveCtx.bodyAttrs);
     if (uaLink) Object.assign(props, uaLink);
+    Object.assign(props, clearedBackground(node.tag, props));   // wave 60
     // wave-50 B7: the UA <hr> separator box (HTML Rendering §15.3.11 — see the
     // UA_HR_PROPS banner). Folded in the SAME slot and for the same reason as
     // the link bake above: every later pass (sibling-index, attr(), keyframe
@@ -11638,9 +11688,13 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // this assign can never overwrite a declaration — and because it leaves
     // `props` non-empty, a rule-less <hr> can no longer reach the placeholder
     // branch below, which is the whole repair.
-    const uaHr = uaHrProps(node.tag, props);
-    if (uaHr?.props) Object.assign(props, uaHr.props);
+    const uaHr = node.tag === 'hr' ? uaHrProps(node.tag, props, node.attrs, fontPxAt(props, above)) : null;
+    if (uaHr) {
+      for (const name of Object.keys(props)) delete props[name];   // the browser's own stand in front of the author's
+      Object.assign(props, uaHr.props);
+    }
     // wave 58 (L17): the browser's bold and centred header cell (ua-header-cell.mjs).
+    Object.assign(props, uaAbbreviationProps(node.tag, node.attrs, props)); // wave 60: the dotted line
     if (node.tag === 'th') Object.assign(props, uaHeaderCellProps(node.tag, props, boxChain(node.ancestors).map((b) => b.bag)));
     // wave-36 M6: HTML §15.3.3 table presentational attributes (see the
     // htmlTablePresentationProps banner). Folded in the SAME slot and for
@@ -11651,6 +11705,14 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       node.tag, node.attrs, node.ancestors, props,
     );
     if (tablePres) Object.assign(props, tablePres.props);
+    settleDarkColours(props, above, namesScheme); // wave 60: Canvas in a dark box (dark-scheme.mjs)
+    centreBlock(props, node.tag, above); // wave 60: a sized block in <center> (legacy-centre.mjs)
+    if (effectiveCtx.anchored?.size) placeAnchoredBox(props, effectiveCtx.anchored.get(placeOf(node.ancestors, node.pos))); // wave 60
+    // wave 60: var() in a keyframe reads this element's values (custom-properties.mjs).
+    const keyframes = custom && props.animation + props['animation-name'] !== 'undefinedundefined'
+      ? custom.settleKeyframes(documentKeyframes, node.tag, node.attrs, [
+        { ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} }, { ...BODY_SENTINEL_ANCESTOR, attrs: effectiveCtx.bodyAttrs ?? {} }, ...(node.ancestors ?? [])], node.pos ?? null)
+      : documentKeyframes;
     // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake) — same slot, same
     // reason as the three bakes above: the resolved bag is complete (matched
     // rules + inline style + the UA folds), so the element's own
@@ -11724,13 +11786,11 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // component wearing it paints a border/margin geometry its source element
     // never declared (UA_HR_PROPS, derived from the frozen ref pixels), so a
     // residual on an <hr> row is OUR UA model and must be read as such.
-    if (uaHr?.props) reasons.push(UA_HR_REASON);
-    // …and the declined half of the same channel (see UA_HR_DECLINED_REASON).
-    if (uaHr?.declined) reasons.push(UA_HR_DECLINED_REASON);
+    if (Object.keys(uaHr?.sheet ?? {}).length) reasons.push(UA_HR_REASON);
     // wave-36 M6 — the two LOUD halves of the table presentational bake.
     // 'baked' is provenance (a 1px cell rule in this fixture came from the
     // markup's `border=`, not from a stylesheet); 'unmodelled' is the scope
-    // cut speaking for itself — this table carries rules/frame/bordercolor
+    // cut speaking for itself — this table carries rules/frame
     // and therefore ships with NO presentational geometry at all, so a
     // border-model divergence against the ref is ours and is stated.
     if (tablePres?.unmodelled) reasons.push(HTML_TABLE_PRESENTATION_UNMODELLED_REASON);
@@ -11835,6 +11895,11 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
                && !(node.children && node.children.length > 0)
                && !NON_BOX_GENERATING_TAGS.has(node.tag)
                && !LIST_ITEM_TAGS.has(node.tag)
+               // wave 60: an empty element without a rule is what it is in the browser: a block 0 px high, or nothing on a
+               // line. Only a page that holds nothing else keeps a placeholder, so that there is a picture. (A vector
+               // image often states no size of its own, which the iPhone runtime cannot draw, so it keeps its box too.)
+               && ((tree.length === 1 && node === tree[0] && !(root.matchedRules > 0) && !leading.text && bodyRuns.length === 0)
+                   || (node.tag === 'img' && /\.svg(?:[?#]|$)/i.test(node.attrs?.src ?? '')))
                && node.tag !== 'p' // an empty paragraph is an empty block, 0 px high (wave 58 L17)
                && !(INTRINSIC_WIDGET_TAGS.has(node.tag)
                     && !(node.attrs && FOREIGN_NS_MARKER_ATTR in node.attrs))) {
@@ -12047,6 +12112,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // renderers can address it individually for screenshot capture /
     // dashboard linking; top-level components don't repeat the id —
     // the components-map key IS their id.
+    if (node.runs && !node.children?.length) cmp._runs = [...node.runs]; // wave 60: one piece, until phrase-pieces.mjs splits it
     if (node.children && node.children.length > 0) {
       // Children stored as `{id1: {...}, id2: {...}}` map (NOT array),
       // matching the Kotlin parser at `converter/src/main/kotlin/app/parsing/css/CssParsing.kt:96`
@@ -12072,7 +12138,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
           .filter((entry) => entry.childIndex !== undefined || !tableDupText)
           .map((entry) => (
             entry.childIndex === undefined
-              ? { text: entry.text }
+              ? passPiece(entry, { text: entry.text })
               : { child: `${id}__${entry.childIndex}` }
           ));
       }
@@ -12156,9 +12222,11 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     }
   });
 
+  breakInNowrap(components, root.props['white-space']);   // wave 60
+  if (depthNote) lossyReasonsOverall.add('content-below-depth-limit');
   return {
     components,
-    lossyOverall,
+    lossyOverall: lossyOverall || !!depthNote,
     lossyReasons: [...lossyReasonsOverall],
   };
 }
@@ -12447,6 +12515,8 @@ async function main() {
   const shadow = postLoadEnabled ? await import('./shadow-flatten.mjs') : null;
   // wave-57 L1: `::first-letter` / `::first-line` written as spans, from the same browser and behind the same switch.
   const firstFragment = postLoadEnabled ? await import('./first-fragment-bake.mjs') : null;
+  // wave 60: a page whose elements the browser reads otherwise is read from the browser's tree.
+  const browserTree = postLoadEnabled ? await import('./browser-tree.mjs') : null;
   // Same lazy-import discipline for the bidi bake: it pulls puppeteer, and
   // the default static path must never pay that cost.
   const bidiBake = bidiBakeEnabled ? await import('./bidi-bake.mjs') : null;
@@ -12463,6 +12533,7 @@ async function main() {
         // the body-root builder), so it is cleared per test and drained onto
         // this test's log line below. A drop is NEVER silent.
         invalidShadowDrops.length = 0;
+        const rebuilt = browserTree ? await browserTree.settleSource(join(WPT_DIR, rel)) : null; // wave 60: broken HTML
         const result = await extractFixture(rel);
         // Post-load overlay BEFORE writing so the persisted fixture carries
         // the baked state + `_wpt.postLoadExtracted` stamp atomically.
@@ -12486,7 +12557,7 @@ async function main() {
         // `result.unsupportedRules`). See shouldPostLoadExtract's banner for
         // why a dropped rule is exactly the "ask the browser" signal.
         if (postLoad && !flattened && await postLoad.shouldPostLoadExtractFor(rel, result.unsupportedRules)) {
-          const outcome = await postLoad.postLoadAugmentFixture(result.fixture, rel);
+          const outcome = await postLoad.postLoadAugmentFixture(result.fixture, rel, result.livePass);
           // wave-20: `+structure` marks the tree-re-extraction path (the
           // fixture carries _wpt.structureExtracted alongside the state stamp).
           // wave-29 S-RC5: `+pseudo(N)` marks the pseudo-bag re-derivation —
@@ -12510,8 +12581,9 @@ async function main() {
         // trigger itself (it also has a standalone CLI), so a non-bidi test
         // costs one regex sweep and no browser.
         let bidiNote = '';
-        if (bidiBake && !flattened) {
-          const outcome = await bidiBake.bidiBakeFixture(result.fixture, rel);
+        const letters = piece?.status === 'baked'; // wave 60: an Arabic word elsewhere on a page with drop caps
+        if (bidiBake && (!flattened || letters)) {
+          const outcome = await bidiBake.bidiBakeFixture(result.fixture, rel, letters ? flat.html : null);
           // 'skipped' is the overwhelmingly common outcome (no bidi signal)
           // and would drown the batch log — only report real activity.
           if (outcome.status !== 'skipped') {
@@ -12535,6 +12607,8 @@ async function main() {
         // result is byte-identical. The AUTHORED source is passed (not any
         // post-load rewrite) because the dynamic-counter gate is about what
         // the test SAYS, and a `<script>` is exactly what post-load ran.
+        const drawn = postLoad ? await drawInlineSvgs(result.fixture, rel, await readTestSource(rel))
+          + await drawMath(result.fixture, rel, await readTestSource(rel)) : ''; // wave 60
         const detailsClosed = closeDetails(result.fixture.components); // wave 59 (L6)
         const counterOutcome = counterBake.bakeCounterStyles(
           // A flattened page has no script and no shadow tree left: its own
@@ -12547,6 +12621,10 @@ async function main() {
         // wave-57 L2: line joins. They move components, so they run after every
         // pass that finds a component by its path in the page.
         const displaysInherited = inheritDisplays(result.fixture); // first: the joins read `display`
+        const all = result.fixture.components ?? {};
+        const picturesPlaced = placePictures(all, Object.values(all).find((c) => c._role === 'body-root')); // wave 60
+        const groupsLifted = liftGroupedOptions(all);                 // wave 60: optgroup-options.mjs
+        const edgeSpaces = keepEdgeSpaces(result.fixture.components); // wave 60: edge-spaces.mjs
         const bodyWrapped = wrapBodyRuns(result.fixture);
         const contentsJoined = joinContentsTexts(result.fixture);
         const spacesKept = keepGeneratedSpaces(result.fixture.components);
@@ -12556,7 +12634,9 @@ async function main() {
         const inlineOnly = markInlineOnlyParents(result.fixture.components);
         const joinNote = (detailsClosed ? ` [closed details: ${detailsClosed}]` : '')
           + (displaysInherited ? ` [all: inherit displays: ${displaysInherited}]` : '')
-          + (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
+          + (picturesPlaced ? ` [picture elements: ${picturesPlaced}]` : '') + (groupsLifted ? ` [option groups: ${groupsLifted}]` : '')
+          + (edgeSpaces ? ` [spaces inside inline tags kept: ${edgeSpaces}]` : '')
+          + drawn + (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
           + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')
           + (breaksHoisted ? ` [clearing breaks moved to a box: ${breaksHoisted}]` : '')
@@ -12631,6 +12711,7 @@ async function main() {
           : '';
         console.log(`extracted ${rel} → ${relative(REPO_ROOT, written.testPath)}` +
                     (written.refPath ? ` (+ ref)` : ' (ref skipped)')
+                    + (rebuilt ? ` [broken HTML, read from the browser's tree: ${rebuilt}]` : '')
                     + postLoadNote + bidiNote + counterNote + joinNote + vtNote + validityNote);
         ok++;
       } catch (err) {

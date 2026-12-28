@@ -112,7 +112,7 @@ import { fileURLToPath } from 'node:url';
 // is what guarantees the browser walk and the static walk cannot drift: the
 // merge guard, the head-only filter and the trigger all come from ONE place.
 import {
-  stripComments, extractInlineStyle, parseCss, collectStyledTags,
+  stripComments, documentCss, parseCss, collectStyledTags,
   HEAD_ONLY_TAGS, INLINE_MERGE_TAGS,
   bidiBakeTrigger, RTL_CODEPOINT_RANGES,
   extractFixture, writeFixturePair,
@@ -132,6 +132,8 @@ import {
   staticPathsForHtml, mappingMismatch, componentAtPath,
   postLoadDecline, CANVAS_FRAME_STYLE_ID,
 } from './post-load-extract.mjs';
+import { noteKeptPhrases } from './kept-phrases.mjs';
+import { nameSides } from './flow-side-names.mjs';
 // The ONE canonical fixture-stem derivation — component ids are
 // `<stem>__N…`, so the bake must rebuild them from the same subdir-encoded
 // stem extractFixture seeded buildComponents with (wave-21 collision fix).
@@ -154,6 +156,7 @@ import { splitWeakRtlRun } from './bidi-weak-rtl-run.mjs';
 // Wave-57 L2 U2: the hyphen drawn at a used soft hyphen, and its joined letters.
 import { endsInSoftHyphen, restoreUsedHyphens, measureHyphens } from './bidi-used-hyphen.mjs';
 // Wave-59 L6 U1: Arabic words that touch across an inline boundary are one word.
+import { inPageFragmentPieces, stylesFragments } from './bidi-first-fragments.mjs';   // wave 60
 import { inlineExtras, joinTextNodes, joinTouchingRuns, measureJoinedRuns, nestSpans } from './bidi-joined-runs.mjs';
 // Wave-56 L5 U4: several client rects on ONE line are one box, not a split.
 import { isOneLineInline } from './bidi-one-line-inline.mjs';
@@ -746,8 +749,8 @@ export function runProperties(run, style, origin) {
 //     element (so a merged `<b>`'s characters are attributed to the component
 //     that absorbed them), with per-CODE-POINT client rects and the text
 //     node's own font/colour.
-function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine, inlineExtras }) {
-  const { headOnly, inlineMerge, styledTags, maxDepth, rtlRanges, authorUnicodeBidi } = params;
+function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine, inlineExtras, fragmentPieces }) {
+  const { headOnly, inlineMerge, styledTags, maxDepth, rtlRanges, authorUnicodeBidi, fragments } = params;
   const elements = [];
   let bodyTextIsBidi = false;   // bidi text with no element to anchor it
 
@@ -765,7 +768,8 @@ function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine, inlineExtr
   const isMergeable = (el, tag) => inlineMerge.includes(tag)
     && el.attributes.length === 0
     && el.childElementCount === 0
-    && !styledTags.includes(tag);
+    && !styledTags.includes(tag)
+    && !window.__keptPhrases?.has(el);   // wave 60: kept-phrases.mjs
 
   // Per-code-point client rects for one text node. Code points, not UTF-16
   // units: splitting a surrogate pair with a Range yields garbage boxes.
@@ -815,13 +819,15 @@ function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine, inlineExtr
       if (node.nodeType === 3) {                        // Node.TEXT_NODE
         if (!node.nodeValue.trim()) { beside = null; continue; } // whitespace-only: no ink
         if (!owner) { if (isRtlText(node.nodeValue)) bodyTextIsBidi = true; continue; }
-        owner.texts.push({ style: textStyle(parent), chars: charBoxes(node),
+        const [style, chars] = [textStyle(parent), charBoxes(node)];
+        const pieces = fragments ? fragmentPieces(node, chars, style) : [{ style, chars }];   // bidi-first-fragments.mjs
+        pieces.forEach((piece, i) => owner.texts.push({ ...piece,
           // Wave-59 L6 U2: nothing stands between this text and the last one.
-          ...(beside === owner ? { follows: true } : {}),
+          ...(beside === owner || i > 0 ? { follows: true } : {}),
           // Wave-57 L2 U2: only a horizontal text with a soft hyphen can need
           // the mark (a vertical line advances in y, like a line change does).
           ...(node.nodeValue.includes('\u00ad') && getComputedStyle(parent).writingMode === 'horizontal-tb'
-            ? { hyphen: { character: getComputedStyle(parent).hyphenateCharacter, font: getComputedStyle(parent).font } } : {}) });
+            ? { hyphen: { character: getComputedStyle(parent).hyphenateCharacter, font: getComputedStyle(parent).font } } : {}) }));
         beside = owner;
         continue;
       }
@@ -837,7 +843,7 @@ function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine, inlineExtr
   const walk = (parent, prefix, depth) => {
     let kept = 0;            // index among KEPT children — the id/path basis
     let seenBlock = false;   // wave-12 depth-0 leading-run marker
-    for (const el of parent.children) {
+    for (const el of window.__kidsOf?.(parent) ?? parent.children) {   // kept-phrases.mjs
       const tag = el.tagName.toLowerCase();
       if (headOnly.includes(tag)) continue;                       // filter 1
       const mergeable = isMergeable(el, tag);                     // filter 2
@@ -886,6 +892,7 @@ function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine, inlineExtr
         // absolutely positioned run would NOT receive them, so their presence
         // bails rather than silently dropping an underline.
         decoration: cs.textDecorationLine,
+        ...(cs.direction === 'rtl' && cs.writingMode === 'horizontal-tb' ? { rtl: true } : {}), // wave 60: flow-side-names.mjs
         texts: [],
         // Wave-59 L6: what keeps its Arabic letters from joining the text around it.
         ...(cs.display === 'inline' && isRtlText(el.textContent) ? { inlineExtras: inlineExtras(el) } : {}),
@@ -1033,7 +1040,7 @@ export function planBidiBake(walk) {
     if (isRootPath(e.path)) {
       // Unit P: the walk record carries the resolved padding paddingIsSpent reads.
       // Wave-56 L5 U2: an inline root also takes the display its size needs.
-      plan.roots.push({ path: e.path, props: { ...rootProperties(e.rect, e.position, e), ...inlineRootProperties(e, RUN_ADJACENCY_EPS) } });
+      plan.roots.push({ path: e.path, ...(e.rtl ? { rtl: true } : {}), props: { ...rootProperties(e.rect, e.position, e), ...inlineRootProperties(e, RUN_ADJACENCY_EPS) } });
     } else if (e.rectCount === 0 || e.tag === 'br') {
       // Nothing to bake:
       //   - rectCount 0 — the browser painted no box at all (display:none);
@@ -1053,7 +1060,7 @@ export function planBidiBake(walk) {
       const m = markers.get(e.path.join('.'));
       // Wave-56 L5 U3: a spent margin leaves with `margin: 0`; zero-margin
       // boxes (all but two tests' in the corpus) get no key.
-      plan.boxes.push({ path: e.path, props: { ...boxProperties(e.rect, parent), ...spentMarginProperties(e), ...(m?.boxProps ?? {}) },
+      plan.boxes.push({ path: e.path, ...(e.rtl ? { rtl: true } : {}), props: { ...boxProperties(e.rect, parent), ...spentMarginProperties(e), ...(m?.boxProps ?? {}) },
         ...(m?.lossy?.length ? { lossy: m.lossy } : {}) });
     }
   }
@@ -1128,9 +1135,10 @@ export function applyBidiBakePlan(fixture, stem, plan) {
   // 1. Roots: used size + containing block, text dissolved into runs, LOUD
   //    lossy marker. Property assignment REPLACES the static declaration, so
   //    a lossy `width: 10em` becomes the used px and stops being lossy.
-  for (const { path, props } of plan.roots) {
+  for (const { path, props, rtl } of plan.roots) {
     const cmp = componentAtPath(fixture, stem, path);
     if (!cmp) throw new Error(`bidi-bake: no component at ${path.join('.')}`);
+    if (rtl) nameSides(cmp.properties);
     // Unit P: a spent padding leaves as ONE `padding: 0` — every longhand and
     // logical side goes first, so none can outlive it; an authored shorthand
     // keeps its key position (Object.assign overwrites it in place — all six
@@ -1146,9 +1154,10 @@ export function applyBidiBakePlan(fixture, stem, plan) {
     touched++;
   }
   // 2. Boxes: absolutely positioned used rects; their text moves to runs.
-  for (const { path, props, lossy } of plan.boxes) {
+  for (const { path, props, lossy, rtl } of plan.boxes) {
     const cmp = componentAtPath(fixture, stem, path);
     if (!cmp) throw new Error(`bidi-bake: no component at ${path.join('.')}`);
+    if (rtl) nameSides(cmp.properties);
     // Wave-56 L5 U3: the margin longhands go before `margin: 0` arrives.
     dropMarginSides(cmp.properties, props);
     dropWhatAllResets(cmp.properties);
@@ -1221,9 +1230,10 @@ export async function closeBidiBakeBrowser() {
  *                  the fixture is left byte-identical;
  *   - 'baked'    — visual geometry delivered, fixture stamped.
  */
-export async function bidiBakeFixture(fixture, testRel) {
+export async function bidiBakeFixture(fixture, testRel, rewritten = null) {
   const testAbs = join(WPT_DIR, testRel);
-  const html = await readSource(testAbs);
+  // Wave 60: `rewritten` is the page first-fragment-bake.mjs wrote, which `fixture` was read from.
+  const html = rewritten ?? await readSource(testAbs);
   // Cheap static gates first — neither needs a browser.
   const trigger = bidiBakeTrigger(html);
   if (!trigger) return { status: 'skipped', reason: 'no bidi trigger' };
@@ -1254,6 +1264,7 @@ export async function bidiBakeFixture(fixture, testRel) {
       width: REF_RENDER_WIDTH, height: REF_RENDER_MIN_HEIGHT, deviceScaleFactor: 1,
     });
     await page.goto('file://' + encodeURI(testAbs), { waitUntil: 'load', timeout: 30_000 });
+    if (rewritten) await page.setContent(rewritten, { waitUntil: 'load', timeout: 30_000 });   // same address, so its files are found
     // The identical zero-specificity canvas frame the ref capture and the
     // post-load bake inject — same constants, same id, so the geometry read
     // below is measured in the environment the ref PNGs were rendered in.
@@ -1277,14 +1288,20 @@ export async function bidiBakeFixture(fixture, testRel) {
     ));
     // The walk. styledTags comes from the SAME rule set the static tree was
     // built from so both sides of the mapping share one merge guard.
-    const walk = await page.evaluate(inPageBidiWalker, {
+    const css = await documentCss(stripComments(html), testAbs);
+    const walker = {
       headOnly:    [...HEAD_ONLY_TAGS],
       inlineMerge: [...INLINE_MERGE_TAGS],
-      styledTags:  [...collectStyledTags(parseCss(extractInlineStyle(stripComments(html))))],
+      styledTags:  [...collectStyledTags(parseCss(css))],
       maxDepth: BODY_WALK_MAX_DEPTH,
+    };
+    await noteKeptPhrases(page, staticPaths, walker);
+    const walk = await page.evaluate(inPageBidiWalker, {
+      ...walker,
       rtlRanges: RTL_CODEPOINT_RANGES,
       authorUnicodeBidi: AUTHOR_UNICODE_BIDI_VALUES,
-    }, await page.evaluateHandle(`({ isAloneInParagraph: ${isAloneInParagraph}, offsetInLine: ${offsetInLine}, inlineExtras: ${inlineExtras} })`));   // a page function: the walker cannot import
+      fragments: stylesFragments(css),
+    }, await page.evaluateHandle(`({ fragmentPieces: ${inPageFragmentPieces}, isAloneInParagraph: ${isAloneInParagraph}, offsetInLine: ${offsetInLine}, inlineExtras: ${inlineExtras} })`));   // a page function: the walker cannot import
     await measureHyphens(page, walk, groupCharRuns);   // wave-57 L2 U2, a no-op without a soft hyphen
     walk.joinedWidths = await measureJoinedRuns(page, groupRunsByOwner(walk.elements), walk.elements);   // wave-59 L6 U1, null without an Arabic run
     // Element-mapping cross-check: the browser walk must agree with the

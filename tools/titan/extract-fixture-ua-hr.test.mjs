@@ -53,45 +53,41 @@ test('uaHrProps: a rule-less <hr> takes the full UA box', () => {
   assert.equal(out.declined, undefined);
 });
 
-test('uaHrProps: an author declaration outside the guard set still bakes', () => {
-  // direction-upright-001/-002 declare `hr { clear: both }`. `clear` names no
-  // part of the separator box, so the UA rule applies underneath it exactly
-  // as the browser applies it.
+test('uaHrProps: an author declaration beside the box leaves the whole box to the browser', () => {
+  // direction-upright-001/-002 declare `hr { clear: both }`.
   const out = uaHrProps('hr', { clear: 'both' });
-  assert.deepEqual(out.props, UA_HR_BAKE);
+  assert.deepEqual(out.sheet, UA_HR_BAKE);
+  assert.deepEqual(out.props, { clear: 'both', ...UA_HR_BAKE });
 });
 
-test('uaHrProps: an author-redefined <hr> declines the whole bake', () => {
-  // active-selection-057, VERBATIM author bag: `background-color: transparent;
-  // height: 100px` plus `border: none 0px`. Two guards fire (height, border),
-  // and the bake is atomic, so NOTHING is emitted — this test passes on all
-  // three platforms today (wave49-final web P 1.0000 · ios P 0.9994 ·
-  // android P 0.9986) and must stay byte-identical.
-  const out = uaHrProps('hr', {
-    'background-color': 'transparent', height: '100px', border: 'none 0px',
-  });
-  assert.equal(out.declined, true);
-  assert.equal(out.props, undefined);
+// wave 60: the browser's sheet is the weaker one LONGHAND BY LONGHAND. Any declaration used to switch the whole box off,
+// and a page with `* { box-sizing: border-box }` had no line at all.
+test('uaHrProps: what the author says replaces just that', () => {
+  const over = (bag) => uaHrProps('hr', bag).props;
+  // A border box 0 px high still has its border around it, which is a content box of the same height.
+  assert.deepEqual(over({ 'box-sizing': 'border-box' }), UA_HR_BAKE);
+  assert.equal(over({ 'box-sizing': 'border-box', height: '4px' })['box-sizing'], 'border-box');
+  assert.equal(over({ margin: '24px 0' }).margin, '24px 0');
+  assert.equal(over({ margin: '24px 0' })['margin-top'], undefined);
+  assert.equal(over({ margin: '24px 0' }).height, '0px');
+  const line = over({ 'border-top': '1px solid red' });
+  assert.equal(line['border-top'], '1px solid red');
+  assert.equal(line['border-top-width'], undefined);
+  assert.equal(line['border-bottom-width'], '1px');
+  assert.equal(line['border-bottom-style'], 'inset');
+  assert.equal(over({ 'block-size': '4px' }).height, undefined);
 });
 
-test('uaHrProps: each guard family alone is enough to decline', () => {
-  // One representative per guard family, so a guard list that loses a member
-  // fails here rather than silently half-baking a box in a future wave.
-  for (const bag of [
-    { display: 'none' },                    // display
-    { 'block-size': '4px' },                // height family (logical)
-    { 'box-sizing': 'border-box' },         // box-sizing
-    { 'border-width': '3px' },              // all four side widths
-    { 'border-block': '2px solid red' },    // logical border shorthand
-    { 'border-top-style': 'dashed' },       // style family
-    { 'border-left-color': 'red' },         // colour family
-    { 'margin-block-start': '0' },          // margin-top family
-    { margin: '0' },                        // both margin families
-    { 'overflow-y': 'visible' },            // overflow family
-  ]) {
-    assert.equal(uaHrProps('hr', bag).declined, true,
-      `expected decline for ${JSON.stringify(bag)}`);
-  }
+test('uaHrProps: the attributes, and a margin of half the font size', () => {
+  const out = uaHrProps('hr', { 'margin-top': '1px' }, null, 20).props;
+  assert.equal(out['margin-top'], '1px');
+  assert.equal(out['margin-bottom'], '10px');
+  // `* { box-sizing: border-box }` and `<hr width=100 size=6 noshade>`: Chrome draws 100 x 4 px
+  // (measured: width 100, height 6 - 2, both with the borders of 1 px in them), filled.
+  const small = uaHrProps('hr', { 'box-sizing': 'border-box' }, { width: '100', size: '6', noshade: '' }).props;
+  assert.deepEqual([small.width, small.height, small['border-left-width'], small['box-sizing'], small['background-color']], ['98px', '2px', '1px', 'content-box', 'gray']);
+  const plain = uaHrProps('hr', {}, { size: '4', color: 'green' }).props;
+  assert.deepEqual([plain.height, plain['border-top-width'], plain['background-color']], ['2px', '1px', 'green']);
 });
 
 test('buildComponents: a rule-less <hr> emits the UA box, not the 100×100 placeholder', () => {
@@ -114,9 +110,8 @@ test('buildComponents: a rule-less <hr> emits the UA box, not the 100×100 place
   assert.ok(hr._lossyReasons.includes('ua-hr-separator-baked'));
 });
 
-test('buildComponents: an author-sized <hr> keeps its own bag and says so', () => {
-  // active-selection-057's shape. The author bag survives untouched and the
-  // decline is announced — no silent fallthrough.
+test('buildComponents: an author-sized <hr> keeps its own size and has no border', () => {
+  // active-selection-057's shape.
   const css = 'hr#subtest2 { background-color: transparent; height: 100px }'
     + ' hr#subtest2 { border: none 0px }';
   const html = '<body><hr id="subtest2"></body>';
@@ -125,6 +120,5 @@ test('buildComponents: an author-sized <hr> keeps its own bag and says so', () =
   assert.equal(hr.properties.height, '100px');
   assert.equal(hr.properties.border, 'none 0px');
   assert.equal(hr.properties['border-style'], undefined);
-  assert.equal(hr.properties['margin-top'], undefined);
-  assert.ok(hr._lossyReasons.includes('ua-hr-separator-declined'));
+  assert.equal(hr.properties['margin-top'], '8px');
 });

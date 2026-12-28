@@ -173,6 +173,10 @@ data class IRAttrs(
     // by table/TableSpanGrid.kt. Twin of Swift IRAttrs.colspan / .rowspan.
     val colspan: String? = null,
     val rowspan: String? = null,
+    // wave 60: `<textarea rows cols>` (HTML §4.10.11), verbatim strings; the size
+    // of the field without a width and a height (widgets/StyledControl). Twin of Swift IRAttrs.rows / .cols.
+    val rows: String? = null,
+    val cols: String? = null,
 )
 
 /**
@@ -364,7 +368,11 @@ data class IRComponent(
     val slot: IRSlot? = null,
     val pseudos: JsonObject? = null,
     val role: String? = null,
-    val variables: Map<String, String>? = null
+    val variables: Map<String, String>? = null,
+    // Wave 60, never on the wire: this block lays its children out around its floats (FloatFlowHost).
+    @kotlinx.serialization.Transient val flowsAroundFloats: Boolean = false,
+    // Never on the wire either: a clearing box behind its floats was taken from it, so none reaches past its end (FloatClearfix).
+    @kotlinx.serialization.Transient val holdsFloats: Boolean = false,
 )
 
 /**

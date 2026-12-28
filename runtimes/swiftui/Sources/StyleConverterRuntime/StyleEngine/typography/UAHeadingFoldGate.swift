@@ -84,6 +84,9 @@ enum UAHeadingFoldGate {
                                       totalChildCount: component.children?.count ?? 0,
                                       containerProperties: mergedPreUA,
                                       containerLang: component.meta?.lang)
+        // Wave 60: a line with boxes on it, and the anonymous lines and generated boxes made of the heading's own text.
+        if LineFold.fold(component, children: FlexboxApplier.sorted(inFlowChildren), properties: mergedPreUA, font: .asked) != nil
+            || inFlowChildren.contains(where: { $0.id.hasSuffix("#line") }) { return false }
         // Folded → one paragraph → the face applies; stacked → stand down.
         return flow == nil
     }

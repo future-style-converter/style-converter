@@ -34,8 +34,13 @@ data class BackgroundOriginBoxes(
     /** One entry per AUTHORED `background-attachment` layer: is that layer `local`? */
     val local: List<Boolean> = emptyList(),
     /** What the box scrolls; only read when a layer is `local`. */
-    val scrollArea: BackgroundScrollArea? = null
+    val scrollArea: BackgroundScrollArea? = null,
+    /** Where the viewport is; only read when a layer is `fixed`. */
+    val viewport: FixedBackground? = null
 ) {
+    /** The viewport layer [index] is placed in, or null when it is placed in the box. */
+    fun viewportFor(index: Int): FixedBackground? = viewport?.takeIf { fixed.isNotEmpty() && fixed[index % fixed.size] }
+
     /** The scrolled content layer [index] is placed in, or null when it is placed in the box. */
     fun scrollFor(index: Int): BackgroundScrollArea? =
         scrollArea?.takeIf { local.isNotEmpty() && local[index % local.size] }
@@ -100,7 +105,8 @@ internal object BackgroundOriginBox {
         val local = attachments.map { it == "local" }
         return BackgroundOriginBoxes(
             authored, padding, attachments.map { it == "fixed" },
-            local, if (local.any { it }) BackgroundScrollArea.of(properties) else null)
+            local, if (local.any { it }) BackgroundScrollArea.of(properties) else null,
+            if (attachments.any { it == "fixed" } && properties.none { it.first == "Transform" }) FixedBackground() else null)
     }
 
     /**

@@ -1,0 +1,57 @@
+diff --git a/tools/titan/extract-fixture.mjs b/tools/titan/extract-fixture.mjs
+index e714cea46..94a62c12d 100644
+--- a/tools/titan/extract-fixture.mjs
++++ b/tools/titan/extract-fixture.mjs
+@@ -2629,7 +2629,9 @@ export function extractOwnText(innerHtml) {
+ // wave-16 POST-LOAD: exported so post-load-extract.mjs's in-browser walk can
+ // apply the SAME merge filter (same tag set, same predicate inputs) and stay
+ // element-for-element aligned with the static traversal.
+-export const INLINE_MERGE_TAGS = new Set(['strong', 'em', 'b', 'i', 'span', 'code']);
++// wave 60: no `code`. Folded into the text it loses its face, which no range of `_textStyles` can say; as a box of the
++// line every runtime draws it monospaced (PhraseMember on the phones, since wave 59).
++export const INLINE_MERGE_TAGS = new Set(['strong', 'em', 'b', 'i', 'span']);
+ 
+ /** Parse the attribute map out of a raw open tag (`<strong title="x">`).
+  *  Mirrors walkChildren's attr scan exactly (same regex, same
+diff --git a/tools/titan/phrase-styles.test.mjs b/tools/titan/phrase-styles.test.mjs
+index e65ba7def..ed4097e28 100644
+--- a/tools/titan/phrase-styles.test.mjs
++++ b/tools/titan/phrase-styles.test.mjs
+@@ -79,3 +79,8 @@ test('bold words before a <br> are a <strong> of the line (wave 60: both phones
+   assert.deepEqual([kids[0]._tag, kids[0].properties], ['strong', {}]);
+   assert.equal(p._textStyles, undefined);
+ });
++
++test('<code> without attributes stays a box of the line, so that it keeps its monospaced face (wave 60)', () => {
++  const p = first('<p>number (for example <code>HF-20931</code>) ready.</p>');   // one of wave 60's ordinary pages
++  assert.deepEqual(p._runs.map((r) => r.text ?? p.children[r.child]._tag), ['number (for example ', 'code', ') ready.']);
++});
+diff --git a/tools/titan/unclosed-tags.mjs b/tools/titan/unclosed-tags.mjs
+index 47112566b..4385674ed 100644
+--- a/tools/titan/unclosed-tags.mjs
++++ b/tools/titan/unclosed-tags.mjs
+@@ -5,8 +5,8 @@
+ // an EMPTY body, so the coloured element lost its text. CSS2/borders/border-conflict-style-107 writes `<col></col>`: `col`
+ // has no content, its end tag is stray, and every table cell after it was dropped.
+ 
+-/** Phrase elements whose missing end tag is implied by the end of their parent. The same six names as the extractor's
+- *  INLINE_MERGE_TAGS (listed here to keep this module free of a circular import; the test pins that they agree). */
++/** Phrase elements whose missing end tag is implied by the end of their parent. The five names of the extractor's
++ *  INLINE_MERGE_TAGS (and <code>; listed here to keep this module free of a circular import, the test pins it). */
+ export const UNCLOSED_TEXT_TAGS = new Set(['strong', 'em', 'b', 'i', 'span', 'code']);
+ 
+ /** Every tag that owns its text when its end tag is missing: the phrase elements above, and `label`, which always stays a
+diff --git a/tools/titan/unclosed-tags.test.mjs b/tools/titan/unclosed-tags.test.mjs
+index 72eccc636..acb450cc8 100644
+--- a/tools/titan/unclosed-tags.test.mjs
++++ b/tools/titan/unclosed-tags.test.mjs
+@@ -37,7 +37,8 @@ test('the walk reads on after a stray end tag', () => {
+ });
+ 
+ test('adoptsUnclosedText: phrase elements with text only', () => {
+-  assert.deepEqual(UNCLOSED_TEXT_TAGS, INLINE_MERGE_TAGS);             // the two lists must stay the same six names
++  // The same names, and <code>, which is a box of its own since wave 60 but owns an unclosed text all the same.
++  assert.deepEqual(new Set([...UNCLOSED_TEXT_TAGS].sort()), new Set([...INLINE_MERGE_TAGS, 'code'].sort()));
+   assert.equal(adoptsUnclosedText('span', '<span>green', 6), true);
+   assert.equal(adoptsUnclosedText('span', '<span>green</i> x', 6), true);
+   assert.equal(adoptsUnclosedText('span', '<span> \n', 6), false);     // nothing to adopt

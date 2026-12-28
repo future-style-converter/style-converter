@@ -56,6 +56,19 @@ struct RoundedBox: Equatable {
                           bottomLeft: corner(bottomLeft, bands.left, bands.bottom))
     }
 
+    /// The corner areas between two sides without a band.
+    func bareCorners(_ b: EdgeBands) -> [CGRect] {
+        var out: [CGRect] = []
+        func add(_ first: CGFloat, _ second: CGFloat, _ size: CGSize, _ x: CGFloat, _ y: CGFloat) {
+            if first == 0, second == 0, size.width > 0, size.height > 0 { out.append(CGRect(origin: CGPoint(x: x, y: y), size: size)) }
+        }
+        add(b.top, b.left, topLeft, rect.minX, rect.minY)
+        add(b.top, b.right, topRight, rect.maxX - topRight.width, rect.minY)
+        add(b.bottom, b.right, bottomRight, rect.maxX - bottomRight.width, rect.maxY - bottomRight.height)
+        add(b.bottom, b.left, bottomLeft, rect.minX, rect.maxY - bottomLeft.height)
+        return out
+    }
+
     /// False when two arcs of one side are together longer than that side.
     var arcsFit: Bool {
         let slack: CGFloat = 0.01

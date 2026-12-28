@@ -72,7 +72,7 @@ internal fun InlineFlowLayout(
         // below aligns to it — is unchanged.
         content = { CompositionLocalProvider(LocalInlineAtomRunMember provides true) { content() } },
         modifier = Modifier,
-        measurePolicy = AtomRowMeasurePolicy(atoms) { measurables, constraints ->
+        measurePolicy = rememberedSizes(atoms) { measurables, constraints ->
         // P18 — per-atom measurement under the table's fixed axes. CSS
         // px == dp at the capture density (the FloatRowLayout precedent).
         val placeables = measurables.mapIndexed { i, m ->
@@ -91,8 +91,8 @@ internal fun InlineFlowLayout(
             )
         }
         // P16/P17 — the pure flow plan over the resolved geometry. The
-        // pure math runs in CSS px; measured px == dp px at capture
-        // density, so no conversion beyond the table's dp round-trip.
+        // pure math runs in the pixels the atoms were measured in; the
+        // table's CSS px become those by the density.
         val plan = InlineAtomFlow.layout(
             widths = placeables.map { it.width.toDouble() },
             heights = placeables.map { it.height.toDouble() },
@@ -101,10 +101,10 @@ internal fun InlineFlowLayout(
             // measurable count drift (a renderer bug, not layout state)
             // degrades to bottom-aligned zero-margin atoms rather than
             // crashing the capture.
-            descents = placeables.indices.map { atoms.getOrNull(it)?.descentPx ?: 0.0 },
+            descents = placeables.indices.map { (atoms.getOrNull(it)?.descentPx ?: 0.0) * density },
             // UA margins (checkbox/radio) enter the margin-box packing.
-            marginStarts = placeables.indices.map { atoms.getOrNull(it)?.marginStartPx ?: 0.0 },
-            marginEnds = placeables.indices.map { atoms.getOrNull(it)?.marginEndPx ?: 0.0 },
+            marginStarts = placeables.indices.map { (atoms.getOrNull(it)?.marginStartPx ?: 0.0) * density },
+            marginEnds = placeables.indices.map { (atoms.getOrNull(it)?.marginEndPx ?: 0.0) * density },
             // The container's content width drives the wrap (bounded on
             // the css-ui refs' 500px container; ∞ → single row).
             availableWidth =
@@ -116,8 +116,8 @@ internal fun InlineFlowLayout(
             // atoms (checkbox row, the lone progress bar) still get the
             // block's 16/4 text metrics (wave-22 re-solve), matching the
             // ref's row pitches.
-            strutAscentPx = UAWidgetIntrinsics.STRUT_ASCENT_PX,
-            strutDescentPx = UAWidgetIntrinsics.STRUT_DESCENT_PX,
+            strutAscentPx = UAWidgetIntrinsics.STRUT_ASCENT_PX * density,
+            strutDescentPx = UAWidgetIntrinsics.STRUT_DESCENT_PX * density,
             spaceAfter = spaceAfter,
         )
         // Report the flow's own extent, coerced into the envelope (the
@@ -136,6 +136,10 @@ internal fun InlineFlowLayout(
         }
     })
 }
+
+/** The row's [row] with its sizes kept for a pass: inline-blocks in each other doubled the questions on every level. */
+private fun rememberedSizes(atoms: List<UAWidgetIntrinsics.AtomSpec>, row: MeasurePolicy): MeasurePolicy =
+    RememberedSizes(AtomRowMeasurePolicy(atoms, row))
 
 /**
  * Wave 58 (L27): the row can break between any two atoms, so its min-content

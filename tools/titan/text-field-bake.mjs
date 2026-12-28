@@ -45,7 +45,7 @@ const NONE = new Set();
  * @param bare   the pristine input's snapshot (`readBareField`), or null
  */
 export function bareFieldSuppression(field, styles, props, bare) {
-  if (!field || !bare) return NONE;
+  if (!field || field.inkOnly || !bare) return NONE;
   // An authored frame devolves the control on both sides: nothing to undo.
   if (Object.keys(props ?? {}).some((k) => AUTHOR_FRAME.some((p) => k.startsWith(p)))) return NONE;
   // A script (or a rule the static pass could not read) changed the frame.

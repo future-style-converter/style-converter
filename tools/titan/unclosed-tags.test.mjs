@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { UNCLOSED_TEXT_TAGS, adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
+import { UNCLOSED_TEXT_TAGS, adoptsUnclosedText, elementOfEndTag, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
 import {
   INLINE_MERGE_TAGS, extractBodyChildren, extractBodyTreeNested, extractFixture, extractLeadingBodyTextInfo,
 } from './extract-fixture.mjs';
@@ -16,24 +16,29 @@ const SHARING = 'css/css-values/attr-style-sharing-2.html';
 const STRETCH = 'css/css-position/position-absolute-semi-replaced-stretch-other.html';
 const PROPAGATION = 'css/css-text-decor/text-decoration-propagation-04.html';
 const BORDERS = 'css/CSS2/borders/border-conflict-style-107.html';
+const DISCARD = 'css/css-overflow/line-clamp/discard/discard-multicol-003.html';
 const ready = (t) => existsSync(join(WPT_DIR, t)) && existsSync(join(REPO_ROOT, 'tools', 'titan', 'wpt-buckets.json'));
 
 const body = (inner) => `<html><body>${inner}</body></html>`;
 const tags = (inner) => extractBodyChildren(body(inner)).map((c) => c.tag);
 
-test('skipStrayEndTag: skips an unmatched end tag, stops at </p>, </br> and a cut-off tail', () => {
+test('skipStrayEndTag: skips an unmatched end tag, stops at a cut-off tail', () => {
   assert.equal(skipStrayEndTag('</col><td>', 0), 6);
   assert.equal(skipStrayEndTag('x</DIV >y', 1), 8);
-  // The parser CREATES an element for these two, so they are not "ignored".
-  assert.equal(skipStrayEndTag('</p>', 0), -1);
-  assert.equal(skipStrayEndTag('</BR>', 0), -1);
-  assert.equal(skipStrayEndTag('</pre>', 0), 6);     // a longer name that only starts like `p`
   assert.equal(skipStrayEndTag('</div', 0), -1);
+});
+
+test('elementOfEndTag: the parser makes an element of </p> and </br>, and of no other', () => {
+  assert.equal(elementOfEndTag('</p>', 0), 'p');
+  assert.equal(elementOfEndTag('x</BR >', 1), 'br');
+  assert.equal(elementOfEndTag('</pre>', 0), null);  // a longer name that only starts like `p`
+  assert.equal(elementOfEndTag('</div>', 0), null);
 });
 
 test('the walk reads on after a stray end tag', () => {
   assert.deepEqual(tags('<div></div></section><i id=a></i>'), ['div', 'i']);
-  assert.deepEqual(tags('<div></div></p><i id=a></i>'), ['div']);      // unchanged: see skipStrayEndTag
+  assert.deepEqual(tags('<div></div></p><i id=a></i>'), ['div', 'p', 'i']);          // wave 60: up to then the rest was lost
+  assert.deepEqual(tags('<p>Intro: <ul><li>a</li></ul></p><p>after</p>'), ['p', 'ul', 'p', 'p']);
 });
 
 test('adoptsUnclosedText: phrase elements with text only', () => {
@@ -109,4 +114,13 @@ test('corpus: text-decoration-propagation-04 keeps its nesting without the last 
   assert.equal(ipsum._text, 'ipsum');
   assert.equal(sit._text, 'sit consectetur');
   assert.deepEqual(Object.values(sit.children).map((c) => c._text), ['amet']); // was empty
+});
+
+// Wave 60. SEEN FAILING with `elementOfEndTag` answering null: the paragraph was missing.
+test('corpus: discard-multicol-003 has the empty paragraph of its stray </p>', { skip: !ready(DISCARD) }, async () => {
+  const { fixture } = await extractFixture(DISCARD);
+  const columns = Object.values(fixture.components).find((c) => Object.values(c.children ?? {}).some((k) => k._tag === 'aside'));
+  const kids = Object.values(columns.children).map((c) => [c._tag, c._text ?? '']);
+  const at = kids.findIndex(([tag]) => tag === 'aside');
+  assert.deepEqual(kids[at + 1], ['p', '']);
 });

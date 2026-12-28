@@ -180,10 +180,7 @@ object GapDecorationPainter {
     }
 
     /**
-     * `dashed`: alternating filled runs at the border rhythm (dash and
-     * gap both ≈ 2× the thickness, an integer count fitted to the
-     * segment so it starts and ends on a full dash — the same fitting
-     * BorderSideApplier applies per edge).
+     * `dashed`: as a dashed border side of this length, from dash to dash.
      */
     private fun dashed(
         scope: DrawScope,
@@ -193,18 +190,16 @@ object GapDecorationPainter {
         thickness: Float,
         length: Float
     ) {
-        // n dashes leave n-1 equal gaps, so the segment holds (2n-1) units
-        // of one dash length d: length = (2n-1)·d. Pick n from the nominal
-        // 2×thickness rhythm, then solve d exactly so the last dash ends
-        // flush with the segment (no half dash at the far end).
-        val nominal = thickness * 2f
-        val n = kotlin.math.max(1, kotlin.math.round((length / nominal + 1f) / 2f).toInt())
-        val d = length / (2 * n - 1).toFloat()
-        val axisStart = if (vertical) r.top else r.left
-        for (i in 0 until n) {
-            val start = axisStart + 2f * d * i
-            if (vertical) scope.drawRect(color, Offset(r.left, start), Size(thickness, d))
-            else scope.drawRect(color, Offset(start, r.top), Size(d, thickness))
+        // Wave 60: the rhythm of a dashed border side, which these rules take their styles from (css-gaps-1).
+        val (dash, gap) = BorderSideApplier.fittedDashIntervals(length, thickness, 1f / scope.density).let { it[0] to it[1] }
+        if (gap <= 0f) { fill(scope, r, color); return }
+        val from = if (vertical) r.top else r.left
+        var at = 0f
+        while (at < length - 0.01f) {
+            val d = minOf(dash, length - at)
+            if (vertical) scope.drawRect(color, Offset(r.left, from + at), Size(thickness, d))
+            else scope.drawRect(color, Offset(from + at, r.top), Size(d, thickness))
+            at += dash + gap
         }
     }
 

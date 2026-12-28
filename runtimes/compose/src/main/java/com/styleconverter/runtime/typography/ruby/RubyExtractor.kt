@@ -64,7 +64,8 @@ object RubyExtractor {
     }
 
     private fun extractRubyPosition(data: JsonElement?): RubyPositionValue {
-        val keyword = ValueExtractors.extractKeyword(data)?.uppercase()?.replace("-", "_")
+        // The wire is {"type": "under"}.
+        val keyword = ValueExtractors.extractKeywordFromObject(data)?.uppercase()?.replace("-", "_")
             ?: return RubyPositionValue.OVER
 
         return when (keyword) {

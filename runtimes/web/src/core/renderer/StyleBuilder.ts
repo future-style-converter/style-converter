@@ -249,7 +249,7 @@ export function buildStyles(properties: IRProperty[]): CSSStyles {
     applyProperty(styles, prop);
   }
 
-  keepClampBox(styles as Record<string, unknown>);                    // a clamp needs its box back
+  keepClampBox(styles as Record<string, unknown>, properties.some((p) => p.type === 'BoxOrient'));                    // a clamp needs its box back
   return styles;
 }
 

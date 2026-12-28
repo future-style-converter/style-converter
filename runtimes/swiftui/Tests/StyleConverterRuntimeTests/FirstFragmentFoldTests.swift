@@ -66,10 +66,10 @@ final class FirstFragmentFoldTests: XCTestCase {
     func testTextTransformNoneOnTheHostRewritesNothing() throws {
         let doc = FirstFragmentDocs.capitalize
         XCTAssertEqual(fold(try host(doc))?.text, "\u{1D400}bc Def")
-        // Any other value still moves the boundaries: refused as before.
+        // Wave 60: the fold writes capitals itself (MemberCase), the boundaries stay.
         let upper = doc.replacingOccurrences(of: #""type":"TextTransform","data":"NONE""#, with: #""type":"TextTransform","data":"UPPERCASE""#)
         XCTAssertNotEqual(upper, doc)
-        XCTAssertNil(fold(try host(upper)))
+        XCTAssertEqual(fold(try host(upper))?.text, "\u{1D400}BC DEF")
     }
 
     func testAnInlineHostKeepsTextBehindAnElementInItsPlace() throws {

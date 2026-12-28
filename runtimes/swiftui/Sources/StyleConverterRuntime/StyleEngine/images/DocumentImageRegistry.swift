@@ -209,11 +209,13 @@ public final class DocumentImageRegistry {
     /// paints colors-8x16.png from 41 components), and re-decoding per box
     /// would multiply capture time by the component count. A cached nil VALUE
     /// is a cached DECLINE — it stops the log repeating once per box.
-    private var cache: [String: DecodedImage?] = [:]
+    /// Wave 60: up to a number of bytes (PictureCache), and a file that was
+    /// missing is read once it is there.
+    let cache: PictureCache<DecodedImage>
 
     public private(set) var lastReport = Report()
 
-    private init() {}
+    init(cache: PictureCache<DecodedImage> = PictureCache()) { self.cache = cache }
 
     /// Point the registry at this document's image sandbox, clearing the
     /// previous document's cache and report.
@@ -239,14 +241,21 @@ public final class DocumentImageRegistry {
     /// here would put pixels on screen no stylesheet asked for and make an
     /// undelivered asset look like a renderer bug.
     public func resolve(_ src: String?) -> DecodedImage? {
-        let key = (src ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let src else { return nil }
+        let name = PictureCache<DecodedImage>.Name(src)
+        let key = name.text
         guard !key.isEmpty else { return nil }
         // Cached, INCLUDING cached declines — the double optional is what
         // distinguishes "not attempted" from "attempted and declined", so a
         // decline is not re-attempted (and re-logged) once per painting box.
-        if let hit = cache[key] { return hit }
+        let file = { [baseDirectory] in baseDirectory?.appendingPathComponent(key).fileDate }
+        if let hit = cache.find(name, file: file) { return hit }
         let decoded = decodeSource(key)
-        cache[key] = decoded
+        #if canImport(UIKit)
+        cache.keep(decoded, bytes: decoded?.image.decodedBytes ?? 0, as: name, file: decoded == nil && !name.isData ? file() : nil)
+        #else
+        cache.keep(decoded, bytes: 0, as: name)
+        #endif
         let preRaster = decoded != nil && Self.isHostPreRaster(key)
         if preRaster, let d = decoded {
             // THE LOUD STAMP (wave-40 lane T5). Once per distinct source — the
@@ -267,7 +276,7 @@ public final class DocumentImageRegistry {
         lastReport = Report(
             requested: lastReport.requested + 1,
             decoded: lastReport.decoded + (decoded != nil ? 1 : 0),
-            declined: decoded == nil ? lastReport.declined + [key] : lastReport.declined,
+            declined: decoded == nil && !lastReport.declined.contains(key) ? lastReport.declined + [key] : lastReport.declined,
             preRastered: lastReport.preRastered + (preRaster ? 1 : 0)
         )
         return decoded
@@ -278,7 +287,7 @@ public final class DocumentImageRegistry {
     /// the report.
     private func decodeSource(_ src: String) -> DecodedImage? {
         #if canImport(UIKit)
-        if src.lowercased().hasPrefix("data:") { return decodeDataURI(src) }
+        if src.prefix(5).lowercased() == "data:" { return decodeDataURI(src) }
         guard let base = baseDirectory else {
             log("declined image '\(src)': no images directory configured — the host never pointed this document at a sandbox; painting the empty box")
             return nil

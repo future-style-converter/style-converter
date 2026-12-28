@@ -48,12 +48,12 @@ enum FieldsetBox {
     /// `unboxed` drawn as a fieldset, or nil when it is none (or unsupported).
     /// `hasBox` is false for a `display: contents` element: unboxing already
     /// stripped the declaration that says so.
-    static func resolve(_ unboxed: IRComponent, hasBox: Bool) -> IRComponent? {
+    static func resolve(_ unboxed: IRComponent, hasBox: Bool, inherited: [IRProperty] = []) -> IRComponent? {
         guard unboxed.meta?.sourceTag == "fieldset", hasBox else { return nil }  // the cheap test first
         // A state or media bucket could change any of the values read below.
         guard unboxed.selectors?.isEmpty != false, unboxed.media?.isEmpty != false else { return refuse(unboxed, "buckets") }
         guard !FieldsetValues.hasLogical(unboxed.properties) else { return refuse(unboxed, "logical sides") }
-        let props = FieldsetValues.withFieldsetDefaults(unboxed.properties)
+        let props = FieldsetValues.withFieldsetDefaults(unboxed.properties, inherited: inherited)
         guard let index = (unboxed.children ?? []).firstIndex(where: isRenderedLegend) else {
             return plain(unboxed, props)                                         // the UA box alone
         }
@@ -170,8 +170,9 @@ enum FieldsetBox {
         if ["ABSOLUTE", "FIXED"].contains(FieldsetValues.keyword(props, "Position") ?? "") { return "out of flow" }
         if FieldsetValues.keyword(props, "Direction") == "RTL" { return "direction rtl" }
         for p in props {
-            // The frame draws straight bands over one colour.
-            if p.type == "BackgroundImage" || p.type == "BoxShadow" || p.type.hasSuffix("Radius") { return p.type }
+            // The frame draws its bands over one colour; round ones too (FieldsetRound).
+            if p.type == "BackgroundImage" || p.type == "BoxShadow" { return p.type }
+            if p.type.hasSuffix("Radius"), !FieldsetRound.isDrawable(p) { return p.type }
             if ["MaxWidth", "MinHeight", "MaxHeight"].contains(p.type) { return p.type }
             if p.type == "Contain", FieldsetValues.containsSize(p) { return "contain: size" }  // no content height
             if p.type == "MinWidth", FieldsetValues.px(props, "MinWidth") != 0 { return p.type }

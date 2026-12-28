@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.TextOverflowProperty
 import app.parsing.css.properties.longhands.PropertyParser
@@ -30,7 +31,7 @@ object TextOverflowPropertyParser : PropertyParser {
 
         // Handle quoted strings
         if (trimmed.startsWith("\"") || trimmed.startsWith("'")) {
-            val content = trimmed.removeSurrounding("\"").removeSurrounding("'")
+            val content = CssStringParser.parse(trimmed) ?: return null
             return TextOverflowProperty(TextOverflowProperty.TextOverflowValue.CustomString(content))
         }
 

@@ -34,19 +34,11 @@ enum MotionOffsetExtractor {
                 // `<position>` pair — keywords / px / percent per axis.
                 if case .object(let o) = prop.data,
                    o["type"]?.stringValue == "position" {
-                    if let x = axis(o["x"], horizontal: true) { cfg.positionX = x }
-                    if let y = axis(o["y"], horizontal: false) { cfg.positionY = y }
+                    if let x = axis(o["x"]) { cfg.positionX = x }
+                    if let y = axis(o["y"]) { cfg.positionY = y }
                 }
             case "OffsetRotate":
-                if case .object(let o) = prop.data {
-                    switch o["type"]?.stringValue?.lowercased() {
-                    case "auto":    cfg.rotate = .auto
-                    case "reverse": cfg.rotate = .reverse
-                    case "angle":
-                        if let d = o["deg"]?.doubleValue { cfg.rotate = .fixed(deg: CGFloat(d)) }
-                    default: break
-                    }
-                }
+                cfg.rotate = rotation([prop])
             case "OffsetDistance":
                 // Absolute px only — percent needs the ray's 100% basis
                 // (containing-block corner distance), deferred.
@@ -63,7 +55,7 @@ enum MotionOffsetExtractor {
 
     /// One `<position>` axis payload → MotionAxis. Mirrors the web
     /// engine's axisToken (_offset_shared.ts) shape handling.
-    private static func axis(_ v: IRValue?, horizontal: Bool) -> MotionAxis? {
+    static func axis(_ v: IRValue?) -> MotionAxis? {
         guard case .object(let o)? = v else { return nil }
         switch o["type"]?.stringValue?.lowercased() {
         case "left", "top":      return .start
@@ -77,6 +69,16 @@ enum MotionOffsetExtractor {
             return nil
         default:
             return nil
+        }
+    }
+
+    /// `offset-rotate`: along the path, against it, or a fixed angle.
+    static func rotation(_ properties: [IRProperty]) -> MotionRotate {
+        guard case .object(let o)? = properties.last(where: { $0.type == "OffsetRotate" })?.data else { return .auto }
+        switch o["type"]?.stringValue?.lowercased() {
+        case "reverse": return .reverse
+        case "angle": return .fixed(deg: CGFloat(o["deg"]?.doubleValue ?? 0))
+        default: return .auto
         }
     }
 }

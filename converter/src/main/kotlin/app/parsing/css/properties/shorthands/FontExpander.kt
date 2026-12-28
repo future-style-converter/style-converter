@@ -70,9 +70,14 @@ object FontExpander : ShorthandExpander {
             return out
         }
 
-        // System fonts - pass through as raw
+        // css-fonts-4 §2.7: a system font name sets every sub-property at once. The values are what headless Chrome, the
+        // reference of this project, answers for each of the six names: 16px Arial, upright, regular, normal lines. The
+        // bare name used to go out as a font family, and text drawn after `body { font: 13px … }` kept the 13px.
         if (lower in systemFonts) {
-            return mapOf("font-family" to trimmed)
+            return linkedMapOf(
+                "font-style" to "normal", "font-variant-caps" to "normal", "font-weight" to "normal",
+                "font-stretch" to "normal", "font-size" to "16px", "line-height" to "normal", "font-family" to "Arial",
+            )
         }
 
         val result = mutableMapOf<String, String>()
@@ -170,9 +175,7 @@ object FontExpander : ShorthandExpander {
         //   • only when the `<size>/<line-height>` slash form did NOT already
         //     write `line-height` above (that explicit value wins, obviously).
         // The system-font (`caption`, `menu`, …) and global-keyword (`inherit`,
-        // …) paths return earlier and are untouched: system fonts resolve their
-        // whole font description from the platform, and the global path already
-        // forwards the keyword to `line-height` verbatim.
+        // …) paths return earlier: both write `line-height` themselves.
         if (result.containsKey("font-size") && !result.containsKey("line-height")) {
             result["line-height"] = "normal"
         }

@@ -167,13 +167,17 @@ object GridRenderer {
         // RenderComponent), so a contents wrapper can no longer leave a
         // phantom second track: display-contents-alignment-002's single blue
         // item now gets ONE full-width auto column like iOS/web, not half.
-        val columnCount = gridConfig.columnCount
+        // Wave 60: `grid-auto-flow: column` fills the written rows first (GridColumnFlow).
+        val downwards = GridColumnFlow.flows(gridConfig.autoFlow)
+        val rowFlowColumns = gridConfig.columnCount
             ?: areasGridForCount?.maxOfOrNull { it.size }
-            ?: implicitColumnCount(gridConfig.autoFlow, claims.map { it.grid })
+            ?: implicitColumnCount(if (downwards) GridAutoFlow.ROW else gridConfig.autoFlow, claims.map { it.grid })
+        val columnCount = if (downwards) GridColumnFlow.columns(claims.map { it.grid }, rowFlowColumns, explicitRowCount, areaMap, dense)
+            else rowFlowColumns
         val specs = claims.map {
             resolvePlacementSpec(it.grid, columnCount, explicitRowCount, areaMap)
         }
-        val placements = placeItems(specs, columnCount, dense)
+        val placements = if (downwards) GridColumnFlow.place(specs, explicitRowCount, dense) else placeItems(specs, columnCount, dense)
         // The grid's row extent: every EXPLICIT template row exists even
         // with no item in it (css-grid-1 §7.1 — explicit tracks are always
         // laid out), and placements can extend it with implicit rows.
@@ -231,6 +235,14 @@ object GridRenderer {
         // grid / grid + §9.2 abspos overlay) share ONE cell loop — a second
         // copy would be the exact fix-lands-in-a-dead-file hazard the v2
         // placement contract forbids.
+        // Wave 60: on a page the grid takes the width that comes in (GridPageLayout).
+        val page = GridPageCells.page(component, displayConfig, columnCount, rtl) { count ->
+            val asked = claims.map { resolvePlacementSpec(it.grid, count, explicitRowCount, areaMap) }
+            if (downwards) GridColumnFlow.place(asked, explicitRowCount, dense) else placeItems(asked, columnsFor(asked, count), dense)
+        }
+        val pageItems: @Composable () -> Unit = {
+            GridPageCells.Items(flowChildren, claims, justifyItems, displayConfig.alignItems)
+        }
         val placedCellContent: @Composable () -> Unit = {
             placements.forEach { cell ->
                 // Index alignment (the wave-8 lesson): cell.childIndex was
@@ -282,7 +294,7 @@ object GridRenderer {
                     // pre-measure by placeItems; a fully measure-time
                     // StyleGrid can consume it later, design §3.1).
                     modifier = (if (cellHeightDefinite) Modifier.fillMaxHeight() else Modifier)
-                        .itemPlacement(placement),
+                        .itemPlacement(placement).then(com.styleconverter.runtime.layout.flexbox.ItemPaintOrder.of(child)),
                     contentAlignment = contentAlignment
                 ) {
                     // This cell already applied justify-self/align-self
@@ -301,7 +313,8 @@ object GridRenderer {
             }
         }
 
-        if (outOfFlowChildren.isEmpty()) {
+        if (outOfFlowChildren.isEmpty() && page != null) GridPageLayout(page, modifier, pageItems)
+        else if (outOfFlowChildren.isEmpty()) {
             // No out-of-flow children — the exact pre-partition render shape
             // (grid Layout carries the container's whole style chain), so
             // every committed grid baseline stays byte-identical.
@@ -328,11 +341,11 @@ object GridRenderer {
             // content box is precisely the §9.2 alignment container: "as if
             // it were the sole grid item in a grid area whose edges coincide
             // with the content edges of the grid container".
-            Box(modifier = modifier) {
+            Box(modifier = modifier, propagateMinConstraints = page != null) {
                 // The real (in-flow) grid renders first, unchanged except the
                 // chain hand-off; abspos children can no longer reach its
                 // placement or track sizing (the §9 partition above).
-                GridPlacedGrid(
+                if (page != null) GridPageLayout(page, Modifier, pageItems) else GridPlacedGrid(
                     tracks = gridConfig.columnTracks,
                     columnCount = columnCount,
                     columnGap = horizontalSpacing,
@@ -604,7 +617,9 @@ object GridRenderer {
                 // the requested tracks are free (§8.5 "column position is
                 // definite" branch). If the cursor already passed that
                 // column on the current row, start from the next row.
-                val col = (spec.colStart - 1).coerceIn(0, columnCount - 1)
+                // An area that reaches past the last column ends there: no row
+                // below would ever have the room (a page adds columns, [columnsFor]).
+                val col = (spec.colStart - 1).coerceIn(0, columnCount - cs)
                 var row = if (cursorCol > col) cursorRow + 1 else cursorRow
                 while (!fits(row, col, cs, rs)) row++
                 out[index] = PlacedItem(index, row, col, cs, rs)
@@ -628,6 +643,17 @@ object GridRenderer {
         }
         return out.filterNotNull()
     }
+
+    /**
+     * css-grid-1 §8.5 step 3: as many columns as [written], and more where an item
+     * stands or reaches past them. An absurd line number is cut (§8.3 lets a grid do so).
+     */
+    internal fun columnsFor(specs: List<GridPlacementSpec>, written: Int): Int = specs.maxOfOrNull { spec ->
+        val span = spec.colSpanReq ?: spec.colStart?.let { from -> spec.colEnd?.minus(from) }?.takeIf { it > 0 } ?: 1
+        (spec.colStart?.coerceAtLeast(1) ?: spec.colEnd?.minus(span)?.coerceAtLeast(1) ?: 1).coerceAtMost(MOST_COLUMNS) - 1 + span.coerceIn(1, MOST_COLUMNS)
+    }?.coerceAtLeast(written) ?: written
+
+    private const val MOST_COLUMNS = 1000
 
     /**
      * Parse the v2 GridTemplateAreas wire into a rows×cols name grid.

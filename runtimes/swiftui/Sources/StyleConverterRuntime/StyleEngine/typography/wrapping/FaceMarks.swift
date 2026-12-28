@@ -9,9 +9,9 @@
 //  names the letter AND the face; the fold moves whole words and never looks
 //  at letters, and `unmark` puts them back. Twin: FaceMarks.kt.
 //
-//  Only letters and digits are swapped, and the signs of a monospaced word
-//  (`get()`), which are as wide as its letters: every character the fold breaks
-//  at stays itself.
+//  Letters, digits and the ASCII signs are swapped (wave 60: the comma that ends a
+//  line of code is as wide as its letters), but not the hyphen and the space: every
+//  character the fold breaks at stays itself.
 //
 
 import Foundation
@@ -20,6 +20,8 @@ struct FaceMarks {
     /// The text to fold; as many characters as the text it was made from.
     let text: String
     private let faces: [InlineSpanRing.Style]
+    /// The span of each face, when that span has a space (wave 60).
+    private let owners: [Int?]
 
     /// One stretch of a marked string with one face; nil = the paragraph's.
     /// `extra`: the strips that stand beside its letters (wave 59).
@@ -43,34 +45,61 @@ struct FaceMarks {
         guard !changing.isEmpty,
               let map = InlineSpanRing.alignment(original: original, transformed: text)
         else { return nil }
+        // With the spans told apart first; a text with too many of them only by their faces.
+        for owned in [true, false] {
+            guard let made = Self.swapped(text, map, changing, owned: owned) else { continue }
+            (self.text, self.faces, self.owners) = made
+            return
+        }
+        return nil
+    }
+
+    /// The text with its letters swapped. `owned`: a span of several words is a face of its own, so that
+    /// the spaces between two of its letters are known to be its own, too.
+    private static func swapped(_ text: String, _ map: [Int], _ changing: [InlineRunFlow.Span],
+                                owned: Bool) -> (String, [InlineSpanRing.Style], [Int?])? {
         var faces: [InlineSpanRing.Style] = []
-        func index(of face: InlineSpanRing.Style) -> UInt32 {
-            if let i = faces.firstIndex(of: face) { return UInt32(i) }
+        var owners: [Int?] = []
+        func index(of face: InlineSpanRing.Style, _ owner: Int?) -> UInt32 {
+            if let i = faces.indices.first(where: { faces[$0] == face && owners[$0] == owner }) { return UInt32(i) }
             faces.append(face)
+            owners.append(owner)
             return UInt32(faces.count - 1)
         }
         var chars = Array(text)
-        for span in changing {
+        for (number, span) in changing.enumerated() {
             guard span.start >= 0, span.end < map.count, span.start < span.end else { continue }
             let from = map[span.start]
             let to = map[span.end]
             guard from < to else { continue }
             let face = Self.face(of: span.style)
+            // Wave 60: a box on the line is as wide as it was measured, and has no letters.
+            if let atom = span.style.atom {
+                var own = InlineSpanRing.Style()
+                own.leadPx = atom.width
+                if let swapped = Unicode.Scalar(Self.base + index(of: own, nil) * Self.block + LineAtom.faceCode) {
+                    chars[from] = Character(swapped)
+                }
+                continue
+            }
             // A side strip is measured with the first or the last letter: that
             // keeps it on the line of the word it touches.
-            let letters = (from..<to).filter { Self.marked(chars[$0], face: 0, signs: face.mono) != chars[$0] }
-            for i in Self.changesFace(span.style) ? letters : [letters.first, letters.last].compactMap({ $0 }) {
+            let letters = (from..<to).filter { Self.marked(chars[$0], face: 0, signs: true) != chars[$0] }
+            let changes = Self.changesFace(span.style)
+            let owner = owned && changes && chars[from..<to].contains(where: \.isWhitespace) ? number : nil
+            for i in changes ? letters : [letters.first, letters.last].compactMap({ $0 }) {
                 var own = face
                 if i == letters.first { own.leadPx = span.style.leadPx }
                 if i == letters.last { own.trailPx = span.style.trailPx }
                 if own.isPlain { continue }
                 let c = Self.unmark(String(chars[i]))
-                chars[i] = Self.marked(Character(c), face: index(of: own), signs: face.mono)
+                let face = index(of: own, owner)
+                guard face < Self.maxFaces else { return nil }
+                chars[i] = Self.marked(Character(c), face: face, signs: true)
             }
         }
         guard !faces.isEmpty, faces.count <= Int(Self.maxFaces) else { return nil }
-        self.text = String(chars)
-        self.faces = faces
+        return (String(chars), faces, owners)
     }
 
     /// The stretches of a marked string, letters restored, in order.
@@ -85,7 +114,8 @@ struct FaceMarks {
             // Every strip stands once, also beside equal neighbours.
             let extra = (face?.leadPx ?? 0) + (face?.trailPx ?? 0)
             let plain = face.map { Self.face(of: $0) }
-            out.append(Piece(text: run, face: plain?.isPlain == true ? nil : plain, extra: extra * CGFloat(run.count)))
+            let letters = run.filter { $0 != LineAtom.mark }
+            out.append(Piece(text: letters, face: plain?.isPlain == true ? nil : plain, extra: extra * CGFloat(run.count)))
             marks.append(runFace)
             run = ""
         }
@@ -102,8 +132,11 @@ struct FaceMarks {
     }
 
     /// The face of what stands between two marks: a space inside a monospaced
-    /// box is as wide as its letters. Nil outside of one box.
+    /// box is as wide as its letters, and inside one span it has the span's size
+    /// and weight (wave 60: bold 30px words were measured with 16px spaces).
+    /// Nil outside of one box.
     private func between(_ left: Int?, _ right: Int?) -> InlineSpanRing.Style? {
+        if let left, let right, let owner = owners[left], owner == owners[right] { return Self.face(of: faces[left]) }
         guard let left, let right, faces[left].trailPx <= 0, faces[right].leadPx <= 0 else { return nil }
         let face = Self.face(of: faces[left])
         return face.mono && face == Self.face(of: faces[right]) ? face : nil
@@ -115,9 +148,26 @@ struct FaceMarks {
         for scalar in marked.unicodeScalars {
             guard let index = faceIndex(scalar) else { out.append(scalar); continue }
             let code = scalar.value - base - UInt32(index) * block
+            if code == LineAtom.faceCode { out.append(contentsOf: String(LineAtom.mark).unicodeScalars); continue }
             out.append(Unicode.Scalar(code) ?? scalar)
         }
         return String(out)
+    }
+
+    /// The dictionary's points of a marked word, as UTF-16 offsets into the marked word: a
+    /// marked letter takes two units, the letter it stands for one.
+    static func breakOffsets(in word: String, locale: CFLocale) -> [Int] {
+        let plain = unmark(word)
+        let points = AutoHyphenation.breakOffsets(in: plain, locale: locale)
+        guard plain != word, !points.isEmpty else { return points }
+        let wanted = Set(points)
+        var out: [Int] = [], at = 0, own = 0
+        for letter in word {
+            if wanted.contains(at) { out.append(own) }
+            at += unmark(String(letter)).utf16.count
+            own += letter.utf16.count
+        }
+        return out
     }
 
     private static func marked(_ c: Character, face: UInt32, signs: Bool) -> Character {
@@ -128,8 +178,18 @@ struct FaceMarks {
         return Character(swapped)
     }
 
-    /// ASCII signs without the hyphen, where a line breaks, and the two stops, which may hang.
-    private static let signs = Set<Character>("!\"#$%&'()*+/:;<=>?@[\\]^_`{|}~")
+    /// ASCII signs without the hyphen, where a line breaks.
+    private static let signs = Set<Character>("!\"#$%&'()*+,./:;<=>?@[\\]^_`{|}~")
+
+    /// The code of a swapped letter inside its block, nil for every other one.
+    static func code(_ scalar: Unicode.Scalar) -> UInt32? {
+        faceIndex(scalar).map { scalar.value - base - UInt32($0) * block }
+    }
+
+    /// The letter behind a mark, or the letter itself; a box keeps its mark.
+    static func plain(_ scalar: Unicode.Scalar) -> Unicode.Scalar {
+        code(scalar).flatMap { $0 == LineAtom.faceCode ? nil : Unicode.Scalar($0) } ?? scalar
+    }
 
     private static func faceIndex(_ scalar: Unicode.Scalar) -> Int? {
         guard scalar.value >= base, scalar.value < base + block * maxFaces else { return nil }
@@ -138,9 +198,10 @@ struct FaceMarks {
 
     private static func changesFace(_ s: InlineSpanRing.Style) -> Bool {
         s.fontWeight != nil || s.fontSizePx != nil || s.fontSizeEm != nil || s.italic || s.mono
+            || s.own.changesWidth
     }
 
-    private static func hasStrips(_ s: InlineSpanRing.Style) -> Bool { s.leadPx > 0 || s.trailPx > 0 }
+    private static func hasStrips(_ s: InlineSpanRing.Style) -> Bool { s.leadPx > 0 || s.trailPx > 0 || s.atom != nil }
 
     /// The attributes that change an advance; ink and lines do not.
     private static func face(of s: InlineSpanRing.Style) -> InlineSpanRing.Style {
@@ -150,6 +211,8 @@ struct FaceMarks {
         out.fontWeight = s.fontWeight
         out.italic = s.italic
         out.mono = s.mono
+        out.own = s.own
+        out.own.line = nil
         return out
     }
 }

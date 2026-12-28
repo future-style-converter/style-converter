@@ -1,0 +1,64 @@
+{
+ "U1-text-and-boxes-share-a-line": {
+  "web": [],
+  "ios": [
+   "css-text-decor/text-decoration-inset-025",
+   "css-pseudo/first-line-inherited-with-transition"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U2-generated-boxes-are-children": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-pictures-fit-their-box": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-flex-rows-are-solved": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-grid-columns": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U6-sheet-and-margins": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U7-table-tracks": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-placed-lines-keep-their-edge": {
+  "web": [],
+  "ios": [
+   "css-text/bidi/empty-span-001",
+   "selectors/dir-selector-change-004",
+   "css-counter-styles/counter-suffix",
+   "css-text/hyphens/hyphenate-character-005"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U9-one-resolver-run-per-draw": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

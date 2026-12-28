@@ -169,6 +169,8 @@ export function widgetDomProps(
       // Plain passthrough attributes — same name in React DOM.
       case 'type':      // input chrome selector (§4.10.5) / button type
       case 'multiple':  // select listbox-vs-menulist switch (§4.10.7)
+      case 'rows':      // wave 60: a <textarea>'s height in lines
+      case 'cols':      // and its width in characters
       case 'size':      // select rows / input width in characters
       case 'alt':       // input[type=image] fallback text
       case 'min':       // range/meter/progress lower bound

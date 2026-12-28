@@ -163,9 +163,10 @@ internal object FieldsetBox {
         if (display !in setOf("BLOCK", "FLOW_ROOT", "INLINE_BLOCK")) return "display $display"
         if (FieldsetValues.keyword(props, "Position") in setOf("ABSOLUTE", "FIXED")) return "out of flow"
         if (FieldsetValues.keyword(props, "Direction") == "RTL") return "direction rtl"
+        val otherRound = FieldsetRound.of(props) == null && props.any { it.type.endsWith("Radius") && FieldsetValues.px(props, it.type) != 0.0 }
         for (p in props) {
-            // The frame draws straight bands over one colour.
-            if (p.type == "BackgroundImage" || p.type == "BoxShadow" || p.type.endsWith("Radius")) return p.type
+            // The frame draws straight bands over one colour, or one round line (FieldsetRound).
+            if (p.type == "BackgroundImage" || p.type == "BoxShadow" || p.type.endsWith("Radius") && otherRound) return p.type
             if (p.type in setOf("MaxWidth", "MinHeight", "MaxHeight")) return p.type
             if (p.type == "Contain" && FieldsetValues.containsSize(p)) return "contain: size"   // no content height
             if (p.type == "MinWidth" && FieldsetValues.px(props, "MinWidth") != 0.0) return p.type

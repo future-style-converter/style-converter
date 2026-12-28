@@ -172,6 +172,8 @@ internal object VerticalBoxLine {
         if (align !in if (rtl) setOf("", "START", "RIGHT") else setOf("", "START", "LEFT", "RIGHT", "END")) return null
         val atEnd = !rtl && align in setOf("RIGHT", "END")
         if (atEnd && soft) return null
+        // Wave 60, round 8: squares of combined letters among ideographs (CombinedUpright).
+        val combined = children.isNotEmpty() && children.all(CombinedUpright::isMember)
         val lineBreaks = children.filter(::isLineBreak)
         val spans = children.filter(UprightSpans::isSpan)
         val list = atoms(runs, lineBreaks.flatMap { listOf(it.name, it.id) }.toSet(),
@@ -192,6 +194,8 @@ internal object VerticalBoxLine {
                 parts += leaf(component, "$WORD_MARK$i", atom.text.orEmpty(), hidden = false).copy(properties = span.properties)
             } else if (atom.childKey != null) {
                 val child = children.firstOrNull { it.name == atom.childKey || it.id == atom.childKey }
+                    ?.let { if (CombinedUpright.isMember(it)) CombinedUpright.square(it, effective) else it }
+                if (child != null && combined) { parts += child; return@forEachIndexed }
                 if (child == null || parts.any { it.id == child.id } || !isLeafInlineBlock(child)) return null
                 parts += child
             } else {
@@ -200,7 +204,7 @@ internal object VerticalBoxLine {
                 // advance by the em box of the line's own font (UprightLineMetrics).
                 val shape = word.all { VerticalTextFlow.isShape(it.code) }
                 val turn = VerticalTextFlow.runOrientation(mode, axis.textOrientation, word)
-                if (turn == GlyphOrientation.UPRIGHT && !shape) return null
+                if (turn == GlyphOrientation.UPRIGHT && !shape && !combined) return null
                 if (turn == GlyphOrientation.MIXED && shapes) return null
                 parts += leaf(component, "$WORD_MARK$i", word, hidden = false)
             }

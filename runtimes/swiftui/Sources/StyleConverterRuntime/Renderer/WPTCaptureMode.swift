@@ -210,14 +210,17 @@ public enum WPTCanvas {
     /// negative y and painted into the top frame band. Twin of Compose's
     /// `ComposedIcbClipBand.topPx`.
     public struct IcbClipBand: Shape {
-        /// The image-space frame per side — the harness passes its
-        /// `ComposedCaptureCanvas.padding` (= `canvasFramePx`), never the
+        /// The image-space frame per side — the page canvas passes its
+        /// geometry's (= `canvasFramePx` in the pictures), never the
         /// resolved body pad.
         public let frame: CGFloat
+        /// Wave 60: an app's page also cuts at its bottom edge (StylePageGeometry).
+        public let cutsBottom: Bool
 
         /// Explicit public init — the synthesized memberwise one is internal.
-        public init(frame: CGFloat = WPTCanvas.canvasFramePx) {
+        public init(frame: CGFloat = WPTCanvas.canvasFramePx, cutsBottom: Bool = false) {
             self.frame = frame
+            self.cutsBottom = cutsBottom
         }
 
         /// The band rect in the view's own coordinate space (`rect` is the
@@ -226,11 +229,13 @@ public enum WPTCanvas {
             // The pure band over THIS view's width (tracks a width override).
             let band = WPTCanvas.icbClipBand(canvasExtent: rect.width, frame: frame)
             // x clipped to the band; y from the band's top edge, extended by
-            // the slack below the view.
+            // the slack below the view unless the page ends there.
+            let cut = max(0, rect.height - 2 * frame)
+            let height = cutsBottom ? cut : rect.height + WPTCanvas.icbClipVerticalSlack
             return Path(CGRect(x: rect.minX + band.minX,
                                y: rect.minY + band.minY,
                                width: band.maxX - band.minX,
-                               height: rect.height + WPTCanvas.icbClipVerticalSlack))
+                               height: height))
         }
     }
 

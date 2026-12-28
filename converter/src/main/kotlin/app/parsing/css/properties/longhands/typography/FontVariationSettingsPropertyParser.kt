@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.typography
 
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 import app.irmodels.IRProperty
 import app.irmodels.properties.typography.FontVariationSettingsProperty
 import app.parsing.css.properties.longhands.PropertyParser
@@ -20,7 +21,7 @@ object FontVariationSettingsPropertyParser : PropertyParser {
             val tokens = part.split(Regex("\\s+"))
             if (tokens.size < 2) return null
 
-            val axis = tokens[0].removeSurrounding("\"").removeSurrounding("'")
+            val axis = CssStringParser.valueOf(tokens[0])
             if (axis.length != 4) return null // Variation axes must be 4 characters
 
             val axisValue = tokens[1].toDoubleOrNull() ?: return null

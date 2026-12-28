@@ -146,6 +146,7 @@ object PreBreakPipeline {
      *   cannot answer (and every older pin) on the two older triggers.
      * @param clampFollowed wave 58 (lane L31) — [DrawnLineClamp.followed]:
      *   content of the clamped element stands behind this run.
+     * @param clampLetters wave 60, round 8 — [DrawnLineClamp.cutsLetters].
      * @param measure single-line advance of a candidate string, in the
      *   SAME px space as [wrapWidthPx], built over the SAME resolved
      *   style the run renders with.
@@ -163,6 +164,7 @@ object PreBreakPipeline {
         hyphenChar: String = WordBreakOpportunities.DEFAULT_HYPHEN_CHARACTER,
         hardHyphenBreaks: Boolean = false,
         clampFollowed: Boolean = false,
+        clampLetters: Boolean = false,
         measure: (String) -> Float
     ): Result {
         // Every decline returns the SAME instance — see Result.text.
@@ -175,7 +177,7 @@ object PreBreakPipeline {
         ClampedRunLines.lines(
             text, wrapWidthPx, clampLines, followed = clampFollowed, wraps = softWrapAllowed, midWordBreak = allowMidWordBreak,
             preservesSpaces = preservesSpaces, dictionary = dictionaryHyphenation,
-            hyphenChar = hyphenChar, measure = measure
+            hyphenChar = hyphenChar, letters = clampLetters, measure = measure
         )?.let { return Result(it.joinToString("\n"), true) }
         if (!softWrapAllowed) return identity
         if (allowMidWordBreak) return identity

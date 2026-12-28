@@ -54,11 +54,10 @@ enum MarginExtractor {
         // MAP to. Wave 47 (lane Z2): the target side comes from the
         // css-writing-modes-4 §6.4 table under VERTICAL writing modes
         // (`margin-block-end` on a vertical-rl box is a LEFT margin — the
-        // css-break background-image wall); `sides` is nil for every
-        // horizontal mode (LogicalSides.verticalOrNil's blast-radius
-        // contract), where the ?? defaults reproduce the legacy LTR-TB
-        // fold byte-identically.
-        let sides = LogicalSides.verticalOrNil(properties)
+        // css-break background-image wall); `sides` is nil for a left-to-right
+        // horizontal box, where the ?? defaults are the answer.
+        // Wave 60: and from its right-to-left row, now that the modifier is physical.
+        let sides = LogicalSides.forPadding(properties)
         // One side-targeted store, shared by all four logical longhands.
         func assign(_ side: PhysicalSide, _ value: LengthValue) {
             switch side {

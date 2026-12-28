@@ -42,6 +42,31 @@ object MemberBidi {
     fun isolates(data: JsonElement): Boolean =
         ValueExtractors.extractKeyword(data)?.uppercase() == "ISOLATE"
 
+    /**
+     * Wave 60, round 8 — css-writing-modes-4 §2.2: `bidi-override` and `isolate-override` order the letters of the member
+     * as its `direction` says, whatever they are. UAX 9 does that between an override character and [POP]; this is the
+     * character, or null for every other keyword.
+     */
+    fun override(properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Char? {
+        fun word(type: String) = ValueExtractors.extractKeyword(properties.lastOrNull { it.type == type }?.data)?.uppercase()?.replace('-', '_')
+        if (word("UnicodeBidi") !in setOf("BIDI_OVERRIDE", "ISOLATE_OVERRIDE")) return null
+        return if (word("Direction") == "RTL") '\u202E' else '\u202D'
+    }
+
+    /** The bidi levels of a line; [members] has, for each letter, the member that overrides its direction (a negative
+     *  level is an override in java.text.Bidi), so the words of `321 CBA` change places as well. */
+    fun levels(text: String, members: List<com.styleconverter.runtime.core.ir.IRComponent?>, rtl: Boolean): java.text.Bidi {
+        val base = if (rtl) java.text.Bidi.DIRECTION_RIGHT_TO_LEFT else java.text.Bidi.DIRECTION_LEFT_TO_RIGHT
+        if (members.size != text.length || members.all { it == null }) return java.text.Bidi(text, base)
+        // The next level of the member's own direction above the line's: odd for right to left.
+        val given = ByteArray(text.length) { i -> members[i]?.let { m ->
+            if (override(m.properties) == '\u202E') (if (rtl) -3 else -1) else -2 }?.toByte() ?: 0 }
+        return java.text.Bidi(text.toCharArray(), 0, given, 0, text.length, base)
+    }
+
+    /** U+202C POP DIRECTIONAL FORMATTING: ends an override. */
+    const val POP = '\u202C'
+
     /** U+200C ZERO WIDTH NON-JOINER: no advance, no break opportunity
      *  (UAX 14 class CM), and the shaper forms no ligature across it. */
     const val BREAK = '\u200C'

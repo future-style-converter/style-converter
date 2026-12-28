@@ -1,0 +1,179 @@
+{
+ "verdicts": [
+  {
+   "what": "U1 box-sizing on inline boxes",
+   "verdict": "HOLDS",
+   "evidence": "Page ck-lines carries `*{box-sizing:border-box}`; the sentences whose members are supported fold right (rows 6, 11, 13, 22, 26-29, 44-46). No row failed because of box-sizing."
+  },
+  {
+   "what": "U2 pseudo-elements without content",
+   "verdict": "HOLDS",
+   "evidence": "ck-pseudo rows 12-14 (`content:none`, `content:normal`, no content but sized and red): no red box on the iPhone, as in Chrome. Real pseudo-elements beside them are kept (rows 0, 10, 24, 35, 36)."
+  },
+  {
+   "what": "U3 em and rem lengths",
+   "verdict": "DEFECT",
+   "evidence": "Right: margins in em/rem/% (ck-margins 1, 2, 29, 30, 50), width 10em, nested 1.5em sizes, em padding/border/radius, rem sizes, em gap, em under %, keyword and rem font sizes (ck-fonts-em 28-45). Wrong: `h4{margin:.5em 0}` + `p{margin:.5em 0}` gives 13px between them, Chrome 6.5 (ck-margins 31, probe 45); with a FontSize written on the h4 in the document the same row is right (my edited document, 5078 -> 67 unlike pixels). ComputedLengths.fontPx returns nil for h1-h6, small, code, button... without a declared size. `text-indent:2em` is ignored (ck-fonts-em 34): TextIndent is not in ComputedLengths.types."
+  },
+  {
+   "what": "U4 fonts",
+   "verdict": "DEFECT",
+   "evidence": "Named faces Georgia, Verdana, Menlo, Trebuchet, Palatino, Tahoma, Helvetica, Times New Roman, Courier New, system-ui, the -apple-system stack, italic, bold, 600: text ends within about 2px of Chrome (ck-fonts-em 0-9, 13-19, 22-24). Wrong: generic `serif` and `sans-serif` alone draw another, wider face (rows 10, 11: text ends 30px and 15px later); `font-variant:small-caps` on a block is not drawn at all (rows 20, 21; on a member it works, ck-lines 19); Helvetica with `line-height:normal` sets lines 13px apart, Chrome 15 (row 27). My width markers fell to the next line (fault 1), so widths are judged by the end of the text, not to the pixel."
+  },
+  {
+   "what": "U5 lines (inline children on a line, member text styles)",
+   "verdict": "DEFECT",
+   "evidence": "Right in a wrapping sentence: link, code with ground/padding/radius, span with padding, ground, border, sup, sub, one-word badge, small, mark, kbd, del, ins, u, var, cite, weight 600, smaller font, nowrap member, letter-spacing, small-caps member, nav of links, `<br>` in a link, block and flex members (probe 0-7, 9, 11-13, 15, 17, 18, 22, 24, 26; ck-lines 6, 11, 13-15, 18, 19, 21, 22, 26-29, 33, 34, 44-46). Wrong: one member the fold refuses puts every piece of the sentence on a line of its own (probe 8, 10, 14, 16, 19, 20, 23, 25, 27, 28; ck-lines 0-5, 7-10, 12, 16, 17, 20, 23, 30, 32, 35, 37, 40, 43, 47, 49). Bold inside a link is lost (probe 21). `text-indent` in px indents every line (ck-lines 41)."
+  },
+  {
+   "what": "U6 margins collapse pair by pair",
+   "verdict": "DEFECT",
+   "evidence": "36 of 52 rows of ck-margins equal Chrome: siblings, negative with positive, through empty blocks (three margins), parent and first child with nothing / padding / border / overflow hidden / flex column / flow-root / inline-block, last child with height or padding, three nested first children, auto margins, list items, flex items that must not collapse. Wrong: last child under a parent with `min-height` keeps its margin inside (row 19); a grid parent loses the child (rows 14, 33: fault 7); h-tags with em margins (U3); negative side margins shift the box (rows 40, probe 51, 52); blockquote, figure, dd have no 40px side margin and dl no 1em (rows 35, 37, 38)."
+  },
+  {
+   "what": "U7 tables",
+   "verdict": "DEFECT",
+   "evidence": "Right: auto width, colspan, rowspan, mixed spans, percent columns, caption-side bottom, separate and collapsed borders with conflict, nested table, block cells, flex cell, text-align, zebra rows, nowrap column, 1% column, empty cells, centred 50% table, em padding, first-row widths, legacy attributes, div table, picture, link and badge in a cell (ck-tables 0-4, 6, 8-14, 17-21, 23-28, 30-39, 43). Wrong: `vertical-align:top|bottom` in cells ignored (probe 80); `tr{height:60px}` and `table{height:60px}` ignored (rows 15, 40); `<colgroup><col>` leaves one cell of three (row 22); `table-layout:fixed` loses the third cell and the width (row 16); caption is left, Chrome centres it (row 5); tfoot written before tbody is drawn before it (row 7); `border-radius` on a td is square (row 29); `width:100%` tables share the spare width differently, columns up to 20px off (rows 1, 2)."
+  },
+  {
+   "what": "U8 replaced content, corners, right is right in rtl",
+   "verdict": "DEFECT",
+   "evidence": "Right: only width, only height, both, attributes, width 50% and 100%, object-fit fill/contain/cover/none/scale-down with keyword and percent positions (rows 10-19), radius with border and padding, round avatar, radius on cover, wrapper with overflow hidden, shadow, opacity, background pictures, flex and grid cells, max-height, em width; right, centre and rtl alignment (ck-lines 1-3 lay out the pieces on the correct side). Wrong: `img{max-width:100%}` with or without `height:auto` and no width draws the picture at its own 640px (ck-pictures 5, probe 60, 61; with MaxWidth in px in the document it is right); `object-position` in px is ignored for `none` (rows 20, 21); `aspect-ratio:1/1` on an img is ignored (row 29); `min-height` on an img is ignored (row 30)."
+  },
+  {
+   "what": "U9 grids",
+   "verdict": "DEFECT",
+   "evidence": "Right: fr, px, auto, minmax(px,fr), percent, repeat(n), spans, 1 / -1, gaps incl. em, align-items, justify-items, justify-content, self alignment, order, template areas, grid in flex in grid, cards, form grid (ck-grids 0-3, 8, 9, 11-21, 24, 26-28, 32, 35, 38, 39, 41-43, 45-49, 51). Wrong: `repeat(auto-fit|auto-fill, minmax(80px,1fr))` gives ONE column of items as wide as their text (rows 4-7; probe 38-40, also with a width on the grid and with spaces in the value) - the only auto-fit of the 30 pages has room for one column, so the unit never drew two; a grid without `grid-template-columns` does not stretch its items and empty items vanish (rows 40, 44, 50; probe 41, 42, 44; ck-margins 14, 33); rows auto do not share a height (rows 10, 31, 34, known); align-content ignored (22, 23); auto margins on an item wrong (25); grid-auto-flow column (29); min-content (33)."
+  },
+  {
+   "what": "U10 lines of boxes",
+   "verdict": "DEFECT",
+   "evidence": "Right when the line holds only boxes: tags (ck-lines 24, 25), two button links centred (36), two 50% inline-blocks (48), thumbnails (ck-pictures 43), two styled buttons, input + button, two inputs (ck-controls 20, 23, 36, 49). Wrong as soon as the box has text of its own: text + picture, picture + text, text + empty inline-block, checkbox + label text, text + button, text + inline-block each stand on separate lines (probe 29-37; ck-pictures 4, 38, 45; ck-controls 18, 35, 40; every row of ck-fonts-em with the marker)."
+  },
+  {
+   "what": "U11 flex growth",
+   "verdict": "DEFECT",
+   "evidence": "Right on the border-box page: grow 1/2/1, flex 1 with unlike texts, input beside button, growing item beside text-wide items, with px and em side margins, with padding and border, equal buttons, space-between rows (ck-flex 0, 4, 5, 25-29, 38, 51). Wrong: a growing text item whose text is longer than the row is refused and its text is set at another width than its box (probe 55-57; ck-flex 20, 35, 44; ck-controls 46); under content-box the growing item is too wide by its padding and border (probe 57); `flex:1` in a column of fixed height does not grow (ck-flex 33, 46; probe 59, also with a width on the container)."
+  },
+  {
+   "what": "U12 whole boxes in columns",
+   "verdict": "DEFECT",
+   "evidence": "Order and distribution of cards with `break-inside:avoid` equal Chrome for 2 columns, 3 columns of unlike heights and column-width (probe 75-77), but every column after the first starts 4px lower: the margin-bottom of the card before the break is carried over, Chrome drops it. Children without `break-inside` are placed across, not down: `one three | two four`, Chrome `one two | three four` (probe 79; `ul{column-count:2}` in ck-fonts-em 51). Plain text in two columns is right (probe 78). Rows 46-50, 52 of ck-fonts-em are void: my own `.m` class clashed there."
+  },
+  {
+   "what": "U13 generated boxes",
+   "verdict": "DEFECT",
+   "evidence": "Right: text with colour, text with margin-left/right, plain counters, attr(), brackets, absolute check marks, absolute left bar, first-letter, `::after{display:block}` is not needed here (ck-pseudo 0, 3, 10, 24, 26, 34-36, 43, 44; probe 64, 66, 74). Wrong: 27 of 46 rows of ck-pseudo lose the generated content entirely; one declaration is enough: `font-weight`, `font-size`, `padding`, `background`, `display:inline-block`, a width (probe 63, 65, 67-72). Lost on the page: bold red list numbers, numbered badges, the square bullet, breadcrumb separators, the label column from attr(), price tags, quote marks, divider lines, tooltip arrow, underline rule, icon, overlay gradient, content:url(). `::before{display:block}` is drawn after the element's text (ck-pseudo 11, probe 73). A pseudo in a flex container is not an item (row 40)."
+  },
+  {
+   "what": "U14 styled controls",
+   "verdict": "DEFECT",
+   "evidence": "Right: styled button, input, placeholder, width 100% with border-box, textarea with a size, submit input, disabled and readonly fields, form group, search row, underline field, outline button, round icon button, fixed height, wrapped label, label + input in flex (ck-controls 1, 7-10, 15, 19-24, 32, 36-38, 43, 44, 48). Wrong: a styled `<button>` or `<select>` with `width:100%` and padding, without an author box-sizing, overflows to the right by padding and border (rows 13, 25; with `box-sizing:border-box` written, probe 81, it is right) - the browser's own border-box of these controls is lost when the control becomes an ordinary box; a picture inside a button is drawn after its label (row 34); a button with only `padding` stays native, ignores the padding and stands 20px to the right (row 29); `::placeholder` colour ignored (33); disabled controls are not greyed (2, 20, 41). Known and confirmed: select arrow, textarea rows. The Mac drawing is no proof for the native controls themselves."
+  },
+  {
+   "what": "Scored pictures css-text/bidi/empty-span-001 and selectors/dir-selector-change-004 (worse by 1px)",
+   "verdict": "DEFECT",
+   "evidence": "Cause confirmed by measuring ink columns. The reader cuts the text at direction changes into leaves with a baked Width, `Direction: RTL` and the container's computed `TextAlign: LEFT` (documents under docs2/corpus). The drawn Hebrew is a fraction narrower than its baked box. Before U8 LEFT meant SwiftUI leading, the right edge under rtl, so the slack lay after the last letter; now LEFT is the physical left, the slack lies before the first letter and all letters stand 1px further left: dir-selector-change-004 ink 253..372 -> 253..371 with the whole column profile moved one column, empty-span-001 first column 17 -> 16. Reference equals the before picture. Smallest right repair: keep U8's rule, but do not align inside a text leaf whose box is its own text (one line, a baked Width, no free space by CSS): anchor it at the start edge of its own direction. Place: StyleEngine/typography/wrapping/TextAlignExtractor.swift lines 17-24 and its call for text leaves. Android twin: write the rule with this exception from the start."
+  },
+  {
+   "what": "Scored picture css-text-decor/text-decoration-inset-025 (number worse)",
+   "verdict": "DEFECT",
+   "evidence": "Neither picture is right; the test fails before and after. Before: all twelve boxes one unwrapped line, wider than their column, the two columns overlapping. After: the boxes whose `<u>` has only padding or margin get lines from AnonymousLine and wrap at the column width as in Chrome; the boxes whose member has an em border (log: `styled-span fold STATED LOSS: border-box-ink` for 2__2, 2__5, 2__8, 2__10) or is a `u > span` chain stay one unwrapped line; the multicol path (log: `multicol: no box plan ... FontSize`) still places the boxes by one-line heights, so wrapped boxes lie over the next ones. Cause read from the document, the log and the picture, not proven by switching the unit off. Smallest right repair: let the column fill measure each child at the column width after the fold (ColumnsApplier fragment plan), so wrapped and unwrapped boxes do not overlap; taking lines away again only restores the other wrong picture. For the gate: accept as not worse in kind."
+  },
+  {
+   "what": "Speed of the ComposedTree rewrites (IRComposer.swift)",
+   "verdict": "HOLDS",
+   "evidence": "`IRComposer.compose` runs once, when the document is decoded (Models/IRModels.swift:93), never on a redraw. It is linear: child lists by a dictionary, then nine whole-tree passes (ComputedLengths, StyledControl, ComposedTreeRules, FlexAutoMarginHug, AbsposStaticRehome, DrawnSmallCaps, PseudoSpan, AnonymousLine with AnonymousLineCut), each one visit per node and one scan of its children; nothing scans all nodes per node. AnonymousLine and PseudoSpan call the full paragraph fold (InlineRunFlow.fold) once per candidate box only to ask yes or no; the renderer folds again when it draws. Per redraw there IS waste outside the composer: see shouldKnow (property resolution repeated about 21 times per child)."
+  }
+ ],
+ "mustFix": [
+  {
+   "defect": "Text and an inline box do not share a line. A box that has text of its own and a picture, an empty inline-block, a checkbox, a button or an inline-block puts each on a line of its own. Seen on nearly every page: icon + label, checkbox + label, text + button. Android twin: avoid it - build the line from the box's runs (text pieces and atoms together), not only from children.",
+   "repro": "`<div>Some text <img src=\"icon.png\" width=\"14\" height=\"14\"></div>` or `<label><input type=\"checkbox\"> Remember me</label>` or `Click <button>here</button> now`. Chrome: one line. iPhone: two or three lines (probe rows 29-37; ck-controls 18; ck-pictures 4, 38, 45).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/BoxLine.swift `groups` and Renderer/BoxLineLayout.swift (they look at children only and give up when the box has runs); Models/AnonymousLine.swift `takesLines` (refuses a box with text). Smallest repair: turn the text pieces of `meta.runs` into anonymous members so that BoxLine sees member, atom, member."
+  },
+  {
+   "defect": "One member that the paragraph fold refuses breaks the whole sentence: every piece of it stands on its own line. Refused: an inline picture, an inline-block of two words (badge, button link) or with a width, `<abbr>`, `<q>`, `<label>`, `opacity`, `text-transform:capitalize`, `vertical-align:middle`, `position:relative`, a larger `line-height`, inline-flex, nested padded spans. Most article and product pages. Android twin: avoid it - refuse the property, never the paragraph.",
+   "repro": "`<p>The quick brown fox <span style=\"opacity:.5\">faded words</span> jumps over the lazy dog and runs far away.</p>` (also with `<abbr title=\"x\">HTML</abbr>`, `<img width=14 height=14>`, `<span style=\"display:inline-block;padding:1px 5px\">BRAND NEW</span>`). Chrome: a flowing sentence. iPhone: three stacked lines (probe rows 8, 10, 14, 16, 19, 20, 23, 25, 27, 28; ck-lines 0-4).",
+   "where": "StyleEngine/typography/inline/InlineRunFlow.swift lines 794-871 (`member-tag`, `member-prop` bails) and InlineSpanRing.styledMemberTags (no abbr, q, label); MemberTextStyle.swift (`member-prop:LineHeight-higher`), MemberCase.swift (capitalize), WordBox.swift `badge` (one word only). Smallest repair: on a refusal fold the member as a plain span and log the dropped property; an inline-block the fold cannot take goes on the line as an atom (fault 1's path)."
+  },
+  {
+   "defect": "Generated content vanishes. A `::before` or `::after` with any declaration besides content, colour and margin-left/right is not drawn at all, text included: list numbers in bold, numbered badges, square bullets, breadcrumb separators (`margin:0 6px` as a shorthand, `padding`), labels from attr() with a width, price tags, icons, divider lines, tooltip arrows, quote marks. 27 of 46 rows. A `::before{display:block}` is drawn after the element's text. Android twin: avoid it - a declaration that is not understood is dropped alone, the text stays.",
+   "repro": "`<style>p::before{content:\"1. \";font-weight:bold}</style><p>bold number</p>` -> iPhone draws `bold number` without `1.`. Same with `font-size:18px`, `padding:0 6px`, `background:#fea`, `display:inline-block`, and `p::before{content:\"\";display:inline-block;width:8px;height:8px;background:#06c}` (probe rows 63, 65, 67-73).",
+   "where": "StyleEngine/content/PseudoSpan.swift `typed` (knows only margin-left, margin-right, color; no shorthands); StyleEngine/content/PseudoTextBridge.swift `inlineRun` near line 150 (`guard !refused else { return nil }`); StyleEngine/content/PseudoBoxBridge.swift lines 155 and 174. Smallest repair: PseudoSpan accepts what a `<span>` member already draws (weight, size, style, ground, padding, radius, border, letter-spacing, the margin and padding shorthands); an empty sized inline-block becomes an atom on the line; block pseudo before the text."
+  },
+  {
+   "defect": "`img{max-width:100%}` without a width draws the picture at its natural size and lets it overflow, with or without `height:auto`. The most common picture rule of responsive pages. Android twin: avoid it - a percent max-width counts from the containing block's width.",
+   "repro": "`<div style=\"width:120px\"><img src=\"landscape.png\" style=\"max-width:100%;height:auto\"></div>` (640x360 file). Chrome: 120x68. iPhone: 640 wide, cut by the page (ck-pictures 5; probe 60, 61). With `MaxWidth` written in px in the document the row is right.",
+   "where": "StyleEngine/images/ReplacedBoxSizing.swift (the `maxWidthPx` argument, line 161) and its caller: a `MaxWidth` of `{type: percentage}` arrives as nil. Resolve it against the published containing-block width before the call."
+  },
+  {
+   "defect": "A text item in a flex row that must wrap is set at another width than its box: lines break at wrong places and the text stands above or outside its box. The media object (picture or fixed box beside a description), a checkbox with a long label, a card row. Android twin: avoid it - `flex:1` has basis 0, and a full row is still planned (shrink to the remaining width, floor = longest word).",
+   "repro": "`<div style=\"display:flex;gap:8px\"><img src=\"a.png\" style=\"width:30px;height:30px\"><div>A description that is long enough to wrap onto a second line inside the item of the row here</div></div>` in a 374px page. Chrome: two lines beside the picture. iPhone: three lines starting above the row (probe 55-57; ck-flex 20, 35, 44; ck-controls 46).",
+   "where": "StyleEngine/layout/flexbox/FlexRowContent.swift `plan`: `guard factors > 0, used <= available else { return nil }` refuses a row without a growing item and a row that is full; `flex-basis:0` (wire value 0) falls into the `default` branch and counts the whole text width. Under content-box the returned share also lacks the item's padding and border (probe 57 is 10px too wide)."
+  },
+  {
+   "defect": "Flex sizes other than growth of text-wide items are not honoured: items with a declared width do not shrink (the row overflows), `flex:0 0 60px`, a percent basis and `flex:1 1 100px` with wrap are drawn as wide as their text, `flex:1` in a column of fixed height does not grow, nested columns do not stretch to the row's height. Sidebars, 50%/50% rows with a gap, card footers at the bottom. Android twin: avoid it.",
+   "repro": "`<div style=\"display:flex\"><div style=\"width:200px\">1</div><div style=\"width:200px\">2</div><div style=\"width:200px\">3</div></div>` in 374px: Chrome three items of 124.7px, iPhone two of 200 and the third outside (ck-flex 1, 2, 30; probe 53, also with `width:374px` on the container). `<div style=\"display:flex;flex-direction:column;height:60px\"><div>1</div><div style=\"flex:1\">2</div><div>3</div></div>`: item 2 does not fill (probe 59).",
+   "where": "Renderer/ComponentRenderer.swift `flexMainPlan` (line 3038 on): for a column, `guard let basis ... else { return column || !wptCaptureMode ? nil : grownRow(...) }` returns nil as soon as one child has no height; for the row of declared widths the cause is not traced (the plan has all inputs, yet the picture shows no shrink - look at the `min` floor handed to CSSFlexMath.mainSizes)."
+  },
+  {
+   "defect": "A grid without `grid-template-columns` does not stretch its items: they are as wide as their text, and items without content are not drawn at all (width 0). `display:grid;gap:1rem` as a stack is very common; a grid parent of one coloured bar loses the bar. Same for inline-grid with fixed tracks and `grid-auto-flow:column`. Android twin: avoid it - no template means one implicit auto column that fills the grid.",
+   "repro": "`<div style=\"display:grid;gap:4px\"><div style=\"background:#cde\">1</div><div style=\"background:#cde\">2</div></div>`: Chrome two full-width bars, iPhone two 16px boxes (ck-grids 44; probe 41, 42). `<div style=\"display:grid\"><div style=\"height:8px;background:teal\"></div></div>`: nothing drawn (probe 44; ck-margins 14, 33).",
+   "where": "StyleEngine/layout/grid/GridStretchWidth.swift `solved`: `guard let tracks = parent.gridTemplateColumns?.tracks.map(\\.kind), !tracks.isEmpty` - a missing template should count as `[.automatic]`; and the call in Renderer/ComponentRenderer.swift line 3000 passes `contentWidth: nil` when the grid has no width of its own."
+  },
+  {
+   "defect": "`repeat(auto-fit | auto-fill, minmax(…, 1fr))` never makes more than one column; the items stand one below the other as wide as their text. Card and gallery grids. U9 names it as done; the one auto-fit grid of the 30 pages (240px minimum in 358px) has room for a single column, so two columns were never drawn. Android twin: avoid it, and test with a minimum that gives three columns.",
+   "repro": "`<div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px\"><div>1</div><div>2</div><div>3</div></div>` in 374px: Chrome three columns of 120px, iPhone one column (ck-grids 4-7; probe 38-40: also with `width:374px` on the grid, also with spaces in the value).",
+   "where": "The drawing log says for each such grid, 111 to 173 times: `[DynamicValues] GridTemplateColumns: unresolvable 'repeat(auto-fit,minmax(80px,1fr))' → unset`. StyleEngine/core/variables/DynamicValueResolver.swift lines 205-222 send every `{expr}` value to the length lane and drop it, before GridExtractor.parseTrackExpr and GridRepeatCount.writeOut (Renderer/ComponentRenderer.swift line 1417) can read it from the resolved list. Cause read from log and code, not proven with a changed build. Let GridTemplateColumns/Rows with an `expr` pass through untouched."
+  },
+  {
+   "defect": "Negative side margins move the box instead of widening it. `margin-right:-12px` shifts the box 12px to the right; `margin:0 -12px` (full-bleed child) starts 12px late and ends 12px late; a flex row with `margin:0 -8px` (gutters, the Bootstrap row) stands 6 to 8px to the right. `margin-left:-12px` alone is right. Android twin: avoid it.",
+   "repro": "`<div style=\"padding:4px 12px;margin:0 20px;background:#fea\"><div style=\"height:8px;background:teal;margin-right:-12px\"></div></div>`: Chrome bar from the padding edge to 12px past it on the right; iPhone the same bar 12px further right (probe 51, 52; ck-margins 40).",
+   "where": "StyleEngine/spacing/BlockFillMargins.swift `borderBoxWidth` widens the box for a negative margin (comment at line 26) but nothing moves the origin back; the placement of the block in its parent (leading alignment plus the margin as padding/offset in Renderer/ComponentRenderer.swift) is the place. Not traced further."
+  },
+  {
+   "defect": "Author margins in em on headings do not collapse with their neighbours; the two margins are added. `h1..h6{margin:.5em 0}`, `h2{margin-bottom:.5em}` are in most typography resets. Android twin: avoid it - give the tags of the browser's sheet their known size (h1 2em, h2 1.5em, h3 1.17em, h4 1em, h5 .83em, h6 .67em, small .83em) instead of `unknown`.",
+   "repro": "`<style>h4,p{margin:.5em 0}</style><h4>Title</h4><p>Body text</p>` at 13px: Chrome 6.5px between them, iPhone 13px (probe 45; ck-margins 31). With a FontSize of 13px written on the h4 in the document the gap is right.",
+   "where": "Renderer/ComputedLengths.swift `fontPx`: `if sheetSized.contains(tag) ... { return nil }` leaves the em of every length on h1-h6, small, sub, sup, pre, code, kbd, button, input, select, textarea and of all their descendants without pixels; the margin planner then does not pair them. The same file's `types` lacks `TextIndent` (fault 14)."
+  },
+  {
+   "defect": "The browser's own side margins are missing: `blockquote` and `figure` have no 40px left and right, `dd` no 40px left, `dl` no 1em above and below; a table caption is left-aligned, Chrome centres it. Article pages, definition lists, quotes. Android twin: avoid it.",
+   "repro": "`<blockquote style=\"background:#cde\">quoted</blockquote>`: Chrome a box from 40px to 40px before the right edge, iPhone full width. `<dl><dt>term</dt><dd>definition</dd></dl>`: no indent, and 13px too high (ck-margins 35, 37, 38). `<table><caption>Sales</caption>…`: caption at the left (ck-tables 5).",
+   "where": "StyleEngine/spacing/UABlockMargin.swift and UABlockMarginFontBasis.swift (line 99 knows the 1em of p, ul, ol, blockquote, pre, figure for the block axis only; no inline-axis margins, no dl/dd). The document carries no margin for these tags, so the runtime's sheet must. Caption: StyleEngine/table/TableCaptionWrapper.swift `wrap` (no `text-align:center` default)."
+  },
+  {
+   "defect": "Tables lose cells or ignore cell alignment in four ordinary shapes: `vertical-align:top|bottom` in a cell is ignored (all cells are centred); `tr{height}` and `table{height}` are ignored; a `<colgroup>` with `<col>` leaves one cell of the row; `table-layout:fixed` with a width draws the table full width without its last cell. Android twin: avoid it.",
+   "repro": "`<table><tr><td style=\"height:40px\">a</td><td style=\"vertical-align:top\">top</td><td style=\"vertical-align:bottom\">bottom</td></tr></table>`: all three in the middle (probe 80). `<table style=\"width:100%\"><colgroup><col style=\"width:60px\"><col><col style=\"width:100px\"></colgroup><tr><td>a</td><td>b</td><td>c</td></tr></table>`: only `a` (ck-tables 22). `table{table-layout:fixed;width:300px}` with three cells: `c` missing (ck-tables 16). `tr{height:60px}`: row stays 21px (ck-tables 15).",
+   "where": "StyleEngine/table/TableBoxTree.swift lines 134 and 186-192 (col and colgroup are left out of the roles and can land in the row list); StyleEngine/table/FixedTableTracks.swift (fixed layout); StyleEngine/table/CollapsedBorderConflict.swift lines 206-215 hand `VerticalAlign` to the cells but the cell placement does not use it; row height in TableRowStyles.swift / TableSpanLayout.swift. Causes not traced beyond these places."
+  },
+  {
+   "defect": "A styled `<button>` or `<select>` with `width:100%` and padding overflows its parent on the right when the page has no `box-sizing` reset. The browser gives these controls `box-sizing:border-box`; U14 makes them ordinary boxes and the padding and border are added to the 100%. Full-width call-to-action buttons on phones. Android twin: avoid it - an ordinary-box control keeps the control's border-box.",
+   "repro": "`<button style=\"display:block;width:100%;background:#06c;color:#fff;border:0;padding:6px;font:inherit\">Continue</button>` on a page without `*{box-sizing:border-box}`: Chrome 374px, iPhone 386px, right corners cut off (ck-controls 25; select: row 13). With `box-sizing:border-box` written it is right (probe 81); `<input type=\"submit\">` is right (probe 82).",
+   "where": "StyleEngine/widgets/StyledControl.swift `resolve`: when a button or select becomes an ordinary box, add `BoxSizing: BORDER_BOX` unless the author wrote one."
+  },
+  {
+   "defect": "`text-indent` is wrong in both units: in px it indents every line of the paragraph, not only the first; in em it is ignored. Book-like articles, legal pages. Android twin: avoid it.",
+   "repro": "`<p style=\"margin:0;text-indent:30px\">` with three lines of text: Chrome only the first line starts 30px in; iPhone all three (ck-lines 41). `<p style=\"margin:0;text-indent:2em\">spaced and indented</p>`: no indent (ck-fonts-em 34).",
+   "where": "em: Renderer/ComputedLengths.swift `types` has no `TextIndent`. px: the indent is applied to the text box as a whole (a leading inset) instead of the first line's head indent; look where TextIndent is read for a wrapped paragraph (StyleEngine/typography, the paragraph style of the folded text)."
+  },
+  {
+   "defect": "Columns: (a) children that are not marked `break-inside:avoid` are placed across instead of down, so a list reads `one three five | two four six`; (b) with whole cards (U12) every column after the first starts lower by the margin-bottom of the card before the break. Footer link lists, masonry galleries. Android twin: avoid both - fill down, and drop the margin at a column break.",
+   "repro": "`<ul style=\"column-count:2\"><li>one</li>…<li>six</li></ul>`: Chrome `one two three | four five six`, iPhone `one three five | two four six` (ck-fonts-em 51; probe 79). `<div style=\"column-count:2;column-gap:8px\">` with four `<div style=\"break-inside:avoid;margin-bottom:4px\">`: second column starts 4px lower than the first (probe 75-77).",
+   "where": "(b) StyleEngine/columns/MulticolWholeBoxes.swift `distribute`: the first box of a column must not take the margin of the box before it. (a) the older column path (ColumnsApplier; log line `multicol fragmentation: multi-child column balancing not implemented — children render unfragmented`)."
+  }
+ ],
+ "shouldKnow": [
+  "Method. Nine pages of my own, 449 rows of fixed height, plus one probe page of 83 rows, each row compared with Chrome and looked at. All page heights equal Chrome. Files: <scratch>/check-ios/pages/ (ck-lines, ck-margins, ck-tables, ck-pictures, ck-grids, ck-flex, ck-pseudo, ck-controls, ck-fonts-em, ck-probe with their .rows.json), generators in <scratch>/check-ios/gen/, sheets Chrome | iPhone in <scratch>/check-ios/sheets1/ and <scratch>/check-ios/sheets2/, row lists <scratch>/check-ios/rows1.txt and rows2.txt, documents and web pictures in <scratch>/check-ios/ckios1/ and ckios2/. Five queued jobs used (two web, three Mac drawings); the third Mac drawing used a hand-edited copy of the probe document (<scratch>/check-ios/ir3/) to test three causes.",
+  "The drawing tree is as I found it: my run folders ckios1 and ckios2 are removed from <scratch>/trees/ios, the 30 pages are registered again with addpages.sh, `git status` there is empty. addpages.sh rewrote the shared pages-stems.txt and pages-tests.txt with the same 30 names.",
+  "Every row was inside a wrapper with a fixed height and `overflow:hidden`. Two probe rows with `overflow:visible` behaved the same, but I did not draw the faults directly under the body. The Mac drawing is no proof for native controls and system fonts (rule 7).",
+  "Void rows: ck-fonts-em 46-50 and 52 (my `.m` class clashed with the marker); the columns were drawn again in the probe page (rows 75-79).",
+  "Per redraw, outside the composer: `resolvedProperties` / `displayProperties(now:)` in Renderer/ComponentRenderer.swift are computed each time they are read (about 100 call sites) and run the whole DynamicValueResolver again. The log counts it: one grid container was resolved 111 times in one drawing with 3 children and 173 times with 6, so about 21 times per child plus 49. One cause is new in U9: the `extent` closure handed to GridStretchWidth.plan (ComponentRenderer.swift near line 3000) calls `InheritedText.inheritable(from: resolvedProperties)` once per child; `grownRow` hoists the same value into `handed` first, do the same there. It is linear, not quadratic, but a large constant, and DynamicValueResolver prints its `unset` line with `print` every time (lines 186, 222), not once.",
+  "All the plans of these units are behind `wptCaptureMode` (for example `let widths = !wptCaptureMode ? [:] : GridStretchWidth.plan`, the fill width, GridRepeatCount). A host app that does not set capture mode gets none of them.",
+  "Wire shapes worth a look by the reader lane: a doubly nested `original` (`FontSize: {original: {original: {v: 1.5, u: EM}}}`, `BorderLeftWidth: {px: 20, original: {original: {…}}}`); `:disabled{opacity:.5}` is not in the document (web differs from Chrome too, ck-controls 3); `<hr>` differs from Chrome on web and iPhone alike (ck-margins 34).",
+  "Smaller faults seen, not in the list: bold inside a link is lost (probe 21) and bold in a Hebrew sentence (ck-lines 38); `text-overflow:ellipsis` draws no dots in flex and grid items (ck-flex 8, ck-grids 37); a header whose growing `nav` is itself a flex row squeezes the last link so that `Sign in` wraps (ck-flex 45; with `margin-left:auto` instead it is right, probe 58); the last child's margin stays inside a parent with `min-height` (ck-margins 19); grid: rows auto do not share a height (known), `align-content` ignored, an item with a width and auto margins misplaced, `min-content` taken as max-content, `grid-row: span 2` not stretched; pictures: `object-position` in px ignored for `none`, `aspect-ratio` and `min-height` on an img ignored; `border-radius` on a td is square; a td with `max-width` loses words (rare); `width:100%` of an input inside a table cell is not kept; tfoot written before tbody is drawn first; generic `serif` and `sans-serif` draw a wider face than Chrome's Times and Helvetica; `small-caps` on a block is not drawn; Helvetica `line-height:normal` is 13px, Chrome 15; a picture inside a button stands after the label; a button with only padding stays native and ignores it; `::placeholder` colour and the disabled look are missing; number and search inputs get a dark 2px border.",
+  "What holds well, for the Android twin to copy: margin collapsing pair by pair (36 of 52 rows equal Chrome, all parent/first-child variants), tables with spans, percent widths and collapsed borders, object-fit with keyword and percent positions, corners on pictures, fr/px/minmax grids with gaps and alignment, growth of flex items on border-box pages, em and rem on plain boxes, named font faces, pseudo-elements without content.",
+  "For the gate on the three scored pictures: the two bidi pictures are a true 1px loss caused by U8 on text leaves cut by the reader; the repair is small (no alignment inside a leaf whose box is its text). text-decoration-inset-025 is wrong before and after in different ways; I would not hold the lane for it.",
+  "Ranking is by my estimate of how many ordinary pages would show the fault; it is a judgement, not a count over a corpus. Where a cause is read from code and log but not proven by a changed build, the entry says so (faults 6, 8, 9, 12, 14 and the inset picture)."
+ ]
+}

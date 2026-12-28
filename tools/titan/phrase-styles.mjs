@@ -8,6 +8,7 @@
 // follow each other and never overlap; `bolder` counts from the component's own weight (css-fonts-4 §2.2.1).
 
 import { elementRanges } from './decoration-ranges.mjs';
+import { splitPhrases } from './phrase-pieces.mjs';
 import { splitStyledRuns } from './phrase-runs.mjs';
 
 // HTML Living Standard §15.3.4: strong, b { font-weight: bolder } — em, i, cite, dfn, var { font-style: italic }.
@@ -65,6 +66,7 @@ export function settleTextStyles(components) {
       else if (noted.of === cmp._text && splitStyledRuns(id, cmp, noted.ranges)) delete cmp._textStyles;
       else { delete cmp._textStyles; lost++; }
     }
+    splitPhrases(id, cmp);
     lost += settleTextStyles(cmp.children);
   }
   return lost;

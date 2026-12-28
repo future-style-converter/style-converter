@@ -1,0 +1,1 @@
+From the coordinator, 11:15: on the event-schedule page (iPhone) the word in the small round badge 'Workshop' stands about 2px too low in its badge and is cut at the bottom; Chrome centres it. Please repair it with the badge units.

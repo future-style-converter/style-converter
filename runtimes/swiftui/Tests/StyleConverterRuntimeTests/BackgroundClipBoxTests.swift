@@ -21,6 +21,16 @@ final class BackgroundClipBoxTests: XCTestCase {
         XCTAssertEqual(img.rgb(150, 20), ComposedRaster.green)
     }
 
+    /// Wave 60: the colour is cut at the box of the last layer (css-backgrounds-3 §2.4).
+    func testTheColourHasTheBoxOfTheLastLayer() {
+        XCTAssertEqual(BackgroundClipExtractor.oneMode(of: [.contentBox, .paddingBox]), .paddingBox)
+        XCTAssertEqual(BackgroundClipExtractor.oneMode(of: [.paddingBox, .borderBox]), .borderBox)
+        XCTAssertEqual(BackgroundClipExtractor.oneMode(of: [.contentBox, .contentBox]), .contentBox)
+        XCTAssertEqual(BackgroundClipExtractor.oneMode(of: [.text, .borderBox]), .borderBox)
+        XCTAssertEqual(BackgroundClipExtractor.oneMode(of: [.borderBox, .contentBox]), .contentBox)
+        XCTAssertEqual(BackgroundClipExtractor.oneMode(of: [.text, .text]), .text)
+    }
+
     func testOnlyAScrollContainer() throws {
         let root = try XCTUnwrap(ComposedRaster.roots(Self.LOCAL).last)
         XCTAssertTrue(BackgroundClipBox.localEndsAtPaddingBox(StyleBuilder.build(from: root.properties)))

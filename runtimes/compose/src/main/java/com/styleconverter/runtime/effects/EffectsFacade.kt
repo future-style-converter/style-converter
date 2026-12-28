@@ -58,6 +58,8 @@ object EffectsFacade {
         val shadows: ShadowConfig = ShadowConfig(),
         val clipPath: ClipPathConfig = ClipPathConfig(),
         val mask: MaskConfig = MaskConfig(),
+        /** A mask painted by either painter (MaskLayers, MaskApplier). */
+        val masked: Boolean = mask.hasMask,
         val blendMode: BlendModeConfig = BlendModeConfig()
     ) {
         /** True if there are any effects to apply. */
@@ -81,11 +83,15 @@ object EffectsFacade {
         properties: List<Pair<String, JsonElement?>>,
         wptCaptureMode: Boolean = false,
     ): EffectsConfig {
+        val layers = com.styleconverter.runtime.effects.mask.MaskLayers.of(properties) != null
+        val older = if (layers) MaskConfig() else MaskExtractor.extractMaskConfig(properties)
         return EffectsConfig(
             filters = FilterExtractor.extractFilterConfig(properties, wptCaptureMode),
             shadows = ShadowExtractor.extractShadowConfig(properties, wptCaptureMode),
             clipPath = ClipPathExtractor.extractClipPathConfig(properties),
-            mask = MaskExtractor.extractMaskConfig(properties),
+            // A gradient mask is painted on the border box, further in (MaskLayers).
+            mask = older,
+            masked = layers || older.hasMask,
             blendMode = BlendModeExtractor.extractBlendModeConfig(properties)
         )
     }

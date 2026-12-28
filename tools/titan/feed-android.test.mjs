@@ -31,7 +31,7 @@ import {
 } from './feed-lib.mjs';
 // retro R8b (A9#4): the real pull path, importable now that feed-android.mjs
 // carries feed-ios.mjs's CLI guard (main() no longer runs on import).
-import { pullVerified } from './feed-android.mjs';
+import { appOptions, pullVerified } from './feed-android.mjs';
 
 /** The fs probes resolveFontFile takes by injection (so the pure resolution
  *  rules can be pinned without stubbing the module's imports). */
@@ -719,4 +719,12 @@ test('pullVerified DELETES a PNG that fails to parse on both attempts (MISSING c
   assert.equal(pullVerified(adbxThrow, 'wpt__z.png', 'wpt__z.png', out), false);
   assert.equal(existsSync(join(out, 'wpt__z.png')), false);
   rmSync(out, { recursive: true, force: true });
+});
+
+// ── wave 60 — pictures no test is scored on: another screen, start options of the app ─
+test('appOptions: the shared screen and no start option unless they are asked for', () => {
+  assert.deepEqual(appOptions(['--fixtures', 'x', '--composed']), { screen: '390x844', extras: [] });
+  assert.deepEqual(
+    appOptions(['--screen', '780x1688', '--extra', 'captureDensity=2', '--extra', 'stylePage=host']),
+    { screen: '780x1688', extras: [['captureDensity', '2'], ['stylePage', 'host']] });
 });

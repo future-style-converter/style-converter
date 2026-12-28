@@ -36,6 +36,7 @@ import { buildStyles } from './StyleBuilder';
 import { declarationsToCss } from './CssText';
 import { parseMediaQueryV1 } from './MediaQueryV1';
 // wave-57 L2 U5: the ::placeholder colours of a text field (meta.attrs).
+import { buildMarkerRule } from './MarkerRule';
 import { buildPlaceholderRule } from './PlaceholderRule';
 // No-silent-fallthrough logging (CLAUDE.md): unsupported conditions /
 // un-evaluatable queries are inert AND recorded, never guessed at.
@@ -77,6 +78,8 @@ export function buildRules(component: IRComponent): string[] {
   const cls = componentClassName(component.id);                      // shared selector target
   const placeholder = buildPlaceholderRule(component, cls);          // null for all but a few text fields
   if (placeholder) rules.push(placeholder);
+  const marker = buildMarkerRule(component, cls);                    // null for all but a styled list marker
+  if (marker) rules.push(marker);
   // ── media buckets (the lower cascade layer, spec 06 §3 step 2) ──────
   for (const bucket of component.media ?? []) {                      // wire array order preserved
     if (parseMediaQueryV1(bucket.query) === null) {                  // outside the v1 grammar?

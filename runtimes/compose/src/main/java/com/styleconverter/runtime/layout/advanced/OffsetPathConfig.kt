@@ -37,7 +37,7 @@ enum class RaySizeValue {
  */
 sealed interface OffsetAnchorValue {
     data object Auto : OffsetAnchorValue
-    data class Position(val x: Float, val y: Float) : OffsetAnchorValue
+    data class Position(val x: Float, val y: Float, val xPx: Float = 0f, val yPx: Float = 0f) : OffsetAnchorValue
 }
 
 /**

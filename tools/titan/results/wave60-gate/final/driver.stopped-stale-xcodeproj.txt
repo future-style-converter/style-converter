@@ -1,0 +1,6 @@
+[gate-driver 09:04:55] run-id=wave60-final sections=30 max-tests=48 android=1 ios=1 timeout=50min resume=0
+[gate-driver 09:04:55] [own-processes] kill_own_gradle_daemons roots=[<repo>]: stopped [] left []
+[gate-driver 09:05:00] host after stopping our processes: load1=3.14 free+inactive=4650MB (ceiling load 6, floor 2048MB)
+[gate-driver 09:06:16] provision rc=65 android=[] ios=[] ANDROID_SERIAL=unset
+[gate-driver 09:06:16] WARNING: provision returned non-zero — continuing, the first section will show whether the pool is usable
+[gate-driver 09:06:16] CSS2: attempt 1 starting

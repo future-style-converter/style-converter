@@ -160,16 +160,26 @@ describe('lane S — composed WPT capture renders a span as an inline box', () =
     }
   });
 
+  it('wave 60: an old and a new price stay on one line, struck and underlined by the browser', () => {
+    for (const tag of ['del', 'ins', 'strike', 'tt', 'big', 'data', 'output', 'bdi', 'acronym', 'font']) {
+      const html = renderToStaticMarkup(
+        <ComponentRenderer node={makeNode(makeComp({ id: `w-${tag}`, meta: { sourceTag: tag }, text: 'X' }))} />,
+      );
+      expect(html, tag).toMatch(new RegExp(`^<${tag}\\b`));
+      expect(html, tag).not.toMatch(/display:\s*block/);
+    }
+  });
+
   it('leaves inline-level tags OUTSIDE the allowlist on the placeholder path', () => {
     // Scope guard, restated for the tags B4 did NOT take.
-    // `bdi` is inline-level on the wire but absent from
+    // `map` is inline-level on the wire but absent from
     // TAG_ALLOWLIST, so mapTag demotes them to <div> — a block container,
-    // where the placeholder wrapper is the right DOM. Promoting them is a
-    // tag-MAPPING change, a different measurable. (`a` is NOT in this list:
+    // where the placeholder wrapper is the right DOM. (Wave 60 mapped `bdi`,
+    // `del`, `ins` and the other phrase tags. `a` is NOT in this list:
     // it is a WIDGET_TAG, so wave-20 W1 already passes it through with bare
     // text — the pin below records that, so a future WIDGET_TAGS edit that
     // dropped `a` would surface here rather than silently in a capture.)
-    for (const tag of ['bdi']) {
+    for (const tag of ['map']) {
       const html = renderToStaticMarkup(
         <ComponentRenderer node={makeNode(makeComp({ id: `x-${tag}`, meta: { sourceTag: tag }, text: 'X' }))} />,
       );

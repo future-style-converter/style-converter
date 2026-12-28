@@ -16,19 +16,20 @@ const UNCLOSED_OWNER_TAGS = new Set([...UNCLOSED_TEXT_TAGS, 'label']);
 
 /**
  * `at` points at the `</` of an end tag that closes nothing at this level. Returns the index just past it, or -1 when
- * the walk must end there.
- *
- * "Any other end tag" with no matching open element is a parse error the parser IGNORES. Two names are different, because
- * the parser creates an element for them: `</p>` makes an empty paragraph and `</br>` a line break. We model neither, so
- * they keep the old behaviour (end of the fragment). Skipping `</p>` would also un-drop the siblings after it in
- * css-overflow/line-clamp/discard/discard-multicol-003, a page we do not render correctly either way.
+ * the walk must end there ("any other end tag" with no matching open element is a parse error the parser IGNORES).
  */
 export function skipStrayEndTag(html, at) {
-  const name = /^<\/([a-z][^\s/>]*)/i.exec(html.slice(at, at + 40))?.[1]?.toLowerCase();
-  if (name === 'p' || name === 'br') return -1;
   const close = html.indexOf('>', at);
   return close < 0 ? -1 : close + 1;   // unterminated tail: nothing left to read
 }
+
+/**
+ * The element the parser makes of such an end tag, or null. Two names are not ignored: `</p>` is an empty paragraph and
+ * `</br>` a line break. The first is common, for a paragraph never holds a block: in `<p>Intro: <ul>…</ul></p>` the list
+ * ends the paragraph, and the writer's own `</p>` stands alone. (Up to wave 60 it ended the walk, and the rest of the
+ * page was lost.)
+ */
+export const elementOfEndTag = (html, at) => /^<\/(p|br)(?=[\s/>])/i.exec(html.slice(at, at + 5))?.[1].toLowerCase() ?? null;
 
 /** An attribute-less phrase element: the extractor folds its text into the parent, so it is text here too. */
 const PLAIN_PHRASE_TAG = new RegExp(`<(?:${[...UNCLOSED_TEXT_TAGS].join('|')})\\s*>`, 'gi');

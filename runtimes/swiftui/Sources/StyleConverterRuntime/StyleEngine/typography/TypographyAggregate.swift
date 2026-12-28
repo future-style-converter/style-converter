@@ -66,6 +66,7 @@ struct TypographyAggregate: Equatable {
     var fontStretchPercent: CGFloat? = nil
     /// True when `small-caps` was specified via `font-variant-caps`.
     var smallCaps: Bool = false
+    var smallCapitals: Bool = false
     /// `font-variant-numeric` spacing: true = `tabular-nums`, false =
     /// `proportional-nums`, nil = undeclared (FontVariantNumericApplier).
     var tabularNums: Bool? = nil
@@ -142,6 +143,7 @@ struct TypographyAggregate: Equatable {
     var decorationThicknessPx: CGFloat? = nil
     /// `text-underline-offset` in points. Recorded for future use.
     var underlineOffsetPx: CGFloat? = nil
+    var underlineUnder: Bool = false
     /// `text-shadow` — the first layer only (SwiftUI doesn't stack Text
     /// shadows the way CSS does). Nil means "no shadow".
     var textShadow: TextShadowLayer? = nil

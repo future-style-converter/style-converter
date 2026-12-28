@@ -47,9 +47,14 @@ final class NestedHoistChainTests: XCTestCase {
         XCTAssertNil(plan(try withNested(#"{"id":"x","name":"x","properties":[{"type":"Height","data":{"type":"length","px":9}},{"type":"MarginTop","data":{"px":0}}],"slot":{"parent":"n"}}"#), wpt: false))
     }
 
-    /// A nested paragraph DOES have a margin to let out: still refused.
-    func testANestedMarginStillBails() throws {
-        XCTAssertNil(plan(try withNested(#"{"id":"x","name":"x","properties":[],"text":"t","slot":{"parent":"n"},"meta":{"sourceTag":"p"}}"#)))
+    /// A nested paragraph DOES have a margin to let out: since wave 60 it is one set with the
+    /// paragraph above, and the nested box does not paint it a second time (BlockMarginRun).
+    func testANestedMarginJoinsItsNeighbour() throws {
+        let p = try XCTUnwrap(plan(try withNested(#"{"id":"x","name":"x","properties":[],"text":"t","slot":{"parent":"n"},"meta":{"sourceTag":"p"}}"#)))
+        XCTAssertEqual(p.overrides, [MarginCollapseOverride(top: 0, bottom: 0),
+                                     MarginCollapseOverride(top: 16, bottom: 0, ownsBands: true)])
+        XCTAssertEqual(p.hoistTop, 16)
+        XCTAssertEqual(p.hoistBottom, 16)
     }
 
     /// Nothing solid inside: the paragraph's bottom margin collapses through the

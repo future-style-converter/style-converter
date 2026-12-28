@@ -21,8 +21,10 @@ internal object TextAmongBlocks {
 
     /**
      * [plan] without the white-space-only runs that stand between two block
-     * boxes, or between one and the container's edge. Beside inline content the
-     * space is a real word space and stays.
+     * boxes, or between one and the container's edge. Between two inline boxes the
+     * space is a real word space and stays. Wave 60, round 7: with a block or the edge on ONE
+     * side it is the first or the last of its line, and goes too (css-text-3 §4.1.2): the blanks
+     * around a `<textarea>` between a heading and a paragraph were two empty lines.
      */
     fun withoutBlockGaps(plan: InlineRunPlan.Plan, host: IRComponent): InlineRunPlan.Plan {
         // `white-space: pre` and its kin keep every space, and its line.
@@ -35,7 +37,7 @@ internal object TextAmongBlocks {
             is InlineRunPlan.Entry.Text -> false
         }
         val kept = plan.entries.filterIndexed { i, e ->
-            !(e is InlineRunPlan.Entry.Text && isGap(e.text) && blockOrEdge(i - 1) && blockOrEdge(i + 1))
+            !(e is InlineRunPlan.Entry.Text && isGap(e.text) && (blockOrEdge(i - 1) || blockOrEdge(i + 1)))
         }
         // The same object when nothing went, so callers can compare cheaply.
         return if (kept.size == plan.entries.size) plan else plan.copy(entries = kept)
@@ -80,6 +82,6 @@ internal object TextAmongBlocks {
     fun isGap(text: String): Boolean = text.all { it in " \t\n\r\u000C" }
 
     /** A block-level box that takes part in the flow (CSS 2.1 9.2.1, 9.3.1, 9.5). */
-    private fun isInFlowBlock(c: IRComponent): Boolean =
+    internal fun isInFlowBlock(c: IRComponent): Boolean =
         StackedRunText.isBlockLevel(c) && !NestedHoistChain.hasNoFlowBox(c)
 }

@@ -177,6 +177,8 @@ internal fun VerticalUprightTextFlow(
     val icbBlockExtentPx = LocalComposedViewport.current?.heightPx?.toDouble()
     val fallbackBudgetPx = uprightFallbackBudgetPx(
         LocalWptCaptureMode.current, containingBlockHeightPx, icbBlockExtentPx)
+        // The glyphs are measured in pixels, the two heights are css px.
+        ?.times(androidx.compose.ui.platform.LocalDensity.current.density)
     // Wave 48 (lane W1): the measure moved VERBATIM into
     // uprightFlowMeasurePolicy so the policy carries EXPLICIT glyph-based
     // intrinsics — the default lambda-replay intrinsics were poisoned by

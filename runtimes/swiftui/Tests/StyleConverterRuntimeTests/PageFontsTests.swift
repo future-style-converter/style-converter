@@ -1,0 +1,100 @@
+//
+//  PageFontsTests.swift
+//  Wave 60 (lane ios) — the faces and advances ordinary pages ask for.
+//
+
+import SwiftUI
+import XCTest
+@testable import StyleConverterRuntime
+
+final class PageFontsTests: XCTestCase {
+
+    /// Chrome sets "Track what you read and lend to friends." 275px wide in 15px `system-ui`; UIKit's own font 286px.
+    func testSystemFontHasTheOpticalSizeOfItsText() throws {
+        let font = try XCTUnwrap(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 15))
+        let line = NSAttributedString(string: "Track what you read and lend to friends.", attributes: [.font: font])
+        XCTAssertEqual(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(line), nil, nil, nil), 274.7, accuracy: 1)
+        let bold = try XCTUnwrap(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 15, weight: 700))
+        let strong = NSAttributedString(string: "Track what you read and lend to friends.", attributes: [.font: bold])
+        XCTAssertEqual(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(strong), nil, nil, nil), 293.3, accuracy: 1)
+    }
+
+    /// The line breaker measures through UIKit: it must find the same width, or a full line breaks early.
+    func testBreakerMeasuresTheSameWidth() throws {
+        let font = try XCTUnwrap(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 15.2))
+        let measure = GreedyLineBreaker.measurer(font: font, letterSpacingPx: nil, wordSpacingPx: nil, scriptFallback: true)
+        XCTAssertEqual(measure("Track what you read and lend to friends."), 278.1, accuracy: 0.3)
+    }
+
+    /// `font-family: Georgia, serif` is Georgia, not the generic serif.
+    func testNamedFamilies() {
+        for name in ["Georgia", "Helvetica", "Verdana", "Menlo", "Trebuchet MS"] {
+            let face = InstalledNamedFonts.faceName(walk: [name], weight: 400)
+            XCTAssertNotNil(face.flatMap { UIFont(name: $0, size: 12) }, name)
+        }
+    }
+
+    /// css-fonts-4 §6.6: Georgia has no small capitals, so they are drawn from its capitals.
+    func testSmallCapitalsOfAFaceWithoutThem() {
+        let drawn = DrawnSmallCaps.applied(title("Georgia"))
+        XCTAssertEqual(drawn.children?.map(\.text), ["HE", "OPPER"])
+        XCTAssertEqual(drawn.meta?.runs?.compactMap(\.text), ["T", " C"])
+        XCTAssertEqual(drawn.children?.first?.properties.first?.data["px"]?.doubleValue ?? 0, 21, accuracy: 0.001)
+        XCTAssertNil(DrawnSmallCaps.applied(title("Iowan Old Style")).children)
+    }
+
+    private func title(_ family: String) -> IRComponent {
+        IRComponent(id: "h", name: "h", properties: [
+            IRProperty(type: "FontFamily", data: .array([.string(family)])),
+            IRProperty(type: "FontSize", data: .object(["px": .double(30)])),
+            IRProperty(type: "FontVariantCaps", data: .string("SMALL_CAPS"))],
+                    selectors: nil, media: nil, children: nil, slot: nil, text: "The Copper", pseudos: nil, meta: nil)
+    }
+
+    /// `font-size: 0.8em` of a byline: the capitals are 0.7 of a size nobody knows yet.
+    func testSmallCapsOfASizeInEm() {
+        let em: IRValue = .object(["v": .double(0.8), "u": .string("EM")])
+        let size: IRValue = .object(["original": .object(["type": .string("length"), "original": em])])
+        let byline = title("Georgia")
+        let sized = byline.withProperties(byline.properties.filter { $0.type != "FontSize" } + [IRProperty(type: "FontSize", data: size)])
+        let drawn = DrawnSmallCaps.applied(sized)
+        XCTAssertEqual(drawn.children?.map(\.text), ["HE", "OPPER"])
+        XCTAssertEqual(drawn.children?.first?.properties.first?.data["original"]?["value"]?.doubleValue ?? 0, 70, accuracy: 0.001)
+    }
+
+    /// "Track what you read and lend to friends." fills the 278px of a sign-up form in Chrome; CoreText counts 278.1.
+    func testALineThatIsFullToATenthOfAPixelFits() throws {
+        let font = try XCTUnwrap(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 15.2))
+        let measure = GreedyLineBreaker.measurer(font: font, letterSpacingPx: nil, wordSpacingPx: nil, scriptFallback: true)
+        let text = "Track what you read and lend to friends."
+        XCTAssertGreaterThan(measure(text), 278 + 1.0 / 64)
+        let fits = SystemUiLine.fitting(measure, face: SystemUiLine.faceName, size: 15.2)
+        XCTAssertEqual(GreedyLineBreaker.lines(text: text, maxWidth: 278, measure: fits).count, 1)
+        XCTAssertEqual(GreedyLineBreaker.lines(text: text, maxWidth: 277, measure: fits).count, 2)
+        // Other faces keep their advances.
+        XCTAssertEqual(SystemUiLine.fitting(measure, face: "Georgia", size: 15.2)(text), measure(text))
+    }
+
+    /// `ui-sans-serif, system-ui`: Chrome has no font of the first name and takes the second.
+    func testUnknownUiNameIsSkipped() {
+        XCTAssertEqual(InstalledNamedFonts.faceName(walk: ["ui-sans-serif", "system-ui"], weight: 400), SystemUiLine.faceName)
+    }
+
+    /// Lines of the system font at 15px stand 19px apart, not 17.67: `line-height: 1.5` is 22.5 with 3.5 between them.
+    @MainActor func testLinesStandAtTheirLineHeight() throws {
+        let leading = LineBoxMetrics.leading(lineHeightPx: 22.5, fontSizePx: 15, design: .default, faceName: SystemUiLine.faceName)
+        let text = Text(Array(repeating: "Hxg", count: 6).joined(separator: "\n"))
+            .font(SystemUiLine.font(name: SystemUiLine.faceName, size: 15)).lineSpacing(leading.spacing).fixedSize()
+        let height = try XCTUnwrap(ImageRenderer(content: text).uiImage).size.height
+        XCTAssertEqual(height + leading.spacing, 6 * 22.5, accuracy: 1)
+    }
+
+    /// The italic face of the system font at 14.4px is as wide as Chrome draws it: 239.8px, not 249.
+    func testItalicKeepsItsOpticalSize() throws {
+        let font = try XCTUnwrap(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 14.4))
+        let italic = try XCTUnwrap(SystemUiLine.italic(font))
+        XCTAssertTrue(italic.fontDescriptor.symbolicTraits.contains(.traitItalic))
+        let measure = GreedyLineBreaker.measurer(font: italic, letterSpacingPx: nil, wordSpacingPx: nil, scriptFallback: true)
+        XCTAssertEqual(measure("Lunch (vegetarian options provided)"), 239.8, accuracy: 0.5)
+    }
+}

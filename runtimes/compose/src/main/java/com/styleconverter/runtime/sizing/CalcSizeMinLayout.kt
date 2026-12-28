@@ -22,6 +22,8 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 
@@ -44,12 +46,16 @@ internal class CalcSizeMinModifier(
 ) : LayoutModifier {
 
     /** The §4.5 specified size suggestion, see [fromRatio]. */
-    private val suggestionPx: Int? get() = if (fromRatio) null else specifiedPx
+    /** The size the box declares, css px on the wire, in the pixels measured here. */
+    private val Density.specified: Int? get() = specifiedPx?.let { (it * density).roundToInt() }
+
+    private val Density.suggestionPx: Int? get() = if (fromRatio) null else specified
 
     override fun MeasureScope.measure(
         measurable: Measurable,
         constraints: Constraints,
     ): MeasureResult {
+        val specifiedPx = specified
         // Cross-axis hint, same shape as the preferred lane.
         val crossHint = if (rowAxis) {
             if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
@@ -95,7 +101,7 @@ internal class CalcSizeMinModifier(
                     ?: contentMin
             CalcSizeBasis.STRETCH, CalcSizeBasis.CONTENT -> contentMin
         }
-        val floor = spec.targetPx(basisPx)
+        val floor = spec.targetPx(basisPx, density)
         return if (specifiedPx != null) {
             // Definite preferred size: CSS clamp — used = max(preferred,
             // floor) (css-sizing-3 §5.2: min beats width). One tight
@@ -137,16 +143,16 @@ internal class CalcSizeMinModifier(
     // contribution rule (same as the preferred lane).
 
     /** Shared floor arithmetic for the four overrides below. */
-    private fun contribution(wantMin: Boolean, childMin: Int, childMax: Int): Int {
+    private fun Density.contribution(wantMin: Boolean, childMin: Int, childMax: Int): Int {
         // The box's own un-floored contribution: its specified size when
         // definite, else the queried intrinsic of its content.
-        val base = specifiedPx ?: (if (wantMin) childMin else childMax)
+        val base = specified ?: (if (wantMin) childMin else childMax)
         // The floor, with `auto` substituting the §4.5 automatic minimum.
         val basisPx = when (spec.basis) {
             CalcSizeBasis.AUTO -> CalcSizeMath.autoMinBasis(suggestionPx, childMin)
             else -> CalcSizeMath.intrinsicBasis(spec.basis, wantMin, childMin, childMax)
         }
-        return maxOf(base, spec.targetPx(basisPx))
+        return maxOf(base, spec.targetPx(basisPx, density))
     }
 
     override fun IntrinsicMeasureScope.minIntrinsicWidth(

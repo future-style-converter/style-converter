@@ -96,7 +96,7 @@ public enum UABlockMarginFontBasis {
     public static func uaBlockMarginEm(forTag tag: String?) -> CGFloat? {
         switch (tag ?? "").lowercased() {
         // `margin-block: 1em` tags — their UA font-size is the inherited one.
-        case "p", "ul", "ol", "blockquote", "pre", "figure": return 1
+        case "p", "ul", "ol", "dl", "blockquote", "pre", "figure": return 1
         // Headings: html.css `h1 { margin-block: 0.67em }` … `h6 { 2.33em }`.
         case "h1": return 0.67
         case "h2": return 0.83

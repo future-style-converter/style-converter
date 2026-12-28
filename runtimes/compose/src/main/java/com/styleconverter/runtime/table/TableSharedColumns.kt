@@ -19,10 +19,13 @@ object TableSharedColumns {
     /**
      * Do the columns of [grid] come from the texts in its cells? Not under `table-layout: fixed`, and a
      * declared height is shared among the rows, which the tracks do not do (FixedTableTracks has both).
+     * A fixed table with a share of its container's width is placed here too: only the layout knows
+     * that width, and gives the first row's columns to all rows (TableFixedColumns).
      */
     fun fromText(table: IRComponent, grid: TableSpanGrid.Grid): Boolean =
-        table.properties.none { it.type in HEIGHTS || it.type == "TableLayout" && isFixed(it) } &&
-            grid.cols > 1 && grid.cells.any { !it.fixedWidth && holdsText(it.component) } &&
+        table.properties.none { it.type in HEIGHTS || it.type == "TableLayout" && isFixed(it) && !TableFixedColumns.holds(table) } &&
+            // Words in a cell with a height of its own stand by its `vertical-align`, which only the tracks do (§17.5.3).
+            grid.cells.any { (!it.fixedWidth || it.leastHeight > 0) && (holdsText(it.component) || ShrinkingPictures.widest(it.component) != null) } &&
             // A percentage height counts from the row's, which the tracks do not hand down.
             grid.cells.none { hasPercentHeight(it.component) }
 

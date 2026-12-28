@@ -263,6 +263,10 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-text__boundary-shaping__boundary-shaping-009.json",
             "wpt__css-text__boundary-shaping__boundary-shaping-010.json",
         )
+        // Nor this one: wave 60 re-extracted it (`<html>` keeps its own `position: fixed`). On wave59-final's documents the
+        // same code left it alone.
+        val reExtracted60 = setOf("wpt__css-view-transitions__html-becomes-fixed.json")
+        assertEquals("the document wave 60 re-extracted still differs", emptySet<String>(), reExtracted60 - moved.toSet())
         assertEquals("every document wave 59 re-extracted still differs", emptySet<String>(), reExtracted59 - moved.toSet())
         assertEquals("every document wave 58 re-extracted still differs", emptySet<String>(), reExtracted58 - moved.toSet())
         assertEquals("every document wave 57 re-extracted still differs", emptySet<String>(), reExtracted57 - moved.toSet())
@@ -276,11 +280,11 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - positionedPseudos - contentsHosts)
+        ), moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - reExtracted60 - positionedPseudos - contentsHosts)
         assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
-        assertEquals(moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - positionedPseudos - contentsHosts - setOf(
+        assertEquals(moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - reExtracted60 - positionedPseudos - contentsHosts - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
-        ), hostOff - contentsHosts - reExtracted58)
+        ), hostOff - contentsHosts - reExtracted58 - reExtracted60)
     }
 }

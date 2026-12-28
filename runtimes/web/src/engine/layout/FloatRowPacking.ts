@@ -56,6 +56,16 @@ export interface FloatChildFacts {
   // Optional so existing call sites (and their pinned literals) stay
   // byte-compatible; absent reads as `false`, today's behaviour.
   shapesContent?: boolean;
+  // P9 (wave 60): the float's width is a share of its container. The run
+  // wrapper is as wide as the run's words, so two halves of a page became
+  // two words; such a float needs its real container, and wraps in it.
+  sharesWidth?: boolean;
+}
+
+/** Does a width among `properties` name a percentage, alone or in a calc()? */
+function sharesWidth(properties: IRPropertyLike[]): boolean {
+  return properties.some((p) => /^(?:Min|Max)?(?:Width|InlineSize)$/.test(p.type)
+    && /%|"percentage"/i.test(JSON.stringify(p.data ?? null)));
 }
 
 /**
@@ -89,6 +99,8 @@ export function floatChildFacts(properties: IRPropertyLike[], hasChildren: boole
     // P7 — a declared, non-`none` shape-outside makes this float
     // unpackable (see FloatChildFacts); `none` declares no exclusion.
     shapesContent: shape !== undefined && shape !== 'none',
+    // P9 — see FloatChildFacts.
+    sharesWidth: sharesWidth(properties),
   };
 }
 
@@ -140,7 +152,7 @@ export function segmentFloatRuns(children: FloatChildFacts[]): FloatSegment[] {
     // applies to line boxes inside its own BFC. Treating it as a
     // breaker keeps sibling order and hands it to the plain child path,
     // where the browser runs the real exclusion.
-    if (c.floatsLeft && c.shapesContent !== true) {
+    if (c.floatsLeft && c.shapesContent !== true && c.sharesWidth !== true) {
       // Extend the current left-float streak.
       streak.push(i);
     } else {

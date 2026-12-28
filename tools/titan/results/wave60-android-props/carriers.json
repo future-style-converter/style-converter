@@ -1,0 +1,84 @@
+{
+ "U16-flexrows": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "css-gaps/flex/flex-gap-decorations-046"
+  ],
+  "wire": []
+ },
+ "U17-order": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U18-markers": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U19-borders": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U20-grids": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U21-masks": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U22-motion": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U23-words": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U24-content": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U25-columns": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U26-floats": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U27-letters": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "css-writing-modes/direction-upright-002"
+  ],
+  "wire": []
+ },
+ "U28-controls": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

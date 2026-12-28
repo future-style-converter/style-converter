@@ -39,7 +39,7 @@ export function trackSize(data: unknown): string | undefined {
     const len = layoutLength(o.fit);
     if (len) return `fit-content(${len})`;
   }
-  return undefined;                                                               // unknown
+  return layoutLength(o);                                                         // {original:{v,u}}: rem, em, vw; calc()
 }
 
 // Render a GridTemplate(Columns|Rows) IR payload.  Three observed shapes:

@@ -1,0 +1,330 @@
+{
+ "pages": {
+  "verdicts": [
+   {
+    "what": "Object 1: the Android property round and round seven make ordinary rows worse (8 pages, 293 labelled rows, drawn by the app from before round seven, w60/a7/base.apk, and by the joined code a351bb822; same documents)",
+    "verdict": "DEFECT",
+    "evidence": "Docs folder: <scratch>/w60/check-7/ir/per-test-ir (reader of a351bb822). About 130 rows changed between the two apps; every changed row that still differs from Chrome was looked at beside Chrome. Two rows got worse: a box with background-blend-mode whose lowest layer has no colour under it is now blank (mustFix 3), and an empty-cells:hide table now hides a cell that holds &nbsp; (mustFix 10). Every other changed row is nearer to Chrome or the same. Sheets: <scratch>/w60/check-7/fl-a.png to fl-f.png (Chrome | before | after), <scratch>/w60/check-7/sheets, sheets2, sheets3."
+   },
+   {
+    "what": "Object 1: flex rows (40 rows: reverse, wrap-reverse, grow, shrink, basis, gap, percent, auto margins, nested, negative margin, padding-inline, width in px)",
+    "verdict": "HOLDS",
+    "evidence": "v7-flex: rows with a width in px (18 to 21, 29 to 34) were wrong before and equal Chrome now; no row worse. Two rows differ as before the round: an item with a negative margin does not pull the next item back (rows 14, 38, the older path)."
+   },
+   {
+    "what": "Object 1: z-index among absolute siblings, will-change/transform/contain:paint as holder of absolute children, sticky",
+    "verdict": "HOLDS",
+    "evidence": "v7-z rows 1, 2, 17, 18, 24, 26, 28 were wrong and equal Chrome now; will-change without absolute children (rows 19, 22) and sticky rows unchanged and right. Not from this round and still wrong: negative z-index inside a stacking context (mustFix 4), z-index on flex and grid items, z-index across a parent without stacking context (shouldKnow)."
+   },
+   {
+    "what": "Object 1: lists (38 rows: nested, other fonts, inside, picture marker, start/reversed/value, links, several lines, flex in li)",
+    "verdict": "HOLDS",
+    "evidence": "v7-list: 10 rows changed, all nearer to Chrome (inside disc of two lines, picture marker, marker of the item's own font); none worse. One old difference: an inside marker before a block child stands on the block's line instead of its own (row 15)."
+   },
+   {
+    "what": "Object 1: long words, old property names, clamp in cards",
+    "verdict": "HOLDS",
+    "evidence": "v7-words rows 0 to 17: word-wrap, line-break:anywhere and the fixed table now break as Chrome (rows 2, 6, 10 improved); the label beside text under word-wrap:break-word (check 6, mustFix 7) is right. Old and still wrong: word-break:break-all or overflow-wrap:anywhere in a cell of an auto table (mustFix 5)."
+   },
+   {
+    "what": "Object 1: rules that stop one step beside their sample (text-align-last, text-box-trim, emphasis marks, field-sizing, dark controls)",
+    "verdict": "DEFECT",
+    "evidence": "Not applied on Android although the round names them: text-align-last with <br> lines, with bold or link members, and justify on a single line (v7-words 20, 21, 22; v8-probe 22; plain two-line text is right, row 19); text-box trim on an inline-block button and on a two-line paragraph (rows 32, 34; a one-line heading is right, row 33); text-emphasis on an em inside a sentence (row 41); field-sizing:content on inputs, textarea and select standing in a line (v7-ctl 20, 22, 23); a select under color-scheme:dark stays white while field and button turn dark (v7-ctl 1). None of these rows is worse than before."
+   },
+   {
+    "what": "Object 1: dotted and dashed borders with radius, masks, background layers, fixed backgrounds, border pictures",
+    "verdict": "HOLDS",
+    "evidence": "v7-paint: no row worse except the blend row. Dotted/dashed with radius, several layers, fixed picture and fixed gradient, multiply and screen with a colour underneath are right. Old and still wrong: border-image with a gradient loses its colours (mustFix 6), a picture border is drawn over a black border, a mask gradient with calc() stops fades the middle too."
+   },
+   {
+    "what": "Object 1: columns, gap rules in flex and grid, grid-auto-flow column",
+    "verdict": "HOLDS",
+    "evidence": "v7-cols and v8-cols (auto height): three paragraphs, headings, break-inside and page-break-inside cards, text with <br>, bare text beside a block, rules in grid with spans, grid-auto-flow column: changed rows equal Chrome now, none worse. Old: a column-span heading followed by a paragraph leaves the paragraph in one column (mustFix 12); a column box with a fixed height and balance fills the first column and starts the second above the box (v7-cols 0, 4, 9, 11, 14)."
+   },
+   {
+    "what": "Object 1: float shapes beside paragraphs, lists and headings; pulled floats; contain; content-visibility; motion paths",
+    "verdict": "HOLDS",
+    "evidence": "v7-misc rows 0 to 9, 22, 23, 26 to 30: before the round the text went under the float, now it follows the shape as in Chrome; motion path and content-visibility rows equal Chrome. contain:strict with contain-intrinsic-size on an inline-block keeps its content width (row 20, old)."
+   },
+   {
+    "what": "Object 1: no crash, no endless layout",
+    "verdict": "HOLDS",
+    "evidence": "31 documents drawn on Android, 30 of them by both apps: all returned a picture, no FATAL line in the logcat of batches two and three (<scratch>/w60/check-7/da2/logcat.txt, db2, da3). Batch one has no logcat."
+   },
+   {
+    "what": "Object 2: odd but legal HTML (omitted </li>, </td>, </tr>, <tbody>, <head>, <body>, <html>; svg, template, noscript, entities, comments, script and style holding \"</p>\", upper case, void tags, optgroup, ruby with rp)",
+    "verdict": "HOLDS",
+    "evidence": "w7-html (26 rows) and w7-bare: web equals Chrome in every row except the picture element (mustFix 9) and the width of a select with an optgroup. STYLE with COLOR:#06C in capitals is read. Sheets <scratch>/w60/check-7/sheets/w7-html-*.png."
+   },
+   {
+    "what": "Object 2: rem from the root size (html font-size as calc, vw, %, clamp, var, in a media query; em and rem on the body; rem in calc, clamp, min, var chains, media queries, style attributes)",
+    "verdict": "HOLDS",
+    "evidence": "9 pages of 28 rows (w7-rem-*): web differs from Chrome by 0 pixels in every row but one (small/sub/code under html 62.5% with body 1.4em, a few pixels); Android right in every row looked at (<scratch>/w60/check-7/sheets/w7-rem-mq-1.png). The root size inside a media query matched because the reader's window is the reference's."
+   },
+   {
+    "what": "Object 2: white space at the edges of inline elements",
+    "verdict": "DEFECT",
+    "evidence": "The repair holds only when the line has one inline element. With two or more the space is still lost on web and Android: w7-space rows 8, 17, 18, 21, 22; v9-probe rows 19, 20, 21, 23, 24 (mustFix 1). Right: one element with or without a rule, spaces before and after <br>, buttons, table cells with one element, nbsp, pre-wrap, flex containers."
+   },
+   {
+    "what": "Object 2: stray </p>, text after a select, capitals",
+    "verdict": "HOLDS",
+    "evidence": "w7-html row 16 (a p closed by a list, text after), row 12 (script holding \"</p>\"), row 14 (text after a select on its line), row 21 (capitals) equal Chrome on web."
+   },
+   {
+    "what": "Object 2: empty element, pages on a whole pixel, drop caps",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Not tested on their own. Seen only in passing: my 31 pages score 0.97 to 1 on web."
+   },
+   {
+    "what": "Object 3: time per page on Android, before and after",
+    "verdict": "HOLDS",
+    "evidence": "Same documents, same emulator. Warm: s8-long (12613 css px, 1463 elements) 3.26 s before, 3.24 s after; s8-lists 3.54/3.31; s8-tables 2.64/3.04; s8-cards 11.52/11.34; s8-half 4.76/4.77; row pages 1.1 to 1.6 s both. First page of a cold app: s7-long (18452 px) 22.5 and 21.8 s before, 23.9 and 22.7 s after. No slowdown from the round."
+   },
+   {
+    "what": "Object 3: the picture of the 13000 px page on Android",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Every page above about 12500 css px comes back as a picture of one colour, with both apps (s8-long 12631, s8-tables, s8-cards, s8-lists, s7-long); logcat says \"HWUI: Unable to generate GPU buffer in a format compatible with the provided bitmap\". The half page (6658 px, 770 elements) is identical before and after, pixel for pixel, and looks like Chrome."
+   },
+   {
+    "what": "The iPhone",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Nothing was drawn on the iPhone; its builder was at work and its tree was not touched."
+   }
+  ],
+  "mustFix": [
+   {
+    "defect": "The space just inside the end (or start) of an inline element is lost when its line holds two or more inline elements: words run together. The repair of this round works only for a line with one element. Not a regression, but the commit says it is repaired.",
+    "platforms": "reader; seen wrong on web and android; iphone suspected (same document)",
+    "repro": "`<b>Note: </b>text and <i>more</i> text` gives \"Note:text and more text\"; `<a href=\"#\">More </a>about it, <a href=\"#\">here</a> too` gives \"Moreabout it\"; also `<b>bold <i>both </i></b>plain` and `<b>Label:\\n</b>value and <b>Tab:</b> x`. With one element (`<a href=\"#\">Read more </a>about it`) it is right.",
+    "where": "tools/titan/edge-spaces.mjs line 33 (no space is written when the element in front already carries the mark `ws-after`, which nothing reads inside a line with texts), line 22 (`lost` refuses an element with children), line 62 (a host with `_textStyles` is left alone)"
+   },
+   {
+    "defect": "A text field, textarea or select with `appearance: none` and `font: inherit` (the usual CSS reset) collapses to a small empty box: value and placeholder are not drawn. Same before the round.",
+    "platforms": "android seen; iphone not checked",
+    "repro": "`<style>input{appearance:none;border:1px solid #888;padding:4px 8px;font:inherit}</style><input type=\"text\" value=\"styled field\">` (v8-probe rows 6, 10, 11). Without `font:inherit` it is right (row 7); `font:inherit` without `appearance` is right (row 8).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/widgets/StyledControl.kt lines 176 to 213 (the properties that say `inherit` are taken out for the styled box; the document has FontSize, LineHeight and FontFamily as `inherit` without a value); not traced further"
+   },
+   {
+    "defect": "REGRESSION. A box with `background-blend-mode` whose lowest image layer has no background colour under it is drawn blank: the lowest layer is blended with the page behind the box. Before the round the gradient was drawn. The tinted hero (gradient over a photo, overlay) was blank before and still is.",
+    "platforms": "android seen; iphone suspected if it follows the same line of SHARED-9 (two lines appended there)",
+    "repro": "`<div style=\"height:60px;width:200px;background:url(support/icon.png) no-repeat 10px 10px/40px 40px,linear-gradient(#09c,#063);background-blend-mode:overlay\"></div>` on a white page: nothing (v7-paint row 23, v8-probe row 0). `background:linear-gradient(#06c,#c0c),url(photo) center/cover;background-blend-mode:overlay`: nothing (v8-probe row 3). With a colour under the layers, or with multiply, it is right.",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/color/ColorApplier.kt lines 207 to 252 (`blended` saves each layer with the mode straight onto the canvas; the layers of a box must be one isolated group, compositing-1 \u00a73.2)"
+   },
+   {
+    "defect": "A decoration with a negative z-index inside a box that is a stacking context is painted over the text of the box, or disappears under its ground. A button whose ground is a `::before` with `z-index:-1` shows no label. Same before the round.",
+    "platforms": "android seen; iphone not checked",
+    "repro": "`<style>a{position:relative;z-index:0;display:inline-block;padding:4px 12px;color:#fff}a::before{content:\"\";position:absolute;inset:0;background:#06c;border-radius:6px;z-index:-1}</style><a>Button words</a>`: blue box, no words (v8-probe rows 16, 17). `<div style=\"position:relative;z-index:0;background:#ffc\">Words<i style=\"position:absolute;z-index:-1;left:10px;top:4px;width:200px;height:20px;background:#c00\"></i></div>`: the red box is gone (v7-z rows 4, 27).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/AbsoluteMount.kt (`under`, `level`) and AbsoluteLayer.kt line 103; the path of a generated box was not traced"
+   },
+   {
+    "defect": "A table cell with `word-break: break-all` or `overflow-wrap: anywhere` does not break its long word in an auto table: the table runs out of the page. Same before the round. With `table-layout: fixed` it is right.",
+    "platforms": "android seen; iphone not checked",
+    "repro": "`<style>table{width:100%;border-collapse:collapse}td{border:1px solid #999;padding:2px 4px;word-break:break-all}</style><table><tr><td>Link</td><td>https://example.com/a/very/long/path/that/goes/on/and/on/index.html</td></tr></table>` (v7-words row 5, v8-probe rows 19, 20).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/table/ (least width of a cell under break-all / anywhere); not traced to a line"
+   },
+   {
+    "defect": "`border-image` with a gradient is drawn in grey: black to light grey instead of the colours of the gradient. Same before the round.",
+    "platforms": "android seen; iphone not checked",
+    "repro": "`<div style=\"border:4px solid;border-image:linear-gradient(90deg,#c00,#fc0) 1;height:12px;width:200px\"></div>` (v7-paint rows 31, 32, 37; v8-probe rows 12 to 14, also with a transparent border and with the longhands).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/borders/image/BorderImageExtractor.kt line 169 and BorderImageApplier.kt near line 142 to 161 (gradient source); not traced further"
+   },
+   {
+    "defect": "The box words of the `background` shorthand are dropped: `padding-box` and `border-box` per layer do not reach the document, so the usual gradient border (white layer on the padding box over a gradient on the border box) shows nothing.",
+    "platforms": "converter; seen wrong on web and android; iphone suspected",
+    "repro": "`<div style=\"border:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#c00,#fc0) border-box;height:12px;width:200px\"></div>` (v8-probe row 15): the document has BackgroundImage only, no BackgroundClip or BackgroundOrigin.",
+    "where": "converter, src/main/kotlin/app/parsing/css/properties/shorthands/BackgroundExpander.kt (path under the converter module)"
+   },
+   {
+    "defect": "A plain button (no style of its own) loses children that carry a style: bold or italic words, an inline-block icon, a picture. Only its bare text is drawn. Styled buttons are right. Same before the round.",
+    "platforms": "android seen; iphone not checked",
+    "repro": "`<button><b>Bold</b> text</button>` draws \"text\"; `<button><img src=\"support/icon.png\" width=\"12\" height=\"12\" alt=\"\"> Clock</button>` draws \"Clock\" without the picture; `<button><span style=\"font-weight:bold\">A</span> <span style=\"font-weight:bold\">B</span></button>` is empty (v9-probe rows 2, 3, 4; w7-space row 13).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/widgets/ (label of a native button); not traced to a line"
+   },
+   {
+    "defect": "A `<picture>` element is read as a block: text or words beside it go to lines of their own.",
+    "platforms": "reader; seen wrong on web and android; iphone suspected",
+    "repro": "`before <picture><img src=\"support/icon.png\" width=\"12\" height=\"12\" alt=\"\"></picture> after` gives three lines (v9-probe rows 15, 16; w7-html row 7). A picture alone in its box is right (row 17).",
+    "where": "tools/titan/inline-pieces.mjs line 21 (INLINE_TAGS has no `picture`; the element should lend its place to its img)"
+   },
+   {
+    "defect": "REGRESSION (new rule). Under `empty-cells: hide` a cell that holds only `&nbsp;` is hidden; Chrome paints it, U+00A0 is not collapsible white space. Before the round the rule was not read and the cell was painted.",
+    "platforms": "android seen; iphone suspected (its twin tests `isWhitespace`; two lines appended to SHARED-9)",
+    "repro": "`<style>table{border-spacing:2px;empty-cells:hide}td{border:1px solid #666;background:#eef;padding:1px 8px}</style><table><tr><td>a</td><td>&nbsp;</td><td>e</td></tr></table>` (v7-misc row 14, v8-probe row 24).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/table/EmptyCellsHide.kt line 38 (`_text.isNullOrBlank()`)"
+   },
+   {
+    "defect": "A `<col>` with a background makes its whole column disappear: the cells of that column are not drawn. Same before the round. A col without style or with a width is right.",
+    "platforms": "android seen; iphone not checked",
+    "repro": "`<table border=\"1\"><col><col style=\"background:#eef\"><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>` draws a and c only (v9-probe row 10; w7-html row 3).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/table/ (column boxes); not traced to a line"
+   },
+   {
+    "defect": "In columns, a `column-span: all` heading followed by a paragraph leaves the paragraph in one column; with the heading in the middle the heading is drawn over the last line above it. Same before the round; the round repaired this only for bare text among blocks.",
+    "platforms": "android seen; iphone not checked",
+    "repro": "`<style>.m{column-count:2;column-gap:16px}h3{margin:0;font-size:14px;column-span:all}p{margin:0}</style><div class=\"m\"><h3>Spanning heading</h3><p>The quick brown fox jumps over the lazy dog and runs far away from here. The quick brown fox jumps over the lazy dog and runs far away from here.</p></div>` (v8-cols rows 4, 5).",
+    "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/ColumnTextAmongBlocks.kt (rows of columns are made only when bare text stands among the blocks)"
+   }
+  ],
+  "shouldKnow": [
+   "How it was checked: 31 pages of my own in three batches. Batch one: 8 row pages for object 1 (v7-flex, v7-z, v7-list, v7-words, v7-paint, v7-ctl, v7-cols, v7-misc; 293 rows), 12 reader pages (w7-html, w7-bare, w7-space, nine w7-rem-*), one long page. Batch two: v8-cols, v8-probe and five long pages. Batch three: v9-probe. Chrome drew each page as its own reference. Android before = w60/a7/base.apk (the app before round seven), after = campaign/wave60 a351bb822 built in the android tree. Documents: <scratch>/w60/check-7/ir/per-test-ir, <scratch>/w60/check-7/ir2, <scratch>/w60/check-7/ir3, all read by the reader of a351bb822.",
+   "Queue: eight entries used, the allowed maximum (three web runs, five Android drawings). No iPhone drawing, no visible window, nothing committed. The android tree was only built and read; the iPhone tree was not touched apart from one grep that read EmptyCellsHide.swift.",
+   "For the iPhone builder now: (1) background-blend-mode: the layers of a box are one isolated group, the lowest layer never blends with the page; (2) empty-cells: a cell with &nbsp; is not empty. Both are appended under \"Found by the check\" in <repo>/tools/titan/results/wave60-plan/design/SHARED-9.md (four lines). Also worth testing in his twin, because Android stops there: text-align-last with <br> lines and with bold or link members, and justify on a single line; text-box trim on inline-block buttons and on paragraphs of two lines; emphasis marks on a member of a sentence; field-sizing on fields that stand in a line; a select under color-scheme: dark; a negative z-index inside a stacking context.",
+   "Speed in numbers (seconds per page on the emulator, debug build; before / after): s8-long 12613 px 3.26 / 3.24; s8-lists 14138 px 3.54 / 3.31; s8-tables 12364 px 2.64 / 3.04; s8-cards 14000 px 11.52 / 11.34 (second page of the run, the app still cold); s8-half 6658 px 4.76 / 4.77; s7-long 18452 px as the first page of a cold app 22.5, 21.8 / 23.9, 22.7. The first page of a cold app is slow in both, and close to the feeder's 30 s limit for a page of 18000 px.",
+   "Lab fault, not from this round: Android pictures of pages above about 12500 css px are one colour (\"HWUI: Unable to generate GPU buffer in a format compatible with the provided bitmap\"), with the app from before round seven as well. Check 6 still got a 13418 px page at round five, so the limit came in between (round six). Long pages cannot be proved by picture on Android until the test app takes its picture in pieces.",
+   "Android, wrong before the round and unchanged (rarer on ordinary pages): z-index on flex items and grid items does not order them (v7-z 6, 7; v8-probe 26); a child with z-index 99 of a parent without stacking context loses to the parent's sibling with z-index 2 (v7-z 9); an absolute box with z-index 1 covers a relative inline sibling with z-index 2 (row 25); an absolute child with right:0 under a will-change:opacity parent lands at the left (row 20); inline-blocks with a negative margin-right do not overlap (row 5); an inline-block that holds an absolute ::after stands 6 px higher than its neighbours (row 29); display:inline-table goes to its own line; a disabled checked check box looks enabled; appearance:none on range and progress draws grey bars only; contain:strict with contain-intrinsic-size on an inline-block; initial-letter is not drawn.",
+   "Android, column boxes with a fixed height (v7-cols 0, 4, 9, 11, 14): the columns are not balanced, the first one is filled to the height and the second one begins above the box. Columns of auto height are right (v8-cols). In my v7-cols page the row itself was the column box, so these rows show the fixed-height case only.",
+   "Font, not a rule: font-feature-settings \"smcp\" and font-variant-position: super now draw small capitals and a raised 2 on Android because Roboto has those features; Chrome with Arial has none and draws plain letters (v7-words 37, 39).",
+   "Reader, smaller: a select with an optgroup is narrower than Chrome's; the ground of a nested span does not cover its edge spaces; `<code> npm test </code>` keeps the spacing but not the ground under the spaces; a space-only span between two words is lost when the line has a second element (same cause as mustFix 1).",
+   "Web's own drawing, outside the three objects, seen in passing: text-box trim on buttons and paragraphs (v7-words 32, 34), line-clamp 1 centred (17), fixed background picture (v7-paint 18), mask of two sized layers and a picture mask (28, 29), overlay with a placed picture layer (23), number and search fields under dark (v7-ctl 9), the ::after of an appearance:none check box (16), field-sizing with min-width (21), initial-letter (v7-misc 34).",
+   "Slip of mine: some rows set a height on the row itself (v7-flex 11, 25, 37; v7-cols 14, 15), so later rows of those two pages sit a few px higher than the row list says and their crops are shifted. Chrome, before and after are cropped alike, so the comparisons stand.",
+   "Where things are: pages <scratch>/w60/check-7/pages, <scratch>/w60/check-7/pages2, <scratch>/w60/check-7/pages3 (with .rows.json); generators <scratch>/w60/check-7/gen; Android pictures <scratch>/w60/check-7/da, db (batch one after, before), da2, db2, da3; web runs moved out of the tree to <scratch>/w60/check-7/runs (k8a, k9a, k10a), so sheet.py and fl.py need that path if run again.",
+   "Left behind: the copy w60/trees/check4 is back on its branch wave60/check4 (7ce33ee08), clean, its tools/titan/runs empty; its ignored folder tools/wpt/css/ordinary-pages and wpt-buckets.json hold my last registration (v9-probe). In the lab folder: k8-, k9-, k10-tests.txt and -stems.txt. The android tree is clean at a351bb822 with a fresh debug build."
+  ]
+ },
+ "view": {
+  "verdicts": [
+   {
+    "what": "Q1 README examples against the real signatures (both platforms)",
+    "verdict": "HOLDS",
+    "evidence": "Read, not compiled. iPhone README: StylePageDocument.parse(json, assets: StylePageAssets(fonts:images:)), StylePage(page), .host(width:viewportHeight:), page.canvasColor all match Page/StylePage.swift, StylePageDocument.swift, StylePageAssets.swift. Android README: StylePageDocument.parse(json[, StylePageAssets(fonts, images)]), StylePage(page, Modifier\u2026), scrolling = StylePageScrolling.Host(width, viewportHeight), colorScheme, 'a page in a scroller throws' all match page/StylePage.kt (check(constraints.hasBoundedHeight))."
+   },
+   {
+    "what": "Q1 Can an app that knows only the README show a document",
+    "verdict": "DEFECT",
+    "evidence": "Neither README says how to add the library (no import line, no dependency line), where the JSON comes from, or that picture paths are the reader's own relative paths (documents hold src like 'css/ordinary-pages/support/\u2026', so the images folder must mirror that tree). Android README's example parses inside remember{} and never says parse throws: a broken or newer document crashes the app in composition. iPhone README does not name the colorScheme parameter. Test counts in both READMEs are old (3219, 4646; notes say 3437, 4993)."
+   },
+   {
+    "what": "Q2 broken document / unknown envelope key",
+    "verdict": "HOLDS",
+    "evidence": "Read: iPhone Models/IRWireV2Reader.swift throws DecodingError for unknown envelope, component, meta and meta.attrs keys and wrong versions; Android core/ir/IRDocumentDecoder.kt throws IllegalArgumentException for the same. parse passes both on unchanged. The user sees whatever the app does with the error; nothing is drawn half."
+   },
+   {
+    "what": "Q2 unknown property type inside a component",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Decoder comments say unknown property types pass through and are skipped with a log; I did not follow that path in either renderer."
+   },
+   {
+    "what": "Q2 missing picture",
+    "verdict": "HOLDS",
+    "evidence": "Read both DocumentImageRegistry files: resolve returns nil, a log line is written, the box is drawn empty. The nil is cached (see shouldKnow: a file that arrives later never shows). Alt text is not drawn; on Android the picture has no content description (images/ReplacedImageContent.kt:145 'this is a screenshot harness')."
+   },
+   {
+    "what": "Q2 empty page (components: [])",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Read only the top level: Android collapsedRootStackGapsPx returns listOf(0f) for no roots and StylePageFlow indexes flowGaps[0]; iPhone ForEach over an empty list. No test with an empty document exists in the page tests and I ran none."
+   },
+   {
+    "what": "Q2 document changed while shown",
+    "verdict": "DEFECT",
+    "evidence": "Platforms differ. Android: key(document, \u2026) in page/StylePage.kt WithAssets builds a new page that starts at its top. iPhone: Page/StylePage.swift re-ids the canvas only with session.generation, which does not change with the document, so the ScrollView keeps its offset and per-view state (hover, animation start) of boxes at the same index stays. Both write a misleading page.assets-replaced line when one page with files replaces another in the same view."
+   },
+   {
+    "what": "Q2 two pages on one screen",
+    "verdict": "HOLDS",
+    "evidence": "Read: no install ping-pong (iPhone StylePageSession.show guards on serial; Android remember(document)). Two pages with files of their own: last wins, logged, as documented. Shared process values remain: BorderPixelSnap.scale, DocumentImageRegistry/DocumentFontRegistry, Android BackdropPassCoordinator.current (canvas origin and size of whichever page was laid out last) and columns/GapDecorationHook.kt sinkByChildId keyed by component id."
+   },
+   {
+    "what": "Q2 page inside a scrolling list (host mode)",
+    "verdict": "HOLDS",
+    "evidence": "Read: iPhone .host draws the canvas without a ScrollView or GeometryReader, as high as its content; Android Host puts the sheet in a plain Box. Fixed boxes are placed against the first viewportHeight and scroll with the page, logged as page.fixed-not-pinned. The app must pass width and height itself and again after rotation. iPhone .page inside a ScrollView is silently 10 points high, with no log; Android throws."
+   },
+   {
+    "what": "Q2 rotation",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Read only: both take the new size from GeometryReader / BoxWithConstraints and build a new geometry; Android resets its per-geometry state and re-runs the root rewrites. Builders report a test each; I ran nothing."
+   },
+   {
+    "what": "Q2 dark scheme",
+    "verdict": "HOLDS",
+    "evidence": "Read: page stays white with black text (iPhone StylePageReset .foregroundColor(.black); Android LocalContentColor black). Differences: '.system' on iPhone follows the host view's colorScheme (an app override counts), on Android the system night bits only. iPhone column rules without a colour use Color.primary (ComponentRenderer.swift:1555, 3605) and would be white on white in dark. Android form accent colour comes from the app's MaterialTheme.colorScheme.primary (interactions/forms/FormStylingApplier.kt:114)."
+   },
+   {
+    "what": "Q2 right-to-left phone, font scale 200 %",
+    "verdict": "HOLDS",
+    "evidence": "Read: both force left-to-right and scale 1 (iPhone StylePageReset; Android AsAPage with Density(fontScale = 1f)). Android's material3 Text calls all pass an explicit style, so the app's LocalTextStyle does not reach page text (checked the 15 call sites)."
+   },
+   {
+    "what": "Q2 several windows",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Read only: registries, StylePageAssetOwner and BorderPixelSnap.scale are per process, so two windows with pages that bring files, or two screens of different density, share one value. Not run."
+   },
+   {
+    "what": "Q3 caches without a limit",
+    "verdict": "DEFECT",
+    "evidence": "DocumentImageRegistry.cache (both platforms) is emptied only by configure(), which StylePage calls only for a document with asset folders. See mustFix 2. Also unbounded but small: PropertyTracker keys 'page.*:<serial>' per document; Android typography/wrapping/MinikinDictionary.kt 'known' per hyphenated word."
+   },
+   {
+    "what": "Q3 retained documents / observers",
+    "verdict": "HOLDS",
+    "evidence": "Read: Android StylePageAssetOwner.owner keeps the last document with files for the life of the process (one document, bounded); DisposableEffect removes 'shown' entries. iPhone keeps only a serial. No observer without removal found in Page/ or page/."
+   },
+   {
+    "what": "Q3 work on every scroll frame",
+    "verdict": "DEFECT",
+    "evidence": "iPhone: StyleEngine/typography/inline/UnevenLines.swift reads frame(in: .global) (mustFix 1). Android: only special boxes do (color/FixedBackground.kt, columns/GapDecorationHook.kt, typography/inline/InlineBackdrop.kt write state from positionInWindow on every scroll frame); the sheet itself writes two values to BackdropPassCoordinator per frame, which is cheap. The pinned layers are outside the scroller on both, as designed."
+   },
+   {
+    "what": "Q3 main-thread work that grows with the square of the boxes",
+    "verdict": "NOT-CHECKED",
+    "evidence": "Not measured. Seen while reading: Android lists/ComposedRowPitch.kt RowPitchAccumulator.prefixFor walks all earlier rows per row (not part of this change); iPhone floats measure every child in a hosting controller of its own (FloatFlowMemo.swift header). Pictures are decoded on the main thread during body / composition on both."
+   },
+   {
+    "what": "Q4 the two platforms promise and do the same",
+    "verdict": "DEFECT",
+    "evidence": "Differences listed in shouldKnow (names, defaults, document swap, asset return, '.system' scheme, unbounded parent, body max-width log, public visibility of StylePageMetrics, fixed backgrounds, uneven lines)."
+   },
+   {
+    "what": "Q5 capture-mode gates that make an app's page differ from the tested one",
+    "verdict": "DEFECT",
+    "evidence": "No process-level switch remains (no ProcessInfo/UserDefaults/BuildConfig gate in either runtime; StylePageCanvas sets the browser-rules flags itself). Two rules still depend on how the picture is taken: iPhone UnevenLines (window position stands for page position) and Android FixedBackground (whole sheet stands for the viewport). By design and logged: backdrop-filter. By design: device border snap, Android system-ui line metrics."
+   },
+   {
+    "what": "Q6 private paths, names, addresses in added lines",
+    "verdict": "HOLDS",
+    "evidence": "Ran grep over all added lines of git diff neworigin/dev...campaign/wave60 for home folders, /private/tmp, the session folder, user and worktree names and mail addresses: only example.com / example.org addresses inside test pages. Notes write '<scratch>' and 'W60/' instead of paths."
+   },
+   {
+    "what": "Q6 files that do not belong",
+    "verdict": "HOLDS",
+    "evidence": "49 added binaries, 6.0 MB in all, largest 823 KB: evidence pictures under tools/titan/results/wave60-* and five support pictures of the gallery pages. Two parked patches (tools/titan/results/wave60-reader/*.patch), no logs, no build output. Four Inter .otf files were moved from the test app into the Swift package (2.4 MB shipped to every app). One oddity: gallery-30-with.html holds two NUL bytes (see shouldKnow)."
+   }
+  ],
+  "mustFix": [
+   {
+    "defect": "Every paragraph with a fractional line height is laid out again on every scroll frame, and its lines shift by a pixel while the page scrolls. UnevenLines takes 'where the text starts on the page' from the window position (frame(in: .global)). In a test picture the window is the page; in an app the position changes with every scroll step, so the GeometryReader runs again for every such paragraph of the whole page (the stack is not lazy), builds the label with a new linePhase, and LineRows rounds the lines to other rows (22,21,22 becomes 21,22,22). Not seen on a device: read from the code. At least 7 of the 35 ordinary pages have such text (line heights 22.4, 18.85, 19.2 \u2026 px), counting only boxes that declare the line height themselves.",
+    "platforms": "iphone suspected (code read, not seen); android has no such rule, so the two also differ here",
+    "repro": "A page with <p style=\"font-size:14px;line-height:1.6\"> of three or more lines, shown with StylePage(page) on a phone; scroll slowly and watch the line spacing, or count PlaceholderLabel body evaluations per frame. Same in .host mode inside the app's ScrollView.",
+    "where": "<repo>/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/UnevenLines.swift:23 (place.frame(in: .global).minY), gate mayHaveUnevenLines, used at Renderer/ComponentRenderer.swift:6293; rounding in StyleEngine/typography/inline/LineRows.swift 'of(\u2026phase:)'. Commit 0f3c3c9aa."
+   },
+   {
+    "defect": "Decoded pictures are kept for the life of the process when documents bring no asset folders. DocumentImageRegistry caches every resolved src (the key is the whole data: URI, the value the decoded bitmap, or nil for a miss) and is emptied only by configure(). StylePage calls that only for a document with hasOwnAssets; a document parsed with the default StylePageAssets.none never clears it. An app that shows many documents with inline pictures grows without limit. On iPhone the dictionary also hashes and trims the whole data: string on every resolve call during body evaluation.",
+    "platforms": "iphone and android suspected (code read, not run); the test apps never see it because they install assets for every document",
+    "repro": "Parse 50 documents, each with one different <img src=\"data:image/png;base64,\u2026\">, with no assets argument, and show them one after the other in one StylePage: the registry cache holds 50 bitmaps and never drops one. 6 of 54 ordinary-page documents carry data: pictures.",
+    "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/images/DocumentImageRegistry.swift (cache, resolve, configure) with Page/StylePageAssets.swift StylePageAssetOwner.install (guard document.hasOwnAssets); runtimes/compose/src/main/java/com/styleconverter/runtime/images/DocumentImageRegistry.kt (cache HashMap) with page/StylePageAssets.kt StylePageAssetOwner.install."
+   },
+   {
+    "defect": "The Android README's example crashes the app on a broken document. It parses inside remember(json) { StylePageDocument.parse(json) }; parse throws IllegalArgumentException (malformed JSON, wrong or newer version, any unknown envelope or meta.attrs key), and neither the README nor the example says so. Kotlin does not force a catch, so an app written from the README dies in composition. The same example parses on the main thread during composition. The iPhone README shows 'try' but says nothing about what is thrown either.",
+    "platforms": "android (code and README read); iphone README incomplete only",
+    "repro": "StylePage(remember(json) { StylePageDocument.parse(json) }) with json = \"{\\\"irVersion\\\":3,\\\"minReaderVersion\\\":3,\\\"components\\\":[]}\" or with any document that has a meta.attrs key this reader does not know.",
+    "where": "<repo>/runtimes/compose/README.md lines 27-30; runtimes/compose/src/main/java/com/styleconverter/runtime/page/StylePageDocument.kt parse; core/ir/IRDocumentDecoder.kt decodeV2 / requireOnlyKeys. iPhone: runtimes/swiftui/README.md lines 24-31."
+   }
+  ],
+  "shouldKnow": [
+   "Nothing here was built or run: every finding comes from reading campaign/wave60 in the shared worktree plus small scripts over the docs7 documents and the git diff. The iPhone builder's tree was not touched.",
+   "Android only, capture-dependent: background-attachment: fixed places the picture against 'the page's canvas', which FixedBackground.area() reads from the process-wide BackdropPassCoordinator.current (color/FixedBackground.kt:31-35; published by page/StylePageCanvas.kt:314-327). In a test picture the sheet is the viewport; in an app it is the whole page, so a fixed 'cover' background is scaled to the full page height and scrolls with the page, and with two pages on screen it uses the sheet laid out last. It also writes state on every scroll frame. No ordinary page uses it (0 of 54). The iPhone has no FixedBackground file in this tree.",
+   "position: sticky is in 8 of the 54 ordinary-page documents and does not stick on either phone (logged as page.sticky, said in both READMEs). It is the most common thing an app user will miss.",
+   "Differences between the phones, names and defaults: parse takes Data and throws DecodingError on iPhone, takes String and throws IllegalArgumentException on Android; cases are .page/.host/.system on iPhone and Page/Host/System on Android; StylePageAssets.none against .None, URL against File; Android StylePage has a modifier parameter; Android leaves StylePageMetrics, LocalStylePageMetrics and LocalStylePageWidth plainly public while iPhone hides StylePageMetrics behind @_spi(Capture).",
+   "Differences in behaviour: (1) page mode in a parent without a height: Android throws, iPhone is silently 10 points high with no log. (2) New document in the same view: Android starts at the top, iPhone keeps the scroll offset. (3) A page gets its files back: Android rebuilds the whole page and jumps to the top (key(document, returns) wraps rememberScrollState), iPhone rebuilds only the content, and only when onAppear fires again. (4) '.system' colour scheme: host view's scheme on iPhone, system night bits on Android. (5) body max-width log: Android skips 'none', iPhone logs for any value. (6) device metrics: Android also changes system-ui line metrics, iPhone only border snapping. (7) what is reset round the page: iPhone resets font, weight, italic, underline, kerning, line limit, alignment, tint and more; Android resets configuration, direction, font scale and content colour, and form accent still comes from the app's MaterialTheme.",
+   "A miss is cached too: if the app shows the page before a picture file is on disk, the box stays empty after the file arrives, until another document with asset folders is installed or the app parses the document again.",
+   "A document without asset folders shown after one with folders resolves its relative picture names and font families against the earlier document's files (the registries are left alone by design rule 11), so it can show another page's picture of the same name.",
+   "iPhone: StylePageDocument is a plain final class with a lazy var and is not Sendable; an app in Swift 6 mode that parses off the main thread and hands the document to a view gets a concurrency error. The README only says 'parse it once, outside the body'.",
+   "BorderPixelSnap.scale is one value per process on both phones, bound by whichever renderer evaluated last; code that reads it outside a body or composition (layout, drawing) can see another page's value. Harmless while all pages of an app are on one screen density.",
+   "Android pictures have no content description (images/ReplacedImageContent.kt:145, comment 'this is a screenshot harness'), so a screen reader skips them in an app.",
+   "Android notes list density faults that every real phone meets and that are still open: floats in columns (heights halved) and line-through in vertical text at density 2 and 3.",
+   "Test page defect: tools/titan/results/wave60-ordinary-pages/gallery/pages/gallery-30-with.html holds two NUL bytes where the CSS escapes \\00AB and \\00BB were meant (quotes: '\u00ab' '\u00bb'), so git treats the page as binary and the quotes sample does not test what it says.",
+   "Both pages log a page.no-size line when the first layout pass hands in width 0, and a page.assets-replaced line when one document with files simply replaces another in the same view; both lines mislead.",
+   "Both README test counts are old (iPhone 3219, Android 4646), and neither README says how to add the library to an app or how to produce the document and its folders."
+  ]
+ }
+}

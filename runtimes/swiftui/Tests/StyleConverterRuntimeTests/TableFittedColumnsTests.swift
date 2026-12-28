@@ -114,8 +114,9 @@ final class TableFittedColumnsTests: XCTestCase {
     func testATableWithAnUnknownCellKeepsItsLayout() {
         let picture = box("td", [box("img")])
         XCTAssertNil(plan(box("table", [box("tr", [picture, box("td", text: sentence)])])))
+        // A float is known: it stands beside the longest line of its cell.
         let float = box("div", text: "aside", [IRProperty(type: "Float", data: .string("LEFT"))])
-        XCTAssertNil(plan(box("table", [box("tr", [box("td", [float]), box("td", text: sentence)])])))
+        XCTAssertNotNil(plan(box("table", [box("tr", [box("td", [float]), box("td", text: sentence)])])))
     }
 
     /// A table in a cell is as wide as its columns, and the table around it stays inside the page.
@@ -131,6 +132,20 @@ final class TableFittedColumnsTests: XCTestCase {
         }.of(box("td", [inner]), inherited: [])
         XCTAssertEqual(want.map { $0.line - $0.least }, 120)
         XCTAssertGreaterThanOrEqual(widths[1], try XCTUnwrap(want).least)
+    }
+
+    /// `code { font-size: 85% }` in a cell of a 14px table (api-reference): its words are measured at 11.9px, not at 16px.
+    func testAShareOfTheFontSizeIsMeasuredInPixels() throws {
+        let share = IRProperty(type: "FontSize", data: .object(["original": .object(["type": .string("percentage"), "value": .double(85)])]))
+        let cell = box("td", [box("code", text: "boat_id", [share]), box("div", text: "required")])
+        let inherited = [IRProperty(type: "FontSize", data: .object(["px": .double(14)]))]
+        var sizes: [String: Double] = [:]
+        _ = TableCellExtents { text, _, properties, _ in
+            sizes[text] = properties.last { $0.type == "FontSize" }?.data["px"]?.doubleValue
+            return Want(least: 10, line: 10)
+        }.of(cell, inherited: inherited)
+        XCTAssertEqual(try XCTUnwrap(sizes["boat_id"]), 11.9, accuracy: 0.001)
+        XCTAssertEqual(sizes["required"], 14)
     }
 
     /// `<td>Name</td><td><input></td>`: a form control has the width UAWidgetView draws.
@@ -166,8 +181,9 @@ final class TableFittedColumnsTests: XCTestCase {
             table.withProperties(table.properties.filter { !types.contains($0.type) })
         }
         XCTAssertNil(TableSpanGrid.of(table))
-        XCTAssertNil(TableSpanGrid.of(without(["Height"])))
-        XCTAssertNil(TableSpanGrid.of(without(["TableLayout"])))
+        // One of the two alone goes on the shared tracks (TableTrackSizes, wave 60).
+        XCTAssertEqual(TableSpanGrid.of(without(["Height"]))?.cols, 2)
+        XCTAssertEqual(TableSpanGrid.of(without(["TableLayout"]))?.innerHeight, 206)
         XCTAssertEqual(TableSpanGrid.of(without(["Height", "TableLayout"]))?.cols, 2)
     }
 

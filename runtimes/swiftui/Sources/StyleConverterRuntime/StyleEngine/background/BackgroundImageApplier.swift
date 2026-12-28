@@ -26,6 +26,8 @@ struct BackgroundImageApplier: ViewModifier {
     let config: BackgroundImageConfig?
     // background-clip shrink band; zero == border-box (default).
     var clipInsets: EdgeInsets = EdgeInsets()
+    // Wave 60: the band of each layer, where they differ (BackgroundClipBox.bands).
+    var layerClips: [EdgeInsets] = []
     // Per-layer attachment modes; nil/short arrays default to `.scroll`.
     var attachment: BackgroundAttachmentConfig? = nil
     // Wave 8 (#36) — the size/position/repeat knobs, resolved per layer
@@ -71,7 +73,12 @@ struct BackgroundImageApplier: ViewModifier {
             // the legacy path (render(_:index:)) so url() rasters and
             // the wave-8 size/position/repeat geometry keep working
             // inside the blended stack.
-            let layerViews = cfg.layers.enumerated().map { render($0.element, index: $0.offset) }
+            let ownBoxes = !layerClips.isEmpty
+            let layerViews = cfg.layers.enumerated().map { layer -> AnyView in
+                let picture = render(layer.element, index: layer.offset)
+                return ownBoxes ? AnyView(picture.backgroundClipBox(band(layer.offset), radius: blendRadius)) : picture
+            }
+            let fill = ColorApplier.fillView(config: blendColor, radius: clipInsets == EdgeInsets() ? blendRadius : nil)
             // One `.background` hosting the whole isolated ZStack — same
             // chain position as the legacy path, so paint order against
             // borders/content is unchanged. The colour fill rides at the
@@ -81,13 +88,12 @@ struct BackgroundImageApplier: ViewModifier {
                 layerViews: layerViews,
                 modes: blendModes,
                 // A smaller clip box has corners of its own, cut below.
-                baseFill: ColorApplier.fillView(config: blendColor,
-                                                radius: clipInsets == EdgeInsets() ? blendRadius : nil))
+                baseFill: ownBoxes ? fill.map { AnyView($0.backgroundClipBox(clipInsets, radius: blendRadius)) } : fill)
             // `.padding(clipInsets)` shrinks the paint rectangle for
             // padding-box / content-box clip modes — applied to the whole
-            // stack since every layer shares the same clip box today.
+            // stack where every layer shares the same clip box.
             return AnyView(content.background(
-                stack.backgroundClipBox(clipInsets, radius: blendRadius)))
+                stack.backgroundClipBox(ownBoxes ? EdgeInsets() : clipInsets, radius: blendRadius)))
         }
 
         // SwiftUI stacks `.background(X).background(Y)` with X on top of
@@ -117,17 +123,20 @@ struct BackgroundImageApplier: ViewModifier {
             // padding-box / content-box clip modes; zero insets are a
             // no-op for the default border-box.
             view = AnyView(view.background(
-                rendered.backgroundClipBox(clipInsets, radius: blendRadius)))
+                rendered.backgroundClipBox(band(index), radius: blendRadius)))
         }
         return view
     }
+
+    /// Where layer `index` is cut, as insets from the border box.
+    private func band(_ index: Int) -> EdgeInsets { index < layerClips.count ? layerClips[index] : clipInsets }
 
     /// One layer → one View. url() layers take the wave-8 raster path
     /// (decode + size/position/repeat geometry); gradient layers with a
     /// non-initial knob take the Canvas tile path (same geometry math);
     /// everything else keeps the wave-5 GradientApplier rendering
     /// byte-identically.
-    private func render(_ layer: BackgroundImageLayer, index: Int) -> AnyView {
+    func render(_ layer: BackgroundImageLayer, index: Int) -> AnyView {
         // Per-layer knob slices — CSS §2.7 list matching (cycle short
         // lists); nil configs mean the CSS initials (auto / 0% / repeat).
         func slice<T>(_ layers: [T]?) -> T? {
@@ -136,6 +145,7 @@ struct BackgroundImageApplier: ViewModifier {
         }
         let sizeLayer = slice(size?.layers)
         let repeatLayer = slice(repeatCfg?.layers)
+        let place = position?.place(index)
         // image() collapses to the candidate that actually paints BEFORE any
         // of the routing below runs (css-images-4 §2.5, wave-49 lane A3).
         // Re-entering with the resolved layer — rather than duplicating the
@@ -153,17 +163,15 @@ struct BackgroundImageApplier: ViewModifier {
             guard let img = BackgroundURLImageResolver.image(for: urlString) else {
                 return AnyView(Color.clear)
             }
-            return AnyView(BackgroundURLImageView(
-                uiImage: img,
-                sizeLayer: sizeLayer,
-                // Position is one pair (not per-layer lists in this
-                // config shape) — applies to every layer, matching the
-                // extractor.
-                positionX: position?.x,
-                positionY: position?.y,
-                repeatLayer: repeatLayer,
-                originInsets: originBoxes?.forLayer(index),
-                scrolled: originBoxes?.scrollFor(index)))
+            // Wave 57: placed against the origin box (the padding box unless authored), extended over the clip box.
+            let picture = { (insets: EdgeInsets?) in
+                BackgroundURLImageView(uiImage: img, sizeLayer: sizeLayer, positionX: place?.x, positionY: place?.y,
+                                       repeatLayer: repeatLayer, originInsets: insets, scrolled: originBoxes?.scrollFor(index),
+                                       pixelated: config?.pixelated == true)
+            }
+            // Wave 60: a `fixed` picture is placed in the viewport (FixedBackground).
+            if originBoxes?.isFixed(index) == true { return AnyView(FixedBackgroundView(content: picture)) }
+            return AnyView(picture(originBoxes?.forLayer(index)))
         }
         // `none` paints Clear regardless of geometry knobs (there is no
         // image to size/position/tile) — keep the stack index math.
@@ -180,14 +188,20 @@ struct BackgroundImageApplier: ViewModifier {
         // (every knob-less gradient baseline stays byte-identical).
         // A positioning area off the painted box moves the tile too: a border
         // (the default origin is the padding box) or an authored origin.
+        if originBoxes?.isFixed(index) == true {
+            return AnyView(FixedBackgroundView { insets in
+                BackgroundGradientTileView(layer: layer, sizeLayer: sizeLayer, positionX: place?.x, positionY: place?.y,
+                                           repeatLayer: repeatLayer, originInsets: insets)
+            })
+        }
         let originInsets = originBoxes?.forLayer(index)
         let scrolled = originBoxes?.scrollFor(index)
-        if originInsets != nil || scrolled != nil || BackgroundImageApplier.gradientNeedsGeometry(
-            size: sizeLayer, positionX: position?.x, positionY: position?.y,
+        if originInsets != nil || scrolled != nil || RadialEndingShape.isOwn(layer) || BackgroundImageApplier.gradientNeedsGeometry(
+            size: sizeLayer, positionX: place?.x, positionY: place?.y,
             repeatLayer: repeatLayer) {
             return AnyView(BackgroundGradientTileView(
                 layer: layer, sizeLayer: sizeLayer,
-                positionX: position?.x, positionY: position?.y,
+                positionX: place?.x, positionY: place?.y,
                 repeatLayer: repeatLayer, originInsets: originInsets, scrolled: scrolled))
         }
         return GradientApplier.render(layer)
@@ -225,6 +239,7 @@ extension View {
     // initial values so legacy call sites stay source-compatible.
     func engineBackgroundImage(_ config: BackgroundImageConfig?,
                                clipInsets: EdgeInsets = EdgeInsets(),
+                               layerClips: [EdgeInsets] = [],
                                attachment: BackgroundAttachmentConfig? = nil,
                                size: BackgroundSizeConfig? = nil,
                                position: BackgroundPositionConfig? = nil,
@@ -235,6 +250,7 @@ extension View {
                                blendRadius: BorderRadiusConfig? = nil) -> some View {
         modifier(BackgroundImageApplier(config: config,
                                         clipInsets: clipInsets,
+                                        layerClips: layerClips,
                                         attachment: attachment,
                                         size: size,
                                         position: position,

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account - Shelfmark</title>
+<style>
+  :root { --primary: #2563eb; --border: #cbd5e1; --text: #0f172a; --muted: #64748b; --space: 1rem; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #f1f5f9; color: var(--text); font-family: system-ui, sans-serif; line-height: 1.45; padding: var(--space); }
+  .card { max-width: 28rem; margin: 0 auto; background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(15, 23, 42, .1), 0 8px 24px rgba(15, 23, 42, .08); }
+  .card__icon { display: block; margin: 0 auto .5rem; width: 48px; height: 48px; }
+  h1 { font-size: 1.5rem; text-align: center; margin: 0 0 .25rem; }
+  .subtitle { text-align: center; color: var(--muted); margin: 0 0 1.5rem; font-size: .95rem; }
+  .field { margin-bottom: var(--space); }
+  .field label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .35rem; }
+  .field input, .field select, .field textarea { width: 100%; padding: .6rem .75rem; font: inherit; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: inherit; }
+  .field textarea { resize: vertical; }
+  .field__hint { font-size: .8rem; color: var(--muted); margin: .3rem 0 0; }
+  .row { display: flex; gap: .75rem; }
+  .row > .field { flex: 1; min-width: 0; }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 var(--space); padding: .5rem .9rem .75rem; }
+  legend { font-size: .875rem; font-weight: 600; padding: 0 .35rem; }
+  .check { display: flex; align-items: flex-start; gap: .5rem; font-size: .9rem; margin-top: .4rem; }
+  .check input { margin: .2rem 0 0; accent-color: var(--primary); }
+  .btn { width: 100%; border: 0; border-radius: 8px; padding: .75rem; font: inherit; font-weight: 600; background: var(--primary); color: #fff; }
+  .card__footer { text-align: center; font-size: .875rem; color: var(--muted); margin: var(--space) 0 0; }
+  a { color: var(--primary); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <img class="card__icon" src="support/icon.png" alt="">
+    <h1>Create your account</h1>
+    <p class="subtitle">Track what you read and lend to friends.</p>
+
+    <form action="#" method="post">
+      <div class="row">
+        <div class="field">
+          <label for="first">First name</label>
+          <input id="first" type="text" value="Jordan">
+        </div>
+        <div class="field">
+          <label for="last">Last name</label>
+          <input id="last" type="text" placeholder="Last name">
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="pass">Password</label>
+        <input id="pass" type="password" placeholder="Choose a password">
+        <p class="field__hint">At least 10 characters.</p>
+      </div>
+      <div class="field">
+        <label for="country">Country</label>
+        <select id="country">
+          <option>Select a country</option>
+          <option selected>Ireland</option>
+          <option>Portugal</option>
+          <option>Sweden</option>
+        </select>
+      </div>
+      <fieldset>
+        <legend>I mostly read</legend>
+        <label class="check"><input type="checkbox" checked> Fiction</label>
+        <label class="check"><input type="checkbox"> History and biography</label>
+        <label class="check"><input type="checkbox"> Science</label>
+      </fieldset>
+      <div class="field">
+        <label for="about">Favourite book (optional)</label>
+        <textarea id="about" rows="3" placeholder="Tell us one you keep going back to"></textarea>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox"> <span>I agree to the <a href="#">terms of use</a> and <a href="#">privacy notice</a>.</span></label>
+      </div>
+      <button type="submit" class="btn">Sign up</button>
+    </form>
+
+    <p class="card__footer">Already a member? <a href="#">Log in</a></p>
+  </main>
+</body>
+</html>

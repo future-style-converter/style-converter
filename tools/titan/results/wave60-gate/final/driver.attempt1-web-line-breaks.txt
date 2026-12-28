@@ -1,0 +1,63 @@
+[gate-driver 09:11:55] run-id=wave60-final sections=30 max-tests=48 android=1 ios=1 timeout=50min resume=0
+[gate-driver 09:12:00] host after stopping our processes: load1=3.18 free+inactive=4092MB (ceiling load 6, floor 2048MB)
+[gate-driver 09:14:56] provision rc=0 android=[emulator-5554 ] ios=[0BB986A6-1EAD-4916-9276-079235324DA1 ] ANDROID_SERIAL=emulator-5554
+[gate-driver 09:14:56] CSS2: attempt 1 starting
+[gate-driver 09:17:26] CSS2: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:17:26] css-anchor-position: attempt 1 starting
+[gate-driver 09:20:26] css-anchor-position: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:20:26] css-backgrounds: attempt 1 starting
+[gate-driver 09:22:56] css-backgrounds: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:22:56] css-break: attempt 1 starting
+[gate-driver 09:24:56] css-break: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:24:56] css-cascade: attempt 1 starting
+[gate-driver 09:26:56] css-cascade: attempt 1 rc=0 columns: web=43/43 android=43/43 ios=43/43 
+[gate-driver 09:26:56] css-color: attempt 1 starting
+[gate-driver 09:29:26] css-color: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:29:26] css-contain: attempt 1 starting
+[gate-driver 09:31:26] css-contain: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:31:26] css-counter-styles: attempt 1 starting
+[gate-driver 09:33:56] css-counter-styles: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:33:56] css-display: attempt 1 starting
+[gate-driver 09:36:27] css-display: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:36:27] css-flexbox: attempt 1 starting
+[gate-driver 09:38:27] css-flexbox: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:38:27] css-gaps: attempt 1 starting
+[gate-driver 09:40:27] css-gaps: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:40:27] css-grid: attempt 1 starting
+[gate-driver 09:42:27] css-grid: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:42:27] css-images: attempt 1 starting
+[gate-driver 09:44:27] css-images: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:44:27] css-lists: attempt 1 starting
+[gate-driver 09:46:27] css-lists: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:46:27] css-masking: attempt 1 starting
+[gate-driver 09:48:27] css-masking: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:48:27] css-multicol: attempt 1 starting
+[gate-driver 09:50:57] css-multicol: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:50:57] css-overflow: attempt 1 starting
+[gate-driver 09:53:27] css-overflow: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:53:27] css-position: attempt 1 starting
+[gate-driver 09:55:57] css-position: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:55:57] css-pseudo: attempt 1 starting
+[gate-driver 09:58:27] css-pseudo: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 09:58:27] css-sizing: attempt 1 starting
+[gate-driver 10:00:27] css-sizing: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:00:27] css-tables: attempt 1 starting
+[gate-driver 10:02:27] css-tables: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:02:27] css-text: attempt 1 starting
+[gate-driver 10:04:27] css-text: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:04:27] css-text-decor: attempt 1 starting
+[gate-driver 10:06:58] css-text-decor: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:06:58] css-transforms: attempt 1 starting
+[gate-driver 10:08:58] css-transforms: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:08:58] css-ui: attempt 1 starting
+[gate-driver 10:11:28] css-ui: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:11:28] css-values: attempt 1 starting
+[gate-driver 10:13:28] css-values: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:13:28] css-view-transitions: attempt 1 starting
+[gate-driver 10:16:58] css-view-transitions: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:16:58] css-writing-modes: attempt 1 starting
+[gate-driver 10:19:28] css-writing-modes: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:19:28] filter-effects: attempt 1 starting
+[gate-driver 10:21:58] filter-effects: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 
+[gate-driver 10:21:58] selectors: attempt 1 starting
+[gate-driver 10:24:28] selectors: attempt 1 rc=0 columns: web=48/48 android=48/48 ios=48/48 

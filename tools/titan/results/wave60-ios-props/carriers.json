@@ -1,0 +1,214 @@
+{
+ "U13-dotted-corner": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U14-old-names": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U15-last-word": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U16-item-margins": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U17-static-place": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U18-item-rows": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U19-empty-cells": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U20-masks": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U21-backgrounds": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U22-border-image": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U23-cloned-box": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U24-clip-margin": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U25-view-box": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U26-motion-path": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U27-faces": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U28-line-place": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U29-upright": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U30-ruby": {
+  "web": [],
+  "ios": [
+   "css-writing-modes/direction-upright-002"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U31-math-depth": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U32-gap-rules": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U33-column-breaks": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U34-float-shape": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U35-markers": {
+  "web": [],
+  "ios": [
+   "css-counter-styles/arabic-indic/css3-counter-styles-102",
+   "css-lists/counter-list-item",
+   "css-pseudo/first-letter-skip-marker",
+   "css-counter-styles/counter-style-at-rule/name-case-sensitivity",
+   "css-counter-styles/counter-style-at-rule/descriptor-suffix",
+   "css-counter-styles/arabic-indic/css3-counter-styles-101",
+   "css-counter-styles/counter-suffix",
+   "css-counter-styles/counter-style-at-rule/override-in-shadow-dom",
+   "css-counter-styles/cssom/cssom-pad-setter-invalid",
+   "css-counter-styles/cssom/cssom-pad-setter",
+   "css-pseudo/first-letter-exclude-inline-child-marker",
+   "css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid",
+   "css-counter-styles/cssom/cssom-prefix-suffix-setter",
+   "css-counter-styles/cssom/cssom-negative-setter-invalid",
+   "css-counter-styles/cssom/cssom-negative-setter",
+   "css-counter-styles/cssom/cssom-name-setter-invalid",
+   "css-counter-styles/cssom/cssom-name-setter",
+   "css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom",
+   "css-pseudo/first-letter-exclude-inline-marker",
+   "css-lists/change-list-style-type-002",
+   "css-lists/change-list-style-type-001",
+   "css-lists/counter-list-item-3",
+   "css-lists/counter-list-item-2",
+   "css-counter-styles/cssom/cssom-fallback-setter-invalid",
+   "css-counter-styles/cssom/cssom-fallback-setter",
+   "css-counter-styles/cssom/cssom-symbols-setter-invalid",
+   "css-counter-styles/cssom/cssom-range-setter-invalid",
+   "css-counter-styles/cssom/cssom-range-setter",
+   "css-counter-styles/cssom/cssom-additive-symbols-setter-invalid",
+   "css-counter-styles/cssom/cssom-additive-symbols-setter",
+   "css-counter-styles/counter-style-at-rule/shadow-dom-part",
+   "css-counter-styles/counter-style-at-rule/access-from-shadow-dom",
+   "css-cascade/scope-pseudo-element",
+   "css-pseudo/first-line-and-marker",
+   "css-lists/counter-list-item-slot-order",
+   "css-lists/content-property/marker-text-matches-square",
+   "css-counter-styles/arabic-indic/css3-counter-styles-103",
+   "css-lists/content-property/marker-text-matches-decimal-leading-zero",
+   "css-counter-styles/counter-style-at-rule/disclosure-styles",
+   "css-lists/content-property/marker-text-matches-decimal",
+   "css-counter-styles/counter-style-at-rule/broken-symbols",
+   "css-lists/content-property/marker-text-matches-disc",
+   "css-lists/content-property/marker-text-matches-circle",
+   "css-ui/appearance-auto-details-list-item",
+   "css-lists/change-list-style-position-001",
+   "css-lists/add-inline-child-after-marker-002",
+   "css-lists/add-inline-child-after-marker-001"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U36-reserved-size": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U37-control-looks": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U38-no-break-cell": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U39-wrap-row-in-row": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

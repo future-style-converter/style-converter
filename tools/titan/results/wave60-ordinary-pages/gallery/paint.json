@@ -1,0 +1,1040 @@
+[
+ {
+  "property": "background-attachment",
+  "category": "background",
+  "decl": "background-attachment: fixed",
+  "html": "<div class=\"pt1w\"><div class=\"pt1\" data-t></div></div>",
+  "css": ".pt1w{padding:40px 0 0 50px}.pt1{width:100px;height:70px;background-image:url(support/landscape.png)}",
+  "visible": true,
+  "shows": "the picture is placed against the window, so another part shows"
+ },
+ {
+  "property": "background-clip",
+  "category": "background",
+  "decl": "background-clip: content-box",
+  "html": "<div class=\"pt2\" data-t></div>",
+  "css": ".pt2{width:150px;height:100px;box-sizing:border-box;padding:16px;border:6px dashed #334155;background-color:#f59e0b}",
+  "visible": true,
+  "shows": "the colour stops at the content box"
+ },
+ {
+  "property": "background-clip",
+  "category": "background",
+  "decl": "background-clip: text",
+  "html": "<div class=\"pt3\" data-t>SAMPLE</div>",
+  "css": ".pt3{width:150px;font:bold 34px/50px Arial,sans-serif;color:transparent;background-image:linear-gradient(90deg,#dc2626,#2563eb)}",
+  "visible": true,
+  "shows": "the gradient shows only inside the letters"
+ },
+ {
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: linear-gradient(135deg, #2563eb, #f472b6)",
+  "html": "<div class=\"pt4\" data-t></div>",
+  "css": ".pt4{width:150px;height:100px;}",
+  "visible": true,
+  "shows": "diagonal blue to pink gradient"
+ },
+ {
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: radial-gradient(circle at center, #fde047, #dc2626 70%)",
+  "html": "<div class=\"pt5\" data-t></div>",
+  "css": ".pt5{width:150px;height:100px;}",
+  "visible": true,
+  "shows": "yellow centre fading to red"
+ },
+ {
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #ef4444)",
+  "html": "<div class=\"pt6\" data-t></div>",
+  "css": ".pt6{width:150px;height:100px;}",
+  "visible": true,
+  "shows": "colour wheel sweep"
+ },
+ {
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: url(support/product.png)",
+  "html": "<div class=\"pt7\" data-t></div>",
+  "css": ".pt7{width:150px;height:100px;background-size:100px 100px;background-repeat:no-repeat;border:1px solid #94a3b8}",
+  "visible": true,
+  "shows": "a picture appears in the box"
+ },
+ {
+  "property": "background-origin",
+  "category": "background",
+  "decl": "background-origin: content-box",
+  "html": "<div class=\"pt8\" data-t></div>",
+  "css": ".pt8{width:150px;height:100px;box-sizing:border-box;padding:20px;border:1px solid #334155;background-image:url(support/landscape.png);background-size:100px 56px;background-repeat:no-repeat}",
+  "visible": true,
+  "shows": "the picture starts inside the padding"
+ },
+ {
+  "property": "background-position",
+  "category": "background",
+  "decl": "background-position: right bottom",
+  "html": "<div class=\"pt9\" data-t></div>",
+  "css": ".pt9{width:150px;height:100px;background-image:url(support/icon.png);background-repeat:no-repeat;background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "the icon moves to the bottom right corner"
+ },
+ {
+  "property": "background-position-block",
+  "category": "background",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "background-position-inline",
+  "category": "background",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "background-position-x",
+  "category": "background",
+  "decl": "background-position-x: 100%",
+  "html": "<div class=\"pt10\" data-t></div>",
+  "css": ".pt10{width:150px;height:100px;background-image:url(support/icon.png);background-repeat:no-repeat;background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "the icon moves to the right edge"
+ },
+ {
+  "property": "background-position-y",
+  "category": "background",
+  "decl": "background-position-y: 100%",
+  "html": "<div class=\"pt11\" data-t></div>",
+  "css": ".pt11{width:150px;height:100px;background-image:url(support/icon.png);background-repeat:no-repeat;background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "the icon moves to the bottom edge"
+ },
+ {
+  "property": "background-repeat",
+  "category": "background",
+  "decl": "background-repeat: no-repeat",
+  "html": "<div class=\"pt12\" data-t></div>",
+  "css": ".pt12{width:150px;height:100px;background-image:url(support/icon.png);background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "one icon instead of a tiled pattern"
+ },
+ {
+  "property": "background-repeat",
+  "category": "background",
+  "decl": "background-repeat: space",
+  "html": "<div class=\"pt13\" data-t></div>",
+  "css": ".pt13{width:150px;height:100px;background-image:url(support/icon.png);background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "whole icons with even gaps"
+ },
+ {
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: cover",
+  "html": "<div class=\"pt14\" data-t></div>",
+  "css": ".pt14{width:150px;height:100px;background-image:url(support/portrait.png);background-repeat:no-repeat;background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "the picture fills the whole box, cropped"
+ },
+ {
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: contain",
+  "html": "<div class=\"pt15\" data-t></div>",
+  "css": ".pt15{width:150px;height:100px;background-image:url(support/portrait.png);background-repeat:no-repeat;background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "the whole picture fits inside the box"
+ },
+ {
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: 60px 40px",
+  "html": "<div class=\"pt16\" data-t></div>",
+  "css": ".pt16{width:150px;height:100px;background-image:url(support/portrait.png);background-repeat:no-repeat;background-color:#e2e8f0}",
+  "visible": true,
+  "shows": "the picture is drawn 60 by 40 px"
+ },
+ {
+  "property": "background",
+  "category": "background",
+  "decl": "background: #0f766e url(support/icon.png) no-repeat center",
+  "html": "<div class=\"pt17\" data-t></div>",
+  "css": ".pt17{width:150px;height:100px;}",
+  "visible": true,
+  "shows": "teal box with a centred icon"
+ },
+ {
+  "property": "border-top-color",
+  "category": "borders",
+  "decl": "border-top-color: #dc2626",
+  "html": "<div class=\"pt18\" data-t></div>",
+  "css": ".pt18{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the top edge is coloured"
+ },
+ {
+  "property": "border-top-style",
+  "category": "borders",
+  "decl": "border-top-style: dashed",
+  "html": "<div class=\"pt19\" data-t></div>",
+  "css": ".pt19{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the top edge is dashed"
+ },
+ {
+  "property": "border-top-width",
+  "category": "borders",
+  "decl": "border-top-width: 16px",
+  "html": "<div class=\"pt20\" data-t></div>",
+  "css": ".pt20{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the top edge is thick"
+ },
+ {
+  "property": "border-right-color",
+  "category": "borders",
+  "decl": "border-right-color: #2563eb",
+  "html": "<div class=\"pt21\" data-t></div>",
+  "css": ".pt21{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the right edge is coloured"
+ },
+ {
+  "property": "border-right-style",
+  "category": "borders",
+  "decl": "border-right-style: dotted",
+  "html": "<div class=\"pt22\" data-t></div>",
+  "css": ".pt22{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the right edge is dotted"
+ },
+ {
+  "property": "border-right-width",
+  "category": "borders",
+  "decl": "border-right-width: 16px",
+  "html": "<div class=\"pt23\" data-t></div>",
+  "css": ".pt23{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the right edge is thick"
+ },
+ {
+  "property": "border-bottom-color",
+  "category": "borders",
+  "decl": "border-bottom-color: #16a34a",
+  "html": "<div class=\"pt24\" data-t></div>",
+  "css": ".pt24{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the bottom edge is coloured"
+ },
+ {
+  "property": "border-bottom-style",
+  "category": "borders",
+  "decl": "border-bottom-style: double",
+  "html": "<div class=\"pt25\" data-t></div>",
+  "css": ".pt25{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the bottom edge is double"
+ },
+ {
+  "property": "border-bottom-width",
+  "category": "borders",
+  "decl": "border-bottom-width: 16px",
+  "html": "<div class=\"pt26\" data-t></div>",
+  "css": ".pt26{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the bottom edge is thick"
+ },
+ {
+  "property": "border-left-color",
+  "category": "borders",
+  "decl": "border-left-color: #d97706",
+  "html": "<div class=\"pt27\" data-t></div>",
+  "css": ".pt27{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the left edge is coloured"
+ },
+ {
+  "property": "border-left-style",
+  "category": "borders",
+  "decl": "border-left-style: dashed",
+  "html": "<div class=\"pt28\" data-t></div>",
+  "css": ".pt28{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the left edge is dashed"
+ },
+ {
+  "property": "border-left-width",
+  "category": "borders",
+  "decl": "border-left-width: 16px",
+  "html": "<div class=\"pt29\" data-t></div>",
+  "css": ".pt29{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the left edge is thick"
+ },
+ {
+  "property": "border-block-start-color",
+  "category": "borders",
+  "decl": "border-block-start-color: #9333ea",
+  "html": "<div class=\"pt30\" data-t></div>",
+  "css": ".pt30{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the top edge is coloured"
+ },
+ {
+  "property": "border-block-start-style",
+  "category": "borders",
+  "decl": "border-block-start-style: dotted",
+  "html": "<div class=\"pt31\" data-t></div>",
+  "css": ".pt31{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the top edge is dotted"
+ },
+ {
+  "property": "border-block-start-width",
+  "category": "borders",
+  "decl": "border-block-start-width: 16px",
+  "html": "<div class=\"pt32\" data-t></div>",
+  "css": ".pt32{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the top edge is thick"
+ },
+ {
+  "property": "border-block-end-color",
+  "category": "borders",
+  "decl": "border-block-end-color: #db2777",
+  "html": "<div class=\"pt33\" data-t></div>",
+  "css": ".pt33{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the bottom edge is coloured"
+ },
+ {
+  "property": "border-block-end-style",
+  "category": "borders",
+  "decl": "border-block-end-style: double",
+  "html": "<div class=\"pt34\" data-t></div>",
+  "css": ".pt34{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the bottom edge is double"
+ },
+ {
+  "property": "border-block-end-width",
+  "category": "borders",
+  "decl": "border-block-end-width: 16px",
+  "html": "<div class=\"pt35\" data-t></div>",
+  "css": ".pt35{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the bottom edge is thick"
+ },
+ {
+  "property": "border-inline-start-color",
+  "category": "borders",
+  "decl": "border-inline-start-color: #0891b2",
+  "html": "<div class=\"pt36\" data-t></div>",
+  "css": ".pt36{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the left edge is coloured"
+ },
+ {
+  "property": "border-inline-start-style",
+  "category": "borders",
+  "decl": "border-inline-start-style: dashed",
+  "html": "<div class=\"pt37\" data-t></div>",
+  "css": ".pt37{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the left edge is dashed"
+ },
+ {
+  "property": "border-inline-start-width",
+  "category": "borders",
+  "decl": "border-inline-start-width: 16px",
+  "html": "<div class=\"pt38\" data-t></div>",
+  "css": ".pt38{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the left edge is thick"
+ },
+ {
+  "property": "border-inline-end-color",
+  "category": "borders",
+  "decl": "border-inline-end-color: #65a30d",
+  "html": "<div class=\"pt39\" data-t></div>",
+  "css": ".pt39{box-sizing:border-box;width:130px;height:80px;border:10px solid #cbd5e1}",
+  "visible": true,
+  "shows": "the right edge is coloured"
+ },
+ {
+  "property": "border-inline-end-style",
+  "category": "borders",
+  "decl": "border-inline-end-style: dotted",
+  "html": "<div class=\"pt40\" data-t></div>",
+  "css": ".pt40{box-sizing:border-box;width:130px;height:80px;border:8px solid #334155}",
+  "visible": true,
+  "shows": "the right edge is dotted"
+ },
+ {
+  "property": "border-inline-end-width",
+  "category": "borders",
+  "decl": "border-inline-end-width: 16px",
+  "html": "<div class=\"pt41\" data-t></div>",
+  "css": ".pt41{box-sizing:border-box;width:130px;height:80px;border:3px solid #334155}",
+  "visible": true,
+  "shows": "the right edge is thick"
+ },
+ {
+  "property": "border-top-left-radius",
+  "category": "borders",
+  "decl": "border-top-left-radius: 32px",
+  "html": "<div class=\"pt42\" data-t></div>",
+  "css": ".pt42{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the top left corner is rounded"
+ },
+ {
+  "property": "corner-top-left-shape",
+  "category": "borders",
+  "decl": "corner-top-left-shape: bevel",
+  "html": "<div class=\"pt43\" data-t></div>",
+  "css": ".pt43{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the top left corner has a bevel shape"
+ },
+ {
+  "property": "border-top-right-radius",
+  "category": "borders",
+  "decl": "border-top-right-radius: 32px",
+  "html": "<div class=\"pt44\" data-t></div>",
+  "css": ".pt44{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the top right corner is rounded"
+ },
+ {
+  "property": "corner-top-right-shape",
+  "category": "borders",
+  "decl": "corner-top-right-shape: scoop",
+  "html": "<div class=\"pt45\" data-t></div>",
+  "css": ".pt45{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the top right corner has a scoop shape"
+ },
+ {
+  "property": "border-bottom-right-radius",
+  "category": "borders",
+  "decl": "border-bottom-right-radius: 32px",
+  "html": "<div class=\"pt46\" data-t></div>",
+  "css": ".pt46{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the bottom right corner is rounded"
+ },
+ {
+  "property": "corner-bottom-right-shape",
+  "category": "borders",
+  "decl": "corner-bottom-right-shape: notch",
+  "html": "<div class=\"pt47\" data-t></div>",
+  "css": ".pt47{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the bottom right corner has a notch shape"
+ },
+ {
+  "property": "border-bottom-left-radius",
+  "category": "borders",
+  "decl": "border-bottom-left-radius: 32px",
+  "html": "<div class=\"pt48\" data-t></div>",
+  "css": ".pt48{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the bottom left corner is rounded"
+ },
+ {
+  "property": "corner-bottom-left-shape",
+  "category": "borders",
+  "decl": "corner-bottom-left-shape: squircle",
+  "html": "<div class=\"pt49\" data-t></div>",
+  "css": ".pt49{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the bottom left corner has a squircle shape"
+ },
+ {
+  "property": "border-start-start-radius",
+  "category": "borders",
+  "decl": "border-start-start-radius: 32px",
+  "html": "<div class=\"pt50\" data-t></div>",
+  "css": ".pt50{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the top left corner is rounded"
+ },
+ {
+  "property": "corner-start-start-shape",
+  "category": "borders",
+  "decl": "corner-start-start-shape: scoop",
+  "html": "<div class=\"pt51\" data-t></div>",
+  "css": ".pt51{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the top left corner has a scoop shape"
+ },
+ {
+  "property": "border-start-end-radius",
+  "category": "borders",
+  "decl": "border-start-end-radius: 32px",
+  "html": "<div class=\"pt52\" data-t></div>",
+  "css": ".pt52{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the top right corner is rounded"
+ },
+ {
+  "property": "corner-start-end-shape",
+  "category": "borders",
+  "decl": "corner-start-end-shape: bevel",
+  "html": "<div class=\"pt53\" data-t></div>",
+  "css": ".pt53{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the top right corner has a bevel shape"
+ },
+ {
+  "property": "border-end-start-radius",
+  "category": "borders",
+  "decl": "border-end-start-radius: 32px",
+  "html": "<div class=\"pt54\" data-t></div>",
+  "css": ".pt54{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the bottom left corner is rounded"
+ },
+ {
+  "property": "corner-end-start-shape",
+  "category": "borders",
+  "decl": "corner-end-start-shape: notch",
+  "html": "<div class=\"pt55\" data-t></div>",
+  "css": ".pt55{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the bottom left corner has a notch shape"
+ },
+ {
+  "property": "border-end-end-radius",
+  "category": "borders",
+  "decl": "border-end-end-radius: 32px",
+  "html": "<div class=\"pt56\" data-t></div>",
+  "css": ".pt56{box-sizing:border-box;width:130px;height:80px;background:#2563eb}",
+  "visible": true,
+  "shows": "the bottom right corner is rounded"
+ },
+ {
+  "property": "corner-end-end-shape",
+  "category": "borders",
+  "decl": "corner-end-end-shape: bevel",
+  "html": "<div class=\"pt57\" data-t></div>",
+  "css": ".pt57{box-sizing:border-box;width:130px;height:80px;background:#7c3aed;border-radius:34px}",
+  "visible": true,
+  "shows": "the bottom right corner has a bevel shape"
+ },
+ {
+  "property": "border-radius",
+  "category": "borders",
+  "decl": "border-radius: 16px",
+  "html": "<div class=\"pt58\" data-t></div>",
+  "css": ".pt58{box-sizing:border-box;width:130px;height:80px;background:#0f766e}",
+  "visible": true,
+  "shows": "all corners are rounded"
+ },
+ {
+  "property": "border-radius",
+  "category": "borders",
+  "decl": "border-radius: 50% / 30%",
+  "html": "<div class=\"pt59\" data-t></div>",
+  "css": ".pt59{box-sizing:border-box;width:130px;height:80px;background:#be123c}",
+  "visible": true,
+  "shows": "elliptical corners"
+ },
+ {
+  "property": "border",
+  "category": "borders",
+  "decl": "border: 4px solid #dc2626",
+  "html": "<div class=\"pt60\" data-t></div>",
+  "css": ".pt60{box-sizing:border-box;width:130px;height:80px;background:#fee2e2}",
+  "visible": true,
+  "shows": "a red frame appears"
+ },
+ {
+  "property": "border-width",
+  "category": "borders",
+  "decl": "border-width: 4px 10px 16px 22px",
+  "html": "<div class=\"pt61\" data-t></div>",
+  "css": ".pt61{box-sizing:border-box;width:130px;height:80px;border-style:solid;border-color:#334155}",
+  "visible": true,
+  "shows": "each edge has its own width"
+ },
+ {
+  "property": "border-style",
+  "category": "borders",
+  "decl": "border-style: dashed",
+  "html": "<div class=\"pt62\" data-t></div>",
+  "css": ".pt62{box-sizing:border-box;width:130px;height:80px;border-width:6px;border-color:#2563eb}",
+  "visible": true,
+  "shows": "dashed frame"
+ },
+ {
+  "property": "border-style",
+  "category": "borders",
+  "decl": "border-style: double",
+  "html": "<div class=\"pt63\" data-t></div>",
+  "css": ".pt63{box-sizing:border-box;width:130px;height:80px;border-width:10px;border-color:#16a34a}",
+  "visible": true,
+  "shows": "double frame"
+ },
+ {
+  "property": "border-style",
+  "category": "borders",
+  "decl": "border-style: groove",
+  "html": "<div class=\"pt64\" data-t></div>",
+  "css": ".pt64{box-sizing:border-box;width:130px;height:80px;border-width:12px;border-color:#94a3b8}",
+  "visible": true,
+  "shows": "carved groove frame"
+ },
+ {
+  "property": "border-boundary",
+  "category": "borders",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "border-image-source",
+  "category": "borders",
+  "decl": "border-image-source: linear-gradient(45deg, #dc2626, #2563eb)",
+  "html": "<div class=\"pt65\" data-t></div>",
+  "css": ".pt65{box-sizing:border-box;width:130px;height:80px;border:12px solid #94a3b8;border-image-slice:1}",
+  "visible": true,
+  "shows": "the frame is painted with a gradient"
+ },
+ {
+  "property": "border-image-slice",
+  "category": "borders",
+  "decl": "border-image-slice: 100",
+  "html": "<div class=\"pt66\" data-t></div>",
+  "css": ".pt66{box-sizing:border-box;width:130px;height:80px;border:18px solid transparent;border-image-source:url(support/product.png);}",
+  "visible": true,
+  "shows": "the frame pieces are cut from 100 px of the picture"
+ },
+ {
+  "property": "border-image-width",
+  "category": "borders",
+  "decl": "border-image-width: 24px",
+  "html": "<div class=\"pt67\" data-t></div>",
+  "css": ".pt67{box-sizing:border-box;width:130px;height:80px;border:8px solid transparent;border-image-slice:100;border-image-source:url(support/product.png);}",
+  "visible": true,
+  "shows": "the picture frame is wider than the border"
+ },
+ {
+  "property": "border-image-outset",
+  "category": "borders",
+  "decl": "border-image-outset: 12px",
+  "html": "<div class=\"pt68w\"><div class=\"pt68\" data-t></div></div>",
+  "css": ".pt68w{padding:18px}.pt68{box-sizing:border-box;width:110px;height:70px;background:#fde68a;border:8px solid transparent;border-image-source:linear-gradient(45deg,#dc2626,#2563eb);border-image-slice:1}",
+  "visible": true,
+  "shows": "the frame is drawn outside the box"
+ },
+ {
+  "property": "border-image-repeat",
+  "category": "borders",
+  "decl": "border-image-repeat: round",
+  "html": "<div class=\"pt69\" data-t></div>",
+  "css": ".pt69{box-sizing:border-box;width:130px;height:80px;border:20px solid transparent;border-image-slice:100;border-image-source:url(support/product.png);}",
+  "visible": true,
+  "shows": "edge pieces are tiled, not stretched"
+ },
+ {
+  "property": "box-decoration-break",
+  "category": "borders",
+  "decl": "box-decoration-break: clone",
+  "html": "<p class=\"pt70\"><span data-t>Short sample text that wraps onto several lines here.</span></p>",
+  "css": ".pt70{width:130px;font:13px/28px Arial,sans-serif;margin:0;padding:4px}.pt70 span{border:2px solid #2563eb;border-radius:8px;padding:2px 8px;background:#dbeafe}",
+  "visible": true,
+  "shows": "each line gets its own full border and padding"
+ },
+ {
+  "property": "box-shadow",
+  "category": "borders",
+  "decl": "box-shadow: 0 6px 14px rgba(0,0,0,0.3)",
+  "html": "<div class=\"pt71w\"><div class=\"pt71\" data-t></div></div>",
+  "css": ".pt71w{padding:20px}.pt71{width:100px;height:60px;background:#fff;border:1px solid #e2e8f0;border-radius:6px}",
+  "visible": true,
+  "shows": "soft shadow below the card"
+ },
+ {
+  "property": "box-shadow",
+  "category": "borders",
+  "decl": "box-shadow: inset 0 0 14px rgba(0,0,0,0.45)",
+  "html": "<div class=\"pt72w\"><div class=\"pt72\" data-t></div></div>",
+  "css": ".pt72w{padding:20px}.pt72{width:100px;height:60px;background:#fff;border:1px solid #e2e8f0;border-radius:6px}",
+  "visible": true,
+  "shows": "shadow inside the box"
+ },
+ {
+  "property": "box-shadow",
+  "category": "borders",
+  "decl": "box-shadow: 0 0 0 4px #2563eb, 8px 8px 0 4px #f59e0b",
+  "html": "<div class=\"pt73w\"><div class=\"pt73\" data-t></div></div>",
+  "css": ".pt73w{padding:20px}.pt73{width:100px;height:60px;background:#fff;border:1px solid #e2e8f0;border-radius:6px}",
+  "visible": true,
+  "shows": "a ring and an offset solid shadow"
+ },
+ {
+  "property": "outline",
+  "category": "borders",
+  "decl": "outline: 4px solid #dc2626",
+  "html": "<div class=\"pt74w\"><div class=\"pt74\" data-t></div></div>",
+  "css": ".pt74w{padding:20px}.pt74{width:100px;height:60px;background:#e2e8f0}",
+  "visible": true,
+  "shows": "a red line around the box"
+ },
+ {
+  "property": "outline-color",
+  "category": "borders",
+  "decl": "outline-color: #16a34a",
+  "html": "<div class=\"pt75w\"><div class=\"pt75\" data-t></div></div>",
+  "css": ".pt75w{padding:20px}.pt75{width:100px;height:60px;background:#e2e8f0;outline:6px solid #94a3b8}",
+  "visible": true,
+  "shows": "the outline is green"
+ },
+ {
+  "property": "outline-style",
+  "category": "borders",
+  "decl": "outline-style: dashed",
+  "html": "<div class=\"pt76w\"><div class=\"pt76\" data-t></div></div>",
+  "css": ".pt76w{padding:20px}.pt76{width:100px;height:60px;background:#e2e8f0;outline-width:5px;outline-color:#334155}",
+  "visible": true,
+  "shows": "a dashed outline appears"
+ },
+ {
+  "property": "outline-width",
+  "category": "borders",
+  "decl": "outline-width: 10px",
+  "html": "<div class=\"pt77w\"><div class=\"pt77\" data-t></div></div>",
+  "css": ".pt77w{padding:20px}.pt77{width:100px;height:60px;background:#e2e8f0;outline:2px solid #7c3aed}",
+  "visible": true,
+  "shows": "the outline is thick"
+ },
+ {
+  "property": "outline-offset",
+  "category": "borders",
+  "decl": "outline-offset: 10px",
+  "html": "<div class=\"pt78w\"><div class=\"pt78\" data-t></div></div>",
+  "css": ".pt78w{padding:20px}.pt78{width:100px;height:60px;background:#e2e8f0;outline:3px solid #2563eb}",
+  "visible": true,
+  "shows": "a gap between box and outline"
+ },
+ {
+  "property": "accent-color",
+  "category": "color",
+  "decl": "accent-color: #dc2626",
+  "html": "<div class=\"pt79\" data-t><input type=\"checkbox\" checked> <input type=\"radio\" checked> <input type=\"range\" value=\"60\"></div>",
+  "css": ".pt79{width:155px;font:13px/18px Arial,sans-serif;margin:0;}.pt79 input{vertical-align:middle}.pt79 input[type=range]{width:90px}",
+  "visible": true,
+  "shows": "the controls are red"
+ },
+ {
+  "property": "background-blend-mode",
+  "category": "color",
+  "decl": "background-blend-mode: multiply",
+  "html": "<div class=\"pt80\" data-t></div>",
+  "css": ".pt80{width:150px;height:100px;background-color:#f472b6;background-image:url(support/landscape.png);background-size:cover}",
+  "visible": true,
+  "shows": "the picture is mixed with the pink colour"
+ },
+ {
+  "property": "background-color",
+  "category": "color",
+  "decl": "background-color: #fbbf24",
+  "html": "<div class=\"pt81\" data-t></div>",
+  "css": ".pt81{width:130px;height:80px}",
+  "visible": true,
+  "shows": "the box is amber"
+ },
+ {
+  "property": "color",
+  "category": "color",
+  "decl": "color: #2563eb",
+  "html": "<p class=\"pt82\" data-t>Short sample text in colour.</p>",
+  "css": ".pt82{width:140px;font:13px/18px Arial,sans-serif;margin:0;}",
+  "visible": true,
+  "shows": "blue text"
+ },
+ {
+  "property": "color-scheme",
+  "category": "color",
+  "decl": "color-scheme: dark",
+  "html": "<div class=\"pt83\" data-t><input value=\"Name\"> <button>Save</button> <input type=\"checkbox\"></div>",
+  "css": ".pt83{width:140px;padding:8px;font:13px/18px Arial,sans-serif;margin:0;background:Canvas;color:CanvasText}.pt83 input:not([type]){width:100px}",
+  "visible": true,
+  "shows": "the panel and controls turn dark"
+ },
+ {
+  "property": "dynamic-range-limit",
+  "category": "color",
+  "visible": false,
+  "why": "hint only"
+ },
+ {
+  "property": "filter",
+  "category": "color",
+  "decl": "filter: grayscale(1)",
+  "html": "<img class=\"pt84\" data-t src=\"support/landscape.png\" alt=\"\">",
+  "css": ".pt84{display:block;width:150px;height:100px;object-fit:cover}",
+  "visible": true,
+  "shows": "the picture is grey"
+ },
+ {
+  "property": "filter",
+  "category": "color",
+  "decl": "filter: blur(4px)",
+  "html": "<img class=\"pt85\" data-t src=\"support/landscape.png\" alt=\"\">",
+  "css": ".pt85{display:block;width:150px;height:100px;object-fit:cover}",
+  "visible": true,
+  "shows": "the picture is blurred"
+ },
+ {
+  "property": "filter",
+  "category": "color",
+  "decl": "filter: hue-rotate(120deg) saturate(2)",
+  "html": "<img class=\"pt86\" data-t src=\"support/landscape.png\" alt=\"\">",
+  "css": ".pt86{display:block;width:150px;height:100px;object-fit:cover}",
+  "visible": true,
+  "shows": "the colours are shifted"
+ },
+ {
+  "property": "mix-blend-mode",
+  "category": "color",
+  "decl": "mix-blend-mode: difference",
+  "html": "<div class=\"pt87w\"><div class=\"pt87\" data-t></div></div>",
+  "css": ".pt87w{width:150px;height:100px;background:url(support/landscape.png) center/cover}.pt87{width:90px;height:60px;margin:0;position:relative;top:20px;left:30px;background:#facc15}",
+  "visible": true,
+  "shows": "the yellow block is mixed with the picture behind"
+ },
+ {
+  "property": "opacity",
+  "category": "color",
+  "decl": "opacity: 0.35",
+  "html": "<img class=\"pt88\" data-t src=\"support/landscape.png\" alt=\"\">",
+  "css": ".pt88{display:block;width:150px;height:100px;object-fit:cover}",
+  "visible": true,
+  "shows": "the picture is faded"
+ },
+ {
+  "property": "image-rendering",
+  "category": "images",
+  "decl": "image-rendering: pixelated",
+  "html": "<img class=\"pt89\" data-t src=\"support/icon.png\" alt=\"\">",
+  "css": ".pt89{display:block;width:115px;height:115px}",
+  "visible": true,
+  "shows": "hard pixel edges when enlarged"
+ },
+ {
+  "property": "object-fit",
+  "category": "images",
+  "decl": "object-fit: cover",
+  "html": "<img class=\"pt90\" data-t src=\"support/portrait.png\" alt=\"\">",
+  "css": ".pt90{display:block;width:150px;height:100px;background:#e2e8f0;}",
+  "visible": true,
+  "shows": "the picture fills the box, cropped"
+ },
+ {
+  "property": "object-fit",
+  "category": "images",
+  "decl": "object-fit: contain",
+  "html": "<img class=\"pt91\" data-t src=\"support/portrait.png\" alt=\"\">",
+  "css": ".pt91{display:block;width:150px;height:100px;background:#e2e8f0;}",
+  "visible": true,
+  "shows": "the whole picture with empty sides"
+ },
+ {
+  "property": "object-fit",
+  "category": "images",
+  "decl": "object-fit: none",
+  "html": "<img class=\"pt92\" data-t src=\"support/portrait.png\" alt=\"\">",
+  "css": ".pt92{display:block;width:150px;height:100px;background:#e2e8f0;}",
+  "visible": true,
+  "shows": "the picture at its natural size, cropped"
+ },
+ {
+  "property": "object-position",
+  "category": "images",
+  "decl": "object-position: left top",
+  "html": "<img class=\"pt93\" data-t src=\"support/portrait.png\" alt=\"\">",
+  "css": ".pt93{display:block;width:150px;height:100px;background:#e2e8f0;object-fit:none}",
+  "visible": true,
+  "shows": "the top left part of the picture shows"
+ },
+ {
+  "property": "object-view-box",
+  "category": "images",
+  "decl": "object-view-box: inset(25% 25% 25% 25%)",
+  "html": "<img class=\"pt94\" data-t src=\"support/landscape.png\" alt=\"\">",
+  "css": ".pt94{display:block;width:150px;height:84px}",
+  "visible": true,
+  "shows": "zoomed into the middle of the picture"
+ },
+ {
+  "property": "appearance",
+  "category": "appearance",
+  "decl": "appearance: none",
+  "html": "<div class=\"pt95\"><input type=\"checkbox\" checked data-t> Option</div>",
+  "css": ".pt95{width:120px;font:13px/18px Arial,sans-serif;margin:0;}.pt95 input{width:20px;height:20px;border:2px solid #7c3aed;vertical-align:middle}",
+  "visible": true,
+  "shows": "the native checkbox look is removed"
+ },
+ {
+  "property": "appearance-variant",
+  "category": "appearance",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "color-adjust",
+  "category": "appearance",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "image-rendering-quality",
+  "category": "appearance",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "caret",
+  "category": "interactions",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "caret-shape",
+  "category": "interactions",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "cursor",
+  "category": "interactions",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "interactivity",
+  "category": "interactions",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "pointer-events",
+  "category": "interactions",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "resize",
+  "category": "interactions",
+  "decl": "resize: both",
+  "html": "<div class=\"pt96\" data-t></div>",
+  "css": ".pt96{width:130px;height:80px;overflow:auto;border:1px solid #64748b}",
+  "visible": true,
+  "shows": "a resize grip in the bottom right corner"
+ },
+ {
+  "property": "scroll-behavior",
+  "category": "interactions",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "touch-action",
+  "category": "interactions",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "user-select",
+  "category": "interactions",
+  "visible": false,
+  "why": "interaction"
+ },
+ {
+  "property": "color-interpolation",
+  "category": "rendering",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "color-interpolation-filters",
+  "category": "rendering",
+  "decl": "color-interpolation-filters: sRGB",
+  "html": "<svg class=\"pt97\" width=\"150\" height=\"80\"><filter id=\"pt97f\" data-t><feColorMatrix type=\"saturate\" values=\"0\"/></filter><g filter=\"url(#pt97f)\"><rect width=\"50\" height=\"80\" fill=\"#ff0000\"/><rect x=\"50\" width=\"50\" height=\"80\" fill=\"#00ff00\"/><rect x=\"100\" width=\"50\" height=\"80\" fill=\"#0000ff\"/></g></svg>",
+  "css": ".pt97{display:block}",
+  "visible": true,
+  "shows": "the grey tones of the filtered bars change"
+ },
+ {
+  "property": "color-rendering",
+  "category": "rendering",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "content-visibility",
+  "category": "rendering",
+  "decl": "content-visibility: hidden",
+  "html": "<div class=\"pt98\" data-t><p>Hidden sample text inside the box.</p></div>",
+  "css": ".pt98{width:130px;height:80px;border:2px solid #334155}.pt98 p{font:13px/18px Arial,sans-serif;margin:0;padding:6px}",
+  "visible": true,
+  "shows": "the content is not drawn, the frame stays"
+ },
+ {
+  "property": "field-sizing",
+  "category": "rendering",
+  "decl": "field-sizing: content",
+  "html": "<input class=\"pt99\" data-t value=\"Hi\">",
+  "css": ".pt99{font:13px/18px Arial,sans-serif;margin:0;padding:3px}",
+  "visible": true,
+  "shows": "the input shrinks to fit its text"
+ },
+ {
+  "property": "forced-color-adjust",
+  "category": "rendering",
+  "visible": false,
+  "why": "hint only"
+ },
+ {
+  "property": "image-orientation",
+  "category": "rendering",
+  "visible": false,
+  "why": "hint only"
+ },
+ {
+  "property": "image-resolution",
+  "category": "rendering",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "input-security",
+  "category": "rendering",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "interpolate-size",
+  "category": "rendering",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "print-color-adjust",
+  "category": "rendering",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "zoom",
+  "category": "rendering",
+  "decl": "zoom: 1.6",
+  "html": "<div class=\"pt100\" data-t>Sample</div>",
+  "css": ".pt100{width:80px;height:44px;background:#fde68a;border:2px solid #b45309;font:13px/18px Arial,sans-serif;margin:0;}",
+  "visible": true,
+  "shows": "the box and its text are larger"
+ }
+]

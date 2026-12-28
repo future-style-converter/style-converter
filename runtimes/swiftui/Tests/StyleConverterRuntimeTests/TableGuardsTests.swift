@@ -65,7 +65,8 @@ final class TableGuardsTests: XCTestCase {
         let width = #"{"type":"Width","data":{"type":"length","px":50}}"#
         for tag in ["img", "input", "button", "progress"] {
             let cell = try looseBlock(part("x", "d", tag, width))?.children?.first?.children?.first
-            XCTAssertEqual(cell?.children?.first?.children?.first?.meta?.sourceTag, tag)
+            // By its id: a control with a width is a plain box (PlainControl).
+            XCTAssertEqual(cell?.children?.first?.children?.first?.id, "x", tag)
         }
         // A block with nothing in it is still one margin.
         let empty = try looseBlock(part("x", "d", nil, width))?.children?.first?.children?.first

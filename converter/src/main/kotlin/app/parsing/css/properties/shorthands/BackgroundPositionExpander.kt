@@ -23,19 +23,18 @@ import app.parsing.css.properties.primitiveParsers.TokenizationUtils
  * - "bottom 20px right 10px" → same as above, the vertical pair may come first
  * - "right 10px top" → x: right 10px, y: top (3-value syntax, one edge without an offset)
  * - "calc(100% - 20px) calc(100% - 10px)" → (preserves calc expressions)
+ * - "0 0, 10px 10px" → background-position: 0 0, 10px 10px (one entry per layer)
  */
 object BackgroundPositionExpander : ShorthandExpander {
     override fun expand(value: String): Map<String, String> {
         val trimmed = value.trim()
 
-        // Handle comma-separated multiple backgrounds by taking the first one
-        val firstPosition = if (trimmed.contains(",")) {
-            splitByComma(trimmed).firstOrNull()?.trim() ?: trimmed
-        } else {
-            trimmed
-        }
+        // One place per layer (css-backgrounds-3 §2.1): the two axis longhands hold one value each, so a list goes on
+        // whole, as the `background` shorthand writes it. A list that says the same for every layer stays one value.
+        val places = splitByComma(trimmed).map { it.trim() }
+        if (places.distinct().size > 1) return mapOf("background-position" to places.joinToString(", "))
 
-        val parts = TokenizationUtils.tokenizeByWhitespace(firstPosition)
+        val parts = TokenizationUtils.tokenizeByWhitespace(places.firstOrNull() ?: trimmed)
 
         return when (parts.size) {
             1 -> {

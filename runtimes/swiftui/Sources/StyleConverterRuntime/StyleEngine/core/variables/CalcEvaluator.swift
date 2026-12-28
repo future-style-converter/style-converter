@@ -10,6 +10,7 @@
 //    product := unary (('*'|'/') unary)*
 //    unary   := ['-'|'+'] term
 //    term    := NUMBER unit? | '(' sum ')' | 'calc(' sum ')'
+//             | ('min(' | 'max(' | 'clamp(') sum (',' sum)* ')'      (wave 60)
 //
 //  Terms are typed: a LENGTH (canonical px) or a bare NUMBER. §8.1 type
 //  checking: +/- need matching types, * needs at least one number,
@@ -137,10 +138,37 @@ enum CalcEvaluator {
             else { return nil }
             return inner
         }
+        for name in ["min", "max", "clamp"] where s.consume(keyword: name + "(") {
+            return comparison(name, &s, ctx: ctx)
+        }
         // Otherwise: a dimension token — number + optional unit.
         guard let n = s.consumeNumber() else { return nil }
         let unit = s.consumeUnit()
         return typed(value: n, unit: unit, ctx: ctx)
+    }
+
+    /// `min()`, `max()` and `clamp(MIN, VAL, MAX)` = `max(MIN, min(VAL, MAX))` (css-values-4 §10.2).
+    /// The arguments are all lengths or all numbers.
+    private static func comparison(_ name: String, _ s: inout Scanner, ctx: EvalContext) -> Value? {
+        var lengths: [Double] = [], numbers: [Double] = []
+        repeat {
+            switch parseSum(&s, ctx: ctx) {
+            case .px(let a)?:     lengths.append(a)
+            case .number(let a)?: numbers.append(a)
+            case nil:             return nil
+            }
+        } while s.consume(keyword: ",")
+        guard s.consume(keyword: ")"), lengths.isEmpty != numbers.isEmpty else { return nil }
+        let all = lengths.isEmpty ? numbers : lengths
+        let result: Double
+        switch name {
+        case "min": result = all.min() ?? 0
+        case "max": result = all.max() ?? 0
+        default:
+            guard all.count == 3 else { return nil }
+            result = max(all[0], min(all[1], all[2]))
+        }
+        return lengths.isEmpty ? .number(result) : .px(result)
     }
 
     /// Dimension → typed Value using the context bases. nil = a unit we

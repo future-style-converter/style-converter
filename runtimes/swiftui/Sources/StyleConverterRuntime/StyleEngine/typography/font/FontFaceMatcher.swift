@@ -97,9 +97,14 @@ enum FontFaceMatcher {
         // Wave 56 (L18): Monotype's PostScript names mark the REGULAR face with
         // the vendor tail alone (`ArialMT`, `TimesNewRomanPSMT`).
         if ["mt", "psmt"].contains(suffix) { return 400 }
+        // Wave 60: the Japanese faces are numbered, W3 is the regular one.
+        if let weight = ["w0": 100, "w1": 200, "w2": 300, "w3": 400, "w4": 500, "w5": 500, "w6": 600, "w7": 700, "w8": 800, "w9": 900][suffix] { return weight }
         // Italic/oblique faces are a different STYLE axis — never pick
         // them for an upright run (italic rides `.italic()` separately).
         if suffix.contains("italic") || suffix.contains("oblique") { return nil }
+        // Wave 60 (round 7): §5.2 compares the width before the weight: `HelveticaNeue-CondensedBlack` is not the
+        // face for `font-weight: 800` while the family has a bold one of normal width.
+        if suffix.contains("condensed") || suffix.contains("narrow") { return nil }
         // First (most-specific) token contained in the suffix wins.
         for (token, w) in suffixWeights where suffix.contains(token) {
             return w

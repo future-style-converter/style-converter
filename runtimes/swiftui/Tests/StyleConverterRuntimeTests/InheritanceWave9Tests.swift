@@ -174,4 +174,19 @@ final class InheritanceWave9Tests: XCTestCase {
         XCTAssertEqual(comps.g, 0.0, accuracy: 0.01)
         XCTAssertEqual(comps.b, 0.0, accuracy: 0.01)
     }
+
+    /// A link with `font: inherit; font-weight: bold; font-size: 17px` (a checkout button): what the
+    /// author hands back to the parent is the parent's, the rest is the link's own (css-cascade-4 §7.3).
+    func testAnInheritKeywordTakesTheValueOfTheParent() {
+        let word = IRValue.object(["original": .object(["type": .string("keyword"), "keyword": .string("inherit")])])
+        let own = [IRProperty(type: "LineHeight", data: word), IRProperty(type: "FontFamily", data: .array([.string("inherit")])),
+                   IRProperty(type: "FontSize", data: .object(["px": .double(17)])), IRProperty(type: "PaddingTop", data: word)]
+        let parent = [IRProperty(type: "LineHeight", data: .object(["multiplier": .double(1.5)])),
+                      IRProperty(type: "FontFamily", data: .array([.string("Roboto")])), IRProperty(type: "FontSize", data: .object(["px": .double(15)]))]
+        let merged = InheritedText.merge(own: own, inherited: parent)
+        XCTAssertEqual(merged.map(\.type), ["LineHeight", "FontFamily", "FontSize", "PaddingTop"])
+        XCTAssertEqual(merged[0].data["multiplier"]?.doubleValue, 1.5)
+        XCTAssertEqual(merged[1].data.arrayValue?.first?.stringValue, "Roboto")
+        XCTAssertEqual(merged[2].data["px"]?.doubleValue, 17)
+    }
 }

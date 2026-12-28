@@ -106,6 +106,11 @@ object UAWidgetIntrinsics {
         val marginEndPx: Double = 0.0,
     )
 
+    /** Wave 60, round 8: the controls that have a length of their own to change: `input[type=range] { width: 90px }`. */
+    fun ownWidth(kind: Kind, properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Double? =
+        if (kind != Kind.RANGE && kind != Kind.PROGRESS && kind != Kind.METER) null
+        else com.styleconverter.runtime.widgets.StyledControl.px(properties, "Width")?.takeIf { it > 0 }
+
     /**
      * Resolve a widget kind from the wire identity: the meta.sourceTag
      * plus (when decoded) the meta.attrs `type` / `multiple` values of

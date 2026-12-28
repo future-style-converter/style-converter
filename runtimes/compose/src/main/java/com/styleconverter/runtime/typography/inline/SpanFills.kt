@@ -4,6 +4,7 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.AnnotatedString
@@ -11,6 +12,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnit
 import com.styleconverter.runtime.core.ir.IRProperty
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /**
  * Wave 58 (L40) — the backgrounds of a paragraph's inline boxes.
@@ -65,12 +68,32 @@ internal object SpanFills {
                 val path = text.getPathForRange(from, to)
                 val bounds = path.getBounds()
                 if (bounds.width <= 0f || bounds.height <= 0f) continue
-                val piece = InlineBoxFragments.pieces(listOf(0f), listOf(0f), listOf(text.getLineBaseline(line)), fill.fontPx).single()
+                val piece = InlineBoxFragments.pieces(listOf(0f), listOf(0f), listOf(text.getLineBaseline(line)), fill.fontPx * density).single()
                 withTransform({
                     translate(0f, piece.top)
-                    scale(1f, InlineBoxFragments.contentHeight(fill.fontPx) / bounds.height, Offset.Zero)
+                    scale(1f, InlineBoxFragments.contentHeight(fill.fontPx * this@drawBehind.density) / bounds.height, Offset.Zero)
                     translate(0f, -bounds.top)
                 }) { drawPath(path, fill.color) }
             }
         }
+
+    /**
+     * The last pixel of a ground that goes on behind the next word. In PieceLines each word begins on a whole
+     * pixel; the ground of the word before ended inside one, and a light line stood between the two. A fill of
+     * [behind] has its own height; the platform fills the line.
+     */
+    fun lastPixel(text: AnnotatedString, fills: List<Fill>, layout: State<TextLayoutResult?>): Modifier {
+        val fill = fills.lastOrNull { it.end == text.length }
+        val color = fill?.color ?: text.spanStyles.lastOrNull { it.end == text.length && it.item.background != Color.Unspecified }?.item?.background
+        // Two layers of a translucent ground would be darker than one.
+        if (color == null || color.alpha < 1f) return Modifier
+        return Modifier.drawBehind {
+            val known = layout.value?.takeIf { it.lineCount == 1 && it.layoutInput.text.length == text.length } ?: return@drawBehind
+            val last = known.getPathForRange(text.length - 1, text.length).getBounds()
+            val top = if (fill == null) last.top else
+                InlineBoxFragments.pieces(listOf(0f), listOf(0f), listOf(known.getLineBaseline(0)), fill.fontPx * density).single().top
+            val height = if (fill == null) last.height else InlineBoxFragments.contentHeight(fill.fontPx * density)
+            drawRect(color, Offset(floor(last.right), top), Size(ceil(last.right) - floor(last.right), height))
+        }
+    }
 }

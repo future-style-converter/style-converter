@@ -85,6 +85,10 @@ data class SizingConfig(
     // SizingConfig → Modifier function with no extractor re-runs.
     val contentBoxInflateX: Float = 0f,
     val contentBoxInflateY: Float = 0f,
+    // Wave 60: left and right margin in px, in WPT capture (ContainerShare).
+    val marginX: Float = 0f,
+    /** Its side margins in per cent, as a part of the containing block (0..1). */
+    val marginShare: Float = 0f,
     // RC-B6b (TITAN WPT lane) — true only when this config was extracted on
     // the LocalWptCaptureMode capture path (SizingExtractor threads it, the
     // same plumbing as the boxSizing tri-state above). The Applier reads it

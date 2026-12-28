@@ -18,6 +18,8 @@ import Foundation
 
 enum UAPhraseFace {
     private static let bolderTags: Set<String> = ["strong", "b"]
+    /// One step of the size (css-fonts-4 §2.5), as in ComputedLengths.
+    private static let steps: [String: Double] = ["small": 5.0 / 6, "big": 1.2]
     private static let italicTags: Set<String> = ["cite", "dfn", "em", "i", "var"]
 
     /// `merged` with the sheet's declaration for `tag`, or nil when the sheet
@@ -31,6 +33,10 @@ enum UAPhraseFace {
             entry = IRProperty(type: "FontWeight", data: .object(["weight": .double(Double(weight))]))
         } else if italicTags.contains(name) {
             entry = IRProperty(type: "FontStyle", data: .string("italic"))
+        } else if let step = steps[name] {
+            // Wave 60 (round 7): `small { font-size: smaller }`, on a box of its own too.
+            let inherited = merged.last { $0.type == "FontSize" }.flatMap { ValueExtractors.extractPx($0.data) } ?? 16
+            entry = IRProperty(type: "FontSize", data: .object(["px": .double(Double(inherited) * step)]))
         } else {
             return nil
         }

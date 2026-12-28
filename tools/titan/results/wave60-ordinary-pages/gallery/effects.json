@@ -1,0 +1,917 @@
+[
+ {
+  "property": "backdrop-filter",
+  "category": "effects",
+  "decl": "backdrop-filter: blur(5px)",
+  "html": "<div class=\"ef1\"><img src=\"support/landscape.png\" alt=\"\"><div class=\"ef1p\" data-t>Frosted</div></div>",
+  "css": ".ef1{position:relative;width:160px;height:90px}.ef1 img{display:block;width:160px;height:90px}.ef1p{position:absolute;left:20px;top:20px;width:120px;height:50px;background:rgba(255,255,255,0.3);font:bold 13px/50px Arial,sans-serif;text-align:center;color:#111}",
+  "visible": true,
+  "shows": "the picture behind the panel is blurred"
+ },
+ {
+  "property": "clip",
+  "category": "effects",
+  "decl": "clip: rect(10px, 90px, 70px, 20px)",
+  "html": "<div class=\"ef2\"><div class=\"ef2b\" data-t></div></div>",
+  "css": ".ef2{position:relative;width:120px;height:90px}.ef2b{position:absolute;left:0;top:0;width:120px;height:90px;background:linear-gradient(90deg,#e33,#36c)}",
+  "visible": true,
+  "shows": "only a rectangle of the box is painted"
+ },
+ {
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: circle(45% at 50% 50%)",
+  "html": "<img class=\"ef3\" data-t src=\"support/landscape.png\" alt=\"\">",
+  "css": ".ef3{display:block;width:150px;height:100px;object-fit:cover}",
+  "visible": true,
+  "shows": "the picture is cut to a circle"
+ },
+ {
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: polygon(50% 0, 100% 100%, 0 100%)",
+  "html": "<div class=\"ef4\" data-t></div>",
+  "css": ".ef4{width:110px;height:100px;background:#2a7}",
+  "visible": true,
+  "shows": "the box is cut to a triangle"
+ },
+ {
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: inset(10px 20px round 16px)",
+  "html": "<div class=\"ef5\" data-t></div>",
+  "css": ".ef5{width:150px;height:100px;background:#d60}",
+  "visible": true,
+  "shows": "an inset rounded rectangle remains"
+ },
+ {
+  "property": "clip-path-geometry-box",
+  "category": "effects",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "clip-rule",
+  "category": "effects",
+  "decl": "clip-rule: evenodd",
+  "html": "<svg width=\"100\" height=\"100\" viewBox=\"0 0 100 100\"><clipPath id=\"ef6c\"><path data-t d=\"M50 5 L79 95 L3 39 L97 39 L21 95 Z\"/></clipPath><rect width=\"100\" height=\"100\" fill=\"#36c\" clip-path=\"url(#ef6c)\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the middle of the star clip is left empty"
+ },
+ {
+  "property": "mask-border-mode",
+  "category": "effects",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "mask-border-outset",
+  "category": "effects",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "mask-border-repeat",
+  "category": "effects",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "mask-border-slice",
+  "category": "effects",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "mask-border-source",
+  "category": "effects",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "mask-border-width",
+  "category": "effects",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "mask-clip",
+  "category": "effects",
+  "decl": "mask-clip: content-box",
+  "html": "<div class=\"ef7\" data-t></div>",
+  "css": ".ef7{width:100px;height:70px;padding:18px;border:6px solid #222;background:#36c;mask-image:linear-gradient(#000,#000);mask-origin:border-box}",
+  "visible": true,
+  "shows": "padding and border are masked away"
+ },
+ {
+  "property": "mask-composite",
+  "category": "effects",
+  "decl": "mask-composite: exclude",
+  "html": "<div class=\"ef8\" data-t></div>",
+  "css": ".ef8{width:150px;height:100px;background:#a3c;mask-image:radial-gradient(circle 45px at 55px 50px,#000 98%,transparent 100%),radial-gradient(circle 45px at 95px 50px,#000 98%,transparent 100%);mask-repeat:no-repeat}",
+  "visible": true,
+  "shows": "the overlap of the two circles is cut out"
+ },
+ {
+  "property": "mask-image",
+  "category": "effects",
+  "decl": "mask-image: linear-gradient(to right, black, transparent)",
+  "html": "<img class=\"ef9\" data-t src=\"support/landscape.png\" alt=\"\">",
+  "css": ".ef9{display:block;width:150px;height:100px;object-fit:cover}",
+  "visible": true,
+  "shows": "the picture fades out to the right"
+ },
+ {
+  "property": "mask-mode",
+  "category": "effects",
+  "decl": "mask-mode: luminance",
+  "html": "<div class=\"ef10\" data-t></div>",
+  "css": ".ef10{width:150px;height:90px;background:#06a;mask-image:linear-gradient(to right,#fff,#000)}",
+  "visible": true,
+  "shows": "the black end of the mask hides the box"
+ },
+ {
+  "property": "mask-origin",
+  "category": "effects",
+  "decl": "mask-origin: content-box",
+  "html": "<div class=\"ef11\" data-t></div>",
+  "css": ".ef11{width:110px;height:70px;padding:20px;background:#e70;mask-image:radial-gradient(closest-side,#000 95%,transparent 100%);mask-repeat:no-repeat}",
+  "visible": true,
+  "shows": "the round mask is sized to the content box"
+ },
+ {
+  "property": "mask-position",
+  "category": "effects",
+  "decl": "mask-position: right bottom",
+  "html": "<div class=\"ef12\" data-t></div>",
+  "css": ".ef12{width:150px;height:100px;background:#284;mask-image:radial-gradient(closest-side,#000 95%,transparent 100%);mask-size:60px 60px;mask-repeat:no-repeat}",
+  "visible": true,
+  "shows": "the circle moves to the lower right"
+ },
+ {
+  "property": "mask-position-x",
+  "category": "effects",
+  "decl": "mask-position-x: 90px",
+  "html": "<div class=\"ef13\" data-t></div>",
+  "css": ".ef13{width:150px;height:100px;background:#284;mask-image:radial-gradient(closest-side,#000 95%,transparent 100%);mask-size:60px 60px;mask-repeat:no-repeat}",
+  "visible": true,
+  "shows": "the circle moves right"
+ },
+ {
+  "property": "mask-position-y",
+  "category": "effects",
+  "decl": "mask-position-y: 40px",
+  "html": "<div class=\"ef14\" data-t></div>",
+  "css": ".ef14{width:150px;height:100px;background:#284;mask-image:radial-gradient(closest-side,#000 95%,transparent 100%);mask-size:60px 60px;mask-repeat:no-repeat}",
+  "visible": true,
+  "shows": "the circle moves down"
+ },
+ {
+  "property": "mask-repeat",
+  "category": "effects",
+  "decl": "mask-repeat: no-repeat",
+  "html": "<div class=\"ef15\" data-t></div>",
+  "css": ".ef15{width:150px;height:100px;background:#c33;mask-image:radial-gradient(closest-side,#000 95%,transparent 100%);mask-size:50px 50px}",
+  "visible": true,
+  "shows": "one circle instead of a tiled pattern"
+ },
+ {
+  "property": "mask-size",
+  "category": "effects",
+  "decl": "mask-size: 40px 40px",
+  "html": "<div class=\"ef16\" data-t></div>",
+  "css": ".ef16{width:150px;height:100px;background:#457;mask-image:radial-gradient(closest-side,#000 95%,transparent 100%)}",
+  "visible": true,
+  "shows": "the mask tiles as small circles"
+ },
+ {
+  "property": "mask-type",
+  "category": "effects",
+  "decl": "mask-type: alpha",
+  "html": "<svg width=\"150\" height=\"100\"><mask id=\"ef17m\" data-t maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"150\" height=\"100\"><rect width=\"75\" height=\"100\" fill=\"#000\"/><rect x=\"75\" width=\"75\" height=\"100\" fill=\"#fff\"/></mask><rect width=\"150\" height=\"100\" fill=\"#d35\" mask=\"url(#ef17m)\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the black half of the mask also shows the colour"
+ },
+ {
+  "property": "overflow-block",
+  "category": "effects",
+  "decl": "overflow-block: hidden",
+  "html": "<div class=\"ef18\" data-t>Short sample text that is long enough to run past the small box and be cut off at its edge.</div>",
+  "css": ".ef18{width:110px;height:60px;border:1px solid #888;font:13px/18px Arial,sans-serif;}",
+  "visible": true,
+  "shows": "text below the box is cut off"
+ },
+ {
+  "property": "overflow-inline",
+  "category": "effects",
+  "decl": "overflow-inline: hidden",
+  "html": "<div class=\"ef19\" data-t>A_very_long_unbroken_file_name.txt</div>",
+  "css": ".ef19{width:100px;height:40px;border:1px solid #888;font:13px/18px Arial,sans-serif;}",
+  "visible": true,
+  "shows": "text past the right edge is cut off"
+ },
+ {
+  "property": "overflow-x",
+  "category": "effects",
+  "decl": "overflow-x: hidden",
+  "html": "<div class=\"ef20\" data-t>A_very_long_unbroken_file_name.txt</div>",
+  "css": ".ef20{width:100px;height:40px;border:1px solid #888;font:13px/18px Arial,sans-serif;}",
+  "visible": true,
+  "shows": "text past the right edge is cut off"
+ },
+ {
+  "property": "overflow-x",
+  "category": "effects",
+  "decl": "overflow-x: scroll",
+  "html": "<div class=\"ef21\" data-t>A long single line of sample text</div>",
+  "css": ".ef21{width:100px;height:50px;border:1px solid #888;font:13px/18px Arial,sans-serif;white-space:nowrap}",
+  "visible": true,
+  "shows": "the line is clipped and a scroll area appears"
+ },
+ {
+  "property": "overflow-y",
+  "category": "effects",
+  "decl": "overflow-y: hidden",
+  "html": "<div class=\"ef22\" data-t>Short sample text that is long enough to run past the small box and be cut off at its edge.</div>",
+  "css": ".ef22{width:110px;height:60px;border:1px solid #888;font:13px/18px Arial,sans-serif;}",
+  "visible": true,
+  "shows": "text below the box is cut off"
+ },
+ {
+  "property": "overflow-y",
+  "category": "effects",
+  "decl": "overflow-y: auto",
+  "html": "<div class=\"ef23\" data-t>Short sample text that is long enough to run past the small box and be cut off at its edge.</div>",
+  "css": ".ef23{width:110px;height:60px;border:1px solid #888;font:13px/18px Arial,sans-serif;}",
+  "visible": true,
+  "shows": "the text is clipped in a scroll box"
+ },
+ {
+  "property": "overflow",
+  "category": "effects",
+  "decl": "overflow: hidden",
+  "html": "<div class=\"ef24\" data-t><div style=\"width:140px;height:80px;background:#fb3\"></div></div>",
+  "css": ".ef24{width:100px;height:50px;border:1px solid #888;font:13px/18px Arial,sans-serif;border-radius:20px}",
+  "visible": true,
+  "shows": "the child is clipped to the rounded box"
+ },
+ {
+  "property": "visibility",
+  "category": "effects",
+  "decl": "visibility: hidden",
+  "html": "<div class=\"ef25\"><i></i><i data-t></i><i></i></div>",
+  "css": ".ef25{display:flex;gap:8px}.ef25 i{width:40px;height:60px;background:#36c}",
+  "visible": true,
+  "shows": "the middle box vanishes but keeps its space"
+ },
+ {
+  "property": "backface-visibility",
+  "category": "transforms",
+  "decl": "backface-visibility: hidden",
+  "html": "<div class=\"tf1\"><div class=\"tf1b\" data-t>Back</div></div>",
+  "css": ".tf1{width:120px;height:80px;border:2px dashed #999}.tf1b{width:120px;height:80px;background:#c33;color:#fff;font:bold 20px/80px Arial,sans-serif;text-align:center;transform:rotateY(180deg)}",
+  "visible": true,
+  "shows": "the turned-away face is not drawn"
+ },
+ {
+  "property": "perspective",
+  "category": "transforms",
+  "decl": "perspective: 150px",
+  "html": "<div class=\"tf2\" data-t><div class=\"tf2c\"></div></div>",
+  "css": ".tf2{width:140px;height:100px;padding:10px 0}.tf2c{width:100px;height:80px;margin:0 auto;background:#36c;transform:rotateY(50deg)}",
+  "visible": true,
+  "shows": "the turned card becomes a trapezoid"
+ },
+ {
+  "property": "perspective-origin",
+  "category": "transforms",
+  "decl": "perspective-origin: 0% 0%",
+  "html": "<div class=\"tf3\" data-t><div class=\"tf3c\"></div></div>",
+  "css": ".tf3{width:100px;height:80px;margin:20px 30px;perspective:150px}.tf3c{width:100px;height:80px;background:#2a7;transform:rotateY(45deg)}",
+  "visible": true,
+  "shows": "the vanishing point moves to the top left"
+ },
+ {
+  "property": "rotate",
+  "category": "transforms",
+  "decl": "rotate: 25deg",
+  "html": "<div class=\"tf4\" data-t></div>",
+  "css": ".tf4{width:80px;height:50px;margin:35px 40px;background:#d60}",
+  "visible": true,
+  "shows": "the box is tilted"
+ },
+ {
+  "property": "scale",
+  "category": "transforms",
+  "decl": "scale: 1.5 1.2",
+  "html": "<div class=\"tf5\" data-t></div>",
+  "css": ".tf5{width:80px;height:50px;margin:35px 40px;background:#d60}",
+  "visible": true,
+  "shows": "the box is larger"
+ },
+ {
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: rotate(-20deg)",
+  "html": "<div class=\"tf6\" data-t>Label</div>",
+  "css": ".tf6{width:80px;height:50px;margin:35px 40px;background:#d60;font:13px/50px Arial,sans-serif;text-align:center}",
+  "visible": true,
+  "shows": "the box and text are tilted"
+ },
+ {
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: skewX(-20deg)",
+  "html": "<div class=\"tf7\" data-t></div>",
+  "css": ".tf7{width:80px;height:50px;margin:35px 40px;background:#d60}",
+  "visible": true,
+  "shows": "the box is slanted"
+ },
+ {
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: translate(30px, 20px) scale(0.6)",
+  "html": "<div class=\"tf8\" data-t></div>",
+  "css": ".tf8{width:80px;height:50px;margin:35px 40px;background:#d60}",
+  "visible": true,
+  "shows": "the box moves and shrinks"
+ },
+ {
+  "property": "transform-box",
+  "category": "transforms",
+  "decl": "transform-box: fill-box",
+  "html": "<svg width=\"150\" height=\"110\"><rect class=\"tf9\" data-t x=\"55\" y=\"35\" width=\"50\" height=\"40\" fill=\"#36c\"/></svg>",
+  "css": ".tf9{transform:rotate(30deg);transform-origin:center}",
+  "visible": true,
+  "shows": "the rectangle turns about its own centre"
+ },
+ {
+  "property": "transform-origin",
+  "category": "transforms",
+  "decl": "transform-origin: 0 0",
+  "html": "<div class=\"tf10\" data-t></div>",
+  "css": ".tf10{width:80px;height:50px;margin:35px 40px;background:#d60;transform:rotate(25deg)}",
+  "visible": true,
+  "shows": "the rotation pivots on the top left corner"
+ },
+ {
+  "property": "transform-style",
+  "category": "transforms",
+  "decl": "transform-style: preserve-3d",
+  "html": "<div class=\"tf11\"><div class=\"tf11p\" data-t><div class=\"tf11c\"></div></div></div>",
+  "css": ".tf11{width:140px;height:100px;padding:10px;perspective:200px}.tf11p{width:100px;height:80px;margin:0 auto;background:#ccc;transform:rotateY(40deg)}.tf11c{width:60px;height:50px;position:relative;left:20px;top:15px;background:#c33;transform:rotateY(-40deg) translateZ(20px)}",
+  "visible": true,
+  "shows": "the child keeps its own depth and faces forward"
+ },
+ {
+  "property": "translate",
+  "category": "transforms",
+  "decl": "translate: 30px 20px",
+  "html": "<div class=\"tf12\"><div class=\"tf12b\" data-t></div></div>",
+  "css": ".tf12{width:110px;height:80px;border:2px dashed #999}.tf12b{width:60px;height:40px;background:#a3c}",
+  "visible": true,
+  "shows": "the box is shifted right and down"
+ },
+ {
+  "property": "buffered-rendering",
+  "category": "svg",
+  "visible": false,
+  "why": "hint only"
+ },
+ {
+  "property": "cx",
+  "category": "svg",
+  "decl": "cx: 110px",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><circle data-t cx=\"40\" cy=\"50\" r=\"30\" fill=\"#36c\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the circle moves right"
+ },
+ {
+  "property": "cy",
+  "category": "svg",
+  "decl": "cy: 65px",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><circle data-t cx=\"75\" cy=\"30\" r=\"25\" fill=\"#c33\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the circle moves down"
+ },
+ {
+  "property": "enable-background",
+  "category": "svg",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "fill",
+  "category": "svg",
+  "decl": "fill: #2a7",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><circle data-t cx=\"75\" cy=\"50\" r=\"40\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the black circle turns green"
+ },
+ {
+  "property": "fill-opacity",
+  "category": "svg",
+  "decl": "fill-opacity: 0.3",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><rect data-t x=\"20\" y=\"15\" width=\"110\" height=\"70\" fill=\"#36c\" stroke=\"#036\" stroke-width=\"4\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the fill is pale, the outline is not"
+ },
+ {
+  "property": "fill-rule",
+  "category": "svg",
+  "decl": "fill-rule: evenodd",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><path data-t d=\"M75 5 L104 95 L28 39 L122 39 L46 95 Z\" fill=\"#d60\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the middle of the star is empty"
+ },
+ {
+  "property": "flood-color",
+  "category": "svg",
+  "decl": "flood-color: #c33",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><filter id=\"sv6f\" x=\"0\" y=\"0\" width=\"1\" height=\"1\"><feFlood data-t/></filter><rect x=\"25\" y=\"15\" width=\"100\" height=\"70\" filter=\"url(#sv6f)\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the flood turns from black to red"
+ },
+ {
+  "property": "flood-opacity",
+  "category": "svg",
+  "decl": "flood-opacity: 0.3",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><filter id=\"sv7f\" x=\"0\" y=\"0\" width=\"1\" height=\"1\"><feFlood data-t flood-color=\"#36c\"/></filter><rect x=\"25\" y=\"15\" width=\"100\" height=\"70\" filter=\"url(#sv7f)\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the flooded area is pale"
+ },
+ {
+  "property": "lighting-color",
+  "category": "svg",
+  "decl": "lighting-color: #3c6",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><filter id=\"sv8f\"><feDiffuseLighting data-t in=\"SourceAlpha\" surfaceScale=\"4\"><feDistantLight azimuth=\"45\" elevation=\"55\"/></feDiffuseLighting></filter><rect x=\"25\" y=\"15\" width=\"100\" height=\"70\" filter=\"url(#sv8f)\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the lit surface is tinted green"
+ },
+ {
+  "property": "marker",
+  "category": "svg",
+  "decl": "marker: url(#sv9m)",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><marker id=\"sv9m\" markerWidth=\"12\" markerHeight=\"12\" refX=\"6\" refY=\"6\" markerUnits=\"userSpaceOnUse\"><circle cx=\"6\" cy=\"6\" r=\"6\" fill=\"#c33\"/></marker><polyline data-t points=\"15,80 55,20 95,80 135,20\" fill=\"none\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "dots at start, corners and end"
+ },
+ {
+  "property": "marker-end",
+  "category": "svg",
+  "decl": "marker-end: url(#sv10m)",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><marker id=\"sv10m\" markerWidth=\"12\" markerHeight=\"12\" refX=\"6\" refY=\"6\" markerUnits=\"userSpaceOnUse\"><circle cx=\"6\" cy=\"6\" r=\"6\" fill=\"#c33\"/></marker><polyline data-t points=\"15,80 55,20 95,80 135,20\" fill=\"none\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "a dot at the end of the line"
+ },
+ {
+  "property": "marker-mid",
+  "category": "svg",
+  "decl": "marker-mid: url(#sv11m)",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><marker id=\"sv11m\" markerWidth=\"12\" markerHeight=\"12\" refX=\"6\" refY=\"6\" markerUnits=\"userSpaceOnUse\"><circle cx=\"6\" cy=\"6\" r=\"6\" fill=\"#c33\"/></marker><polyline data-t points=\"15,80 55,20 95,80 135,20\" fill=\"none\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "dots at the middle corners"
+ },
+ {
+  "property": "marker-start",
+  "category": "svg",
+  "decl": "marker-start: url(#sv12m)",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><marker id=\"sv12m\" markerWidth=\"12\" markerHeight=\"12\" refX=\"6\" refY=\"6\" markerUnits=\"userSpaceOnUse\"><circle cx=\"6\" cy=\"6\" r=\"6\" fill=\"#c33\"/></marker><polyline data-t points=\"15,80 55,20 95,80 135,20\" fill=\"none\" stroke=\"#333\" stroke-width=\"2\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "a dot at the start of the line"
+ },
+ {
+  "property": "marker-side",
+  "category": "svg",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "paint-order",
+  "category": "svg",
+  "decl": "paint-order: stroke",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><text data-t x=\"75\" y=\"65\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"42\" font-weight=\"bold\" fill=\"#fc3\" stroke=\"#333\" stroke-width=\"6\">Text</text></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the outline goes behind the fill"
+ },
+ {
+  "property": "rx",
+  "category": "svg",
+  "decl": "rx: 30px",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><rect data-t x=\"15\" y=\"20\" width=\"120\" height=\"60\" fill=\"#36c\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the rectangle gets rounded corners"
+ },
+ {
+  "property": "ry",
+  "category": "svg",
+  "decl": "ry: 25px",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><rect data-t x=\"15\" y=\"20\" width=\"120\" height=\"60\" rx=\"10\" fill=\"#2a7\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the corners become taller ellipses"
+ },
+ {
+  "property": "shape-rendering",
+  "category": "svg",
+  "decl": "shape-rendering: crispEdges",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><g data-t fill=\"#000\" stroke=\"#000\" stroke-width=\"1.5\"><circle cx=\"50\" cy=\"50\" r=\"38\"/><line x1=\"95\" y1=\"90\" x2=\"140\" y2=\"10\"/><line x1=\"95\" y1=\"70\" x2=\"145\" y2=\"45\"/></g></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "edges are jagged, with no smoothing"
+ },
+ {
+  "property": "stop-color",
+  "category": "svg",
+  "decl": "stop-color: #c33",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><linearGradient id=\"sv17g\"><stop offset=\"0\" data-t/><stop offset=\"1\" stop-color=\"#fc3\"/></linearGradient><rect x=\"15\" y=\"20\" width=\"120\" height=\"60\" fill=\"url(#sv17g)\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the gradient starts red instead of black"
+ },
+ {
+  "property": "stop-opacity",
+  "category": "svg",
+  "decl": "stop-opacity: 0",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><linearGradient id=\"sv18g\"><stop offset=\"0\" stop-color=\"#36c\" data-t/><stop offset=\"1\" stop-color=\"#36c\"/></linearGradient><rect x=\"15\" y=\"20\" width=\"120\" height=\"60\" fill=\"url(#sv18g)\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the gradient fades in from clear"
+ },
+ {
+  "property": "stroke",
+  "category": "svg",
+  "decl": "stroke: #c33",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><circle data-t cx=\"75\" cy=\"50\" r=\"38\" fill=\"#eee\" stroke-width=\"8\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "a red outline appears"
+ },
+ {
+  "property": "stroke-dasharray",
+  "category": "svg",
+  "decl": "stroke-dasharray: 14 8",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><line data-t x1=\"20\" y1=\"50\" x2=\"130\" y2=\"50\" stroke=\"#36c\" stroke-width=\"8\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the line is dashed"
+ },
+ {
+  "property": "stroke-dashoffset",
+  "category": "svg",
+  "decl": "stroke-dashoffset: 10px",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><line data-t x1=\"20\" y1=\"50\" x2=\"130\" y2=\"50\" stroke=\"#36c\" stroke-width=\"10\" stroke-dasharray=\"20 14\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the dashes are shifted"
+ },
+ {
+  "property": "stroke-linecap",
+  "category": "svg",
+  "decl": "stroke-linecap: round",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><line data-t x1=\"20\" y1=\"50\" x2=\"130\" y2=\"50\" stroke=\"#36c\" stroke-width=\"22\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the line ends are round"
+ },
+ {
+  "property": "stroke-linejoin",
+  "category": "svg",
+  "decl": "stroke-linejoin: round",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><polyline data-t points=\"20,85 75,30 130,85\" fill=\"none\" stroke=\"#2a7\" stroke-width=\"18\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the corner is rounded"
+ },
+ {
+  "property": "stroke-miterlimit",
+  "category": "svg",
+  "decl": "stroke-miterlimit: 1",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><polyline data-t points=\"20,85 75,30 130,85\" fill=\"none\" stroke=\"#2a7\" stroke-width=\"18\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the sharp corner is bevelled off"
+ },
+ {
+  "property": "stroke-opacity",
+  "category": "svg",
+  "decl": "stroke-opacity: 0.3",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><circle data-t cx=\"75\" cy=\"50\" r=\"36\" fill=\"#fc3\" stroke=\"#036\" stroke-width=\"14\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the outline is see-through"
+ },
+ {
+  "property": "stroke-width",
+  "category": "svg",
+  "decl": "stroke-width: 14px",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><circle data-t cx=\"75\" cy=\"50\" r=\"36\" fill=\"none\" stroke=\"#a3c\"/></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the thin ring becomes thick"
+ },
+ {
+  "property": "vector-effect",
+  "category": "svg",
+  "decl": "vector-effect: non-scaling-stroke",
+  "html": "<svg width=\"150\" height=\"100\" viewBox=\"0 0 150 100\"><g transform=\"scale(5)\"><rect data-t x=\"5\" y=\"4\" width=\"20\" height=\"12\" fill=\"none\" stroke=\"#333\" stroke-width=\"2\"/></g></svg>",
+  "css": "",
+  "visible": true,
+  "shows": "the outline is not scaled up"
+ },
+ {
+  "property": "shape-image-threshold",
+  "category": "shapes",
+  "decl": "shape-image-threshold: 0.5",
+  "html": "<div class=\"sh1\"><div class=\"sh1f\" data-t></div>Short sample words flow beside the floated shape and follow its outline line after line down the box.</div>",
+  "css": ".sh1{width:155px;font:12px/15px Arial,sans-serif}.sh1f{float:left;width:90px;height:90px;background:linear-gradient(to bottom right,#36c 0,#36c 30%,rgba(51,102,204,0.3) 30%,rgba(51,102,204,0.3) 60%,transparent 60%);shape-outside:linear-gradient(to bottom right,#36c 0,#36c 30%,rgba(51,102,204,0.3) 30%,rgba(51,102,204,0.3) 60%,transparent 60%)}",
+  "visible": true,
+  "shows": "text moves into the faint band of the shape"
+ },
+ {
+  "property": "shape-margin",
+  "category": "shapes",
+  "decl": "shape-margin: 16px",
+  "html": "<div class=\"sh2\"><div class=\"sh2f\" data-t></div>Short sample words flow beside the floated shape and follow its outline line after line down the box.</div>",
+  "css": ".sh2{width:155px;font:12px/15px Arial,sans-serif}.sh2f{float:left;width:60px;height:60px;border-radius:50%;background:#2a7;shape-outside:circle(50%)}",
+  "visible": true,
+  "shows": "text keeps further away from the circle"
+ },
+ {
+  "property": "shape-outside",
+  "category": "shapes",
+  "decl": "shape-outside: polygon(0 0, 100% 100%, 0 100%)",
+  "html": "<div class=\"sh3\"><div class=\"sh3f\" data-t></div>Short sample words flow beside the floated shape and follow its outline line after line down the box.</div>",
+  "css": ".sh3{width:155px;font:12px/15px Arial,sans-serif}.sh3f{float:left;width:80px;height:90px;background:#d60;clip-path:polygon(0 0,100% 100%,0 100%)}",
+  "visible": true,
+  "shows": "text follows the slanted edge"
+ },
+ {
+  "property": "shape-inside",
+  "category": "shapes",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "shape-padding",
+  "category": "shapes",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "animation-composition",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-delay",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-direction",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-duration",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-fill-mode",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-iteration-count",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-name",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-play-state",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-timing-function",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "transition-behavior",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "transition-delay",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "transition-duration",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "transition-property",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "transition-timing-function",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "view-transition-class",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "view-transition-group",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "view-transition-name",
+  "category": "animations",
+  "visible": false,
+  "why": "motion"
+ },
+ {
+  "property": "animation-range",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "animation-range-end",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "animation-range-start",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "animation-timeline",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "timeline-scope",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "view-timeline",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "view-timeline-axis",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "view-timeline-inset",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "view-timeline-name",
+  "category": "animations",
+  "visible": false,
+  "why": "scrolling"
+ },
+ {
+  "property": "all",
+  "category": "global",
+  "decl": "all: unset",
+  "html": "<button class=\"gl1\" data-t>Save changes</button>",
+  "css": ".gl1{background:#36c;color:#fff;border:3px solid #036;border-radius:14px;padding:12px 16px;font:bold 14px Arial,sans-serif}",
+  "visible": true,
+  "shows": "the button loses all its styling"
+ },
+ {
+  "property": "presentation-level",
+  "category": "experimental",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "running",
+  "category": "experimental",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "string-set",
+  "category": "experimental",
+  "visible": false,
+  "why": "print"
+ },
+ {
+  "property": "math-depth",
+  "category": "math",
+  "decl": "math-depth: 3",
+  "html": "<div class=\"ma1\">Base <span class=\"ma1s\" data-t>deeper text</span></div>",
+  "css": ".ma1{font:20px Arial,sans-serif;math-depth:0}.ma1s{font-size:math}",
+  "visible": true,
+  "shows": "the span is scaled down"
+ },
+ {
+  "property": "math-shift",
+  "category": "math",
+  "decl": "math-shift: compact",
+  "html": "<math class=\"ma2\" data-t><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></math>",
+  "css": ".ma2{font-size:40px}",
+  "visible": true,
+  "shows": "the superscripts sit lower"
+ },
+ {
+  "property": "math-style",
+  "category": "math",
+  "decl": "math-style: compact",
+  "html": "<math class=\"ma3\" display=\"block\" data-t><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac></math>",
+  "css": ".ma3{font-size:30px}",
+  "visible": true,
+  "shows": "the fraction is set smaller"
+ },
+ {
+  "property": "nav-down",
+  "category": "navigation",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "nav-left",
+  "category": "navigation",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "nav-right",
+  "category": "navigation",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "nav-up",
+  "category": "navigation",
+  "visible": false,
+  "why": "not in Chrome"
+ },
+ {
+  "property": "reading-order",
+  "category": "navigation",
+  "visible": false,
+  "why": "interaction"
+ }
+]

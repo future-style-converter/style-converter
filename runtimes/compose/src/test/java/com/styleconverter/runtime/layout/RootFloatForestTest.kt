@@ -103,9 +103,16 @@ class RootFloatForestTest {
             while (dir != null && !File(dir, rel).isFile) dir = dir.parentFile
             return File(dir, rel).readText()
         }
-        assertTrue(source("apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt")
-            .contains("RootFloatForest.rewrite(tabled)"))
-        assertTrue(source("apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift").contains("RootFloatForest.rewrite("))
+        // The page canvas is spread over several files of the runtimes' page folder: all of them are read as one text.
+        fun page(pageDir: String, vararg ext: String): String {
+            var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
+            while (dir != null && !File(dir, pageDir).isDirectory) dir = dir.parentFile
+            val files = File(dir, pageDir).listFiles()?.filter { it.extension in ext }.orEmpty()
+            assertTrue("no source in $pageDir", files.isNotEmpty())
+            return files.sortedBy { it.name }.joinToString("\n") { it.readText() }
+        }
+        assertTrue(page("runtimes/compose/src/main/java/com/styleconverter/runtime/page", "kt").contains("RootFloatForest.rewrite(tabled)"))
+        assertTrue(page("runtimes/swiftui/Sources/StyleConverterRuntime/Page", "swift").contains("RootFloatForest.rewrite("))
         assertTrue(source("runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt")
             .replace(Regex("\\s+"), "").contains("wrapAtContainer=com.styleconverter.runtime.layout.RootFloatForest.isFloatRow(component)"))
     }

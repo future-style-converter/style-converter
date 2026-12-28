@@ -158,7 +158,9 @@ object IRDocumentDecoder {
         "alt", "min", "max", "selected", "disabled", "start", "src", "reversed",
         "colspan", "rowspan",
         // Wave-57 (lane L2 U5): the text field's hint and its two colours.
-        "placeholder", "placeholderColor", "placeholderBackground"
+        "placeholder", "placeholderColor", "placeholderBackground",
+        // Wave 60: a textarea's size in lines and characters.
+        "rows", "cols"
     )
     private val PROPERTY_KEYS = setOf("type", "data")
     private val SELECTOR_KEYS = setOf("condition", "properties")
@@ -313,7 +315,7 @@ object IRDocumentDecoder {
                 data = po["data"]
                     ?: throw IllegalArgumentException("component '$id': property missing 'data'")
             )
-        }
+        }.let(LegacyNames::current)
 
         // selectors / media buckets: same strict two-key envelopes as v1,
         // omit-when-empty on the wire → default empty lists here.
@@ -473,6 +475,8 @@ object IRDocumentDecoder {
             // wave-57 lane L11: the cell spans, verbatim (TableSpanGrid parses them).
             colspan = p("colspan")?.contentOrNull,
             rowspan = p("rowspan")?.contentOrNull,
+            rows = p("rows")?.contentOrNull,
+            cols = p("cols")?.contentOrNull,
         )
     }
 

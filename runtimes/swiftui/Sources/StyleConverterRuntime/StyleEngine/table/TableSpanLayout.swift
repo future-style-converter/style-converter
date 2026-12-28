@@ -41,7 +41,8 @@ struct TableSpanLayout: Layout {
         let widths = widths ?? TableSpanGrid.columnWidths(grid, natural: sizes.map { Double($0.width) },
                                                           spacing: spacing.horizontalPx)
         let high = sizes.map { Double($0.height) }
-        let heights = TableSpanGrid.rowHeights(grid, natural: high, spacing: spacing.verticalPx)
+        let own = TableSpanGrid.rowHeights(grid, natural: high, spacing: spacing.verticalPx)
+        let heights = TableTrackSizes.heights(own, floors: grid.floors, inner: grid.innerHeight, spacing: spacing.verticalPx)
         let drops = TableCellLayers.offsets(grid, natural: high, heights: heights, spacing: spacing.verticalPx)
         let x = TableSpanGrid.starts(widths, spacing: spacing.horizontalPx)
         let y = TableSpanGrid.starts(heights, spacing: spacing.verticalPx)
@@ -83,11 +84,15 @@ struct TableCellBox: View {
     /// Collapsed borders are a layer of their own, above the blocks in the cells.
     var ground = true, borders = true
 
+    /// A line without a colour has the colour of the text (css-backgrounds-3 §3.1), which a cell mostly inherits.
+    @Environment(\.inheritedTextProperties) private var inherited
+
     var body: some View {
         // The builder every component goes through, so colours resolve alike.
-        let style = StyleBuilder.build(from: cell.properties)
+        let ink = cell.properties.contains { $0.type == "Color" } ? [] : inherited.filter { $0.type == "Color" }
+        let style = StyleBuilder.build(from: ink + cell.properties)
         Color.clear
-            .engineBackgroundColor(ground ? style.color : nil)
+            .engineBackgroundColor(ground ? style.color : nil, radius: style.borderRadius)
             .engineBoxShadow(ground ? style.boxShadow : nil, radius: style.borderRadius,
                              borderBands: AllBordersConfig.bandInsets(style.borderSides))
             .engineBorderSides(borders ? style.borderSides : nil, radius: style.borderRadius,

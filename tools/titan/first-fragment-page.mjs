@@ -25,15 +25,18 @@ export function installFirstFragment() {
     for (const rule of [...list]) {
       if (rule.media && !matchMedia(rule.media.mediaText).matches) continue; // styles nothing here
       if (rule instanceof CSSStyleRule) {
-        const kept = [];
+        const kept = [], hosts = [];
         for (const sel of split(rule.selectorText)) {
           const m = sel.match(/^(.*?)::?(first-letter|first-line)$/s);
           // `::before::first-letter` and friends match nothing in a browser; they stay with the rule, untouched.
           if (!m || /::/.test(m[1])) { kept.push(sel); continue; }
-          ff.rules.push({ host: m[1].trim() || '*', kind: m[2], props: [...rule.style] });
+          // `div ::first-letter` is any element inside a <div>
+          const host = { host: /[\s>+~]$|^$/.test(m[1]) ? `${m[1]}*` : m[1].trim(), kind: m[2], props: [...rule.style] };
+          ff.rules.push(host);
+          hosts.push(host);
           ff.nested ||= sel.includes('&');         // a nested rule: `matches('&')` would not mean its parent
         }
-        ff.undo.push([rule, kept, owner]);
+        ff.undo.push([rule, kept, owner, hosts]);
       }
       const inner = rule instanceof CSSImportRule ? rule.styleSheet?.cssRules : rule.cssRules;
       if (inner?.length) read(inner, rule);
@@ -46,6 +49,14 @@ export function installFirstFragment() {
   }
   /** The longhands the page's own rules declare for this fragment of this element. */
   ff.declared = (el, kind) => new Set(ff.rules.filter((r) => r.kind === kind && el.matches(r.host)).flatMap((r) => r.props));
+  /** No rule reaches these elements any more: `turned` is `[[element, kind]]`. The specificity of the rules stays. */
+  ff.leaveOut = (turned) => {
+    for (const [el, kind] of turned) el.setAttribute('data-ff-turned', `${el.getAttribute('data-ff-turned') ?? ''} ${kind}`.trim());
+    for (const [rule, kept, , hosts] of ff.undo) {
+      for (const h of hosts) h.host += `:where(:not([data-ff-turned~="${h.kind}"]))`;
+      if (hosts.length) rule.selectorText = [...kept, ...hosts.map((h) => `${h.host}::${h.kind}`)].join(', ');
+    }
+  };
   /** Take the rules away: from here on the fragments are what the rewrite writes. */
   ff.dropRules = () => {
     for (const [rule, kept, owner] of ff.undo) {
@@ -116,6 +127,16 @@ export function installFirstFragment() {
     ff.dropRules();
   };
   return { rules: ff.rules.length, nested: !!ff.nested, unreadable: !!ff.unreadable };
+}
+
+/** Runs last. dropRules took the rules out of the open page, but a page is saved with the TEXT of its sheets, and a later
+ *  pass that opens it would style the letter behind the written one. They keep only the texts left out (leaveOut), which
+ *  bidi-bake.mjs reads from the page. */
+export function silenceRules() {
+  for (const style of document.querySelectorAll('style')) {
+    const css = style.textContent.replace(/::?first-(letter|line)\b/gi, (_, kind) => `:where([data-ff-turned~="first-${kind.toLowerCase()}"])::first-${kind.toLowerCase()}`);
+    if (css !== style.textContent) style.textContent = css;
+  }
 }
 
 /**

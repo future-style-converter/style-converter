@@ -1,0 +1,190 @@
+{
+ "verdicts": [
+  {
+   "what": "Object 1, floats that work on both phones (pages f5-a, f5-b, f5-c, f6-a; Chrome | web | iPhone | Android sheets)",
+   "verdict": "HOLDS",
+   "evidence": "Right on both phones: picture floated left or right first in a paragraph; float then paragraph; two floats on one side; floats on both sides, also of different height; clear left, right, both; float taller than its text with further paragraphs of the same host beside it; blockquote, table, heading (also wrapping) and heading plus paragraph beside a float; float in list items without markers (comment list); float with percent width; float without a width (text, figure with caption); float in a card in a grid and in a flex item; drop cap by ::first-letter and by a floated span; float with margins on all sides beside a padded paragraph; media object (overflow:hidden body); flow-root, overflow:hidden and clearfix (::after table) hosts hold their floats; links, badges, bold in the short lines; long word that does not fit goes below; justify, centre, right, text-indent beside a float; sidebar float + margin-left main; sidebar 30% left + main 68% right + clearing footer; floated li nav in ul overflow:hidden (also one li right); floated pagination links; dl with floated dt; quote with ::before mark; hr after a float; bare text of the host; block link card with floated picture; date floated right before the words; img align=left; table align=right; empty div clear:both; float right written BEFORE the words of its line; floated picture inside a link first in a paragraph (WordPress); floated caption box; article with h3, p, p with float; header with logo left and nav right. Android only: three wide floats that wrap put the word 'quick' into the narrow slot one line earlier than Chrome (f5-a row 6)."
+  },
+  {
+   "what": "Object 1, rows that are wrong because the design refuses them (ranked by how common)",
+   "verdict": "DEFECT",
+   "evidence": "Both phones, most common first. (1) Float behind words of its line ('Total <float right>12.50', price list li, 'Comments <a float right>', label float + input form rows, picture floated in the middle of a paragraph): refused as `line`; number drops to the next line (Android: at the LEFT), heading loses bold, mid-paragraph picture stands above the whole paragraph. Very common (price lists, headers with an edit link, old forms, CMS text). (2) Following block beside a float of the block before (`<p><img float>short</p><p>long</p>`, host followed by a sibling): text starts below the picture. Very common in CMS content. (3) List with markers beside a float (ul, ol) stands below the float; float inside an li with a marker stands alone above its text. Common (recipe ingredients beside a photo). (4) Card with a floated thumb and an absolute badge (`absolute-child`): text below the picture; Android also puts the badge in the flow at the left. Fairly common in shop pages. (5) `<br clear=all>` / `<br style=clear:both>`: iPhone puts the words below the float, Android does not clear. Old pages. (6) Right-to-left host or paragraph beside a float: below it. Every float on an RTL page, none on others. (7) pre / white-space pre-line beside a float: below. Rare. (8) shape-outside: text below the float instead of at least a rectangle. Rare. (9) Bootstrap row with negative margins: drew right here because it holds only floats."
+  },
+  {
+   "what": "Object 1, rows that are wrong because of a fault",
+   "verdict": "DEFECT",
+   "evidence": "See mustFix 1, 3, 11, 12: rows of floats never wrap on either phone (f6-a rows 0 to 3); Android collapses percent-width floated columns in an overflow:hidden or clearfix wrapper (f5-b 20, f5-c 4, 10, 11, 12, f6-a 4, 7, 8); iPhone loses the neighbour cell of a table cell that hosts a float (f5-b 11, f6-a 9); Android draws a picture with max-width 40% at about 18% (f5-b 8, f6-a 17, 19, 20). Smaller: iPhone starts inline-block buttons beside a float 14px too low (f5-c 20); a block beside a float that holds only a control stands below it on both (f6-a 22)."
+  },
+  {
+   "what": "Object 2, S15 inherit and unset for inherited properties",
+   "verdict": "DEFECT",
+   "evidence": "Right on both phones: link color inherit (also through a middle element), th font-weight/text-align inherit and unset, line-height inherit of a parent length, letter-spacing/text-transform/white-space/text-align/direction/list-style inherit, b/strong/em inherit, nav link color unset. Wrong: iPhone unstyled input, textarea, select, button ignore font/font-family/font-size/color inherit (u5-a 24, 40; u6-a 7, 8, 10 to 13); Android select and button too (u6-a 11, 12); Android h2/h3 font-size inherit stays large (u5-a 27, u6-a 14; mergeInherited is still colour only). All three platforms: code, kbd, small, sub, sup with font-size/font-family inherit keep the browser default because the converter drops the declaration (u5-a 36, u6-a 15, 17); `font-style: unset`, `font-weight: initial` arrive as Generic and do nothing (u5-a 29, 36); `all: unset` on a button still draws the native frame on both phones (u5-a 31, u6-a 21)."
+  },
+  {
+   "what": "Object 2, S12 a line of the system font that is full to a tenth of a pixel",
+   "verdict": "DEFECT",
+   "evidence": "Widths measured in headless Chrome, box = text width + 0.05px and - 0.1px. At +0.05 the iPhone keeps one line for weights 400, 600, 700 at 12 to 17px, in a block, a table cell and a flex item (right). At weight 500 16px ('Add to basket', 102.56px) it breaks a word early in a block and in a flex item (u5-a 19, u6-a 0, 1). At - 0.1px, where Chrome wraps the last word, the iPhone keeps one line in all six system-ui rows (u5-a 1, 3, 5, 7, 9, 11, 17); Arial and Georgia rows wrap right. The slack is half a font unit per letter, 0.17px for 49 letters at 14px."
+  },
+  {
+   "what": "Object 2, S9 to S11, S13, S14, S16, S17 (iPhone) and their Android state",
+   "verdict": "DEFECT",
+   "evidence": "Right: S9 one picture with width attribute and max-width 100% in a cell; S10 small caps in em, per cent, rem; S11 rows=4 and height in css; S13 round fieldset, with ground; S14 arrow, grip, appearance none. Wrong: S9 two such pictures in two cells, both phones give the first 300px and squeeze the second out (u5-b 1); S11 a textarea without rows and a long value grows to four lines, Chrome keeps two (both, u5-b 5); S13 legend with align=center stays left (both), dashed round fieldset on Android has the legend inside the border (u5-b 8, 9); S14 select width:160px is 193px on iPhone and width:100% runs over the page edge with the arrow cut, an unstyled select ignores width on both (u5-b 11, u6-a 23 to 25); S16 body with max-width, padding and border: iPhone lays text out at the full max-width so it crosses the right border (u5-body), Android pads a body with own text twice at the top (u5-body2); S17 a check box and a radio of width 100% share one line, a 20px or 30px box is drawn 13px (both, u5-b 15, 16, u6-a 26)."
+  },
+  {
+   "what": "Object 2, Android U7 and U8",
+   "verdict": "DEFECT",
+   "evidence": "Android right: grid-column span 3, 3 / 5, 2 / span 2 in two columns; padding calc negative; table margin auto and margin-left auto; rtl flex with margin-inline-start auto; rtl margin auto; cqw; absolute picture with max-width; U8 words with several badges, tall badge, inline badge, three controls, tag list. Wrong on both phones: `flex: 0 0 calc(100% - 500px)` with overflow hidden still shows its text (u5-b 21). The iPhone has none of the U7 twins: grid-column 3 / 5 and 2 / span 2 placed wrongly, rtl auto margins on the wrong side, absolute picture letterboxed (u5-b 19, 20, 24, 25, 27)."
+  },
+  {
+   "what": "Object 3, R2 first letter and first line on pages with right-to-left words",
+   "verdict": "DEFECT",
+   "evidence": "Page r6-fl (six rows, no linked sheet, none of the first letters is Hebrew): extract log `first-fragment: bailed — bidi`; every ::first-letter and ::first-line of the page is lost on web and both phones, also the rows whose first line is plain Latin. One first line that holds a Hebrew word (row 2) refuses the whole page: the test in first-fragment-bake.mjs returns one answer for the page, not one per paragraph."
+  },
+  {
+   "what": "Object 3, R3 bold and italic phrases in right-to-left text",
+   "verdict": "HOLDS",
+   "evidence": "r5-a rows 6, 7, 9 to 12: b, em, code, b>i, bold by class and by inline style, strong, label rows, repeated words, list item and table cells are right on web and both phones. One row differs: a link that holds a strong in an rtl paragraph loses its blue on all three (r5-a row 8); a plain link in an rtl paragraph keeps it (r6-sc row 12)."
+  },
+  {
+   "what": "Object 3, R7 centring by center, align attributes",
+   "verdict": "HOLDS",
+   "evidence": "r5-a rows 13 to 22, all equal to Chrome on web and both phones: center with text, table, block of width, flex row, flex row of fixed width, grid; div align=center and right; table align=center; p and h4 align; td and tr align; margin-left auto inside center; table reset by margin 0; block with text-align left in a centred div."
+  },
+  {
+   "what": "Object 3, R8 anchored boxes",
+   "verdict": "DEFECT",
+   "evidence": "Alone on a page (r6-an, four shapes: tooltip above, position-area right with own width, anchor-size width, menu below span-right) web equals Chrome and both phones are right. On a page that also has a table without tbody (r5-a rows 23 to 25) the post-load pass bails with element-mapping-mismatch and the anchored boxes go to the corner on web and phones. See mustFix 13."
+  },
+  {
+   "what": "Object 3, R9 container units",
+   "verdict": "HOLDS",
+   "evidence": "r5-a rows 26, 28 to 31: cqi font, cqw padding, calc with cqw, nested containers, no container, ::before and gap, cqh in a size container are right on all three. Row 27: cqmax without a block-size container should take the viewport height (Chrome bar 342px, ours 112px); the iPhone also draws clamp(12px, 5cqi, 30px) at the wrong size, which the reader note lists."
+  },
+  {
+   "what": "Object 3, R10 right-to-left sides",
+   "verdict": "DEFECT",
+   "evidence": "The reader's output is right on web for all seven rows (r5-a 32 to 38). Phones: Android puts margin-inline-start on the left, loses an absolute box with inset-inline-start, and swaps the later-wins pair (rows 32, 35, 36); both phones lose the second column of a table with `direction: rtl` set in CSS on the table itself (row 38, r6-sc 8, 9), a table inside a dir=rtl div is right."
+  },
+  {
+   "what": "Object 3, R11 small gaps, drop-cap pages, linked sheets",
+   "verdict": "DEFECT",
+   "evidence": "Right: script, style, comment, JSON script inside a sentence, script between letters, open dialog (hugging and with width), link then style order and style then link order, svg and math on a drop-cap page. Wrong: a page whose rules sit in a linked sheet loses ::first-letter and ::first-line (r6-link, r5-drop: `first-fragment: bailed — unreadable-stylesheet`); `>` inside an attribute value ends the tag and prints the rest as text, textarea text loses its tags (r6-sc 5 to 7); template or noscript inside a sentence breaks the line on both phones only (r6-sc 1, 2)."
+  },
+  {
+   "what": "Speed: 60 blocks beside 20 floats, and the same page at ordinary length",
+   "verdict": "DEFECT",
+   "evidence": "Ordinary length (12 blocks, 4 floats): iPhone replay on the Mac 0.26 s (0.13 s without floats), Android emulator 1.44 s feed time against 1.13 s for an empty page, so about 0.3 s. Fine. 60 blocks, 20 floats: iPhone 1.78 s against 0.54 s for the same page without floats; Android 3.06 s feed time against 2.08 s without floats, so about 1.9 s against 0.95 s net. Floats inside paragraphs (60 blocks): iPhone 0.60 s, Android 1.61 s feed time. iPhone times are gaps between picture files of one replay run; Android times are the emulator, not a phone. Pictures of all five speed pages are right on both."
+  }
+ ],
+ "mustFix": [
+  {
+   "platform": "iOS and Android",
+   "defect": "A box that holds only floats never wraps them: every float stays in one row and what does not fit is cut off. Thumbnail galleries, floated li product grids and floated figures lose everything after the first row.",
+   "repro": "`<div style=\"overflow:hidden\"><img src=p.png width=112 height=60 style=\"float:left;margin:0 6px 6px 0\">` five times `</div>` in a 342px column: Chrome 2 + 2 + 1, both phones one row of three, two lost. Same with six 100px pictures, with `<ul><li style=float:left><a><img>` and a clearing div, and with `figure{float:left;width:31%}` (f6-a rows 0 to 3, <scratch>/w60/check-5/sheets2/f6-a-0.png).",
+   "where": "iOS: runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/FloatBlockLayout.swift line 127 (`available = wrapAtContainer ? proposal.width : .infinity`) and ComponentRenderer.swift line 2382, which sets wrapAtContainer only for the body's own row. Android: runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatRowLayout.kt line 77 and core/renderer/ComponentRenderer.kt line 4505."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "A float that comes after words of its line is refused (`line`), and the old layout is worse than a plain fallback: the float drops to the next line (Android: to the left edge), a heading that holds it loses its bold face, label + input form rows stack, a picture floated in the middle of a paragraph stands above the whole paragraph. Writing the float before the words works.",
+   "repro": "`<div>Total <span style=\"float:right\">12.50</span></div>`; `<h3>Comments <a href=# style=\"float:right\">show all</a></h3>` (regular weight on both phones); `<label style=\"float:left;width:80px;clear:left\">Name</label><input>` twice; `<p>two lines of words <img style=float:right> more words</p>` (f5-b rows 0, 1, 2, 4; f5-c row 13; f6-a rows 21, 22).",
+   "where": "iOS: StyleEngine/layout/FloatFlowHost.swift, blocks(): `if MarginCollapse.childIsFloated(child), !AnonymousLineCut.trimmed(line).isEmpty { return nil }`, and FloatFlowItems.swift tooStiff() returning \"line\" for a block whose line cannot be folded (a control). Android: layout/FloatFlowHost.kt and FloatFlowItems.kt, same rules. The lost bold is in the old path the refusal falls back to."
+  },
+  {
+   "platform": "Android",
+   "defect": "Floated columns with widths in per cent inside an overflow:hidden or clearfix wrapper collapse: the first column becomes one unbroken line that runs off the page and the others vanish. The classic two and three column layout. A left 65% + right 30% pair drops the right one below.",
+   "repro": "`<div style=\"overflow:hidden\"><div style=\"float:left;width:50%\">Short words in a row make a line. Short words in a row make a line.</div><div style=\"float:left;width:50%\">Short words</div></div>` (f6-a rows 4, 7, 8; f5-b row 20; f5-c rows 4, 10, 11, 12). Widths in px and a plain wrapper with a clearing div are right; the iPhone is right.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatRowLayout.kt line 65: `measurables.map { it.measure(Constraints()) }` measures every float without a width limit, so a percentage has nothing to refer to and the text never wraps."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "Text of a following block does not go beside a float that belongs to the block before it (refused: the host encloses its floats). The next paragraph starts below the picture and leaves a hole.",
+   "repro": "`<p><img src=p.png width=60 height=80 style=\"float:left;margin-right:8px\">Short words.</p><p>Five lines of text</p>`; also `<div><div style=float:left;height:70px></div>short</div><div>long text</div>` (f5-a rows 11, 12).",
+   "where": "iOS: StyleEngine/layout/FloatFlowHost.swift walk() and FloatFlowLayout.swift (the band ends with its host); Android: layout/FloatFlowHost.kt, FloatFlowLayout.kt. Listed as left in the Android note; ranked here because CMS text has this shape in most articles with pictures."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "A list with bullets or numbers beside a float stands below the float, and a float inside a list item that has a marker stands alone above the item's text (refused: `marker-host`, `nested`).",
+   "repro": "`<div style=\"float:left;width:60px;height:50px\"></div><ul><li>First item</li><li>Second item</li></ul>`; `<ul><li><img width=32 height=32 style=\"float:left\">text</li></ul>` (f5-a rows 13, 14, 20).",
+   "where": "iOS: StyleEngine/layout/FloatFlowItems.swift showsMarker() and tooStiff() (`nested`), FloatFlowHost.swift claim() (`marker-host`). Android: layout/FloatFlowItems.kt, FloatFlowHost.kt line 89."
+  },
+  {
+   "platform": "Reader (web, iOS, Android)",
+   "defect": "When the page's rules are in a linked style sheet, every ::first-letter and ::first-line is lost: no drop cap, no small-caps first line. Almost every real page links its CSS.",
+   "repro": "`<link rel=stylesheet href=support/r6.css>` with `.dc::first-letter{float:left;font:bold 40px/32px Georgia;color:#900}` and `<p class=dc>Once upon…</p>`: Chrome shows the drop cap, all three show plain text; extract log `[first-fragment: bailed — unreadable-stylesheet]` (pages r6-link and r5-drop).",
+   "where": "tools/titan/first-fragment-bake.mjs, rewrite(): it opens the page from file:// and calls installFirstFragment without the step that tools/titan/chrome-page.mjs openLinkedSheets() does for the other passes; first-fragment-page.mjs line 45 then fails on `sheet.cssRules` and line 125 of the bake gives up."
+  },
+  {
+   "platform": "iOS (select and button also Android)",
+   "defect": "Form controls without an author border or background ignore `font: inherit`, `font-family: inherit`, `font-size: inherit` and `color: inherit`, which normalize, Bootstrap reboot and Tailwind preflight all set. iPhone: input, placeholder, textarea, select, button; Android: select and button. A select's width is wrong too: `width:160px` is 193px on iPhone, `width:100%` runs past the page edge with the arrow cut, and an unstyled select ignores width on both.",
+   "repro": "`<div style=\"font:15px/20px Georgia;color:#900\">Field <input value=\"Georgia 15\" style=\"font:inherit;color:inherit\"> <button style=\"font:inherit;color:inherit\">Georgia</button></div>`: Chrome Georgia 15 red, iPhone 13px Arial black (u6-a rows 7, 8, 10 to 13). `<select style=\"width:100%;border:1px solid #999;padding:4px 8px\">` (u6-a rows 23 to 25).",
+   "where": "iOS: StyleEngine/widgets/StyledControl.swift, isStyled() lets only a control with its own background or border take the path that drops the `inherit` entries (box(), line 111); the others stay native (DevolvedSelect.swift line 97, UAControlFontMetrics.swift). The drop-down box built in dropDown() has no `box-sizing: border-box`, which Chrome's sheet gives a select. Android: the native select and button of widgets/ read no inherited font."
+  },
+  {
+   "platform": "Android",
+   "defect": "`font-size: inherit` on a heading is not obeyed: the heading keeps a large size. Tailwind's preflight sets `h1…h6 { font-size: inherit; font-weight: inherit }` on every page that uses it.",
+   "repro": "`<style>h2{font-size:inherit;font-weight:inherit;margin:0}</style><h2>Heading like text</h2>` in 13px text: Chrome and iPhone 13px regular, Android about 16px (u6-a row 14, u5-a row 27).",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt line 900, mergeInherited(): only `Color` with inherit or unset is taken out of the own list; the iPhone twin InheritedText.takesInherited covers every inherited type."
+  },
+  {
+   "platform": "Reader (web, iOS, Android)",
+   "defect": "A `>` inside a quoted attribute value ends the tag: the rest of the attribute is printed as text on the page. The text of a textarea loses anything that looks like a tag.",
+   "repro": "`<span title=\"<b>x</b>\">after the title</span>` prints `x\">after the title`; `<div data-content=\"<p>Popover <b>body</b></p>\">box</div>` prints `Popover body\">box`; `<img alt=\"a > b\">` prints `b\">`; `<textarea><b>not bold</b> </p> text</textarea>` shows `not bold  text` (r6-sc rows 5, 6, 7).",
+   "where": "tools/titan/extract-fixture.mjs lines 1929, 3667 and 4137: `tagOpenEnd = html.indexOf('>', i)` takes the first `>` whether or not it is inside quotes; the textarea text goes through the same scan."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "A card with a floated thumbnail and an absolutely placed badge is refused (`absolute-child`): the text stands below the picture. Android also draws the badge in the flow at the left instead of the top right corner.",
+   "repro": "`<div style=\"position:relative;overflow:hidden;border:1px solid #bbb;padding:6px\"><span style=\"position:absolute;top:0;right:0\">SALE</span><img width=60 height=40 style=\"float:left;margin-right:8px\"><b>Product</b><br>text</div>` (f5-c row 15).",
+   "where": "iOS: StyleEngine/layout/FloatFlowHost.swift refusal(): `if (box.children ?? []).contains(where: ComponentRenderer.isOutOfFlow) { return \"absolute-child\" }`; Android: layout/FloatFlowHost.kt line 109."
+  },
+  {
+   "platform": "iOS",
+   "defect": "A table cell that hosts a float makes the next cell of its row disappear.",
+   "repro": "`<table style=\"width:100%;border-collapse:collapse\"><tr><td><img width=32 height=32 style=\"float:left;margin-right:6px\">Short words in a row make a line.</td><td>side cell</td></tr></table>`: the iPhone shows one cell as wide as the table (f6-a row 9, f5-b row 11). Android is right.",
+   "where": "Not traced to the line. runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatFlowHost.swift refusal() admits `TABLE_CELL` as a host; the cell's width then comes from the probe of ComponentRendererFloats at the full table width, and table/TableCellExtents.swift gives the neighbour no room."
+  },
+  {
+   "platform": "Android",
+   "defect": "A picture with `max-width` in per cent other than 100% and `height:auto` is drawn far too small, floated or not, with or without width attributes.",
+   "repro": "`<img src=landscape.png style=\"max-width:40%;height:auto\">` in a 342px column: Chrome 137px wide, Android about 62px (f6-a rows 17, 19, 20; f5-b row 8). `width:40%` is right; the iPhone is right.",
+   "where": "Not traced. The picture sizing in runtimes/compose/src/main/java/com/styleconverter/runtime/ (the reader of MaxWidth for replaced images); the Android note claims `max-width: 40%` of a float under S9."
+  },
+  {
+   "platform": "Reader (web, iOS, Android)",
+   "defect": "A table written without `<tbody>` makes the reader's element list one shorter than Chrome's per table, so the passes that compare the lists give up: word placing on right-to-left pages, and anchored boxes. The project's own library-hebrew page bails for this reason.",
+   "repro": "Any page with right-to-left text and `<table><tr><td>a</td></tr></table>`: extract log `[bidi-bake: bailed — element-mapping-mismatch (element count: static 62 vs browser 63)]` (library-hebrew; u5-a 131 vs 134 with three tables; r6-sc 58 vs 62 with four). With an anchored box on the page: `[post-load: bailed — element-mapping-mismatch (static 185 vs browser 191)]` and the box goes to the corner (r5-a rows 23 to 25; alone on r6-an it is right).",
+   "where": "tools/titan/post-load-extract.mjs staticPathsForHtml() / flattenStaticPaths() (line 590, 612) build the static list without the tbody a browser adds; mappingMismatch() line 883, the bail at line 2018 and tools/titan/bidi-bake.mjs line 1306."
+  },
+  {
+   "platform": "iOS and Android",
+   "defect": "A long page with many floats takes more than a second: 60 blocks beside 20 floats cost three times the same page without floats on the iPhone and twice on Android. A page of ordinary length (12 blocks, 4 floats) is fine at about 0.3 s.",
+   "repro": "<scratch>/w60/check-5/pages/s5-float60.html against s5-none60.html: iPhone replay 1.78 s against 0.54 s; Android emulator feed 3.06 s against 2.08 s (empty page 1.13 s).",
+   "where": "iOS: Renderer/ComponentRendererFloats (floatProbe measures each paragraph in a hosting controller of its own before the real layout; the iOS note names it as a risk). Android: layout/FloatFlowLayout.kt with the FloatBandSlot re-placing of lines."
+  },
+  {
+   "platform": "iOS",
+   "defect": "S12 trades one error for another and misses weight 500. A system-font line that is 0.1px too long for its box now stays on one line where Chrome wraps the last word; a line of weight 500 that fits in Chrome still breaks a word early.",
+   "repro": "`<div style=\"width:314.6344px;font:14px/18px system-ui\">Create an account to save your work and share it</div>`: Chrome two lines, iPhone one (u5-a rows 1, 3, 5, 7, 9, 11, 17). `<div style=\"width:102.6125px;font:500 16px/20px system-ui\">Add to basket</div>`: Chrome one line, iPhone two (u6-a rows 0, 1).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/font/SystemUiLine.swift fitting(): `half * utf16.count` is the worst case of rounding each advance (0.17px for 49 letters at 14px), where rounding to the nearest unit averages near zero; uiWeight() maps 500 to .medium, whose letters are wider than Chrome's by more than the slack."
+  }
+ ],
+ "shouldKnow": [
+  "Everything is in <scratch>/w60/check-5/ : pages/ and pages2/ (round one and two, with row tables), gen/ (generators and the Chrome width measurement meas.json), sheets/ and sheets2/ (Chrome | web | iPhone | Android, row by row, with pixel counts in the .txt files), mac1, mac2, droid1, droid2 (pictures and logs), ir1, ir2 (documents), extract1.log, extract2.log.",
+  "Queue use: six entries, the limit. Web, iPhone replay and emulator for round one (14 pages), the same three for round two (7 pages). Two short headless Chrome scripts ran outside the queue: one measured twelve text widths for S12, one compared element counts per row.",
+  "My copy <scratch>/w60/trees/check4 is on wave60/check4 at db412c6c2 (the tip of campaign/wave60, one picture commit above 4c540d21c), nothing committed, the old checker's test file removed, my two run folders removed. It still holds the registered section css/ordinary-pages with my round two pages and the changed wpt-buckets.json, both untracked or ignored. The joined tree was not touched.",
+  "Round one rows 8 and 9 of f5-c (thumbnails, figures) were cut at 36px by a mistake in my row heights; round two page f6-a repeats them at full height and those are the rows cited.",
+  "Android refusals could not be read: the feed log holds no runtime log lines, so the Android reasons are taken from the code and the iPhone's draw.log.",
+  "iPhone per-page times are gaps between the picture files of one replay run on the Mac, not a phone and not a timer inside the runtime. Android times are the emulator's feed times, which include about 1.1 s per page of harness overhead.",
+  "Converter, all three platforms: `font-size: inherit` or `font-family: inherit` on code, kbd, small, sub, sup is dropped, so the browser default of the tag wins (u6-a rows 15, 17; u5-a row 36). converter/src/main/kotlin/app/parsing/css/properties/InheritedDefaultResolution.kt line 136: UA_STYLED_TAGS lists controls, a, h1 to h6, b, strong, th only. `font-style: unset`, `font-weight: unset` and `font-weight: initial` reach the wire as Generic and do nothing (u5-a rows 29, 36).",
+  "`all: unset` on a button keeps the native grey frame on both phones, also when the author adds padding and a ground (u5-a row 31, u6-a row 21). On a link and a heading it stacks them (u5-a row 32). Web is right for the button.",
+  "Web runtime only: th with font-weight and text-align inherit or unset is drawn bold and centred (u5-a row 26, u6-a row 20), a button with text-transform inherit is not upper case (u5-a row 23), two 50% floats directly in an overflow:hidden box of fixed height overlap (f6-a row 8). The phones are right in the first two.",
+  "A visible child of a `visibility: hidden` parent is not drawn on either phone, as inline or block (u5-a row 34, u6-a row 27).",
+  "R2: on a right-to-left page ::first-letter and ::first-line never apply, and one mixed first line on a left-to-right page switches all of them off (r6-fl). Rare on ordinary pages, total on Hebrew or Arabic ones.",
+  "Right-to-left, phones: a table with `direction: rtl` set in CSS on the table loses its second column on both (r5-a row 38, r6-sc rows 8, 9); Android puts margin-inline-start on the left and loses an absolute box with inset-inline-start (r5-a rows 32, 35, 36); the iPhone puts rtl auto margins on the wrong side (u5-b rows 24, 25). A link holding a strong in an rtl paragraph loses its blue on all three (r5-a row 8).",
+  "template or noscript inside a sentence breaks the line on both phones; web is right (r6-sc rows 1, 2). On r5-a the words after them were lost as well (row 39).",
+  "Smaller, both phones: two pictures with width attributes and max-width 100% in two cells are not shrunk together (u5-b row 1); a textarea without rows grows with a long value (u5-b row 5); a legend with align=center stays left (u5-b row 8); check boxes with a css size are drawn 13px (u5-b row 16, u6-a row 26); `flex: 0 0 calc(100% - 500px)` with overflow hidden shows its text (u5-b row 21).",
+  "Smaller, one phone: Android heading with `font-size: larger` and small caps is too large (u5-b row 3), dashed round fieldset has the legend inside the border (u5-b row 9), body with own text is padded twice at the top and narrower with a negative right margin (u5-body2). iPhone: body with max-width, padding and border lets text cross the right border (u5-body); grid-column beyond the columns and an absolute picture with max-width lack the U7 twins (u5-b rows 19, 20, 27); inline-block buttons beside a float start 14px low (f5-c row 20).",
+  "Seen and left out because they are known: right-aligned line with a box on the iPhone (u5-a row 23, u5-b row 32), long URL with overflow-wrap anywhere cut on the iPhone (f5-b row 23), tall badge not raising the line on the iPhone (u5-b row 29), clamp() font size on the iPhone (r5-a row 27), text-decoration underline on a link stopping the bidi pass.",
+  "Refused shapes that are rare on ordinary pages and can wait: shape-outside (a rectangle would already be better than text below the float), pre and pre-line beside a float, right-to-left hosts on left-to-right pages."
+ ]
+}

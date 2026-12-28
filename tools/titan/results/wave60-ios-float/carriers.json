@@ -1,0 +1,87 @@
+{
+ "S3-float-calculator": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S4-float-host": {
+  "web": [],
+  "ios": [
+   "CSS2/floats-clear/adjoining-float-nested-forced-clearance",
+   "CSS2/floats-clear/adjoining-float-nested-forced-clearance-003",
+   "CSS2/floats-clear/adjoining-float-new-fc",
+   "CSS2/floats-clear/clear-with-top-margin-after-cleared-empty-block",
+   "CSS2/floats-clear/floats-bfc-003",
+   "css-position/position-absolute-dynamic-relayout-004"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "S5-drop-cap": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S8-float-in-the-body": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S9-picture-in-a-cell": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S10-small-caps-in-em": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S11-textarea-rows": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S12-full-line": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S13-round-fieldset": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S14-select-arrow-and-grip": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S15-inherit-keyword": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S16-body-border": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "S17-wide-check-box": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

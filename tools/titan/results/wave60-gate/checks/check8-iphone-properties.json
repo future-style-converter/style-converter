@@ -1,0 +1,141 @@
+{
+ "verdicts": [
+  {
+   "what": "Task 1: the check-7 pages (v7-*, v8-*, v9-probe, w7-*, s8-*; 28 documents, about 420 labelled rows) drawn on the iPhone replay with the joined code (trees/ios, cd0d827b3) and with the code before the round (440d5a3cc), same documents, row by row beside Chrome",
+   "verdict": "HOLDS",
+   "evidence": "No row got worse. About 110 rows changed; every changed row counts fewer or equal unlike pixels than before (script flag WORSE: none on these pages) and the sheets I opened (v8-probe 0-2, v9-probe 0-2, v8-cols 0-1, v7-flex-3, v7-paint-1/-2) agree. Repaired by the round on these pages: border-image gradients (were missing, green or black), dark controls, text-align-last, ruby, float shapes, grid-auto-flow column, gap rules, empty-cells with nbsp, old property names. Documents: <scratch>/w60/check-8/ir (copies of check-7 ir, ir2, ir3 plus my two pages). Sheets (Chrome | web | iPhone before | iPhone after): <scratch>/w60/check-8/sheets. s7-long is not in this set (see the NOT-CHECKED verdict)."
+  },
+  {
+   "what": "Task 1: the 12 mustFix entries of the Android check, on the iPhone",
+   "verdict": "DEFECT",
+   "evidence": "iPhone has it too: 1 edge spaces (reader; v9-probe 19-21, 23, 24), 2 appearance:none + font:inherit field collapses (v8-probe 6, 10; textarea and select of row 11 lose their style), 4 negative z-index in a stacking context (v8-probe 16 wrong, 17 draws nothing at all), 7 box words of the background shorthand (converter; v8-probe 15 empty), 8 plain button loses styled children (v9-probe 2, 3, 4), 9 picture read as a block (reader; v9-probe 15, 16), 12 column-span heading (v8-cols 4, 5). iPhone does NOT have: 3 blend without a colour under the lowest layer (v8-probe 0 and v7-paint 23 are drawn, equal to the web runtime; v7-paint 22 is blank for another reason, mustFix 1 here), 5 break-all / anywhere in a cell of an auto table (v8-probe 19, 20 right), 6 border-image gradient (right now, wrong before the round), 10 nbsp cell under empty-cells:hide (painted; v8-probe 24, v7-misc 14), 11 col with a background (all four cells drawn, v9-probe 10; whether the column's own tint is painted I could not tell at this size). All seven that the iPhone has were the same before the round."
+  },
+  {
+   "what": "Task 2, U16: browser margins of p, headings, lists as flex and grid items (19 rows: row and column, author p{margin:0}, *{margin:0}, margin-bottom only, inline margin:0, gap, grid, grid with gap and own margin, h2 with own font size, ul, reset ul, blockquote/figure/dl/pre, margin auto, class margin, align-items:center, p inside a div item)",
+   "verdict": "HOLDS",
+   "evidence": "x8-items rows 15 to 32: all equal Chrome after (0 to 2 unlike pixels); 11 of them were wrong before (893 to 10936). Author resets stay resets (rows 17, 18, 20, 25, 27, 31 unchanged and right). Sheets x8-items-1 to -4."
+  },
+  {
+   "what": "Task 2, U39: wrapping rows inside rows (15 rows)",
+   "verdict": "DEFECT",
+   "evidence": "Right after the round: wrap row as a row item (short, too many items, between logo and button, flex:1 beside a fixed box, beside a text sibling, justify center with gap, wrap in wrap, grid cell, max-width, cards with flex 1 1 100px, column parents). Six of these were wrong before. Still wrong, one step beside the sample: the wrapping row inside a float and as display:inline-flex (x8-items row 10) breaks after two of three items; before the round it broke after each item, so it is not a regression (mustFix 6)."
+  },
+  {
+   "what": "Task 2, U17: absolute box with one inset or none, in flex, grid and block parents (11 rows)",
+   "verdict": "DEFECT",
+   "evidence": "Right: top only in a flex row, right only in a flex column, left only in a grid, grid place-items:center, bottom only, between items with gap, dropdown top:100%, both insets. Wrong, same before and after: no inset in a flex row with justify-content:center and align-items:center stands at the left edge (row 34); an inline span with top only after words stands at the left edge over the words (row 38); left only after a block and words stands on the block's line, not the words' line (row 39). mustFix 7."
+  },
+  {
+   "what": "Task 2, U23 box-decoration-break: clone (6 rows, with a slice control)",
+   "verdict": "HOLDS",
+   "evidence": "x8-paint rows 0 to 5: clone on two lines, with border and radius between words, headline with line-height, link with a bold child, one-line case: all equal Chrome after (0 to 12 pixels), four were wrong before; the slice control is unchanged."
+  },
+  {
+   "what": "Task 2, U25: object-view-box and image-rendering: pixelated",
+   "verdict": "DEFECT",
+   "evidence": "object-view-box inset, with object-fit cover, and pixelated on an img are right (x8-paint 6, 7, 8, enlarged in <scratch>/w60/check-8/zoom-paint.png). Not applied: image-rendering: pixelated on a box with a background picture (row 10: Chrome hard pixels, iPhone smooth, before and after). shouldKnow, not a regression."
+  },
+  {
+   "what": "Task 2, U35: marker colour and size in coloured and dark lists (15 rows)",
+   "verdict": "HOLDS",
+   "evidence": "x8-paint rows 11 to 25: the marker has the item's colour, not black: red list, items coloured one by one, dark card with light words (dots and numbers light), ::marker colour, grey wrapper, square and circle, nested list in a coloured item, li colour with a darker p inside, rgba colour, white on blue. An item whose link or span is coloured keeps a black marker, as Chrome. Sizes: 20px and 9px items and bold 18px numbers equal Chrome. One gap: ::marker{font-size:10px} is not read, the number keeps the item's size (row 16, same before; shouldKnow)."
+  },
+  {
+   "what": "Task 2: initial-letter",
+   "verdict": "DEFECT",
+   "evidence": "x8-paint rows 26 to 29: no ::first-letter rule reaches the page at all: initial-letter 2, initial-letter 3 2, the float drop cap and even a first letter with only a colour are drawn as plain text, by the web runtime as well (so reader or converter, not this round; same before). shouldKnow."
+  },
+  {
+   "what": "Task 2: ruby in sentences (8 rows)",
+   "verdict": "HOLDS",
+   "evidence": "x8-paint rows 30 to 37 (sentence, two rubies over two lines, rp with a long reading, after a paragraph, heading, link in a list item, ruby-position under, flex item and table cell): all were wrong before (163 to 1187 pixels) and are 0 to 47 after; no line is moved against Chrome's. Left: about 3 px of extra room after a base whose reading is wider than it (rows 31, 32)."
+  },
+  {
+   "what": "Task 3: time per page of the long pages before and after",
+   "verdict": "HOLDS",
+   "evidence": "One run each on the Mac replay, time between picture files: s8-half 2.79 s before, 3.10 after; s8-lists 4.41, 4.63; s8-long 5.92, 6.15; s8-tables 7.67, 7.45; s8-cards about 5 s both (includes start-up). The five pictures are pixel-identical before and after (14000, 6658, 14138, 12613, 12364 px high). Short pages 0.2 to 0.7 s both. A difference of 0 to 0.3 s on one run is within what I can measure; no slowdown found."
+  },
+  {
+   "what": "Task 3: new passes that run on every redraw or grow with the square of the boxes (read, not measured)",
+   "verdict": "HOLDS",
+   "evidence": "The ten new tree passes (LegacyNames, WrittenRuby, SkippedContent, EmptyCellsHide, PresentationForms, FixedBackground, GridColumnFlow, MathDepthSize, UAItemMargins, ColumnTextAmongBlocks) run once at decode (IRComposer.compose, called from Models/IRModels.swift line 93); I read UAItemMargins and EmptyCellsHide: one walk each, linear. Per redraw and new: MarkerLetters.of builds a style and measures a font for every list item (ComponentRenderer.swift line 5942, not cached, linear) and staticPlaceAfterText breaks the parent's text into lines for every absolute child without an inset (line 2813). AbsposAfterText.textBefore searches the children for every earlier run: square of the runs per absolute child, which matters only for a text block with very many absolute children. The other eight passes I did not read line by line."
+  },
+  {
+   "what": "Task 3: s7-long (18452 px) on the iPhone replay",
+   "verdict": "NOT-CHECKED",
+   "evidence": "The first draw with the joined code spent 7.5 minutes at 100% CPU on this one page without a picture; a process sample showed the main thread in ScreenshotManager.trimFabricatedRows / rowIsFullyTransparent (apps/ios-harness/StyleConverterTest/Screenshot/ScreenshotManager.swift lines 138 to 166). I stopped my own job and drew the rest without that page; the base code was not tried on it, so whether it is new is not known. The file is not changed by this round. See mustFix 9."
+  },
+  {
+   "what": "Task 4: StylePage (the page view for apps) runs every new pass",
+   "verdict": "HOLDS",
+   "evidence": "Read: StylePage.swift line 100 shows StylePageCanvas; StylePageCanvas.swift line 316 and StylePagePinned.swift line 53 apply StylePageRules, which sets wptCaptureMode to true (StylePageRules.swift line 24); the tree passes run at decode for every document. Drawn: seven documents through StylePage itself (mac-replay --view host,width=390,height=844,pad=16): p margins as items, wrap rows in rows, static place, clone, view box, pixelated img, marker colours and sizes, ruby all appear as in the test canvas (<scratch>/w60/check-8/view-items.png and view-paint.png, test canvas left, StylePage right). The page is 32 px wider there (my width choice), so lines break later; not compared pixel by pixel."
+  }
+ ],
+ "mustFix": [
+  {
+   "defect": "An EMPTY block whose width is written as `auto` (the document holds Width: \"auto\") and that has a height draws nothing: no background, no gradient. Five of five such boxes are blank; the same box with text inside, or with no width or a px width, is drawn. The web runtime draws it. Same before the round. Common: `width:auto` is the usual reset in media queries and on dividers, banners and spacer boxes.",
+   "platforms": "iphone (seen on the Mac replay); web right; android not checked",
+   "repro": "`<style>div.b{width:200px;height:24px} div.b{background:linear-gradient(90deg,#c00,#fc0);width:auto}</style><div class=\"b\"></div>` gives a white page. v7-paint rows 14, 15, 16, 22, 39 (<scratch>/w60/check-8/sheets/v7-paint-1.png, v7-paint-2.png, auto-rows.png); row 3 (same rule, with text) is right.",
+   "where": "Not traced to a line. Suspects in runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift: line 4002 (`fact.relativeWidth = !fact.fixedWidth && child.properties.contains { $0.type == \"Width\" }`) and line 3615 (`component.properties.contains(where: { $0.type == \"Width\" })`): both take the presence of Width for a real width and do not leave out `auto`."
+  },
+  {
+   "defect": "A decoration with a negative z-index inside a box that is a stacking context: a button whose ground is `::before` with z-index:-1 draws NOTHING, neither ground nor words; a card with a glow behind loses its own ground. Same before the round.",
+   "platforms": "iphone and android",
+   "repro": "`<style>a{position:relative;z-index:0;display:inline-block;padding:4px 12px;color:#fff}a::before{content:\"\";position:absolute;inset:0;background:#06c;border-radius:6px;z-index:-1}</style><a>Button words</a>` gives an empty row (v8-probe rows 16, 17; v7-z rows 4, 27; sheet v8-probe-1.png and -2.png).",
+   "where": "Not traced on the iPhone. The twin of Android's AbsoluteMount/AbsoluteLayer: the paint order of negative-z children under runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/position/ (FixedHoist.paintPartition is the page-level rule; inside a box there is no step for negative z above the box's own ground)."
+  },
+  {
+   "defect": "Columns with ordinary blocks: (a) paragraphs with browser margins lose the first lines of the paragraph that starts the second column (it is cut at the top); (b) a list in columns is not split, it stays in one column and is cut; (c) a column-span:all heading leaves the following paragraph in one column, and in the middle it is drawn over the line above. Same before the round; the round repaired only bare text among blocks.",
+   "platforms": "iphone; (c) also android",
+   "repro": "(a) `<div style=\"column-count:2\"><p>First paragraph of words here.</p><p>Second paragraph of words here.</p><p>Third paragraph of words here.</p></div>` shows only \"here.\" of the second (v8-cols row 2). (b) `<ul style=\"column-count:2\"><li>one<li>two<li>three<li>four<li>five<li>six</ul>` (row 7). (c) v8-cols rows 4, 5. Sheets v8-cols-0.png, v8-cols-1.png. The log says `multicol fragmentation: multi-child column balancing not implemented` and `multicol: no box plan … MarginBottom / text in an unknown width`.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/ (MulticolParagraphs.swift, ColumnTextAmongBlocks.swift, MulticolBreakRules.swift): the box plan refuses blocks with margins and lists."
+  },
+  {
+   "defect": "A text field with `appearance:none` and `font:inherit` (the usual reset) collapses to a tiny empty box: no value, no placeholder; textarea and select lose border and size. Same before the round.",
+   "platforms": "iphone and android",
+   "repro": "`<style>input{appearance:none;border:1px solid #888;padding:4px 8px;font:inherit}</style><input type=\"text\" value=\"styled field\">` (v8-probe rows 6, 10, 11; without font:inherit row 7 is right). The log says `[Appearance] none on a text field with its own font or size attribute: not modelled`.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/StyledControl.swift (the refusal that writes that log line)."
+  },
+  {
+   "defect": "A plain button (no style of its own) loses children that carry a style: bold or italic words, an inline-block icon, a picture. Only the bare text is drawn. Same before the round.",
+   "platforms": "iphone and android",
+   "repro": "`<button><b>Bold</b> text</button>` draws \"text\"; `<button><img src=\"support/icon.png\" width=\"12\" height=\"12\" alt=\"\"> Clock</button>` draws \"Clock\" (v9-probe rows 2, 3, 4; sheet v9-probe-0.png).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/ (label of a native button); not traced to a line."
+  },
+  {
+   "defect": "U39 stops one step beside its sample: a wrapping row inside a box that shrinks to fit (a float) or that is `display:inline-flex` breaks too early, after two of three short items. Before the round it broke after every item, so the row is better, not right.",
+   "platforms": "iphone",
+   "repro": "`<div style=\"float:left\"><div style=\"display:flex;flex-wrap:wrap\"><span>one</span><span>two</span><span>three</span></div></div>` and `<span style=\"display:inline-flex;flex-wrap:wrap\"><span>one</span><span>two</span><span>three</span></span>` (x8-items row 10, sheet x8-items-1.png).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/FlowLayout.swift (`idealIsOneLine && proposal.width == nil`): the one-line answer is given only for a missing width; a shrink-to-fit parent proposes a number."
+  },
+  {
+   "defect": "Static place of an absolute box (U17) is not followed in three ordinary cases, same before and after: (a) no inset in a flex row with justify-content:center and align-items:center: the box stands at the left edge, not in the middle; (b) an inline span with only `top` after words stands at the left edge over the words; (c) with only `left`, after a block and a line of words, it stands on the block's line.",
+   "platforms": "iphone",
+   "repro": "(a) `<div style=\"display:flex;justify-content:center;align-items:center;position:relative;height:30px\"><div style=\"position:absolute\">abs</div></div>`; (b) `<div style=\"position:relative\">Inbox <span style=\"position:absolute;top:0;background:#f66\">3</span> more</div>`; (c) `<div style=\"position:relative\"><div>block</div>words <span style=\"position:absolute;left:100px\">abs</span></div>` (x8-items rows 34, 38, 39; sheet x8-items-4.png). The grid twin of (a), place-items:center, is right.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/AbsposAfterText.swift (`inlineTags` sends span, a, b and the like to the older path; text after a block is refused by `isFree`), and the flex static position (AbsposStaticRehome) for justify-content."
+  },
+  {
+   "defect": "`flex-direction: row-reverse` with wrap in a row of fixed width is laid out as an unreversed row: items start at the left and the lines are in the wrong order. Same before the round.",
+   "platforms": "iphone",
+   "repro": "v7-flex row 34 (\"row-reverse wrap with width 260px\", 9015 unlike pixels; sheet v7-flex-3.png).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/FlowLayout.swift; not traced to a line."
+  },
+  {
+   "defect": "The capture harness hangs on a very long page: s7-long (18452 px in Chrome) ran 7.5 minutes at 100% CPU with no picture until I stopped it. The time goes into trimming bottom rows one at a time, each step drawing the whole picture again (rows times picture size). I infer a long transparent tail (a page above the renderer's largest picture); that part is not proven, and the base code was not tried.",
+   "platforms": "iphone test harness (Mac replay; the simulator capture uses the same file); not the app's StylePage",
+   "repro": "`bash mac.sh <tree> <out> <file with wpt__ordinary-pages__s7-long> <check-8/ir>`; sample of the process: <scratch>/w60/check-8/sample1.txt.",
+   "where": "apps/ios-harness/StyleConverterTest/Screenshot/ScreenshotManager.swift lines 138 to 166 (`trimFabricatedRows` loops `rowIsFullyTransparent`, which draws the full image into a 1 px context for each row)."
+  }
+ ],
+ "shouldKnow": [
+  "No regression found on the iPhone in this round: on 28 documents of the Android check and my two pages (82 rows), every changed row is nearer to Chrome or equal. The one row my script flagged as worse (x8-items 10) was wrong before in another way.",
+  "Faults that the iPhone only shows because of the document (reader or converter, same on the web runtime): edge spaces lost with two inline elements on a line (v9-probe 19 to 24), `<picture>` read as a block (v9-probe 15, 16), box words of the `background` shorthand dropped (v8-probe 15), no `::first-letter` rule at all, not even a colour (x8-paint 26 to 29, v7-misc 34). These documents come from the reader state of the Android check; my two pages were read with campaign/wave60 (cd0d827b3).",
+  "U25: `image-rendering: pixelated` is applied to img only, not to a background picture (x8-paint row 10). U35: `::marker{font-size}` is not read, the number keeps the item's size and the colour is right (x8-paint row 16).",
+  "Other rows that are wrong on the iPhone before and after alike, seen in the lists but not all opened: v7-paint 28, 29 (masks with two layers, picture mask; the web runtime is wrong too), v7-words 16 (line-clamp in two grid cards), 20 (text-align-last justify on one line), 41 (emphasis marks), v7-ctl 20 to 23 (field-sizing: content), 17 (appearance none on range and progress), v7-flex 33 (space-around a few px off), v7-z 6, 9, 20, 25 (z-index on flex items and across parents), v7-list 15 (inside marker before a block child), w7-html 8, 9, 15.",
+  "Speed was measured once per side from file times; s7-long could not be timed at all. The numbers show no slowdown but would not show one below about 10%.",
+  "The StylePage drawing was made 422 px wide instead of 390 (I gave width=390 plus pad=16), so it proves that the passes run in StylePage, not pixel equality with the test canvas.",
+  "Heavy jobs used: five (one web probe, three drawings, one page-view drawing); the first drawing was stopped by me because of the s7-long hang. I stopped only my own processes.",
+  "Trees: I checked out campaign/wave60 in trees/check4 and 440d5a3cc in trees/base for the drawings and put both back on their branches (wave60/check4, wave60/base), both clean. trees/check4/tools/wpt/css/ordinary-pages now holds my two pages and the merged support pictures instead of v9-probe (an untracked folder that addpages.sh replaces each time). trees/ios, trees/reader and trees/android were not touched.",
+  "Everything of mine is in <scratch>/w60/check-8: pages (x8-items.html, x8-paint.html with row lists), gen (page builder, sheet.py), ir, runs/k11a (Chrome pictures of my pages), before/cap, after/cap, view/cap, sheets. Nothing was written into the repository."
+ ]
+}

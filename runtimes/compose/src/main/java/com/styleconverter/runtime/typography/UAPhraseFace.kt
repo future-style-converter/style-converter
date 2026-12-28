@@ -19,7 +19,7 @@ import kotlinx.serialization.json.JsonPrimitive
 object UAPhraseFace {
 
     private val BOLDER = setOf("strong", "b")
-    private val ITALIC = setOf("cite", "dfn", "em", "i", "var")
+    private val ITALIC = setOf("address", "cite", "dfn", "em", "i", "var")
 
     /** [merged] with the sheet's declaration for [tag], or null when the sheet or the author says nothing new. */
     fun apply(tag: String?, own: List<IRProperty>, merged: List<IRProperty>): List<IRProperty>? {

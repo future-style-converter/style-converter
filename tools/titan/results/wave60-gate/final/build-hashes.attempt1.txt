@@ -1,0 +1,7 @@
+== wave60-final corpus launch (closing run, launch 1) — 2026-12-28T09:14:56Z — HEAD bef1031bf
+android  serial=emulator-5554  built app-debug.apk sha1=3c6daa040483f6fbf5ffeae5888a3fcc2844ffc9  installed base.apk sha1=3c6daa040483f6fbf5ffeae5888a3fcc2844ffc9
+android  MATCH
+ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=cd5f071b1f126cbad5c84afad5b8dc66eff1e8a3  installed .app digest=cd5f071b1f126cbad5c84afad5b8dc66eff1e8a3
+ios      MATCH
+asset    sha1 ios=65e57d64c6766cefd452769f2b60d1d5748cb3ad android=65e57d64c6766cefd452769f2b60d1d5748cb3ad  (the last test-all IR both bundles embed: compare digests only with the same asset line)
+

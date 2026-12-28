@@ -609,7 +609,10 @@ class DynamicValueResolverTest {
         // one (it required a % child) — the three semi-replaced-stretch
         // documents, whose `top/right/bottom/left: 3px` children stretch
         // against the block through AbsposInsetStretch (144×94 → 150×100).
+        // Wave 60: two more with vertical text under a height in em (10em, 1em). The composed tree has its
+        // pixels now (ComputedLengths), so both readings know a height there and the borders tell them apart.
         assertEquals(listOf(
+            "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles.json",
             "wpt__css-flexbox__abspos__abspos-autopos-htb-ltr.json", "wpt__css-flexbox__abspos__abspos-autopos-htb-rtl.json",
             "wpt__css-flexbox__abspos__abspos-autopos-vlr-ltr.json", "wpt__css-flexbox__abspos__abspos-autopos-vlr-rtl.json",
             "wpt__css-flexbox__abspos__abspos-autopos-vrl-ltr.json", "wpt__css-flexbox__abspos__abspos-autopos-vrl-rtl.json",
@@ -617,6 +620,7 @@ class DynamicValueResolverTest {
             "wpt__css-position__position-absolute-semi-replaced-stretch-button.json",
             "wpt__css-position__position-absolute-semi-replaced-stretch-input.json",
             "wpt__css-position__position-absolute-semi-replaced-stretch-other.json",
+            "wpt__css-writing-modes__inline-box-border-vlr-001.json",
             "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-2.json",
             "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-3.json",
             "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-4.json",

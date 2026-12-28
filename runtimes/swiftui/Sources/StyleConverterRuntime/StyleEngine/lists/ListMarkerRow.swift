@@ -250,5 +250,7 @@ enum ListMarkerRow {
             position: position, item: item, marker: marker, listProperties: listProperties) == nil
             && InsideMarkerText.join(
                 position: position, type: type, item: item, listProperties: listProperties) == nil
+            && InsideSymbolMarker.plan(position: position, type: type, marker: marker, item: item,
+                                       listProperties: listProperties, fontSize: 16) == nil
     }
 }

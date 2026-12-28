@@ -59,6 +59,8 @@ enum GreedyLineBreaker {
         /// this run (a later block, ClampHandoff), so a run of exactly N
         /// lines is cut too: its line N is the last before the clamp.
         var followed: Bool = false
+        /// Wave 60 — the clamp of `display: -webkit-box`: the mark stands behind the last letter that fits.
+        var byLetter = false
     }
 
     /// Apply a drawn-marker `clamp` to greedy `lines`: keep lines 1…N and,
@@ -108,6 +110,13 @@ enum GreedyLineBreaker {
         // The whole of line N plus the marker fits: nothing to hide.
         if measure(last + clamp.marker) <= maxWidth {
             kept[clamp.lines - 1] = last + clamp.marker
+            return kept
+        }
+        if clamp.byLetter {
+            let letters = Array(last)
+            let kept0 = LineEllipsis.kept(letters.count, room: maxWidth, mark: measure(clamp.marker),
+                                          width: { measure(String(letters[..<$0]) + ($0 == letters.count ? clamp.marker : "")) }) ?? letters.count
+            kept[clamp.lines - 1] = String(letters[..<kept0]) + clamp.marker
             return kept
         }
         // Hide back to the latest opportunity that leaves room, or decline.
@@ -248,7 +257,8 @@ enum GreedyLineBreaker {
               cfg.lines != nil, !cfg.markerSuppressed else { return nil }
         // The label's effective cap (the tighter of max-lines / line-clamp).
         // (wave 58) `followed`: ClampHandoff wrote it on a clamp it handed down.
-        return Clamp(lines: n, followed: ClampedRunLines.followed(properties))
+        let legacy = properties.contains { $0.type == "BoxOrient" && ValueExtractors.normalize(ValueExtractors.extractKeyword($0.data)) == "VERTICAL" }
+        return Clamp(lines: n, followed: ClampedRunLines.followed(properties), byLetter: legacy)
     }
 
     /// Wave 58 (L27): the part of a line that has to fit, without what hangs at
@@ -306,6 +316,7 @@ enum GreedyLineBreaker {
     ///     wrap opportunity that fits — `clampHead`). Both twins take it
     ///     in the same position with the same default.
     ///   - keepAll: wave 58 — `word-break: keep-all`, see IdeographBreaks.
+    ///   - anywhere: wave 60 — a word that may be cut between its letters.
     static func lines(text: String,
                       maxWidth: CGFloat,
                       measure: (String) -> CGFloat,
@@ -313,14 +324,15 @@ enum GreedyLineBreaker {
                       hyphenChar: String = AutoHyphenation.defaultHyphenCharacter,
                       clamp: Clamp? = nil,
                       hanging: HangingPunctuation? = nil,
-                      keepAll: Bool = false) -> [String] {
+                      keepAll: Bool = false,
+                      anywhere: AnyBreak = AnyBreak()) -> [String] {
         // Wave 58: what hangs at a line end does not have to fit.
         func fit(_ line: String) -> CGFloat { measure(fitting(line, hanging)) }
         // The fold proper (below), then the wave-52 clamp trim over it —
         // identity when no clamp rides, byte-for-byte the wave-41 result.
         let body = hanging?.splitLast(text) ?? (text: text, mark: "")
         var folded = fold(text: body.text, maxWidth: maxWidth, measure: fit,
-                          hyphenate: hyphenate, hyphenChar: hyphenChar, keepAll: keepAll)
+                          hyphenate: hyphenate, hyphenChar: hyphenChar, keepAll: keepAll, anywhere: anywhere)
         folded[folded.count - 1] += body.mark
         // Hanging spaces that stick out are not drawn: TextKit would wrap there.
         folded = folded.map { measure($0) > maxWidth ? HangingSpaces.drawn($0) : $0 }
@@ -336,15 +348,17 @@ enum GreedyLineBreaker {
                              measure: (String) -> CGFloat,
                              hyphenate: ((String) -> [Int])?,
                              hyphenChar: String,
-                             keepAll: Bool) -> [String] {
+                             keepAll: Bool,
+                             anywhere: AnyBreak) -> [String] {
         var out: [String] = []
         // Hard breaks split paragraphs; each wraps independently.
-        for para in text.components(separatedBy: "\n") {
+        let paragraphs = text.components(separatedBy: "\n")
+        for (at, para) in paragraphs.enumerated() {
             // Collapse-split into words (an all-space paragraph yields an
             // empty visual line, preserved for count stability), then
             // decompose each into its display text + explicit ops.
             let words = para.split(separator: " ")
-                .map { IdeographBreaks.adding(to: WordBreakOpportunities.analyze(String($0)), keepAll: keepAll) }
+                .map { anywhere.adding(to: IdeographBreaks.adding(to: WordBreakOpportunities.analyze(String($0)), keepAll: keepAll)) }
             guard !words.isEmpty else { out.append(""); continue }
             // Greedy fold. `line` is the committed-so-far content of the
             // current line. The first word always opens a line; an
@@ -352,8 +366,8 @@ enum GreedyLineBreaker {
             // (CSS 2.1 §9.5 overflow only remains for words with none).
             var line = open(words[0], maxWidth: maxWidth, out: &out,
                             measure: measure, hyphenate: hyphenate,
-                            hyphenChar: hyphenChar)
-            for word in words.dropFirst() {
+                            hyphenChar: hyphenChar, anywhere: anywhere)
+            for (n, word) in words.enumerated().dropFirst() {
                 // Candidate = current line + separator + next word,
                 // measured as ONE string so the space's own advance and
                 // any kerning are included exactly as rendered.
@@ -368,22 +382,26 @@ enum GreedyLineBreaker {
                 // space, so it is the greedier break). No overflow
                 // fallback here: if no head fits, the plain space break
                 // below is the correct earlier opportunity.
+                // Wave 60: the last word of the text goes to the next line whole and is
+                // cut only where it does not fit there, as Chrome does (css-text-3 §5.3
+                // leaves the choice of the point to the browser).
+                let isLast = at == paragraphs.count - 1 && n == words.count - 1 && measure(word.text) <= maxWidth
                 if let (head, tail) = split(word, after: line + " ",
                                             maxWidth: maxWidth, measure: measure,
-                                            hyphenate: hyphenate, hyphenChar: hyphenChar,
+                                            hyphenate: isLast ? nil : hyphenate, hyphenChar: hyphenChar,
                                             overflowFallback: false) {
                     out.append(line + " " + head)
                     // The tail opens the next line and may need splitting
                     // again (a long word can span three lines in a narrow box).
                     line = open(tail, maxWidth: maxWidth, out: &out,
                                 measure: measure, hyphenate: hyphenate,
-                                hyphenChar: hyphenChar)
+                                hyphenChar: hyphenChar, anywhere: anywhere)
                     continue
                 }
                 out.append(line)           // commit the full line…
                 line = open(word, maxWidth: maxWidth, out: &out,
                             measure: measure, hyphenate: hyphenate,
-                            hyphenChar: hyphenChar)
+                            hyphenChar: hyphenChar, anywhere: anywhere)
             }
             out.append(line)               // trailing partial line
         }
@@ -406,7 +424,8 @@ enum GreedyLineBreaker {
         out: inout [String],
         measure: (String) -> CGFloat,
         hyphenate: ((String) -> [Int])?,
-        hyphenChar: String
+        hyphenChar: String,
+        anywhere: AnyBreak
     ) -> String {
         var rest = word
         // Bounded: every accepted split strictly shortens `rest`, and the
@@ -421,7 +440,10 @@ enum GreedyLineBreaker {
                                        // overflow; hyphens-none-012's ref
                                        // wraps `imple-menta-tion` in a box
                                        // `imple-` alone overflows).
-                                       overflowFallback: true) {
+                                       // Wave 60: one that may break anywhere
+                                       // is cut between two letters instead.
+                                       overflowFallback: anywhere.mode != .overflow)
+                                ?? anywhere.cut(rest, maxWidth: maxWidth, measure: measure) {
             out.append(head)
             rest = tail
         }

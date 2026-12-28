@@ -3356,18 +3356,70 @@ record: `tools/titan/results/wave59-gate/`; plan: `tools/titan/results/wave59-pl
 open items: `docs/BACKLOG.md`.
 
 
+**Wave 60 (2026-12-28): ordinary web pages, 322 commits in three lanes.**
+corpus-v6.26 (`tools/titan/results/corpus-v6-26.json`): web 1396/1422 98.2%, iOS
+1387/1411 98.3%, Android 1376/1411 97.5% (corpus-v6.25: 1396/1422 · 1387/1411 ·
+1375/1411); **1 cell gained (Android), 0 lost, 0 newly measured, 0 no longer
+measured** against `wave59-final`. No opening run: one Swift file differed, and
+all 1435 documents drawn with both commits gave 0 different pictures. Run of
+record `wave60-final`, code tree f0f32551e: 30/30 sections on the first attempt,
+css-cascade 43/43/43 and every other section 48/48/48. Two files of the page
+reader changed after it (a shorthand that lost three of its sides); every scored
+page was read again and 0 bytes differed.
+**Why the score hardly moved.** The work was measured on material that is not
+scored: 30 invented ordinary pages and 430 small samples of CSS properties, drawn
+beside Chrome (`tools/titan/results/wave60-ordinary-pages/`). Of
+the 417 samples that a picture can judge, right at the start of the wave and now:
+web 353 and 410, iPhone 224 and 412, Android 233 and 405. These are the samples the
+work was done with. Of 141 more, written afterwards without sight of the first and
+with other values, right now: web 133 (94 %), iPhone 107 (76 %), Android 115 (82 %)
+(`tools/titan/results/wave60-ordinary-pages/unseen/`). The largest known group among
+their failures is lengths in `em` (queue item 61.76). One model judged, a second
+checked every verdict.
+Of the 30 pages the web draws all without one clearly different pixel; on the
+iPhone the share of clearly different pixels fell from 19.2 to 3.6 %, on Android
+from 17.6 to 9.4 % (`tools/titan/results/wave60-gate/report/pages-final.txt`).
+What is left on Android is mostly its own letters, which are wider or narrower, so
+lines break at another word.
+**What changed.** Page reader: custom properties, linked sheets in page order,
+broken HTML as the browser repairs it, inline SVG as a picture, form widgets,
+drop caps, right-to-left pages. Both phones: `StylePage`, a public view that shows
+a whole page in an app (background, margins, scrolling, pinned boxes, dark or
+light, borders on device pixels); text that flows round floated boxes; lines with
+bold, code, icons, chips and controls; buttons and fields; tables, grids, flex
+rows and columns; several background layers. Web: list markers, floats in per
+cent, a line break that stands where it is needed.
+**What the score hides.** Fable read the 32 pictures whose score moved by 0.002 or more
+(`tools/titan/results/wave60-gate/final/cell-review.json`): 22 are nearer to
+Chrome, most of them by one pixel, 9 look the same, 1 is a little worse (text 1
+to 2 px lower on iOS). The gained cell passes by 0.0013 and its Hebrew lines
+still stick out of the box. Of the 85 cells that still fail, 76 are walls
+or faults of the reference, the harness or Chrome, one is set aside for another
+session, and 8 are open work.
+**How the wave ran.** Opus built, Fable checked each round (nine checks, two more
+on the last repair), Sonnet read the property pictures. The first launch of the
+closing run lost 21 web cells: a `<br>` had become a real line break everywhere,
+and the drawing of the whole corpus before the run had left out web. It was
+repaired, all 1435 web pages were drawn again, and the run was repeated from the
+start. The rule "nothing moves outside the plan" is recorded as failed: six
+web pictures moved that the plan had not named, five of them to identical, by the
+same change of `<br>`. The fixture net exits 0 on all ten fixtures. Gate
+record: `tools/titan/results/wave60-gate/`; plan: `tools/titan/results/wave60-plan/`;
+open items: `docs/BACKLOG.md`.
+
+
 ## Test suites
 
 | suite | command | tests |
 |---|---|---:|
-| converter (Kotlin) | `./gradlew :converter:test` | 653 |
-| web runtime (vitest) | `npm -w runtimes/web run test` | 1549 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 4646 |
-| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 182 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3219 |
-| web-harness (vitest) | `npm -w apps/web-harness run test` | 372 |
-| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3469 |
-| ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 30 |
+| converter (Kotlin) | `./gradlew :converter:test` | 691 |
+| web runtime (vitest) | `npm -w runtimes/web run test` | 1567 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5124 |
+| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 55 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3574 |
+| web-harness (vitest) | `npm -w apps/web-harness run test` | 380 |
+| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3641 |
+| ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 12 |
 | IR conformance | `node schema/conformance/run.mjs --emit` | 50 goldens (12 v1 + 38 v2) × 4 codebases |
 
 ## Roadmap

@@ -46,6 +46,8 @@ const VALUED = [
   [/^\[CSS Parser\] Dropped invalid declaration '/, DROPPED],
   // `all: revert` beats the declarations before it (css-cascade-4 §3.2): no drop, so no row. `all: attr(x)` can be one.
   [/^\[CSS Parser\] 'all: /, /' (?:overrides |is invalid at computed-value time)/s],
+  // A shorthand that resets a longhand written before it (wave 60) drops nothing the page still says.
+  [/^\[CSS Parser\] '[\w-]+' takes the earlier '/, / back to its initial value/],
   [/^\[CSS Parser\] '/, COMPUTED],
   [/^\[CSS Parser\] \S+ shorthand: unrecognised component '/, PARTIAL],
   [/^\[CSS Parser\] Expanded '/, /' → /],              // whole with or without longhands behind the arrow

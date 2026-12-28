@@ -1137,7 +1137,8 @@ object TypographyExtractor {
         if (keyword?.lowercase() == "normal") return emptyList()
 
         // Handle array of settings
-        val array = json as? JsonArray ?: return emptyList()
+        // The converter writes {"type":"features","features":[{"tag":"smcp"}]}; a bare list is older.
+        val array = json as? JsonArray ?: (json as? JsonObject)?.get("features") as? JsonArray ?: return emptyList()
         return array.mapNotNull { element ->
             val obj = element as? JsonObject ?: return@mapNotNull null
             val tag = obj["tag"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null

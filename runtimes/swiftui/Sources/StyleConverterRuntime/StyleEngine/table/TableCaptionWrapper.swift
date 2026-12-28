@@ -12,8 +12,8 @@
 //  table without rows does not have.
 //
 //  A pure rewrite: a table without a caption is left alone. Not modelled: the
-//  wrapper is as wide as its container, not as the grid, so a caption's own
-//  text is not centred over a narrower table. Twin of the Compose
+//  wrapper of a table WITHOUT a declared width is as wide as its container, so
+//  a caption's own text is not centred over such a table. Twin of the Compose
 //  TableCaptionWrapper.kt.
 //
 
@@ -58,6 +58,18 @@ enum TableCaptionWrapper {
         return ["BOTTOM", "BLOCK_END"].contains(ValueExtractors.normalize(word))
     }
 
+    /// The sheet's `caption { text-align: center }` (HTML §15.3.8), unless the caption says otherwise.
+    private static func textCentred(_ caption: IRComponent) -> IRComponent {
+        guard !caption.properties.contains(where: { $0.type == "TextAlign" }) else { return caption }
+        var more = [IRProperty(type: "TextAlign", data: .string("CENTER"))]
+        // In a wrapper that hugs its table the caption's box is as wide as its text; auto margins
+        // put it over the middle.
+        if !caption.properties.contains(where: { $0.type.hasPrefix("Margin") || $0.type == "BackgroundColor" }) {
+            more += ["MarginLeft", "MarginRight"].map { IRProperty(type: $0, data: .string("auto")) }
+        }
+        return caption.withProperties(caption.properties + more)
+    }
+
     /// `table` as wrapper + caption(s) + grid, or nil when it is left alone.
     static func wrap(_ table: IRComponent) -> IRComponent? {
         guard let children = table.children,                                     // the cheap tests first
@@ -77,16 +89,33 @@ enum TableCaptionWrapper {
         let moves = { (type: String) -> Bool in
             wrapperTypes.contains(type) || (inherited.contains(type) && !gridInherited.contains(type))
         }
-        let outer = table.properties.filter { moves($0.type) }
-        let inner = table.properties.filter { !moves($0.type) }
+        var outer = table.properties.filter { moves($0.type) }
+        var inner = table.properties.filter { !moves($0.type) }
+        // Wave 60: the wrapper is as wide as the grid (§17.4). A `<table>` counts its
+        // border into its width, so the same declaration makes both boxes equal; a
+        // percentage is the wrapper's, of which the grid takes all.
+        if let width = inner.last(where: { $0.type == "Width" }), table.meta?.sourceTag?.lowercased() == "table",
+           ValueExtractors.extractPx(width.data) != nil || TableSpanGrid.isPercentage(width) {
+            outer += [width, IRProperty(type: "BoxSizing", data: .string("BORDER_BOX"))]
+            if TableSpanGrid.isPercentage(width) {
+                let all = IRValue.object(["type": .string("percentage"), "value": .double(100)])
+                inner = inner.map { $0.type == "Width" ? IRProperty(type: "Width", data: all) : $0 }
+            }
+        }
+        // Without a width the grid is as wide as its content and the wrapper with it, so the
+        // caption stands over the table and not over the whole page.
+        if !(inner + outer).contains(where: { ["Width", "InlineSize", "MinWidth", "MaxWidth"].contains($0.type) }) {
+            outer.append(IRProperty(type: "Width", data: .string("fit-content")))
+        }
         let grid = IRComponent(id: table.id + "#grid", name: table.name + "#grid", properties: inner,
                                selectors: nil, media: nil, children: rest, slot: nil,
                                text: table.text, pseudos: table.pseudos, meta: table.meta,
                                variables: table.variables)
         // No rows and no declared box: the grid is 0 high and has no spacing band.
         let gridShows = !rest.isEmpty || inner.contains(where: { isGridBox($0.type) })
-        let above = captions.filter { !isBottom($0, table) }
-        let below = captions.filter { isBottom($0, table) }
+        let centred = captions.map(textCentred)
+        let above = centred.filter { !isBottom($0, table) }
+        let below = centred.filter { isBottom($0, table) }
         var boxes = above                                                        // top captions, grid, bottom captions
         if gridShows { boxes.append(grid) }
         boxes.append(contentsOf: below)

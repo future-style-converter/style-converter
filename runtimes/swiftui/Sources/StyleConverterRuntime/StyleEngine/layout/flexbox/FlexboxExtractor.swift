@@ -240,6 +240,7 @@ enum FlexboxExtractor {
         if case .int(let i) = v { return .percent(CGFloat(i)) }
         // Object form — check for length first, then keyword.
         if case .object(let o) = v {
+            if let expr = o["expr"]?.stringValue { return mixed(expr) }
             // Normalized-pixels is populated for absolute lengths.
             if let n = o["normalizedPixels"]?.doubleValue {
                 return .px(CGFloat(n))
@@ -263,5 +264,18 @@ enum FlexboxExtractor {
             }
         }
         return nil
+    }
+
+    /// Wave 60: a `calc()` of percentages and px is a straight line in the size of the container; one with `min()`
+    /// or `max()` is not, and stays unread.
+    private static func mixed(_ expr: String) -> FlexBasisValue? {
+        func at(_ main: Double) -> Double? {
+            CalcEvaluator.evaluatePx(expr, ctx: .init(percentBasisPx: main))
+        }
+        guard let zero = at(0), let one = at(1000), let two = at(3000), abs((two - zero) - 3 * (one - zero)) < 0.001 else {
+            _ = PropertyTracker.logOnce(key: "flex-basis:\(expr)", message: "flex-basis: \(expr) is not read — auto")
+            return nil
+        }
+        return .mixed(percent: CGFloat((one - zero) / 10), px: CGFloat(zero))
     }
 }

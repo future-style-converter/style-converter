@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frequently asked questions - Riverbend Tool Library</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: #2d2a32; background: #faf9fb; }
+  .hero { padding: 2rem 1.25rem; text-align: center; color: #fff; background: linear-gradient(135deg, #0f766e 0%, #155e75 100%); }
+  .hero img { width: 120px; height: auto; }
+  .hero h1 { margin: 0.75rem 0 0.25rem; font-size: 1.75rem; line-height: 1.2; }
+  .hero p { margin: 0; opacity: 0.85; }
+  .container { max-width: 42em; margin: 0 auto; padding: 1.5rem 1rem; }
+  .section-title { margin: 0 0 0.75rem; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #0f766e; }
+  .faq { margin-bottom: 1.75rem; }
+  .faq details { margin-bottom: 0.6rem; background: #fff; border: 1px solid #e6e2ea; border-radius: 10px; }
+  .faq details[open] { border-color: #0f766e; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12); }
+  .faq summary { padding: 0.8rem 1rem; font-weight: 600; cursor: pointer; }
+  .faq .answer { padding: 0 1rem 0.25rem; font-size: 0.95rem; color: #4b4653; }
+  .answer p { margin: 0 0 0.75rem; }
+  .answer ul { margin: 0 0 0.75rem; padding-left: 1.25rem; }
+  .contact { padding: 1.25rem; text-align: center; background: #ecfdf5; border-radius: 12px; }
+  .contact h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+  .contact p { margin: 0 0 1rem; font-size: 0.95rem; }
+  .button { display: inline-block; padding: 0.6rem 1.4rem; border-radius: 999px; background: #0f766e; color: #fff; font-weight: 600; text-decoration: none; }
+  .lang-note { margin: 1rem 0 0; font-size: 0.85rem; text-align: center; color: #736e7b; }
+  .answer a, .lang-note a { color: #0f766e; }
+  @media (max-width: 600px) {
+    .hero { padding: 1.5rem 1rem; }
+    .hero h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <img src="support/logo.png" alt="Riverbend Tool Library">
+    <h1>Questions and answers</h1>
+    <p>Everything new members usually ask us.</p>
+  </header>
+  <main class="container">
+    <section class="faq">
+      <h2 class="section-title">Membership</h2>
+      <details open>
+        <summary>Who can join the library?</summary>
+        <div class="answer">
+          <p>Anyone over 18 who lives or works in the district. Bring a photo ID and a recent letter with your address.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How much does it cost?</summary>
+        <div class="answer">
+          <p>The yearly fee is 30 euros, or whatever you can afford.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can my household share one card?</summary>
+        <div class="answer">
+          <p>Yes, up to four people at the same address.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="faq">
+      <h2 class="section-title">Borrowing</h2>
+      <details open>
+        <summary>How long can I keep a tool?</summary>
+        <div class="answer">
+          <p>One week for most items. You can renew <strong>twice</strong> if nobody is waiting:</p>
+          <ul>
+            <li>online from your <a href="#">account page</a>,</li>
+            <li>by phone during opening hours,</li>
+            <li>or in person at the desk.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>What happens if something breaks?</summary>
+        <div class="answer">
+          <p>Tell us. Normal wear is never charged.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Do you deliver larger machines?</summary>
+        <div class="answer">
+          <p>Not yet, but we lend a cargo trailer.</p>
+        </div>
+      </details>
+    </section>
+
+    <div class="contact">
+      <h2>Still stuck?</h2>
+      <p>A volunteer replies within two days.</p>
+      <a class="button" href="#">Write to us</a>
+    </div>
+    <p class="lang-note" lang="fr">Cette page existe aussi <a href="#">en fran&ccedil;ais</a>. Bienvenue &agrave; toutes et &agrave; tous&nbsp;!</p>
+  </main>
+</body>
+</html>

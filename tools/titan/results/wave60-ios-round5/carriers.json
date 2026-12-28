@@ -1,0 +1,126 @@
+{
+ "T1-bigger-member": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T2-break-anywhere": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T3-ellipsis-and-clamp": {
+  "web": [],
+  "ios": [
+   "css-overflow/line-clamp/block-ellipsis-004",
+   "css-overflow/line-clamp/block-ellipsis-005",
+   "css-overflow/line-clamp/block-ellipsis-006"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "T4-line-ending-in-a-box": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T5-clearfix-and-hidden-boxes": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T6-active-tab": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T7-columns-and-close-lines": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T8-right-to-left-line": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T9-controls-and-chips-on-the-line": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T10-size-of-a-control": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T11-stretch-in-a-box-with-a-height": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T12-shares-of-a-hugging-row": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T13-resolved-once": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T14-heading-that-is-a-row": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T15-clamp-as-a-font-size": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T16-flow-named-margins-and-corners": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T17-title-in-a-hugging-table": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T18-floats-in-a-line": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T19-letters-of-the-next-family": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "T20-shares-of-a-font-size-in-a-cell": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

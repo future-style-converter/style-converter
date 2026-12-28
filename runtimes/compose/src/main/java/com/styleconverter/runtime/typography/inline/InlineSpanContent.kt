@@ -72,15 +72,18 @@ object InlineSpanContent {
             append(base)
             for (span in spans) {
                 // Guard impossible ranges defensively (the fold only
-                // emits 0 ≤ start ≤ end ≤ original.length).
-                if (span.start < 0 || span.end > original.length || span.start > span.end) continue
+                // emits 0 ≤ start ≤ end ≤ original.length; a leaf's may name the
+                // line feed that FoldLine.closed took from the end).
+                if (span.start < 0 || span.start > original.length || span.start > span.end) continue
                 val start = map[span.start]
-                val end = map[span.end]
+                val end = map[minOf(span.end, original.length)]
                 // A range fully consumed by the surgery (all its chars
                 // deleted) styles nothing — skip the empty overlay.
                 if (start >= end) continue
                 addStyle(spanStyle(span.style, paragraphFontSizePx, ascentEm), start, end)
             }
+            // Wave 60: `background-clip: text`.
+            LetterGradient.overlay(this, base.text, spans, paragraphFontSizePx) { map[minOf(it, original.length)] }
         }
     }
 
@@ -140,17 +143,22 @@ object InlineSpanContent {
         // painter, with their colour, inset and box (wave 57, lane L3 —
         // MemberDecorationLines, InlineRunFold.Outcome.Folded.lines).
         return SpanStyle(
-            // The member's own `color`, or unspecified = inherit.
-            color = style.ink?.let { Color(it.r, it.g, it.b, it.a) } ?: Color.Unspecified,
+            // The member's own `color`, or unspecified = inherit. Under a gradient the ink is opaque: a brush takes
+            // the alpha of the colour below it.
+            color = if (style.letters != null) Color.Black else style.ink?.let { Color(it.r, it.g, it.b, it.a) } ?: Color.Unspecified,
             // TextUnit.Unspecified inherits the paragraph size.
             fontSize = sizePx?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
             fontWeight = style.fontWeight?.let { FontWeight(it) },
             fontStyle = if (style.italic) FontStyle.Italic else null,
             // Wave 59: a `<code>` leaves the paragraph's face for the monospaced one.
-            fontFamily = if (style.mono) CssFontFamilyResolver.resolveEntry("monospace") else null,
+            fontFamily = if (style.mono) CssFontFamilyResolver.resolveEntry("monospace")
+                // Wave 60: the member's own family, resolved like a paragraph's.
+                else style.own.family?.let { CssFontFamilyResolver.resolve(it.data) },
+            letterSpacing = style.own.trackingPx(paragraphFontSizePx)?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
             // Wave 48 (lane W4): null for every shift-less span keeps the
             // pre-wave-48 SpanStyle byte-identical.
             baselineShift = baselineShift,
+            fontFeatureSettings = style.own.features,
             // Wave 50 (lane B9): a glyph-less member's own background band,
             // and since wave 56 (lane L19) a flat glyph-bearing member's
             // (css-backgrounds-3 §2.1) — Unspecified, hence byte-identical,

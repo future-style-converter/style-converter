@@ -34,6 +34,8 @@ data class ColorConfig(
     val backgroundImages: List<BackgroundImageConfig> = emptyList(),
     /** Background position configuration */
     val backgroundPosition: BackgroundPositionConfig = BackgroundPositionConfig(),
+    /** Wave 60: one place per image layer where the list has several (css-backgrounds-3 §2.1); the field above is then the first. */
+    val backgroundPositions: List<BackgroundPositionConfig> = emptyList(),
     /** Background size configuration */
     val backgroundSize: BackgroundSizeConfig = BackgroundSizeConfig.Auto,
     /** Background repeat configuration */
@@ -96,12 +98,18 @@ data class ColorConfig(
      * (border-box sizing) so the paint pass can't discover them on its own.
      */
     val backgroundClipInsets: BackgroundClipInsets? = null,
+    /** Round 9: `background-clip` with different boxes for the layers (css-backgrounds-3 §2.7): the cut of each image; empty when all have one. */
+    val layerClipInsets: List<BackgroundClipInsets> = emptyList(),
     /**
      * The boxes `background-origin` can name, for sizing and placing image
      * layers (css-backgrounds-3 §2.5). Null = no image layer.
      */
     val backgroundOrigin: BackgroundOriginBoxes? = null,
 ) {
+    /** The place of image layer [index]; a shorter list starts again (css-backgrounds-3 §2.1). */
+    fun positionAt(index: Int): BackgroundPositionConfig =
+        ColorApplier.layerValue(backgroundPositions, index) ?: backgroundPosition
+
     /** Returns true if any color-related property is set */
     val hasColor: Boolean get() = backgroundColor != null || opacity != null || backgroundImages.isNotEmpty() ||
         backgroundPosition.hasPosition || backgroundSize != BackgroundSizeConfig.Auto ||

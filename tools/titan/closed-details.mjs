@@ -10,8 +10,8 @@
 // "Details" when it has none. The browser's sheet makes that summary a list
 // item with `list-style: disclosure-closed inside`.
 //
-// An open one is left alone: its content is already right on the natives, and
-// web would need the `open` attribute on the wire. No scored page has one.
+// An open one is left alone: its content is right on the natives, and web opens
+// a <details> that has more than its summary (OpenDetails.ts, wave 60).
 //
 // It runs after the live-page passes, which find components by their path.
 
@@ -19,9 +19,10 @@
  *  because buildNode puts a COPY (`{ id, ...cmp }`) of every nested component in
  *  the tree: a spread takes the mark along, and JSON leaves it out. */
 const CLOSED = Symbol('closed <details>');
+const OPEN = Symbol('open <details>');
 
 export function noteDetails(cmp, tag, attrs) {
-  if (tag === 'details' && !(attrs && 'open' in attrs)) cmp[CLOSED] = true;
+  if (tag === 'details') cmp[attrs && 'open' in attrs ? OPEN : CLOSED] = true;
 }
 
 /** The browser's own declarations for the summary; the author's stay. */
@@ -38,15 +39,27 @@ function stampNoTriangle(summary) {
   summary._lossyReasons = [...new Set([...(summary._lossyReasons ?? []), 'marker-not-baked'])];
 }
 
+function markSummary(summary, sheet) {
+  const own = summary.properties ?? {};
+  summary.properties = { ...own };
+  for (const [name, value] of Object.entries(sheet)) {
+    if (!(name in own) && !(name !== 'display' && 'list-style' in own)) summary.properties[name] = value;
+  }
+}
+
+/** wave 60: the summary of an open one has its triangle too, pointing down; everything else stays. */
+function openOne(cmp, baked) {
+  const summary = Object.values(cmp.children ?? {}).find((c) => c._tag === 'summary');
+  if (!summary || baked || isBaked(summary) || cmp.properties?.display === 'contents') return;
+  markSummary(summary, { ...SUMMARY, 'list-style-type': 'disclosure-open' });
+}
+
 function closeOne(id, cmp, baked) {
   const first = Object.entries(cmp.children ?? {}).find(([, c]) => c._tag === 'summary');
   const [key, summary] = first ?? [`${id}__0`, { id: `${id}__0`, _tag: 'summary', properties: {}, _text: 'Details' }];
-  const own = summary.properties ?? {};
-  summary.properties = { ...own };
+  summary.properties = { ...summary.properties };
   if (first && (baked || isBaked(summary))) stampNoTriangle(summary);
-  else for (const [name, value] of Object.entries(SUMMARY)) {
-    if (!(name in own) && !(name !== 'display' && 'list-style' in own)) summary.properties[name] = value;
-  }
+  else markSummary(summary, SUMMARY);
   cmp.children = { [key]: summary };
   // Its own text and the order of its pieces are hidden with the rest.
   for (const k of ['_text', '_runs', '_textStyles']) delete cmp[k];
@@ -60,6 +73,7 @@ export function closeDetails(components, baked = false) {
     if (!cmp || typeof cmp !== 'object') continue;
     const inBake = baked || isBaked(cmp);
     if (cmp[CLOSED]) { closeOne(id, cmp, inBake); n += 1; }
+    if (cmp[OPEN]) openOne(cmp, inBake);
     n += closeDetails(cmp.children, inBake);
   }
   return n;

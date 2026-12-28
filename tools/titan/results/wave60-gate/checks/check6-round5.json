@@ -1,0 +1,142 @@
+{
+ "verdicts": [
+  {
+   "what": "Object 1: round five of the phones makes nothing worse on pages that were drawn before (check 5's 21 pages, same documents, code db412c6c2 against campaign/wave60 7ce33ee08)",
+   "verdict": "HOLDS",
+   "evidence": "Docs folder: <scratch>/w60/check-6/irmix/per-test-ir (check 5's own documents). Row by row against Chrome: no row worse on either phone, 26 rows changed and all moved towards Chrome (<scratch>/w60/check-6/reg.txt, <scratch>/w60/check-6/regsheets/)."
+  },
+  {
+   "what": "Object 1: no crash, no endless layout, no timeout",
+   "verdict": "HOLDS",
+   "evidence": "41 documents drawn on both phones with the joined code (34 in round one, 7 in round two; 13 of them also on the code before round five): all drawn, Android 0.9 to 2.2 s a page, a 13418px page in 2.0 s (mac1.log, droid1.log, mac2.log, droid2.log in <scratch>/w60/check-6/)."
+  },
+  {
+   "what": "Object 1: stale remembered sizes (Android U1 IntrinsicMemo, iPhone T13 ResolvedOnce)",
+   "verdict": "NOT-CHECKED",
+   "evidence": "No wrong picture seen: the U1 rows (p6-c rows 0 to 9: nested flex, grid, tables, inline rows) are the same before and after. But a capture draws each page once, so a box whose text, width, colour scheme or font changes LATER was never exercised on a device. By reading: T13's key (id, properties, children count, inherited, variables, width, viewport, dark, tag) leaves out the children's content although UAHeadingFoldGate reads the children; U1's key is the identity of the first child measurable plus question and size, valid for one layout pass. Both look safe for a page drawn once; a live app that edits text is untested."
+  },
+  {
+   "what": "Object 1: round five regressions on new pages (my p6 pages, 166 rows, before and after on both phones)",
+   "verdict": "DEFECT",
+   "evidence": "Docs folder: <scratch>/w60/check-6/irnew. iPhone: one row worse (a text field with a size attribute and a CSS width, mustFix 1). Android: two rows changed from one wrong picture to another (flex item broken in the middle of a word, mustFix 7; styled button 6px lower than its plain neighbour, shouldKnow). All other changed rows are nearer to Chrome. Sheets: <scratch>/w60/check-6/regsheets/ios-new-*.png, droid-new-*.png."
+  },
+  {
+   "what": "Object 1: the two phones give the same answer to the same rule (SHARED-6)",
+   "verdict": "DEFECT",
+   "evidence": "Different answers seen: overflow-wrap:break-word and the smallest width of a flex item (iPhone keeps the word, Android breaks it); line-height:0 (Android right, iPhone gives a 16px line); a table row that carries cursor or a counter (Android's plain-row rule accepts it, the iPhone's twin does not: TableSpanGrid.kt:81 against TableSpanGrid.swift:76; both still lose the cells); CSS width of plain fields (Android honours, iPhone ignores); centring under min-height (Android right, iPhone not)."
+  },
+  {
+   "what": "Object 2: page reader round four on broken HTML",
+   "verdict": "DEFECT",
+   "evidence": "Right: unclosed p, li, dt, dd, td, tr, th, missing tbody, nested tables not closed, stray closing tags of div, span, b, td, li, h2, a, form, attributes without spaces, upper case tags and attributes, entities in text and attributes, conditional comments, headings and blocks that close a paragraph (<scratch>/w60/check-6/wsheets/h7-soup-*.png: Chrome | web | iPhone | Android). Wrong: a stray </p> ends the page (mustFix 3); smaller ones in shouldKnow."
+  },
+  {
+   "what": "Object 2: several style sheets, media queries, @import, layers, long pages",
+   "verdict": "HOLDS",
+   "evidence": "h6-sheets (three linked sheets, media queries by width and print, @import with a media list, a late sheet in the body, layers): web equals Chrome, score 1. h6-long (13418px): score 1, whole page on all three. Phones draw h6-sheets 1424px high against 1473 (not analysed). Run: <scratch>/w60/check-6/runs/k6a."
+  },
+  {
+   "what": "Object 2: html and body rules",
+   "verdict": "DEFECT",
+   "evidence": "html{font-size:62.5%}, html{font-size:10px} and :root{font-size:20px} are ignored for rem on web and both phones (mustFix 6). body as a column of min-height:100vh with the footer at the bottom: Android right, iPhone leaves the footer under the content (mustFix 2), web run draws the page 876px high against 600."
+  },
+  {
+   "what": "Object 2: quirks mode and almost-standards mode",
+   "verdict": "DEFECT",
+   "evidence": "Not modelled (h6-quirks 0.566, h6-trans 0.548): see shouldKnow. Old pages only, so not in mustFix. <scratch>/w60/check-6/wsheets/h6-quirks-*.png."
+  },
+  {
+   "what": "Object 3: every property is registered",
+   "verdict": "HOLDS",
+   "evidence": "node tools/visual/coverage-audit.mjs in my copy: every IR property is registered on at least one platform (Android 575/575, iPhone 575/575, web 517/575, as before)."
+  },
+  {
+   "what": "Object 3: files above 300 lines that this wave created",
+   "verdict": "DEFECT",
+   "evidence": "Created by the wave and above 300 lines (not tests): page/UaBlockMargins.kt 690, page/StylePageCanvas.kt 441, Page/StylePageCanvas.swift 392, typography/inline/LineFold.swift 331, typography/inline/LinePieces.kt 303 (round five took it from 275 to 303). All files new in round five are 138 lines or less."
+  },
+  {
+   "what": "Object 3: dead code, test-only code reached by apps, rules that fire too widely",
+   "verdict": "NOT-CHECKED",
+   "evidence": "Sampled only (the difference is 283 files, +19711 lines). Seen: every new file of round five is referenced; the public page view turns the flag wptCaptureMode on (StylePageCanvas.swift:370, StylePageCanvas.kt:89), so the many new rules gated on that flag do reach apps that use the page view and do not reach apps that use the plain renderer: the name no longer says what it does. No full read for dead code."
+  }
+ ],
+ "mustFix": [
+  {
+   "platform": "iPhone",
+   "defect": "A plain text field, button, select or textarea ignores its CSS width (100%, 50%, 200px): it keeps the browser's default size. New in round five (T10): a size attribute now beats a CSS width, so a field of size=30 with width:80px grows from 153px to 220px and pushes its neighbours out. Android honours the width of fields and textareas (not of buttons and selects).",
+   "repro": "`<style>input{width:100%;box-sizing:border-box}</style><input type=\"text\" value=\"full\">` stays 153px wide (q6-a row 16; rows 15, 17, 19 to 23 too). Regression: `<style>input{width:80px}</style><input type=\"text\" size=\"30\" value=\"80px\"> after` (q6-a row 18; p6-b row 15 before/after).",
+   "where": "<repo>/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/UAWidgetsResolve.swift:225 (fieldWidth comes from the attributes only), UAWidgetsGeometry.swift:175, UAFieldSize.swift (T10)"
+  },
+  {
+   "platform": "iPhone",
+   "defect": "A flex or grid box with min-height (not height) does not use the height it gained: the content is not centred and a footer is not pushed to the bottom. With height the same box is right; Android is right in both.",
+   "repro": "`<div style=\"display:flex;align-items:center;justify-content:center;min-height:64px;background:#246;color:#fff\"><div>Centred</div></div>`: text at the top (q6-a rows 25, 27, 28, 29; h7-page: body{display:flex;flex-direction:column;min-height:100vh} with main{flex:1} leaves the footer in the middle).",
+   "where": "<repo>/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift:2894-2895 and 2945-2946 (alignContent and stretchesRows only when style.size.height != nil or fillsLine; min-height is not counted), and the flex twin of that test"
+  },
+  {
+   "platform": "reader (web, iPhone, Android)",
+   "defect": "A stray </p> ends the list of siblings: everything after it in the same parent is lost, at top level the rest of the page. The browser makes an empty paragraph and goes on. It arises whenever a paragraph holds a block (div, ul, table, h2), because the block closes the paragraph and the writer's own </p> is then stray. Same for a stray </body> in the middle.",
+   "repro": "`<p>Intro:<ul><li>item</li></ul></p><p>after</p>` loses \"after\" (q6-a row 51); `<p>a</p></p><div>b</div>` loses b. Page h7-p: 5 sections in Chrome, 1 drawn (<scratch>/w60/check-6/wsheets/h7-p-0.png).",
+   "where": "<repo>/tools/titan/extract-fixture.mjs, walkChildren near lines 1925-1935 (skipStrayEndTag: the end tags it does not ignore end the fragment; rule from wave 56)"
+  },
+  {
+   "platform": "iPhone and Android",
+   "defect": "A table row that carries cursor:pointer or counter-increment loses every cell after the first; the first cell takes the whole width. Rows that can be clicked are common.",
+   "repro": "`<style>table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:2px 4px}tr{cursor:pointer}</style><table><tr><td>first</td><td>x</td></tr><tr><td>second</td><td>y</td></tr></table>` (q6-a rows 7, 8; p6-c row 15).",
+   "where": "<repo>/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableSpanGrid.swift:76 (isPlainTrack refuses the row; no twin of Android's NO_PAINT); <repo>/runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableSpanGrid.kt:76-82 accepts it since U2 and the cells are still lost, so a second gate behind it (not traced)"
+  },
+  {
+   "platform": "iPhone",
+   "defect": "A table cell that holds a flex row makes the other cells of the row disappear (a picture and a name side by side in a cell, or two buttons in the last cell). Android is right.",
+   "repro": "`<table border=\"1\"><tr><td><div style=\"display:flex;gap:4px\"><span>one</span><span>two</span></div></td><td>second cell</td></tr></table>`: \"second cell\" is not drawn (q6-a rows 11, 12, 13; p6-c row 3).",
+   "where": "<repo>/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/ (TableSpanGrid.swift, TableCellExtents.swift); the exact line was not traced"
+  },
+  {
+   "platform": "web, iPhone, Android",
+   "defect": "rem always counts 16px: a font size on html or :root is ignored, so a page with html{font-size:62.5%} is drawn 1.6 times too large (600px high in Chrome, 939 web, 938 iPhone, 892 Android).",
+   "repro": "`<style>html{font-size:62.5%}body{font-size:1.4rem}</style><p>Body text of 14px</p>` is drawn at 22.4px (h7-rem; h7-rem10 with html{font-size:10px}; h7-rem20 with :root{font-size:20px} is drawn too small).",
+   "where": "<repo>/runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComputedLengths.swift:30 (rootPx = 16.0), <repo>/runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComputedLengths.kt:36 (ROOT_PX = 16f), plus the fixed `* 16` in DynamicValueResolver.swift:355/410 and others; the document carries no font size of the root, so the reader has to pass it (tools/titan/extract-fixture.mjs)"
+  },
+  {
+   "platform": "Android",
+   "defect": "Under overflow-wrap:break-word (or word-wrap:break-word inherited from body, which many sites set) a flex item is shrunk below its longest word: a short label beside a long text is broken in the middle of the word and drawn over the text. Before round five it was clipped on one line; U6 changed it to this. The iPhone keeps the word, as Chrome and SHARED-6 say.",
+   "repro": "`<div style=\"display:flex;gap:6px;overflow-wrap:break-word\"><div style=\"font-weight:bold\">Description:</div><div>The quick brown fox jumps over the lazy dog and runs far away from here. Short words in a row make a line.</div></div>` (q6-a row 41; p6-a row 14).",
+   "where": "<repo>/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/FlexFlowItem.kt and typography/wrapping/AnywhereLines.kt (U6)"
+  },
+  {
+   "platform": "Android",
+   "defect": "A picture with width and height attributes and a CSS width in per cent inside a flex row is drawn at many times its size and covers the row.",
+   "repro": "`<div style=\"display:flex;gap:6px;align-items:flex-start\"><img src=\"support/landscape.png\" width=\"300\" height=\"200\" alt=\"\" style=\"width:40%;height:auto\"><div>Short words in a row make a line.</div></div>` (q6-a row 43; without the attributes, row 42, it is right; p6-c row 27).",
+   "where": "<repo>/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/FlexFlowItem.kt (percentage width of a replaced item against its attribute size; not traced further)"
+  },
+  {
+   "platform": "Android",
+   "defect": "A float:left box with a ground does not shrink to its content: the ground runs across the whole line. A floated ::before with empty content and a size (a coloured square before a text) is not drawn at all.",
+   "repro": "`<div style=\"float:left;background:#eef\">Inbox</div>` (q6-a rows 36, 37); `<style>p::before{content:\"\";float:left;width:12px;height:12px;background:#06c;margin:2px 6px 0 0}</style><p>Text with a blue square floated</p>` (rows 34, 35).",
+   "where": "<repo>/runtimes/compose/src/main/java/com/styleconverter/runtime/page/ and layout/ float path of this wave (not traced to a line)"
+  },
+  {
+   "platform": "Android",
+   "defect": "In a column flex box a field and a select are not stretched to the width of the box, and in a row of fixed height a field is not stretched in height; a button with display:block;width:100% stays as wide as its text (on the iPhone too).",
+   "repro": "`<div style=\"display:flex;flex-direction:column;gap:2px\"><input type=\"text\" value=\"stretched\"><select><option>stretched select</option></select></div>` (q6-a rows 45, 46, 19).",
+   "where": "<repo>/runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/FlexFlowItem.kt (stretch of native controls), widgets/ sizes of controls"
+  }
+ ],
+ "shouldKnow": [
+  "How it was checked: 34 pages in round one (13 mine: 6 reader pages h6-*, 3 row pages p6-a/b/c with 166 rows, 4 long ordinary pages s6-*; plus check 5's 21 pages for the before/after), 7 pages in round two (q6-a with 52 rows, h7-*). Chrome drew every page as its own reference. Phones before round five = code db412c6c2, after = campaign/wave60 7ce33ee08. Docs folders: <scratch>/w60/check-6/irnew (my pages, reader of campaign/wave60), <scratch>/w60/check-6/irmix/per-test-ir (check 5's old documents for its pages), <scratch>/w60/check-6/ir2/per-test-ir (round two).",
+  "Queue: six entries used, the allowed maximum (web run k6a; iPhone; Android; iPhone on the old code; Android on the old code; one last entry with web k7a and both phones). Nothing visible was opened. No device pool, no simulator.",
+  "Where things are, all under <scratch>/w60/check-6/: pages in pages and pages2; four-way sheets (Chrome | web | iPhone | Android) in sheets, sheets2 (q6-a) and wsheets; before/after sheets in regsheets; pictures in mac0, mac1, mac2, droid0, droid1, droid2; web runs moved out of the tree to runs/k6a and runs/k7a; this result in <scratch>/w60/check-6/result.json.",
+  "Left behind in my copy <scratch>/w60/trees/check4: branch wave60/check4 at 7ce33ee08, clean; the ignored folders tools/wpt/css/ordinary-pages (round two pages), fixtures/wpt/ordinary-pages and tools/titan/wpt-buckets.json still hold my registration; tools/titan/runs is empty. In the lab folder: k6-tests.txt, k6-stems.txt, k7-tests.txt, k7-stems.txt. Nothing edited in the joined tree, nothing committed.",
+  "Web scores: h6-long 1, h6-sheets 1, p6-a/b/c and q6-a above 0.99; s6-cards 0.941, s6-form 0.950, s6-para 0.932, s6-table 0.912 fail although the pictures look like Chrome's apart from lines one pixel off (cause not analysed: on long pages small shifts add up); r5-drop fell from 0.9231 to 0.9023 with the new reader (not analysed); f6-a 0.979 to 0.993, r6-sc 0.969 to 0.992.",
+  "Reader, smaller faults (web and phones): text straight after a select in the body goes to its own line (closed or unclosed options alike); `<!-->` and `--!>` do not end a comment as the browser does (letters after them are lost); property names and values in upper case inside a style attribute are ignored (STYLE='COLOR:#c0c;Text-Decoration:None'); `</br>` is not a line break; wrongly nested inline tags (`<b>bold <i>both</b> italic</i>`, `<span/>` then `<b>..</span>..</b>`) lose the style of the tail, and such a paragraph also loses its line breaks and the text after; text put directly in a table is not moved before it; textarea text still loses its tags (already in check 5).",
+  "Reader log on the soup pages: `post-load: bailed - element-mapping-mismatch (static 59 vs browser 154)`: on broken HTML the static tree and the browser's tree differ, so what the page reader takes from the loaded page is dropped for the whole page.",
+  "Quirks mode (no doctype) is not modelled: table text takes the parent's colour instead of the body's, class names are not matched without regard to case, lengths without unit (width:120) and colours without # are refused, `border:1 solid` is drawn thick, s and strike split the line, the page ends 4px lower. Almost-standards (HTML 4.01 Transitional): pictures in table cells keep the gap under them. Old pages only.",
+  "Both phones, not from round five: in h7-soup, after a script, noscript and template the next paragraph stands about 55px lower than in Chrome and on the web (hidden noscript/template between two paragraphs); `display:-webkit-box;-webkit-box-orient:vertical` without clamp draws its block children in a row (all three); a container of two columns with three paragraphs puts them p1, p3 | p2 (family already known); display:table with table-cell and vertical-align:middle and a height: iPhone text at the top, Android text missing; a table-cell alone with a height: both at the top.",
+  "iPhone, not from round five: a link bar in a nav (links with position:relative, one with an absolute ::after) stacks the links as blocks (family already in check 4, still there; plain relative links are right); a span raised with position:relative;top:-3px is not raised; line-height:0 text gets a 16px line; a clamped paragraph (two lines) that holds a link in a card loses the link's word and draws only its underline (s6-cards, before round five it was cut earlier; both wrong); hyphens:auto hyphenates where Chrome does not; a styled select loses its arrow; a field of 20px beside a number field becomes wide.",
+  "Android, not from round five: the counter of `td:first-child::before{content:counter()}` is drawn outside the cell; table-layout:fixed without a width is laid out across the whole width with equal columns; col widths are off; an inline-grid chip is stacked; a select with flex:1 does not grow; rows of a form with a check box and a tag are 47px high against 44.5 (s6-form 1928px against 1832); in a card the first line of a clamped paragraph runs past the right edge (s6-cards). Round five, changed from wrong to wrong: `button{font-family:inherit;color:#c00}` now has the right letters but stands 6px lower than a plain button beside it (p6-c row 30).",
+  "Round five gains seen: iPhone fields with flex:1 now grow (s6-form), Android clamped card text no longer overlaps, check 5's float pages 26 rows nearer to Chrome, s5-float60 on Android 3.06 s to 1.81 s.",
+  "T13 on the iPhone is used only under the flag wptCaptureMode and when the box has no transition, selectors or media; the flag is set by the public page view, so apps that use the page view get the kept results. Nobody has drawn a page twice with changed text on a device; that test is the missing proof for U1 and T13.",
+  "Comment in <repo>/runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/UAFieldSize.swift names the twin `widgets/UAFieldSize.kt`; that file does not exist (Android has FieldLetters.kt)."
+ ]
+}

@@ -75,8 +75,8 @@ final class TextAmongBlocksTests: XCTestCase {
         let kept = try runs(c)
         XCTAssertEqual(kept.before.count, 2)
         XCTAssertEqual(kept.trailing.count, 1)
-        // Its em margins are outside the plan: it stacks them as before.
-        XCTAssertNil(plan(c))
+        // Its em margins are known since wave 60, and every one of them stays.
+        XCTAssertEqual(plan(c)?.overrides, [.init(top: 16, bottom: 16), .init(top: 16, bottom: 16)])
     }
 
     /// css-lists/counter-reset-reversed-nested: `ol > [li, li > "Two" + ol, li]`,
@@ -109,7 +109,8 @@ final class TextAmongBlocksTests: XCTestCase {
         XCTAssertFalse(try bails(nested))
         // Past the text the margin leaves the item, which the pairwise fold cannot express.
         XCTAssertTrue(try bails(doc("MarginBottom", textFirst: true)))
-        XCTAssertTrue(try bails(doc("MarginTop", textFirst: false)))
+        // Not at the top: the item's `::before` ("2. ") is a line above the inner list (PseudoChild, wave 60).
+        XCTAssertFalse(try bails(doc("MarginTop", textFirst: false)))
         // Against the text it stays inside: a line box is in the way (CSS 2.1 8.3.1).
         XCTAssertFalse(try bails(doc("MarginTop", textFirst: true)))
         XCTAssertFalse(try bails(doc("MarginBottom", textFirst: false)))

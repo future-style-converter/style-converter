@@ -76,6 +76,7 @@ import {
 import { resolveCanvasTableBody } from './CanvasTableBody';
 // wave-56 lane L6 (U1): the body's declared width sizes the same flow wrapper.
 import { resolveCanvasBodyWidth } from './CanvasBodyWidth';
+import { bodyPaddingPx, withCanvasOwnedBodyPadding } from './CanvasOwnedBodyPadding';
 import { composeTree } from '../sdui/Composer';
 // wave-54 lane L6 (RS): the WWS predicate lifted out of renderChildSeparator,
 // handed to the root walk below so roots are spaced by the child-level rule.
@@ -533,10 +534,7 @@ export function resolveCanvasPadding(doc: IRDocument): CanvasPadding {
   const leafPx = (name: string): number | null => {
     const prop = (bodyRoot.properties as Array<{ type: string; data?: unknown }>)
       .find((pr) => pr.type === name);
-    const d = prop?.data as { px?: unknown; original?: { px?: unknown } } | undefined;
-    if (typeof d?.px === 'number') return d.px;
-    if (typeof d?.original?.px === 'number') return d.original.px;
-    return null;                                     // unresolved (em/%/calc)
+    return bodyPaddingPx(prop?.data);                // null: unresolved (em/%/calc)
   };
   for (const [side, key] of sides) {
     const raw = styles[key];
@@ -888,7 +886,7 @@ function ComposedTestCanvas({ testKey, doc, index }: ComposedTestCanvasProps) {
   // those layers stripped from the body-root node (the SAME array when null).
   const rootImagePlan = React.useMemo(() => resolveCanvasRootBackground(doc), [doc]);
   const canvasRoots = React.useMemo(
-    () => withCanvasOwnedRootBackground(roots, rootImagePlan), [roots, rootImagePlan]);
+    () => withCanvasOwnedBodyPadding(withCanvasOwnedRootBackground(roots, rootImagePlan)), [roots, rootImagePlan]);
   const flowRoots = React.useMemo(
     () => withCanvasOwnedBodyMargin(canvasRoots, canvasMargin), [canvasRoots, canvasMargin]);
   // wave-37 W6: the PRINCIPAL WRITING MODE (css-writing-modes-4 §8). Pure per

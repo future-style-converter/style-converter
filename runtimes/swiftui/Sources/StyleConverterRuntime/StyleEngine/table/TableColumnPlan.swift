@@ -34,12 +34,34 @@ enum TableColumnPlan {
         let bands = grid.resolved ? 0 : ownBands(style)
         let room = block - margins(properties) - bands - gaps
         let declared = tableWidth(grid, properties, block: block, bands: bands).map { $0 - gaps }
-        let columns = TableFittedColumns.columns(grid, cells: cells, spacing: spacing)
+        if TableTrackSizes.isFixed(properties), let declared {
+            let widths = TableTrackSizes.fixedWidths(grid, cells: cells, width: declared, spacing: spacing)
+            return (grid.with(widths: widths, wants: cells, spacing: spacing), widths)
+        }
+        let columns = TableTrackSizes.widened(TableFittedColumns.columns(grid, cells: cells, spacing: spacing), by: grid.bands)
         let asked = columns.reduce(0) { $0 + max($1.least, $1.line) }
-        guard asked > room || declared != nil || columns.contains(where: { $0.percent != nil }) else { return nil }
+        guard asked > room || declared != nil || columns.contains(where: { $0.percent != nil })
+                || grid.bands.columns.contains(where: { band in band.box.properties.contains { $0.type == "Width" } })
+                || grid.cells.contains(where: { bounds($0.component) })
+                || alignsText(grid, properties) else { return nil }
         // A text must not break because of the last bit of its own width.
         let widths = TableFittedColumns.widths(columns, room: room, width: declared).map { ($0 * 64).rounded(.up) / 64 }
         return (grid.with(widths: widths, wants: cells, spacing: spacing), widths)
+    }
+
+    /// Wave 60 (table-cell-text-align): a line is as wide as its cell (css-text-3 §7.1),
+    /// so a text that does not stand at the start needs the width of the column.
+    private static func alignsText(_ grid: TableSpanGrid.Grid, _ properties: [IRProperty]) -> Bool {
+        func moves(_ list: [IRProperty]) -> Bool {
+            guard let align = list.last(where: { $0.type == "TextAlign" }) else { return false }
+            return ["CENTER", "RIGHT", "END"].contains(ValueExtractors.normalize(ValueExtractors.extractKeyword(align.data)))
+        }
+        return grid.cols > 1 && (moves(properties) || grid.cells.contains { moves($0.component.properties) })
+    }
+
+    /// Has the cell a least or a largest width? Its column is then not as wide as its text asks.
+    private static func bounds(_ cell: IRComponent) -> Bool {
+        cell.properties.contains { ["MinWidth", "MaxWidth"].contains($0.type) && ValueExtractors.extractPx($0.data) != nil }
     }
 
     /// The declared width of the table's content box; a `<table>` counts its border and padding in.
@@ -89,9 +111,8 @@ extension TableSpanGrid.Grid {
             return TableSpanGrid.Cell(component: box, row: cell.row, col: cell.col, rowSpan: cell.rowSpan,
                                       colSpan: cell.colSpan, fixedWidth: true)
         }
-        var grid = TableSpanGrid.Grid(cells: sized, rows: rows, cols: cols, tableWidth: tableWidth, bands: bands)
-        grid.fills = fills
-        grid.resolved = resolved
+        var grid = self
+        grid.cells = sized
         return grid
     }
 }

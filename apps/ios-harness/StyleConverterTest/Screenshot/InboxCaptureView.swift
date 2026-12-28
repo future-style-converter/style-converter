@@ -21,7 +21,7 @@ import SwiftUI
 // IRDocument decode comes from the runtime package — same type the bundled
 // ContentView.loadDocument decodes, so the inbox path and the bundled path
 // share one decoder contract.
-import StyleConverterRuntime
+@_spi(Capture) import StyleConverterRuntime
 
 struct InboxCaptureView: View {
     // Lightweight on-screen status so a human watching the simulator (and
@@ -89,11 +89,14 @@ struct InboxCaptureView: View {
         // SAME decoder as ContentView.loadDocument — the inbox render must
         // go through the identical IR decode so WPT captures are comparable
         // with the bundled captures.
-        guard let document = try? JSONDecoder().decode(IRDocument.self, from: data) else {
+        // An app's page is parsed by the same call (StylePageDocument).
+        let assets = StylePageAssets(fonts: ScreenshotManager.fontsDirectory, images: ScreenshotManager.imagesDirectory)
+        guard let page = try? StylePageDocument.parse(data, assets: assets) else {
             FileHandle.standardError.write(Data(
                 "[TITAN] IR decode failed for \(url.lastPathComponent)\n".utf8))
             return
         }
+        let document = page.ir
         // wave-35 lane B2 — register this document's `@font-face` files BEFORE
         // any capture. Ordering is load-bearing: CoreText must know the face
         // before Text measures, so a registration after the render would
@@ -102,22 +105,18 @@ struct InboxCaptureView: View {
         // clears): this view renders many documents in one process and a
         // leftover face from the previous one would shadow this one's
         // same-named family.
-        let faceCount = DocumentFontRegistry.shared.register(
-            document.fontFaces, baseDirectory: ScreenshotManager.fontsDirectory)
+        // wave-39 lane A2 — the same call points the replaced-element image
+        // registry at this run's sandbox and drops the previous document's decode
+        // cache, for the same reason, though the failure it guards against is
+        // subtler: rasters are cached by the wire `src`, so a document reusing a
+        // path the PREVIOUS document delivered would paint the old picture even
+        // though its own delivery failed.
+        page.installAssets()
         if let faces = document.fontFaces, !faces.isEmpty {
             let rep = DocumentFontRegistry.shared.lastReport
-            print("[TITAN] @font-face: declared=\(rep.declared) registered=\(faceCount)" +
+            print("[TITAN] @font-face: declared=\(rep.declared) registered=\(rep.registered)" +
                   (rep.declined.isEmpty ? "" : " DECLINED=\(rep.declined.joined(separator: ","))"))
         }
-        // wave-39 lane A2 — point the replaced-element image registry at this
-        // run's sandbox and drop the previous document's decode cache. Called
-        // UNCONDITIONALLY for DocumentFontRegistry's reason, though the failure
-        // it guards against is subtler: rasters are cached by the wire `src`,
-        // so a document reusing a path the PREVIOUS document delivered would
-        // paint the old picture even though its own delivery failed. Cheap (a
-        // dictionary clear) and it makes the "no images this run" state
-        // explicit rather than inherited.
-        DocumentImageRegistry.shared.configure(baseDirectory: ScreenshotManager.imagesDirectory)
         // TITAN WPT Round 3: composed sub-flag (titanComposed) switches this
         // per-fixture render between the two capture footings. Both consume
         // the IDENTICAL decoded IRDocument; only the capture GEOMETRY differs.

@@ -1,0 +1,80 @@
+{
+ "_note": "U1 to U4 draw every composed document through moved code; 0 of 1435 pictures changed. U5 rewrites the body component of the documents listed in U5_path_touched (their paddings are 0, or left only); 0 pictures changed.",
+ "U1-page-inline-flow": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-page-resolvers": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-page-canvas": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-page-geometry": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-body-box-once": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5_path_touched": {
+  "ios": [
+   "wpt__css-break__block-max-height-001",
+   "wpt__css-break__block-max-height-001b",
+   "wpt__css-break__block-max-height-002",
+   "wpt__css-break__block-max-height-002b",
+   "wpt__css-break__block-max-height-003",
+   "wpt__css-break__block-max-height-003b",
+   "wpt__css-break__block-min-height-001",
+   "wpt__css-break__block-min-height-001b",
+   "wpt__css-cascade__initial-background-color",
+   "wpt__css-display__display-flow-root-001",
+   "wpt__css-display__display-flow-root-list-item-001",
+   "wpt__css-lists__content-property__marker-text-matches-armenian",
+   "wpt__css-lists__content-property__marker-text-matches-circle",
+   "wpt__css-lists__content-property__marker-text-matches-decimal-leading-zero",
+   "wpt__css-lists__content-property__marker-text-matches-decimal",
+   "wpt__css-lists__content-property__marker-text-matches-disc",
+   "wpt__css-lists__content-property__marker-text-matches-georgian",
+   "wpt__css-lists__content-property__marker-text-matches-lower-greek",
+   "wpt__css-lists__content-property__marker-text-matches-lower-latin",
+   "wpt__css-lists__content-property__marker-text-matches-lower-roman",
+   "wpt__css-lists__content-property__marker-text-matches-square",
+   "wpt__css-lists__content-property__marker-text-matches-upper-latin",
+   "wpt__css-lists__content-property__marker-text-matches-upper-roman",
+   "wpt__css-masking__clip-path__clip-path-circle-007",
+   "wpt__css-masking__clip-path__clip-path-circle-008",
+   "wpt__css-masking__clip-path__clip-path-circle-closest-corner",
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner",
+   "wpt__css-values__attr-color-invalid-cast",
+   "wpt__css-values__attr-color-valid",
+   "wpt__css-values__attr-in-max",
+   "wpt__css-values__attr-length-invalid-cast",
+   "wpt__css-values__attr-length-valid-zero-nofallback",
+   "wpt__css-values__attr-length-valid-zero",
+   "wpt__css-values__attr-length-valid",
+   "wpt__css-values__calc-invalid-range-clamping",
+   "wpt__css-writing-modes__img-intrinsic-size-contribution-001",
+   "wpt__css-writing-modes__img-intrinsic-size-contribution-002"
+  ]
+ },
+ "U5_ordinary_pages": [
+  "club-homepage-2008",
+  "encyclopedia-entry-infobox",
+  "restaurant-menu",
+  "signup-form"
+ ]
+}

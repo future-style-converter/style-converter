@@ -10,8 +10,9 @@
 import SwiftUI
 
 struct RubyLineLayout: Layout {
-    /// How many base / reading pairs lead the subviews.
-    let pairCount: Int
+    /// How many parts the reading of each pair has (RubyPairs.letters).
+    let parts: [Int]
+    var start = false, under = false
     /// The bases' and the readings' font sizes in CSS px.
     let basePx: CGFloat
     let readingPx: CGFloat
@@ -19,8 +20,8 @@ struct RubyLineLayout: Layout {
     /// One pair's two measured texts, and the column they share.
     private struct Column {
         let base: ViewDimensions
-        let reading: ViewDimensions
-        var width: CGFloat { max(base.width, reading.width) }
+        let readings: [ViewDimensions]
+        var width: CGFloat { max(base.width, readings.reduce(0) { $0 + $1.width }) }
     }
 
     /// The line's shared numbers, from one measuring pass.
@@ -39,13 +40,16 @@ struct RubyLineLayout: Layout {
 
     private func measure(_ subviews: Subviews) -> Frame {
         // Each text keeps its own width: a pair is an unbreakable box (css-ruby-1 §3.1).
-        let columns = (0..<pairCount).map { i in
-            Column(base: subviews[2 * i].dimensions(in: .unspecified),
-                   reading: subviews[2 * i + 1].dimensions(in: .unspecified))
+        var at = 0
+        let columns = parts.map { count -> Column in
+            defer { at += count + 1 }
+            let readings = (at + 1..<at + 1 + count).map { subviews[$0].dimensions(in: .unspecified) }
+            return Column(base: subviews[at].dimensions(in: .unspecified), readings: readings)
         }
         // The strut's baseline: every base shares the block's font and line height.
         let baseline = columns.map { $0.base[.firstTextBaseline] }.max() ?? 0
-        let above = baseline - RubyPairs.readingRise(basePx: basePx, readingPx: readingPx)
+        let above = under ? baseline + RubyPairs.readingDrop(basePx: basePx, readingPx: readingPx)
+            : baseline - RubyPairs.readingRise(basePx: basePx, readingPx: readingPx)
         let grow = max(0, RubyPairs.readingAscent(readingPx) - above)
         return Frame(columns: columns, baseline: baseline, readingBaseline: above, grow: grow)
     }
@@ -59,25 +63,36 @@ struct RubyLineLayout: Layout {
         let line = measure(subviews)
         let top = bounds.minY + line.grow
         var x = bounds.minX
+        var at = 0
         for (i, column) in line.columns.enumerated() {
             // Centred on whole pixels, like Blink's snapped inline boxes.
-            let baseInset = ((column.width - column.base.width) / 2).rounded(.down)
-            let readingInset = ((column.width - column.reading.width) / 2).rounded(.down)
+            let baseInset = start ? 0 : ((column.width - column.base.width) / 2).rounded(.down)
             let baseY = top + line.baseline - column.base[.firstTextBaseline]
-            let readingY = top + line.readingBaseline - column.reading[.firstTextBaseline]
-            subviews[2 * i].place(at: CGPoint(x: x + baseInset, y: baseY),
+            subviews[at].place(at: CGPoint(x: x + baseInset, y: baseY),
                                   anchor: .topLeading, proposal: .unspecified)
-            subviews[2 * i + 1].place(at: CGPoint(x: x + readingInset, y: readingY),
-                                      anchor: .topLeading, proposal: .unspecified)
+            let places = RubyPairs.places(column.readings.map(\.width), room: column.width, start: start)
+            for (k, reading) in column.readings.enumerated() {
+                let readingY = top + line.readingBaseline - reading[.firstTextBaseline]
+                subviews[at + 1 + k].place(at: CGPoint(x: x + places[k], y: readingY), anchor: .topLeading, proposal: .unspecified)
+            }
+            at += parts[i] + 1
             x += column.width
         }
         // The underline is one bar under the whole line of bases, at the place
         // and thickness every other underline has.
-        guard subviews.count > 2 * pairCount else { return }
+        guard subviews.count > at else { return }
         let thickness = DecorationLineRules.autoThickness(fontSizePx: basePx)
         let barTop = DecorationMetrics.top(kind: .underline, ascentPx: line.baseline, thickness: thickness)
-        subviews[2 * pairCount].place(
+        subviews[at].place(
             at: CGPoint(x: bounds.minX, y: top + barTop), anchor: .topLeading,
             proposal: ProposedViewSize(width: line.width, height: thickness.rounded(.down)))
+    }
+
+    /// The line stands on the baseline of its bases, not on that of a reading.
+    func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize,
+                           subviews: Subviews, cache: inout ()) -> CGFloat? {
+        guard guide == .firstTextBaseline || guide == .lastTextBaseline else { return nil }
+        let line = measure(subviews)
+        return bounds.minY + line.grow + line.baseline
     }
 }

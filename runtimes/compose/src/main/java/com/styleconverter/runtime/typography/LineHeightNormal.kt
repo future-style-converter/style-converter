@@ -156,4 +156,11 @@ object LineHeightNormal {
             hasDeclaredValue -> LineBoxSource.DECLARED
             else -> LineBoxSource.CALIBRATED
         }
+
+    /**
+     * Wave 60, round 5: `line-height: 0` is a line of no height whose letters stand out of it (CSS 2.1 §10.8.1).
+     * Compose draws nothing for 0sp; a hundredth takes the same path as any other height.
+     */
+    internal fun drawn(declared: androidx.compose.ui.unit.TextUnit, composed: Boolean): androidx.compose.ui.unit.TextUnit =
+        if (composed && declared.isSp && declared.value == 0f) androidx.compose.ui.unit.TextUnit(0.01f, androidx.compose.ui.unit.TextUnitType.Sp) else declared
 }

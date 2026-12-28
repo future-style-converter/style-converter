@@ -43,7 +43,7 @@ object DevolvedSelect {
         val options = select.children.orEmpty()
         // Groups and anything unknown keep their old rendering; so does a box already rewritten.
         if (options.isEmpty() || options.any { it._tag?.lowercase() != "option" || it.declares("Display") }) return select
-        if (select.properties.any { it.type in UNMODELLED }) {
+        if (hasOwnFontOrSize(select)) {
             PropertyTracker.markUnhandled("Appearance:none on a select with its own font or size")
             return select
         }
@@ -62,6 +62,8 @@ object DevolvedSelect {
             children = listOf(shown.copy(properties = shown.properties + BLOCK)),
         )
     }
+
+    internal fun hasOwnFontOrSize(select: IRComponent): Boolean = select.properties.any { it.type in UNMODELLED }
 
     /** HTML §4.10.7: with `multiple`, or a display size above 1, the element is a list box, which shows several rows. */
     internal fun isList(attrs: IRAttrs?): Boolean =

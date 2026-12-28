@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// tools/titan/meta-quoted-gt.mjs — make a quoted `>` inside a <meta> tag safe
-// for the extractor's tag scans.
+// tools/titan/meta-quoted-gt.mjs — make a quoted `>` inside a tag safe for the
+// extractor's tag scans (first <meta> only, since wave 60 every tag).
 //
 // THE DEFECT. In HTML a `>` between the quotes of an attribute value is plain
 // text; only a `>` outside quotes ends the tag (HTML §13.2.5.36/37, the quoted
@@ -11,22 +11,32 @@
 // was cut at `<color>` and the rest of the sentence became a text component
 // that pushed the tested box one paragraph down.
 //
-// THE FIX. Rewrite that `>` to `&gt;`. A character reference in an attribute
-// value decodes to the same character (§13.2.5.36), so this is the SAME
-// document. Only <meta> is touched: it paints nothing and nothing in the
-// extractor reads a `>` back out of it, whereas attributes such as `style` or
-// `srcdoc` are read raw and would show the reference instead of the character.
+// THE FIX. Rewrite that `>` to `&gt;`, and a `<` to `&lt;`. A character reference in an attribute value decodes to the
+// same character (§13.2.5.36), so this is the SAME document. Wave 60: in every tag, not in <meta> alone. The class names
+// of a utility sheet hold it (`class="[&>p]:mt-2"`), so does `title="a > b"`, and the element was cut in its own tag.
 
-// One whole <meta> tag, quotes honoured: quoted runs are consumed as units, so
-// the closing `>` of the match is the tag's real end.
-const META_TAG_RX = /<meta\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi;
-// One quoted attribute value inside such a tag.
-const QUOTED_RX = /"[^"]*"|'[^']*'/g;
+import { tagsOf } from './unshown-content.mjs';
 
-/** Return `html` with every `>` inside a quoted <meta> attribute value
- *  written as `&gt;`; a document without one comes back unchanged. */
-export function escapeQuotedGtInMeta(html) {
-  return html.replace(META_TAG_RX, (tag) =>
-    // Only the quoted values change; the tag's own closing `>` is kept.
-    tag.replace(QUOTED_RX, (value) => value.replace(/>/g, '&gt;')));
+// One quoted attribute value inside a tag.
+const QUOTED_RX = /=\s*(?:"[^"]*"|'[^']*')/g;
+
+/** `html` with every `>` and `<` inside a quoted attribute value written as a reference; without one it comes back
+ *  unchanged. The text of a <script> or <style> is no tag and stays. */
+export function escapeQuotedAngles(html) {
+  if (!/=\s*(?:"[^"<>]*[<>]|'[^'<>]*[<>])|<textarea[^>]*>[^<]*<(?!\/textarea)/i.test(html)) return html;
+  let out = '';
+  let at = 0;
+  let field = null;
+  for (const tag of tagsOf(html)) {
+    // Wave 60 (round 6): what stands in a <textarea> is text (§13.2.5.2), `<b>` too, but references count in it.
+    if (field && tag.end && tag.name === 'textarea') {
+      out += html.slice(at, field.after) + html.slice(field.after, tag.at).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      at = tag.at;
+    }
+    field = tag.name === 'textarea' && !tag.end ? tag : null;
+    if (tag.end || !/[<>]/.test(tag.source.slice(1, -1))) continue;
+    out += html.slice(at, tag.at) + tag.source.replace(QUOTED_RX, (value) => value.replace(/>/g, '&gt;').replace(/</g, '&lt;'));
+    at = tag.after;
+  }
+  return out + html.slice(at);
 }

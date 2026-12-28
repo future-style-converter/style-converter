@@ -98,6 +98,14 @@ test('what `all` overrides is no drop, an invalid `all` is one', () => {
   assert.deepEqual(blocks, [{ count: 0, generic: 0, drops: [['B', 'all: attr(x)']] }]);
 });
 
+test('a shorthand that resets an earlier longhand is no drop', () => {
+  const { blocks } = parseConvertLog([
+    "[CSS Parser] 'background-position' takes the earlier 'background-position' back to its initial value (css-cascade-5 §2.2)", // ShorthandReset.kt
+    '[CSS Parser] Parsed 1 properties (0 generic)',
+  ].join('\n'));
+  assert.deepEqual(blocks, [{ count: 1, generic: 0, drops: [] }]);
+});
+
 test('a value with line breaks is one entry and one row', () => {
   // Shaped like the one value the real log prints over several lines, the
   // background of css-images/cross-fade-target-alpha (read in full there, a drop here).

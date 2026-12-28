@@ -1,0 +1,88 @@
+{
+ "U1-shorthand-resets": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-2",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-3",
+   "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-4",
+   "wpt__css-images__css-image-fallbacks-and-annotations"
+  ]
+ },
+ "U3-circle-radius": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-images__gradient__gradient-single-stop-005"
+  ]
+ },
+ "U14-empty-element": {
+  "web": [],
+  "ios": [
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner"
+  ],
+  "android": [
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner"
+  ],
+  "wire": [
+   "wpt__css-flexbox__abspos__position-absolute-005",
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner",
+   "wpt__css-values__calc-in-media-queries-001",
+   "wpt__css-values__calc-in-media-queries-002"
+  ]
+ },
+ "U10-hr-line": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-pseudo__active-selection-057"
+  ]
+ },
+ "U16-first-letter": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-display__display-contents-first-letter-001",
+   "wpt__css-pseudo__first-letter-004",
+   "wpt__css-pseudo__first-letter-005",
+   "wpt__css-pseudo__first-letter-background-image",
+   "wpt__css-pseudo__first-letter-capitalize-supplementary-char",
+   "wpt__css-pseudo__first-letter-digraph",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-opacity-001",
+   "wpt__css-pseudo__first-letter-punctuation-and-space",
+   "wpt__css-pseudo__first-letter-skip-empty-span-nested",
+   "wpt__css-pseudo__first-letter-skip-empty-span",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-letter-with-before-after",
+   "wpt__css-pseudo__first-letter-with-quote",
+   "wpt__css-pseudo__first-letter-with-span"
+  ]
+ },
+ "U24-textarea-size": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-display__display-contents-suppression-dynamic-001"
+  ]
+ },
+ "order only": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": [
+   "wpt__css-display__display-contents-dynamic-fieldset-legend-001",
+   "wpt__css-display__display-first-line-002",
+   "wpt__css-view-transitions__dialog-in-top-layer-during-transition-old",
+   "wpt__selectors__invalidation__has-with-nth-child-sibling-remove",
+   "wpt__selectors__invalidation__nth-child-of-attr-largedom"
+  ]
+ }
+}

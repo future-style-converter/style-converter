@@ -10,5 +10,6 @@ export type FontSizeAdjustStyles = Pick<CSSProperties, 'fontSizeAdjust'>;
 
 export function applyFontSizeAdjust(config: FontSizeAdjustConfig): FontSizeAdjustStyles {
   if (config.value === undefined) return {};                        // unset -> empty
-  return { fontSizeAdjust: config.value } as FontSizeAdjustStyles;                 // single-key output
+  // As a string: React writes a bare number as a length ("0.7px"), and the browser refuses that.
+  return { fontSizeAdjust: String(config.value) } as FontSizeAdjustStyles;                 // single-key output
 }

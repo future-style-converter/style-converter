@@ -99,7 +99,7 @@ enum GridApplier {
                 // layout for true fr weighting.
                 _ = w
                 return GridItem(.flexible(), spacing: columnGap)
-            case .automatic, .percent:
+            case .automatic, .percent, .content:
                 // Both collapse to `.flexible()` for now — neither has
                 // a direct SwiftUI expression. TODO: percent needs parent
                 // GeometryReader to resolve; auto needs intrinsic sizing.

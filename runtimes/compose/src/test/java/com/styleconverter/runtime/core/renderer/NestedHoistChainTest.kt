@@ -53,13 +53,16 @@ class NestedHoistChainTest {
         assertNull(dark.plan)
     }
 
-    /** A nested paragraph DOES have a margin to let out: still refused. */
+    /** A nested paragraph DOES have a margin to let out: since wave 60 it is one set with the
+     *  paragraph above, and the nested box does not paint it a second time (BlockMarginRun). */
     @Test
-    fun `a nested margin still bails`() {
+    fun `a nested margin joins its neighbour`() {
         val r = ComponentRenderer.blockCollapsePlanFor(
             withNested("""{"id":"x","name":"x","properties":[],"text":"t","slot":{"parent":"n"},"meta":{"sourceTag":"p"}}"""), true)
-        assertNull(r.plan)
-        assertNotNull(r.fallbackReason)
+        val plan = requireNotNull(r.plan)
+        assertEquals(listOf(CollapsedMargin(0f, 0f), CollapsedMargin(16f, 0f, ownsBands = true)), plan.perChild)
+        assertEquals(16f, plan.hoistTopPx, 0f)
+        assertEquals(16f, plan.hoistBottomPx, 0f)
     }
 
     /**

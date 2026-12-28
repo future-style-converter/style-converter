@@ -17,6 +17,7 @@ enum TableRowStyles {
     /// Inherited text properties, and `vertical-align`, which HTML §15.3.8 makes a cell inherit.
     private static let text: Set<String> = [
         "Color", "FontFamily", "FontStyle", "FontWeight", "FontSize", "TextAlign", "TextTransform", "WhiteSpace", "VerticalAlign",
+        "LineHeight", "LetterSpacing",
     ]
     private static let paint = "BackgroundColor"
 

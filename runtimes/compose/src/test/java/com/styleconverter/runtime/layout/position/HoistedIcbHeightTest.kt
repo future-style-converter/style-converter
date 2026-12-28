@@ -52,6 +52,13 @@ class HoistedIcbHeightTest {
         assertEquals(328.0, px(out, "Width")!!, 0.0)
     }
 
+    @Test fun `a body padding does not narrow the box`() {
+        // Wave 60, page example a: the flow is 298 wide, the page 358.
+        val flow = captureRoot.copy(widthPx = 298f)
+        val out = stretched(CanvasRootHoist.hoistedContainingBlock(flow, 568f, 358f))
+        assertEquals(328.0, px(out, "Width")!!, 0.0)
+    }
+
     @Test fun `the height stays off the channel in-flow percentages read`() {
         // CSS 2.2 §10.5: only out-of-flow boxes may resolve against it.
         val cb = CanvasRootHoist.hoistedContainingBlock(captureRoot, 568f)
@@ -83,7 +90,7 @@ class HoistedIcbHeightTest {
         // The one line that delivers the canvas height; without it the tests
         // above stay green while the device draws the box at content height.
         val provides = overlayCode.indexOf("LocalContainingBlock provides " +
-            "hoistedContainingBlock(LocalContainingBlock.current, canvasHeight?.value)")
+            "hoistedContainingBlock(LocalContainingBlock.current, canvasHeight?.value, canvasWidth?.value)")
         assertTrue("Host no longer provides hoistedContainingBlock", provides >= 0)
         // …and it wraps the render call, so the hoisted box really reads it.
         assertTrue("provided after the render call", provides < overlayCode.indexOf(".RenderComponent("))

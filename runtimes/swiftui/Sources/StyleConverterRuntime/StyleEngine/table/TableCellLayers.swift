@@ -84,6 +84,13 @@ enum TableCellLayers {
         }
     }
 
+    /// Is it a `td` or `th` with a text and a height, and nothing that keeps the text at the top?
+    static func centresText(_ c: IRComponent) -> Bool {
+        guard ["td", "th"].contains(c.meta?.sourceTag?.lowercased() ?? ""), (c.text ?? "").contains(where: { !$0.isWhitespace }),
+              let px = ValueExtractors.extractPx(c.properties.last { $0.type == "Height" }?.data), px > 0 else { return false }
+        return share(c) > 0
+    }
+
     /// The px of the line below the cell.
     private static func bottomLine(_ c: IRComponent) -> Double {
         ValueExtractors.extractPx(c.properties.last(where: { $0.type == "BorderBottomWidth" })?.data).map(Double.init) ?? 0
@@ -92,7 +99,7 @@ enum TableCellLayers {
     /// The part of the free room above the content: `td` and `th` are centred by
     /// HTML's style sheet (§15.3.8), a CSS table cell stands on the baseline, which
     /// is the top here (cells of one row share their first line in this corpus).
-    private static func share(_ c: IRComponent) -> Double {
+    static func share(_ c: IRComponent) -> Double {
         let data = c.properties.last(where: { $0.type == "VerticalAlign" })?.data
         let word = ValueExtractors.normalize(data?["value"]?.stringValue ?? ValueExtractors.extractKeyword(data))
         switch word {

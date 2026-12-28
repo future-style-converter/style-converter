@@ -74,6 +74,16 @@ struct MarginConfig: Equatable {
 }
 
 // Horizontal-axis alignment triggered by `margin: auto`.
-enum HorizontalAutoAlignment { case none, center, pushLeft, pushRight }
+enum HorizontalAutoAlignment {
+    case none, center, pushLeft, pushRight
+    /// The same push for a frame that counts from the right (right-to-left text around the box).
+    var mirrored: HorizontalAutoAlignment {
+        switch self {
+        case .pushLeft: return .pushRight
+        case .pushRight: return .pushLeft
+        case .none, .center: return self
+        }
+    }
+}
 // Vertical-axis counterpart. `pushTop` means "pin content to top of frame".
 enum VerticalAutoAlignment   { case none, center, pushTop, pushBottom }

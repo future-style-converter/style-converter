@@ -36,10 +36,13 @@ internal object FlexAutoMargins {
 
     /**
      * The auto margins of [item] along one axis, left to right or downwards. The
-     * logical longhands map as everywhere in this runtime (css-logical-1 §4.2).
+     * logical longhands map as everywhere in this runtime (css-logical-1 §4.2). With [rtl]
+     * the start is the right side; the older rows flip the answer themselves.
      */
-    fun ends(item: IRComponent, horizontal: Boolean): Ends =
+    fun ends(item: IRComponent, horizontal: Boolean, rtl: Boolean = false): Ends =
         if (isOutOfFlow(item)) Ends(start = false, end = false)       // §4.1: no item; AbsposAutoMargin owns it
+        // In a right-to-left line the start is the right side, and the inline names follow it.
+        else if (horizontal && rtl) Ends(auto(item, START_AT_RIGHT), auto(item, END_AT_LEFT))
         else if (horizontal) Ends(auto(item, LEFT), auto(item, RIGHT))
         else Ends(auto(item, TOP), auto(item, BOTTOM))
 
@@ -137,6 +140,8 @@ internal object FlexAutoMargins {
 
     private val LEFT = setOf("MarginLeft", "MarginInlineStart")
     private val RIGHT = setOf("MarginRight", "MarginInlineEnd")
+    private val START_AT_RIGHT = setOf("MarginRight", "MarginInlineStart")
+    private val END_AT_LEFT = setOf("MarginLeft", "MarginInlineEnd")
     private val TOP = setOf("MarginTop", "MarginBlockStart")
     private val BOTTOM = setOf("MarginBottom", "MarginBlockEnd")
     private val ALL = LEFT + RIGHT + TOP + BOTTOM

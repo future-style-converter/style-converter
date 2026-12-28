@@ -155,8 +155,19 @@ object InheritedDefaultResolution {
         // and `text-align: center` — both in INHERITED_BY_DEFAULT, and both
         // measured live in the corpus (fixtures/wpt/css-tables/th-text-align
         // declares `text-align: inherit` on a `<th>`).
-        "th"
+        "th",
+        // Wave 60, the rest of the sheet. HTML §15.3.4: a size or a family of
+        // their own.
+        "pre", "code", "kbd", "samp", "tt", "listing", "xmp", "plaintext",
+        "small", "big", "sub", "sup",
+        // The same section: slanted, and black on yellow.
+        "i", "em", "cite", "var", "dfn", "address", "mark",
+        // HTML §15.3.8 and §15.3.3: centred.
+        "caption", "center"
     )
+
+    /** HTML §15.3.3 and §15.3.4: `font-family: monospace` and nothing else about the font. */
+    private val MONOSPACE_TAGS = setOf("pre", "code", "kbd", "samp", "tt", "listing", "xmp", "plaintext")
 
     /**
      * True when the component's `meta.sourceTag` is UA-styled (guard 4).
@@ -201,7 +212,12 @@ object InheritedDefaultResolution {
         // web (the UA declaration would win the vacated slot), so the whole
         // map passes through untouched — same identity return as the fast
         // path below, no per-property partial drop.
-        if (isUaStyledTag(sourceTag)) return expanded
+        if (isUaStyledTag(sourceTag)) {
+            // The sheet gives code and its kind a family and no size, so `code { font-size: inherit }`, a line of half
+            // of all resets, still says nothing; on the wire it cost Android the fit of the letters to the family.
+            val saysNothing = sourceTag?.trim()?.lowercase() in MONOSPACE_TAGS && expanded["font-size"]?.let { isRedundantInherit("font-size", it) } == true
+            return if (saysNothing) expanded - "font-size" else expanded
+        }
         // Fast path: no redundant entry → identity (the common case for
         // every committed fixture, which is what keeps their IR stable).
         if (expanded.none { (n, v) -> isRedundantInherit(n, v) }) return expanded

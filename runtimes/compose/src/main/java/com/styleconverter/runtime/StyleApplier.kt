@@ -207,6 +207,8 @@ object StyleApplier {
         val textWrap: TextWrapConfig = TextWrapConfig(),
         // Additional configs
         val mask: MaskConfig = MaskConfig(),
+        /** The declarations of a box with a mask, for MaskLayers; empty for any other box. */
+        val maskProperties: List<Pair<String, JsonElement?>> = emptyList(),
         val borderImage: BorderImageConfig = BorderImageConfig(),
         val svg: SvgConfig = SvgConfig(),
         // Phase 2 configs
@@ -349,6 +351,7 @@ object StyleApplier {
         // Wave 58 (L29 U7) — the browser's grip on a resizable box.
         val config = if (!wptCaptureMode || !com.styleconverter.runtime.widgets.UAResizeGrip.isShown(properties)) capped
             else capped.copy(overflow = capped.overflow.copy(resizeGrip = true))
+        val arrow = com.styleconverter.runtime.widgets.SelectArrow.ink(properties)
 
         // Apply in correct order. Wave-43 lane V3: the WPT flag and the
         // declared-`normal` discriminator ride into the spacing context so
@@ -358,7 +361,8 @@ object StyleApplier {
         // cascade order (last declaration wins) the typography extractor
         // folded, so the gate and the extracted number can never disagree.
         return applyConfig(
-            Modifier, config, collapsedMargin,
+            com.styleconverter.runtime.widgets.ControlOwnWidth.start(properties)
+                .then(com.styleconverter.runtime.layout.MeasuredLine.start(properties)), if (arrow == null) config else config.copy(overflow = config.overflow.copy(selectArrow = arrow)), collapsedMargin,
             wptCaptureMode = wptCaptureMode,
             lineHeightDeclaredNormal = com.styleconverter.runtime.typography
                 .LineHeightNormal.isDeclaredNormal(properties),
@@ -420,7 +424,9 @@ object StyleApplier {
             writingMode = TextExtractor.extractWritingModeConfig(properties),
             textWrap = TextExtractor.extractTextWrapConfig(properties),
             // Additional extractors
-            mask = MaskExtractor.extractMaskConfig(properties),
+            mask = if (com.styleconverter.runtime.effects.mask.MaskLayers.of(properties) != null) MaskConfig()
+                else MaskExtractor.extractMaskConfig(properties),
+            maskProperties = if (properties.any { it.first == "MaskImage" }) properties else emptyList(),
             borderImage = BorderImageExtractor.extractBorderImageConfig(properties),
             svg = SvgExtractor.extractSvgConfig(properties),
             // Phase 2 extractors
@@ -648,6 +654,10 @@ object StyleApplier {
             result = com.styleconverter.runtime.layout.advanced.OffsetPathApplier
                 .applyRayOffset(result, config.offsetPath)
         }
+        // Wave 60: and a box stands on a path() (MotionPath).
+        if (config.offsetPath.offsetPath is com.styleconverter.runtime.layout.advanced.OffsetPathValue.Path) {
+            result = com.styleconverter.runtime.layout.advanced.MotionPath.applied(result, config.offsetPath)
+        }
 
         // 2.5. Writing mode (vertical text, rotation)
         if (config.writingMode.hasWritingMode) {
@@ -784,6 +794,9 @@ object StyleApplier {
         result = LayoutFacade.applyToModifier(result, config.layout, collapsedMargin, spacingCtx)
         // Wave 58 (L32 U2): inside margin and offset, this node is the border box.
         result = perspective.markOwnBox(result)
+        // Wave 60: a gradient mask lies on the border box, inside the margins (MaskLayers).
+        com.styleconverter.runtime.effects.mask.MaskLayers.of(config.maskProperties)?.let {
+            result = com.styleconverter.runtime.effects.mask.MaskLayers.applied(result, it) }
 
         // 5./6. Borders then colors — with a wave-42 mode split for
         //    border-radius. css-backgrounds-3 §4.3 rounds the element's OWN
@@ -850,6 +863,8 @@ object StyleApplier {
         if (config.overflow.resizeGrip) {
             result = com.styleconverter.runtime.widgets.UAResizeGrip.draw(result, paint.borders.sides)
         }
+
+        config.overflow.selectArrow?.let { result = com.styleconverter.runtime.widgets.SelectArrow.draw(result, it) }
 
         // 7. Overflow (clipping and scrolling)
         result = OverflowApplier.applyOverflow(result, config.overflow)

@@ -1,0 +1,6 @@
+{
+ "P6-page-document": {"web": [], "ios": [], "android": [], "wire": []},
+ "P7-public-page": {"web": [], "ios": [], "android": [], "wire": []},
+ "P8-device-metrics": {"web": [], "ios": [], "android": [], "wire": []},
+ "P9-width-and-density": {"web": [], "ios": [], "android": [], "wire": []}
+}

@@ -35,6 +35,14 @@ enum DevolvedTextField {
         return String(repeating: "\u{2022}", count: value.utf16.count)
     }
 
+    /// Does the field have a font or a length of its own?
+    static func leaves(_ input: IRComponent) -> Bool {
+        types.contains(input.meta?.attrs?.type?.lowercased() ?? "")
+            && (input.meta?.attrs?.size != nil || input.properties.contains { fonts.contains(StyledControl.declaredName($0)) })
+    }
+
+    private static let fonts: Set<String> = ["FontSize", "FontFamily", "LineHeight", "FontWeight", "FontStyle", "LetterSpacing"]
+
     /// `input` as the framed box with its value; nil for every other element, and
     /// for a box already rewritten.
     static func resolve(_ input: IRComponent) -> IRComponent? {
@@ -42,10 +50,10 @@ enum DevolvedTextField {
               types.contains(input.meta?.attrs?.type?.lowercased() ?? ""),
               !UAWidgetsResolve.appearanceIsNative(input.properties),
               !DevolvedSelect.declares(input, "Display") else { return nil }
-        let font = ["FontSize", "FontFamily", "LineHeight"].contains { DevolvedSelect.declares(input, $0) }
-        guard !font, input.meta?.attrs?.size == nil else {
+        // Wave 60: with a font of its own it has become a box already (PlainControl.isBareText), unless it is written sideways.
+        guard !leaves(input) else {
             _ = PropertyTracker.logOnce(key: "devolved-field:\(input.id)",
-                                        message: "[Appearance] none on a text field with its own font or size attribute: not modelled")
+                                        message: "[Appearance] none on a sideways text field with its own font or size attribute: not modelled")
             return nil
         }
         let mode = ValueExtractors.normalize(ValueExtractors.extractKeyword(

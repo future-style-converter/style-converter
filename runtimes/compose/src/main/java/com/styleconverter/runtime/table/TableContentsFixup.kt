@@ -33,6 +33,12 @@ object TableContentsFixup {
         if (TableBoxTree.roleOf(table, useUaTagDefaults = true) != TableBoxTree.Role.TABLE) return table
         val kids = table.children.orEmpty()
         val flat = table.withoutInapplicable()
+        // Wave 60 (android-display-table-box-with-blocks): blocks in a `display: table` box
+        // stand in ONE anonymous cell (§17.2.1), not in a row each.
+        // Not in an absolute table: two insets stretch the anonymous grid (css-position/position-absolute-center-006).
+        if (kids.isNotEmpty() && kids.all(::isLooseBlock) && (keyword(table, "Position") ?: "STATIC") in setOf("STATIC", "RELATIVE") && table._text.isNullOrBlank() && table.pseudos == null)
+            return flat.copy(children = listOf(anonymous(table, "#row", "TABLE_ROW",
+                listOf(anonymous(table, "#cell", "TABLE_CELL", kids).copy(runs = table.runs)))), runs = null)
         if (kids.isEmpty() && !table._text.isNullOrBlank() && table.runs == null && table.pseudos == null)
             // What is said about the text goes with it: its bold words, its lines (also one under
             // the whole text, which TextRanges.taken would leave here), its language.
@@ -159,10 +165,16 @@ object TableContentsFixup {
 
     /** A plain block in flow. */
     private fun isBlock(c: IRComponent) = role(c) == TableBoxTree.Role.NONE && !TableBoxTree.generatesNoBoxes(c._tag) &&
-        (keyword(c, "Display") ?: "BLOCK") == "BLOCK" && c._tag?.lowercase() in PLAIN_TAGS &&
+        // Wave 60: whatever the tag, when it declares `display: block` (`<td style="display: block">`).
+        (keyword(c, "Display") ?: "BLOCK") == "BLOCK" && (c._tag?.lowercase() in PLAIN_TAGS || keyword(c, "Display") == "BLOCK") &&
         c.properties.none { it.type == "Position" || it.type == "Float" }
 
     /** [boxes] with every `contents` box that only holds boxes replaced by them. */
+    /** A block or a list in flow: no part of a table, no caption, no column. */
+    private fun isLooseBlock(c: IRComponent) = role(c) == TableBoxTree.Role.NONE && !TableBoxTree.generatesNoBoxes(c._tag) &&
+        (keyword(c, "Display") ?: "BLOCK") in setOf("BLOCK", "LIST_ITEM", "FLEX", "GRID") &&
+        c.properties.none { it.type == "Position" || it.type == "Float" }
+
     private fun spliced(boxes: List<IRComponent>): List<IRComponent> = boxes.flatMap { box ->
         if (isContents(box) && hasNoOwnStyle(box) && box._text.isNullOrBlank() && box.pseudos == null &&
             !box.children.isNullOrEmpty()) spliced(box.children) else listOf(box)

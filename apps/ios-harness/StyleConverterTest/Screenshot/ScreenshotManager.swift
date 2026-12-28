@@ -133,36 +133,20 @@ enum ScreenshotManager {
     /// of the row at alpha exactly 0 — so a genuinely painted row can never
     /// be eaten: any real row contains the opaque stage ground at minimum.
     /// The ceil can fabricate at most one row, but the loop is bounded by
-    /// evidence rather than by that assumption.
+    /// evidence rather than by that assumption. Wave 60: a page longer than
+    /// the renderer's largest picture (16384 px) comes back empty; one row at
+    /// a time, each with the whole picture drawn again, that took minutes. So
+    /// they are read in bands, and an empty picture is named in the log.
     @MainActor
     private static func trimFabricatedRows(_ image: UIImage) -> UIImage {
-        guard var cg = image.cgImage else { return image }
-        var height = cg.height
-        while height > 1, rowIsFullyTransparent(cg, width: cg.width, height: height) {
-            guard let cropped = cg.cropping(to: CGRect(x: 0, y: 0,
-                                                       width: cg.width, height: height - 1)) else { break }
-            cg = cropped
-            height -= 1
+        guard let cg = image.cgImage else { return image }
+        let height = CapturePaintedRows.count(cg)
+        if height == 0 {
+            print("[Screenshot] nothing is painted in \(cg.width) x \(cg.height) px: longer than the renderer's largest picture")
         }
-        return height == image.cgImage?.height ? image
-            : UIImage(cgImage: cg, scale: image.scale, orientation: image.imageOrientation)
-    }
-
-    /// Is the BOTTOM row of `cg` fully transparent? Sampled by drawing into
-    /// a 1-px-tall RGBA context — pixel-format independent, unlike poking
-    /// the data provider, whose layout varies with the source format.
-    private static func rowIsFullyTransparent(_ cg: CGImage, width: Int, height: Int) -> Bool {
-        var buf = [UInt8](repeating: 0, count: width * 4)
-        guard let ctx = CGContext(data: &buf, width: width, height: 1,
-                                  bitsPerComponent: 8, bytesPerRow: width * 4,
-                                  space: CGColorSpaceCreateDeviceRGB(),
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return false }                       // cannot sample → do not trim
-        // CG origin is bottom-left: drawing the full image at y=0 puts its
-        // BOTTOM row inside this 1-px window.
-        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height)))
-        for x in 0..<width where buf[x * 4 + 3] != 0 { return false }
-        return true
+        guard height > 0, height < cg.height,
+              let cropped = cg.cropping(to: CGRect(x: 0, y: 0, width: cg.width, height: height)) else { return image }
+        return UIImage(cgImage: cropped, scale: image.scale, orientation: image.imageOrientation)
     }
 
     /// Lane BF-I — the TWO-PASS backdrop render.

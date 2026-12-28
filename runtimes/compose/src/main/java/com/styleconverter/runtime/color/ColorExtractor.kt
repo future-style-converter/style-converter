@@ -57,6 +57,7 @@ object ColorExtractor {
         var opacity: Float? = null
         var backgroundImages: List<BackgroundImageConfig> = emptyList()
         var backgroundPosition = BackgroundPositionConfig()
+        var backgroundPositions: List<BackgroundPositionConfig> = emptyList()
         var backgroundSize: BackgroundSizeConfig = BackgroundSizeConfig.Auto
         var backgroundRepeat = BackgroundRepeatConfig.REPEAT
         // Per-layer comma lists (css-backgrounds-3 §2.3): source-order
@@ -75,7 +76,7 @@ object ColorExtractor {
         // §3.11). Resolved into edge insets AFTER the property loop because
         // the inset amounts come from OTHER properties (border widths and
         // padding) that may appear later in the IR stream.
-        var clipKeyword: String? = null
+        var clipKeywords: List<String> = emptyList()
 
         properties.forEach { (type, data) ->
             when (type) {
@@ -99,18 +100,10 @@ object ColorExtractor {
                     // IR shape: array of keyword strings (one per layer),
                     // e.g. ["TEXT"] or ["BORDER_BOX"]. extractKeyword
                     // doesn't unwrap arrays — read the first entry
-                    // directly. CSS treats `text` as the painting clip
-                    // for every layer in our simplified single-layer
-                    // model; suppress the rectangular bg paint when
-                    // any layer requests it (the solid background-color
-                    // too — see the post-loop block below, retro R6).
-                    val keywords = (data as? JsonArray)?.mapNotNull {
+                    // directly. Matched to the layers after the loop.
+                    clipKeywords = (data as? JsonArray)?.mapNotNull {
                         (it as? JsonPrimitive)?.contentOrNull?.lowercase()
                     } ?: emptyList()
-                    if (keywords.any { it == "text" }) suppressBackgroundImage = true
-                    // First layer decides the box clip in our single-layer
-                    // model (padding_box / content_box shrink the paint area).
-                    clipKeyword = keywords.firstOrNull()
                 }
                 "BackgroundBlendMode" -> {
                     // IR shape: array of keyword strings — one per
@@ -138,6 +131,14 @@ object ColorExtractor {
                         else -> type
                     }
                     backgroundPosition = extractBackgroundPosition(data, backgroundPosition, mappedType)
+                    // Wave 60: a list has one place per layer (css-backgrounds-3 §2.1), and what cannot be read is the
+                    // initial 0% 0%. An axis declared after the list holds for every layer.
+                    val list = (data as? JsonArray)?.takeIf { it.size > 1 }
+                    backgroundPositions = when {
+                        list != null -> list.map { extractShorthandPositionEntry(it, BackgroundPositionConfig()) }
+                        mappedType == "BackgroundPosition" -> emptyList()
+                        else -> backgroundPositions.map { extractBackgroundPosition(data, it, mappedType) }
+                    }
                 }
                 "BackgroundSize" -> {
                     // Full per-layer list first; the single legacy field
@@ -152,6 +153,15 @@ object ColorExtractor {
                 "BackgroundAttachment" -> backgroundAttachment = extractBackgroundAttachment(data)
             }
         }
+
+        // Wave 60: every layer has its own box (css-backgrounds-3 §2.4). A layer cut to the letters is drawn by the
+        // text and holds its place here; the rectangles go only when all are cut so. The colour lies in the last one.
+        val clips = LayerClips.matched(clipKeywords, backgroundImages.size)
+        suppressBackgroundImage = clips.isNotEmpty() && clips.all { it == LayerClips.TEXT }
+        if (!suppressBackgroundImage && LayerClips.TEXT in clips) backgroundImages = backgroundImages.mapIndexed { i, image ->
+            if (clips[i] == LayerClips.TEXT) BackgroundImageConfig.None else image }
+        val boxes = clips.filter { it != LayerClips.TEXT }
+        val clipKeyword = boxes.lastOrNull()
 
         // `background-clip: text` — css-backgrounds-4 §2.8 (the `text` value
         // is Level 4; Level 3 §2.7 defines only the box keywords) — retro R6,
@@ -170,7 +180,7 @@ object ColorExtractor {
         // Logged once so the missing glyph fill is a breadcrumb, not a
         // silent drop; the renderer half (a SolidColor brush) is the
         // documented follow-up.
-        if (suppressBackgroundImage && backgroundColor != null) {
+        if (clips.lastOrNull() == LayerClips.TEXT && backgroundColor != null) {
             GradientLog.once(
                 "background-clip-text-solid-color",
                 "background-clip: text with a solid background-color — the box fill is suppressed " +
@@ -190,6 +200,11 @@ object ColorExtractor {
         // (content-box) — Android previously flooded the whole border box
         // (0.8852 / 0.6529). Border widths gate on hasBorder so a style-less
         // side contributes 0, mirroring the computed-value rules.
+        // Round 9: layers with different boxes, as in the gradient frame `linear-gradient(#fff, #fff) padding-box,
+        // linear-gradient(red, gold) border-box`: each image has its own cut, the colour that of the last layer (§2.7).
+        val layerClips = if (boxes.toSet().size < 2) emptyList() else clips.map { box ->
+            if (box.startsWith("border") || box == LayerClips.TEXT) BackgroundClipInsets() else BackgroundOriginBox.boxInsets(properties, contentBox = box.startsWith("content"))
+        }
         val backgroundClipInsets: BackgroundClipInsets? = when (clipKeyword) {
             "padding_box", "padding-box", "content_box", "content-box" -> {
                 // The box arithmetic is shared with background-origin (BackgroundOriginBox).
@@ -208,6 +223,7 @@ object ColorExtractor {
             opacity = opacity,
             backgroundImages = backgroundImages,
             backgroundPosition = backgroundPosition,
+            backgroundPositions = backgroundPositions,
             backgroundSize = backgroundSize,
             backgroundRepeat = backgroundRepeat,
             backgroundSizes = backgroundSizes,
@@ -216,6 +232,7 @@ object ColorExtractor {
             suppressBackgroundImage = suppressBackgroundImage,
             backgroundBlendModes = backgroundBlendModes,
             backgroundClipInsets = backgroundClipInsets,
+            layerClipInsets = layerClips,
             // css-backgrounds-3 §2.5; `fixed` layers are exempted one by one in forLayer.
             backgroundOrigin = if (backgroundImages.isEmpty()) null
                 else BackgroundOriginBox.extract(properties),
@@ -654,8 +671,8 @@ object ColorExtractor {
      * (see converter irmodels/properties/background/
      * BackgroundPositionProperty.kt). No runtime consumed this shape —
      * it silently fell into the `else -> current` arm, so every shorthand
-     * position rendered top-left. Entry 0 parses here (per-layer position
-     * lists are a later step, matching the single-position ColorConfig).
+     * position rendered top-left. Entry 0 parses here; the list of all
+     * layers is read by extractColorConfig (ColorConfig.backgroundPositions).
      */
     private fun extractBackgroundPosition(
         data: JsonElement?,
@@ -665,9 +682,7 @@ object ColorExtractor {
         if (data == null) return current
 
         when (data) {
-            // The shorthand's PositionValue list — first layer wins until
-            // ColorConfig gains per-layer position support (same first-
-            // entry rule the size/repeat extractors started with).
+            // The shorthand's PositionValue list: the first layer.
             is JsonArray -> return data.firstOrNull()
                 ?.let { extractShorthandPositionEntry(it, current) } ?: current
             is JsonPrimitive -> {

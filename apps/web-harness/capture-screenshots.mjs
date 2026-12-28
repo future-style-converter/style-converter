@@ -24,6 +24,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { captureWindow, inPageCanvasesOnWholePixels } from './capture-canvas-place.mjs';
 import { buildCaptureUrl } from './capture-url.mjs';
 // B-RC3 (wave 21) — composed-page paint-divergence guard. The detector
 // flags tests whose IR pairs a `column-span:all` spanner with an
@@ -184,7 +185,8 @@ try {
   // 390 px viewport at 1x scale (or the CAPTURE_WIDTH override for the
   // two-width media recipe). iOS captures at scale=1.0 and Android at
   // 160 dpi (1dp == 1px), so we match that exactly.
-  await page.setViewport({ width: captureWidth, height: 844, deviceScaleFactor: 1 });
+  // A composed WPT page gets the window of its reference instead (capture-canvas-place.mjs).
+  await page.setViewport(captureWindow(captureWidth, process.env.WPT_COMPOSED === '1'));
 
   // Pin the color scheme for the whole run (docs/DYNAMIC_CAPTURE.md §3):
   // light unless CAPTURE_DARK=1. Without an explicit emulation the page
@@ -468,6 +470,12 @@ try {
         `sampled t would render the same static frame.`);
     }
     console.log(`  animation clock seized at t=${animationTime}s (${seized} animation(s) paused)`);
+  }
+
+  // Composed pages only: the pictures of the per-component run keep the rows their baselines were taken on.
+  if (wptComposed) {
+    const moved = await page.evaluate(inPageCanvasesOnWholePixels);
+    if (moved > 0) console.log(`  ${moved} composed canvas(es) moved down to a whole pixel`);
   }
 
   // ── Capture ────────────────────────────────────────────────────────────────

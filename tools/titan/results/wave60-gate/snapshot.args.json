@@ -1,0 +1,12 @@
+{
+ "prev": "tools/titan/results/corpus-v6-25.json",
+ "snapshot": "corpus-v6.26",
+ "run": "wave60-final",
+ "base": "wave59-final",
+ "exp": "tools/titan/results/wave60-plan/expectations.json",
+ "gate": "tools/titan/results/wave60-gate",
+ "date": "2026-12-28",
+ "devSha": "a497e6923+wave60 (code of f0f32551e)",
+ "against": "wave59-final (no opening run: outside docs, records, baselines and tests only one Swift file differs between da0853230, the code that run measured, and dev a497e6923, where this wave starts; all 1435 documents drawn on the Mac with both commits, 0 pictures differ)",
+ "reproduceAdjudicate": "node tools/titan/adjudicate.mjs tools/titan/results/wave60-gate/score-final.json --exp tools/titan/results/wave60-plan/expectations.json"
+}

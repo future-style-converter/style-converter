@@ -211,7 +211,7 @@ fun Modifier.lineClampHeightCap(capPx: Float): Modifier =
         // One measurement — the natural (unclamped) content geometry.
         val placeable = measurable.measure(inner)
         // Pure decision: keep the measurement, or discard past the cap.
-        val capped = LineClampCap.cappedHeight(placeable.height, capPx)
+        val capped = LineClampCap.cappedHeight(placeable.height, capPx * density)
         // Whatever was decided must still honor the INCOMING constraints —
         // an explicit `height:` (applied outer, chain step 4) wins over
         // the cap exactly like CSS used-height wins over max-lines.

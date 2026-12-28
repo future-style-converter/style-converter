@@ -9,7 +9,7 @@ import XCTest
 final class PagePlacementTests: XCTestCase {
 
     func testTheCaptureCanvasCallsTheRewrites() throws {
-        let path = "apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift"
+        let path = "runtimes/swiftui/Sources/StyleConverterRuntime/Page/StylePageRoots.swift"
         var dir = URL(fileURLWithPath: #filePath)
         while dir.path != "/", !FileManager.default.fileExists(atPath: dir.appendingPathComponent(path).path) {
             dir.deleteLastPathComponent()
