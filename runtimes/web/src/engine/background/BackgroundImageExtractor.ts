@@ -348,13 +348,22 @@ function rawImageFunctionCss(raw: string): string | null {
   return v;
 }
 
+// The address in `url( "a.png" )`, without its spaces and its pair of quotes; undefined for any other text.
+// Read by position and not by a pattern: a pattern with two open runs of spaces is slow on `url(` and many spaces.
+function addressOfUrl(part: string): string | undefined {
+  if (part.slice(0, 4).toLowerCase() !== 'url(' || part.length < 5 || !part.endsWith(')')) return undefined;
+  const inner = part.slice(4, -1).trim();
+  const quoted = inner.length > 1 && (inner[0] === '"' || inner[0] === "'") && inner.endsWith(inner[0]);
+  return quoted ? inner.slice(1, -1) : inner;
+}
+
 // A whole list the converter kept as text because a math function or var() stands in one of its layers:
 // `url(a.png), linear-gradient(red, blue calc(100% - 22px))`. A picture goes through the same quoting as a typed one.
 // One layer without a reading refuses the list, as one invalid layer does in CSS.
 function rawImageList(raw: string): string[] | null {
   const out: string[] = [];
   for (const part of splitAtCommas(raw)) {
-    const url = /^url\(\s*([\s\S]*?)\s*\)$/i.exec(part)?.[1].replace(/^(["'])([\s\S]*)\1$/, '$2');
+    const url = addressOfUrl(part);
     const css = part.toLowerCase() === 'none' ? 'none' : url !== undefined ? layerCss(url) : rawImageFunctionCss(part);
     if (css === null) return null;
     out.push(css);

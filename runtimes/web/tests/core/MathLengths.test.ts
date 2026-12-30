@@ -86,6 +86,9 @@ describe('a background-image list kept as text', () => {
   const image = (raw: string) => buildStyles([{ type: 'BackgroundImage', data: [{ raw }] }] as never).backgroundImage;
   it('may begin with a picture', () => {
     expect(image('url(a.png), linear-gradient(red, blue calc(100% - 22px))')).toBe('url("a.png"), linear-gradient(red, blue calc(100% - 22px))');
+    expect(image(`URL( 'b c.png' ), linear-gradient(red, blue calc(1em))`)).toBe('url("b c.png"), linear-gradient(red, blue calc(1em))');
+    // A pattern with two open runs of spaces needed 2.5 s for 2,000 spaces; 20,000 would outlast the time limit of a test.
+    expect(image(`url(${' '.repeat(20_000)}x)y, linear-gradient(red, blue calc(1em))`)).toBeUndefined();
     expect(image(`none, url("data:image/png;base64,AA=="), radial-gradient(red, blue ${CALC})`))
       .toBe(`none, url("data:image/png;base64,AA=="), radial-gradient(red, blue ${CALC})`);
   });

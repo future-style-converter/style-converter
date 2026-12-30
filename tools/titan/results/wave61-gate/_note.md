@@ -41,3 +41,6 @@ with old and new code. No browser, compiler or library was upgraded in between.
   fail without the change on both phones. In the same commit: kept tabs are measured only when their text or style changes, and
   two comments. The run was not repeated: of the 1435 documents of `wave61-final` none holds `env(`, a container unit or
   a kept tab (all per-test IR read; `px` as the control is in 1279 of them), so no scored picture can move.
+  Later, on the pull request: the web reads the address in a `url()` of a background list by position and no longer by a
+  pattern that took 2.5 s for 2,000 spaces (code scanning). Old and new give the same answer on 400,000 random texts, so
+  the pictures of the web stand too.
