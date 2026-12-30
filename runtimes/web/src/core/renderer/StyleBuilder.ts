@@ -12,6 +12,7 @@ import {
 // Phase-2 engine wiring — spacing properties now flow through per-family
 // extractors + appliers instead of the legacy switch below.
 import { isLegacyProperty } from '../../engine/PropertyRegistry';
+import { rawMath } from '../../engine/core/types/RawMath';
 import { extractPadding } from '../../engine/spacing/PaddingExtractor';
 import { applyPadding } from '../../engine/spacing/PaddingApplier';
 import { extractMargin } from '../../engine/spacing/MarginExtractor';
@@ -320,7 +321,8 @@ function applyGeneric(styles: CSSStyles, data: unknown): void {
   // The `min-width:`/`max-width:` halves of that family route here too: the
   // Min*/Max* value types carry no Expression variant, so their parsers can
   // only decline into this envelope.
-  if (raw.includes('var(') || raw.includes('calc(') || raw.includes('calc-size(')) {
+  // wave 61: every math function (`order: max(1, 2)`), in any case, for the same reason.
+  if (rawMath(raw) !== undefined || raw.includes('calc-size(')) {
     // React style keys are camelCase ('border-top-left-radius' →
     // 'borderTopLeftRadius'); custom properties never reach here (they're
     // routed to `variables` upstream and never degrade to Generic).

@@ -16,7 +16,11 @@ import SwiftUI
 // (CaptureCanvas, ComponentGallery) and any SDUI consumer instantiate it
 // to turn an IRComponent into a SwiftUI view.
 public struct ComponentRenderer: View {
-    let component: IRComponent
+    /// The box of the tree, in its base style.
+    private let treeBox: IRComponent
+    /// The box as its states and media blocks have it now (wave 61, LengthsInForce).
+    var component: IRComponent { treeBox.meta?.written?.around == nil ? treeBox : inForce(componentState) }
+    @State private var inForceOnce = InForceOnce()
     /// False for a `display: contents` element (see FieldsetBox).
     private let hasOwnBox: Bool
 
@@ -234,6 +238,16 @@ public struct ComponentRenderer: View {
             prefersDark: platformColorScheme == .dark)
     }
 
+    /// The box of the tree while `state` holds. Most have no block that changes the font and are what they are.
+    private func inForce(_ state: ComponentState) -> IRComponent {
+        guard let written = treeBox.meta?.written else { return treeBox }
+        let surface = mediaEnvironment
+        let key = InForceOnce.Key(written: written, children: treeBox.children?.count ?? 0, state: state, surface: surface)
+        return inForceOnce.value(for: key) {
+            LengthsInForce.of(treeBox) { StateResolver.holding($0, state: state, environment: surface) }
+        }
+    }
+
     /// This component's interaction-state snapshot for StateResolver —
     /// real bridge flags plus the host's forced set.
     private var componentState: ComponentState {
@@ -258,6 +272,7 @@ public struct ComponentRenderer: View {
     /// the blend's from-side (StateResolver is pure, so old and new
     /// effective lists are both exactly reproducible).
     private func effective(for state: ComponentState) -> [IRProperty] {
+        let component = inForce(state)
         // §3 layering against the given state + live environment.
         let layered = StateResolver.resolve(base: component.properties,
                                             selectors: component.selectors,
@@ -479,6 +494,7 @@ public struct ComponentRenderer: View {
         let key = ResolvedOnce.Key(id: component.id, properties: component.properties, children: component.children?.count ?? 0,
                                    inherited: inheritedTextProperties, variables: component.variables,
                                    inheritedVariables: inheritedVariables, containingWidth: containingBlockWidth,
+                                   containingHeight: containingBlockHeight,
                                    viewport: styleViewport, insideList: insideList,
                                    dark: mediaEnvironment.prefersDark, tag: component.meta?.sourceTag)
         return resolvedOnce.value(for: key) { resolvedProperties(now: nil) }
@@ -527,7 +543,9 @@ public struct ComponentRenderer: View {
                                                     variables: mergedVariables,
                                                     calc: ctx,
                                                     inheritedFontSizePx: inheritedFs,
-                                                    inheritedFontSize: inheritedFontSize)
+                                                    inheritedFontSize: inheritedFontSize,
+                                                    heightBasisPx: containingBlockHeight.map(Double.init),
+                                                    isPage: wptCaptureMode)
         // Wave 58 (L6) — flow-relative borders on the sides of the writing mode.
         // Wave 59 (L5 U1): `line-height: normal` of `system-ui` is the system font's.
         return wptCaptureMode ? FlowBorderSides.physical(SystemUiLine.apply(resolved, enabled: true)) : resolved
@@ -1000,7 +1018,7 @@ public struct ComponentRenderer: View {
         // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
         // (L15 U7) — a painted link around a painted span is one line of text.
         // Before the fold, like Compose: an element with generated content keeps its box.
-        self.component = PseudoTextFold.resolve(
+        self.treeBox = PseudoTextFold.resolve(
             TableOverflow.resolve(PaintedInlineHost.asMember(ContentsUnboxing.resolve(component))))
         // Wave 57 (L12 U2) — read before unboxing strips the declaration.
         self.hasOwnBox = !ContentsUnboxing.isDisplayContents(component.properties)
@@ -1257,7 +1275,7 @@ public struct ComponentRenderer: View {
                 // the stretch math refuses them (pin S1's conservatism).
                 let stretch = AbsposInsetStretch.resolveFor(
                     size: s.size,
-                    inset: AbsposInsetStretch.strictInsets(from: component.properties),
+                    inset: AbsposInsetStretch.strictInsets(from: resolvedProperties),
                     cbW: containingBlockWidth.map(Double.init),
                     cbH: containingBlockHeight.map(Double.init),
                     // Wave 31 (lane T) — S5's css-tables-3 available-space
@@ -1300,7 +1318,7 @@ public struct ComponentRenderer: View {
                 let autoMargin = AbsposAutoMargin.resolveFor(
                     margin: s.spacing.margin,
                     size: s.size,
-                    inset: AbsposInsetStretch.strictInsets(from: component.properties),
+                    inset: AbsposInsetStretch.strictInsets(from: resolvedProperties),
                     cbW: containingBlockWidth.map(Double.init),
                     cbH: containingBlockHeight.map(Double.init))
                 // The `s.layout7 != nil` guard is not defensive noise: the
@@ -1492,12 +1510,26 @@ public struct ComponentRenderer: View {
                 s.size.width = .exact(px: SizeApplierMath.declaredFromFrame(
                     frame, inflate: StyleBuilder.contentBoxInflation(s).h))
             }
+            // Wave 61: and so does a gap with a percentage.
+            if wptCaptureMode {
+                s.spacing.gap = GapShares.settled(s.spacing.gap, width: s.size.width == nil ? nil : flexContentSize(style: s, vertical: false),
+                                                  height: flexContentSize(style: s, vertical: true))
+                if let share = s.text.textIndentText {
+                    let own = s.size.width == nil ? nil : flexContentSize(style: s, vertical: false)
+                    s.text.textIndentPx = GapShares.indent(share, of: own ?? s.spacing.context.containingBlockWidth)
+                }
+            }
             // Wave 60: `repeat(auto-fill | auto-fit, …)` counts its columns from this width.
             if wptCaptureMode, s.layout7?.display == .grid, s.size.width != nil {
                 GridImplicitColumns.writeOut(&s.layout7, items: inFlowChildren)
                 GridRepeatCount.writeOut(&s.layout7, contentWidth: flexContentSize(style: s, vertical: false),
                                          gap: GapApplier.resolve(s.spacing.gap, context: s.spacing.context).column,
                                          items: inFlowChildren.count)
+                // Wave 61: and a flexible column with its content as the least size gets that size.
+                if s.layout7?.gridTemplateColumns?.tracks.contains(where: { $0.floor != nil }) == true, component.text?.isEmpty != false {
+                    let extents = FlexItemExtent(cells: TableCellExtents(text: cellTextExtents)), handed = InheritedText.inheritable(from: resolvedProperties)
+                    GridContentFloors.writeOut(&s.layout7, items: FlexboxApplier.sorted(inFlowChildren)) { extents.of($0, inherited: handed) }
+                }
             }
             // Wave 47 (lane Z2) — the INLINE-axis (height) stretch fit for
             // vertical boxes: css-writing-modes-4 §7.3 stretches an
@@ -2157,7 +2189,7 @@ public struct ComponentRenderer: View {
                 // Wave 58 (L27): the container's own text, one label per column.
                 HStack(alignment: .top, spacing: text.gapPx) {
                     ForEach(Array(text.columns.enumerated()), id: \.offset) { _, column in
-                        inlineRunLabel(column, style: text.style)
+                        inlineRunLabel(column, style: text.style, isFirst: true)
                             .frame(width: text.widthPx, alignment: .topLeading)
                     }
                 }
@@ -3056,7 +3088,7 @@ public struct ComponentRenderer: View {
     /// the Layout resolves at measure time. Returns nil for non-grid
     /// parents so contentOrPlaceholder skips the env injection entirely.
     /// `widths` (wave 59, L8 U5) is the inline half: GridStretchWidth, WPT capture only.
-    private func gridStretch(style: ComponentStyle) -> (heights: [Int: CGFloat], widths: [Int: CGFloat], areas: [Int: CGFloat])? {
+    private func gridStretch(style: ComponentStyle) -> (heights: [Int: CGFloat], widths: [Int: CGFloat], areas: [Int: CGFloat], rows: [Int: CGFloat])? {
         // Only grid containers with children get a plan. Mirrors the
         // gridKind decision in flowContainer: an explicit template
         // routes to the grid path even without `display: grid` (legacy
@@ -3126,7 +3158,7 @@ public struct ComponentRenderer: View {
         // resolver lane the container's own layout call uses.
         let rowGapPx = GapApplier.resolve(style.spacing.gap,
                                           context: style.spacing.context).row
-        let (cells, _) = GridPlacer.assign(requests, columnCount: cols)
+        let (cells, rowCount) = GridPlacer.assign(requests, columnCount: cols)
         let offset = hasLeadingText ? 1 : 0
         for i in 0..<children.count where stretchFlags[i] {
             let cell = cells[i + offset]
@@ -3154,7 +3186,7 @@ public struct ComponentRenderer: View {
                 stretchHeights[i] = total + rowGapPx * CGFloat(cell.rowSpan - 1)
             }
         }
-        guard wptCaptureMode else { return (stretchHeights, [:], [:]) }
+        guard wptCaptureMode else { return (stretchHeights, [:], [:], [:]) }
         let own = Array(cells.dropFirst(offset))
         let columnGap = GapApplier.resolve(style.spacing.gap, context: style.spacing.context).column
         let contentWidth = hasLeadingText || style.size.width == nil ? nil : flexContentSize(style: style, vertical: false)
@@ -3166,7 +3198,11 @@ public struct ComponentRenderer: View {
                                            contentWidth: contentWidth, extent: extent)
         let itemAreas = GridStretchWidth.areas(children: children, cells: own, parent: parentAgg, columnGap: columnGap,
                                                contentWidth: contentWidth, extent: extent)
-        return (stretchHeights, widths, itemAreas)
+        // Wave 61: and the heights of the areas.
+        let rows = GridRowAreas.rows(parentAgg, count: max(rowCount, areas?.count ?? 0), gap: rowGapPx,
+                                     height: flexContentSize(style: style, vertical: true),
+                                     stretches: FlexWrapPlan.alignContentStretches(parentAgg.alignContent))
+        return (stretchHeights, widths, itemAreas, GridRowAreas.areas(own, rows: rows, gap: rowGapPx))
     }
 
     // MARK: - Flex stretch geometry (fidelity wave 2)
@@ -3256,6 +3292,8 @@ public struct ComponentRenderer: View {
             // — it clamps flexed sizes in the browser too (a browser
             // min-width beats flex shrink/grow, §9.7 min violation).
             let floor = StyleBuilder.minFloor(for: cs)
+            // Wave 61: on a page a size in px is that of the content box as well (`width: 60px; padding: 5px` is 70px).
+            let banded = pct != nil || wptCaptureMode
             // Wave 52 (lane L10): the percent arm is new, so it takes the
             // paint chain's own rule — no harness floor in WPT capture
             // (StyleBuilder drops it there); the px / explicit arms keep
@@ -3269,8 +3307,8 @@ public struct ComponentRenderer: View {
                                // for the percent arm, the content-box
                                // extras — the same value the Layout uses.
                                outer: CSSFlexMath.outer(claim, horizontal: !column,
-                                                        percentResolved: pct != nil)))
-            frameBand.append(pct == nil ? 0
+                                                        percentResolved: banded)))
+            frameBand.append(!banded ? 0
                 : CSSFlexMath.frameExtra(claim, horizontal: !column, borderBoxOnly: true))
         }
         // The flexed CONTENT sizes → the border-box frames the paint
@@ -3408,11 +3446,7 @@ public struct ComponentRenderer: View {
             let basisPx: CGFloat? = {
                 guard (agg.flexGrow ?? 0) == 0 else { return nil }
                 if case .px(let p)? = agg.flexBasis { return min(p, mainAvail) }
-                if case .percent(let pct)? = agg.flexBasis {
-                    return min(mainAvail * pct / 100, mainAvail)
-                }
-                if case .mixed(let pct, let px)? = agg.flexBasis { return min(max(0, mainAvail * pct / 100 + px), mainAvail) }
-                return nil
+                return agg.flexBasis?.share(of: mainAvail).map { min($0, mainAvail) }
             }()
             // Main size: percent widths resolve against THIS container's
             // content box, which is the child's containing block.
@@ -3540,13 +3574,9 @@ public struct ComponentRenderer: View {
             case .px(let p)?:
                 // Clamped like the Layout (Compose KNOWN-GAP parity).
                 plan[i] = mainAvail.map { min(p, $0) } ?? p
-            case .percent(let pct)?:
-                // Percent needs the definite base; indefinite → auto.
-                if let avail = mainAvail { plan[i] = min(avail * pct / 100, avail) }
-            case .mixed(let pct, let px)?:
-                if let avail = mainAvail { plan[i] = min(max(0, avail * pct / 100 + px), avail) }
             default:
-                break // auto/content/absent — measured size, no fold.
+                // A share needs the definite base; indefinite → auto, like auto/content/absent: measured, no fold.
+                if let avail = mainAvail, let share = agg.flexBasis?.share(of: avail) { plan[i] = min(share, avail) }
             }
         }
         return plan.isEmpty ? nil : plan
@@ -4284,6 +4314,11 @@ public struct ComponentRenderer: View {
             ? [] : propagatedDecorations
     }
 
+    /// Do `above`, the first children of the block, put nothing on its first line?
+    private func beginsBlock(_ above: ArraySlice<IRComponent>, _ plan: InlineRunPlan.Plan?) -> Bool {
+        above.indices.allSatisfy { MarginCollapse.childIsFloated(above[$0]) && (plan?.before[$0] ?? []).isEmpty }
+    }
+
     /// Wave-32 lane R — ONE anonymous inline run, painted at its slot in the
     /// child walk.
     ///
@@ -4294,8 +4329,9 @@ public struct ComponentRenderer: View {
     /// is the leading-text call's argument — this is the SAME run, moved.
     ///
     /// The element's own lines come with it (RunDecorations.swift).
+    /// - Parameter isFirst: does the text begin the block? Only its first line has the `text-indent`.
     @ViewBuilder
-    private func inlineRunLabel(_ text: String, style: ComponentStyle) -> some View {
+    private func inlineRunLabel(_ text: String, style: ComponentStyle, isFirst: Bool) -> some View {
         PlaceholderLabel(
             name: text,
             // Without it an underscore in the text is taken for a name's.
@@ -4308,7 +4344,7 @@ public struct ComponentRenderer: View {
                             wptCaptureMode: wptCaptureMode,
                             defaultInk: InheritedText.defaultTextColor)
                         : nil),
-            textConfig: style.text,
+            textConfig: isFirst ? style.text : FirstLineIndent.behindFirstLine(style.text, capture: wptCaptureMode),
             backgroundColor: style.backgroundColor,
             clipTextGradient: nil,
             fillWidth: style.size.width != nil,
@@ -4991,8 +5027,8 @@ public struct ComponentRenderer: View {
                 // leading-text site above, so a run picks up the parent's
                 // TextConfig (font, colour, line-height) rather than SwiftUI's
                 // inherited-nothing default.
-                ForEach(Array((runPlan?.before[index] ?? []).enumerated()), id: \.offset) { _, runText in
-                    inlineRunLabel(runText, style: style)
+                ForEach(Array((runPlan?.before[index] ?? []).enumerated()), id: \.offset) { place, runText in
+                    inlineRunLabel(runText, style: style, isFirst: place == 0 && beginsBlock(children[..<index], runPlan))
                 }
                 // Build the child's aggregate once so FlexChildModifier
                 // (legacy wrap path) and the stretch env computation can
@@ -5029,7 +5065,16 @@ public struct ComponentRenderer: View {
                     return flexLineCross.map { $0 + (wptCaptureMode ? FlexAutoMargins.bleed(child.properties, horizontal: isColumn) : 0) }
                 }()
                 // Wave 60: an item whose line or row has no height known here takes what the layout proposes.
+                // Wave 61: and one whose height is a share of that (LineShare).
+                let lineShare: LineShare? = {
+                    guard wptCaptureMode, !isCSSFlex, !isWrapFlex else { return nil }
+                    if let gridStretch { return gridStretch.rows[index] == nil ? LineShare.of(child, isItem: true) : nil }
+                    return LineShare.isAlone(child, in: component, style, inFlow: inFlowChildren.count) ? LineShare.of(child, isItem: false) : nil
+                }()
+                // The height percentages count from: the area of a grid item, else the container.
+                let percentHeight: CGFloat? = wptCaptureMode && gridStretch != nil ? gridStretch?.rows[index] : childCBH
                 let itemFills: Bool = {
+                    if lineShare != nil { return true }
                     guard wptCaptureMode, isCSSFlex || isWrapFlex || gridStretch != nil else { return false }
                     if isCSSFlex, isColumn { return FillsLine.grows(child) }
                     let own = ItemPlacementExtractor.extract(from: child.properties)
@@ -5337,7 +5382,8 @@ public struct ComponentRenderer: View {
                         // Block/grid parents — CSSGridLayout reads the
                         // host-attached grid claims; block parents leave
                         // the placement inert.
-                        ComponentHost(component: child)
+                        ComponentHost(component: lineShare == nil ? child : LineShare.automatic(child))
+                            .modifier(LineShareBox(share: lineShare, child: child))
                     }
                 }
                 // Wave 42 (lane W5) — floats are OUT OF FLOW (CSS 2.1
@@ -5361,6 +5407,7 @@ public struct ComponentRenderer: View {
                 .environment(\.fillsColumn, columnFills || (wptCaptureMode && isWrapFlex && isColumn && FillsLine.across(child, parentAgg)))
                 .environment(\.fillsLine, itemFills)
                 .layoutValue(key: FillsLineValue.self, value: itemFills)
+                .layoutValue(key: LineShareValue.self, value: lineShare)
                 .environment(\.gridStretchHeight,
                              gridHeight ?? lineHeight
                                 // Wrap-flex §8.4 cross stretch (row
@@ -5437,7 +5484,7 @@ public struct ComponentRenderer: View {
                              percentWidth)
                 // Wave 9 — the height basis: always written (definite
                 // content height or nil), same reset discipline.
-                .environment(\.containingBlockHeight, childCBH)
+                .environment(\.containingBlockHeight, percentHeight)
                 // Wave 58 (L1): the block a relative child's percentages count from.
                 .environment(\.relativeInsetBasis, RelativeInsetBasis.below(
                     component, width: childCB, height: childCBH, inherited: relativeInsetBasis))
@@ -5505,7 +5552,7 @@ public struct ComponentRenderer: View {
             // did not interleave), so this adds no subview outside the
             // `_runs` population.
             ForEach(Array((runPlan?.trailing ?? []).enumerated()), id: \.offset) { _, runText in
-                inlineRunLabel(runText, style: style)
+                inlineRunLabel(runText, style: style, isFirst: false)
             }
         } else if Self.suppressesNamePlaceholder(component,
                                                  wptCaptureMode: wptCaptureMode) {
@@ -6528,6 +6575,7 @@ struct PlaceholderLabel: View {
         // (JustifiedLines), and of a mark that hangs before the first line.
         var justifiedGaps: [Int: CGFloat] = [:]
         var hangingLead: CGFloat = 0
+        let hang = FirstLineIndent.hang(px: textConfig.textIndentPx, capture: wptCaptureMode)
         let broken: (text: String, preBroken: Bool, overlong: Bool, reWraps: Bool) = {
             // Wave 57 (L4 U1): a min-content box takes its width FROM the
             // lines, so the containing block plays no part. `overlong` keeps
@@ -6568,7 +6616,8 @@ struct PlaceholderLabel: View {
             // minus the 4px breathing inset each side (dropped in WPT
             // capture, mirroring the padding gate below) and the
             // text-indent leading pad — both shrink the line box.
-            let avail = cb - (wptCaptureMode ? 0 : 8) - (textConfig.textIndentPx ?? 0)
+            // Wave 61: a hanging indent leaves the room of the later lines as it is (FirstLineIndent).
+            let avail = cb - (wptCaptureMode ? 0 : 8) - (hang > 0 ? 0 : textConfig.textIndentPx ?? 0)
             guard avail > 0 else { return (transformedText, false, false, false) }
             // Measure with the EXACT resolved render face + spacing so
             // the fit test uses the advances TextKit renders with.
@@ -6623,10 +6672,13 @@ struct PlaceholderLabel: View {
                 clamp: blockEllipsisClamp,
                 hanging: textConfig.hanging,
                 keepAll: textConfig.keepAll,
-                anywhere: wptCaptureMode ? textConfig.anyBreak : AnyBreak())
+                anywhere: wptCaptureMode ? textConfig.anyBreak : AnyBreak(),
+                firstLineMore: hang)
+            // The first line has its own room; what is asked below is asked of the lines that have `avail`.
+            let sameRoom = hang > 0 && measure(lines[0]) <= avail + hang + layoutUnit ? Array(lines.dropFirst()) : lines
             if let justified = textConfig.justified {
                 // Each paragraph on its own and unclamped, for its last line.
-                let counts = folded.components(separatedBy: "\n").map { paragraph in
+                let counts = folded.components(separatedBy: "\n").enumerated().map { place, paragraph in
                     GreedyLineBreaker.lines(
                         text: paragraph, maxWidth: avail + layoutUnit, measure: fits,
                         hyphenate: limited != nil ? nil : hyphenLocale.map { loc in
@@ -6634,10 +6686,11 @@ struct PlaceholderLabel: View {
                         },
                         hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
                         hanging: textConfig.hanging, keepAll: textConfig.keepAll,
-                        anywhere: wptCaptureMode ? textConfig.anyBreak : AnyBreak()).count
+                        anywhere: wptCaptureMode ? textConfig.anyBreak : AnyBreak(),
+                        firstLineMore: place == 0 ? hang : 0).count
                 }
                 justifiedGaps = justified.gaps(lines: lines, paragraphLines: counts,
-                                               maxWidth: avail, measure: measure)
+                                               maxWidth: avail, firstLineMore: hang, measure: measure)
             }
             if let hanging = textConfig.hanging {
                 let mark = hanging.leading(transformedText)
@@ -6650,7 +6703,7 @@ struct PlaceholderLabel: View {
                 }
             }
             // What hangs is outside the box, and TextKit must not wrap it.
-            if HangingPunctuation.hangs(lines, textConfig.hanging, width: avail, measure: measure) {
+            if HangingPunctuation.hangs(sameRoom, textConfig.hanging, width: avail, measure: measure) {
                 return (lines.joined(separator: "\n"), true, true, false)
             }
             // Hard newlines force TextKit to OUR break positions — its
@@ -6662,12 +6715,12 @@ struct PlaceholderLabel: View {
             // Wave 60: nor one that is full to a pixel. The fold has half a pixel of
             // tolerance, and a line of several styles is drawn a little wider than the
             // sum of its pieces: TextKit moved the last words to a line nobody counted.
-            let fillsUnit = wptCaptureMode && lines.contains {
+            let fillsUnit = wptCaptureMode && sameRoom.contains {
                 let w = measure($0)
                 return w > avail - 1 && w <= avail + layoutUnit + 0.5
             }
             let overlong = fillsUnit || GreedyLineBreaker.hasUnbreakableOverflowingLine(
-                lines, maxWidth: avail,
+                sameRoom, maxWidth: avail,
                 // Wave 54 (lane L3, U2-ios): a line overflowing only by the hyphen
                 // string its own break painted has no opportunity left (css-text-3
                 // §5.5, SpentHyphen) — so TextKit must not re-wrap `tial/-/`.
@@ -6676,7 +6729,7 @@ struct PlaceholderLabel: View {
             // Wave 56 (lane L18) — an over-wide line that is NOT taken out of
             // the constrained layout is wrapped again by TextKit, so our line
             // count is short (hyphenate-character-002 ios: `tation` in 4.5ch).
-            let reWraps = !overlong && lines.contains { measure($0) > avail + 0.5 }
+            let reWraps = !overlong && sameRoom.contains { measure($0) > avail + 0.5 }
             return (unmarked(lines), true, overlong, reWraps)
         }()
         // The rendered string — identical to the pre-wave-30 `displayText`.
@@ -6686,6 +6739,14 @@ struct PlaceholderLabel: View {
            let tabbed = TabStops.expanded(transformedText, marked: faces?.text, size: textConfig.tabSize, measure: lineMeasurer(faces)) {
             displayText = tabbed.text
             justifiedGaps = tabbed.gaps
+        }
+        // Wave 61: the lines after a first one that hangs out. Where TextKit breaks the lines nobody knows them.
+        if hang > 0 {
+            justifiedGaps.merge(FirstLineIndent.leads(displayText, hang: hang)) { $0 + $1 }
+            if !broken.preBroken, !textConfig.noWrap, extents().line > Double((wrapWidth ?? .infinity) + hang) {
+                PropertyTracker.logOnce(key: "text-indent:negative-moves-every-line",
+                                        message: "text-indent: a negative indent moves the lines that the system breaks")
+            }
         }
         // Wave 60: `text-autospace` (AutoSpace).
         for place in textConfig.autoSpace?.places(displayText) ?? [] {
@@ -6853,7 +6914,8 @@ struct PlaceholderLabel: View {
         // Wave 60: with boxes on the lines every line has its own height (LineRows).
         let lineRows = LineRows.of(spans: inlineSpans, edges: lineGrowth, lineCount: renderedLines,
                                    strut: lineStrut(usedLineHeight),
-                                   phase: linePhase.flatMap { lineCountIsExact && displayText.contains("\n") ? $0 : nil })
+                                   phase: linePhase.flatMap { lineCountIsExact && displayText.contains("\n") ? $0 : nil },
+                                   hasLowLine: LineRows.hasLowLine(displayText, original: rawText, spans: inlineSpans))
         let ruled = LineBoxMetrics.leading(lineHeightPx: usedLineHeight,
                                              fontSizePx: textConfig.fontSize ?? 16,
                                              design: textConfig.fontDesign,
@@ -7706,16 +7768,8 @@ struct PlaceholderLabel: View {
                 // pre-break's line break and the clamp's hidden tail, so
                 // nothing paints there (no red, as the ref).
                 if style.background != nil {
-                    let run = WordSpacingApplier.kernedRun(
-                        text: piece,
-                        letterSpacingPx: textConfig.letterSpacing,
-                        wordSpacingPx: textConfig.wordSpacingPx) ?? AttributedString(piece)
-                    // Same gate as wordSpacedText; identity for white space.
-                    let faced = ScriptFallbackFonts.apply(
-                        to: run,
-                        enabled: wptCaptureMode && ScriptRunSegmenter.needsFallback(piece),
-                        size: textConfig.fontSize ?? 16)
-                    t = Text(TypographyApplier.bandedRun(faced, band: style.background))
+                    // Wave 61: with the strips and the widened spaces of its lines, as every other piece.
+                    t = stretchedText(piece, from: range.lowerBound, gaps: gaps, marks: [:], band: style.background)
                 }
                 // The member's own ink (css-color-4 §3.2) — inner
                 // foregroundColor wins over the label's outer one.
@@ -7775,8 +7829,11 @@ struct PlaceholderLabel: View {
     /// Wave 58 (L27) — `wordSpacedText`, with the spaces of justified lines
     /// widened. `gaps` counts characters of the whole display string, in which
     /// `piece` starts at `start`; without gaps this IS `wordSpacedText`.
-    private func stretchedText(_ piece: String, from start: Int, gaps: [Int: CGFloat], marks: [Int: Character]) -> Text {
-        guard !gaps.isEmpty else { return wordSpacedText(LineBaseDirection.marked(piece, from: start, marks)) }
+    /// `band` is the background of the member; the strip in front of a line stands outside of it.
+    private func stretchedText(_ piece: String, from start: Int, gaps: [Int: CGFloat], marks: [Int: Character],
+                               band: InlineSpanRing.Ink? = nil) -> Text {
+        func letters(_ s: String) -> Text { band == nil ? wordSpacedText(s) : bandedText(s, band) }
+        guard !gaps.isEmpty else { return letters(LineBaseDirection.marked(piece, from: start, marks)) }
         var result = Text(verbatim: "")
         // Wave 60: room in front of a line (`text-align-last`).
         if start == 0, let lead = gaps[-1] { result = MemberSideSpace.text(lead) }
@@ -7784,16 +7841,31 @@ struct PlaceholderLabel: View {
         for (i, c) in piece.enumerated() {
             guard let gap = gaps[start + i] else { run.append(c); continue }
             if c == "\n" {
-                result = result + wordSpacedText(run + "\n") + MemberSideSpace.text(gap)
+                result = result + letters(run + "\n") + MemberSideSpace.text(gap)
                 run = ""
                 continue
             }
             // On the character itself: it wins over the box-level tracking.
             let own = (textConfig.letterSpacing ?? 0) + (textConfig.wordSpacingPx ?? 0)
-            result = result + wordSpacedText(run) + Text(verbatim: String(c)).tracking(gap + own)
+            let wide = band == nil ? Text(verbatim: String(c)) : Text(TypographyApplier.bandedRun(AttributedString(String(c)), band: band))
+            result = result + letters(run) + wide.tracking(gap + own)
             run = ""
         }
-        return result + wordSpacedText(run)
+        return result + letters(run)
+    }
+
+    /// `wordSpacedText` on the background of its member (css-backgrounds-3 §2.1).
+    private func bandedText(_ s: String, _ band: InlineSpanRing.Ink?) -> Text {
+        let run = WordSpacingApplier.kernedRun(
+            text: s,
+            letterSpacingPx: textConfig.letterSpacing,
+            wordSpacingPx: textConfig.wordSpacingPx) ?? AttributedString(s)
+        // Same gate as wordSpacedText; identity for white space.
+        let faced = ScriptFallbackFonts.apply(
+            to: run,
+            enabled: wptCaptureMode && ScriptRunSegmenter.needsFallback(s),
+            size: textConfig.fontSize ?? 16)
+        return Text(TypographyApplier.bandedRun(faced, band: band))
     }
 
     /// The TextConfig copy a styled segment's face is built from: the
@@ -7819,7 +7891,10 @@ struct PlaceholderLabel: View {
         // for Inter — labelFont's wave-6 branch).
         if style.italic { cfg.fontItalic = true }
         // Wave 60: the member's own family, small capitals and letter spacing.
-        if style.own.smallCaps { cfg.smallCaps = true }
+        if let letters = style.own.smallCaps {
+            cfg.smallCaps = true
+            cfg.smallCapitals = letters == .all
+        }
         cfg.features += style.own.features
         if let track = style.own.trackingPx(paragraph: textConfig.fontSize ?? 16) { cfg.letterSpacing = track }
         MemberFace.apply(style, to: &cfg, installed: wptCaptureMode)
@@ -8097,6 +8172,8 @@ struct PlaceholderLabel: View {
         guard !requests.isEmpty else { return false }
         return requests.contains { $0.extent != nil }
             || (inlineSpans ?? []).contains { Self.hasOwnFace($0.style) }
+            // Wave 61: only that pass knows where the lines of a hanging indent begin.
+            || FirstLineIndent.hang(px: textConfig.textIndentPx, capture: wptCaptureMode) > 0
     }
 
     private static func hasOwnFace(_ style: InlineSpanRing.Style) -> Bool {
@@ -8207,6 +8284,7 @@ struct PlaceholderLabel: View {
             // Wave 60: the widened spaces of a justified line move what stands behind them.
             strips: DecorationRunMeasurer.strips(of: spans, mapOffset: mapOffset)
                 + gaps.map { (at: $0.key + 1, lead: 0, trail: $0.value) },
+            lineLeads: FirstLineIndent.lineLeads(displayText, hang: FirstLineIndent.hang(px: textConfig.textIndentPx, capture: wptCaptureMode)),
             base: measure(measurementUIFont))
     }
 

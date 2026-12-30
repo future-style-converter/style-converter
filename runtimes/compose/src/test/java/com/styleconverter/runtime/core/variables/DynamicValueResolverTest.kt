@@ -611,6 +611,7 @@ class DynamicValueResolverTest {
         // against the block through AbsposInsetStretch (144×94 → 150×100).
         // Wave 60: two more with vertical text under a height in em (10em, 1em). The composed tree has its
         // pixels now (ComputedLengths), so both readings know a height there and the borders tell them apart.
+        // Wave 61: two more by the same rule, with a height in ch (8ch, 4ch). Their pictures did not change (wave61-final).
         assertEquals(listOf(
             "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles.json",
             "wpt__css-flexbox__abspos__abspos-autopos-htb-ltr.json", "wpt__css-flexbox__abspos__abspos-autopos-htb-rtl.json",
@@ -620,6 +621,7 @@ class DynamicValueResolverTest {
             "wpt__css-position__position-absolute-semi-replaced-stretch-button.json",
             "wpt__css-position__position-absolute-semi-replaced-stretch-input.json",
             "wpt__css-position__position-absolute-semi-replaced-stretch-other.json",
+            "wpt__css-writing-modes__available-size-003.json", "wpt__css-writing-modes__available-size-013.json",
             "wpt__css-writing-modes__inline-box-border-vlr-001.json",
             "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-2.json",
             "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-3.json",

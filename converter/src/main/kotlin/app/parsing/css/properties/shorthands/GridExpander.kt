@@ -1,5 +1,7 @@
 package app.parsing.css.properties.shorthands
 
+import app.parsing.css.properties.primitiveParsers.splitAtSlashes
+
 /**
  * Expands the `grid` shorthand property.
  *
@@ -39,7 +41,7 @@ object GridShorthandExpander : ShorthandExpander {
         // Check for auto-flow syntax: "auto-flow [dense] <tracks> / <explicit-tracks>"
         // or "<explicit-tracks> / auto-flow [dense] <tracks>"
         if (lower.contains("auto-flow")) {
-            val parts = trimmed.split("/").map { it.trim() }
+            val parts = trimmed.splitAtSlashes()
             if (parts.size == 2) {
                 val (first, second) = parts
                 if (first.lowercase().contains("auto-flow")) {
@@ -80,7 +82,7 @@ object GridShorthandExpander : ShorthandExpander {
  */
 object GridRowExpander : ShorthandExpander {
     override fun expand(value: String): Map<String, String> {
-        val parts = value.split("/").map { it.trim() }
+        val parts = value.splitAtSlashes()
 
         return when (parts.size) {
             1 -> gridLines("grid-row-start" to parts[0], "grid-row-end" to omittedLine(parts[0]))
@@ -105,7 +107,7 @@ object GridRowExpander : ShorthandExpander {
  */
 object GridColumnExpander : ShorthandExpander {
     override fun expand(value: String): Map<String, String> {
-        val parts = value.split("/").map { it.trim() }
+        val parts = value.splitAtSlashes()
 
         return when (parts.size) {
             1 -> gridLines("grid-column-start" to parts[0], "grid-column-end" to omittedLine(parts[0]))
@@ -130,7 +132,7 @@ object GridColumnExpander : ShorthandExpander {
  */
 object GridAreaExpander : ShorthandExpander {
     override fun expand(value: String): Map<String, String> {
-        val parts = value.split("/").map { it.trim() }
+        val parts = value.splitAtSlashes()
         if (parts.size !in 1..4) return emptyMap()
 
         // css-grid-2 §8.4: an omitted line copies its opposite when that one is a

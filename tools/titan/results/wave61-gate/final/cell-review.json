@@ -1,0 +1,23 @@
+{
+ "run": "wave61-final",
+ "against": "wave60-final",
+ "_": "No cell was gained or lost. The three Android cells that moved were looked at by Opus 5.6 beside the Chrome reference and wave60-final.",
+ "gained": {},
+ "otherChanged": {
+  "css-overflow/line-clamp/discard/discard-multicol-001.html android": {
+   "label": "SAME",
+   "change": "SAME",
+   "what": "Both boxes with their three columns of two lines stand as in Chrome; against wave60-final some letters moved by a fraction of a pixel."
+  },
+  "css-overflow/line-clamp/discard/discard-multicol-002.html android": {
+   "label": "SAME",
+   "change": "SAME",
+   "what": "Both boxes with their three columns of two lines stand as in Chrome, with the ellipsis after Line 6; against wave60-final some letters moved by a fraction of a pixel."
+  },
+  "css-overflow/line-clamp/discard/discard-multicol-004.html android": {
+   "label": "SAME",
+   "change": "SAME",
+   "what": "Both boxes with their three columns of two lines stand as in Chrome; against wave60-final some letters moved by a fraction of a pixel."
+  }
+ }
+}

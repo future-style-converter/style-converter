@@ -1,0 +1,19 @@
+record  wave60-final → wave61-final
+  prev  web 1396/1422  ios 1387/1411  android 1376/1411
+  cur   web 1396/1422  ios 1387/1411  android 1376/1411
+  gained 0  lost 0  newly-measured 0  unmeasured-now 0  movers 4244
+
+ok   R1  lost 0; pre-registered 0; outside the list 0
+ok   R2  unmeasured-now 0 (unexpected 0), newly measured 0 (unexpected 0)
+ok   R3  missing sections 0, short columns 0
+
+predictions (gating ones enforced):
+    L3-android  css-overflow/line-clamp/discard/discard-multicol-001.html android: predicted P 0.9867 → P, same verdict (LOW) — measured P 0.9846
+    L3-android  css-overflow/line-clamp/discard/discard-multicol-002.html android: predicted P 0.9867 → P, same verdict (LOW) — measured P 0.9844
+    L3-android  css-overflow/line-clamp/discard/discard-multicol-004.html android: predicted P 0.9867 → P, same verdict (LOW) — measured P 0.9846
+ok   R4  gating predictions 0, missed 0
+ok   R5  must-not-move cells 4238, moved 0
+
+gained 0: web 0  ios 0  android 0
+
+ADJUDICATION: R1–R5 hold

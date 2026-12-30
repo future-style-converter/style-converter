@@ -206,8 +206,7 @@ class TypographyTextPipelineFixTest {
     fun `existing spans survive the word-spacing pass`() {
         // The small-caps synthesis path feeds an already-spanned string —
         // the builder copy must preserve those runs.
-        val smallCaps = com.styleconverter.runtime.core.renderer.ComponentRenderer
-            .synthesizeSmallCaps("ab cd", 16f)
+        val smallCaps = DrawnSmallCaps.drawn("ab cd", 16f, DrawnSmallCaps.Letters.LOWER)
         val before = smallCaps.spanStyles.size
         val out = TextStyleApplier.applyWordSpacingSpans(smallCaps, 12f)
         // One extra span (the single space at index 2) on top of the

@@ -9,11 +9,12 @@
 //    sum     := product (('+'|'-') product)*
 //    product := unary (('*'|'/') unary)*
 //    unary   := ['-'|'+'] term
-//    term    := NUMBER unit? | '(' sum ')' | 'calc(' sum ')'
+//    term    := NUMBER unit? | 'env(' NAME (',' sum)? ')' | 'pi' | 'e' | 'infinity' | 'NaN' | '(' sum ')' | 'calc(' sum ')'
 //             | ('min(' | 'max(' | 'clamp(') sum (',' sum)* ')'      (wave 60)
+//             | ('round(' | 'mod(' | 'rem(' | 'abs(' | 'sign(' | 'hypot(') …   (wave 61, CalcFunctions)
 //
-//  Terms are typed: a LENGTH (canonical px) or a bare NUMBER. §8.1 type
-//  checking: +/- need matching types, * needs at least one number,
+//  Terms are typed: a LENGTH (canonical px), a bare NUMBER, and since wave 61
+//  an ANGLE, a TIME or a SHARE without a basis. §8.1 type checking: +/- need matching types, * needs at least one number,
 //  / needs a number divisor — anything else evaluates to nil so the
 //  caller treats the declaration as unresolvable (→ unset), never as a
 //  guessed pixel value.
@@ -43,47 +44,66 @@ enum CalcEvaluator {
         /// vw / vh bases — environment-supplied viewport (#39).
         var viewportWidth: Double = 390.0
         var viewportHeight: Double = 844.0
+        /// `cqw` / `cqi` basis — the content width of the size container; nil = none.
+        var containerWidthPx: Double? = nil
+        /// Units whose basis the caller has not got: a term with one makes the whole nil
+        /// (wave 61: ComputedLengths runs before the size of the page is known).
+        var unknownUnits: Set<String> = []
+        /// Asked about a unit that counts from the font (wave 61: `ch`, `lh`, …); nil = not known.
+        var perUnit: ((String) -> Double?)? = nil
     }
 
-    /// Intermediate value: px-typed length or unitless number (§8.1).
-    private enum Value {
-        case px(Double)
-        case number(Double)
+    /// What a value is (§8.1): a length in pixels, an angle in degrees, a time in milliseconds,
+    /// or a share in per cent that has no basis here.
+    enum Kind { case number, length, angle, time, share }
+
+    struct Value {
+        var v: Double
+        var kind: Kind
+        static func px(_ v: Double) -> Value { Value(v: v, kind: .length) }
     }
+
+    /// The value of `calc(10deg + 20deg)`, `max(1, 2)`, `50%`, … with its type; nil when it has none.
+    static func result(_ expr: String, ctx: EvalContext = EvalContext()) -> Value? {
+        // Tokenless scanner state: work on a whitespace-tolerant cursor.
+        var s = Scanner(text: expr)
+        // Parse one full sum, then require end-of-input (trailing junk
+        // means we mis-parsed — refuse rather than half-apply).
+        guard let value = parseSum(&s, ctx: ctx), s.atEnd else { return nil }
+        if value.kind == .length { return .px(held(value.v)) }
+        return value.v.isFinite ? value : nil
+    }
+
+    /// A length without an end is the longest there is, and one that is no number is 0 (css-values-4 §10.9.1, §10.12).
+    static func held(_ px: Double) -> Double {
+        if px.isFinite { return px }
+        return px.isNaN ? 0 : px > 0 ? longest : -longest
+    }
+
+    /// As on Compose, whose layout holds no more on every device.
+    static let longest = 8190.0
 
     /// Evaluate a preserved expression ("calc(100% - 40px)", "64px",
     /// "calc(calc(100% - 20px) / 2)") to absolute pixels. nil when any
     /// term is unresolvable in `ctx` — caller decides the degrade path.
     static func evaluatePx(_ expr: String, ctx: EvalContext) -> Double? {
-        // Tokenless scanner state: work on a whitespace-tolerant cursor.
-        var s = Scanner(text: expr)
-        // Parse one full sum, then require end-of-input (trailing junk
-        // means we mis-parsed — refuse rather than half-apply).
-        guard let v = parseSum(&s, ctx: ctx), s.atEnd else { return nil }
         // A bare number is not a length — "calc(2 * 3)" can't size a box.
-        guard case .px(let px) = v else { return nil }
-        return px
+        guard let value = result(expr, ctx: ctx), value.kind == .length else { return nil }
+        return value.v
     }
 
     // MARK: - Recursive-descent parser
 
-    /// sum := product (('+'|'-') product)*   — additive terms must both
-    /// be lengths or both numbers (css-values-3 §8.1 type check).
+    /// sum := product (('+'|'-') product)*   — additive terms must be
+    /// of one type (css-values-3 §8.1 type check).
     private static func parseSum(_ s: inout Scanner, ctx: EvalContext) -> Value? {
         guard var acc = parseProduct(&s, ctx: ctx) else { return nil }
         while let op = s.peekOperator(["+", "-"]) {
             s.consumeOperator()
             guard let rhs = parseProduct(&s, ctx: ctx) else { return nil }
-            switch (acc, rhs) {
-            // length ± length — the common case.
-            case let (.px(a), .px(b)):
-                acc = .px(op == "+" ? a + b : a - b)
-            // number ± number — legal inside a numeric sub-expression.
-            case let (.number(a), .number(b)):
-                acc = .number(op == "+" ? a + b : a - b)
             // Mixed length ± number is a type error per §8.1.
-            default: return nil
-            }
+            guard acc.kind == rhs.kind else { return nil }
+            acc.v = op == "+" ? acc.v + rhs.v : acc.v - rhs.v
         }
         return acc
     }
@@ -96,21 +116,14 @@ enum CalcEvaluator {
             s.consumeOperator()
             guard let rhs = parseUnary(&s, ctx: ctx) else { return nil }
             if op == "*" {
-                switch (acc, rhs) {
-                // length × number (either order) scales the length.
-                case let (.px(a), .number(b)):     acc = .px(a * b)
-                case let (.number(a), .px(b)):     acc = .px(a * b)
-                case let (.number(a), .number(b)): acc = .number(a * b)
+                // length × number (either order) scales the length;
                 // length × length has no CSS type (§8.1) — refuse.
-                default: return nil
-                }
+                guard acc.kind == .number || rhs.kind == .number else { return nil }
+                acc = Value(v: acc.v * rhs.v, kind: rhs.kind == .number ? acc.kind : rhs.kind)
             } else {
                 // Division: divisor must be a number and non-zero (§8.1).
-                guard case .number(let d) = rhs, d != 0 else { return nil }
-                switch acc {
-                case .px(let a):     acc = .px(a / d)
-                case .number(let a): acc = .number(a / d)
-                }
+                guard rhs.kind == .number, rhs.v != 0 else { return nil }
+                acc.v /= rhs.v
             }
         }
         return acc
@@ -119,12 +132,8 @@ enum CalcEvaluator {
     /// unary := ['-'|'+'] term — sign folds into the value.
     private static func parseUnary(_ s: inout Scanner, ctx: EvalContext) -> Value? {
         let negative = s.consumeSign()
-        guard let v = parseTerm(&s, ctx: ctx) else { return nil }
-        guard negative else { return v }
-        switch v {
-        case .px(let a):     return .px(-a)
-        case .number(let a): return .number(-a)
-        }
+        guard let term = parseTerm(&s, ctx: ctx) else { return nil }
+        return negative ? Value(v: -term.v, kind: term.kind) : term
     }
 
     /// term := NUMBER unit? | '(' sum ')' | 'calc(' sum ')' — nesting
@@ -138,46 +147,72 @@ enum CalcEvaluator {
             else { return nil }
             return inner
         }
-        for name in ["min", "max", "clamp"] where s.consume(keyword: name + "(") {
-            return comparison(name, &s, ctx: ctx)
+        if s.consume(keyword: "env(") { return environment(&s, ctx: ctx) }
+        for name in ["min", "max", "clamp"] + CalcFunctions.names where s.consume(keyword: name + "(") {
+            return function(name, &s, ctx: ctx)
         }
         // Otherwise: a dimension token — number + optional unit.
-        guard let n = s.consumeNumber() else { return nil }
+        guard let n = s.consumeNumber() else { return s.consumeNamed().map { Value(v: $0, kind: .number) } }
         let unit = s.consumeUnit()
         return typed(value: n, unit: unit, ctx: ctx)
     }
 
-    /// `min()`, `max()` and `clamp(MIN, VAL, MAX)` = `max(MIN, min(VAL, MAX))` (css-values-4 §10.2).
-    /// The arguments are all lengths or all numbers.
-    private static func comparison(_ name: String, _ s: inout Scanner, ctx: EvalContext) -> Value? {
-        var lengths: [Double] = [], numbers: [Double] = []
+    /// `env(safe-area-inset-top, 4px)` (css-env-1 §3). A page is laid out inside the safe area of the screen, so what
+    /// the notch takes of the page is 0, as in a browser window. A name nobody knows is its fallback.
+    private static func environment(_ s: inout Scanner, ctx: EvalContext) -> Value? {
+        s.skipSpace()
+        let name = s.rest.prefix { $0.isLetter || $0.isNumber || $0 == "-" }
+        s.rest = s.rest[name.endIndex...]
+        let fallback = s.consume(keyword: ",") ? parseSum(&s, ctx: ctx) : nil
+        guard let value = safeArea.contains(String(name)) ? .px(0) : fallback, s.consume(keyword: ")") else { return nil }
+        return value
+    }
+
+    private static let safeArea = Set(["top", "right", "bottom", "left"].map { "safe-area-inset-" + $0 })
+
+    /// `min()`, `max()`, `clamp(MIN, VAL, MAX)` = `max(MIN, min(VAL, MAX))` (css-values-4 §10.2)
+    /// and the functions of CalcFunctions. The arguments are all of one type.
+    private static func function(_ name: String, _ s: inout Scanner, ctx: EvalContext) -> Value? {
+        var args: [Value] = []
+        let strategy = name == "round" ? CalcFunctions.strategies.first { s.consume(keyword: $0) } : nil
+        if strategy != nil, !s.consume(keyword: ",") { return nil }
         repeat {
-            switch parseSum(&s, ctx: ctx) {
-            case .px(let a)?:     lengths.append(a)
-            case .number(let a)?: numbers.append(a)
-            case nil:             return nil
-            }
+            guard let arg = parseSum(&s, ctx: ctx) else { return nil }
+            args.append(arg)
         } while s.consume(keyword: ",")
-        guard s.consume(keyword: ")"), lengths.isEmpty != numbers.isEmpty else { return nil }
-        let all = lengths.isEmpty ? numbers : lengths
-        let result: Double
+        guard s.consume(keyword: ")"), let kind = args.first?.kind, args.allSatisfy({ $0.kind == kind }) else { return nil }
+        let all = args.map(\.v)
+        let result: Double?
         switch name {
-        case "min": result = all.min() ?? 0
-        case "max": result = all.max() ?? 0
-        default:
-            guard all.count == 3 else { return nil }
-            result = max(all[0], min(all[1], all[2]))
+        case "min": result = all.min()
+        case "max": result = all.max()
+        case "clamp": result = all.count == 3 ? max(all[0], min(all[1], all[2])) : nil
+        // `round(1.4)` alone is to the next whole number; a length needs its step.
+        default: result = CalcFunctions.value(name, strategy, kind == .number && name == "round" && all.count == 1 ? all + [1] : all)
         }
-        return lengths.isEmpty ? .number(result) : .px(result)
+        // An endless length may end in another function: `min(1e400px, 80px)`.
+        guard let result, result.isFinite || kind == .length else { return nil }
+        // The sign of a length is a number (§10.6); that of a share is not known without its basis.
+        if name == "sign" { return kind == .share ? nil : Value(v: result, kind: .number) }
+        return Value(v: result, kind: kind)
     }
 
     /// Dimension → typed Value using the context bases. nil = a unit we
     /// can't resolve statically (unknown unit, % with no basis).
-    private static func typed(value: Double, unit: String,
+    private static func typed(value: Double, unit written: String,
                               ctx: EvalContext) -> Value? {
+        let unit = pageUnit(written)
+        if ctx.unknownUnits.contains(unit) { return nil }
         switch unit {
         // Unitless — a number term (multiplier / divisor).
-        case "":     return .number(value)
+        case "":     return Value(v: value, kind: .number)
+        // css-values-4 §7.1 and §7.2.
+        case "deg":  return Value(v: value, kind: .angle)
+        case "grad": return Value(v: value * 0.9, kind: .angle)
+        case "rad":  return Value(v: value * 180 / Double.pi, kind: .angle)
+        case "turn": return Value(v: value * 360, kind: .angle)
+        case "s":    return Value(v: value * 1000, kind: .time)
+        case "ms":   return Value(v: value, kind: .time)
         // Absolute units at the converter's 96dpi baseline
         // (schema/spec/02-values.md normalization table).
         case "px":   return .px(value)
@@ -190,20 +225,32 @@ enum CalcEvaluator {
         // Font-relative — the wave-6 EvalContext bases.
         case "em":   return .px(value * ctx.fontSizePx)
         case "rem":  return .px(value * ctx.rootFontSizePx)
-        // Percent — containing-block width channel; indefinite → fail
-        // honestly (the whole declaration degrades to unset/auto).
+        // Percent — containing-block width channel; without one it is a
+        // share, and no length (the declaration degrades to unset/auto).
         case "%":
-            guard let basis = ctx.percentBasisPx else { return nil }
+            guard let basis = ctx.percentBasisPx else { return Value(v: value, kind: .share) }
             return .px(value / 100.0 * basis)
         // Viewport units — environment-supplied geometry (#39).
         case "vw":   return .px(value / 100.0 * ctx.viewportWidth)
         case "vh":   return .px(value / 100.0 * ctx.viewportHeight)
         case "vmin": return .px(value / 100.0 * min(ctx.viewportWidth, ctx.viewportHeight))
         case "vmax": return .px(value / 100.0 * max(ctx.viewportWidth, ctx.viewportHeight))
-        // Anything else (ch/ex/cq*/fr/deg/s/…) is outside this
-        // evaluator's remit — refuse, never guess.
-        default:     return nil
+        // Without a container these count from the page (css-contain-3 §5.1).
+        case "cqw", "cqi": return ctx.containerWidthPx.map { .px(value / 100.0 * $0) } ?? typed(value: value, unit: "vw", ctx: ctx)
+        case "cqh", "cqb": return typed(value: value, unit: "vh", ctx: ctx)
+        case "cqmin": return typed(value: value, unit: "vmin", ctx: ctx)
+        case "cqmax": return typed(value: value, unit: "vmax", ctx: ctx)
+        // Font units have a basis when the caller knows the font; anything
+        // else (fr/…) is refused, never guessed.
+        default:     return ctx.perUnit?(unit).map { .px(value * $0) }
         }
+    }
+
+    /// `svw`, `dvh`, `vi` … on the four page units: one page size counts here (css-values-4 §6.1.2.2).
+    static func pageUnit(_ unit: String) -> String {
+        var name = unit
+        if name.count > 2, let first = name.first, "sld".contains(first), name.dropFirst().first == "v" { name.removeFirst() }
+        return name == "vi" ? "vw" : name == "vb" ? "vh" : name
     }
 
     // MARK: - Character scanner
@@ -217,12 +264,12 @@ enum CalcEvaluator {
 
         /// True when only whitespace remains.
         var atEnd: Bool {
-            rest.allSatisfy { $0 == " " || $0 == "\t" || $0 == "\n" }
+            rest.allSatisfy(\.isWhitespace)
         }
 
         /// Drop leading whitespace.
         mutating func skipSpace() {
-            while let c = rest.first, c == " " || c == "\t" || c == "\n" {
+            while let c = rest.first, c.isWhitespace {
                 rest = rest.dropFirst()
             }
         }
@@ -255,7 +302,7 @@ enum CalcEvaluator {
         /// Case-insensitive keyword consume ("calc(", "(", ")").
         mutating func consume(keyword: String) -> Bool {
             skipSpace()
-            guard rest.lowercased().hasPrefix(keyword) else { return false }
+            guard rest.prefix(keyword.count).lowercased() == keyword else { return false }
             rest = rest.dropFirst(keyword.count)
             return true
         }
@@ -269,7 +316,22 @@ enum CalcEvaluator {
                 digits.append(c)
                 rest = rest.dropFirst()
             }
+            // An exponent (css-syntax-3 §4.3.12), not the first letter of `em`.
+            let tail = rest.dropFirst().first.map { $0 == "+" || $0 == "-" } == true ? rest.dropFirst(2) : rest.dropFirst()
+            if !digits.isEmpty, rest.first?.lowercased() == "e", tail.first?.isNumber == true {
+                let power = tail.prefix(while: \.isNumber)
+                digits += rest[rest.startIndex..<power.endIndex]
+                rest = rest[power.endIndex...]
+            }
             return digits.isEmpty ? nil : Double(digits)
+        }
+
+        /// Consume `pi`, `e`, `infinity` or `NaN`, which are numbers (css-values-4 §10.7).
+        mutating func consumeNamed() -> Double? {
+            let word = rest.prefix(while: \.isLetter)
+            guard let value = ["pi": Double.pi, "e": M_E, "infinity": Double.infinity, "nan": Double.nan][word.lowercased()] else { return nil }
+            rest = rest[word.endIndex...]
+            return value
         }
 
         /// Consume a trailing unit token ("px", "em", "%", …) — letters

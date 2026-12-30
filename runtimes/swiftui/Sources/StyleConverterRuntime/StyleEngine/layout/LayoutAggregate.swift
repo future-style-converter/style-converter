@@ -177,12 +177,22 @@ enum FlexBasisValue: Equatable {
     /// `flex-basis: 100%` items collapsed to intrinsic 0 width on iOS
     /// (blank capture at wave48-cal).
     case percent(CGFloat)
-    /// Wave 60: `calc(50% - 8px)`, a part of the container's main size and some px.
-    case mixed(percent: CGFloat, px: CGFloat)
+    /// Wave 60: `calc(50% - 8px)`, a part of the container's main size and some px. Wave 61: any such expression,
+    /// `max(70px, 30%)` too; it was read once, so it is readable.
+    case math(String)
     /// `auto` — main-size from width/height or content.
     case auto
     /// `content` — main-size strictly from content, ignore width/height.
     case content
+
+    /// The px of a basis that counts from the container's main size, never below zero (css-values-4 §10.12); nil for the others.
+    func share(of main: CGFloat) -> CGFloat? {
+        switch self {
+        case .percent(let part): return main * part / 100
+        case .math(let text): return LengthShare.px(text, of: main).map { max(0, $0) }
+        default: return nil
+        }
+    }
 }
 
 /// One grid track (size entry) in `grid-template-columns` / `-rows`.
@@ -206,9 +216,14 @@ struct GridTrack: Equatable {
         /// `minmax(a, b)` — raw bounds captured. Applier picks the
         /// closest GridItem (adaptive or flexible).
         case minmax(min: CGFloat?, max: CGFloat?)
+        /// Wave 61: `minmax(40px, 2fr)` — a flexible track with a least size.
+        case floored(min: CGFloat, weight: CGFloat)
         /// `repeat(auto-fill|auto-fit, minmax(a, b))` — collapses to
         /// a single GridItem(.adaptive(minimum: a, maximum: b)).
         case adaptive(min: CGFloat?, max: CGFloat?)
+        /// Wave 61: a bound with a percentage, alone or beside a length (`calc(50% - 4px)`), as text; `max`
+        /// can be flexible (`2fr`), nil is `1fr`. GridShareTracks gives it its points once the grid's size is known.
+        case share(min: String?, max: String?)
         /// Wave 60: `max-content` / `min-content` — as wide as the content and
         /// never stretched (css-grid-1 §11.8 stretches `auto` tracks only).
         case content
@@ -220,6 +235,10 @@ struct GridTrack: Equatable {
     var kind: Kind
     /// Wave 60: an adaptive track of `auto-fit`, whose empty copies collapse.
     var collapses = false
+    /// Wave 61: a `share` that is written out as often as it fits (GridRepeatCount).
+    var repeats = false
+    /// Wave 61: the least size of a flexible track when it hangs on the content (GridContentFloors).
+    var floor: GridContentFloors.Floor?
 }
 
 /// `grid-template-columns` / `grid-template-rows` list. Shell today.

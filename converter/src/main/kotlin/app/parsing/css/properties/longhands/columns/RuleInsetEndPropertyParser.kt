@@ -10,5 +10,5 @@ import app.parsing.css.properties.primitiveParsers.LengthParser
  * A `<length-percentage>` like the shorthand; `overlap-join` returns null and stays visibly unmapped.
  */
 class RuleInsetEndPropertyParser(private val make: (IRLength) -> IRProperty) : PropertyParser {
-    override fun parse(value: String): IRProperty? = LengthParser.parse(value.trim())?.let(make)
+    override fun parse(value: String): IRProperty? = LengthParser.parse(value.trim(), percentInMath = true)?.let(make)
 }

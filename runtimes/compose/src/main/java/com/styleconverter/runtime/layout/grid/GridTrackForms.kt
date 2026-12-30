@@ -11,6 +11,7 @@ package com.styleconverter.runtime.layout.grid
 // Twin: GridExtractor and GridRepeatedTracks on SwiftUI. Used by GridPageLayout only, so
 // the documents outside a page keep their tracks.
 
+import com.styleconverter.runtime.core.variables.SideShare
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -23,8 +24,8 @@ import kotlinx.serialization.json.intOrNull
 internal data class GridTrack(val min: Bound, val max: Bound, val fr: Float = 0f) {
     sealed interface Bound {
         data class Px(val px: Float) : Bound
-        /** 0..1 of the grid's own size. */
-        data class Share(val share: Float) : Bound
+        /** 0..1 of the grid's own size, or a share beside a length (`calc(50% - 4px)`, wave 61). */
+        data class Share(val share: SideShare) : Bound
         data object MinContent : Bound
         data object MaxContent : Bound
         /** The least width of the content as a minimum, its widest as a maximum; stretched. */
@@ -43,7 +44,7 @@ internal object GridTrackForms {
     /** The tracks as written, or one repeat whose number hangs on the width. */
     data class Tracks(val list: List<GridTrack>, val repeat: GridRepeatedTracks? = null)
 
-    /** null when a form is not known here (`calc()`, `subgrid`, named repeats). */
+    /** null when a form is not known here (`subgrid`, named repeats). */
     fun read(data: JsonElement?): Tracks? = when (data) {
         is JsonArray -> repeated(data) ?: list(data)?.takeIf { it.isNotEmpty() }?.let { Tracks(it) }
         is JsonObject -> (data["expr"] as? JsonPrimitive)?.contentOrNull?.let(::text) ?: track(data)?.let { Tracks(it) }
@@ -63,7 +64,7 @@ internal object GridTrackForms {
 
     private fun track(item: JsonElement): List<GridTrack>? = when (item) {
         is JsonPrimitive -> if (item.isString) word(item.content)?.let(::listOf)
-            else item.doubleOrNull?.let { listOf(GridTrack.fixed(GridTrack.Bound.Share(it.toFloat() / 100f))) }
+            else item.doubleOrNull?.let { listOf(GridTrack.fixed(GridTrack.Bound.Share(SideShare(it.toFloat() / 100f)))) }
         is JsonObject -> when {
             "repeat" in item -> {
                 val n = (item["repeat"] as? JsonPrimitive)?.intOrNull
@@ -72,8 +73,9 @@ internal object GridTrackForms {
             }
             "px" in item -> number(item, "px")?.let { listOf(GridTrack.fixed(GridTrack.Bound.Px(it))) }
             "fr" in item -> number(item, "fr")?.let { listOf(GridTrack.flexible(it)) }
-            "fit" in item -> (item["fit"] as? JsonObject)?.let { number(it, "px") }
-                ?.let { listOf(GridTrack(GridTrack.Bound.Auto, GridTrack.Bound.Px(it))) }
+            // The limit is a length or a share (css-grid-1 §7.2.1).
+            "fit" in item -> track(item.getValue("fit"))?.singleOrNull()?.let { listOf(GridTrack(GridTrack.Bound.Auto, it.max)) }
+            "expr" in item -> (item["expr"] as? JsonPrimitive)?.contentOrNull?.let(::word)?.let(::listOf)
             "minmax" in item -> (item["minmax"] as? JsonObject)?.let(::minmax)?.let(::listOf)
             "min" in item || "max" in item -> minmax(item)?.let(::listOf)
             "keyword" in item -> (item["keyword"] as? JsonPrimitive)?.contentOrNull?.let(::word)?.let(::listOf)
@@ -100,10 +102,12 @@ internal object GridTrackForms {
     private fun length(w: String): GridTrack? {
         fun value(unit: String) = if (w.endsWith(unit)) w.dropLast(unit.length).toFloatOrNull() else null
         value("fr")?.let { return GridTrack.flexible(it) }
-        value("%")?.let { return GridTrack.fixed(GridTrack.Bound.Share(it / 100f)) }
+        value("%")?.let { return GridTrack.fixed(GridTrack.Bound.Share(SideShare(it / 100f))) }
         // The root's font size, as everywhere in the runtime (ComputedLengths).
         val px = value("px") ?: value("rem")?.times(16f) ?: w.toFloatOrNull()?.takeIf { it == 0f }
-        return px?.let { GridTrack.fixed(GridTrack.Bound.Px(it)) }
+        if (px != null) return GridTrack.fixed(GridTrack.Bound.Px(px))
+        // Wave 61: a share beside a length; its pixels come with the grid's size.
+        return SideShare.ofText(JsonPrimitive(w))?.let { GridTrack.fixed(GridTrack.Bound.Share(it)) }
     }
 
     /** The text form: names in brackets are dropped, functions stay together. */
@@ -160,7 +164,7 @@ internal object GridTrackForms {
 internal data class GridRepeatedTracks(val tracks: List<GridTrack>, val collapses: Boolean) {
     /** The columns for [width] px (null: not limited), [px] per CSS pixel. */
     fun writeOut(width: Float?, gap: Float, items: Int, px: Float): List<GridTrack> {
-        fun size(b: GridTrack.Bound) = (b as? GridTrack.Bound.Px)?.px?.times(px) ?: (b as? GridTrack.Bound.Share)?.share?.times(width ?: 0f)
+        fun size(b: GridTrack.Bound) = (b as? GridTrack.Bound.Px)?.px?.times(px) ?: (b as? GridTrack.Bound.Share)?.share?.size(width ?: 0f, px)
         val once = tracks.sumOf { (size(it.max)?.takeIf { m -> m > 0f && it.fr == 0f } ?: size(it.min) ?: 0f).toDouble() }.toFloat() + gap * (tracks.size - 1)
         var count = if (width == null || once + gap <= 0f) 1 else maxOf(1, ((width + gap + 0.5f) / (once + gap)).toInt())
         if (collapses) count = minOf(count, maxOf(1, (items + tracks.size - 1) / tracks.size))

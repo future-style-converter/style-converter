@@ -18,6 +18,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import com.styleconverter.runtime.core.types.LengthUnit
 import com.styleconverter.runtime.core.types.LengthValue
+import com.styleconverter.runtime.core.variables.LengthShare
 import com.styleconverter.runtime.spacing.MarginApplier
 import com.styleconverter.runtime.spacing.MarginExtractor
 import com.styleconverter.runtime.spacing.MarginValue
@@ -40,7 +41,9 @@ internal object BlockFillMaxWidth {
         val sizing = SizingExtractor.extractSizingConfig(properties, wptCaptureMode = true)
         val max = sizing.maxWidth ?: sizing.maxInlineSize
         val percent = (max as? LengthValue.Relative)?.takeIf { it.unit == LengthUnit.PERCENT }
-        val dp = if (percent == null) SizingApplier.toDpOrNull(max, SpacingContext()) ?: return Modifier else null
+        // Wave 61: an expression with a share is one of the room too; without a container it counted from the page.
+        val mixed = (max as? LengthValue.Calc)?.expression?.takeIf { '%' in it }
+        val dp = if (percent == null && mixed == null) SizingApplier.toDpOrNull(max, SpacingContext()) ?: return Modifier else null
         val margins = MarginExtractor.extract(properties)
         val auto = listOf(margins.left, margins.right, margins.inlineStart, margins.inlineEnd).any { it == MarginValue.Auto }
         if (auto && autoSide == null) return Modifier
@@ -48,7 +51,9 @@ internal object BlockFillMaxWidth {
         val sides = MarginApplier.resolvedInsets(margins)
         val outside = sizing.contentBoxInflateX + sides.left.value + sides.right.value
         return Modifier.layout { measurable, constraints ->
-            val limit = dp?.toPx() ?: roomOf(constraints)?.let { it * percent!!.value.toFloat() / 100f }
+            val limit = dp?.toPx() ?: roomOf(constraints)?.let { room ->
+                if (mixed != null) LengthShare.px(mixed, room / density)?.times(density) else room * percent!!.value.toFloat() / 100f
+            }
             val placeable = measurable.measure(cut(constraints, limit?.plus(outside * density)))
             // Wave 60: what the maximum leaves goes to the `auto` margins (§10.3.3), if there are any.
             // At side 0 too: in a right-to-left block a box without the room would stand at the right.

@@ -1,5 +1,8 @@
 package app.parsing.css.properties.shorthands
 
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtSlashes
+
 /**
  * Expands the `border-image` shorthand property.
  *
@@ -102,7 +105,7 @@ object BorderImageExpander : ShorthandExpander {
         val repeatKeywords = setOf("stretch", "repeat", "round", "space")
 
         // Split by "/" to separate slice / width / outset
-        val slashParts = value.split("/").map { it.trim() }
+        val slashParts = value.splitAtSlashes()
 
         // First part contains slice and possibly repeat
         if (slashParts.isNotEmpty() && slashParts[0].isNotEmpty()) {
@@ -159,7 +162,7 @@ object BorderImageExpander : ShorthandExpander {
     }
 
     private fun splitTokens(value: String): List<String> {
-        return value.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return value.trim().splitAtBlanks().filter { it.isNotEmpty() }
     }
 
     private fun isNumberOrPercent(token: String): Boolean {
@@ -169,6 +172,6 @@ object BorderImageExpander : ShorthandExpander {
     private fun isLengthOrNumber(token: String): Boolean {
         val lower = token.lowercase()
         return lower == "auto" ||
-               token.matches(Regex("^\\d+\\.?\\d*(px|em|rem|%|pt|cm|mm|in|pc|ex|ch|vw|vh)?$"))
+               token.matches(Regex("^\\d+\\.?\\d*(px|em|rem|%|pt|cm|mm|in|pc|ex|ch|vw|vh)?$")) || isLengthOrMath(token)
     }
 }

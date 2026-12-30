@@ -111,7 +111,7 @@ object TextDecorationExpander : ShorthandExpander {
                 ColorSyntaxClassifier.isColorValue(token) -> result["text-decoration-color"] = token
 
                 // `<'text-decoration-thickness'>` as a bare length/percentage.
-                lengthPercentage.matches(token) -> result["text-decoration-thickness"] = token
+                lengthPercentage.matches(token) || isLengthOrMath(token) -> result["text-decoration-thickness"] = token
 
                 // Unknown ident → possibly-named colour (see `bareIdent`).
                 bareIdent.matches(token) -> result["text-decoration-color"] = token

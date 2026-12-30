@@ -4,6 +4,7 @@ package com.styleconverter.runtime.columns
 // line-clamp/discard/discard-multicol-001, -002 and -004 (per-test IR). One glyph is one px.
 
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.variables.DynamicValueResolver
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -22,7 +23,7 @@ class MulticolDiscardEllipsisTest {
     private val discard = p("Continue", "\"DISCARD\"")
     private val ellipsis = p("BlockEllipsis", """{"type":"auto"}""")
     private fun lines(props: List<IRProperty>, s: String = text) =
-        MulticolDiscardEllipsis.lines(props, s, 8.33f) { it.length.toFloat() }
+        MulticolDiscardEllipsis.lines(DynamicValueResolver.resolve(props, emptyMap(), DynamicValueResolver.Context(isPage = true)).properties, s, 8.33f) { it.length.toFloat() }
 
     @Test
     fun `discard-multicol-002 marks line 6`() {
@@ -43,7 +44,8 @@ class MulticolDiscardEllipsisTest {
         val px = listOf(p("ColumnCount", "3"), p("Height", """{"type":"length","px":45}"""),
             p("LineHeight", """{"px":20,"original":{"type":"length","px":20}}"""), discard, ellipsis)
         assertEquals(6, MulticolDiscardEllipsis.clamp(px)?.lines)
-        assertNull(MulticolDiscardEllipsis.clamp(px.filterNot { it.type == "LineHeight" }))
+        // Without one it is the page's: 20px for a font of 16.
+        assertEquals(6, MulticolDiscardEllipsis.clamp(px.filterNot { it.type == "LineHeight" })?.lines)
     }
 
     @Test

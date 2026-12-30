@@ -82,7 +82,7 @@ class OwnOutsideMarkerTest {
         }
         // An `em` is read as 16 px here (ValueExtractors.extractDp); the twin refuses it.
         assertEquals("MarginLeft", reasonFor("""$item,{"type":"MarginLeft","data":"auto"}"""))
-        assertEquals("PaddingTop", reasonFor("""$item,{"type":"PaddingTop","data":{"original":{"v":1,"u":"CH"}}}"""))
+        assertEquals("PaddingTop", reasonFor("""$item,{"type":"PaddingTop","data":{"original":{"v":1,"u":"VW"}}}"""))
         assertEquals("all", reasonFor("""{"type":"All","data":"INITIAL"},$item"""))
         assertEquals("out-of-flow", reasonFor("""$item,{"type":"Position","data":"ABSOLUTE"}"""))
         assertEquals("content", reasonFor(item, ""","pseudos":{"marker":{"properties":{"content":"\"x\""}}}"""))

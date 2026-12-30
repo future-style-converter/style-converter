@@ -44,7 +44,12 @@ object TranslateLonghandWire {
         val z: Dp? = null,
         val xFraction: Float? = null,
         val yFraction: Float? = null,
+        val xText: String? = null,
+        val yText: String? = null,
     )
+
+    /** An axis that needs the box as a whole (TranslatePercent.text). */
+    private fun text(el: JsonElement?): String? = (el as? JsonObject)?.let { TranslatePercent.text(it["length"] ?: it) }
 
     /** One <length-percentage> axis → (dp, fraction); either side may be null. */
     private fun axis(el: JsonElement?): Pair<Dp?, Float?> {
@@ -54,8 +59,8 @@ object TranslateLonghandWire {
             "percentage" -> null to o["percentage"]?.jsonPrimitive?.floatOrNull?.div(100f)
             // Length: nested {"length":{"px"}} (1d) or flat {"px"} (2d/3d) —
             // extractDp reads the flat form; the nested one is unwrapped.
-            "length" -> ((o["length"] as? JsonObject)?.let { ValueExtractors.extractDp(it) }
-                ?: ValueExtractors.extractDp(o)) to null
+            "length" -> text(o)?.let { null to 1f } ?: TranslatePercent.share(o["length"] ?: o)?.let { (part, px) -> px to part }
+                ?: (((o["length"] as? JsonObject)?.let { ValueExtractors.extractDp(it) } ?: ValueExtractors.extractDp(o)) to null)
             // Legacy untyped {"px": N} axis (pre-union wire, kept for old streams).
             else -> ValueExtractors.extractDp(o) to null
         }
@@ -67,13 +72,13 @@ object TranslateLonghandWire {
         return when (obj["type"]?.jsonPrimitive?.contentOrNull) {
             "none" -> Decoded()                            // css-transforms-2 §5 initial value: identity
             // One axis: the whole object IS the <length-percentage>.
-            "length", "percentage" -> axis(obj).let { (dp, frac) -> Decoded(x = dp, xFraction = frac) }
+            "length", "percentage" -> axis(obj).let { (dp, frac) -> Decoded(x = dp, xFraction = frac, xText = text(obj)) }
             "2d", "3d" -> {
                 val (x, xf) = axis(obj["x"])
                 val (y, yf) = axis(obj["y"])
                 // z is a bare IRLength (no percentage allowed by the grammar).
                 val z = obj["z"]?.let { ValueExtractors.extractDp(it) }
-                Decoded(x = x, y = y, z = z, xFraction = xf, yFraction = yf)
+                Decoded(x = x, y = y, z = z, xFraction = xf, yFraction = yf, xText = text(obj["x"]), yText = text(obj["y"]))
             }
             // Untyped legacy object {x:{px},y:{px},z:{px}} — the shape the
             // old extractor (and TransformExtractorTest) used.

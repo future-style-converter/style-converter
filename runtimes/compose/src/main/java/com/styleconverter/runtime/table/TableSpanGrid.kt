@@ -47,6 +47,8 @@ object TableSpanGrid {
         val anywhere: Boolean = false,
         /** `table-layout: fixed` with a width that only the layout knows (TableFixedColumns). */
         val fixedLayout: Boolean = false,
+        /** Which limits of its own the table has. */
+        val limits: TableOwnLimits = TableOwnLimits(),
     )
 
     /** HTML §4.9.11: a colspan above 1000 counts as 1000. */
@@ -104,7 +106,8 @@ object TableSpanGrid {
         // Equal collapsed borders overlap between the rows; resolve() took the tables of text.
         if (!resolved && !hasSpan(grid) && keyword(table, "Direction") != "RTL" &&
             !(TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlapPx(table) == 0.0)) return null
-        return grid.copy(resolved = resolved, fixedLayout = TableFixedColumns.holds(table), fills = percentage(widthOf(table)) != null,
+        return grid.copy(resolved = resolved, tableWidth = TableOwnLimits.innerWidth(table, resolved), limits = TableOwnLimits.of(table),
+            fixedLayout = TableFixedColumns.holds(table), fills = percentage(widthOf(table)) != null,
             noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)),
             anywhere = TableLeastWidths.anywhere(table.properties, TableLeastWidths.anywhere(inherited, false)))
     }

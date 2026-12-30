@@ -94,7 +94,8 @@ fun StylePageCanvas(
     ) {
         StylePageSheet(
             // wave-58 L1: what only the tree can say about a lifted box (PagePlacement).
-            roots = remember(document) { PagePlacement.rewrite(document.roots) },
+            // Wave 61: the units of its font files, which are registered by now (LateLengths).
+            roots = remember(document) { PagePlacement.rewrite(com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots)) },
             geometry = geometry,
             keyframes = document.keyframes,
             recording = recording,

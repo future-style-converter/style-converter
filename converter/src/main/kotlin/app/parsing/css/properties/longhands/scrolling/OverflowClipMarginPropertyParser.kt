@@ -5,11 +5,13 @@ import app.irmodels.properties.scrolling.OverflowClipMargin
 import app.irmodels.properties.scrolling.OverflowClipMarginProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 object OverflowClipMarginPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
-        val parts = trimmed.split(Regex("\\s+"))
+        val trimmed = value.trim().lowercaseKeepingMath()
+        val parts = trimmed.splitAtBlanks()
 
         return when (parts.size) {
             1 -> parseSingleValue(parts[0])?.let { OverflowClipMarginProperty(it) }

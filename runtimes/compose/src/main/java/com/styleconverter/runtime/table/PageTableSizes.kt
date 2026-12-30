@@ -8,7 +8,7 @@ package com.styleconverter.runtime.table
 // are for, once, on the composed tree:
 //
 //  - a `<col>`'s width is one of its cells' (CSS 2.1 §17.5.2.2: the column is as wide as
-//    its widest demand; a width on the column counts as one more);
+//    its widest demand; a width on the column counts as one more). An empty `<colgroup>` is one column;
 //  - a row's height is a least height of each of its cells (§17.5.3);
 //  - a table's height is shared by its rows. LIMIT: in equal parts. Browsers share by the
 //    rows' own heights, which only the layout knows; rows of one line are equal anyway;
@@ -54,14 +54,14 @@ internal object PageTableSizes {
         val table = if (isFixed(given) && given.properties.none { it.type in WIDTHS && ValueExtractors.extractKeyword(it.data)?.lowercase() != "auto" })
             given.copy(properties = given.properties.filter { it.type != "TableLayout" }) else given
         val flat = table.children.orEmpty()
-        val columns = flat.filter { isColumn(it) }.flatMap { if (it._tag?.lowercase() == "col") listOf(it) else it.children.orEmpty() }
+        val columns = flat.filter { isColumn(it) }.flatMap { if (it._tag?.lowercase() == "col") listOf(it) else it.children.orEmpty().ifEmpty { listOf(it) } }
         val rows = rows(flat)
         // Spans move the cells away from their place in the row.
         val spans = rows.any { r -> r.children.orEmpty().any { it.attrs?.colspan != null || it.attrs?.rowspan != null } }
         val count = rows.maxOfOrNull { it.children.orEmpty().size } ?: 0
         val height = px(table, "Height").takeIf { rows.isNotEmpty() && rows.all { px(it, "Height") == null } }
         val spacing = TableSeparatedTracks.usedSpacing(table.properties.map { it.type to it.data }, table._tag)
-        val shareOfHeight = height?.let { (it - (spacing?.verticalPx?.toDouble() ?: 0.0) * (rows.size + 1)) / rows.size }
+        val shareOfHeight = height?.let { (it - ownEdges(table, "Top", "Bottom") - (spacing?.verticalPx?.toDouble() ?: 0.0) * (rows.size + 1)) / rows.size }
         val asked = List(count) { c -> columns.getOrNull(c)?.let { px(it, "Width") } }
         // Such a table has its own path, with every track of one size (FixedTableTracks).
         if (FixedTableTracks.cellOf(table) != null) return table
@@ -121,6 +121,13 @@ internal object PageTableSizes {
         (px(c, "Padding$s") ?: 0.0) + (if (c.properties.any { it.type == "Border${s}Style" }) px(c, "Border${s}Width") ?: 0.0 else 0.0)
     }
 
+    /** Wave 61: what a `<table>`, which counts them in, holds besides its rows (HTML §15.3.8). Collapsed borders are the cells'. */
+    private fun ownEdges(table: IRComponent, vararg sides: String): Double {
+        fun says(type: String, word: String) = ValueExtractors.extractKeyword(table.properties.lastOrNull { it.type == type }?.data)
+            ?.uppercase()?.replace('-', '_') == word
+        return if (says("BoxSizing", "BORDER_BOX") && !says("BorderCollapse", "COLLAPSE")) edges(table, *sides) else 0.0
+    }
+
     /** The outer widths of the columns under `table-layout: fixed`, or null when this is not such a table. */
     private fun fixedWidths(table: IRComponent, rows: List<IRComponent>, asked: List<Double?>, spacing: Double): List<Double>? {
         if (!isFixed(table)) return null
@@ -135,7 +142,7 @@ internal object PageTableSizes {
                 else edges(c, "Left", "Right") }
         }
         val free = own.count { it == null }
-        val rest = width - spacing * (own.size + 1) - own.sumOf { it ?: 0.0 }
+        val rest = width - ownEdges(table, "Left", "Right") - spacing * (own.size + 1) - own.sumOf { it ?: 0.0 }
         if (free == 0 || rest <= 0) return null
         return own.map { it ?: (rest / free) }
     }

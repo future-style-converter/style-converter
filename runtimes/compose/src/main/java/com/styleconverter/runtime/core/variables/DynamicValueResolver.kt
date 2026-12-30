@@ -26,7 +26,9 @@ package com.styleconverter.runtime.core.variables
 
 import androidx.compose.runtime.compositionLocalOf
 import com.styleconverter.runtime.core.expressions.CalcExpressionEvaluator
+import com.styleconverter.runtime.core.expressions.TypedCalc
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.renderer.LateLengths
 import com.styleconverter.runtime.typography.FontSizeOrigin
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -91,7 +93,11 @@ data class ContainingBlock(
      * percent resolve in the layout pass; the readers are percentages of margins
      * and paddings and `calc()`.
      */
-    val lineWidthPx: Float? = null
+    val lineWidthPx: Float? = null,
+    /** Wave 61 — the publisher's height is `auto`, so a percentage height of a child in the flow is too (AutoHeightBlock). */
+    val autoHeight: Boolean = false,
+    /** Wave 61 — the height is definite, but only the layout knows it: the area of a grid item, a stretched item (LineShare). */
+    val heightInLayout: Boolean = false,
 )
 
 /**
@@ -125,6 +131,8 @@ object DynamicValueResolver {
     data class Context(
         val containingBlockWidthPx: Float? = null,
         val containingBlockHeightPx: Float? = null,
+        /** [ContainingBlock.autoHeight], for an element in the flow. */
+        val autoHeight: Boolean = false,
         val viewportWidthPx: Float = 390f,
         val viewportHeightPx: Float = 844f,
         val parentFontSizePx: Float = DEFAULT_FONT_SIZE_PX,
@@ -145,7 +153,9 @@ object DynamicValueResolver {
          */
         val blockLevelWidthAuto: Boolean = false,
         /** Wave 60: on a page GridTrackForms reads `repeat(auto-fit, …)`; as ONE length it was a column of 240px. */
-        val keepsRepeatedTracks: Boolean = false
+        val keepsRepeatedTracks: Boolean = false,
+        /** Wave 61: pages have a line height of their own (FontUnits.Host). */
+        val isPage: Boolean = false
     )
 
     /**
@@ -167,7 +177,7 @@ object DynamicValueResolver {
     private val HEIGHT_AXIS_TYPES = setOf(
         "Height", "MinHeight", "MaxHeight",
         "BlockSize", "MinBlockSize", "MaxBlockSize",
-        "Top", "Bottom"
+        "Top", "Bottom", "InsetBlockStart", "InsetBlockEnd"
     )
 
     /** Per-property outcome of a resolution attempt. */
@@ -181,37 +191,45 @@ object DynamicValueResolver {
     }
 
     /**
-     * Resolve every dynamic value in [properties] against the merged
+     * Resolve every dynamic value in [written] against the merged
      * variable [variables] map (element ∪ slot-parent chain, child wins)
      * and the live [ctx]. Returns the SAME list instance when nothing in
      * it is dynamic — the static fixture corpus takes this path, keeping
      * the committed-baseline render byte-identical.
      */
     fun resolve(
-        properties: List<IRProperty>,
+        written: List<IRProperty>,
         variables: Map<String, String>,
         ctx: Context
     ): Resolution {
+        // Wave 61: what the composed tree could not know, by the same functions.
+        val properties = LateLengths.resolved(written, variables, ctx)
         val scope = CssVariableScope(variables)
         // Own font-size FIRST: it is the em base for every other property
         // (css-values-4 §6.1.1), while its own em/% resolve against the
         // PARENT size (the inheritance channel).
         val fontSizePx = resolveOwnFontSize(properties, scope, ctx)
         // Fast path — identical list instance out when nothing is dynamic.
-        if (properties.none { needsResolution(it) }) {
+        if (properties.none { needsResolution(it) || ctx.autoHeight && AutoHeightBlock.degrades(it) || atom(it, properties, ctx) != null }) {
             return Resolution(properties, fontSizePx)
         }
         val out = ArrayList<IRProperty>(properties.size)
         for (p in properties) {
-            // Wave 58 (L5 U4) — `ch` and `ex` need the font, not only its size.
-            val resolved = GlyphLengthWire.resolve(p, properties, fontSizePx)
-                ?: resolveProperty(p, scope, ctx, fontSizePx)
+            if (ctx.autoHeight && AutoHeightBlock.degrades(p)) continue
+            if (BoxSizeMath.isLimit(p)) {
+                BoxSizeMath.limit(p, ctx.containingBlockWidthPx, ctx.containingBlockHeightPx)?.let(out::add)
+                continue
+            }
+            val resolved = atom(p, properties, ctx) ?: resolveProperty(p, scope, ctx, fontSizePx)
             if (resolved != null) out.add(resolved)
             // null ⇒ guaranteed-invalid ⇒ unset: declaration dropped, the
             // renderer's absent-property defaults take over (spec 02).
         }
         return Resolution(out, fontSizePx)
     }
+
+    private fun atom(p: IRProperty, properties: List<IRProperty>, ctx: Context): IRProperty? =
+        if (ctx.isPage) BoxSizeMath.atomHeight(p, properties, ctx.containingBlockHeightPx) else null
 
     /**
      * Read the resolved font-size px out of an (already-resolved) property
@@ -298,6 +316,7 @@ object DynamicValueResolver {
      */
     internal fun needsResolution(p: IRProperty): Boolean {
         val obj = p.data as? JsonObject ?: return false
+        if (BoxSizeMath.isLimit(p)) return true
         if (obj.containsKey("srgb")) return false // already-resolved color
         if ((obj["expr"] as? JsonPrimitive)?.isString == true) return true
         if (obj["propertyName"] != null &&
@@ -350,6 +369,17 @@ object DynamicValueResolver {
             val substituted = substitute(topExpr, scope)
                 ?: return invalidWidthFallback(p.type, ctx) // guaranteed-invalid
             val typed = (obj["type"] as? JsonPrimitive)?.contentOrNull == "expression"
+            // Wave 61: the share of a radius counts from the box itself (css-backgrounds-3 §4.1), which BorderRadiusApplier knows.
+            if (p.type.startsWith("Border") && p.type.endsWith("Radius") && '%' in substituted) return IRProperty(p.type, JsonObject(mapOf("expr" to JsonPrimitive(substituted))))
+            // Wave 61: so does the radius of a circle (css-shapes-1 §3.1), and an indent counts from the content box
+            // (css-text-3 §8.1, GapShares). A layout without pages knows no content box: it keeps the containing block.
+            if ('%' in substituted && (p.type == "ClipPath" || p.type == "TextIndent" && ctx.isPage))
+                return if (substituted == topExpr) p else IRProperty(p.type, JsonObject(obj + ("expr" to JsonPrimitive(substituted))))
+            // Wave 61: every math function, by its type; the reader below knows four of them.
+            if (BoxSizeMath.reads(p.type, substituted)) return BoxSizeMath.of(p, substituted, percentBase) { base ->
+                TypedCalc.px(substituted, TypedCalc.Bases(emBase.toDouble(), ctx.rootFontSizePx.toDouble(), base.toDouble(),
+                    viewportWidth = ctx.viewportWidthPx.toDouble(), viewportHeight = ctx.viewportHeightPx.toDouble()))?.toFloat()?.takeIf { it.isFinite() }
+            }
             return rewriteLengthCarrier(p.type, substituted, typed, emBase, percentBase, ctx) ?: p
         }
 

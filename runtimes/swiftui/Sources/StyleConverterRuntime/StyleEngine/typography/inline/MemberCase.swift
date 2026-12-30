@@ -37,6 +37,13 @@ enum MemberCase: Equatable {
         }
     }
 
+    /// `text` behind the letter `before`: `capitalize` leaves the rest of a word that began there alone.
+    func apply(_ text: String, after before: Character) -> String {
+        guard self == .capitalized, before.isLetter || before.isNumber else { return apply(text) }
+        let rest = text.prefix { $0.isLetter || $0.isNumber }
+        return rest + apply(String(text.dropFirst(rest.count)))
+    }
+
     func apply(_ text: String) -> String {
         switch self {
         case .upper: return text.uppercased()

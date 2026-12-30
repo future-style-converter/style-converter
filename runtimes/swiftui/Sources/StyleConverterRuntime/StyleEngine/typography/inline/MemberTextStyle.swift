@@ -33,14 +33,14 @@ enum MemberTextStyle {
         /// Letter spacing, px plus a factor of the PARAGRAPH's font size.
         var trackPx: CGFloat?
         var trackEm: CGFloat?
-        var smallCaps = false
+        var smallCaps: DrawnSmallCaps.Letters?
         /// `font-family`, as declared.
         var family: IRProperty?
         /// Its OpenType features (FaceFeatures).
         var features: [FaceFeature] = []
 
         /// Do these change how wide the member is drawn?
-        var changesWidth: Bool { trackPx != nil || trackEm != nil || smallCaps || family != nil || !features.isEmpty }
+        var changesWidth: Bool { trackPx != nil || trackEm != nil || smallCaps != nil || family != nil || !features.isEmpty }
 
         /// A nested member's values over those of the member around it.
         func over(_ outer: Values) -> Values {
@@ -48,7 +48,7 @@ enum MemberTextStyle {
             return Values(line: line ?? outer.line, tall: line == nil ? outer.tall : tall,
                           trackPx: tracked ? trackPx : outer.trackPx,
                           trackEm: tracked ? trackEm : outer.trackEm,
-                          smallCaps: smallCaps || outer.smallCaps,
+                          smallCaps: smallCaps ?? outer.smallCaps,
                           family: family ?? outer.family, features: outer.features + features)
         }
 
@@ -104,10 +104,10 @@ enum MemberTextStyle {
             }
             return .read
         case "FontVariantCaps":
+            if let letters = DrawnSmallCaps.letters([prop]) { values.smallCaps = letters; return .read }
             switch ValueExtractors.extractKeyword(prop.data).map(ValueExtractors.normalize) {
-            case "SMALL_CAPS": values.smallCaps = true; return .read
             // The ring cannot take the line's small capitals away again.
-            case "NORMAL": return host.contains { $0.type == "FontVariantCaps" } ? nil : .inert
+            case "NORMAL": return DrawnSmallCaps.letters(host) == nil ? .inert : nil
             default: return nil
             }
         case "LineHeight":

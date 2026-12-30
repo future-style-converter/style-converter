@@ -5,6 +5,8 @@ import app.irmodels.properties.layout.grid.GridAutoTrackProperty
 import app.irmodels.properties.layout.grid.GridTrackSize
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
 
 object GridAutoTrackPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
@@ -13,13 +15,13 @@ object GridAutoTrackPropertyParser : PropertyParser {
     }
 
     private fun parseTrackSize(s: String): GridTrackSize? {
-        val trimmed = s.lowercase()
+        val trimmed = s.lowercaseKeepingMath()
 
         return when {
             trimmed == "auto" -> GridTrackSize.Auto
             trimmed.startsWith("minmax(") && trimmed.endsWith(")") -> {
                 val inner = trimmed.removePrefix("minmax(").removeSuffix(")").trim()
-                val parts = inner.split(",").map { it.trim() }
+                val parts = inner.splitAtCommas()
                 if (parts.size != 2) return null
                 val min = parseTrackSize(parts[0]) ?: return null
                 val max = parseTrackSize(parts[1]) ?: return null
@@ -27,11 +29,11 @@ object GridAutoTrackPropertyParser : PropertyParser {
             }
             trimmed.startsWith("fit-content(") && trimmed.endsWith(")") -> {
                 val inner = trimmed.removePrefix("fit-content(").removeSuffix(")").trim()
-                val length = LengthParser.parse(inner) ?: return null
+                val length = LengthParser.parse(inner, percentInMath = true) ?: return null
                 GridTrackSize.FitContent(length)
             }
             else -> {
-                val length = LengthParser.parse(s) ?: return null
+                val length = LengthParser.parse(s, percentInMath = true) ?: return null
                 GridTrackSize.Length(length)
             }
         }

@@ -1,0 +1,36 @@
+{
+ "L1-wire": {
+  "wire:U1-math-on-the-wire": {
+   "android": [],
+   "ios": [],
+   "web": [],
+   "wire": [
+    "wpt__css-position__overlay__overlay-transition-dialog",
+    "wpt__css-pseudo__backdrop-animate-002",
+    "wpt__css-values__calc-height-table-1",
+    "wpt__css-values__calc-invalid-range-clamping",
+    "wpt__css-view-transitions__dialog-in-top-layer-during-transition-new"
+   ]
+  }
+ },
+ "L2-ios": {
+  "phones:lengths-pass": {
+   "android": [],
+   "ios": [],
+   "web": [],
+   "wire": []
+  }
+ },
+ "L3-android": {
+  "phones:lengths-pass": {
+   "android": [
+    "wpt__css-overflow__line-clamp__discard__discard-multicol-001",
+    "wpt__css-overflow__line-clamp__discard__discard-multicol-002",
+    "wpt__css-overflow__line-clamp__discard__discard-multicol-004"
+   ],
+   "ios": [],
+   "web": [],
+   "wire": []
+  }
+ }
+}

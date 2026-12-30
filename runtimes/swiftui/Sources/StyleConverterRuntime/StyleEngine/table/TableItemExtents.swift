@@ -64,7 +64,7 @@ extension TableCellExtents {
             case .fixed(let px): columns[i] = Want(least: Double(px), line: Double(px))
             case .flexible(let weight): columns[i].line = share * Double(weight)
             case .automatic, .content: break
-            case .percent, .minmax, .adaptive: return nil
+            case .percent, .minmax, .floored, .adaptive, .share: return nil
             }
         }
         let gaps = gap * Double(tracks.count - 1)

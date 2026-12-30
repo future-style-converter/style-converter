@@ -4,6 +4,7 @@ package app.parsing.css.properties.longhands.effects
 import app.irmodels.properties.color.FilterFunction
 import app.parsing.css.properties.primitiveParsers.ColorParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 /**
  * Reads the arguments of filter-effects-1 `drop-shadow(<length>{2,3}
@@ -22,7 +23,7 @@ internal object DropShadowParsing {
 
     /** @param args the text between `drop-shadow(` and its closing paren */
     fun parseDropShadow(args: String): FilterFunction.DropShadow? {
-        val parts = args.split("""\s+""".toRegex())
+        val parts = args.splitAtBlanks()
 
         if (parts.size < 2) return null
 

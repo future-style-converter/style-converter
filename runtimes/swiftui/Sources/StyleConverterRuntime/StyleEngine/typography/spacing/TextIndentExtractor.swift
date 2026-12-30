@@ -14,7 +14,8 @@ enum TextIndentExtractor {
         for prop in properties where prop.type == TextIndentProperty.name {
             touched = true
             // `hanging` / `each-line` keyword flags are dropped on iOS.
-            cfg.px = ValueExtractors.extractPx(prop.data)
+            cfg.text = GapShares.indentText(prop.data)
+            cfg.px = cfg.text == nil ? ValueExtractors.extractPx(prop.data) : nil
         }
         return touched ? cfg : nil
     }

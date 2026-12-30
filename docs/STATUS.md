@@ -26,7 +26,7 @@ the full history lives in git history.
   slot/placement wire); the JSON is machine-checked against
   `schema/ir-v2.schema.json` (`schema/ir-v1.schema.json` is the deprecated
   legacy contract for the `--emit-ir v1` compat wire) + the normative spec
-  in [`schema/spec/`](../schema/spec/); 50 golden fixtures (12 v1 + 38 v2)
+  in [`schema/spec/`](../schema/spec/); 52 golden fixtures (12 v1 + 40 v2)
   are decoded by conformance tests on all four codebases
   (`node schema/conformance/run.mjs`).
 
@@ -3408,20 +3408,65 @@ same change of `<br>`. The fixture net exits 0 on all ten fixtures. Gate
 record: `tools/titan/results/wave60-gate/`; plan: `tools/titan/results/wave60-plan/`;
 open items: `docs/BACKLOG.md`.
 
+**Wave 61 (2026-12-30): sizes in `em`, `rem`, `calc()` and the other relative units.**
+corpus-v6.27 (`tools/titan/results/corpus-v6-27.json`): web 1396/1422 98.2%, iOS
+1387/1411 98.3%, Android 1376/1411 97.5% (corpus-v6.26: the same three numbers);
+**0 cells gained, 0 lost, 0 newly measured, 0 no longer measured** against
+`wave60-final`. No opening run: no drawing file differed. Run of record
+`wave61-final`, code tree cabbce787: 30/30 sections on the first attempt, css-cascade
+43/43/43 and every other section 48/48/48.
+**Why the score did not move.** The scored tests hardly use these units: of 1435
+documents 5 have another IR than before and 0 of those another picture. The work was
+measured on samples that are drawn twice, once with the relative size and once with the
+same size in px; right means the same picture. At the start and now, of about 155
+samples per spelling: `em` web 150 and 153, iPhone 91 and 150, Android 129 and 153;
+`calc()` web 59 and 159, iPhone 24 and 159, Android 21 and 159.
+Of 120 samples written by a model that did not know the code, opened once and after the
+last repair, right beside Chrome before the wave and now: web 104 and 120, iPhone 54
+and 113, Android 61 and 116
+(`tools/titan/results/wave61-unseen/`). One of the faults is a unit (`rlh`); the others
+are the same in px. Of the 141 unseen samples of wave 60, right then and now: web 133
+and 136, iPhone 107 and 124, Android 115 and 125; the 417 property samples stand at 410,
+412 and 405 as before.
+**What changed.** Converter: every math function stays on the wire as `{"expr":…}`
+wherever px has a length (golden `math-lengths.json`). Both phones: one
+pass turns every length of every property into pixels of the font that is painted; one
+evaluator counts a share and a length together (`calc(100% - 2em)`), for box sizes,
+insets, radii, gradients, tracks and gaps, from the right box; the four small-capital
+values on fonts that have none; tab stops, hanging indents, tables and grid areas that
+counted from the wrong size. Web: the browser gets the written value.
+**What the score hides.** Three Android pictures moved, the three the plan named
+(discard-multicol-001, -002, -004), each about 0.002 down and still passing.
+The 30 ordinary pages stand as before but for two: the share of clearly different
+pixels of restaurant-menu on Android went from 9.7 to 15.2 %, because its small
+capitals have the right height now and the title fits on one line; magazine-feature on
+the iPhone went from 4.4 to 3.5 % (`tools/titan/results/wave61-unseen/pages-final.txt`).
+Of the 85 cells that still fail, 77 are walls or
+faults of the reference, the harness or Chrome.
+**How the wave ran.** Opus built in five lanes, Fable checked each round and judged the
+unseen samples. Before the run both phones drew all 1435 documents, so the plan could
+name each picture that would move; nothing else did.
+After the run Fable read the whole change and found one fault: on Android
+`padding-left: max(16px, env(safe-area-inset-left))` had become 0. Both phones read
+`env()` now, and `cqw` to `cqmax` without a container count from the page. None of the
+1435 scored documents holds either, so the run stands.
+The fixture net exits 0 on all ten fixtures. Gate record: `tools/titan/results/wave61-gate/`; plan:
+`tools/titan/results/wave61-plan/`; open items: `docs/BACKLOG.md`.
+
 
 ## Test suites
 
 | suite | command | tests |
 |---|---|---:|
-| converter (Kotlin) | `./gradlew :converter:test` | 691 |
-| web runtime (vitest) | `npm -w runtimes/web run test` | 1567 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5124 |
+| converter (Kotlin) | `./gradlew :converter:test` | 712 |
+| web runtime (vitest) | `npm -w runtimes/web run test` | 1630 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5239 |
 | android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 55 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3574 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3679 |
 | web-harness (vitest) | `npm -w apps/web-harness run test` | 380 |
 | tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3641 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 12 |
-| IR conformance | `node schema/conformance/run.mjs --emit` | 50 goldens (12 v1 + 38 v2) × 4 codebases |
+| IR conformance | `node schema/conformance/run.mjs --emit` | 52 goldens (12 v1 + 40 v2) × 4 codebases |
 
 ## Roadmap
 

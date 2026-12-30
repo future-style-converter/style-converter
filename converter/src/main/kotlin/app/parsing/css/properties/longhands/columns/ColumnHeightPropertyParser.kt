@@ -5,6 +5,7 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.columns.ColumnHeightProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 /**
  * `column-height` — css-multicol-2: `auto | <length [0,∞]>`.
@@ -15,7 +16,7 @@ import app.parsing.css.properties.primitiveParsers.LengthParser
 object ColumnHeightPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         // CSS keywords and units are ASCII case-insensitive.
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
         if (trimmed == "auto") return ColumnHeightProperty(ColumnHeightProperty.ColumnHeight.Auto())
         // null for anything that is not a plain length: the caller keeps the author's text.
         val length = LengthParser.parse(trimmed) ?: return null
@@ -23,7 +24,7 @@ object ColumnHeightPropertyParser : PropertyParser {
         if (length.unit == IRLength.LengthUnit.PERCENT || length.unit == IRLength.LengthUnit.FR) return null
         // [0,∞]: zero is allowed, below it is not. A leading minus covers the relative units,
         // whose px value is unknown here.
-        if (trimmed.startsWith("-") && (length.pixels ?: -1.0) != 0.0) return null
+        if (length.expression == null && trimmed.startsWith("-") && (length.pixels ?: -1.0) != 0.0) return null
         return ColumnHeightProperty(ColumnHeightProperty.ColumnHeight.LengthValue(length))
     }
 }

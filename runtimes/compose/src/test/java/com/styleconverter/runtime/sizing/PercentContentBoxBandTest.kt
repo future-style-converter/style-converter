@@ -84,15 +84,15 @@ class PercentContentBoxBandTest {
         // Dark stage, unset box-sizing: the null tri-state is not a content-box — declined silently.
         assertFalse(ownsW(cfg(middle, wpt = false)))
         // None of those is a breadcrumb case.
-        assertFalse(PropertyTracker.isUnhandled(PercentContentBoxBand.DARK_STAGE_BREADCRUMB) || PropertyTracker.isUnhandled(PercentContentBoxBand.CLAMP_BREADCRUMB))
+        assertFalse(PropertyTracker.isUnhandled(PercentContentBoxBand.DARK_STAGE_BREADCRUMB))
         // Dark stage, DECLARED content-box (band 20): declined AND named.
         val dark = cfg(middle + prop("BoxSizing", "\"CONTENT_BOX\""), wpt = false)
         assertFalse(ownsW(dark.also { assertEquals(20f, it.contentBoxInflateX, 0f) }))
         assertTrue(PropertyTracker.isUnhandled("Sizing[dark-stage-percent-content-box-band]"))
-        // A MaxWidth puts the axis in the PercentSizeClamp lane: declined AND named.
+        // A MaxWidth puts the axis in the PercentSizeClamp lane, which has the band (wave 61).
         val clamp = cfg(middle + prop("MaxWidth", """{"type":"length","px":300}"""), wpt = true)
         assertTrue(clampW(clamp) && !ownsW(clamp))
-        assertTrue(PropertyTracker.isUnhandled("Sizing[percent-clamp-content-box-band]"))
+        assertEquals(clamp.contentBoxInflateX, SizingClamps.percentClampSpec(clamp.width, null, clamp.maxWidth, SpacingContext(), clamp.contentBoxInflateX)?.band?.value)
         // Leave the global tracker clean.
         PropertyTracker.reset()
     }

@@ -94,8 +94,9 @@ final class TableGuardsTests: XCTestCase {
                 self.part("t", nil, "table", #"{"type":"Position","data":"RELATIVE"}"#),
                 self.part("a", "t", "tr"), self.part("c", "a", "td", text: "x"),
                 self.part("r", "t", "tr", moved), self.part("d", "r", "td", text: "y")])
-            return (TableContentsFixup.resolve(table) ?? table).children?.last?.properties.map(\.type) ?? []
+            return (TableContentsFixup.resolve(table) ?? table).children?.last?.properties.map(\.type).filter { $0 != "Display" } ?? []
         }
+        // Its `display` is `block` then (TablePartLimits).
         XCTAssertEqual(try offsets("ABSOLUTE"), ["Position", "Top"])
         XCTAssertEqual(try offsets("RELATIVE"), ["Position"])
     }

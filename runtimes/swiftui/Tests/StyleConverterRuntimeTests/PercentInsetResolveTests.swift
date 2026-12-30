@@ -94,6 +94,21 @@ final class PercentInsetResolveTests: XCTestCase {
         XCTAssertEqual(agg.zIndex, 5)
     }
 
+    /// Wave 61: `calc(100% - 28px)` counts from the height, not from the width.
+    func testCalcInsetCountsFromTheHeight() throws {
+        for type in ["InsetBlockStart", "Top"] {
+            var ctx = CalcEvaluator.EvalContext()
+            ctx.percentBasisPx = 140
+            let wire = IRProperty(type: type, data: .object(["expr": .string("calc(100% - calc(2em - 4px))")]))
+            let resolved = DynamicValueResolver.resolve(properties: [wire], variables: .empty, calc: ctx)
+            var agg = LayoutAggregate()
+            PositionExtractor.contribute(resolved, into: &agg)
+            let out = PercentInsetResolve.resolve(legacy: agg.inset, percents: agg.percentInsets, cbWidth: 140, cbHeight: 100)
+            XCTAssertEqual(Double(out?.top ?? 0), 72, accuracy: 0.001, type)
+        }
+        XCTAssertNil(PercentInsetResolve.split("min(50%, 40px)", CalcEvaluator.EvalContext()))
+    }
+
     // MARK: - P3: the repair — an indefinite block axis resolves to zero
 
     /// The parent (`wpt__…__position-relative-006__1`, the RED box)

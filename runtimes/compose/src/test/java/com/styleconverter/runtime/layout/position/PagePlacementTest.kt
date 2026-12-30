@@ -14,6 +14,6 @@ class PagePlacementTest {
         while (dir != null && !File(dir, path).exists()) dir = dir.parentFile
         val screen = File(requireNotNull(dir) { "repo root not found" }, path).readText()
         val call = screen.substringAfter("fun StylePageCanvas(\n").substringBefore("rootImagePlan")
-        assertTrue(call, call.contains("PagePlacement.rewrite(document.roots)"))
+        assertTrue(call, call.contains("PagePlacement.rewrite(com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots))"))
     }
 }

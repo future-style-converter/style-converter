@@ -690,19 +690,18 @@ final class InlineRunFlowTests: XCTestCase {
         XCTAssertEqual(folded?.spans.isEmpty, true)
     }
 
-    func testSmallCapsHostRefusesStyledSpans() {
-        // Kept byte-parallel with the Compose twin, whose small-caps
-        // synthesis rewrites the string's case outside the alignment's
-        // op set (inert here — iOS small-caps is a font feature — but a
-        // shared gate keeps the two folds answering identically).
-        let span = member("s", text: "y",
-                          props: [IRProperty(type: "Color", data: srgb(1, 0, 0))])
-        XCTAssertNil(InlineRunFlow.fold(
-            runs: [IRRun(text: "x "), IRRun(child: "s")],
-            children: [span], totalChildCount: 1,
-            containerProperties: [IRProperty(type: "FontVariantCaps",
-                                             data: .string("SMALL_CAPS"))],
-            containerLang: nil))
+    /// Wave 61: a colour lies over the small capitals of the line; a size would undo their 0.7.
+    func testSmallCapsHostRefusesOnlyMembersOfAnotherSize() {
+        func fold(_ own: IRProperty, _ caps: String) -> InlineRunFlow.Folded? {
+            InlineRunFlow.fold(runs: [IRRun(text: "x "), IRRun(child: "s")],
+                               children: [member("s", text: "y", props: [own])], totalChildCount: 1,
+                               containerProperties: [IRProperty(type: "FontVariantCaps", data: .string(caps))],
+                               containerLang: nil)
+        }
+        let size = IRProperty(type: "FontSize", data: .object(["px": .double(10)]))
+        XCTAssertEqual(fold(IRProperty(type: "Color", data: srgb(1, 0, 0)), "SMALL_CAPS")?.spans.count, 1)
+        XCTAssertNil(fold(size, "SMALL_CAPS"))
+        XCTAssertNotNil(fold(size, "NORMAL"))
     }
 
     func testEmptyRunsListMemberFoldsItsOwnText() {

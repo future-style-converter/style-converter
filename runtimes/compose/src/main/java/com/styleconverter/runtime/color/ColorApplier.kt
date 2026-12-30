@@ -605,12 +605,8 @@ object ColorApplier {
             // `local`: the scrolled content (§2.4).
             val area = viewport?.area() ?: BackgroundOriginBox.area(this.size, originInsets,
                 scrolled?.below(this.size.height, density) ?: 0f) { it.toPx() }
-            val tileW = sized?.width?.toPx()
-                ?: sized?.widthPercent?.let { area.size.width * it }
-                ?: area.size.width
-            val tileH = sized?.height?.toPx()
-                ?: sized?.heightPercent?.let { area.size.height * it }
-                ?: area.size.height
+            val tileW = sized?.widthPx(area.size.width, density) ?: area.size.width
+            val tileH = sized?.heightPx(area.size.height, density) ?: area.size.height
             if (tileW <= 0f || tileH <= 0f) return@drawBehind
             // CSS background-position: percent of (containerSize − tileSize)
             // free space, plus any absolute px offset (css-backgrounds-3
@@ -624,8 +620,8 @@ object ColorApplier {
             // (wave-1 skeptic finding, both lenses).
             val freeX = area.size.width - tileW
             val freeY = area.size.height - tileH
-            val anchorX = freeX * pos.x + pos.xOffset.toPx()
-            val anchorY = freeY * pos.y + pos.yOffset.toPx()
+            val anchorX = pos.anchorX(freeX, density)
+            val anchorY = pos.anchorY(freeY, density)
             // Per-axis §3.7 tile plans: REPEAT walks edge-to-edge, SPACE
             // fits whole tiles + equal gaps, ROUND rescales the tile so a
             // whole count fills the axis, NO_REPEAT anchors a single tile.
@@ -944,10 +940,8 @@ object ColorApplier {
         is BackgroundSizeConfig.Dimensions -> {
             // Explicit axis: px verbatim, percent as fraction-of-box (the
             // Dimensions contract — *Percent fields are 0..1 fractions).
-            val w = layerSize.width?.let(dpToPx)
-                ?: layerSize.widthPercent?.let { box.width * it }
-            val h = layerSize.height?.let(dpToPx)
-                ?: layerSize.heightPercent?.let { box.height * it }
+            val w = layerSize.widthPx(box.width, dpToPx(Dp(1f)))
+            val h = layerSize.heightPx(box.height, dpToPx(Dp(1f)))
             when {
                 // Both axes pinned → use them (aspect ratio may distort).
                 w != null && h != null -> Size(w, h)
@@ -980,8 +974,8 @@ object ColorApplier {
         val freeY = box.height - tile.height
         // fraction × free space + absolute offset (both §3.6 components).
         return Offset(
-            freeX * pos.x + dpToPx(pos.xOffset),
-            freeY * pos.y + dpToPx(pos.yOffset)
+            pos.anchorX(freeX, dpToPx(Dp(1f))),
+            pos.anchorY(freeY, dpToPx(Dp(1f)))
         )
     }
 

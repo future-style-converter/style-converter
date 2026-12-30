@@ -5,6 +5,7 @@ package app.parsing.css.properties.shorthands
 //   — its 1 call site now calls the shared utility instead.
 // One tokenizer rule, one body: a per-expander copy is exactly how the
 // wave-47 border-shorthand defect (fix one, miss six) became possible.
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 
 /**
@@ -58,7 +59,7 @@ object FlexExpander : ShorthandExpander {
                 when (parts.size) {
                     1 -> {
                         val v = parts[0]
-                        if (NUMBER.matches(v)) {
+                        if (isNumber(v)) {
                             // flex: <number>  ≡  <number> 1 0%
                             result["flex-grow"] = v
                             result["flex-shrink"] = "1"
@@ -72,7 +73,7 @@ object FlexExpander : ShorthandExpander {
                     }
                     2 -> {
                         result["flex-grow"] = parts[0]
-                        if (NUMBER.matches(parts[1])) {
+                        if (isNumber(parts[1])) {
                             // <number> <number>  ≡  grow shrink 0%
                             result["flex-shrink"] = parts[1]
                             result["flex-basis"] = "0%"
@@ -93,6 +94,9 @@ object FlexExpander : ShorthandExpander {
             }
         }
     }
+
+    /** A number, or math that gives one: `flex: calc(1 + 1)` grows by 2 and has no basis of that name. */
+    private fun isNumber(value: String): Boolean = NUMBER.matches(value) || MathFunctionType.of(value)?.isNumber == true
 
     /**
      * A CSS <number>. The old pattern was `^\d+(\.\d+)?$`, which requires a

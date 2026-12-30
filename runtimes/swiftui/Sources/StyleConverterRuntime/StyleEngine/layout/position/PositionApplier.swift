@@ -258,7 +258,8 @@ enum PositionApplier {
         func body(content: Content) -> some View {
             // An out-of-flow box has a containing block of its own kind (§10.1).
             let basis = kind == .relative ? relativeBasis : nil
-            let rect = wptCaptureMode
+            // Wave 61: a share with pixels beside it has no old value to keep.
+            let rect = wptCaptureMode || !percents.offsets.isEmpty
                 ? PercentInsetResolve.resolve(legacy: legacyRect,
                                               percents: percents,
                                               cbWidth: basis?.width ?? cbWidth,

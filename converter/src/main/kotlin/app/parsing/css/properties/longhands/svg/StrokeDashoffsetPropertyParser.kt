@@ -6,12 +6,13 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.svg.StrokeDashoffsetProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 object StrokeDashoffsetPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(lower)) {
@@ -25,7 +26,7 @@ object StrokeDashoffsetPropertyParser : PropertyParser {
         }
 
         // Try parsing as length
-        val length = LengthParser.parse(trimmed)
+        val length = LengthParser.parse(trimmed, percentInMath = true)
         if (length != null) {
             return StrokeDashoffsetProperty(length)
         }

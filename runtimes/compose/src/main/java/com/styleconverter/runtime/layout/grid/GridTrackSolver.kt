@@ -23,7 +23,7 @@ internal object GridTrackSolver {
         fun size(b: Bound, i: Int, isMax: Boolean): Float = when (b) {
             is Bound.Px -> b.px * px
             // A share of nothing known is `auto` (§7.2.1).
-            is Bound.Share -> room?.let { it * b.share } ?: widest[i]
+            is Bound.Share -> room?.let { b.share.size(it, px) } ?: widest[i]
             Bound.MinContent -> least[i]
             Bound.MaxContent -> widest[i]
             Bound.Auto -> if (isMax) widest[i] else least[i]

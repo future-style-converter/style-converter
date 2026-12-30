@@ -71,8 +71,9 @@ struct JustifiedLines: Equatable {
     ///   - lines: the drawn lines, in order.
     ///   - paragraphLines: the number of lines of each paragraph BEFORE a clamp
     ///     cut some of them off.
+    ///   - firstLineMore: what the first line has beside `maxWidth` (FirstLineIndent).
     ///   - measure: the advance of one line in the drawn face.
-    func gaps(lines: [String], paragraphLines: [Int], maxWidth: CGFloat,
+    func gaps(lines: [String], paragraphLines: [Int], maxWidth: CGFloat, firstLineMore: CGFloat = 0,
               measure: (String) -> CGFloat) -> [Int: CGFloat] {
         // The index of the last line of each paragraph.
         var ends = Set<Int>()
@@ -83,7 +84,7 @@ struct JustifiedLines: Equatable {
         for (i, line) in lines.enumerated() {
             defer { start += line.count + 1 } // past the line break
             let isLast = ends.contains(i)
-            let room = maxWidth - measure(line)
+            let room = maxWidth + (i == 0 ? firstLineMore : 0) - measure(line)
             if isLast, lastLead > 0, room > 0 {
                 out[start - 1] = room * lastLead // in front of its first letter
                 continue

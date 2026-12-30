@@ -51,8 +51,10 @@ final class MonospaceUAFontSizeTests: XCTestCase {
         XCTAssertTrue(MonospaceUAFontSize.appliesToFamily(bareMonospace))
     }
 
-    func testUiMonospaceArmsTheGate() {
-        XCTAssertTrue(MonospaceUAFontSize.appliesToFamily(.array([.string("ui-monospace")])))
+    /// Measured in Chrome (wave 61): 16px for both, `monospace` alone has 13px.
+    func testOtherMonospacedListsDoNotArmTheGate() {
+        XCTAssertFalse(MonospaceUAFontSize.appliesToFamily(.array([.string("ui-monospace")])))
+        XCTAssertFalse(MonospaceUAFontSize.appliesToFamily(.array([.string("monospace"), .string("monospace")])))
     }
 
     /// Blink takes the generic from the FIRST family only; a concrete face

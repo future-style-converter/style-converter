@@ -1,7 +1,7 @@
 package com.styleconverter.runtime.table
 
-// Wave 57 (lane L10, U6) — a table whose cells all declare `height: calc(<n>px)`
-// and hold one line of text (css-values/calc-height-table-1). Three rules of
+// Wave 57 (lane L10, U6) — a table whose cells all declare a height in px well over
+// their line and hold one line of text (css-values/calc-height-table-1). Three rules of
 // CSS 2.1 were missing on it:
 //
 //  1. §17.5.3: the height of a row or row group is a MINIMUM. The row group's
@@ -16,9 +16,10 @@ package com.styleconverter.runtime.table
 // text moves into one anonymous flex box of the cell's height that centres it
 // (ChildlessFlexText already draws that on both runtimes).
 //
-// SCOPE. Only an UNBAKED calc() height: a cell whose px height was read back
-// from the page is as high as its line in every passing table, so the three
-// rules would change nothing there but the rounding. Capture-gated by the caller.
+// SCOPE. `calc(500px)` is 500px (wave 61, ComputedLengths), so the size has to say it: only
+// cells more than two font sizes high. A cell whose height was read back from the page is as
+// high as its line, and the three rules would change nothing there but the rounding.
+// Capture-gated by the caller.
 // Twin of the iOS CalcHeightCells.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
@@ -27,7 +28,7 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 
 object CalcHeightCells {
 
@@ -37,20 +38,16 @@ object CalcHeightCells {
     /** Is [name] the name of the generated box? ColumnText asks. */
     fun isGenerated(name: String): Boolean = name.endsWith(SUFFIX)
 
-    /** `calc()` around one plain px length. */
-    private val CALC_PX = Regex("""calc\(\s*([0-9.]+)px\s*\)""")
-
     /** Declarations that pick another width or another place for the text. */
     private val BAILS = setOf("Width", "MinWidth", "MaxWidth", "VerticalAlign", "TableLayout", "WritingMode", "BoxSizing")
 
     /** Declared display first, HTML tag second: the reading of the whole table path. */
     private fun role(c: IRComponent) = TableBoxTree.roleOf(c, useUaTagDefaults = true)
 
-    /** The px of a `calc(<n>px)` Height, or null for every other height. */
-    private fun calcPx(c: IRComponent): Double? {
-        val data = c.properties.lastOrNull { it.type == "Height" }?.data as? JsonObject ?: return null
-        val expr = (data["expr"] as? JsonPrimitive)?.contentOrNull ?: return null
-        return CALC_PX.matchEntire(expr.trim())?.groupValues?.get(1)?.toDoubleOrNull()
+    /** The px of a Height that leaves room around one line, or null for every other height. */
+    private fun roomyPx(c: IRComponent): Double? {
+        fun px(type: String) = ((c.properties.lastOrNull { it.type == type }?.data as? JsonObject)?.get("px") as? JsonPrimitive)?.doubleOrNull
+        return px("Height")?.takeIf { it > 2 * (px("FontSize") ?: 16.0) }
     }
 
     /** The table's rows through its row groups, null when something else is in there. */
@@ -58,9 +55,9 @@ object CalcHeightCells {
         .flatMap { if (role(it) == TableBoxTree.Role.ROW_GROUP) it.children.orEmpty() else listOf(it) }
         .takeIf { rows -> rows.isNotEmpty() && rows.all { role(it) == TableBoxTree.Role.ROW } }
 
-    /** Is [cell] one line of text under a calc() height, with nothing that places it? */
+    /** Is [cell] one line of text in a much higher cell, with nothing that places it? */
     private fun isPlainCell(cell: IRComponent): Boolean =
-        role(cell) == TableBoxTree.Role.CELL && cell._tag in setOf("td", "th") && calcPx(cell) != null &&
+        role(cell) == TableBoxTree.Role.CELL && cell._tag in setOf("td", "th") && roomyPx(cell) != null &&
             !cell._text.isNullOrBlank() && cell.children.isNullOrEmpty() && cell.runs.isNullOrEmpty() &&
             cell.pseudos == null && cell.properties.none { it.type in BAILS }
 
@@ -93,7 +90,7 @@ object CalcHeightCells {
 
     /** Rule 3: the text in a centring box of the cell's height; the cell wraps that box. */
     private fun withMiddleText(cell: IRComponent): IRComponent {
-        val height: JsonElement = JsonObject(mapOf("type" to JsonPrimitive("length"), "px" to JsonPrimitive(calcPx(cell))))
+        val height: JsonElement = JsonObject(mapOf("type" to JsonPrimitive("length"), "px" to JsonPrimitive(roomyPx(cell))))
         val box = com.styleconverter.runtime.typography.inline.TextRanges.taken(source = cell, box = IRComponent(
             id = cell.id + SUFFIX, name = cell.name + SUFFIX, _text = cell._text,
             properties = listOf(IRProperty("Display", JsonPrimitive("FLEX")),

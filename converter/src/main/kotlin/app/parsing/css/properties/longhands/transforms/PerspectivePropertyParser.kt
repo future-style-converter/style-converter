@@ -5,6 +5,7 @@ import app.irmodels.properties.transforms.PerspectiveProperty
 import app.irmodels.properties.transforms.PerspectiveValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 /**
  * Parser for the CSS `perspective` property.
@@ -18,7 +19,7 @@ import app.parsing.css.properties.primitiveParsers.LengthParser
  */
 object PerspectivePropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Handle 'none' keyword
         if (trimmed == "none") {

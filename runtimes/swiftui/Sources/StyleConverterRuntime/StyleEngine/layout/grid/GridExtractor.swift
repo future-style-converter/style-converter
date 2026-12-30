@@ -181,6 +181,10 @@ enum GridExtractor {
         }
         // { "minmax": { "min": {px:…}, "max": {px:…|fr:…} } }.
         if let mm = o["minmax"]?.objectValue { return minmaxTrack(mm) }
+        // Wave 61: a share beside a length, alone or as the limit of fit-content().
+        if let text = GridShareTracks.bound(entry) ?? GridShareTracks.bound(o["fit"]) {
+            return [GridTrack(kind: .share(min: text, max: text))]
+        }
         // { "fit": { "px": N } } — fit-content(). SwiftUI has no direct
         // analogue; treat as fixed cap. TODO: revisit with container-
         // query sizing when it lands on iOS.
@@ -204,10 +208,20 @@ enum GridExtractor {
 
     /// minmax() with px and fr bounds. Without a floor an fr maximum is that fr track.
     private static func minmaxTrack(_ bounds: [String: IRValue]) -> [GridTrack] {
+        if let share = GridShareTracks.minmax(bounds) { return [share] }
         let low = bounds["min"]?["px"]?.doubleValue.map { CGFloat($0) }
         let high = bounds["max"]?["px"]?.doubleValue.map { CGFloat($0) }
-        if let fr = bounds["max"]?["fr"]?.doubleValue, (low ?? 0) == 0 { return [GridTrack(kind: .flexible(weight: CGFloat(fr)))] }
+        if let fr = bounds["max"]?["fr"]?.doubleValue.map({ CGFloat($0) }) {
+            let word = bounds["min"]?.stringValue ?? bounds["min"]?["keyword"]?.stringValue
+            guard let low, low > 0 else { return [GridTrack(kind: .flexible(weight: fr), floor: floor(word))] }
+            return [GridTrack(kind: .floored(min: low, weight: fr))]
+        }
         return [GridTrack(kind: .minmax(min: low, max: high))]
+    }
+
+    /// `min-content`, `max-content` or `auto` as the low bound; the wire writes the enum's name or the CSS word.
+    private static func floor(_ word: String?) -> GridContentFloors.Floor? {
+        word.flatMap { GridContentFloors.Floor(rawValue: $0.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "_", with: "-")) }
     }
 
     /// Narrow fallback for the string `expr` form (when the Kotlin parser
@@ -221,6 +235,8 @@ enum GridExtractor {
             .replacingOccurrences(of: #"min\(\s*100%\s*,\s*([0-9.]+(px|rem))\s*\)"#, with: "$1", options: .regularExpression)
         // repeat(auto-fill | auto-fit, minmax(a, b)) → one adaptive item.
         if lower.contains("auto-fill") || lower.contains("auto-fit") {
+            // Wave 61: a size with a share beside a length waits for the grid's width.
+            if let share = GridShareTracks.repeated(lower) { return [share] }
             if let range = lower.range(of: "minmax("),
                let end = lower[range.upperBound...].firstIndex(of: ")") {
                 let inside = String(lower[range.upperBound..<end])
@@ -238,6 +254,10 @@ enum GridExtractor {
                 let start = lower.index(lower.startIndex, offsetBy: 7)
                 let inside = String(lower[start..<end])
                 let (lo, hi) = splitPxArgs(inside)
+                if let fr = GridTrackMath.weight(inside.split(separator: ",").last.map(String.init)) {
+                    if let lo { return [GridTrack(kind: .floored(min: lo, weight: fr))] }
+                    if let word = floor(inside.split(separator: ",").first.map(String.init)) { return [GridTrack(kind: .flexible(weight: fr), floor: word)] }
+                }
                 return [GridTrack(kind: .minmax(min: lo, max: hi))]
             }
         }

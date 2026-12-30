@@ -87,8 +87,11 @@ package com.styleconverter.runtime.layout.position
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.core.variables.ContainingBlock
+import com.styleconverter.runtime.core.variables.LengthShare
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 /**
@@ -107,6 +110,8 @@ data class PercentInsets(
     val insetBlockEnd: Float? = null,
     val insetInlineStart: Float? = null,
     val insetInlineEnd: Float? = null,
+    /** Wave 61: the px beside the share, by the name of the property: -28 for `calc(100% - 28px)`. */
+    val offsets: Map<String, Float> = emptyMap(),
 ) {
     /** True when at least one side was declared as a percentage. */
     val any: Boolean
@@ -131,10 +136,22 @@ object PercentInsetResolve {
      * mistakes for pixels.
      */
     fun percentOf(json: JsonElement?): Float? {
-        val primitive = json as? JsonPrimitive ?: return null
+        val primitive = json as? JsonPrimitive ?: return split(json)?.first
         // A quoted primitive is the "auto" keyword, never a percentage.
         if (primitive.isString) return null
         return primitive.doubleOrNull?.toFloat()
+    }
+
+    /** The px beside it; null for a percentage alone. */
+    fun offsetOf(json: JsonElement?): Float? = split(json)?.second
+
+    /**
+     * `calc(100% - 28px)` as the share and the pixels it is made of, for the place that knows the size. Null
+     * when it is no sum of the two (`min(50%, 40px)`) or a unit in it is not known (em has its pixels by now).
+     */
+    internal fun split(json: JsonElement?): Pair<Float, Float>? {
+        val text = ((json as? JsonObject)?.get("expr") as? JsonPrimitive)?.contentOrNull?.takeIf { "%" in it } ?: return null
+        return LengthShare.split(text)?.let { it.share * 100 to it.px }
     }
 
     /**
@@ -171,14 +188,14 @@ object PercentInsetResolve {
         val blockBase = cb.heightPx
 
         return config.copy(
-            top = side(pct.top, blockBase, config.top),
-            end = side(pct.right, inlineBase, config.end),
-            bottom = side(pct.bottom, blockBase, config.bottom),
-            start = side(pct.left, inlineBase, config.start),
-            insetBlockStart = side(pct.insetBlockStart, blockBase, config.insetBlockStart),
-            insetBlockEnd = side(pct.insetBlockEnd, blockBase, config.insetBlockEnd),
-            insetInlineStart = side(pct.insetInlineStart, inlineBase, config.insetInlineStart),
-            insetInlineEnd = side(pct.insetInlineEnd, inlineBase, config.insetInlineEnd),
+            top = side(pct.top, pct.offsets["Top"], blockBase, config.top),
+            end = side(pct.right, pct.offsets["Right"], inlineBase, config.end),
+            bottom = side(pct.bottom, pct.offsets["Bottom"], blockBase, config.bottom),
+            start = side(pct.left, pct.offsets["Left"], inlineBase, config.start),
+            insetBlockStart = side(pct.insetBlockStart, pct.offsets["InsetBlockStart"], blockBase, config.insetBlockStart),
+            insetBlockEnd = side(pct.insetBlockEnd, pct.offsets["InsetBlockEnd"], blockBase, config.insetBlockEnd),
+            insetInlineStart = side(pct.insetInlineStart, pct.offsets["InsetInlineStart"], inlineBase, config.insetInlineStart),
+            insetInlineEnd = side(pct.insetInlineEnd, pct.offsets["InsetInlineEnd"], inlineBase, config.insetInlineEnd),
         )
     }
 
@@ -195,9 +212,9 @@ object PercentInsetResolve {
      * ValueExtractors.extractDp), and [cb] is denominated in the same
      * IR pixels, so the product needs no density conversion.
      */
-    private fun side(percent: Float?, base: Float?, legacy: Dp?): Dp? {
+    private fun side(percent: Float?, offset: Float?, base: Float?, legacy: Dp?): Dp? {
         if (percent == null) return legacy
         if (base == null) return 0.dp
-        return (base * percent / 100f).dp
+        return (base * percent / 100f + (offset ?: 0f)).dp
     }
 }

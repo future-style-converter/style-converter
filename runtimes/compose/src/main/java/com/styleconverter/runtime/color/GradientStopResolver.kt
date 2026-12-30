@@ -1,5 +1,6 @@
 package com.styleconverter.runtime.color
 
+import com.styleconverter.runtime.core.variables.LengthShare
 import androidx.compose.ui.graphics.Color
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -75,6 +76,12 @@ internal object GradientStopResolver {
         // the share already taken of that size, so it wins where there is a line to divide.
         val loc = arrayOfNulls<Float>(stops.size)
         stops.forEachIndexed { i, s ->
+            // `calc(100% - 32px)` counts from this very line; without one its share is what is left.
+            s.positionText?.let { text ->
+                loc[i] = if (lengthPx != null && lengthPx > 0f) LengthShare.px(text, lengthPx)?.div(lengthPx) else LengthShare.split(text)?.share
+                if (loc[i] == null) GradientLog.once("gradient-stop-text", "gradient stop position '$text' cannot be read here — treated as unpositioned")
+                return@forEachIndexed
+            }
             val p = s.declaredPosition
             if (p != null && (s.positionPx == null || lengthPx == null || lengthPx <= 0f)) { loc[i] = p; return@forEachIndexed }
             val px = s.positionPx

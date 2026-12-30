@@ -19,14 +19,17 @@ struct DecorationRunMeasurer {
     /// The strips beside members with side space (MemberSideSpace): `lead` in
     /// front of the letters at an offset, `trail` behind the letters before it.
     let strips: [(at: Int, lead: CGFloat, trail: CGFloat)]
+    /// Room in front of a whole line, by the offset of its first letter (FirstLineIndent): part of no letter's cell.
+    let lineLeads: [Int: CGFloat]
     private let chars: [Character]
 
     init(drawn: String, pieces: [(range: Range<Int>, measure: (String) -> CGFloat)],
-         strips: [(at: Int, lead: CGFloat, trail: CGFloat)] = [],
+         strips: [(at: Int, lead: CGFloat, trail: CGFloat)] = [], lineLeads: [Int: CGFloat] = [:],
          base: @escaping (String) -> CGFloat) {
         self.chars = Array(drawn)
         self.pieces = pieces
         self.strips = strips
+        self.lineLeads = lineLeads
         self.base = base
     }
 
@@ -44,7 +47,7 @@ struct DecorationRunMeasurer {
 
     /// Left edge of the letter at `at`, from the left edge of its line.
     func x(_ lineStart: Int, _ at: Int) -> CGFloat {
-        var total = width(lineStart, at)
+        var total = width(lineStart, at) + (lineLeads[lineStart] ?? 0)
         for s in strips {
             if s.at >= lineStart, s.at <= at { total += s.lead }
             if s.at > lineStart, s.at <= at { total += s.trail }
@@ -66,7 +69,7 @@ struct DecorationRunMeasurer {
 
     /// The whole line, the strips at its ends included.
     func lineWidth(_ start: Int, _ end: Int) -> CGFloat {
-        var total = width(start, end)
+        var total = width(start, end) + (lineLeads[start] ?? 0)
         for s in strips {
             if s.at >= start, s.at < end { total += s.lead }
             if s.at > start, s.at <= end { total += s.trail }

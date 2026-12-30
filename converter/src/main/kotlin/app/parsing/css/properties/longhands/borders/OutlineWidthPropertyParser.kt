@@ -5,10 +5,11 @@ import app.irmodels.properties.borders.OutlineWidthProperty
 import app.irmodels.properties.borders.BorderWidthProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 object OutlineWidthPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
         val width = when (trimmed) {
             "thin" -> BorderWidthProperty.BorderWidth.Keyword(BorderWidthProperty.BorderWidthKeyword.THIN)
             "medium" -> BorderWidthProperty.BorderWidth.Keyword(BorderWidthProperty.BorderWidthKeyword.MEDIUM)

@@ -5,6 +5,8 @@ import app.irmodels.properties.print.PageSizeValue
 import app.irmodels.properties.print.SizeProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 object SizePropertyParser : PropertyParser {
     private val namedSizes = setOf(
@@ -14,13 +16,13 @@ object SizePropertyParser : PropertyParser {
     private val orientations = setOf("portrait", "landscape")
 
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         if (trimmed == "auto") {
             return SizeProperty(PageSizeValue.Auto)
         }
 
-        val parts = trimmed.split(Regex("\\s+"))
+        val parts = trimmed.splitAtBlanks()
 
         // Check for named size with optional orientation
         if (parts[0] in namedSizes) {

@@ -5,13 +5,15 @@ import app.irmodels.properties.effects.MaskBorderWidthProperty
 import app.irmodels.properties.effects.MaskBorderWidthValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 object MaskBorderWidthPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(lower)) {
@@ -29,7 +31,7 @@ object MaskBorderWidthPropertyParser : PropertyParser {
         }
 
         // Parse multi-value (1-4 values)
-        val parts = lower.split(Regex("\\s+"))
+        val parts = lower.splitAtBlanks()
         if (parts.size in 2..4) {
             val (top, right, bottom, left) = when (parts.size) {
                 2 -> listOf(parts[0], parts[1], parts[0], parts[1])
@@ -47,7 +49,7 @@ object MaskBorderWidthPropertyParser : PropertyParser {
         }
 
         // Try parsing as length
-        val length = LengthParser.parse(trimmed)
+        val length = LengthParser.parse(trimmed, percentInMath = true)
         if (length != null) {
             return MaskBorderWidthProperty(MaskBorderWidthValue.Length(length))
         }

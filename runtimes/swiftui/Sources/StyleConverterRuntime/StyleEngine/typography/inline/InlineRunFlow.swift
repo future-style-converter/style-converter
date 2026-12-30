@@ -534,15 +534,12 @@ enum InlineRunFlow {
         guard !out.contains("\t") else {
             return bail("contains-tab", "tab in merged text — tab-size expansion unmodelled")
         }
-        // Wave 47 (lane Z6) host gate, kept byte-parallel with the twin:
-        // small-caps case synthesis is a string rewrite outside the span
-        // alignment's op set (Compose's synthesizeSmallCaps; inert here —
-        // iOS small-caps is a font feature — but a shared gate keeps the
-        // two folds answering identically for every host).
-        if !spans.isEmpty,
-           containerProperties.contains(where: { $0.type == "FontVariantCaps" }) {
+        // Wave 47 host gate, narrowed in wave 61: small capitals of the line are 0.7 of ITS size; a member
+        // with a size of its own would lose that part. Colours, weights and the rest lie over them.
+        if spans.contains(where: { $0.style.fontSizePx != nil || $0.style.fontSizeEm != nil }),
+           DrawnSmallCaps.letters(containerProperties) != nil {
             return bail("styled-host-font-variant",
-                        "font-variant-caps host — span alignment unmodelled")
+                        "font-variant-caps host with a member of another size")
         }
         // A glyphless fold says nothing the empty container does not —
         // the stacked fallback's empty boxes are the established shape

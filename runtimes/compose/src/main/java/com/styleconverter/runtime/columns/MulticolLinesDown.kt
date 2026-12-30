@@ -59,6 +59,8 @@ object MulticolLinesDown {
 
     /** The flow of [container] with the height of its columns, or null when it is left to the other paths. */
     fun flow(container: IRComponent): Flow? {
+        // The columns behind the last one are not shown (css-overflow-4 §5.3): the older path leaves them out.
+        if (word(container, "Continue") == "DISCARD") return null
         val heights = container.properties.filter { it.type in HEIGHTS }
         if (heights.isEmpty()) return boxes(container)?.let { Flow(it, null) }
         // A minimum or a maximum, a percentage and a height across the page stay where they were.
@@ -150,10 +152,20 @@ object MulticolLinesDown {
         if (!box.isText || m.first == null || m.last == null || m.last <= m.first) return emptyList()
         val top = (box.marginTop + box.above) * scale
         val inner = m.height - top - (box.marginBottom + box.below) * scale
-        // The baselines are one line less apart than the text is high.
-        val line = inner - (m.last - m.first)
-        val count = if (line > 0f) (inner / line).roundToInt() else 0
+        val count = lineCount(inner, m.last - m.first)
         return (box.orphans until count).map { Triple(it, (top + it * inner / count).roundToInt(), count - it < box.widows) }
+    }
+
+    /**
+     * How many lines are [inner] high with their first and last baseline [apart]? The baselines are one line less apart.
+     * But Compose sets lines of 16.25px in steps of 17 whole ones, while the text is reported as high as the lines are
+     * (ComposedLinePitch): there the steps are whole and less than one longer than the lines. The nearest count is it.
+     */
+    internal fun lineCount(inner: Float, apart: Int): Int {
+        fun longer(n: Int) = apart / (n - 1) - inner / n
+        (2..apart + 1).filter { apart % (it - 1) == 0 && longer(it) in -0.5f / it..<1f }.minByOrNull(::longer)?.let { return it }
+        val line = inner - apart
+        return if (line > 0f) (inner / line).roundToInt() else 0
     }
 
     /** The parts of the strip in columns of [height], or null when they are too many. */

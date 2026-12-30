@@ -65,7 +65,13 @@ import kotlinx.serialization.json.*
 data class IRLength(
     val pixels: Double?,
     val originalValue: Double,
-    val originalUnit: LengthUnit
+    val originalUnit: LengthUnit,
+    /**
+     * A math function in the author's spelling (`calc(1em + 2px)`), or null for a plain length.
+     * It depends on a font size, a viewport or a percentage basis, so [pixels] is null and
+     * [originalValue]/[originalUnit] say nothing; the runtimes compute it.
+     */
+    val expression: String? = null
 ) {
     // Legacy compatibility - maps to originalValue
     val value: Double get() = originalValue
@@ -104,6 +110,10 @@ data class IRLength(
 
         /** Create from relative unit (no pixel normalization possible) */
         fun fromRelative(value: Double, unit: LengthUnit) = IRLength(pixels = null, originalValue = value, originalUnit = unit)
+
+        /** Create from a math function that gives a length; the text is kept byte for byte. */
+        fun fromExpression(text: String) =
+            IRLength(pixels = null, originalValue = 0.0, originalUnit = LengthUnit.PX, expression = text)
 
         /** Create from value and unit - automatically normalizes absolute units */
         fun from(value: Double, unit: LengthUnit): IRLength = when (unit) {
@@ -247,6 +257,8 @@ data class IRLength(
         IC,
         /** Relative to cap-height of the font (height of capital letters) */
         CAP,
+        /** The cap-height, x-height, "0" advance and ideograph advance of the root's font */
+        RCAP, REX, RCH, RIC,
 
         /** Quarter-millimeter - absolute unit (1Q = 0.25mm) */
         Q
@@ -912,6 +924,11 @@ object IRLengthSerializer : KSerializer<IRLength> {
     override val descriptor: SerialDescriptor = buildClassSerialDescriptor("IRLength")
     override fun serialize(encoder: Encoder, value: IRLength) {
         require(encoder is JsonEncoder)
+        // A math function is the whole value: no pixels, no unit.
+        value.expression?.let { text ->
+            encoder.encodeJsonElement(buildJsonObject { put("expr", text) })
+            return
+        }
         encoder.encodeJsonElement(buildJsonObject {
             // Include normalized pixels if available
             value.pixels?.let { put("px", it) }
@@ -927,6 +944,7 @@ object IRLengthSerializer : KSerializer<IRLength> {
     override fun deserialize(decoder: Decoder): IRLength {
         require(decoder is JsonDecoder)
         val obj = decoder.decodeJsonElement().jsonObject
+        obj["expr"]?.jsonPrimitive?.content?.let { return IRLength.fromExpression(it) }
         val px = obj["px"]?.jsonPrimitive?.doubleOrNull
         val original = obj["original"]?.jsonObject
         return if (original != null) {
@@ -1556,6 +1574,8 @@ data class BorderWidthValue(
     sealed interface BorderWidthOriginal {
         @Serializable data class Length(val length: IRLength) : BorderWidthOriginal
         @Serializable data class Keyword(val keyword: String) : BorderWidthOriginal
+        /** A math function that gives a length; [BorderWidthValue.pixels] says nothing then. */
+        @Serializable data class Expression(val text: String) : BorderWidthOriginal
     }
 
     companion object {
@@ -1578,6 +1598,7 @@ data class BorderWidthValue(
 
         /** Create from length */
         fun fromLength(length: IRLength): BorderWidthValue {
+            length.expression?.let { return BorderWidthValue(0.0, BorderWidthOriginal.Expression(it)) }
             val px = length.pixels ?: 0.0
             return BorderWidthValue(px, BorderWidthOriginal.Length(length))
         }
@@ -1594,8 +1615,14 @@ object BorderWidthValueSerializer : KSerializer<BorderWidthValue> {
     override fun serialize(encoder: Encoder, value: BorderWidthValue) {
         require(encoder is JsonEncoder)
         encoder.encodeJsonElement(buildJsonObject {
+            val orig = value.original
+            // No `px` beside an expression: a made-up number would be read as the width.
+            if (orig is BorderWidthValue.BorderWidthOriginal.Expression) {
+                put("expr", orig.text)
+                return@buildJsonObject
+            }
             put("px", value.pixels)
-            when (val orig = value.original) {
+            when (orig) {
                 is BorderWidthValue.BorderWidthOriginal.Length -> {
                     // Only include original if different from pixels or has unit info
                     if (orig.length.originalUnit != IRLength.LengthUnit.PX || orig.length.pixels != value.pixels) {
@@ -1605,6 +1632,7 @@ object BorderWidthValueSerializer : KSerializer<BorderWidthValue> {
                 is BorderWidthValue.BorderWidthOriginal.Keyword -> {
                     put("original", orig.keyword)
                 }
+                is BorderWidthValue.BorderWidthOriginal.Expression -> Unit  // written above
             }
         })
     }
@@ -1614,6 +1642,8 @@ object BorderWidthValueSerializer : KSerializer<BorderWidthValue> {
         val element = decoder.decodeJsonElement()
 
         return when {
+            element is JsonObject && element["expr"] is JsonPrimitive ->
+                BorderWidthValue.fromLength(IRLength.fromExpression(element["expr"]!!.jsonPrimitive.content))
             element is JsonObject -> {
                 val px = element["px"]?.jsonPrimitive?.double ?: 0.0
                 val original = element["original"]

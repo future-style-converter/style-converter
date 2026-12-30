@@ -331,6 +331,11 @@ struct TransformsApplier: ViewModifier {
                 v.offset(x: x, y: y)
                     .scaleEffect(depthScale ?? 1, anchor: anchor)
             }
+        case .shift(let x, let y, let z):
+            let texts = TranslatePercent.Texts(x: x, y: y)
+            let near = z != 0 && (perspectivePx ?? 0) > z ? perspectivePx.map { $0 / ($0 - z) } : nil
+            v.modifier(TranslateEffect(x: 0, y: 0, xFrac: 0, yFrac: 0, texts: texts))
+                .scaleEffect(near ?? 1, anchor: anchor)      // the depth, as above
         case .scale(let x, let y, _):
             // SwiftUI `.scaleEffect(x:y:anchor:)` honours the same
             // fractional anchor CSS uses, so anchor-aware scaling is

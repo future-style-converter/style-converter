@@ -7,16 +7,15 @@ package com.styleconverter.runtime.typography.inline
 // Twin: FoldLine.swift on SwiftUI.
 
 import com.styleconverter.runtime.core.ir.IRProperty
-import com.styleconverter.runtime.typography.TextStyleApplier
 
 internal class FoldLine(host: List<IRProperty>) {
 
     private val keeps = StackedRunText.preservesSpaces(host)
-    private val tab = if (keeps) TextStyleApplier.extractTabSize(host).effectiveSpaces else 0
 
     /** Put [segment] behind what [sb] holds. */
     fun append(sb: StringBuilder, segment: String) {
-        if (keeps) { sb.append(TabStops.expand(segment, tab, sb)); return }
+        // The tab stays: it is measured where the text is drawn (TabStops.placed).
+        if (keeps) { sb.append(segment); return }
         sb.append(if (endsWithSpace(sb)) segment.trimStart(' ') else segment)
     }
 

@@ -4,11 +4,12 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.spacing.GapProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 object GapPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Handle "normal" keyword
         if (trimmed == "normal") {
@@ -22,7 +23,7 @@ object GapPropertyParser : PropertyParser {
         }
 
         // Try to parse as length
-        val length = LengthParser.parse(trimmed)
+        val length = LengthParser.parsePlain(trimmed)
         if (length != null) {
             return GapProperty(GapProperty.LengthPercentageOrNormal.Length(length))
         }

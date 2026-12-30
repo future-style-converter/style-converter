@@ -6,10 +6,11 @@ import app.irmodels.properties.spacing.MaxWidthProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.CalcSizeParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 object MaxHeightPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
         val maxValue = when {
             // css-values-5 §11 calc-size() (wave 42 lane W3) — the
             // block-axis twin of MaxWidthPropertyParser's branch; see the
@@ -29,11 +30,11 @@ object MaxHeightPropertyParser : PropertyParser {
             trimmed == "fit-content" -> MaxWidthProperty.MaxValue.FitContent(null)
             trimmed.startsWith("fit-content(") && trimmed.endsWith(")") -> {
                 val sizeStr = trimmed.substring(12, trimmed.length - 1)
-                val size = LengthParser.parse(sizeStr)
+                val size = LengthParser.parse(sizeStr, percentInMath = true)
                 MaxWidthProperty.MaxValue.FitContent(size)
             }
             else -> {
-                val length = LengthParser.parse(trimmed) ?: return null
+                val length = LengthParser.parse(trimmed, percentInMath = true) ?: return null
                 if (length.unit == IRLength.LengthUnit.PERCENT) {
                     MaxWidthProperty.MaxValue.PercentageValue(IRPercentage(length.value))
                 } else {

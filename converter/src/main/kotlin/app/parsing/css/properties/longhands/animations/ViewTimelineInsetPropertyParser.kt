@@ -6,10 +6,12 @@ import app.irmodels.properties.animations.ViewTimelineInsetProperty
 import app.irmodels.properties.animations.ViewTimelineInsetValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 object ViewTimelineInsetPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val parts = value.trim().split(Regex("\\s+"))
+        val parts = value.trim().splitAtBlanks()
         if (parts.isEmpty()) return null
 
         val start = parseInsetValue(parts[0]) ?: return null
@@ -19,7 +21,7 @@ object ViewTimelineInsetPropertyParser : PropertyParser {
     }
 
     private fun parseInsetValue(s: String): ViewTimelineInsetValue? {
-        val trimmed = s.trim().lowercase()
+        val trimmed = s.trim().lowercaseKeepingMath()
         return when {
             trimmed == "auto" -> ViewTimelineInsetValue.Auto
             trimmed.endsWith("%") -> {
@@ -27,7 +29,7 @@ object ViewTimelineInsetPropertyParser : PropertyParser {
                 ViewTimelineInsetValue.Percentage(IRPercentage(percent))
             }
             else -> {
-                val length = LengthParser.parse(trimmed) ?: return null
+                val length = LengthParser.parse(trimmed, percentInMath = true) ?: return null
                 ViewTimelineInsetValue.Length(length)
             }
         }

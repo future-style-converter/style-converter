@@ -206,19 +206,33 @@ struct ClampCut {
         let p = component.properties
         let clamped = p.contains { $0.type == "LineClamp" }
         // The cheap tests first. `continue: collapse` draws no marker (`block-ellipsis` starts as `no-ellipsis`).
-        guard let n = clamped ? LineClampCap.linesCount(p) : ClampReads.collapsedLines(component), n >= 1,
+        guard let n = clamped ? LineClampCap.linesCount(p) : ClampReads.collapsedLines(component, inherited: inherited), n >= 1,
               !LineClampCap.markerSuppressed(p) else { return nil }             // `no-ellipsis`: the cap does it
+        let marker = clamped ? ClampRebuild.marker : ""
+        // A monospaced line is counted in cells; what that count refuses is estimated in px.
+        if ClampReads.isMono(inherited.filter { i in !p.contains { $0.type == i.type } } + p), let width = p.last(where: { $0.type == "Width" })?.data,
+           let cells = ClampReads.count(width, "CH", of: component, inherited: inherited), ClampReads.unit(width, "CH") != nil || !ClampReads.isBorderBox(p) {
+            do {
+                return try cut(component, n, marker, inherited, containingWidth, cells: cells)
+            } catch {
+                if ClampReads.unit(width, "CH") != nil { return kept(component, error) }
+            }
+        }
         do {
-            return try cut(component, n, clamped ? ClampRebuild.marker : "", inherited, containingWidth)
+            return try cut(component, n, marker, inherited, containingWidth, cells: nil)
         } catch {
-            PropertyTracker.logOnce(key: "clamp-cut:\(component.name)",
-                                    message: "line-clamp keeps the height cap: \((error as? ClampRefused)?.reason ?? "")")
-            return nil
+            return kept(component, error)
         }
     }
 
+    private static func kept(_ component: IRComponent, _ error: Error) -> IRComponent? {
+        PropertyTracker.logOnce(key: "clamp-cut:\(component.name)",
+                                message: "line-clamp keeps the height cap: \((error as? ClampRefused)?.reason ?? "")")
+        return nil
+    }
+
     private static func cut(_ component: IRComponent, _ n: Int, _ marker: String, _ inherited: [IRProperty],
-                            _ containingWidth: CGFloat?) throws -> IRComponent? {
+                            _ containingWidth: CGFloat?, cells: CGFloat?) throws -> IRComponent? {
         let p = component.properties
         let own = inherited.filter { i in !p.contains { $0.type == i.type } } + p
         // A justified line is stretched where it is drawn, and only while the clamp says that text follows it (JustifiedLines).
@@ -231,10 +245,9 @@ struct ClampCut {
         guard let font = ClampReads.fontPx(p, parent: base) else { throw ClampRefused("a font size of unknown length") }
         let width = p.last(where: { $0.type == "Width" })?.data
         let ws = ClampReads.keyword(own, "WhiteSpace") ?? "normal"
-        let ch = mono ? ClampReads.unit(width, "CH") : nil
         let room: CGFloat
-        if let ch {
-            room = ch
+        if let cells {
+            room = cells
             let breaks = ClampReads.keyword(own, "WordBreak") ?? "normal"
             if ws != "pre", ws != "nowrap", breaks != "normal" { throw ClampRefused("word-break") }
         } else {
@@ -243,7 +256,7 @@ struct ClampCut {
             room = px - bands
         }
         let breaksWords = (ClampReads.keyword(own, "OverflowWrap") ?? "normal") != "normal"
-        var walker = ClampCut(n: n, marker: marker, exact: ch != nil, breaksWords: breaksWords)
+        var walker = ClampCut(n: n, marker: marker, exact: cells != nil, breaksWords: breaksWords)
         try walker.walk(component, Context(fontPx: font, room: room, whiteSpace: ws, mono: mono), [])
         guard let at = walker.end, walker.more else { return nil }              // nothing behind line N: no marker
         let done = try ClampRebuild.cut(component, at, marker, rtl: ClampReads.keyword(own, "Direction") == "rtl")

@@ -172,7 +172,8 @@ class TableGuardsTest {
             val table = root(part("t", null, "table", """{"type":"Position","data":"RELATIVE"}"""),
                 part("a", "t", "tr"), part("c", "a", "td", text = "x"),
                 part("r", "t", "tr", """{"type":"Position","data":"$position"},{"type":"Top","data":50}"""), part("d", "r", "td", text = "y"))
-            return TableContentsFixup.resolve(table).children!![1].properties.map { it.type }
+            // Its `display` is `block` then (TablePartLimits).
+            return TableContentsFixup.resolve(table).children!![1].properties.map { it.type } - "Display"
         }
         assertEquals(listOf("Position", "Top"), offsets("ABSOLUTE"))
         assertEquals(listOf("Position"), offsets("RELATIVE"))

@@ -108,8 +108,10 @@ enum BorderRadiusExtractor {
                 // to a square corner (the pre-fix behaviour dropped it).
                 let (hx, hpct) = axisFromValue(h)
                 let (vy, vpct) = axisFromValue(v)
-                return BorderRadiusCorner(x: hx, y: vy,
-                                          xPercent: hpct, yPercent: vpct)
+                var corner = BorderRadiusCorner(x: hx, y: vy, xPercent: hpct, yPercent: vpct)
+                corner.xText = LengthShare.readable(h)
+                corner.yText = LengthShare.readable(v)
+                return corner
             }
         }
         // Uniform percent shape — e.g. `border-radius: 50%`. Both axes
@@ -125,6 +127,13 @@ enum BorderRadiusExtractor {
         // Circular scalar.
         if let px = ValueExtractors.extractPx(value) {
             return BorderRadiusCorner(uniform: px)
+        }
+        // Wave 61: `calc(50% - 0.5em)`, `min(50%, 1em)`, on each axis of its own side.
+        if let text = LengthShare.readable(value) {
+            var corner = BorderRadiusCorner()
+            corner.xText = text
+            corner.yText = text
+            return corner
         }
         return nil
     }

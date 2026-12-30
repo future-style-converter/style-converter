@@ -23,7 +23,7 @@ object HyphenateLimitZonePropertyParser : PropertyParser {
         }
 
         // Try parsing as length
-        LengthParser.parse(trimmed)?.let { length ->
+        LengthParser.parse(trimmed, percentInMath = true)?.let { length ->
             return HyphenateLimitZoneProperty(HyphenateLimitZoneValue.Length(length))
         }
 

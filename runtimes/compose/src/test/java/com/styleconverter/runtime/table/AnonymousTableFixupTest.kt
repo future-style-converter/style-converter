@@ -121,6 +121,20 @@ class AnonymousTableFixupTest {
         assertSame(collapsed, AnonymousTableFixup.resolve(collapsed))
     }
 
+    /** Wave 61: `display: table` around one `table-cell` with a text: without a row the cell was one, and drew nothing. */
+    @Test
+    fun `a cell with nothing but text gets its row without spacing too`() {
+        fun prop(display: String) = listOf(com.styleconverter.runtime.core.ir.IRProperty("Display", kotlinx.serialization.json.JsonPrimitive(display)))
+        val cell = IRComponent(id = "c", name = "c", properties = prop("TABLE_CELL"), _text = "Mid")
+        val table = IRComponent(id = "t", name = "t", properties = prop("TABLE"), children = listOf(cell))
+        val row = AnonymousTableFixup.resolve(table).children!!.single()
+        assertEquals(TableBoxTree.Role.ROW, TableBoxTree.roleOf(row))
+        assertSame(cell, row.children!!.single())
+        // A cell with boxes keeps the block path.
+        val boxes = table.copy(children = listOf(cell.copy(_text = null, children = listOf(IRComponent(id = "d", name = "d")))))
+        assertSame(boxes, AnonymousTableFixup.resolve(boxes))
+    }
+
     @Test
     fun `everything else comes back as the same instance`() {
         val div = root(table001)

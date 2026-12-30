@@ -1,5 +1,7 @@
 package app.parsing.css.properties.shorthands
 
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+
 /**
  * Expands `scroll-start` shorthand into scroll-start-block and scroll-start-inline.
  * Syntax: scroll-start-block scroll-start-inline
@@ -16,7 +18,7 @@ object ScrollStartExpander : ShorthandExpander {
             )
         }
 
-        val parts = trimmed.split(Regex("\\s+"), limit = 2)
+        val parts = trimmed.splitAtBlanks()
         return when (parts.size) {
             1 -> mapOf(
                 "scroll-start-block" to parts[0],
@@ -45,7 +47,7 @@ object ScrollStartTargetExpander : ShorthandExpander {
             )
         }
 
-        val parts = trimmed.split(Regex("\\s+"), limit = 2)
+        val parts = trimmed.splitAtBlanks()
         return when (parts.size) {
             1 -> mapOf(
                 "scroll-start-target-block" to parts[0],

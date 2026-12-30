@@ -3,6 +3,10 @@ package com.styleconverter.runtime.typography.inline
 // Wave 58 (lane L11, U4) — what ClampCut reads off an element of a clamped block. A value of a shape that is not read
 // here is refused (ClampRefused), never guessed. Twin of iOS StyleEngine/typography/inline/ClampReads.swift.
 
+import com.styleconverter.runtime.typography.FontSizeOrigin
+import com.styleconverter.runtime.core.renderer.LengthText
+import com.styleconverter.runtime.core.renderer.FontUnits
+import com.styleconverter.runtime.core.renderer.ComputedFont
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
@@ -71,14 +75,25 @@ internal object ClampReads {
      * `continue: collapse; max-height: 3lh` (css-overflow-4 §5.2) hides the lines that do not fit into the box: here the
      * third is the last. Only for a leaf with whole lines of its own line-height.
      */
-    fun collapsedLines(c: IRComponent): Int? {
+    fun collapsedLines(c: IRComponent, inherited: List<IRProperty>): Int? {
         val p = c.properties
         if (keywordOf(p, "Continue") != "collapse") return null
         if (!c.children.isNullOrEmpty() || p.any { it.type == "BoxSizing" || it.type == "BlockEllipsis" }) return null
-        return unit(p.lastOrNull { it.type == "MaxHeight" }?.data, "LH")?.takeIf { it % 1f == 0f }?.toInt()
+        val lines = count(p.lastOrNull { it.type == "MaxHeight" }?.data, "LH", c, inherited) ?: return null
+        return Math.round(lines).takeIf { kotlin.math.abs(lines - it) < 0.001f }
     }
 
-    fun chWidth(data: JsonElement?) = unit(data, "CH")
+    fun isBorderBox(p: List<IRProperty>): Boolean = keywordOf(p, "BoxSizing")?.replace('_', '-') == "border-box"
+
+    /** How many of the font's unit [name] a length holds: ComputedLengths has made pixels of `38.1ch` (wave 61). */
+    fun count(data: JsonElement?, name: String, c: IRComponent, inherited: List<IRProperty>): Float? {
+        unit(data, name)?.let { return it }
+        val px = ValueExtractors.extractDp(data)?.value ?: return null
+        val around = fontPx(inherited, 16f)?.toDouble() ?: return null
+        val above = ComputedFont(around, FontSizeOrigin.isAbsolute(inherited.lastOrNull { it.type == "FontSize" }?.data), isMono(inherited))
+        val units = FontUnits(around, inherited, FontUnits.Host(isPage = true, fontFiles = null)).below(above.of(c, LengthText.Bases(around)).px, c.properties)
+        return units.pixelsPer(name.lowercase())?.takeIf { it > 0 }?.let { (px / it).toFloat() }
+    }
 
     /** The number of a `{…{"v": 1.5, "u": "EM"}}` length in [name] units. */
     fun unit(data: JsonElement?, name: String): Float? {

@@ -226,10 +226,7 @@ struct FlowLayout: Layout {
             let basis: CGFloat? = {
                 guard let flex = placement?.flex, flex.grow == 0 else { return nil }
                 if let px = flex.basisPx { return min(px, maxMain) }
-                if let pct = flex.basisPercent, maxMain.isFinite {
-                    return min(max(0, maxMain * pct / 100 + flex.basisExtraPx), maxMain)
-                }
-                return nil
+                return CSSFlexMath.percentBasis(flex, available: maxMain).map { min($0, maxMain) }
             }()
             let measuredMain = vertical ? size.height : size.width
             items.append(Item(index: i,

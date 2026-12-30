@@ -1,0 +1,15 @@
+Wave 61 (2026-12-30). Run of record wave61-final, code tree cabbce787, compared cell by cell with wave60-final. No opening device run was made: no runtime, converter, app, capture script or scoring rule differs between the code wave60-final measured and dev 2d328341d, where this wave starts (wave61-gate/_note.md). The wave worked on sizes in em, rem, calc() and the other relative units, and on small capitals; 77 commits in five lanes. No scoring rule, threshold or reference picture of the web tests was changed. 30 of 30 sections complete on the first attempt, css-cascade 43/43/43 and every other section 48/48/48. Red squares on passing pictures (tools/titan/red-square-census.mjs): 1, as in wave60-final (web 1, iOS 0, Android 0).
+
+RESULT. 0 cells gained, 0 lost, 0 newly measured, 0 no longer measured. 85 scored cells still fail (web 26, iOS 24, Android 35), the same as before. Three cells moved, all on Android and all down by about 0.002: css-overflow/line-clamp/discard/discard-multicol-001, -002, -004. They pass and look as before.
+
+WHY NOTHING WAS GAINED. The scored tests hardly use these units. 5 of the 1435 documents have another IR than before (overlay-transition-dialog, backdrop-animate-002, dialog-in-top-layer-during-transition-new, calc-height-table-1, calc-invalid-range-clamping) and none of them another picture. The wave is measured by samples that are not scored (wave61-unseen, wave61-wire, wave61-phones).
+
+PREDICTIONS. The plan forecasts no gain. It names three carriers, which may move and must keep passing, and holds every other cell to must-not-move; both phones had drawn all 1435 documents before the run. All three carriers moved and pass, nothing else moved.
+
+RING-FENCED TEST. filter-effects/backdrop-filter-basic-blur was no target and did not move.
+
+FIXTURE NET. Exit 0 on all ten fixtures at the first pass, no regression against the committed baselines, none refreshed, no ledger line touched; 4 known divergences are left, all backdrop filters of composition-test.json.
+
+TARGET PICKER. The ranking was made and committed before the lanes (53d5b10d3, 2026-12-30); no lane was taken from it, so nothing is concluded from it.
+
+AFTER THE RUN. One change of the phones came after the run: both read env() (the insets of the safe area are 0) and the container units without a container; on Android max(16px, env(...)) had become 0. None of the 1435 documents holds either, so the run was not repeated (wave61-gate/_note.md).

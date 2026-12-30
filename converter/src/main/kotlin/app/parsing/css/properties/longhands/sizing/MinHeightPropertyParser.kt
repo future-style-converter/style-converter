@@ -6,10 +6,11 @@ import app.irmodels.properties.spacing.MinWidthProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.CalcSizeParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 object MinHeightPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
         val minValue = when {
             // css-values-5 §11 calc-size() (wave 42 lane W3) — see the
             // decision record on WidthPropertyParser's identical branch; the
@@ -30,11 +31,11 @@ object MinHeightPropertyParser : PropertyParser {
             trimmed == "fit-content" -> MinWidthProperty.MinMaxValue.FitContent(null)
             trimmed.startsWith("fit-content(") && trimmed.endsWith(")") -> {
                 val sizeStr = trimmed.substring(12, trimmed.length - 1)
-                val size = LengthParser.parse(sizeStr)
+                val size = LengthParser.parse(sizeStr, percentInMath = true)
                 MinWidthProperty.MinMaxValue.FitContent(size)
             }
             else -> {
-                val length = LengthParser.parse(trimmed) ?: return null
+                val length = LengthParser.parse(trimmed, percentInMath = true) ?: return null
                 if (length.unit == IRLength.LengthUnit.PERCENT) {
                     MinWidthProperty.MinMaxValue.PercentageValue(IRPercentage(length.value))
                 } else {

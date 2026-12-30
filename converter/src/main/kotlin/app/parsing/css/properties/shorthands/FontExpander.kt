@@ -1,5 +1,7 @@
 package app.parsing.css.properties.shorthands
 
+import app.parsing.css.properties.primitiveParsers.splitAtSlashes
+
 /**
  * Expands `font` shorthand into font-* longhands.
  * Syntax: [font-style] [font-variant] [font-weight] [font-stretch] font-size[/line-height] font-family
@@ -137,8 +139,8 @@ object FontExpander : ShorthandExpander {
         // Parse font-size and optional line-height
         if (i < tokens.size) {
             val sizeToken = tokens[i]
-            if (sizeToken.contains("/")) {
-                val parts = sizeToken.split("/", limit = 2)
+            if (sizeToken.splitAtSlashes().size > 1) {
+                val parts = sizeToken.splitAtSlashes()
                 result["font-size"] = parts[0]
                 result["line-height"] = parts[1]
             } else {
@@ -240,10 +242,10 @@ object FontExpander : ShorthandExpander {
 
     private fun isSizeValue(value: String): Boolean {
         val sizeKeywords = setOf("xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large", "smaller", "larger")
-        val base = value.split("/")[0]
+        val base = value.splitAtSlashes()[0]
         // Exclude angle values (deg, grad, rad, turn) from being treated as size
         if (isAngleValue(base)) return false
-        return base in sizeKeywords || base.matches(Regex("-?[\\d.]+[a-z%]*"))
+        return base in sizeKeywords || base.matches(Regex("-?[\\d.]+[a-z%]*")) || isLengthOrMath(base)
     }
 
     private fun isAngleValue(value: String): Boolean {

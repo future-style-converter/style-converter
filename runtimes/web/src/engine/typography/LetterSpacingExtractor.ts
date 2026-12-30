@@ -37,6 +37,7 @@ function parse(data: unknown): string | number | undefined {
         const unit = u === 'percent' ? '%' : u;                       // CSS % is spelled '%'
         return `${innerInner.v}${unit}`;
       }
+      if (typeof inner.expr === 'string') return lengthCss(inner);   // the same stand-in 0 beside a calc()
     }
   }
   const direct = lengthCss(data);                                    // first-pass length

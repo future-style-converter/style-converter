@@ -28,7 +28,7 @@ class StylePageDocument private constructor(
 ) {
     /** The page's top-level blocks. */
     @StylePageCaptureApi
-    val roots: List<IRComponent> = SlotComposer.compose(ir)
+    val roots: List<IRComponent> = SlotComposer.compose(ir, isPage = true)
 
     /** The document's animations; empty for most pages. */
     internal val keyframes: Map<String, List<IRKeyframeStop>> = ir.keyframes ?: emptyMap()

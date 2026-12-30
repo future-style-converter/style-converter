@@ -106,7 +106,7 @@ object TableSpanLayout {
         val wanted = TableSpanGrid.columnWidths(grid.copy(tableWidth = null), natural, h).sum()
         val place = if (constraints.hasBoundedWidth) constraints.maxWidth - gaps else Double.MAX_VALUE
         val room = if (place < wanted && place > wanted - 0.5) wanted else place             // that is rounding
-        val declared = used?.minus(gaps)
+        val declared = grid.limits.width(used, minOf(room, wanted) + gaps, constraints.minWidth, constraints.maxWidth)?.minus(gaps)
         // The least widths only count where the texts do not fit: long ones wrap (§17.5.2.2).
         val tight = wanted > minOf(room, declared ?: room) || grid.cells.any { it.percent != null }
         val least = if (!tight) List(natural.size) { 0.0 } else contents.mapIndexed { i, m ->
@@ -121,8 +121,9 @@ object TableSpanLayout {
         val placed = contents.mapIndexed { i, m ->
             m.measure(Constraints.fixedWidth(maxOf(0, right(grid.cells[i]) - left(grid.cells[i]))))
         }
-        val heights = TableSpanGrid.rowHeights(grid, placed.mapIndexed { i, p ->
-            maxOf(p.height.toDouble(), grid.cells[i].leastHeight.dp.toPx().toDouble()) }, v)
+        val heights = grid.limits.rows(TableSpanGrid.rowHeights(grid, placed.mapIndexed { i, p ->
+            maxOf(p.height.toDouble(), grid.cells[i].leastHeight.dp.toPx().toDouble()) }, v),
+            List(grid.rows) { r -> grid.cells.filter { it.row == r }.maxOfOrNull { it.leastHeight } ?: 0.0 }, v, constraints.minHeight)
         val (ys, height) = TableSpanGrid.starts(heights, v)
         fun top(c: TableSpanGrid.Cell) = ys[c.row].roundToInt()
         fun bottom(c: TableSpanGrid.Cell) = (c.row + c.rowSpan - 1).let { (ys[it] + heights[it]).roundToInt() }

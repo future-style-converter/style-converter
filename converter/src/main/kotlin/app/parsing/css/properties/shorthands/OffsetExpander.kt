@@ -5,6 +5,7 @@ package app.parsing.css.properties.shorthands
 //   — its 1 call site now calls the shared utility instead.
 // One tokenizer rule, one body: a per-expander copy is exactly how the
 // wave-47 border-shorthand defect (fix one, miss six) became possible.
+import app.parsing.css.properties.primitiveParsers.splitAtSlashes
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 
 /**
@@ -29,7 +30,7 @@ object OffsetExpander : ShorthandExpander {
         val result = mutableMapOf<String, String>()
 
         // Split by / for anchor
-        val slashParts = trimmed.split("/", limit = 2)
+        val slashParts = trimmed.splitAtSlashes()
         if (slashParts.size == 2) {
             result["offset-anchor"] = slashParts[1].trim()
         }
@@ -53,7 +54,7 @@ object OffsetExpander : ShorthandExpander {
                     result["offset-rotate"] = token
                 }
                 // offset-distance: length or percentage
-                lower.matches(Regex("-?[\\d.]+[a-z%]+")) -> {
+                lower.matches(Regex("-?[\\d.]+[a-z%]+")) || isLengthPiece(token) -> {
                     result["offset-distance"] = token
                 }
                 // offset-position: keywords or positions

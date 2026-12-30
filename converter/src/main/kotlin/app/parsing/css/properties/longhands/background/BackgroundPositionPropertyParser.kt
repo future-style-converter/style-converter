@@ -7,6 +7,7 @@ import app.irmodels.properties.background.BackgroundPositionProperty.PositionVal
 import app.irmodels.properties.background.BackgroundPositionProperty.EdgeValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 import app.parsing.css.properties.shorthands.BackgroundPositionExpander
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
@@ -26,7 +27,7 @@ import app.parsing.css.properties.primitiveParsers.GlobalKeywords
  */
 object BackgroundPositionPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(trimmed)) {
@@ -93,7 +94,7 @@ object BackgroundPositionPropertyParser : PropertyParser {
     private fun parseEdgeValue(text: String, farEdge: String): EdgeValue? {
         val value = BackgroundPositionSyntax.normalized(BackgroundPositionSyntax.withoutCalc(text, farEdge))
         if (value.startsWith("$farEdge ")) {
-            return LengthParser.parse(value.substringAfter(' '))?.let { EdgeValue.EdgeOffset(farEdge.uppercase(), it) }
+            return LengthParser.parse(value.substringAfter(' '), percentInMath = true)?.let { EdgeValue.EdgeOffset(farEdge.uppercase(), it) }
         }
         return when (value) {
             "center" -> EdgeValue.Center
@@ -106,7 +107,7 @@ object BackgroundPositionPropertyParser : PropertyParser {
                     val percent = value.dropLast(1).toDoubleOrNull() ?: return null
                     EdgeValue.Percentage(IRPercentage(percent))
                 } else {
-                    val length = LengthParser.parse(value) ?: return null
+                    val length = LengthParser.parse(value, percentInMath = true) ?: return null
                     EdgeValue.Length(length)
                 }
             }

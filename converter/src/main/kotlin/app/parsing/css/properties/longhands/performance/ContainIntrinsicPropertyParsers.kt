@@ -4,9 +4,11 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.performance.*
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 private fun parseContainIntrinsicValue(value: String): ContainIntrinsicValue? {
-    val trimmed = value.trim().lowercase()
+    val trimmed = value.trim().lowercaseKeepingMath()
     return when {
         trimmed == "none" -> ContainIntrinsicValue.None
         trimmed == "auto" -> ContainIntrinsicValue.Auto
@@ -52,7 +54,7 @@ object ContainIntrinsicInlineSizePropertyParser : PropertyParser {
 
 object ContainIntrinsicSizePropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val parts = value.trim().split("\\s+".toRegex())
+        val parts = value.trim().splitAtBlanks()
         val width = parseContainIntrinsicValue(parts[0]) ?: return null
         val height = if (parts.size > 1) parseContainIntrinsicValue(parts[1]) else null
         return ContainIntrinsicSizeProperty(width, height)

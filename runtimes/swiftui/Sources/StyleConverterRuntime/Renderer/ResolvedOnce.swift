@@ -25,6 +25,8 @@ final class ResolvedOnce {
         let variables: [String: String]?
         let inheritedVariables: VariableStore
         let containingWidth: CGFloat?
+        /// `height: calc(100% - 40px)` counts from it.
+        let containingHeight: CGFloat?
         let viewport: StyleViewport?
         let insideList: Bool
         /// `light-dark()` takes another arm in the other scheme.

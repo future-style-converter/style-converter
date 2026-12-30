@@ -64,7 +64,7 @@ object RuleShorthandExpansion {
                 // 2. `<line-width>` keyword — before the colour branch.
                 lower in widthKeywords -> result["$prefix-width"] = token
                 // 3. `<line-width>` as a bare number with an optional unit.
-                token.matches(LENGTH_RE) -> result["$prefix-width"] = token
+                token.matches(LENGTH_RE) || isLengthOrMath(token) -> result["$prefix-width"] = token
                 // 4. `<color>` — the shared classifier, so hex, rgb()/hsl()
                 //    AND the CSS Color 4/5 functions (oklch/lab/color-mix/…)
                 //    all land on the colour longhand instead of being dropped.

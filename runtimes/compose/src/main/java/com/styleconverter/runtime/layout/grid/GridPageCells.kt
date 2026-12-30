@@ -22,6 +22,8 @@ import com.styleconverter.runtime.core.renderer.ComponentRenderer.AlignSelf
 import com.styleconverter.runtime.core.renderer.ComponentRenderer.JustifySelf
 import com.styleconverter.runtime.core.renderer.LocalWptComposedMode
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.core.variables.ContainingBlock
+import com.styleconverter.runtime.core.variables.LocalContainingBlock
 import com.styleconverter.runtime.images.ReplacedImageContent
 import com.styleconverter.runtime.layout.KnownWidth
 import com.styleconverter.runtime.layout.flexbox.FlexAutoMargins
@@ -72,7 +74,9 @@ internal object GridPageCells {
 
     /** One node per item: the area of the grid, with the item at its place in it. */
     @Composable
-    fun Items(children: List<IRComponent>, claims: List<ItemPlacement>, justifyItems: JustifySelf?, alignItems: AlignItems) {
+    fun Items(children: List<IRComponent>, claims: List<ItemPlacement>, justifyItems: JustifySelf?, alignItems: AlignItems,
+              blocks: Map<Int, ContainingBlock>) {
+        val around = LocalContainingBlock.current
         children.forEachIndexed { i, child ->
             val pairs = child.properties.map { it.type to it.data }
             val fixed = ReplacedImageContent.isCandidate(child)
@@ -97,10 +101,11 @@ internal object GridPageCells {
             val fillsRow = align == AlignSelf.STRETCH && !fixed && FlexAutoMargins.ends(child, horizontal = false).count == 0 &&
                 child.properties.none { it.type == "Height" || it.type == "BlockSize" || it.type == "AspectRatio" }
             Box(com.styleconverter.runtime.layout.flexbox.ItemPaintOrder.of(child), contentAlignment = BiasAlignment(across, down)) {
-                CompositionLocalProvider(ComponentRenderer.LocalSelfAlignmentHandled provides true, LocalWholeWords provides true) {
+                CompositionLocalProvider(ComponentRenderer.LocalSelfAlignmentHandled provides true, LocalWholeWords provides true,
+                    LocalContainingBlock provides (blocks[i] ?: around)) {
                     ComponentRenderer.RenderComponent(child, itemModifier =
                         (if (fills) BlockFillMaxWidth.modifier(pairs).fillMaxWidth() else Modifier)
-                            .then(if (fillsRow) Modifier.fillMaxHeight() else Modifier))
+                            .then(if (fillsRow) GridAreaMaxHeight.modifier(child.properties).fillMaxHeight() else Modifier))
                 }
             }
         }

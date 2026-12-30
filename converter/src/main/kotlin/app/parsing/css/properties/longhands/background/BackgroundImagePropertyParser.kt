@@ -1,5 +1,7 @@
 package app.parsing.css.properties.longhands.background
 
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.LengthParser
 import app.irmodels.*
 import app.irmodels.properties.background.BackgroundImageProperty
 import app.parsing.css.properties.InvalidDeclaration
@@ -304,7 +306,7 @@ object BackgroundImagePropertyParser : PropertyParser {
         var shape: BackgroundImageProperty.GradientShape? = null
         var size: BackgroundImageProperty.GradientSize? = null
         var position: BackgroundImageProperty.Position? = null
-        var radius: Double? = null
+        var radius: app.irmodels.IRLength? = null
         var stopStart = 0
 
         // Peel any <color-interpolation-method> off the candidate prefix
@@ -335,7 +337,7 @@ object BackgroundImagePropertyParser : PropertyParser {
                 else -> null
             }
             // Now tokenise shapeAndSize.
-            val shapeAndSizeTokens = shapeAndSize.split(Regex("\\s+")).filter { it.isNotBlank() }
+            val shapeAndSizeTokens = shapeAndSize.splitAtBlanks().filter { it.isNotBlank() }
             radius = RadialRadius.of(shapeAndSizeTokens)
             if (radius != null) shape = BackgroundImageProperty.GradientShape.CIRCLE
             for (tok in shapeAndSizeTokens) {
@@ -346,7 +348,7 @@ object BackgroundImagePropertyParser : PropertyParser {
                     "closest-corner" -> size = BackgroundImageProperty.GradientSize.CLOSEST_CORNER
                     "farthest-side" -> size = BackgroundImageProperty.GradientSize.FARTHEST_SIDE
                     "farthest-corner" -> size = BackgroundImageProperty.GradientSize.FARTHEST_CORNER
-                    // A radius in px is moved into the stops below (RadialRadius.kt).
+                    // A radius is moved into the stops below (RadialRadius.kt).
                 }
             }
             posPart?.let { position = GradientValueParsers.parsePosition(it) }
@@ -363,7 +365,7 @@ object BackgroundImagePropertyParser : PropertyParser {
         if (colorStops.isEmpty()) return null
 
         return BackgroundImageProperty.BackgroundImage.RadialGradient(shape, size, position,
-            radius?.let { RadialRadius.inPx(colorStops, it) } ?: colorStops, repeating, space, radius)
+            radius?.let { RadialRadius.asLengths(colorStops, it) } ?: colorStops, repeating, space, radius)
     }
 
     // The first comma-segment of a radial-gradient is a prefix when it
@@ -373,7 +375,7 @@ object BackgroundImagePropertyParser : PropertyParser {
         val l = s.lowercase()
         if (l.startsWith("at ")) return true
         // Radii alone (`radial-gradient(45px, …)`): no colour starts with a digit.
-        if (l.split(Regex("\\s+")).all { it.firstOrNull()?.isDigit() == true }) return true
+        if (l.splitAtBlanks().all { it.firstOrNull()?.isDigit() == true || LengthParser.parse(it) != null }) return true
         for (kw in listOf("circle", "ellipse", "closest-side", "closest-corner",
                           "farthest-side", "farthest-corner", " at ")) {
             if (l.contains(kw)) return true

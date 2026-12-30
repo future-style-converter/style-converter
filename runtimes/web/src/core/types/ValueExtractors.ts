@@ -14,6 +14,7 @@
  * its only caller).
  */
 
+import { rawMathLength } from '../../engine/core/types/RawMath';
 import { extractColor, extractOpacity } from '../colors/ColorMapper';
 
 /**
@@ -34,6 +35,11 @@ export function extractLength(data: unknown): string | null {
 
   if (typeof data === 'object') {
     const obj = data as Record<string, unknown>;
+
+    // A math function: the browser resolves it (schema/spec/02-values.md)
+    if (typeof obj.expr === 'string') return obj.expr;
+    const raw = rawMathLength(obj);
+    if (raw !== undefined) return raw;
 
     // Check for px field
     if (typeof obj.px === 'number') return `${obj.px}px`;

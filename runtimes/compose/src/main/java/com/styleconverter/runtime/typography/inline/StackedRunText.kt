@@ -75,14 +75,27 @@ object StackedRunText {
             // A forced break ends the line.
             if (child._tag?.lowercase() == "br" || child.role == "line-break") return true
             // Out-of-flow and floated boxes put nothing on it: look further.
-            if (keyword(child, "Position") in setOf("ABSOLUTE", "FIXED")) continue
-            if (keyword(child, "Float").let { it != null && it != "NONE" }) continue
+            if (isOutOfLine(child)) continue
             // A block-level box ends it (CSS 2.1 §9.2.1.1); anything else may
             // be inline, and then the space is not at a line start.
             return isBlockLevel(child)
         }
         // First on the first line.
         return true
+    }
+
+    private fun isOutOfLine(c: IRComponent): Boolean = keyword(c, "Position") in setOf("ABSOLUTE", "FIXED") ||
+        keyword(c, "Float").let { it != null && it != "NONE" }
+
+    /**
+     * What the text entry at [position] is drawn with (wave 61): only the first line of the block hangs out
+     * (css-text-3 §8.1 without `each-line`), not the text behind a `<br>`, a paragraph of its own here.
+     * A positive indent stays as it was.
+     */
+    fun withIndent(position: Int, entries: List<InlineRunPlan.Entry>, children: List<IRComponent>, properties: List<IRProperty>): List<IRProperty> {
+        val hangs = properties.lastOrNull { it.type == "TextIndent" }?.let { ValueExtractors.extractDp(it.data) }?.let { it.value < 0 } == true
+        val isFirst = (0 until position).all { i -> (entries[i] as? InlineRunPlan.Entry.Child)?.let { isOutOfLine(children[it.index]) } == true }
+        return if (!hangs || isFirst) properties else properties.filter { it.type != "TextIndent" }
     }
 
     /** Is [c] block-level by its tag and its declared `display`? */

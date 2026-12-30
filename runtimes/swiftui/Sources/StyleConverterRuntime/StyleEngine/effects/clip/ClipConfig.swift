@@ -27,6 +27,8 @@ enum ClipShape: Equatable {
     // or a `/` (ClipRoundCorners); the same holds for rect() and xywh().
     case inset(sides: ClipInsetSides, cornerRadius: CGFloat,
                cornerRadiusFraction: CGFloat?, corners: BorderRadiusConfig?)
+    // A shape with a share beside a length: its points wait for the reference box (ClipShares).
+    case shares([String: IRValue])
     // `circle(radius at cx cy)` — radius is either a length / percent OR
     // a `<shape-radius>` keyword (`closest-side` / `farthest-side` per
     // CSS Shapes 1 §3.1). `radiusKind` discriminates the three flavours

@@ -220,9 +220,9 @@ enum FloatFlowHost {
         } else if !(box.text ?? "").allSatisfy(\.isWhitespace) { return nil }
         guard MarginCollapse.childIsFloated(first) else { return nil }
         let rest = Array((box.children ?? []).dropFirst())
-        // What the element hands down goes with the float; its small capitals are drawn already.
+        // What the element hands down goes with the float.
         let own = Set(first.properties.map(\.type))
-        let handed = InheritedText.inheritable(from: box.properties).filter { !own.contains($0.type) && $0.type != "FontVariantCaps" }
+        let handed = InheritedText.inheritable(from: box.properties).filter { !own.contains($0.type) }
         let text = rest.isEmpty && !runs.isEmpty ? runs.compactMap(\.text).joined() : box.text
         return (first.withProperties(handed + first.properties),
                 box.withContent(text: text, children: rest.isEmpty ? nil : rest, runs: rest.isEmpty || runs.isEmpty ? nil : runs))

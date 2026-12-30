@@ -21,12 +21,19 @@ struct FaceMarks {
     let text: String
     private let faces: [InlineSpanRing.Style]
     /// The span of each face, when that span has a space (wave 60).
-    private let owners: [Int?]
+    private let owners: [Owner?]
+
+    /// Wave 61: `opens` and `closes` say that a space of the span stands before its first letter, or behind its last one.
+    private struct Owner: Equatable {
+        let span: Int
+        var opens = false
+        var closes = false
+    }
 
     /// One stretch of a marked string with one face; nil = the paragraph's.
     /// `extra`: the strips that stand beside its letters (wave 59).
     struct Piece: Equatable {
-        let text: String
+        var text: String
         var face: InlineSpanRing.Style?
         var extra: CGFloat = 0
     }
@@ -57,10 +64,10 @@ struct FaceMarks {
     /// The text with its letters swapped. `owned`: a span of several words is a face of its own, so that
     /// the spaces between two of its letters are known to be its own, too.
     private static func swapped(_ text: String, _ map: [Int], _ changing: [InlineRunFlow.Span],
-                                owned: Bool) -> (String, [InlineSpanRing.Style], [Int?])? {
+                                owned: Bool) -> (String, [InlineSpanRing.Style], [Owner?])? {
         var faces: [InlineSpanRing.Style] = []
-        var owners: [Int?] = []
-        func index(of face: InlineSpanRing.Style, _ owner: Int?) -> UInt32 {
+        var owners: [Owner?] = []
+        func index(of face: InlineSpanRing.Style, _ owner: Owner?) -> UInt32 {
             if let i = faces.indices.first(where: { faces[$0] == face && owners[$0] == owner }) { return UInt32(i) }
             faces.append(face)
             owners.append(owner)
@@ -86,14 +93,17 @@ struct FaceMarks {
             // keeps it on the line of the word it touches.
             let letters = (from..<to).filter { Self.marked(chars[$0], face: 0, signs: true) != chars[$0] }
             let changes = Self.changesFace(span.style)
-            let owner = owned && changes && chars[from..<to].contains(where: \.isWhitespace) ? number : nil
+            let owner = owned && changes && chars[from..<to].contains(where: \.isWhitespace) ? Owner(span: number) : nil
             for i in changes ? letters : [letters.first, letters.last].compactMap({ $0 }) {
                 var own = face
                 if i == letters.first { own.leadPx = span.style.leadPx }
                 if i == letters.last { own.trailPx = span.style.trailPx }
                 if own.isPlain { continue }
                 let c = Self.unmark(String(chars[i]))
-                let face = index(of: own, owner)
+                var place = owner
+                if i == letters.first { place?.opens = i > from && chars[from..<i].allSatisfy(\.isWhitespace) }
+                if i == letters.last { place?.closes = i + 1 < to && chars[(i + 1)..<to].allSatisfy(\.isWhitespace) }
+                let face = index(of: own, place)
                 guard face < Self.maxFaces else { return nil }
                 chars[i] = Self.marked(Character(c), face: face, signs: true)
             }
@@ -104,31 +114,48 @@ struct FaceMarks {
 
     /// The stretches of a marked string, letters restored, in order.
     func pieces(_ marked: String) -> [Piece] {
-        var out: [Piece] = []
-        var marks: [Int?] = []
-        var run = ""
-        var runFace: Int?
-        func close() {
-            guard !run.isEmpty else { return }
-            let face = runFace.map { faces[$0] }
-            // Every strip stands once, also beside equal neighbours.
-            let extra = (face?.leadPx ?? 0) + (face?.trailPx ?? 0)
-            let plain = face.map { Self.face(of: $0) }
-            let letters = run.filter { $0 != LineAtom.mark }
-            out.append(Piece(text: letters, face: plain?.isPlain == true ? nil : plain, extra: extra * CGFloat(run.count)))
-            marks.append(runFace)
-            run = ""
-        }
+        // Runs of one mark first; nil = no mark.
+        var runs: [(mark: Int?, text: String)] = []
         for c in marked {
-            let index = c.unicodeScalars.first.flatMap(Self.faceIndex)
-            if index != runFace { close(); runFace = index }
-            run += Self.unmark(String(c))
+            let mark = c.unicodeScalars.first.flatMap(Self.faceIndex)
+            if runs.isEmpty || runs[runs.count - 1].mark != mark { runs.append((mark, "")) }
+            runs[runs.count - 1].text += Self.unmark(String(c))
         }
-        close()
-        for i in out.indices.dropFirst().dropLast() where marks[i] == nil {
-            out[i].face = between(marks[i - 1], marks[i + 1])
+        var out: [Piece] = []
+        for (i, run) in runs.enumerated() {
+            guard let mark = run.mark else {
+                out += unswapped(run.text, i > 0 ? runs[i - 1].mark : nil, i + 1 < runs.count ? runs[i + 1].mark : nil)
+                continue
+            }
+            // Every strip stands once, also beside equal neighbours.
+            let extra = (faces[mark].leadPx + faces[mark].trailPx) * CGFloat(run.text.count)
+            let plain = Self.face(of: faces[mark])
+            let letters = run.text.filter { $0 != LineAtom.mark }
+            // Wave 61: an end of a span has a mark of its own; its word is still measured whole.
+            if i > 0, let before = runs[i - 1].mark, owners[mark] != nil, owners[before]?.span == owners[mark]?.span,
+               let last = out.indices.last, out[last].face == plain {
+                out[last].text += letters
+                out[last].extra += extra
+            } else {
+                out.append(Piece(text: letters, face: plain.isPlain ? nil : plain, extra: extra))
+            }
         }
         return out
+    }
+
+    /// What stands between two marks and has none itself: signs of the line, and spaces, which can belong to a span.
+    private func unswapped(_ text: String, _ left: Int?, _ right: Int?) -> [Piece] {
+        if let face = between(left, right) { return [Piece(text: text, face: face)] }
+        var text = text
+        var before: [Piece] = [], after: [Piece] = []
+        // Wave 61: "…</b> and <big>": the spaces inside the tags are as wide as their words.
+        if let left, owners[left]?.closes == true, text.first?.isWhitespace == true {
+            before = [Piece(text: String(text.removeFirst()), face: Self.face(of: faces[left]))]
+        }
+        if let right, owners[right]?.opens == true, text.last?.isWhitespace == true {
+            after = [Piece(text: String(text.removeLast()), face: Self.face(of: faces[right]))]
+        }
+        return before + (text.isEmpty ? [] : [Piece(text: text, face: nil)]) + after
     }
 
     /// The face of what stands between two marks: a space inside a monospaced
@@ -136,8 +163,9 @@ struct FaceMarks {
     /// and weight (wave 60: bold 30px words were measured with 16px spaces).
     /// Nil outside of one box.
     private func between(_ left: Int?, _ right: Int?) -> InlineSpanRing.Style? {
-        if let left, let right, let owner = owners[left], owner == owners[right] { return Self.face(of: faces[left]) }
-        guard let left, let right, faces[left].trailPx <= 0, faces[right].leadPx <= 0 else { return nil }
+        guard let left, let right else { return nil }
+        if let owner = owners[left], owner.span == owners[right]?.span { return Self.face(of: faces[left]) }
+        guard faces[left].trailPx <= 0, faces[right].leadPx <= 0 else { return nil }
         let face = Self.face(of: faces[left])
         return face.mono && face == Self.face(of: faces[right]) ? face : nil
     }

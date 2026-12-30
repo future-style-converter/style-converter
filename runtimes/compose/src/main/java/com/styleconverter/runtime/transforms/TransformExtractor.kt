@@ -180,6 +180,8 @@ object TransformExtractor {
                         translateZ = translateData.z,
                         translateXFraction = translateData.xFraction,
                         translateYFraction = translateData.yFraction,
+                        translateXText = translateData.xText,
+                        translateYText = translateData.yText,
                     )
                 }
                 "TranslateX" -> {
@@ -458,27 +460,28 @@ object TransformExtractor {
     // ==================== TRANSLATE FUNCTIONS ====================
 
     private fun extractTranslateFunction(obj: JsonObject): TransformFunction.Translate {
-        val x = obj["x"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
-        val y = obj["y"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
+        val x = TranslatePercent.pixels(obj["x"])
+        val y = TranslatePercent.pixels(obj["y"])
         return TransformFunction.Translate(
             x, y, 0.dp,
             TranslatePercent.fraction(obj["x"]), TranslatePercent.fraction(obj["y"]),
+            TranslatePercent.text(obj["x"]), TranslatePercent.text(obj["y"]),
         )
     }
 
     private fun extractTranslateXFunction(obj: JsonObject): TransformFunction {
-        val x = obj["x"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
+        val x = TranslatePercent.pixels(obj["x"])
         // A percentage rides on Translate, the one member that carries it.
         val fraction = TranslatePercent.fraction(obj["x"])
-        if (fraction != 0f) return TransformFunction.Translate(x, 0.dp, xFraction = fraction)
+        if (fraction != 0f) return TransformFunction.Translate(x, 0.dp, xFraction = fraction, xText = TranslatePercent.text(obj["x"]))
         return TransformFunction.TranslateX(x)
     }
 
     private fun extractTranslateYFunction(obj: JsonObject): TransformFunction {
-        val y = obj["y"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
+        val y = TranslatePercent.pixels(obj["y"])
         // Same as translateX, on the block axis.
         val fraction = TranslatePercent.fraction(obj["y"])
-        if (fraction != 0f) return TransformFunction.Translate(0.dp, y, yFraction = fraction)
+        if (fraction != 0f) return TransformFunction.Translate(0.dp, y, yFraction = fraction, yText = TranslatePercent.text(obj["y"]))
         return TransformFunction.TranslateY(y)
     }
 
@@ -488,12 +491,13 @@ object TransformExtractor {
     }
 
     private fun extractTranslate3dFunction(obj: JsonObject): TransformFunction.Translate {
-        val x = obj["x"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
-        val y = obj["y"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
+        val x = TranslatePercent.pixels(obj["x"])
+        val y = TranslatePercent.pixels(obj["y"])
         val z = obj["z"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
         return TransformFunction.Translate(
             x, y, z,
             TranslatePercent.fraction(obj["x"]), TranslatePercent.fraction(obj["y"]),
+            TranslatePercent.text(obj["x"]), TranslatePercent.text(obj["y"]),
         )
     }
 
@@ -709,6 +713,8 @@ object TransformExtractor {
         // multiplies by `size.{width,height}` inside graphicsLayer.
         val xFraction: Float? = null,
         val yFraction: Float? = null,
+        val xText: String? = null,
+        val yText: String? = null,
     )
 
     /**
@@ -723,6 +729,6 @@ object TransformExtractor {
         // now live in TranslateLonghandWire with their verbatim wires; this
         // stays the adapter onto the config's fields.
         val d = TranslateLonghandWire.decode(data)
-        return TranslateData(d.x, d.y, d.z, d.xFraction, d.yFraction)
+        return TranslateData(d.x, d.y, d.z, d.xFraction, d.yFraction, d.xText, d.yText)
     }
 }

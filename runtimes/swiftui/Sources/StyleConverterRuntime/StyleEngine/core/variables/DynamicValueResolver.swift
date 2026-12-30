@@ -41,13 +41,11 @@ enum DynamicValueResolver {
         "border-bottom-left-radius":  "BorderBottomLeftRadius",
     ]
 
-    /// Height-family types: % inside their calc() would need a definite
-    /// containing-block HEIGHT, which no channel supplies — those terms
-    /// fail honestly (web parity: % height of an auto parent is auto).
-    private static let heightFamily: Set<String> = [
+    /// Types whose % counts from the containing block's HEIGHT (CSS 2.1 §10.5, css-position-3 §3.1).
+    private static let heightFamily: Set<String> = PercentInsetResolve.blockAxis.union([
         "Height", "MinHeight", "MaxHeight", "BlockSize",
         "MinBlockSize", "MaxBlockSize",
-    ]
+    ])
 
     /// Rewrite `properties`, resolving every dynamic value against the
     /// element's variable scope + calc bases. Pure — fully pinned by
@@ -55,11 +53,16 @@ enum DynamicValueResolver {
     /// computed font size (inheritance channel): it is the em basis for
     /// the element's OWN FontSize declaration (css-values-4 §6.1 — em on
     /// font-size refers to the inherited size).
-    static func resolve(properties: [IRProperty],
+    /// `isPage`: pages paint installed families and have a line height of their own (FontUnits.Host).
+    static func resolve(properties written: [IRProperty],
                         variables: VariableStore,
                         calc baseCtx: CalcEvaluator.EvalContext,
                         inheritedFontSizePx: Double = 16.0,
-                        inheritedFontSize: IRValue? = nil) -> [IRProperty] {
+                        inheritedFontSize: IRValue? = nil,
+                        heightBasisPx: Double? = nil,
+                        isPage: Bool = false) -> [IRProperty] {
+        // Wave 61: what the composed tree could not know, by the same functions.
+        let properties = LateLengths.resolved(written, variables: variables, baseCtx, inherited: inheritedFontSizePx, isPage: isPage)
         // Fast path: nothing dynamic AND nothing in scope → identity.
         // (Dynamic shapes can exist without variables: plain calc().)
         var out: [IRProperty] = []
@@ -154,16 +157,6 @@ enum DynamicValueResolver {
                 continue
             }
 
-            // Wave 57 (L3 U1) — em/rem insets carry no pixels, and pass 0
-            // just computed the font size they refer to.
-            if let px = RelativeInsetWire.px(
-                type: prop.type, data: prop.data, ownFontSizePx: elementFontSizePx,
-                chPx: { RelativeInsetWire.chPx(of: properties, fontSizePx: elementFontSizePx) }) {
-                out.append(IRProperty(type: prop.type,
-                                      data: .object(["px": .double(px)])))
-                continue
-            }
-
             // Not a dynamic shape → pass through untouched (byte-stable
             // for the whole non-token fixture corpus).
             guard let expr = dynamicExpression(prop.data) else {
@@ -222,8 +215,44 @@ enum DynamicValueResolver {
                 continue
             }
 
+            // Wave 61: the share of a radius counts from the box itself (css-backgrounds-3 §4.1), which BorderRadiusApplier knows.
+            if countsFromTheBox(prop.type), substituted.contains("%") {
+                out.append(IRProperty(type: prop.type, data: .object(["expr": .string(substituted)])))
+                continue
+            }
+
+            // Wave 61: so does the radius of a circle (css-shapes-1 §3.1), and an indent counts from the content box
+            // (css-text-3 §8.1, GapShares). A layout without pages knows no content box: it keeps the containing block.
+            if substituted.contains("%"), prop.type == "ClipPath" || prop.type == "TextIndent" && isPage,
+               case .object(var fields) = prop.data, fields["expr"] != nil {
+                fields["expr"] = .string(substituted)
+                out.append(IRProperty(type: prop.type, data: .object(fields)))
+                continue
+            }
+
+            // Wave 61: `inset-block-start: calc(100% - 28px)` counts from the height of the containing block
+            // (css-position-3 §3.1). Not known here: PositionApplier may know it. Counting from the width put a box
+            // below its container.
+            if heightBasisPx == nil, PercentInsetResolve.blockAxis.contains(prop.type), let share = PercentInsetResolve.split(substituted, ctx) {
+                out.append(IRProperty(type: prop.type, data: share))
+                continue
+            }
+
+            // Wave 61: a height counts from the containing block's, if that has one.
+            var own = ctx
+            if heightFamily.contains(prop.type) {
+                own.percentBasisPx = heightBasisPx
+                let none = heightBasisPx != nil ? nil : BoxSizeWithoutBasis.answer(prop.type, substituted) { basis in
+                    own.percentBasisPx = basis
+                    defer { own.percentBasisPx = nil }
+                    return CalcEvaluator.evaluatePx(substituted, ctx: own)
+                }
+                if case .px(let px)? = none { out.append(IRProperty(type: prop.type, data: .object(["px": .double(px)]))) }
+                if none != nil { continue }
+            }
+
             // Length lane — px / % / keyword / calc.
-            if let rewritten = resolveLengthToken(substituted, type: prop.type, ctx: ctx) {
+            if let rewritten = resolveLengthToken(substituted, type: prop.type, ctx: own) {
                 out.append(IRProperty(type: prop.type, data: rewritten))
             } else {
                 // Unresolvable after substitution → invalid at
@@ -236,6 +265,8 @@ enum DynamicValueResolver {
     }
 
     private static let trackLists: Set<String> = ["GridTemplateColumns", "GridTemplateRows", "GridAutoColumns", "GridAutoRows"]
+
+    private static func countsFromTheBox(_ type: String) -> Bool { type.hasPrefix("Border") && type.hasSuffix("Radius") }
 
     // MARK: - Lanes
 
@@ -264,14 +295,10 @@ enum DynamicValueResolver {
         // Keywords re-enter through the `{ "keyword": … }` legacy shape.
         case .keyword(let kw):
             return .object(["keyword": .string(kw)])
-        // calc()/em/rem/vw… — evaluate with the wave-6 bases. Percent
-        // terms need a width basis; the height family has none (see
-        // heightFamily) so those evaluate with basis nil and fail
-        // honestly when a % term appears.
+        // calc()/em/rem/vw… — evaluate with the wave-6 bases; the caller
+        // put in the basis of the property's own axis.
         case .expression(let e):
-            var exprCtx = ctx
-            if heightFamily.contains(type) { exprCtx.percentBasisPx = nil }
-            guard let px = CalcEvaluator.evaluatePx(e, ctx: exprCtx) else { return nil }
+            guard let px = CalcEvaluator.evaluatePx(e, ctx: ctx) else { return nil }
             return .object(["px": .double(px)])
         }
     }

@@ -1,6 +1,7 @@
 package app.parsing.css.properties.longhands.effects
 
 import app.irmodels.IRPercentage
+import app.parsing.css.properties.longhands.background.RadialRadius
 import app.irmodels.properties.background.BackgroundImageProperty
 import app.irmodels.properties.effects.MaskImageProperty
 import app.irmodels.properties.effects.MaskImageValue
@@ -65,7 +66,7 @@ object MaskImagePropertyParser : PropertyParser {
                 image.shape?.let { MaskImageValue.GradientShape.valueOf(it.name) },
                 image.size?.let { MaskImageValue.GradientSize.valueOf(it.name) },
                 image.position?.let { MaskImageValue.Position(it.x, it.y) },
-                image.colorStops.map { stop -> image.radiusPx?.let { mapStop(stop, it) } ?: mapStop(stop) },
+                image.colorStops.map { stop -> image.radius?.let { mapStop(stop, it) } ?: mapStop(stop) },
                 image.repeating
             )
         is BackgroundImageProperty.BackgroundImage.ConicGradient ->
@@ -83,9 +84,9 @@ object MaskImagePropertyParser : PropertyParser {
 
     // ColorStop twin mapping — identical field shapes on both sides.
     private fun mapStop(stop: BackgroundImageProperty.ColorStop): MaskImageValue.ColorStop =
-        MaskImageValue.ColorStop(stop.color, stop.position)
+        MaskImageValue.ColorStop(stop.color, stop.position, stop.positionLength)
 
     // A circle with a stated radius: the place of the stop in both forms (RadialRadius.kt).
-    private fun mapStop(stop: BackgroundImageProperty.ColorStop, radiusPx: Double): MaskImageValue.ColorStop =
-        MaskImageValue.ColorStop(stop.color, stop.positionLength?.pixels?.let { IRPercentage(it * 100 / radiusPx) }, stop.positionLength)
+    private fun mapStop(stop: BackgroundImageProperty.ColorStop, radius: app.irmodels.IRLength): MaskImageValue.ColorStop =
+        MaskImageValue.ColorStop(stop.color, stop.positionLength?.let { RadialRadius.percent(it, radius) }?.let { IRPercentage(it) }, stop.positionLength)
 }

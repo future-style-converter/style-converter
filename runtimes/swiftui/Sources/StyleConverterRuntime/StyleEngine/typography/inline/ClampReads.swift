@@ -105,14 +105,26 @@ enum ClampReads {
 
     /// `continue: collapse; max-height: 3lh` (css-overflow-4 §5.2) hides the lines that do not fit into the box: here the
     /// third is the last. Only for a leaf with whole lines of its own line-height.
-    static func collapsedLines(_ c: IRComponent) -> Int? {
+    static func collapsedLines(_ c: IRComponent, inherited: [IRProperty]) -> Int? {
         let p = c.properties
         let collapses = keyword(p, "Continue") == "collapse"
         guard collapses, (c.children ?? []).isEmpty,
               !p.contains(where: { $0.type == "BoxSizing" || $0.type == "BlockEllipsis" }),
-              let lines = unit(p.last(where: { $0.type == "MaxHeight" })?.data, "LH"), lines == lines.rounded()
+              let lines = count(p.last(where: { $0.type == "MaxHeight" })?.data, "LH", of: c, inherited: inherited), abs(lines - lines.rounded()) < 0.001
         else { return nil }
-        return Int(lines)
+        return Int(lines.rounded())
+    }
+
+    static func isBorderBox(_ p: [IRProperty]) -> Bool { keyword(p, "BoxSizing")?.replacingOccurrences(of: "_", with: "-") == "border-box" }
+
+    /// How many of the font's `unit` a length holds: ComputedLengths has made pixels of `38.1ch` (wave 61).
+    static func count(_ data: IRValue?, _ name: String, of c: IRComponent, inherited: [IRProperty]) -> CGFloat? {
+        if let written = unit(data, name) { return written }
+        guard let px = px(data), let around = fontPx(inherited, parent: 16) else { return nil }
+        let above = ComputedFont(px: Double(around), isAbsolute: FontSizeOrigin.isAbsolute(inherited.last { $0.type == "FontSize" }?.data), isMono: isMono(inherited))
+        let font = above.font(of: c, LengthText.Bases(em: above.px)).px
+        let units = FontUnits(px: above.px, style: inherited, host: .init(isPage: true, fontFiles: nil)).below(px: font, c.properties)
+        return units.pixels(per: name.lowercased()).flatMap { $0 > 0 ? px / CGFloat($0) : nil }
     }
 
     /// The number of a `{…{"v": 1.5, "u": "EM"}}` length in `name` units.

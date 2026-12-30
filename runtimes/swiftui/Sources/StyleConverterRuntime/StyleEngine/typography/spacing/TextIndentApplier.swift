@@ -7,6 +7,10 @@ import Foundation
 
 enum TextIndentApplier {
     static func contribute(_ cfg: TextIndentConfig?, into agg: inout TypographyAggregate) {
+        if let text = cfg?.text {
+            agg.textIndentText = text
+            agg.touched = true
+        }
         guard let px = cfg?.px else { return }
         // PlaceholderLabel renders this as leading padding on the glyph
         // wrapper (all lines - SwiftUI has no first-line-only inset;

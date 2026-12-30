@@ -72,7 +72,7 @@ enum FlexRowContent {
             var flex = LayoutAggregate()
             FlexboxExtractor.extract(from: child.properties, into: &flex)
             if case .percent? = flex.flexBasis { return true }
-            if case .mixed? = flex.flexBasis { return true }
+            if case .math? = flex.flexBasis { return true }
             return false
         }
         return data["type"]?.stringValue == "percentage"
@@ -110,9 +110,8 @@ enum FlexRowContent {
         var content: TableFittedColumns.Want?
         switch flex.flexBasis {
         case .px(let px)?: base = borderBox ? max(px, band) : px + band
-        case .percent(let part)?: base = borderBox ? max(available * part / 100, band) : available * part / 100 + band
-        case .mixed(let part, let px)?:
-            let size = max(0, available * part / 100 + px)
+        case .percent?, .math?:
+            let size = flex.flexBasis?.share(of: available) ?? 0
             base = borderBox ? max(size, band) : size + band
         default:
             own = true

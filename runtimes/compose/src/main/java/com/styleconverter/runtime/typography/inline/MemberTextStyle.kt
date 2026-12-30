@@ -16,6 +16,7 @@ package com.styleconverter.runtime.typography.inline
 //
 // Twin: typography/inline/MemberTextStyle.swift on SwiftUI, same lists.
 
+import com.styleconverter.runtime.typography.DrawnSmallCaps
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.typography.FontVariantApplier
@@ -39,14 +40,14 @@ object MemberTextStyle {
         /** Letter spacing, px plus a factor of the PARAGRAPH's font size. */
         val trackPx: Float? = null,
         val trackEm: Float? = null,
-        val smallCaps: Boolean = false,
+        val smallCaps: DrawnSmallCaps.Letters? = null,
         /** `font-family`, as declared. */
         val family: IRProperty? = null,
         /** The font features of `font-variant-*` and `font-feature-settings`, as OpenType settings. */
         val features: String? = null,
     ) {
         /** Do these change how wide the member is drawn? */
-        val changesWidth: Boolean get() = trackPx != null || trackEm != null || smallCaps || family != null || features != null
+        val changesWidth: Boolean get() = trackPx != null || trackEm != null || smallCaps != null || family != null || features != null
 
         /** A nested member's values over those of the member around it. */
         fun over(outer: Values): Values {
@@ -55,7 +56,7 @@ object MemberTextStyle {
                 line = line ?: outer.line,
                 trackPx = if (tracked) trackPx else outer.trackPx,
                 trackEm = if (tracked) trackEm else outer.trackEm,
-                smallCaps = smallCaps || outer.smallCaps,
+                smallCaps = smallCaps ?: outer.smallCaps,
                 family = family ?: outer.family,
                 features = listOfNotNull(outer.features, features).joinToString(", ").ifEmpty { null },
             )
@@ -107,12 +108,11 @@ object MemberTextStyle {
             "TextTransform" -> if (MemberCase.of(listOf(prop)) == MemberCase.REFUSED) null else Answer.Inert
             "Direction" -> if (all.any { it.type == "UnicodeBidi" }) null else Answer.Inert
             "LetterSpacing" -> letterSpacing(data, all, values)
-            "FontVariantCaps" -> when (ValueExtractors.extractKeyword(data)?.uppercase()?.replace('-', '_')) {
-                "SMALL_CAPS" -> Answer.Read(values.copy(smallCaps = true))
-                // The ring cannot take the line's small capitals away again.
-                "NORMAL" -> if (host.any { it.type == "FontVariantCaps" }) null else Answer.Inert
-                else -> null
-            }
+            "FontVariantCaps" -> MemberSmallCaps.letters(listOf(prop))?.let { Answer.Read(values.copy(smallCaps = it)) }
+                // In a line of small capitals the fold writes those of the line itself then (MemberSmallCaps.withLine).
+                ?: if (ValueExtractors.extractKeyword(data)?.uppercase() != "NORMAL") null
+                else if (MemberSmallCaps.letters(host) == null) Answer.Inert
+                else Answer.Read(values.copy(smallCaps = DrawnSmallCaps.Letters.NONE))
             // css-fonts-4 §6: a span carries features as well as the line does.
             "FontVariantPosition", "FontVariantNumeric", "FontVariantLigatures", "FontFeatureSettings" ->
                 FontVariantApplier.buildFontFeatureSettings(TypographyExtractor.extractFontVariantConfig(listOf(prop.type to data)))

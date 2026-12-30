@@ -1,0 +1,1562 @@
+[
+ {
+  "id": "unseen2-000",
+  "property": "width",
+  "decl": "width: 8.5em",
+  "html": "<div class=\"v001a\"><div class=\"v001t\" data-t>Storage</div></div>",
+  "css": ".v001a{font:14px Arial;color:#222}.v001t{font-size:11px;background:#2a7;color:#fff;padding:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Teal bar 106 px wide on all (8..114). Android bar 1 px taller (25 vs 24) from its letter face."
+  }
+ },
+ {
+  "id": "unseen2-001",
+  "property": "min-height",
+  "decl": "min-height: 3.2rem",
+  "html": "<div class=\"v002a\"><div class=\"v002w\"><div class=\"v002t\" data-t>Note</div></div></div>",
+  "css": ".v002a{font:14px Arial;color:#222}.v002t{font-size:10px;width:110px;background:#ffd;border:1px solid #cb8;padding:3px}.v002w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Note box 118x59 px at the same place on all three."
+  }
+ },
+ {
+  "id": "unseen2-002",
+  "property": "max-width",
+  "decl": "max-width: 6.5em",
+  "html": "<div class=\"v003a\"><p class=\"v003t\" data-t>Fresh bread baked daily here</p></div>",
+  "css": ".v003a{font:14px Arial;color:#222}.v003t{margin:4px;font-size:18px;background:#fe9}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Yellow column 117x63 px on all; same three-line wrap. Android letters 1 px lower, other face."
+  }
+ },
+ {
+  "id": "unseen2-003",
+  "property": "padding-top",
+  "decl": "padding-top: 1.8em",
+  "html": "<div class=\"v004a\"><div class=\"v004t\" data-t>Hero</div></div>",
+  "css": ".v004a{font:14px Arial;color:#222}.v004t{font-size:22px;background:#356;color:#fff;width:140px;padding-left:8px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Dark block 148x66 px (Android 65), word pushed down the same amount."
+  }
+ },
+ {
+  "id": "unseen2-004",
+  "property": "padding-right",
+  "decl": "padding-right: 2.6rem",
+  "html": "<div class=\"v005a\"><span class=\"v005t\" data-t>Sort by</span></div>",
+  "css": ".v005a{font:14px Arial;color:#222}.v005t{display:inline-block;font-size:12px;background:#dde;border:1px solid #99b;padding:5px 0 5px 6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Pill 88x26 px in Chrome, iPhone 89 (1 px wider letters), Android 88; tail present."
+  }
+ },
+ {
+  "id": "unseen2-005",
+  "property": "margin-bottom",
+  "decl": "margin-bottom: 1.6em",
+  "html": "<div class=\"v006a\"><h4 class=\"v006t\" data-t>Recipe</h4><div class=\"v006b\">Flour, eggs</div></div>",
+  "css": ".v006a{font:14px Arial;color:#222}.v006t{margin:0;font-size:20px;border-bottom:1px solid #999}.v006b{background:#eee}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Gap title to ingredients identical; grey bar at y 11..80 in Chrome, Android 1 px lower throughout (letter face)."
+  }
+ },
+ {
+  "id": "unseen2-006",
+  "property": "margin-top",
+  "decl": "margin-top: 2.2rem",
+  "html": "<div class=\"v007a\"><div class=\"v007b\">Total</div><div class=\"v007t\" data-t>$42.00</div></div>",
+  "css": ".v007a{font:14px Arial;color:#222}.v007b{background:#eef;width:120px}.v007t{font-size:12px;width:120px;background:#cdc}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Price bar at y 59..73 on all three, exact."
+  }
+ },
+ {
+  "id": "unseen2-007",
+  "property": "padding-inline-start",
+  "decl": "padding-inline-start: 4.5em",
+  "html": "<div class=\"v008a\"><ul class=\"v008t\" data-t><li>Home</li><li>Shop</li></ul></div>",
+  "css": ".v008a{font:14px Arial;color:#222}.v008t{margin:6px 0;font-size:12px;background:#f4f4f4;width:100px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "List text starts at the same x (within 2 px, bullet/letter face), grey box unchanged."
+  }
+ },
+ {
+  "id": "unseen2-008",
+  "property": "border-top-left-radius",
+  "decl": "border-top-left-radius: 2.8em",
+  "html": "<div class=\"v009a\"><div class=\"v009t\" data-t>New</div></div>",
+  "css": ".v009a{font:14px Arial;color:#222}.v009t{font-size:19px;width:110px;height:70px;background:#c46;color:#fff;text-align:right}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Rounded top-left corner same radius; block 110x70 on all."
+  }
+ },
+ {
+  "id": "unseen2-009",
+  "property": "border-right-width",
+  "decl": "border-right-width: 1.1rem",
+  "html": "<div class=\"v010a\"><div class=\"v010t\" data-t>Level 4</div></div>",
+  "css": ".v010a{font:14px Arial;color:#222}.v010t{font-size:11px;width:90px;padding:8px;background:#eee;border-right:1px solid #383}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Green right border 17 px wide (114..131) on all; Android box 1 px taller from letter face."
+  }
+ },
+ {
+  "id": "unseen2-010",
+  "property": "border-bottom-width",
+  "decl": "border-bottom-width: 0.55em",
+  "html": "<div class=\"v011a\"><div class=\"v011t\" data-t>Inbox</div></div>",
+  "css": ".v011a{font:14px Arial;color:#222}.v011t{font-size:18px;display:inline-block;padding:4px 14px;border-bottom:1px solid #d33}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Red bottom line 9 px thick at y 37..46 on all; iPhone 1 px wider (letters)."
+  }
+ },
+ {
+  "id": "unseen2-011",
+  "property": "border-radius",
+  "decl": "border-radius: 1.4em",
+  "html": "<div class=\"v012a\"><div class=\"v012t\" data-t>Subscribe</div></div>",
+  "css": ".v012a{font:14px Arial;color:#222}.v012t{font-size:15px;display:inline-block;margin:8px;padding:9px 18px;background:#06a;color:#fff}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Pill 103x35 with fully round ends on all; Android 36 high (letter face)."
+  }
+ },
+ {
+  "id": "unseen2-012",
+  "property": "outline",
+  "decl": "outline: 0.25rem dotted #07c",
+  "html": "<div class=\"v013a\"><div class=\"v013t\" data-t>Drop file</div></div>",
+  "css": ".v013a{font:14px Arial;color:#222}.v013t{margin:16px;padding:16px;width:90px;background:#eef;text-align:center}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Outline ring occupies 20..150 x 20..76, 4 px thick, on all. Android draws the dots as small squares and iPhone has uneven dots at the two top corners: dot shape only, not size or place."
+  }
+ },
+ {
+  "id": "unseen2-013",
+  "property": "border-top",
+  "decl": "border-top: 0.5em double #642",
+  "html": "<div class=\"v014a\"><div class=\"v014t\" data-t>Menu of the day</div></div>",
+  "css": ".v014a{font:14px Arial;color:#222}.v014t{font-size:17px;text-align:center;width:150px;padding-top:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Double brown line 150x8 px at y 8..16 on all, exact; text 1 px lower on Android."
+  }
+ },
+ {
+  "id": "unseen2-014",
+  "property": "line-height",
+  "decl": "line-height: 2.6rem",
+  "html": "<div class=\"v015a\"><div class=\"v015t\" data-t>Rated great</div></div>",
+  "css": ".v015a{font:14px Arial;color:#222}.v015t{font-size:12px;width:120px;background:#fec;text-align:center}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Box 120x42 px on all, text centred in it."
+  }
+ },
+ {
+  "id": "unseen2-015",
+  "property": "font-size",
+  "decl": "font-size: 0.55em",
+  "html": "<div class=\"v016a\"><div class=\"v016b\">Widget <span class=\"v016t\" data-t>per month, billed yearly</span></div></div>",
+  "css": ".v016a{font:14px Arial;color:#222}.v016b{font-size:24px;width:150px}",
+  "judged": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong",
+   "why": "Small text has the right size on both, but the lines sit elsewhere. Chrome ink rows: line 1 at 13..34, line 2 at 49..60 (pitch about 26 px, the parent's 24 px line). iPhone: line 1 at 20..41 (7 px lower), line 2 at 46..57 (3 px higher), pitch 16. Android: line 1 at 12..34, line 2 at 38..50 (11 px higher), pitch 16. The second line gets only the small letters' line height; the parent line strut is missing. Not about the unit: font-size 13.2px would give the same; an older line-box fault with a smaller inline span."
+  }
+ },
+ {
+  "id": "unseen2-016",
+  "property": "letter-spacing",
+  "decl": "letter-spacing: 0.22rem",
+  "html": "<div class=\"v017a\"><div class=\"v017t\" data-t>GALLERY</div></div>",
+  "css": ".v017a{font:14px Arial;color:#222}.v017t{font-size:13px;font-weight:bold;border-bottom:2px solid #222;display:inline-block}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Chrome word+underline grows 62 -> 86 px; iPhone 62 -> 87; Android 56 -> 78 (grows 22 instead of 24.6, under 0.4 px per letter, narrower letter face)."
+  }
+ },
+ {
+  "id": "unseen2-017",
+  "property": "word-spacing",
+  "decl": "word-spacing: 1.4rem",
+  "html": "<div class=\"v018a\"><div class=\"v018t\" data-t>Prev 1 2 Next</div></div>",
+  "css": ".v018a{font:14px Arial;color:#222}.v018t{font-size:11px;background:#eee;padding:6px 2px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Word gaps equal within 2 px over the whole row (Next ends at 143 Chrome, 141 Android)."
+  }
+ },
+ {
+  "id": "unseen2-018",
+  "property": "text-indent",
+  "decl": "text-indent: 2.8em",
+  "html": "<div class=\"v019a\"><p class=\"v019t\" data-t>Once upon a time a small fox lived by the old mill.</p></div>",
+  "css": ".v019a{font:14px Arial;color:#222}.v019t{margin:4px;font-size:13px;width:140px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "First line indented the same; same line breaks; Android letters slightly narrower."
+  }
+ },
+ {
+  "id": "unseen2-019",
+  "property": "height",
+  "decl": "height: 0.9rem",
+  "html": "<div class=\"v020a\"><div class=\"v020w\"><div class=\"v020t\" data-t></div></div></div>",
+  "css": ".v020a{font:14px Arial;color:#222}.v020t{font-size:30px;margin:20px 8px;width:130px;background:linear-gradient(90deg,#4a4 60%,#ddd 60%)}.v020w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Bar 14 px high at y 30..44 on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-020",
+  "property": "gap",
+  "decl": "gap: 1.2rem",
+  "html": "<div class=\"v021a\"><div class=\"v021t\" data-t><div class=\"v021b\"></div><div class=\"v021b\"></div><div class=\"v021b\"></div></div></div>",
+  "css": ".v021a{font:14px Arial;color:#222}.v021t{display:flex;padding:6px;font-size:8px}.v021b{width:34px;height:44px;background:#779}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Three squares with identical gaps, span 14..154 on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-021",
+  "property": "row-gap",
+  "decl": "row-gap: 0.95em",
+  "html": "<div class=\"v022a\"><div class=\"v022t\" data-t><div class=\"v022b\">Email</div><div class=\"v022b\">Phone</div><div class=\"v022b\">City</div></div></div>",
+  "css": ".v022a{font:14px Arial;color:#222}.v022t{display:flex;flex-direction:column;font-size:17px;width:120px}.v022b{border:1px solid #aaa;font-size:11px;padding:2px 4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Gap between fields 16 px on all. Android total 89 vs 86 px high only because each of the three boxes is 1 px taller (letter face)."
+  }
+ },
+ {
+  "id": "unseen2-022",
+  "property": "box-shadow",
+  "decl": "box-shadow: 0.4em 0.4em 0 #c9a",
+  "html": "<div class=\"v023a\"><div class=\"v023t\" data-t>Polaroid</div></div>",
+  "css": ".v023a{font:14px Arial;color:#222}.v023t{font-size:20px;margin:14px;width:96px;padding:18px 6px;background:#fff;border:1px solid #888}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Pink shadow offset 8 px right and down (30..140 x 30..91) on all. The stray 'Caption' at the bottom edge on iPhone/Android belongs to sample 024 below."
+  }
+ },
+ {
+  "id": "unseen2-023",
+  "property": "left",
+  "decl": "left: 2.4em",
+  "html": "<div class=\"v024a\"><div class=\"v024t\" data-t>Sale</div></div>",
+  "css": ".v024a{font:14px Arial;color:#222}.v024t{position:relative;font-size:21px;width:60px;background:#d22;color:#fff;text-align:center;margin-top:10px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Red tag moved from x 8 to x 58 on all three, exact."
+  }
+ },
+ {
+  "id": "unseen2-024",
+  "property": "bottom",
+  "decl": "bottom: 1.1rem",
+  "html": "<div class=\"v025a\"><div class=\"v025w\"><div class=\"v025t\" data-t>Caption</div></div></div>",
+  "css": ".v025a{font:14px Arial;color:#222;position:relative;width:150px;height:100px;background:#9c9}.v025t{position:absolute;bottom:0;right:0;font-size:11px;background:#fff;padding:3px 8px}.v025w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong",
+   "why": "Caption is far from its place. Chrome: text at x 113..149, y 77..87 (inside the green box, lower right). iPhone: same x but y -5..3, about 82 px too high, sticking out above the box into the sample above. Android: y -3..7 (80 px too high) and x 20..56 (93 px too far left). The shift caused by the declaration itself is right on both (18 px up, 1.1rem = 17.6). The fault is already there without the declaration (bottom:0; right:0 puts it at y 13 instead of 95): the absolutely placed box is measured against its unpositioned 2 px high wrapper instead of the position:relative ancestor. Px form would be equally wrong: an older fault of bottom/right, not of the unit."
+  }
+ },
+ {
+  "id": "unseen2-025",
+  "property": "flex-basis",
+  "decl": "flex-basis: 3.5rem",
+  "html": "<div class=\"v026a\"><div class=\"v026b\"><div class=\"v026t\" data-t>Qty</div><div class=\"v026c\">Item name</div></div></div>",
+  "css": ".v026a{font:14px Arial;color:#222}.v026b{display:flex;width:150px;font-size:12px}.v026t{background:#fc8;flex-grow:0}.v026c{flex:1;background:#def}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Orange Qty cell 56 px wide (8..64) on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-026",
+  "property": "translate",
+  "decl": "translate: 2.5rem 1.2em",
+  "html": "<div class=\"v027a\"><div class=\"v027w\"><div class=\"v027b\"><div class=\"v027t\" data-t></div></div></div></div>",
+  "css": ".v027a{font:14px Arial;color:#222}.v027b{margin:10px;width:44px;height:44px;border:1px dashed #555}.v027t{font-size:18px;width:44px;height:44px;background:#e70}.v027w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Orange square moved to 62,43 on all; 1 px taller edge row on phones (rounding)."
+  }
+ },
+ {
+  "id": "unseen2-027",
+  "property": "column-width",
+  "decl": "column-width: 3.8em",
+  "html": "<div class=\"v028a\"><div class=\"v028t\" data-t>Red Blue Teal Plum Gold Lime Navy Rose Sand</div></div>",
+  "css": ".v028a{font:14px Arial;color:#222}.v028t{font-size:13px;width:150px;column-gap:6px;background:#f2f2f2}",
+  "judged": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right",
+   "why": "iPhone shows no columns at all: text stays in two full-width lines (ink 143x24 px) where Chrome has two columns, three lines (140x39). Pixel count says the declaration changes nothing on iPhone (effect 0). Android has the two columns with the same breaks. Probably not the unit: the other column sample (094, columns: 5ch auto) also has no effect on iPhone, so multi-column itself seems not drawn there; px form cannot be confirmed from the source."
+  }
+ },
+ {
+  "id": "unseen2-028",
+  "property": "grid-template-columns",
+  "decl": "grid-template-columns: 2.5rem 5.5em",
+  "html": "<div class=\"v029a\"><div class=\"v029t\" data-t><div class=\"v029b\">Mo</div><div class=\"v029c\">Yoga</div><div class=\"v029b\">Tu</div><div class=\"v029c\">Swim</div></div></div>",
+  "css": ".v029a{font:14px Arial;color:#222}.v029t{display:grid;font-size:13px;gap:2px}.v029b{background:#bbd;padding:4px}.v029c{background:#eed;padding:4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Columns 40 px and 72 px (8..48, 50..122) on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-029",
+  "property": "stroke-width",
+  "decl": "stroke-width: 0.9em",
+  "html": "<div class=\"v030a\"><svg class=\"v030s\" width=\"120\" height=\"70\"><line class=\"v030t\" data-t x1=\"10\" y1=\"35\" x2=\"110\" y2=\"35\"/></svg></div>",
+  "css": ".v030a{font:14px Arial;color:#222}.v030t{stroke:#08a;font-size:16px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Line 100x14 px at y 36..50 on all; only the faint antialias rows of Chrome differ."
+  }
+ },
+ {
+  "id": "unseen2-030",
+  "property": "width",
+  "decl": "width: calc(5rem + 2em)",
+  "html": "<div class=\"v031a\"><div class=\"v031t\" data-t>68%</div></div>",
+  "css": ".v031a{font:14px Arial;color:#222}.v031t{font-size:17px;background:#58c;color:#fff;padding:3px 5px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Bar 124 px wide on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-031",
+  "property": "height",
+  "decl": "height: calc(2 * (1em + 0.5rem) + 3px)",
+  "html": "<div class=\"v032a\"><div class=\"v032t\" data-t>Slot</div></div>",
+  "css": ".v032a{font:14px Arial;color:#222}.v032t{font-size:16px;width:80px;background:#da7}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Box 80x51 px on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-032",
+  "property": "min-block-size",
+  "decl": "min-block-size: calc(4rem - 0.5em)",
+  "html": "<div class=\"v033a\"><div class=\"v033t\" data-t>Review</div></div>",
+  "css": ".v033a{font:14px Arial;color:#222}.v033t{font-size:12px;width:120px;border:1px solid #777;background:#f8f8f8}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Box 122x60 px on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-033",
+  "property": "max-width",
+  "decl": "max-width: calc(9em / 2 + 24px)",
+  "html": "<div class=\"v034a\"><div class=\"v034t\" data-t>Ships in two to four days</div></div>",
+  "css": ".v034a{font:14px Arial;color:#222}.v034t{font-size:14px;background:#def;padding:4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Blue box 95x40 px on all, same wrap."
+  }
+ },
+ {
+  "id": "unseen2-034",
+  "property": "margin-inline-start",
+  "decl": "margin-inline-start: calc(2rem * 2 - 0.5em)",
+  "html": "<div class=\"v035a\"><div class=\"v035b\">Thread</div><div class=\"v035t\" data-t>Reply</div></div>",
+  "css": ".v035a{font:14px Arial;color:#222}.v035t{font-size:12px;width:70px;background:#cec;padding:4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Reply chip starts at x 66 on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-035",
+  "property": "margin-top",
+  "decl": "margin-top: calc(0.5em - 1.5rem)",
+  "html": "<div class=\"v036a\"><div class=\"v036b\"></div><div class=\"v036t\" data-t>MK</div></div>",
+  "css": ".v036a{font:14px Arial;color:#222}.v036b{height:44px;background:#47a}.v036t{position:relative;font-size:16px;width:32px;height:32px;line-height:32px;text-align:center;border-radius:50%;background:#fc3;margin-left:10px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Yellow circle at 18..50 x 36..68 on all, overlapping the banner the same amount."
+  }
+ },
+ {
+  "id": "unseen2-036",
+  "property": "padding-left",
+  "decl": "padding-left: calc((1.5em + 4px) * 2)",
+  "html": "<div class=\"v037a\"><div class=\"v037t\" data-t>Search...</div></div>",
+  "css": ".v037a{font:14px Arial;color:#222}.v037t{font-size:13px;width:80px;padding:6px 4px;border:1px solid #888;border-radius:4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Field 133x29 px, text starts at x 57 (58 iPhone) on all."
+  }
+ },
+ {
+  "id": "unseen2-037",
+  "property": "padding",
+  "decl": "padding: calc(1rem - 0.25em) calc(1em * 1.5)",
+  "html": "<div class=\"v038a\"><span class=\"v038t\" data-t>Checkout</span></div>",
+  "css": ".v038a{font:14px Arial;color:#222}.v038t{display:inline-block;font-size:16px;background:#183;color:#fff;margin:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Button 116x42 px on all (Android 43, letter face)."
+  }
+ },
+ {
+  "id": "unseen2-038",
+  "property": "margin",
+  "decl": "margin: calc(1em + 2px) 0 0 calc(3rem - 1em)",
+  "html": "<div class=\"v039a\"><div class=\"v039t\" data-t>FAQ</div></div>",
+  "css": ".v039a{font:14px Arial;color:#222}.v039t{font-size:18px;width:70px;background:#ecd;padding:8px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Pink box at 38,28, 86x37 px on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-039",
+  "property": "border-left-width",
+  "decl": "border-left-width: calc(1rem / 2 + 0.2em)",
+  "html": "<div class=\"v040a\"><div class=\"v040t\" data-t>Tip: save often</div></div>",
+  "css": ".v040a{font:14px Arial;color:#222}.v040t{font-size:13px;border-left:1px solid #fa0;background:#fff6e0;padding:8px;width:110px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Orange left border 10 px wide on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-040",
+  "property": "border-width",
+  "decl": "border-width: calc(0.75em - 3px)",
+  "html": "<div class=\"v041a\"><div class=\"v041t\" data-t>A+</div></div>",
+  "css": ".v041a{font:14px Arial;color:#222}.v041t{font-size:20px;margin:12px;width:50px;height:40px;text-align:center;line-height:40px;border:1px solid #929}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Purple frame 74x64 px with the same border thickness on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-041",
+  "property": "border-radius",
+  "decl": "border-radius: calc(2em - 4px) calc(0.25rem)",
+  "html": "<div class=\"v042a\"><div class=\"v042w\"><div class=\"v042t\" data-t>Leaf</div></div></div>",
+  "css": ".v042a{font:14px Arial;color:#222}.v042t{font-size:16px;margin:10px;width:100px;height:64px;line-height:64px;text-align:center;background:#8b5}.v042w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Leaf shape: two big and two small corners identical, 100x64 px on all."
+  }
+ },
+ {
+  "id": "unseen2-042",
+  "property": "text-indent",
+  "decl": "text-indent: calc(3em - 0.5rem)",
+  "html": "<div class=\"v043a\"><div class=\"v043t\" data-t>Dear guest, your table is ready for you.</div></div>",
+  "css": ".v043a{font:14px Arial;color:#222}.v043t{font-size:14px;width:140px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "First-line indent equal; same break; Android letters a little narrower."
+  }
+ },
+ {
+  "id": "unseen2-043",
+  "property": "line-height",
+  "decl": "line-height: calc(1.5em * 1.4)",
+  "html": "<div class=\"v044a\"><div class=\"v044t\" data-t>Roses are red<br>Violets are blue</div></div>",
+  "css": ".v044a{font:14px Arial;color:#222}.v044t{font-size:15px;background:#fdf;width:130px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Pink box 130x63 px (Android 64), lines the same distance apart."
+  }
+ },
+ {
+  "id": "unseen2-044",
+  "property": "font-size",
+  "decl": "font-size: calc(2rem - 0.4em)",
+  "html": "<div class=\"v045a\"><div class=\"v045b\"><div class=\"v045t\" data-t>24 May</div></div></div>",
+  "css": ".v045a{font:14px Arial;color:#222}.v045b{font-size:15px}.v045t{font-weight:bold;color:#a22}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Date 85x24 px in Chrome, 84 px wide on both phones; same size letters."
+  }
+ },
+ {
+  "id": "unseen2-045",
+  "property": "vertical-align",
+  "decl": "vertical-align: calc(1em - 0.25rem)",
+  "html": "<div class=\"v046a\"><div class=\"v046b\">Organic<span class=\"v046t\" data-t>(1)</span></div></div>",
+  "css": ".v046a{font:14px Arial;color:#222;padding:14px 8px}.v046b{font-size:24px}.v046t{font-size:13px;color:#06c}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "The blue (1) is raised by the same amount on all; whole text within 1..2 px."
+  }
+ },
+ {
+  "id": "unseen2-046",
+  "property": "text-underline-offset",
+  "decl": "text-underline-offset: calc(0.25em + 3px)",
+  "html": "<div class=\"v047a\"><u class=\"v047t\" data-t>Read more</u></div>",
+  "css": ".v047a{font:14px Arial;color:#222}.v047t{font-size:18px;text-decoration-color:#06c;text-decoration-thickness:2px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Underline 2 px thick at y 32..34 (Android 33..35, its text is also 1 px lower); gap to the text equal."
+  }
+ },
+ {
+  "id": "unseen2-047",
+  "property": "text-shadow",
+  "decl": "text-shadow: calc(0.1em + 1px) calc(-0.1em) 0 #3cc",
+  "html": "<div class=\"v048a\"><div class=\"v048t\" data-t>NEON</div></div>",
+  "css": ".v048a{font:14px Arial;color:#222}.v048t{font-size:36px;font-weight:bold;padding:12px;color:#313}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Cyan copy sits about 4 px right and 4 px above the letters on all (iPhone copy 1 px lower). Android word is 8 px narrower: narrower bold face, offset unchanged."
+  }
+ },
+ {
+  "id": "unseen2-048",
+  "property": "top",
+  "decl": "top: calc(-0.5em + 2rem)",
+  "html": "<div class=\"v049a\"><div class=\"v049w\"><div class=\"v049t\" data-t>Pin</div></div></div>",
+  "css": ".v049a{font:14px Arial;color:#222;position:relative;width:150px;height:100px;background:#cda}.v049t{position:absolute;top:0;left:20px;font-size:16px;background:#c22;color:#fff;padding:2px 6px}.v049w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "The declaration moves the tag down 24 px on all three. Android tag sits at 31,34 instead of 28,32, i.e. 3 px right and 2 px low, but that offset is already there without the declaration (31,10 instead of 28,8): the wrapper's padding (3px, 2px) is added to the absolute position. Older fault of left/top placement, not of this value; vertical error stays at 2 px."
+  }
+ },
+ {
+  "id": "unseen2-049",
+  "property": "gap",
+  "decl": "gap: calc(1em / 2) calc(1rem + 6px)",
+  "html": "<div class=\"v050a\"><div class=\"v050t\" data-t><i class=\"v050b\"></i><i class=\"v050b\"></i><i class=\"v050b\"></i><i class=\"v050b\"></i></div></div>",
+  "css": ".v050a{font:14px Arial;color:#222}.v050t{display:grid;grid-template-columns:40px 40px;font-size:12px;padding:8px}.v050b{height:30px;background:#57b}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Four squares, both gaps identical, span 16..118 x 16..82 on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-050",
+  "property": "grid-template-columns",
+  "decl": "grid-template-columns: 1fr calc(2rem + 1.5em)",
+  "html": "<div class=\"v051a\"><div class=\"v051t\" data-t><div class=\"v051b\">Coffee</div><div class=\"v051c\">3.20</div></div></div>",
+  "css": ".v051a{font:14px Arial;color:#222}.v051t{display:grid;width:150px;font-size:14px}.v051b{background:#edc;padding:5px}.v051c{background:#cba;padding:5px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Price column same width (starts x 105) on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-051",
+  "property": "transform",
+  "decl": "transform: translate(calc(2em - 4px), calc(0.5rem * 3))",
+  "html": "<div class=\"v052a\"><div class=\"v052w\"><div class=\"v052t\" data-t>Toast</div></div></div>",
+  "css": ".v052a{font:14px Arial;color:#222}.v052t{font-size:15px;width:70px;padding:8px;background:#333;color:#fff}.v052w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Toast at 37,34 on all; Android 1 px taller (letter face)."
+  }
+ },
+ {
+  "id": "unseen2-052",
+  "property": "background-size",
+  "decl": "background-size: calc(1em + 4px) calc(0.5rem)",
+  "html": "<div class=\"v053a\"><div class=\"v053w\"><div class=\"v053t\" data-t></div></div></div>",
+  "css": ".v053a{font:14px Arial;color:#222}.v053t{font-size:16px;width:140px;height:80px;background-color:#eee;background-image:linear-gradient(90deg,#c63 50%,transparent 50%)}.v053w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Stripe pattern identical: same stripe width and count on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-053",
+  "property": "inset",
+  "decl": "inset: calc(1em - 4px) calc(2rem) calc(0.5em + 8px) calc(-0.5em + 20px)",
+  "html": "<div class=\"v054a\"><div class=\"v054w\"><div class=\"v054t\" data-t></div></div></div>",
+  "css": ".v054a{font:14px Arial;color:#222;position:relative;width:150px;height:110px;background:#ddd}.v054t{position:absolute;inset:0;font-size:16px;background:#a58}.v054w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong",
+   "why": "The purple box (106x82 px at 20,20 in Chrome) is missing completely on iPhone and Android; only the grey 150x110 container shows. Already without the declaration (inset:0) it is wrong: iPhone draws a 150x2 px sliver, Android nothing, where Chrome fills the whole container. The absolutely placed box is sized against its 2 px high unpositioned wrapper instead of the position:relative ancestor, so the insets leave a negative height. Px form would be wrong the same way: older fault of inset/bottom sizing, not of the unit."
+  }
+ },
+ {
+  "id": "unseen2-054",
+  "property": "flex",
+  "decl": "flex: 0 1 calc(4em - 0.25rem)",
+  "html": "<div class=\"v055a\"><div class=\"v055b\"><div class=\"v055t\" data-t>Tag</div><div class=\"v055c\">Details</div></div></div>",
+  "css": ".v055a{font:14px Arial;color:#222}.v055b{display:flex;width:150px;font-size:13px}.v055t{background:#9d9;padding:6px 0}.v055c{flex:1;background:#eee;padding:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Green Tag cell 48 px wide (8..56) on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-055",
+  "property": "width",
+  "decl": "width: calc(75% - 1.5em)",
+  "html": "<div class=\"v056a\"><div class=\"v056t\" data-t>Goal</div></div>",
+  "css": ".v056a{font:14px Arial;color:#222}.v056t{width:100%;font-size:12px;background:#f80;padding:4px 0}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Orange bar 102 px wide on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-056",
+  "property": "max-width",
+  "decl": "max-width: min(60%, 7em)",
+  "html": "<div class=\"v057a\"><p class=\"v057t\" data-t>A calm room with a garden view</p></div>",
+  "css": ".v057a{font:14px Arial;color:#222;width:160px}.v057t{margin:4px;font-size:15px;background:#dfd}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Green box 96 px wide on all, same three lines. Android 54 vs 51 px high because each line is 1 px taller in its letter face."
+  }
+ },
+ {
+  "id": "unseen2-057",
+  "property": "height",
+  "decl": "height: calc(50% + 1em)",
+  "html": "<div class=\"v058a\"><div class=\"v058t\" data-t></div><div class=\"v058b\">Q3</div></div>",
+  "css": ".v058a{font:14px Arial;color:#222;width:160px;height:100px;background:#eee}.v058t{width:40px;margin-left:20px;font-size:20px;background:#36a}.v058b{margin-left:26px;font-size:12px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Blue bar 40x70 px on all, exact; label below it in the same place."
+  }
+ },
+ {
+  "id": "unseen2-058",
+  "property": "min-width",
+  "decl": "min-width: max(55%, 4em)",
+  "html": "<div class=\"v059a\"><div class=\"v059w\"><span class=\"v059t\" data-t>OK</span></div></div>",
+  "css": ".v059a{font:14px Arial;color:#222;width:150px}.v059t{display:inline-block;font-size:13px;background:#444;color:#fff;text-align:center;padding:6px 2px}.v059w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Button 85x27 px on all, exact."
+  }
+ },
+ {
+  "id": "unseen2-059",
+  "property": "max-height",
+  "decl": "max-height: min(40%, 5em)",
+  "html": "<div class=\"v060a\"><div class=\"v060t\" data-t>One<br>Two<br>Three<br>Four<br>Five</div></div>",
+  "css": ".v060a{font:14px Arial;color:#222;width:150px;height:100px}.v060t{overflow:hidden;font-size:14px;background:#fed;width:80px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Peach box cut to 80x40 px on all; the third line spills below it the same way as in Chrome."
+  }
+ },
+ {
+  "id": "unseen2-060",
+  "property": "padding",
+  "decl": "padding: clamp(0.25em, 5%, 1em) calc(10% + 0.75em)",
+  "html": "<div class=\"v061a\"><span class=\"v061t\" data-t>Donate</span></div>",
+  "css": ".v061a{font:14px Arial;color:#222;width:150px}.v061t{display:inline-block;font-size:15px;background:#b25;color:#fff}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Chrome button 101x32 at (8,8). Web identical. iPhone 102x32, drawn 1px lower. Android 100x34: 2px taller because Roboto's line is taller, 1px narrower letters. Padding itself matches."
+  }
+ },
+ {
+  "id": "unseen2-061",
+  "property": "padding-bottom",
+  "decl": "padding-bottom: calc(20% - 0.25em)",
+  "html": "<div class=\"v062a\"><div class=\"v062t\" data-t>Cover</div></div>",
+  "css": ".v062a{font:14px Arial;color:#222;width:150px}.v062t{font-size:16px;background:#265;color:#fff;padding-left:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Green header 150x44 in Chrome, web and iPhone; Android 45 (1px, taller letter line)."
+  }
+ },
+ {
+  "id": "unseen2-062",
+  "property": "margin-left",
+  "decl": "margin-left: calc(50% - 2.5em)",
+  "html": "<div class=\"v063a\"><div class=\"v063t\" data-t>Logo</div></div>",
+  "css": ".v063a{font:14px Arial;color:#222;width:160px}.v063t{width:70px;font-size:14px;background:#fb4;text-align:center;padding:10px 0}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Logo block starts at x=53 (45px in) and is 70x36 on all four."
+  }
+ },
+ {
+  "id": "unseen2-063",
+  "property": "margin-top",
+  "decl": "margin-top: max(10%, 1.5em)",
+  "html": "<div class=\"v064a\"><div class=\"v064b\">Chapter 2</div><div class=\"v064t\" data-t>The river</div></div>",
+  "css": ".v064a{font:14px Arial;color:#222;width:150px}.v064b{background:#eee}.v064t{font-size:16px;background:#cde}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Blue line starts at y=48 on all (24px gap under the label). Android line 1px taller (letter face)."
+  }
+ },
+ {
+  "id": "unseen2-064",
+  "property": "left",
+  "decl": "left: calc(100% - 3.5em)",
+  "html": "<div class=\"v065a\"><div class=\"v065t\" data-t>x</div></div>",
+  "css": ".v065a{font:14px Arial;color:#222;position:relative;width:150px;height:80px;background:#ccc}.v065t{position:absolute;left:0;top:6px;font-size:14px;width:22px;background:#fff;text-align:center}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "White close mark at x=109..131, y=14..30 inside the grey dialog on all four."
+  }
+ },
+ {
+  "id": "unseen2-065",
+  "property": "top",
+  "decl": "top: clamp(1em, 45%, 4em)",
+  "html": "<div class=\"v066a\"><div class=\"v066t\" data-t>Play</div></div>",
+  "css": ".v066a{font:14px Arial;color:#222;position:relative;width:150px;height:100px;background:#234}.v066t{position:absolute;top:0;left:50px;font-size:14px;background:#fff;padding:3px 10px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Play label at y=53..75 on all four (top 45px). iPhone label 1px wider (letters)."
+  }
+ },
+ {
+  "id": "unseen2-066",
+  "property": "row-gap",
+  "decl": "row-gap: calc(8% + 0.25em)",
+  "html": "<div class=\"v067a\"><div class=\"v067t\" data-t><div class=\"v067b\">Small</div><div class=\"v067b\">Medium</div><div class=\"v067b\">Large</div></div></div>",
+  "css": ".v067a{font:14px Arial;color:#222}.v067t{display:flex;flex-direction:column;height:110px;width:100px;font-size:13px}.v067b{background:#bde}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Three bars at y=8-23, 35-50, 62-77 on all four: 12px gaps."
+  }
+ },
+ {
+  "id": "unseen2-067",
+  "property": "column-gap",
+  "decl": "column-gap: clamp(0.5em, 12%, 3em)",
+  "html": "<div class=\"v068a\"><div class=\"v068t\" data-t><div class=\"v068b\">Yes</div><div class=\"v068b\">No</div></div></div>",
+  "css": ".v068a{font:14px Arial;color:#222}.v068t{display:flex;width:150px;font-size:13px}.v068b{background:#dbe;padding:8px 12px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Gap between Yes and No is 18px on all. iPhone's Yes button is 1px wider (letters), so No starts 1px later."
+  }
+ },
+ {
+  "id": "unseen2-068",
+  "property": "grid-template-columns",
+  "decl": "grid-template-columns: calc(30% + 1em) minmax(2em, 1fr)",
+  "html": "<div class=\"v069a\"><div class=\"v069t\" data-t><div class=\"v069b\">Name</div><div class=\"v069c\">Lee Park</div></div></div>",
+  "css": ".v069a{font:14px Arial;color:#222}.v069t{display:grid;width:150px;font-size:12px}.v069b{background:#abc;padding:4px 0}.v069c{background:#eef;padding:4px 0}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Label column 8..65 (57px), value 65..158, one line 22px tall on all four."
+  }
+ },
+ {
+  "id": "unseen2-069",
+  "property": "grid-template-rows",
+  "decl": "grid-template-rows: max(25%, 2em) 1fr",
+  "html": "<div class=\"v070a\"><div class=\"v070t\" data-t><div class=\"v070b\">Plan</div><div class=\"v070c\">$9</div></div></div>",
+  "css": ".v070a{font:14px Arial;color:#222}.v070t{display:grid;width:110px;height:110px;font-size:15px}.v070b{background:#469;color:#fff}.v070c{background:#dee;font-size:26px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Header row 30px (y=8..38), price fills 38..118 on all four."
+  }
+ },
+ {
+  "id": "unseen2-070",
+  "property": "flex-basis",
+  "decl": "flex-basis: calc(35% + 2ch)",
+  "html": "<div class=\"v071a\"><div class=\"v071b\"><div class=\"v071t\" data-t>Nav</div><div class=\"v071c\">Post</div></div></div>",
+  "css": ".v071a{font:14px Arial;color:#222}.v071b{display:flex;width:150px;height:80px}.v071t{background:#fda}.v071c{flex:1;background:#eee}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Sidebar 68px wide (8..76) in Chrome, web, iPhone; Android 69px (Roboto digit is a little wider, 2ch)."
+  }
+ },
+ {
+  "id": "unseen2-071",
+  "property": "border-radius",
+  "decl": "border-radius: calc(30% + 0.5em) 10px / 1.5em calc(40% - 4px)",
+  "html": "<div class=\"v072a\"><div class=\"v072t\" data-t>Blob</div></div>",
+  "css": ".v072a{font:14px Arial;color:#222}.v072t{margin:10px;width:120px;height:80px;line-height:80px;text-align:center;background:#7ac;font-size:13px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Same blob outline, box 120x80; painted area 8830 px in Chrome vs 8841 iPhone / 8846 Android (edge smoothing only)."
+  }
+ },
+ {
+  "id": "unseen2-072",
+  "property": "border-bottom-right-radius",
+  "decl": "border-bottom-right-radius: calc(100% - 1.5em) calc(50% + 0.5em)",
+  "html": "<div class=\"v073a\"><div class=\"v073t\" data-t>Wave</div></div>",
+  "css": ".v073a{font:14px Arial;color:#222}.v073t{width:130px;height:80px;background:#48a;color:#fff;font-size:14px;padding:6px;box-sizing:border-box}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Same big elliptical bottom-right corner; painted area 8977 (Chrome) vs 8988 / 9012, edge smoothing only."
+  }
+ },
+ {
+  "id": "unseen2-073",
+  "property": "background-size",
+  "decl": "background-size: calc(50% - 0.5em) max(20%, 1em)",
+  "html": "<div class=\"v074a\"><div class=\"v074w\"><div class=\"v074t\" data-t></div></div></div>",
+  "css": ".v074a{font:14px Arial;color:#222}.v074t{width:140px;height:80px;font-size:14px;background:#eee linear-gradient(135deg,#d44 50%,#44d 50%)}.v074w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Tiles repeat every 63px across and 16px down on all. Android pixel-identical to Chrome. iPhone tile seams are within 1px and softly blended."
+  }
+ },
+ {
+  "id": "unseen2-074",
+  "property": "background-position",
+  "decl": "background-position: calc(100% - 1em) calc(25% + 0.25em)",
+  "html": "<div class=\"v075a\"><div class=\"v075t\" data-t>Field</div></div>",
+  "css": ".v075a{font:14px Arial;color:#222}.v075t{width:130px;height:60px;font-size:14px;padding:4px;background:#eef linear-gradient(#060,#060) no-repeat;background-size:14px 14px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Green 14x14 square at x=118..132, y=25..39 on all four."
+  }
+ },
+ {
+  "id": "unseen2-075",
+  "property": "clip-path",
+  "decl": "clip-path: inset(10% calc(25% - 0.5em) calc(5% + 0.5em) 1em)",
+  "html": "<div class=\"v076a\"><div class=\"v076w\"><div class=\"v076t\" data-t></div></div></div>",
+  "css": ".v076a{font:14px Arial;color:#222}.v076t{width:140px;height:100px;font-size:14px;background:#c73}.v076w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Visible orange area is exactly x=25..123, y=20..98 on all four."
+  }
+ },
+ {
+  "id": "unseen2-076",
+  "property": "clip-path",
+  "decl": "clip-path: circle(calc(30% + 0.5em) at calc(50% - 1em) 50%)",
+  "html": "<div class=\"v077a\"><div class=\"v077w\"><div class=\"v077t\" data-t></div></div></div>",
+  "css": ".v077a{font:14px Arial;color:#222}.v077t{width:130px;height:100px;font-size:14px;background:linear-gradient(90deg,#285,#ad6)}.v077w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Circle bounds x=20..104, y=18..102 on all four (84px across, left of centre)."
+  }
+ },
+ {
+  "id": "unseen2-077",
+  "property": "clip-path",
+  "decl": "clip-path: polygon(0 0, calc(100% - 2em) 0, 100% 50%, calc(100% - 2em) 100%, 0 100%)",
+  "html": "<div class=\"v078a\"><div class=\"v078t\" data-t>Step 1</div></div>",
+  "css": ".v078a{font:14px Arial;color:#222}.v078t{margin:12px;width:130px;font-size:13px;line-height:44px;padding-left:10px;box-sizing:border-box;background:#56c;color:#fff}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Arrow banner: body to about x=124, point at x=150, y=20..64 on all. Android edge 1px softer."
+  }
+ },
+ {
+  "id": "unseen2-078",
+  "property": "translate",
+  "decl": "translate: calc(50% - 0.5em) calc(100% + 0.25em)",
+  "html": "<div class=\"v079a\"><div class=\"v079w\"><div class=\"v079t\" data-t>Tip</div></div></div>",
+  "css": ".v079a{font:14px Arial;color:#222}.v079t{font-size:14px;width:60px;height:30px;background:#ee8;text-align:center}.v079w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Yellow tip box at x=34..94, y=44..73 on all four (moved 23px right, 34px down)."
+  }
+ },
+ {
+  "id": "unseen2-079",
+  "property": "text-indent",
+  "decl": "text-indent: calc(10% + 1.5em)",
+  "html": "<div class=\"v080a\"><p class=\"v080t\" data-t>We pack every parcel by hand with care.</p></div>",
+  "css": ".v080a{font:14px Arial;color:#222}.v080t{margin:4px;width:140px;font-size:13px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "First line starts at x=46 (Chrome, web, iPhone) and 47 (Android); second line at x=13 on all. Same wrap."
+  }
+ },
+ {
+  "id": "unseen2-080",
+  "property": "width",
+  "decl": "width: 9ch",
+  "html": "<div class=\"v081a\"><div class=\"v081t\" data-t>2048</div></div>",
+  "css": ".v081a{font:14px Arial;color:#222}.v081t{font-size:18px;border:2px solid #555;padding:4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Box 102px wide in Chrome, web, iPhone; 104px on Android: 9ch measured with Roboto's slightly wider zero (2px, letter face)."
+  }
+ },
+ {
+  "id": "unseen2-081",
+  "property": "block-size",
+  "decl": "block-size: calc(2lh + 6px)",
+  "html": "<div class=\"v082a\"><div class=\"v082t\" data-t>Comment</div></div>",
+  "css": ".v082a{font:14px Arial;color:#222}.v082t{font-size:13px;line-height:22px;width:120px;border:1px solid #999}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Comment box is 52px tall outside (50 + borders), 122 wide on all four."
+  }
+ },
+ {
+  "id": "unseen2-082",
+  "property": "min-height",
+  "decl": "min-height: 6ex",
+  "html": "<div class=\"v083a\"><div class=\"v083t\" data-t>Ad</div></div>",
+  "css": ".v083a{font:14px Arial;color:#222}.v083t{font-size:24px;width:100px;background:#ddc;text-align:center}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Ad slot 75px tall in Chrome, web, iPhone; 77px on Android because Roboto's x-height is larger (6ex), 2px, letter face."
+  }
+ },
+ {
+  "id": "unseen2-083",
+  "property": "max-inline-size",
+  "decl": "max-inline-size: 7ic",
+  "html": "<div class=\"v084a\"><div class=\"v084t\" data-t>Open every day except public holidays</div></div>",
+  "css": ".v084a{font:14px Arial;color:#222}.v084t{font-size:14px;background:#efe;padding:4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Box is 106px wide (98 + padding) and 56px tall on all four. Android breaks the words differently (after 'day') only because Roboto letters are wider."
+  }
+ },
+ {
+  "id": "unseen2-084",
+  "property": "min-width",
+  "decl": "min-width: min(30vw, 12ch)",
+  "html": "<div class=\"v085a\"><div class=\"v085w\"><span class=\"v085t\" data-t>Buy</span></div></div>",
+  "css": ".v085a{font:14px Arial;color:#222}.v085t{display:inline-block;font-size:12px;background:#e62;color:#fff;text-align:center;padding:6px 0}.v085w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Button 80px wide in Chrome, web, iPhone; 81px Android (12ch in Roboto). Label centred."
+  }
+ },
+ {
+  "id": "unseen2-085",
+  "property": "padding-left",
+  "decl": "padding-left: calc(2ch + 6vmin)",
+  "html": "<div class=\"v086a\"><div class=\"v086w\"><div class=\"v086t\" data-t>Settings</div></div></div>",
+  "css": ".v086a{font:14px Arial;color:#222}.v086t{font-size:14px;background:#e4e4f4;width:80px;padding-top:6px;padding-bottom:6px}.v086w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Box grows to 117px and the word starts at x=48 on all four."
+  }
+ },
+ {
+  "id": "unseen2-086",
+  "property": "padding",
+  "decl": "padding: 1ex 3ch 1cap",
+  "html": "<div class=\"v087a\"><span class=\"v087t\" data-t>Badge</span></div>",
+  "css": ".v087a{font:14px Arial;color:#222}.v087t{display:inline-block;font-size:20px;background:#fc5;margin:8px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Badge 125x48 in Chrome, web, iPhone; 125x49 on Android (1px, Roboto metrics); word sits at the same place within 1-2px."
+  }
+ },
+ {
+  "id": "unseen2-087",
+  "property": "margin-top",
+  "decl": "margin-top: 2rlh",
+  "html": "<div class=\"v088a\"><div class=\"v088b\">Intro</div><div class=\"v088t\" data-t>Outro</div></div>",
+  "css": ".v088a{font:14px Arial;color:#222;line-height:18px}.v088t{font-size:11px;line-height:12px;background:#dce;width:90px}",
+  "judged": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong",
+   "why": "Chrome and web put the Outro bar at y=66 (40px margin, so the root line is 20px). iPhone and Android put it at y=62 (36px margin = 2 x 18px): 4px too high. The unit is at fault: rlh is taken as 18px (the page's body/ancestor line height, or a fixed guess) instead of the root element's own line height, which here is the browser default 'normal' of its default serif face. A plain px margin would be right (margin-top in px/rem samples are right). Caveat: the true value depends on the browser's default root font, which the phones cannot see."
+  }
+ },
+ {
+  "id": "unseen2-088",
+  "property": "margin-left",
+  "decl": "margin-left: min(20vw, 6ch)",
+  "html": "<div class=\"v089a\"><div class=\"v089t\" data-t>Quote</div></div>",
+  "css": ".v089a{font:14px Arial;color:#222}.v089t{font-size:16px;width:80px;background:#ddd;padding:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Quote block starts at x=61 in Chrome, web, iPhone; 62 on Android (6ch in Roboto, 1px)."
+  }
+ },
+ {
+  "id": "unseen2-089",
+  "property": "margin",
+  "decl": "margin: 1lh 2ch",
+  "html": "<div class=\"v090a\"><div class=\"v090w\"><div class=\"v090t\" data-t>Card</div></div></div>",
+  "css": ".v090a{font:14px Arial;color:#222;background:#666;width:150px;height:100px;display:flow-root}.v090t{font-size:14px;line-height:20px;background:#fff;padding:8px}.v090w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "White card at x=27..142, y=30..66 inside the grey backdrop on all four."
+  }
+ },
+ {
+  "id": "unseen2-090",
+  "property": "border-bottom",
+  "decl": "border-bottom: max(1ex, 3px) solid #093",
+  "html": "<div class=\"v091a\"><div class=\"v091t\" data-t>Profile</div></div>",
+  "css": ".v091a{font:14px Arial;color:#222}.v091t{font-size:19px;display:inline-block;padding:6px 10px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Green line 9px thick, 74 wide in Chrome, web, iPhone; Android 10px thick and 75 wide, 1px lower (Roboto's x-height and letters)."
+  }
+ },
+ {
+  "id": "unseen2-091",
+  "property": "outline-offset",
+  "decl": "outline-offset: 1ch",
+  "html": "<div class=\"v092a\"><div class=\"v092w\"><div class=\"v092t\" data-t>Select</div></div></div>",
+  "css": ".v092a{font:14px Arial;color:#222}.v092t{margin:20px;width:70px;padding:6px;font-size:16px;background:#cdf;outline:2px solid #04a}.v092w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Chrome ring spans x=21..123, y=20..70. iPhone and Android ring spans 20..124, 19..71: 1px further out on each side (8.9px offset rounded up instead of down). Within tolerance."
+  }
+ },
+ {
+  "id": "unseen2-092",
+  "property": "border-radius",
+  "decl": "border-radius: 2ch / 1ex",
+  "html": "<div class=\"v093a\"><div class=\"v093t\" data-t>Chip</div></div>",
+  "css": ".v093a{font:14px Arial;color:#222}.v093t{font-size:28px;display:inline-block;padding:8px 14px;background:#c9e}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Same wide shallow corners; chip 86x48 (Chrome, web, iPhone), 85x49 on Android (letters)."
+  }
+ },
+ {
+  "id": "unseen2-093",
+  "property": "border-spacing",
+  "decl": "border-spacing: 1.5ch 1ex",
+  "html": "<div class=\"v094a\"><table class=\"v094t\" data-t><tbody><tr><td class=\"v094b\">A</td><td class=\"v094b\">B</td></tr><tr><td class=\"v094b\">C</td><td class=\"v094b\">D</td></tr></tbody></table></div>",
+  "css": ".v094a{font:14px Arial;color:#222}.v094t{font-size:17px;background:#654;border-spacing:1px}.v094b{background:#fbb;text-align:center;width:36px;padding:5px 0}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Chrome: 14px gutters across, 8px down, table 114x84. iPhone: 14 across (15 at the right edge), 9 down, table 115x86. Android: 15 across, 9 down, table 117x87. Each gutter is within 1px (8.8px rounded up where Chrome cuts down; Roboto's ch is wider), but it adds up to +2px (iPhone) and +3px (Android) on the whole table. Borderline; a px value with a fraction would round the same way, so not a unit fault."
+  }
+ },
+ {
+  "id": "unseen2-094",
+  "property": "columns",
+  "decl": "columns: 5ch auto",
+  "html": "<div class=\"v095a\"><div class=\"v095t\" data-t>Ann Bob Cat Dan Eve Fay Gus Hal</div></div>",
+  "css": ".v095a{font:14px Arial;color:#222}.v095t{font-size:14px;width:140px;column-gap:8px;background:#eef}",
+  "judged": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right",
+   "why": "Chrome, web, Android: three columns of names (starting near x=9, 58, 107), box 48px tall. iPhone: no columns at all, the picture equals 'Chrome without' (two plain lines, box 32px tall). The effect is missing. The other column-width sample (unseen2-027, in em) is also flat on iPhone. Looks like an older fault of the property on iPhone rather than of the ch unit alone: the iPhone column code refuses a column box whose content is its own bare text, and separately refuses a column-width that is not in px, so a px width would most likely still fail here. Not proven by a picture."
+  }
+ },
+ {
+  "id": "unseen2-095",
+  "property": "grid-template-columns",
+  "decl": "grid-template-columns: repeat(3, max(4ch, 10vmin))",
+  "html": "<div class=\"v096a\"><div class=\"v096t\" data-t><div class=\"v096b\">7</div><div class=\"v096b\">8</div><div class=\"v096b\">9</div></div></div>",
+  "css": ".v096a{font:14px Arial;color:#222}.v096t{display:grid;gap:3px;font-size:16px}.v096b{background:#ccc;text-align:center;padding:8px 0}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Three keys 36px wide with 3px gaps in one row on all; Android last key 1px wider and row 1px taller (Roboto)."
+  }
+ },
+ {
+  "id": "unseen2-096",
+  "property": "grid-auto-rows",
+  "decl": "grid-auto-rows: 2lh",
+  "html": "<div class=\"v097a\"><div class=\"v097t\" data-t><div class=\"v097b\">Gym</div><div class=\"v097c\">Spa</div></div></div>",
+  "css": ".v097a{font:14px Arial;color:#222}.v097t{display:grid;width:120px;font-size:13px;line-height:21px}.v097b{background:#bea}.v097c{background:#eab}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Both rows 42px tall (y=8..50, 50..92) on all four."
+  }
+ },
+ {
+  "id": "unseen2-097",
+  "property": "flex",
+  "decl": "flex: 0 0 8ch",
+  "html": "<div class=\"v098a\"><div class=\"v098b\"><div class=\"v098t\" data-t>9:00</div><div class=\"v098c\">Standup</div></div></div>",
+  "css": ".v098a{font:14px Arial;color:#222}.v098b{display:flex;width:150px;font-size:13px}.v098t{background:#fd8;padding:6px 0}.v098c{flex:1;background:#eee;padding:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Time column 58px (8..66) in Chrome, web, iPhone; 59px Android (8ch in Roboto)."
+  }
+ },
+ {
+  "id": "unseen2-098",
+  "property": "font-size",
+  "decl": "font-size: max(5vmin, 3ex)",
+  "html": "<div class=\"v099a\"><div class=\"v099b\"><div class=\"v099t\" data-t>Sold out</div></div></div>",
+  "css": ".v099a{font:14px Arial;color:#222}.v099b{font-size:20px}.v099t{color:#b00;font-weight:bold}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Capital letters about 22-23px tall on all (31px type). Width 122 (Chrome), 121 (iPhone), 115 (Android: Roboto bold is narrower) and 2px lower on Android: letter face only."
+  }
+ },
+ {
+  "id": "unseen2-099",
+  "property": "line-height",
+  "decl": "line-height: 2.5ch",
+  "html": "<div class=\"v100a\"><div class=\"v100t\" data-t>Tea<br>Coffee<br>Juice</div></div>",
+  "css": ".v100a{font:14px Arial;color:#222}.v100t{font-size:16px;background:#f3ecdf;width:90px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Three lines fill 67px in Chrome, web, iPhone; 66px on Android (1px)."
+  }
+ },
+ {
+  "id": "unseen2-100",
+  "property": "letter-spacing",
+  "decl": "letter-spacing: calc(1ex - 2px)",
+  "html": "<div class=\"v101a\"><div class=\"v101t\" data-t>CODE42</div></div>",
+  "css": ".v101a{font:14px Arial;color:#222}.v101t{font-size:16px;font-weight:bold;border:1px dashed #777;padding:8px;display:inline-block}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "iPhone letters start at the same x as Chrome (18,36,55,73,89,104), box 120 wide. Android box 111 wide, letters at 18,35,53,70,85,101: same spacing between letters, the letters themselves are narrower (Roboto bold)."
+  }
+ },
+ {
+  "id": "unseen2-101",
+  "property": "box-shadow",
+  "decl": "box-shadow: 1ch 1ex 0 0 #89a, -0.5ch 0 0 #d85",
+  "html": "<div class=\"v102a\"><div class=\"v102t\" data-t>Layer</div></div>",
+  "css": ".v102a{font:14px Arial;color:#222}.v102t{font-size:20px;margin:16px;width:80px;padding:12px;background:#eee}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Grey shadow 11px right and 10px down, orange edge 5px on the left in Chrome and web. iPhone orange edge 6px (1px). Android grey shadow 12px right (Roboto ch), box 1px taller."
+  }
+ },
+ {
+  "id": "unseen2-102",
+  "property": "filter",
+  "decl": "filter: drop-shadow(1ch 1ex 0 #07a)",
+  "html": "<div class=\"v103a\"><div class=\"v103t\" data-t>NEW</div></div>",
+  "css": ".v103a{font:14px Arial;color:#222}.v103t{font-size:14px;line-height:24px;width:50px;background:#2b8;text-align:center}",
+  "judged": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right",
+   "why": "Shadow offset is fine everywhere (Chrome 7/7px, iPhone about 8/8, Android 8-9/8: within 1-2px). But on iPhone a second, blue copy of the word NEW is painted on top of the green tag and the blue shadow, 8px down-right of the real word, overlapping it. Chrome shows one solid blue rectangle only, because the tag is opaque. So text overlaps on iPhone. This is not about ch/ex (the offset is resolved correctly); it is the drop-shadow being applied to the text layer separately, so a px drop-shadow would very likely show the same ghost word. An older fault of the property on iPhone."
+  }
+ },
+ {
+  "id": "unseen2-103",
+  "property": "background-size",
+  "decl": "background-size: 100% 1lh",
+  "html": "<div class=\"v104a\"><div class=\"v104t\" data-t>Notes<br>milk<br>jam</div></div>",
+  "css": ".v104a{font:14px Arial;color:#222}.v104t{font-size:14px;line-height:22px;width:130px;background-image:linear-gradient(transparent 90%,#59c 90%)}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Blue rules at y=28-30, 50-52, 72-74 on all four (one per 22px line). iPhone lines slightly blended in colour, same place."
+  }
+ },
+ {
+  "id": "unseen2-104",
+  "property": "height",
+  "decl": "height: clamp(30px, 25vh, 8ex)",
+  "html": "<div class=\"v105a\"><div class=\"v105w\"><div class=\"v105t\" data-t></div></div></div>",
+  "css": ".v105a{font:14px Arial;color:#222}.v105t{font-size:18px;width:130px;margin:10px;background:repeating-linear-gradient(45deg,#999 0 6px,#ddd 6px 12px)}.v105w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Hatched box 130x75 in Chrome, web, iPhone; 130x77 on Android (8ex with Roboto's larger x-height, 2px, letter face)."
+  }
+ },
+ {
+  "id": "unseen2-105",
+  "property": "width",
+  "decl": "width: var(--v106w)",
+  "html": "<div class=\"v106a\"><div class=\"v106t\" data-t>Beta</div></div>",
+  "css": ".v106a{font:14px Arial;color:#222;--v106w:5.5em}.v106t{font-size:18px;background:#d9f;padding:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Label box 111px wide (8..119), 33 tall on all four."
+  }
+ },
+ {
+  "id": "unseen2-106",
+  "property": "height",
+  "decl": "height: var(--tall, 4rem)",
+  "html": "<div class=\"v107a\"><div class=\"v107w\"><div class=\"v107t\" data-t></div></div></div>",
+  "css": ".v107a{font:14px Arial;color:#222}.v107t{width:28px;margin-left:30px;background:#e55}.v107w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Red column 28x64 at x=41, y=10..74: pixel-identical on all four."
+  }
+ },
+ {
+  "id": "unseen2-107",
+  "property": "padding",
+  "decl": "padding: var(--y, 0.8em) var(--x)",
+  "html": "<div class=\"v108a\"><span class=\"v108t\" data-t>Join us</span></div>",
+  "css": ".v108a{font:14px Arial;color:#222;--x:3ch}.v108t{display:inline-block;font-size:17px;background:#157;color:#fff;margin:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Button 111x47 in Chrome, web, iPhone; 113x48 on Android (3ch in Roboto is wider, 2px; line 1px taller)."
+  }
+ },
+ {
+  "id": "unseen2-108",
+  "property": "margin-left",
+  "decl": "margin-left: var(--indent)",
+  "html": "<div class=\"v109a\"><div class=\"v109b\">Folder</div><div class=\"v109t\" data-t>notes.txt</div></div>",
+  "css": ".v109a{font:14px Arial;color:#222;--indent:2.5rem}.v109t{font-size:12px;background:#eee;width:80px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "File name bar starts at x=48 (40px in) and ends at 128 on all four."
+  }
+ },
+ {
+  "id": "unseen2-109",
+  "property": "margin-top",
+  "decl": "margin-top: calc(var(--u) * -2)",
+  "html": "<div class=\"v110a\"><div class=\"v110b\"></div><div class=\"v110t\" data-t>Deal</div></div>",
+  "css": ".v110a{font:14px Arial;color:#222;--u:0.7rem}.v110b{height:60px;background:#7bd}.v110t{position:relative;font-size:15px;background:#fff;border:1px solid #333;width:80px;margin-left:12px;padding:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Deal card top at y=46 (pulled 22px up over the blue) on all; Android card 1px taller."
+  }
+ },
+ {
+  "id": "unseen2-110",
+  "property": "border",
+  "decl": "border: var(--line) solid #a40",
+  "html": "<div class=\"v111a\"><div class=\"v111w\"><div class=\"v111t\" data-t>Ticket</div></div></div>",
+  "css": ".v111a{font:14px Arial;color:#222;--line:0.4em}.v111t{font-size:20px;margin:10px;padding:10px;width:80px}.v111w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Rust frame 8px thick, outer 116x59 on Chrome, web, iPhone; Android 1px taller (letter line)."
+  }
+ },
+ {
+  "id": "unseen2-111",
+  "property": "border-radius",
+  "decl": "border-radius: var(--round, 2ch)",
+  "html": "<div class=\"v112a\"><div class=\"v112t\" data-t>Hello</div></div>",
+  "css": ".v112a{font:14px Arial;color:#222}.v112t{font-size:18px;display:inline-block;margin:10px;padding:12px 20px;background:#9d8}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Same strongly rounded bubble, 81x45 in Chrome; 82x45 on iPhone and Android (letters 1px wider)."
+  }
+ },
+ {
+  "id": "unseen2-112",
+  "property": "font-size",
+  "decl": "font-size: var(--big)",
+  "html": "<div class=\"v113a\"><div class=\"v113b\"><div class=\"v113t\" data-t>-30%</div></div></div>",
+  "css": ".v113a{font:14px Arial;color:#222;--big:2.2em}.v113b{font-size:16px}.v113t{color:#c00;font-weight:bold}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Big red -30% is 78px wide in Chrome, 77 iPhone, 76 Android, same height within 2px: the 2.2em is taken from the 16px parent on all (a 14px base would give about 68px). Small differences are the letter face."
+  }
+ },
+ {
+  "id": "unseen2-113",
+  "property": "line-height",
+  "decl": "line-height: var(--lead)",
+  "html": "<div class=\"v114a\"><div class=\"v114t\" data-t>Mon closed<br>Tue 9 to 5</div></div>",
+  "css": ".v114a{font:14px Arial;color:#222;--lead:1.9rem}.v114t{font-size:12px;background:#eee;width:110px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Two lines fill 61px in Chrome, web, iPhone; 60px Android (1px rounding)."
+  }
+ },
+ {
+  "id": "unseen2-114",
+  "property": "padding-inline",
+  "decl": "padding-inline: calc(var(--col) * 2)",
+  "html": "<div class=\"v115a\"><div class=\"v115t\" data-t>Handmade soap from local farms</div></div>",
+  "css": ".v115a{font:14px Arial;color:#222;--col:5ch}.v115t{font-size:13px;background:#fee;padding:4px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Text column starts at x=80/81 (Chrome, web, iPhone) and 82 (Android, Roboto ch), box 83px tall with five lines on all."
+  }
+ },
+ {
+  "id": "unseen2-115",
+  "property": "gap",
+  "decl": "gap: var(--space, 1ex)",
+  "html": "<div class=\"v116a\"><div class=\"v116t\" data-t><i class=\"v116b\"></i><i class=\"v116b\"></i><i class=\"v116b\"></i></div></div>",
+  "css": ".v116a{font:14px Arial;color:#222;--space:5vmin}.v116t{display:flex;flex-direction:column;width:120px}.v116b{height:22px;background:#668}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Bars at y=8-30, 48-70, 88-110 (18px gaps): pixel-identical on all four."
+  }
+ },
+ {
+  "id": "unseen2-116",
+  "property": "box-shadow",
+  "decl": "box-shadow: 0 var(--drop) 0 #357",
+  "html": "<div class=\"v117a\"><div class=\"v117t\" data-t>Press</div></div>",
+  "css": ".v117a{font:14px Arial;color:#222;--drop:0.45em}.v117t{font-size:19px;display:inline-block;margin:14px;padding:8px 20px;background:#6ae;color:#fff;border-radius:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Dark lip reaches 8px below the button on all (bottom y=68; Android 69 because its button is 1px taller and 1px narrower, letters)."
+  }
+ },
+ {
+  "id": "unseen2-117",
+  "property": "border-left",
+  "decl": "border-left: var(--stripe, 0.75rem) solid #639",
+  "html": "<div class=\"v118a\"><div class=\"v118t\" data-t>Author note</div></div>",
+  "css": ".v118a{font:14px Arial;color:#222}.v118t{font-size:13px;background:#f4eefa;padding:10px;width:110px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Purple stripe 12px wide (x=8..20), 35 tall on all four."
+  }
+ },
+ {
+  "id": "unseen2-118",
+  "property": "flex-basis",
+  "decl": "flex-basis: var(--side)",
+  "html": "<div class=\"v119a\"><div class=\"v119b\"><div class=\"v119t\" data-t>Icon</div><div class=\"v119c\">Alert</div></div></div>",
+  "css": ".v119a{font:14px Arial;color:#222;--side:4.5ch}.v119b{display:flex;width:150px;font-size:20px}.v119t{background:#fa6;font-size:16px;padding:8px 0}.v119c{flex:1;background:#fed;padding:6px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Icon column 40px (8..48) in Chrome, web, iPhone; 41px Android (4.5ch in Roboto), row 1px taller."
+  }
+ },
+ {
+  "id": "unseen2-119",
+  "property": "transform",
+  "decl": "transform: translateX(calc(var(--n) * 2))",
+  "html": "<div class=\"v120a\"><div class=\"v120w\"><div class=\"v120b\"><div class=\"v120t\" data-t></div></div></div></div>",
+  "css": ".v120a{font:14px Arial;color:#222;--n:1.5rem}.v120b{margin:20px 10px;width:110px;height:20px;border-radius:10px;background:#ccc}.v120t{width:20px;height:20px;border-radius:10px;background:#283}.v120w{padding:2px 0 0 3px}",
+  "judged": {
+   "web": "right",
+   "ios": "right",
+   "android": "right",
+   "why": "Green knob at x=70..88 (moved 48px) on all four."
+  }
+ }
+]

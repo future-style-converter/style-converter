@@ -5,11 +5,12 @@ import app.irmodels.properties.typography.DominantBaselineAdjustProperty
 import app.irmodels.properties.typography.DominantBaselineAdjustValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 object DominantBaselineAdjustPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Check keyword first
         if (trimmed == "auto") {
@@ -22,7 +23,7 @@ object DominantBaselineAdjustPropertyParser : PropertyParser {
         }
 
         // Try parsing as length
-        LengthParser.parse(trimmed)?.let { length ->
+        LengthParser.parse(trimmed, percentInMath = true)?.let { length ->
             return DominantBaselineAdjustProperty(DominantBaselineAdjustValue.Length(length))
         }
 

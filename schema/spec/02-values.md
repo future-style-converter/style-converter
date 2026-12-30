@@ -27,6 +27,56 @@ value+unit when it isn't `px`:
 `null` pixels means *runtime-dependent* — `em`, `%`, `vw`, `var()`,
 `calc()` cannot be pre-computed (project-wide rule, see CLAUDE.md).
 
+**Math functions.** `calc()`, `min()`, `max()`, `clamp()` and the other
+functions of css-values-4 §10 that give a length stand as
+`{"expr": "calc(1em + 2px)"}` in the place where the px spelling has
+`{"px": N}`: inside the typed property, inside its lists, one per value
+(`calc(1em + 30px) 3em` is two lengths). The text is the author's, byte for
+byte; the converter computes nothing and the runtimes resolve it. There is
+no `px` beside it, except the outer `px` of `LetterSpacing`/`WordSpacing`,
+which is a stand-in `0.0` for every relative length. Where the type does not
+fit (`calc(2)`, a `%` in a border width) the value keeps the form of any
+other value the property does not understand. Function names are read in any
+case, `-webkit-calc()` is `calc()`, and every function gives the same form as
+`calc()`. A share of a circle's radius that is itself a function is written as
+`calc(<text> * 0.4)`.
+
+Some properties carried a function in a form of their own before and keep it.
+Where one text stands for two lengths, both keys hold the whole text:
+
+| form | properties |
+|---|---|
+| `{"type":"raw","value":…}` | `column-gap`, `row-gap`, `background-position-x`/`-y` (with its edge: `bottom calc(1em)`), `mask-border-width`/`-outset`, `offset-distance`/`-position`/`-anchor`, `shape-margin`, `cx`, `cy`, `rx`, `ry` |
+| the same as `x` and `y`, or `width` and `height` | `object-position`, `mask-size` with two parts |
+| `{"raw":…}` | `scroll-padding-*`, `filter`, `border-end-end-radius`; one entry holding the whole list in `background-image` |
+| `{"type":"…Mixed","raw":…}` | `stroke-dasharray` with more than one part |
+| `{"type":"expression","expr":…}` | `width`, `height`, `transform`; under `original` in `font-size` and `line-height` |
+| one `{"expr":…}` for the whole list | `grid-template-columns`/`-rows` |
+| a bare string | `box-shadow`, `backdrop-filter`, `transform-origin`, `animation-range-start`/`-end`, the insets of `view()`, the fade of `text-overflow` |
+
+A mask position is no exception: each axis is `{"type":"length","expr":…}`.
+
+**Numbers, angles and times.** A function that gives one of these
+(`calc(1 + 1)`, `max(10deg, 0.1turn)`, `calc(1s / 2)`) keeps the author's text
+too. `z-index` and the grid lines take the worked-out integer when the text is
+one `calc()` of bare numbers; everything else is for the runtimes, which give
+the property the form it has for the plain value:
+
+| form | properties |
+|---|---|
+| `{"original":{"type":"expression","expr":…}}` | `opacity`, `z-index`, `line-height` |
+| `{"type":"…Expression","expr":…}` | `flex-grow`, `flex-shrink`, `animation-duration` (the whole list) |
+| `{"type":"expression","expr":…}` for the whole list | `transform` |
+| `{"expr":…}` | `aspect-ratio` |
+| `{"type":"raw","value":…}` | `scale` |
+| `Generic` with the text as `rawValue` | `order`, `rotate`, `font-weight`, `column-count`, `tab-size`, `line-clamp`, `fill-opacity`, `stroke-opacity`, `animation-delay`, `animation-iteration-count`, `transition-duration`, `transition-delay` |
+
+The result is brought into the range of the property (css-values-4 §10.12),
+and to the nearest whole number where an integer stands, halfway up. A result
+of another type is no value of the property. A shorthand puts a function where
+its type belongs: `animation: spin calc(1s * 2)` has a duration, `flex:
+calc(1 + 1)` a growth.
+
 **Context-dependent keyword/percentage escapes** (per-value-type
 serializers in `ValueTypes.kt`):
 

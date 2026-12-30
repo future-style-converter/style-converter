@@ -36,6 +36,7 @@ enum CSSTokenParser {
         if s.hasPrefix("#") { return hexColor(String(s.dropFirst())) }
         // rgb()/rgba() functional forms.
         if s.hasPrefix("rgb") { return rgbColor(s) }
+        if s.hasPrefix("hsl") { return hslColor(s) }
         // `transparent` = rgba(0,0,0,0) per css-color-4 §6.1.
         if s == "transparent" { return RGBA(r: 0, g: 0, b: 0, a: 0) }
         // Named subset — the CSS basic keywords (css-color-4 §6.1).
@@ -92,6 +93,25 @@ enum CSSTokenParser {
               let b = channel(parts[2]) else { return nil }
         let a = parts.count == 4 ? (alpha(parts[3]) ?? 1.0) : 1.0
         return RGBA(r: r, g: g, b: b, a: a)
+    }
+
+    /// hsl(H, S%, L%[, A]) / hsl(H S% L%[ / A]) (css-color-4 §7.1); wave 61, as the Compose twin.
+    private static func hslColor(_ s: String) -> RGBA? {
+        guard let open = s.firstIndex(of: "("), s.hasSuffix(")") else { return nil }
+        let inside = s[s.index(after: open)...].dropLast()
+        let parts = inside.split { $0 == " " || $0 == "," || $0 == "/" }.map(String.init)
+        let share = { (t: String) in Double(t.hasSuffix("%") ? String(t.dropLast()) : t).map { min(max($0 / 100, 0), 1) } }
+        guard parts.count == 3 || parts.count == 4,
+              let hue = Double(parts[0].hasSuffix("deg") ? String(parts[0].dropLast(3)) : parts[0]),
+              let saturation = share(parts[1]), let light = share(parts[2]) else { return nil }
+        let reach = saturation * min(light, 1 - light)
+        let channel = { (n: Double) -> Double in
+            let k = (n + hue / 30).truncatingRemainder(dividingBy: 12)
+            let turn = k < 0 ? k + 12 : k
+            return light - reach * max(-1, min(turn - 3, 9 - turn, 1))
+        }
+        let alpha = parts.count == 4 ? (parts[3].hasSuffix("%") ? share(parts[3]) : Double(parts[3])) ?? 1 : 1
+        return RGBA(r: channel(0), g: channel(8), b: channel(4), a: alpha)
     }
 
     /// css-color-4 §6.1 basic named colors (+ a few common extended

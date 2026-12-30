@@ -32,7 +32,7 @@ internal object AnchorValueParsing {
                     val percent = s.removeSuffix("%").toDoubleOrNull() ?: return null
                     AnchorValue.Percentage(IRPercentage(percent))
                 } else {
-                    val length = LengthParser.parse(s) ?: return null
+                    val length = LengthParser.parse(s, percentInMath = true) ?: return null
                     AnchorValue.Length(length)
                 }
             }

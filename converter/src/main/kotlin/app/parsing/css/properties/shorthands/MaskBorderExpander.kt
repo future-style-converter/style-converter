@@ -5,6 +5,7 @@ package app.parsing.css.properties.shorthands
 //   — its 1 call site now calls the shared utility instead.
 // One tokenizer rule, one body: a per-expander copy is exactly how the
 // wave-47 border-shorthand defect (fix one, miss six) became possible.
+import app.parsing.css.properties.primitiveParsers.splitAtSlashes
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 
 /**
@@ -32,7 +33,7 @@ object MaskBorderExpander : ShorthandExpander {
         val result = mutableMapOf<String, String>()
 
         // Normalize spaces around slashes: "30 / 10px" -> "30/10px"
-        val normalized = trimmed.replace(Regex("\\s*/\\s*"), "/")
+        val normalized = trimmed.splitAtSlashes().joinToString("/")
         val tokens = TokenizationUtils.tokenizeBySpace(normalized)
         var i = 0
 
@@ -61,9 +62,9 @@ object MaskBorderExpander : ShorthandExpander {
                     result["mask-border-mode"] = token
                     i++
                 }
-                token.contains("/") -> {
+                token.splitAtSlashes().size > 1 -> {
                     // slice / width / outset syntax
-                    val slashParts = token.split("/").map { it.trim() }.filter { it.isNotEmpty() }
+                    val slashParts = token.splitAtSlashes().filter { it.isNotEmpty() }
                     if (slashParts.isNotEmpty()) result["mask-border-slice"] = slashParts[0]
                     if (slashParts.size > 1) result["mask-border-width"] = slashParts[1]
                     if (slashParts.size > 2) result["mask-border-outset"] = slashParts[2]

@@ -4,6 +4,8 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.typography.TextIndentProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 /**
@@ -19,16 +21,16 @@ object TextIndentPropertyParser : PropertyParser {
         val trimmed = value.trim()
 
         // Split by whitespace to handle potential modifiers (hanging, each-line)
-        val parts = trimmed.split(Regex("\\s+"))
+        val parts = trimmed.splitAtBlanks()
         if (parts.isEmpty()) return null
 
         // The first part should be the length/percentage
-        val firstPart = parts[0].lowercase()
+        val firstPart = parts[0].lowercaseKeepingMath()
 
         // Try parsing as percentage first
         val indent = PercentageParser.parse(firstPart)?.let {
             TextIndentProperty.TextIndent.PercentageValue(it)
-        } ?: LengthParser.parse(firstPart)?.let {
+        } ?: LengthParser.parse(firstPart, percentInMath = true)?.let {
             TextIndentProperty.TextIndent.LengthValue(it)
         } ?: return null
 

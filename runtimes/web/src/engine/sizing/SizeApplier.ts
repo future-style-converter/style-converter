@@ -64,11 +64,11 @@ export function applySize(cfg: SizeConfig): SizeStyles {
   // AspectRatio — "auto" round-trips; a concrete ratio emits as a single
   // number (CSS accepts `aspect-ratio: 1.7777...`).
   if (cfg.aspectRatio) {
-    out.aspectRatio = cfg.aspectRatio.isAuto
+    out.aspectRatio = cfg.aspectRatio.text ?? (cfg.aspectRatio.isAuto
       ? 'auto'                                                    // keyword round-trip
       // `auto <ratio>` keeps the keyword so a replaced element's natural
       // ratio still wins (css-sizing-4 §5.1); plain ratios stay a number.
-      : `${cfg.aspectRatio.autoFallback ? 'auto ' : ''}${cfg.aspectRatio.ratio}`;
+      : `${cfg.aspectRatio.autoFallback ? 'auto ' : ''}${cfg.aspectRatio.ratio}`);
   }
 
   return out;

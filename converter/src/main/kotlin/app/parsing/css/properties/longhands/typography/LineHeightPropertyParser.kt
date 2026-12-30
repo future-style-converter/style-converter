@@ -5,13 +5,14 @@ import app.irmodels.properties.typography.LineHeight
 import app.irmodels.properties.typography.LineHeightProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 object LineHeightPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle 'normal' keyword
         if (lower == "normal") {
@@ -35,7 +36,7 @@ object LineHeightPropertyParser : PropertyParser {
         }
 
         // Try length/percentage
-        val length = LengthParser.parse(lower)
+        val length = LengthParser.parse(lower, percentInMath = true)
         if (length != null) {
             val lineHeight = if (length.unit == IRLength.LengthUnit.PERCENT) {
                 LineHeight.fromPercentage(IRPercentage(length.value))

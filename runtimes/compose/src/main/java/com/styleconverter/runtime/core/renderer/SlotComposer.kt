@@ -34,13 +34,28 @@ object SlotComposer {
      * @return the root components, with `children` populated from slot
      *   refs (v2) or passed through untouched (v1 nested / Mode B flat).
      */
-    fun compose(document: IRDocument): List<IRComponent> =
+    fun compose(document: IRDocument): List<IRComponent> = compose(document, isPage = null)
+
+    /** @param isPage the tree is drawn as a page (StylePageRules), for the units that count from a font; null when not known. */
+    internal fun compose(document: IRDocument, isPage: Boolean?): List<IRComponent> {
+        val host = FontUnits.Host(isPage, document.fontFaces.orEmpty().map { it.family.lowercase() }.toSet())
+        return composed(document) { ComputedLengths.resolved(it, host) }
+    }
+
+    private fun composed(document: IRDocument, lengths: (IRComponent) -> IRComponent): List<IRComponent> =
         // A positioned or sized generated box is an ordinary child from here on.
         // The body is a root of its own beside the others; they inherit from it.
         // Wave 60 (S2): pseudo-elements without `content` have no box.
         composeSlots(document)
             // Wave 60, round 6: `all: unset` takes the tag's own style away, and a hidden box keeps its visible children.
             .map(com.styleconverter.runtime.global.UnsetElement::applied)
+            // Wave 61: em, rem and calc() get their pixels before the rewrites below read a length,
+            // and once more behind them (ComputedLengths) for the boxes they made.
+            .map(lengths)
+            // `inherit` of a size takes the parent's, which has its pixels now.
+            .map(InheritedSizes::applied)
+            .map(com.styleconverter.runtime.table.TableBorderBox::applied)
+            .map(com.styleconverter.runtime.table.TablePartLimits::applied)
             .map(com.styleconverter.runtime.visibility.HiddenAround::applied)
             .map(com.styleconverter.runtime.borders.image.BorderImageInstead::applied)
             .map(com.styleconverter.runtime.layout.position.InlineSides::applied)
@@ -64,7 +79,7 @@ object SlotComposer {
             // Wave 60: em and rem lengths get their pixels before anything reads them.
             // Wave 60, round 3: before that the side margins of HTML's sheet, after it the sizes beside table cells.
             .map(com.styleconverter.runtime.spacing.SheetSideMargins::applied)
-            .map(ComputedLengths::resolved)
+            .map(lengths)
             .map(com.styleconverter.runtime.spacing.UAItemMargins::applied)
             .map(com.styleconverter.runtime.table.MiddleCell::applied)
             .map(com.styleconverter.runtime.table.PageTableSizes::applied)

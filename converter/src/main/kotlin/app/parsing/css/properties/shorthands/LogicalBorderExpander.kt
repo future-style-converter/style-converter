@@ -51,7 +51,7 @@ object BorderBlockStartExpander : ShorthandExpander {
 
     private fun isWidth(value: String): Boolean {
         return value in setOf("thin", "medium", "thick") ||
-               value.matches(Regex("-?[\\d.]+[a-z]*"))
+               value.matches(Regex("-?[\\d.]+[a-z]*")) || isLengthOrMath(value)
     }
 
 }
@@ -96,7 +96,7 @@ object BorderBlockEndExpander : ShorthandExpander {
 
     private fun isWidth(value: String): Boolean {
         return value in setOf("thin", "medium", "thick") ||
-               value.matches(Regex("-?[\\d.]+[a-z]*"))
+               value.matches(Regex("-?[\\d.]+[a-z]*")) || isLengthOrMath(value)
     }
 
 }
@@ -141,7 +141,7 @@ object BorderInlineStartExpander : ShorthandExpander {
 
     private fun isWidth(value: String): Boolean {
         return value in setOf("thin", "medium", "thick") ||
-               value.matches(Regex("-?[\\d.]+[a-z]*"))
+               value.matches(Regex("-?[\\d.]+[a-z]*")) || isLengthOrMath(value)
     }
 
 }
@@ -186,7 +186,7 @@ object BorderInlineEndExpander : ShorthandExpander {
 
     private fun isWidth(value: String): Boolean {
         return value in setOf("thin", "medium", "thick") ||
-               value.matches(Regex("-?[\\d.]+[a-z]*"))
+               value.matches(Regex("-?[\\d.]+[a-z]*")) || isLengthOrMath(value)
     }
 
 }

@@ -162,6 +162,8 @@ struct BackgroundImageStop: Equatable {
     // before this lane — which erased the period of every
     // `repeating-*-gradient(…, <color> <length>)`.
     var positionPx: Double? = nil
+    // Wave 61: `calc(100% - 32px)`, read where the line is known, before the two above.
+    var positionText: String? = nil
     // Wave 46 (lane Y2): the gradient's <color-interpolation-method>.
     // A GRADIENT-level attribute carried on every stop because the
     // layer enum's case arity is destructured outside this tree

@@ -4,13 +4,16 @@ import app.irmodels.IRProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.irmodels.properties.effects.*
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
 
 /**
  * Parser for `clip` property (legacy).
  */
 object ClipPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
         if (trimmed == "auto") {
             return ClipProperty(ClipValue.Auto)
         }
@@ -62,14 +65,14 @@ object ClipPropertyParser : PropertyParser {
      * violation so the caller drops the declaration.
      */
     private fun splitRectArgs(params: String): List<String>? {
-        val parts = if (params.contains(',')) {
-            val byComma = params.split(",").map { it.trim() }
+        val parts = if (params.splitAtCommas().size > 1) {
+            val byComma = params.splitAtCommas()
             // A part holding two whitespace-separated tokens is the mixed
             // spelling — reject rather than silently pick one.
-            if (byComma.any { it.isEmpty() || it.contains(Regex("""\s""")) }) return null
+            if (byComma.any { it.isEmpty() || it.splitAtBlanks().size > 1 }) return null
             byComma
         } else {
-            params.split(Regex("""\s+""")).filter { it.isNotEmpty() }
+            params.splitAtBlanks().filter { it.isNotEmpty() }
         }
         return if (parts.size == 4) parts else null
     }

@@ -13,6 +13,20 @@ import CoreGraphics
 enum GridRepeatCount {
 
     static func writeOut(_ layout: inout LayoutAggregate?, contentWidth: CGFloat?, gap: CGFloat, items: Int) {
+        // Wave 61: the shares get their points first, one that repeats as its least width.
+        if let contentWidth, let written = layout?.gridTemplateColumns?.tracks {
+            layout?.gridTemplateColumns = GridTrackList(tracks: written.map { track in
+                var known = track
+                known.kind = track.kind.resolved(in: contentWidth)
+                guard track.repeats else { return known }
+                switch known.kind {
+                case .fixed(let px): known.kind = .adaptive(min: px, max: px)
+                case .minmax(let low, let high): known.kind = .adaptive(min: low, max: high)
+                default: break
+                }
+                return known
+            })
+        }
         guard let contentWidth, let tracks = layout?.gridTemplateColumns?.tracks, tracks.count == 1,
               case .adaptive(let low?, let high) = tracks[0].kind, low > 0 else { return }
         var count = max(1, Int(((contentWidth + gap) / (low + gap)).rounded(.down)))

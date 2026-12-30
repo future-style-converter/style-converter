@@ -2,6 +2,7 @@
 // both Filter and BackdropFilter (identical grammar per Filter Effects §18.1).
 
 import { extractLength, toCssLength } from '../../core/types/LengthValue';          // length parser
+import { rawMath } from '../../core/types/RawMath';
 import { extractAngle } from '../../core/types/AngleValue';                         // angle parser
 import { extractColor } from '../../core/types/ColorValue';                          // color parser
 import { colorToCss } from '../../color/DynamicColorCss';                            // CSS color emitter
@@ -59,6 +60,8 @@ export function filterValueToCss(data: unknown): string | undefined {
   }
   if (typeof data === 'object') {                                                    // {url:'#id'} form
     const o = data as Record<string, unknown>;
+    const text = rawMath(o);                                                         // blur(calc(1em + 2px)) as written
+    if (text !== undefined) return text;
     if (typeof o.url === 'string') return `url("${o.url}")`;                         // SVG filter reference
   }
   return undefined;

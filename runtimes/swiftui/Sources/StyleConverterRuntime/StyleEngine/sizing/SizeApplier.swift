@@ -161,6 +161,13 @@ enum SizeApplierMath {
         if let mn = minW, let mx = maxW, mx < mn { maxW = mn }
         if let mn = minH, let mx = maxH, mx < mn { maxH = mn }
 
+        // Wave 61: a limit of a content box is a limit of its content (css-sizing-3 §3.3); the frames below hold the
+        // padding and the border too. The limits above stay as declared, for the declared size.
+        let isContentBox = c.boxSizing == .contentBox
+        let bandW = isContentBox ? contentBoxInflateH : 0, bandH = isContentBox ? contentBoxInflateV : 0
+        let frameMinW = minW.map { $0 + bandW }, frameMaxW = maxW.map { $0 + bandW }
+        let frameMinH = minH.map { $0 + bandH }, frameMaxH = maxH.map { $0 + bandH }
+
         // Start unmodified and layer modifiers in CSS order: first the
         // min/max clamps (only attach if present), then exact width/height,
         // then aspect-ratio. `.frame(alignment:.topLeading)` matches the
@@ -170,8 +177,8 @@ enum SizeApplierMath {
         // Min/max clamp. Skip attaching if everything is nil so we don't
         // produce `.frame()` with all-nil parameters.
         if minW != nil || maxW != nil || minH != nil || maxH != nil {
-            out = AnyView(out.frame(minWidth: minW, maxWidth: maxW,
-                                    minHeight: minH, maxHeight: maxH,
+            out = AnyView(out.frame(minWidth: frameMinW, maxWidth: frameMaxW,
+                                    minHeight: frameMinH, maxHeight: frameMaxH,
                                     alignment: Alignment(horizontal: c.lineAlign ?? .leading, vertical: .top)))
         }
 
@@ -225,10 +232,7 @@ enum SizeApplierMath {
         // both of those operate in content-box coordinates per spec;
         // only the final frame conversion changes coordinate systems.
         // Nil axes (auto / intrinsic) stay nil — content-box only
-        // reinterprets DEFINITE sizes. min/max-only axes keep border-box
-        // clamps for now: no fixture exercises content-box min/max, and
-        // inflating the clamp without an explicit size would desync the
-        // fixedSize lane below (TODO, tracked by the BX lane notes).
+        // reinterprets DEFINITE sizes; the limits got their bands above.
         effW = inflatedAxis(effW, boxSizing: c.boxSizing, by: contentBoxInflateH)
         effH = inflatedAxis(effH, boxSizing: c.boxSizing, by: contentBoxInflateV)
 
@@ -251,7 +255,7 @@ enum SizeApplierMath {
         }
         // Wave 60: as high as its row, or as its content when the row only asks (FillsLine).
         if c.fillsLine, effH == nil, calcMinH == nil {
-            out = AnyView(out.frame(minHeight: minH, maxHeight: maxH ?? .infinity, alignment: .topLeading))
+            out = AnyView(out.frame(minHeight: frameMinH, maxHeight: frameMaxH ?? .infinity, alignment: .topLeading))
         }
 
         // ── fixedSize (outermost sizing modifier) ────────────────────────
@@ -289,7 +293,7 @@ enum SizeApplierMath {
         let fixH = (SizeApplierResolve.wantsIntrinsic(c.width) && !widthIsMin && !clampFitContent)
             || (c.width == nil && (minW != nil || maxW != nil))
         let fixV = SizeApplierResolve.wantsIntrinsic(c.height)
-            || (c.height == nil && (minH != nil || maxH != nil) && !(c.fillsLine && maxH == nil))
+            || (c.height == nil && (minH != nil || maxH != nil) && !c.fillsLine)
         if fixH || fixV {
             out = AnyView(out.fixedSize(horizontal: fixH, vertical: fixV))
         }

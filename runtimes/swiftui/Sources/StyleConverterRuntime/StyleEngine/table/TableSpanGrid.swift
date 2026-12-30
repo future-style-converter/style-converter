@@ -126,13 +126,20 @@ enum TableSpanGrid {
     }
 
     /// The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number.
+    /// Wave 61: `calc(100% - 20px)` hangs on the same width.
     static func isPercentage(_ p: IRProperty) -> Bool {
-        if p.data["type"]?.stringValue == "percentage" { return true }
+        if p.data["type"]?.stringValue == "percentage" || shareText(p) != nil { return true }
         guard p.type == "InlineSize" || p.type == "BlockSize" else { return false }
         switch p.data {
         case .int, .double: return true
         default: return false
         }
+    }
+
+    /// The text of an expression with a share in it, when it can be read once the width around the table is known.
+    static func shareText(_ p: IRProperty) -> String? {
+        guard let text = p.data["expr"]?.stringValue, text.contains("%"), LengthShare.px(text, of: 100) != nil else { return nil }
+        return text
     }
 
     /// The slot table of any horizontal table whose rows, groups and columns

@@ -11,6 +11,7 @@
 //  declared width of the table or of a cell.
 //
 
+import CoreGraphics
 import Foundation
 
 enum TableColumnPlan {
@@ -21,25 +22,31 @@ enum TableColumnPlan {
     static func of(_ table: IRComponent, properties: [IRProperty], style: ComponentStyle, spacing: Double,
                    text: @escaping TableCellExtents.Text) -> Plan? {
         guard let grid = TableSpanGrid.of(table) else { return nil }
-        return solved(grid, properties, style, spacing, text) ?? (grid, nil)
+        return solved(grid, properties, table.meta?.sourceTag, style, spacing, text) ?? (grid, nil)
     }
 
     /// The grid with a width on every cell, or nil: the table fits, or a cell cannot be measured
     /// (only with a span or resolved borders, TableSharedColumns; the widest cells then make the columns).
-    private static func solved(_ grid: TableSpanGrid.Grid, _ properties: [IRProperty], _ style: ComponentStyle,
+    private static func solved(_ grid: TableSpanGrid.Grid, _ properties: [IRProperty], _ tag: String?, _ style: ComponentStyle,
                                _ spacing: Double, _ text: @escaping TableCellExtents.Text) -> Plan? {
         guard let cells = TableCellExtents(text: text).cells(grid, properties: properties) else { return nil }
         let gaps = spacing * Double(grid.cols + 1)
         let block = Double(style.spacing.context.containingBlockWidth)
         let bands = grid.resolved ? 0 : ownBands(style)
-        let room = block - margins(properties) - bands - gaps
-        let declared = tableWidth(grid, properties, block: block, bands: bands).map { $0 - gaps }
-        if TableTrackSizes.isFixed(properties), let declared {
+        let inner = TableBorderBox.holdsEdges(properties, tag: tag) ? bands : 0
+        let outer = gaps + inner
+        let limits = OwnLimits(least: size(properties, ["MinWidth", "MinInlineSize"], block).map { $0 - outer },
+                               most: size(properties, ["MaxWidth", "MaxInlineSize"], block).map { $0 - outer })
+        let room = min(block - margins(properties) - bands - gaps, limits.most ?? .infinity)
+        let own = tableWidth(grid, properties, block: block, inner: inner).map { limits.used($0 - gaps) }
+        if TableTrackSizes.isFixed(properties), let declared = own {
             let widths = TableTrackSizes.fixedWidths(grid, cells: cells, width: declared, spacing: spacing)
             return (grid.with(widths: widths, wants: cells, spacing: spacing), widths)
         }
         let columns = TableTrackSizes.widened(TableFittedColumns.columns(grid, cells: cells, spacing: spacing), by: grid.bands)
         let asked = columns.reduce(0) { $0 + max($1.least, $1.line) }
+        // css-tables-3 §3.9.1: the columns share the used width, the limits of the table applied.
+        let declared = own ?? limits.least.flatMap { min(asked, room) < $0 ? $0 : nil }
         guard asked > room || declared != nil || columns.contains(where: { $0.percent != nil })
                 || grid.bands.columns.contains(where: { band in band.box.properties.contains { $0.type == "Width" } })
                 || grid.cells.contains(where: { bounds($0.component) })
@@ -64,15 +71,35 @@ enum TableColumnPlan {
         cell.properties.contains { ["MinWidth", "MaxWidth"].contains($0.type) && ValueExtractors.extractPx($0.data) != nil }
     }
 
-    /// The declared width of the table's content box; a `<table>` counts its border and padding in.
-    private static func tableWidth(_ grid: TableSpanGrid.Grid, _ properties: [IRProperty], block: Double, bands: Double) -> Double? {
-        let data = properties.last { $0.type == "Width" || $0.type == "InlineSize" }?.data
-        let inner = ValueExtractors.normalize(ValueExtractors.extractKeyword(
-            properties.last { $0.type == "BoxSizing" }?.data)) == "CONTENT_BOX" ? 0 : bands
+    /// The least and the largest width of the columns together.
+    private struct OwnLimits {
+        let least: Double?, most: Double?
+        func used(_ width: Double) -> Double { max(min(width, most ?? .infinity), least ?? 0) }
+    }
+
+    /// The last of `types` in px, a percentage of `block` too; nil for a keyword.
+    private static func size(_ properties: [IRProperty], _ types: Set<String>, _ block: Double) -> Double? {
+        guard let p = properties.last(where: { types.contains($0.type) }) else { return nil }
+        if let px = ValueExtractors.extractPx(p.data) { return Double(px) }
+        if let text = TableSpanGrid.shareText(p) { return share(text, block) }
+        guard TableSpanGrid.isPercentage(p), let share = p.data["value"]?.doubleValue ?? p.data.doubleValue else { return nil }
+        return block * share / 100
+    }
+
+    /// Pixels of `calc(100% - 20px)`; below 0 they are 0 (css-values-4 §10.12).
+    private static func share(_ text: String, _ block: Double) -> Double? {
+        LengthShare.px(text, of: CGFloat(block)).map { max(0, Double($0)) }
+    }
+
+    /// The declared width of the table's content box; `inner` are the edges the declaration holds.
+    private static func tableWidth(_ grid: TableSpanGrid.Grid, _ properties: [IRProperty], block: Double, inner: Double) -> Double? {
+        let width = properties.last { $0.type == "Width" || $0.type == "InlineSize" }
+        let data = width?.data
         if let px = grid.tableWidth { return px - inner }
         if data?["type"]?.stringValue == "percentage", let percent = data?["value"]?.doubleValue {
             return block * percent / 100 - inner
         }
+        if let text = width.flatMap(TableSpanGrid.shareText) { return share(text, block).map { $0 - inner } }
         // The wire writes `inline-size: 100%` as a bare number.
         if grid.fills, let percent = data?.doubleValue { return block * percent / 100 - inner }
         return nil

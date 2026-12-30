@@ -3,6 +3,7 @@ package com.styleconverter.runtime.color
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.core.variables.SideShare
 
 /**
  * Configuration for color-related styling properties.
@@ -390,6 +391,8 @@ data class ColorStop(
     val position: Float,
     val declaredPosition: Float? = position,
     val positionPx: Float? = null,
+    /** `calc(100% - 32px)`: read where the line is known, before [declaredPosition] and [positionPx]. */
+    val positionText: String? = null,
     val typed: TypedStopColor? = null
 )
 
@@ -406,9 +409,21 @@ data class BackgroundPositionConfig(
     /** Horizontal offset in Dp (added to percentage position) */
     val xOffset: Dp = 0.dp,
     /** Vertical offset in Dp (added to percentage position) */
-    val yOffset: Dp = 0.dp
+    val yOffset: Dp = 0.dp,
+    /** An axis with a share beside a length (PositionText), read by the painter in place of the four above. */
+    val xText: String? = null,
+    val yText: String? = null,
 ) {
-    val hasPosition: Boolean get() = x != 0f || y != 0f || xOffset != 0.dp || yOffset != 0.dp
+    val hasPosition: Boolean get() = x != 0f || y != 0f || xOffset != 0.dp || yOffset != 0.dp || xText != null || yText != null
+
+    /** Where a tile starts on the horizontal axis, for the [free] pixels the box has beyond the tile. */
+    fun anchorX(free: Float, density: Float): Float = anchor(x, xOffset, xText, free, density)
+
+    /** As [anchorX], downwards. */
+    fun anchorY(free: Float, density: Float): Float = anchor(y, yOffset, yText, free, density)
+
+    private fun anchor(at: Float, offset: Dp, text: String?, free: Float, density: Float): Float =
+        text?.let { SideShare(0f, it).px(free, density) } ?: (free * at + offset.value * density)
 
     companion object {
         val CENTER = BackgroundPositionConfig(0.5f, 0.5f)
@@ -451,8 +466,20 @@ sealed interface BackgroundSizeConfig {
         val width: Dp? = null,
         val height: Dp? = null,
         val widthPercent: Float? = null,
-        val heightPercent: Float? = null
-    ) : BackgroundSizeConfig
+        val heightPercent: Float? = null,
+        /** `calc(50% - 4px)`, `min(3em, 50%)`: read with the box, in place of the two of its axis. */
+        val widthText: String? = null,
+        val heightText: String? = null,
+    ) : BackgroundSizeConfig {
+        /** Pixels of the width in a positioning area [side] wide; null is `auto`. */
+        fun widthPx(side: Float, density: Float): Float? = px(width, widthPercent, widthText, side, density)
+
+        /** Pixels of the height in a positioning area [side] high; null is `auto`. */
+        fun heightPx(side: Float, density: Float): Float? = px(height, heightPercent, heightText, side, density)
+
+        private fun px(length: Dp?, share: Float?, text: String?, side: Float, density: Float): Float? =
+            text?.let { SideShare(0f, it).size(side, density) } ?: length?.let { it.value * density } ?: share?.let { side * it }
+    }
 }
 
 /**

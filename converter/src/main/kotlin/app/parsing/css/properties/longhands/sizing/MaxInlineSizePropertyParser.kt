@@ -4,13 +4,15 @@ import app.irmodels.*
 import app.irmodels.properties.sizing.MaxInlineSizeProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 object MaxInlineSizePropertyParser : PropertyParser {
-    override fun parse(value: String): IRProperty {
+    override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(lower)) {
@@ -19,6 +21,7 @@ object MaxInlineSizePropertyParser : PropertyParser {
 
         // Handle var(), env(), calc() expressions
         if (ExpressionDetector.containsExpression(lower)) {
+            if (!MathFunctionType.fitsLength(trimmed)) return null
             return MaxInlineSizeProperty(SizeValue.Expression(trimmed))
         }
 
@@ -29,7 +32,7 @@ object MaxInlineSizePropertyParser : PropertyParser {
             "max-content" -> SizeValue.MaxContent
             "fit-content" -> SizeValue.FitContent(null)
             else -> {
-                val length = LengthParser.parse(lower)
+                val length = LengthParser.parse(lower, percentInMath = true)
                 if (length == null) {
                     return MaxInlineSizeProperty(SizeValue.Expression(trimmed))
                 }

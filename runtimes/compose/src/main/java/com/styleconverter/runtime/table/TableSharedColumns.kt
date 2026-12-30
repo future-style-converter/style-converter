@@ -17,13 +17,13 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 object TableSharedColumns {
 
     /**
-     * Do the columns of [grid] come from the texts in its cells? Not under `table-layout: fixed`, and a
-     * declared height is shared among the rows, which the tracks do not do (FixedTableTracks has both).
+     * Do the columns of [grid] come from the texts in its cells? Not under `table-layout: fixed`, and not with
+     * a height the tracks cannot share among the rows (TableOwnLimits.rows takes one in px).
      * A fixed table with a share of its container's width is placed here too: only the layout knows
      * that width, and gives the first row's columns to all rows (TableFixedColumns).
      */
     fun fromText(table: IRComponent, grid: TableSpanGrid.Grid): Boolean =
-        table.properties.none { it.type in HEIGHTS || it.type == "TableLayout" && isFixed(it) && !TableFixedColumns.holds(table) } &&
+        table.properties.none { isUnknownHeight(it) || it.type == "TableLayout" && isFixed(it) && !TableFixedColumns.holds(table) } &&
             // Words in a cell with a height of its own stand by its `vertical-align`, which only the tracks do (§17.5.3).
             grid.cells.any { (!it.fixedWidth || it.leastHeight > 0) && (holdsText(it.component) || ShrinkingPictures.widest(it.component) != null) } &&
             // A percentage height counts from the row's, which the tracks do not hand down.
@@ -35,7 +35,10 @@ object TableSharedColumns {
     private fun hasPercentHeight(c: IRComponent): Boolean =
         c.properties.any { it.type in HEIGHTS && TableSpanGrid.percentage(it) != null } || c.children.orEmpty().any(::hasPercentHeight)
 
+    private fun isUnknownHeight(p: IRProperty): Boolean = p.type in HEIGHTS && !(p.type in SHARED && ValueExtractors.extractDp(p.data) != null)
+
     private fun isFixed(p: IRProperty): Boolean = ValueExtractors.extractKeyword(p.data)?.uppercase() == "FIXED"
 
     private val HEIGHTS = setOf("Height", "BlockSize", "MinHeight", "MaxHeight")
+    private val SHARED = setOf("Height", "MinHeight")
 }

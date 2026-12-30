@@ -672,17 +672,37 @@ class InlineRunFoldTest {
     }
 
     @Test
-    fun `styled ring - a small-caps host refuses spans (case rewrite breaks alignment)`() {
-        val outcome = InlineRunFold.fold(
+    fun `styled ring - a small-caps host takes a coloured member and one of another size`() {
+        fun fold(type: String, data: String, caps: String) = InlineRunFold.fold(
             entries = entries("x "),
-            children = listOf(member("span", "y", listOf(
-                IRProperty("Color", kotlinx.serialization.json.Json.parseToJsonElement(
-                    """{"srgb":{"r":1,"g":0,"b":0}}"""))
-            ))),
-            hostProperties = listOf(IRProperty("FontVariantCaps", JsonPrimitive("SMALL_CAPS"))),
+            children = listOf(member("span", "y", listOf(IRProperty(type, kotlinx.serialization.json.Json.parseToJsonElement(data))))),
+            hostProperties = listOf(IRProperty("FontVariantCaps", JsonPrimitive(caps))),
             hostEffectiveLang = null,
         )
-        assertEquals("styled-host-font-variant", (outcome as InlineRunFold.Outcome.Bailed).reason)
+        assertEquals(1, (fold("Color", """{"srgb":{"r":1,"g":0,"b":0}}""", "SMALL_CAPS") as InlineRunFold.Outcome.Folded).spans.size)
+        // Wave 61: the capitals of the line and of the member are written here, 0.7 of the size each has.
+        val sized = fold("FontSize", """{"px":10}""", "SMALL_CAPS") as InlineRunFold.Outcome.Folded
+        assertEquals("X Y", sized.text)
+        assertEquals(listOf(0.7f to null, null to 7f), sized.spans.filter { sized.text[it.start] != ' ' }.map { it.style.fontSizeEm to it.style.fontSizePx })
+        assertTrue(sized.properties.none { it.type == "FontVariantCaps" })
+        assertTrue(fold("FontSize", """{"px":10}""", "NORMAL") is InlineRunFold.Outcome.Folded)
+    }
+
+    /** Wave 61: `font-variant-caps: normal` in a line of small capitals (css-fonts-4 §6.6). */
+    @Test
+    fun `styled ring - a member without the small capitals of its line`() {
+        fun small(vararg host: IRProperty) = InlineRunFold.fold(
+            entries = listOf(InlineRunPlan.Entry.Text("Ab "), InlineRunPlan.Entry.Child(0), InlineRunPlan.Entry.Text(" Ef")),
+            children = listOf(member("span", "Cd", listOf(IRProperty("FontVariantCaps", JsonPrimitive("NORMAL"))))),
+            hostProperties = listOf(IRProperty("FontVariantCaps", JsonPrimitive("SMALL_CAPS"))) + host, hostEffectiveLang = null)
+        val line = small() as InlineRunFold.Outcome.Folded
+        assertEquals("AB Cd EF", line.text)
+        assertEquals(listOf("B", "F"), line.spans.filter { it.style.fontSizeEm == 0.7f }.map { line.text.substring(it.start, it.end) })
+        assertTrue(line.properties.none { it.type == "FontVariantCaps" })
+        // `uppercase` leaves nothing small in the line; the member has its own letters.
+        val upper = small(IRProperty("TextTransform", JsonPrimitive("UPPERCASE"))) as InlineRunFold.Outcome.Folded
+        assertTrue(upper.spans.none { it.style.fontSizeEm != null })
+        assertTrue(small(IRProperty("FontSynthesisSmallCaps", JsonPrimitive("NONE"))) is InlineRunFold.Outcome.Bailed)
     }
 
     @Test

@@ -18,7 +18,7 @@ class PageGridsTest {
 
     /** `36% 1fr`, `max-content 1fr` and `repeat(2, minmax(0, 1fr))` all came out as one column. */
     @Test fun trackForms() {
-        assertEquals(Bound.Share(0.36f), tracks("""[36, {"fr": 1}]""").list[0].min)
+        assertEquals(Bound.Share(com.styleconverter.runtime.core.variables.SideShare(0.36f)), tracks("""[36, {"fr": 1}]""").list[0].min)
         assertEquals(listOf(0f, 1f), tracks("""["max-content", {"fr": 1}]""").list.map { it.fr })
         assertEquals(2, tracks("""[{"repeat": 2, "tracks": [{"min": {"px": 0}, "max": {"fr": 1}}]}]""").list.size)
     }

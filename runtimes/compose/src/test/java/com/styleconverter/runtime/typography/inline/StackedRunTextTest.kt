@@ -88,16 +88,34 @@ class StackedRunTextTest {
         assertEquals("b", after("span", IRProperty("Position", JsonPrimitive("ABSOLUTE"))))
     }
 
-    /** The stacked loop asks for it (source pin: composing needs a device). */
+    /** The stacked loop asks for both (source pin: composing needs a device). */
     @Test
-    fun `the stacked entry loop trims`() {
+    fun `the stacked entry loop trims and hangs its first line only`() {
         val anchor = "runtimes/compose/src/main/java/com/styleconverter/runtime/" +
             "core/renderer/ComponentRenderer.kt"
         var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
         while (dir != null && !File(dir, anchor).exists()) dir = dir.parentFile
         val source = File(requireNotNull(dir), anchor).readText()
-        val loop = source.substringAfter("is InlineRunPlan.Entry.Text -> PlaceholderContent(")
-        assertTrue(loop.substringBefore("is InlineRunPlan.Entry.Child")
-            .contains(".StackedRunText.painted(entry.text, position, inlineRunPlan.entries,"))
+        val loop = source.substringAfter("is InlineRunPlan.Entry.Text -> PlaceholderContent(").substringBefore("is InlineRunPlan.Entry.Child")
+        assertTrue(loop.contains(".StackedRunText.painted(entry.text, position, inlineRunPlan.entries,"))
+        // Wave 61: the properties of the entry, not those of the host.
+        assertTrue(loop.replace(Regex("\\s+"), "").contains(
+            "StackedRunText.withIndent(position,inlineRunPlan.entries,component.children,component.properties)"))
+    }
+
+    /** Wave 61: only the first line of a block hangs out, not the text behind a `<br>` (css-text-3 §8.1). */
+    @Test
+    fun `the line behind a br does not hang`() {
+        val host = roots(skipSpaces)[0]
+        val plan = InlineRunPlan.resolve(host.runs, host.children)!!.entries
+        fun indents(px: Int): List<Boolean> {
+            val declared = host.properties + IRProperty("TextIndent", kotlinx.serialization.json.JsonObject(mapOf("px" to JsonPrimitive(px))))
+            return listOf(0, 2).map { at ->
+                StackedRunText.withIndent(at, plan, host.children!!, declared).any { it.type == "TextIndent" }
+            }
+        }
+        assertEquals(listOf(true, false), indents(-24))
+        // A positive one stays as it was.
+        assertEquals(listOf(true, true), indents(24))
     }
 }

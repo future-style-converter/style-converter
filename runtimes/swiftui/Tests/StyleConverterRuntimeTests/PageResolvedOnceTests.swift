@@ -9,10 +9,11 @@ import XCTest
 
 final class PageResolvedOnceTests: XCTestCase {
 
-    private func key(_ box: IRComponent, width: CGFloat?, inherited: [IRProperty] = [],
+    private func key(_ box: IRComponent, width: CGFloat?, height: CGFloat? = nil, inherited: [IRProperty] = [],
                      dark: Bool = false, tag: String? = nil) -> ResolvedOnce.Key {
         ResolvedOnce.Key(id: box.id, properties: box.properties, children: box.children?.count ?? 0, inherited: inherited,
-                         variables: box.variables, inheritedVariables: .empty, containingWidth: width, viewport: nil,
+                         variables: box.variables, inheritedVariables: .empty, containingWidth: width,
+                         containingHeight: height, viewport: nil,
                          insideList: false, dark: dark, tag: tag)
     }
 
@@ -31,6 +32,9 @@ final class PageResolvedOnceTests: XCTestCase {
         _ = read(key(grid, width: 300, dark: true))
         _ = read(key(grid, width: 300, dark: true, tag: "h1"))
         XCTAssertEqual(runs, 5)
+        // Wave 61: and another height around it (`height: calc(100% - 40px)`).
+        _ = read(key(grid, width: 300, height: 50, dark: true, tag: "h1"))
+        XCTAssertEqual(runs, 6)
     }
 
     /// The parent's `light-dark()` reaches the text of its child and its own ground, after the scheme changed too.

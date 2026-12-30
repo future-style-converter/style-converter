@@ -119,8 +119,8 @@ machine-checked, not folklore:
   (`schema/spec/05-versioning.md`: v2 is the frozen current wire, v1
   deprecated; unknown property types are tolerated, unknown envelope keys
   are an error).
-- `schema/conformance/fixtures/` — 50 hand-authored golden IR documents
-  (12 v1 + 38 v2 under `fixtures/v2/`), decoded by conformance tests on
+- `schema/conformance/fixtures/` — 52 hand-authored golden IR documents
+  (12 v1 + 40 v2 under `fixtures/v2/`), decoded by conformance tests on
   **all four codebases** (converter, web, compose, swiftui).
 
 ```bash
@@ -287,15 +287,15 @@ Gradle commands need JDK 21):
 
 | suite | command | tests |
 |---|---|---:|
-| converter (Kotlin) | `./gradlew :converter:test` | 691 |
-| web runtime (vitest) | `npm -w runtimes/web run test` | 1567 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5124 |
+| converter (Kotlin) | `./gradlew :converter:test` | 712 |
+| web runtime (vitest) | `npm -w runtimes/web run test` | 1630 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5239 |
 | android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 55 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3574 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3679 |
 | web-harness (vitest) | `npm -w apps/web-harness run test` | 380 |
 | tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3641 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 12 |
-| IR conformance | `node schema/conformance/run.mjs --emit` | 50 goldens (12 v1 + 38 v2) × 4 codebases |
+| IR conformance | `node schema/conformance/run.mjs --emit` | 52 goldens (12 v1 + 40 v2) × 4 codebases |
 
 (`npm test` at the root runs every workspace's vitest suite — the web
 runtime plus the web-harness's own capture-pipeline tests.)

@@ -172,6 +172,8 @@ object ComponentRenderer {
     internal val INHERITED_PROPERTY_TYPES: Set<String> = setOf(
         // The wave-1 text channel (css-fonts-4 / css-text-4 / css-writing-modes).
         "FontFamily", "FontSize", "FontWeight", "FontStyle", "FontStretch",
+        // css-fonts-4 §6.6: small capitals inherit too (wave 61).
+        "FontVariantCaps",
         "LetterSpacing", "LineHeight", "WordSpacing",
         "TextAlign", "TextTransform", "TextIndent",
         "WhiteSpace", "TabSize", "Direction",
@@ -959,6 +961,13 @@ object ComponentRenderer {
         // Wave 58 (L9 U5) — a box that is a list item by its own `display` hangs
         // its outside marker before its border edge (OwnOutsideMarker).
         if (RenderWithOwnOutsideMarker(component, itemModifier)) return
+        // Wave 61: `height: calc(100% - 8px)` in a height that only the layout knows (LineShare).
+        val lineShare = if (LocalWptComposedMode.current && !isOutOfFlowChild(component.properties)) com.styleconverter.runtime.layout.LineShare
+            .of(component, com.styleconverter.runtime.core.variables.LocalContainingBlock.current, isItem = LocalSelfAlignmentHandled.current) else null
+        if (lineShare != null) {
+            RenderComponent(com.styleconverter.runtime.layout.LineShare.filling(component), itemModifier.then(lineShare))
+            return
+        }
         // ── Wave-17 out-of-flow interception (css-position-3 §2.1) ──────
         // Under a CanvasRootHoist.Host (composed WPT capture only), a box
         // the shared hoist decision marks out-of-flow — FIXED always,
@@ -1122,8 +1131,7 @@ object ComponentRenderer {
         // Wave 58 (L11) — what the clamp and lone-inline rewrites below read.
         val lineInherited = LocalInheritedProperties.current
         val lineWidthPx = com.styleconverter.runtime.core.variables.LocalContainingBlock.current.widthPx
-        @Suppress("NAME_SHADOWING")
-        val component = androidx.compose.runtime.remember(
+        val treeBox = androidx.compose.runtime.remember(
             pseudoTextFold, tableRulesActive, tableEm, lineInherited, lineWidthPx) {
             // ── Wave-49 lane A2: the ordinary-element generated-BOX seam ──
             // CSS 2.1 §12.1 / css-pseudo-4 §4.1 ("Generated Content
@@ -1204,8 +1212,8 @@ object ComponentRenderer {
         // Fold ACTIVE media buckets (§4) then ACTIVE selector buckets (§2)
         // over the base list — array order, whole-value replace per property
         // type, last writer wins (§3: state must beat a width-bucket recolor).
-        val hasSelectorBuckets = component.selectors.isNotEmpty()
-        val hasMediaBuckets = component.media.isNotEmpty()
+        val hasSelectorBuckets = treeBox.selectors.isNotEmpty()
+        val hasMediaBuckets = treeBox.media.isNotEmpty()
 
         // Forced-state hook (§6): the harness capture screen provides one
         // forced condition per run; production hosts leave the set empty.
@@ -1219,7 +1227,7 @@ object ComponentRenderer {
         // bucket-free components skip this branch entirely.
         val needsInteraction = hasSelectorBuckets &&
             com.styleconverter.runtime.core.states.DynamicStyleResolver
-                .needsInteractionSource(component.selectors)
+                .needsInteractionSource(treeBox.selectors)
         val interactionState: com.styleconverter.runtime.core.states.StateHandler.InteractionState?
         val interactionModifier: Modifier
         if (needsInteraction) {
@@ -1252,6 +1260,17 @@ object ComponentRenderer {
         // AND light-dark() color values below (§4: one surface, one scheme
         // answer). Maps to configuration uiMode's night mask.
         val isDarkScheme = androidx.compose.foundation.isSystemInDarkTheme()
+
+        // Wave 61: em, ch and lh of this box and below count from the font that a holding block gives it.
+        @Suppress("NAME_SHADOWING")
+        val component = if (treeBox.written?.around == null) treeBox else androidx.compose.runtime.remember(
+            treeBox, interactionState, forcedStates, surfaceWidthPx, isDarkScheme) {
+            LengthsInForce.of(treeBox) { box ->
+                com.styleconverter.runtime.core.media.MediaBucketEvaluator.activeBuckets(box.media, surfaceWidthPx, isDarkScheme).map { it.properties } +
+                    com.styleconverter.runtime.core.states.DynamicStyleResolver
+                        .activeSelectorBuckets(box.selectors, interactionState, forcedStates).map { it.properties }
+            }
+        }
 
         val mediaProperties = if (!hasSelectorBuckets && !hasMediaBuckets) {
             // Identity-preserving fast path: the static corpus (no buckets)
@@ -1396,8 +1415,11 @@ object ComponentRenderer {
         val composedViewport = LocalComposedViewport.current
         val dynCtx = com.styleconverter.runtime.core.variables.DynamicValueResolver.Context(
             keepsRepeatedTracks = LocalWptComposedMode.current,
+            isPage = LocalWptCaptureMode.current,
             containingBlockWidthPx = containingBlock.widthPx ?: containingBlock.lineWidthPx,
-            containingBlockHeightPx = containingBlock.heightPx,
+            // The used height counts for an out-of-flow box (CSS 2.2 §10.6.4), as for its size in per cent below.
+            containingBlockHeightPx = containingBlock.heightPx ?: containingBlock.absHeightPx.takeIf { isOutOfFlowChild(component.properties) },
+            autoHeight = containingBlock.autoHeight && !isOutOfFlowChild(component.properties),
             viewportWidthPx = composedViewport?.widthPx
                 ?: configuration.screenWidthDp.toFloat(),
             viewportHeightPx = composedViewport?.heightPx
@@ -1542,7 +1564,7 @@ object ComponentRenderer {
         // Sole carrier: css-transforms/css-transform-inherit-scale (android
         // f 0.9965 — the child's own scale(2) was dropped, 100×100 green
         // centred on the 200×200 red instead of covering it).
-        val declaredProperties =
+        val ownTransformProperties =
             if (com.styleconverter.runtime.transforms.TransformInheritance
                     .carriesInherit(effectivePropertiesBeforeTransformInherit)) {
                 // Read the channel ONLY on the keyword's carrier: an
@@ -1556,6 +1578,13 @@ object ComponentRenderer {
                     com.styleconverter.runtime.transforms.TransformInheritance.LocalInheritedTransform.current,
                 )
             } else effectivePropertiesBeforeTransformInherit
+        // Wave 61 — a gap or an indent with a percentage counts from this box's own content size. Before the containers read it.
+        val declaredProperties = if (!LocalWptCaptureMode.current || !com.styleconverter.runtime.spacing.GapShares.waits(ownTransformProperties)) ownTransformProperties
+            else com.styleconverter.runtime.layout.LineWidth.ownContentBox(component, ownTransformProperties, containingBlock, composedViewport?.widthPx,
+                composed = LocalWptComposedMode.current && !LocalVerticalFlowScope.current &&
+                    !com.styleconverter.runtime.layout.KnownWidth.InColumns.current,
+                isItem = LocalSelfAlignmentHandled.current).let { com.styleconverter.runtime.spacing.GapShares.settled(ownTransformProperties, it.widthPx, it.heightPx,
+                    line = containingBlock.widthPx ?: containingBlock.lineWidthPx) }
         // Wave 58 (L6) — a vertical table draws its collapsed border as grid lines.
         val keywordInkProperties = if (!LocalWptCaptureMode.current) declaredProperties
             // Its flow-relative borders go to the sides of its writing mode.
@@ -2284,8 +2313,9 @@ object ComponentRenderer {
         // its resolved content box (width channel, CSS 2.1 §10.1). Unknown
         // axes stay null — resolution then leaves child % values untouched.
         val composedForLine = LocalWptComposedMode.current
+        val selfAligned = LocalSelfAlignmentHandled.current
         val childContainingBlock = androidx.compose.runtime.remember(
-            effectiveProperties, containingBlock, component.children, wptCaptureModeForStretch, widthKind, composedViewport,
+            effectiveProperties, containingBlock, component.children, wptCaptureModeForStretch, widthKind, composedViewport, selfAligned,
         ) {
             // Wave 54 (L4 CBB-android, re-landed in wave 55): under the WPT capture an
             // unset box-sizing is drawn content-box, so the block published
@@ -2307,6 +2337,8 @@ object ComponentRenderer {
                 // Wave 60, round 3: the width of a block that fills, for percentages and calc() below it.
                 .let { block -> if (composedForLine) com.styleconverter.runtime.layout.LineWidth
                     .publish(block, component, effectiveProperties, widthKind, containingBlock, composedViewport?.widthPx) else block }
+                .let { block -> if (!composedForLine || block.heightPx != null) block else block.copy(autoHeight = com.styleconverter.runtime.core
+                    .variables.AutoHeightBlock.of(component, effectiveProperties, isItem = selfAligned), heightInLayout = selfAligned) }
             // Wave-33 lane C — the auto-height ABSPOS fallback. When the
             // declared channel above found no block size (this box's height
             // is `auto`), evaluate CSS 2.2 §10.6.3 statically over the
@@ -4772,7 +4804,9 @@ object ComponentRenderer {
                             is InlineRunPlan.Entry.Text -> PlaceholderContent(
                                 name = entry.text,
                                 textColor = inheritedAwareTextColor,
-                                properties = component.properties,
+                                // Wave 61: only the first line hangs out.
+                                properties = com.styleconverter.runtime.typography.inline.StackedRunText
+                                    .withIndent(position, inlineRunPlan.entries, component.children, component.properties),
                                 // Wave 56 (lane L12, U5): a stacked run that
                                 // starts a line paints no leading space.
                                 rawText = com.styleconverter.runtime.typography.inline
@@ -5930,9 +5964,8 @@ object ComponentRenderer {
         // `calc()`/`var()`/`%` START inset (see anchorGate's kdoc — a raw
         // `left: calc(10px + 5px)` reads as absent here and as +15dp there,
         // which would compose anchor and offset from opposite edges).
-        // Wave 58 (L5 U4): with its `ch`/`ex` insets in pixels.
-        val child = com.styleconverter.runtime.core.variables.GlyphLengthWire
-            .withReadableInsets(child, LocalInheritedProperties.current)
+        // Wave 58 (L5 U4): with the insets in pixels that count from a font file of the document.
+        val child = LateLengths.withReadableInsets(child, LocalInheritedProperties.current, LocalWptCaptureMode.current)
         val positionConfig = com.styleconverter.runtime.layout.position.PositionedAncestorAnchor
             .anchorGate(child.properties.map { it.type to it.data })
         // Wave 57 (L3 U2): an auto-width TEXT box is no wider than this slot,
@@ -7864,7 +7897,8 @@ object ComponentRenderer {
 
         // Extract tab-size and process tabs in text
         val tabConfig = TextStyleApplier.extractTabSize(properties)
-        displayText = TextStyleApplier.applyTabSize(displayText, tabConfig)
+        val keepsTabs = com.styleconverter.runtime.typography.inline.StackedRunText.preservesSpaces(properties)
+        displayText = TextStyleApplier.applyTabSize(displayText, tabConfig, measured = keepsTabs)
 
         // Wave 37 (lane W7, rule A) — `hyphens: none` (css-text-3 §5.3):
         // U+00AD SOFT HYPHEN must not be a break opportunity. The twin of
@@ -8310,13 +8344,18 @@ object ComponentRenderer {
         } catch (e: Exception) {
             null
         }
+        // Wave 60, round 8: css-fonts-4 §2.8 `font-synthesis-weight/style: none` draws no slant and no weight the face lacks.
+        val synthesis = TypographyExtractor.extractFontSynthesisConfig(propertyPairs)
+        // Wave 61: small capitals of a face without them are drawn from its capitals; the feature would make those
+        // smaller again. `font-synthesis-small-caps: none` leaves the letters to the face.
+        val drawnCaps = com.styleconverter.runtime.typography.DrawnSmallCaps.of(fontVariantConfig?.caps)
+            ?.takeIf { synthesis.smallCaps && !com.styleconverter.runtime.typography.DrawnSmallCaps.hasThem(finalTextStyle.fontFamily) }
         val featureSettings = listOfNotNull(
-            fontVariantConfig?.let { FontVariantApplier.buildFontFeatureSettings(it) }?.takeIf { it.isNotEmpty() },
+            fontVariantConfig?.let { if (drawnCaps == null) it else it.copy(caps = FontVariantCaps.NORMAL) }
+                ?.let { FontVariantApplier.buildFontFeatureSettings(it) }?.takeIf { it.isNotEmpty() },
             com.styleconverter.runtime.typography.wrapping.AutoSpace.FULL_SQUARES
                 .takeIf { com.styleconverter.runtime.typography.wrapping.AutoSpace.keepsSquares(properties) },
         ).joinToString(", ").ifEmpty { null }
-        // Wave 60, round 8: css-fonts-4 §2.8 `font-synthesis-weight/style: none` draws no slant and no weight the face lacks.
-        val synthesis = TypographyExtractor.extractFontSynthesisConfig(propertyPairs)
         val spokenTextStyle = com.styleconverter.runtime.typography.MonospaceFace.plain(finalTextStyle, synthesis)
         val featuredTextStyle = if (featureSettings != null)
             spokenTextStyle.copy(fontFeatureSettings = featureSettings)
@@ -8348,16 +8387,6 @@ object ComponentRenderer {
             else -> featuredTextStyle
         }
 
-        // font-variant-caps: small-caps. The bundled static Inter honours
-        // "smcp" only partially across weights, and the browser SYNTHESIZES
-        // small caps whenever the face lacks the feature — so we synthesize
-        // deterministically the way Chrome does: lowercase letters become
-        // uppercase at a reduced size (Typography_C06: web shows
-        // TYPOGRAPHY C06 in mixed cap sizes, Android showed normal case).
-        // Wave 60, round 8: `font-synthesis-small-caps: none` leaves the letters to the face.
-        val smallCaps = synthesis.smallCaps && (fontVariantConfig?.caps == FontVariantCaps.SMALL_CAPS ||
-            fontVariantConfig?.caps == FontVariantCaps.ALL_SMALL_CAPS)
-
         // css-text-3 §7.1 word-spacing — real implementation. Compose's
         // TextStyle has no word-spacing, and the old letter-spacing
         // fallback inserted the gap between EVERY glyph pair (12px between
@@ -8381,11 +8410,7 @@ object ComponentRenderer {
         // `scriptedText` chain, verbatim and in the same order, so the
         // string handed to Text is byte-identical to the pre-wave-38 one:
         //
-        //  • small caps — the bundled static Inter honours "smcp" only
-        //    partially across weights and the browser SYNTHESIZES small
-        //    caps whenever the face lacks the feature, so we synthesize
-        //    the way Chrome does: lowercase letters uppercased at a
-        //    reduced size (Typography_C06 rendered normal case before).
+        //  • small caps — of a face without them (DrawnSmallCaps).
         //  • word-spacing — a SpanStyle letter-spacing on ONLY the space
         //    characters, which adds the extra advance after each space
         //    exactly like the CSS model (the old paragraph-wide
@@ -8410,9 +8435,8 @@ object ComponentRenderer {
         // measurer too.
         val wptCaptureForRun = LocalWptCaptureMode.current
         val runAnnotated: (String) -> androidx.compose.ui.text.AnnotatedString = { plain ->
-            val capped = if (smallCaps)
-                synthesizeSmallCaps(plain, effectiveFontSize.value)
-            else androidx.compose.ui.text.AnnotatedString(plain)
+            val capped = drawnCaps?.let { com.styleconverter.runtime.typography.DrawnSmallCaps.drawn(plain, effectiveFontSize.value, it) }
+                ?: androidx.compose.ui.text.AnnotatedString(plain)
             val spaced = if (wordSpacingSp != null && wordSpacingSp != 0f) {
                 TextStyleApplier.applyWordSpacingSpans(
                     capped,
@@ -8734,7 +8758,9 @@ object ComponentRenderer {
         val spanOverlaidText = if (!inlineSpans.isNullOrEmpty() && !rawText.isNullOrEmpty()) {
             com.styleconverter.runtime.typography.inline.InlineSpanContent.overlay(
                 base = atomAnnotatedText,
-                original = rawText,
+                // The letters drawn small are capitals by now, one for one.
+                original = drawnCaps?.let { com.styleconverter.runtime.typography.DrawnSmallCaps.drawn(rawText, 1f, it).text }
+                    ?.takeIf { it.length == rawText.length } ?: rawText,
                 spans = inlineSpans,
                 // px == sp == dp (density-1 harness): the resolved
                 // paragraph size the member em/% factors multiply.
@@ -9068,10 +9094,6 @@ object ComponentRenderer {
         // (LocalWptComposedMode is false → byte-identical). See
         // [composedPlaceholderTextPaddingDp].
         val placeholderPad = composedPlaceholderTextPaddingDp(LocalWptComposedMode.current).dp
-        // Wave 58 (L11 U4): a `ch` width is definite too; without the fill an aligned clamped line stood at the start
-        // (block-ellipsis-032, second box).
-        val alignedInCh = LocalWptComposedMode.current && properties.any { it.type == "TextAlign" } &&
-            com.styleconverter.runtime.typography.inline.ClampReads.chWidth(properties.lastOrNull { it.type == "Width" }?.data) != null
         // Wave 58 (L15 U5): a run that wrapped is as wide as its box; one that carries
         // its own breaks hugs its widest line, so `right` had nothing to align in.
         val alignsBrokenRun = preBroken.fired && com.styleconverter.runtime.typography.wrapping
@@ -9081,7 +9103,7 @@ object ComponentRenderer {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign)
         val alignsLastLine = lastLine?.last?.let(com.styleconverter.runtime.typography.wrapping.PreBreakPipeline::alignsAwayFromStart) == true &&
             (preBroken.fired || com.styleconverter.runtime.layout.KnownWidth.Local.current)
-        val textModifier = if (placeholderFillsParentWidth(properties) || alignedInCh || alignsBrokenRun || alignsInKnown || alignsLastLine) {
+        val textModifier = if (placeholderFillsParentWidth(properties) || alignsBrokenRun || alignsInKnown || alignsLastLine) {
             Modifier.fillMaxWidth().padding(placeholderPad).then(breakWordShim)
         } else {
             Modifier.padding(placeholderPad).then(breakWordShim)
@@ -9524,6 +9546,18 @@ object ComponentRenderer {
         val spanFills = com.styleconverter.runtime.typography.inline.SpanFills
         val (unfilledText, fills) = if (!spanFills.applies(wptComposedActive, refLineBoxPx, properties)) spanOverlaidText to emptyList()
             else spanFills.take(spanOverlaidText, effectiveFontSize.value)
+        // Wave 61: the tabs that are kept, measured in the faces they are drawn in.
+        val tabbedText = if (!keepsTabs || '\t' !in unfilledText.text) unfilledText else {
+            val tabDensity = androidx.compose.ui.platform.LocalDensity.current
+            val tabLength = tabConfig.pixels?.let { with(tabDensity) { it.dp.toPx() } }
+            val eightSpaces = runAnnotated("        ")
+            // Each tab measures its line, so only when the text or its style is another.
+            androidx.compose.runtime.remember(unfilledText, styledTextStyle, tabLength, tabConfig.effectiveSpaces, eightSpaces, textMeasurer) { com.styleconverter.runtime.typography.inline.TabStops.placed(unfilledText, tabLength, tabConfig.effectiveSpaces,
+                spaces = eightSpaces,
+                // From the first place to the last, which is to its left in an rtl line: the width of a line comes rounded.
+                advance = { line -> textMeasurer.measure(line, styledTextStyle, softWrap = false, maxLines = 1).run {
+                    kotlin.math.abs(getHorizontalPosition(line.length, true) - getHorizontalPosition(0, true)) } }) }
+        }
         Text(
             // scriptedText = runAnnotated(the run string) = small caps +
             // word-spacing spans (identity when word-spacing is
@@ -9535,7 +9569,7 @@ object ComponentRenderer {
             // the fold seam passed inlineAtoms (see the mount block above).
             // Wave 47 (lane Z6): spanOverlaidText === atomAnnotatedText
             // unless the fold seam passed inlineSpans (styled-span mount).
-            text = unfilledText,
+            text = tabbedText,
             // Wave 45 (lane X2): the atom rings' InlineTextContent map —
             // material3 Text's own default (empty map) for every other call.
             inlineContent = atomInlineContent ?: emptyMap(),
@@ -9731,41 +9765,6 @@ object ComponentRenderer {
             return if (com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) != null) TextOverflow.Ellipsis else declared
         }
         return TextOverflow.Visible
-    }
-
-    /**
-     * Synthesize small-caps the way browsers do when the face lacks a real
-     * `smcp` table: lowercase letters are UPPERCASED and rendered at a
-     * reduced size (0.8× — Chrome's synthesis ratio for Latin text), while
-     * true capitals keep the full size. Pure function so the JVM suite can
-     * pin the transformation.
-     */
-    internal fun synthesizeSmallCaps(
-        text: String,
-        fontSizeSp: Float
-    ): androidx.compose.ui.text.AnnotatedString {
-        return androidx.compose.ui.text.buildAnnotatedString {
-            var i = 0
-            while (i < text.length) {
-                val lower = text[i].isLowerCase()
-                var j = i
-                while (j < text.length && text[j].isLowerCase() == lower) j++
-                val run = text.substring(i, j)
-                if (lower) {
-                    // Lowercase run → small capital: uppercase at 80% size.
-                    pushStyle(
-                        androidx.compose.ui.text.SpanStyle(
-                            fontSize = (fontSizeSp * 0.8f).sp
-                        )
-                    )
-                    append(run.uppercase())
-                    pop()
-                } else {
-                    append(run)
-                }
-                i = j
-            }
-        }
     }
 
     /**

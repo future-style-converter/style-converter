@@ -159,7 +159,7 @@ object PositionParser {
         // Keywords and units are ASCII case-insensitive (CSS Syntax L3
         // §4.3); a `<position>` has no case-sensitive payload, so lowering
         // the whole value up front is lossless here.
-        val tokens = value.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val tokens = value.trim().lowercaseKeepingMath().splitAtBlanks().filter { it.isNotEmpty() }
         return when (tokens.size) {
             1 -> oneComponent(tokens[0])
             2 -> twoComponents(tokens[0], tokens[1])
@@ -315,7 +315,7 @@ object PositionParser {
     /** `<length-percentage>` component. Percentages keep the PERCENT unit
      *  because they resolve against the reference box, which only the
      *  runtime knows (CLAUDE.md: null / unresolved means runtime-dependent). */
-    private fun lengthPercentage(token: String): IRLength? = LengthParser.parse(token.trim())
+    private fun lengthPercentage(token: String): IRLength? = LengthParser.parse(token.trim(), percentInMath = true)
 
     /** Shorthand for a percentage IRLength. */
     private fun percent(v: Double) = IRLength.fromRelative(v, IRLength.LengthUnit.PERCENT)

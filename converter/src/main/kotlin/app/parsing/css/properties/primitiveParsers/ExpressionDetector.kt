@@ -1,68 +1,30 @@
 package app.parsing.css.properties.primitiveParsers
 
 /**
- * Utility for detecting CSS expression functions in property values.
+ * Finds the values that are worked out at runtime: the math functions of css-values-4 §10 and `var()`,
+ * `env()`, `attr()`. The converter cannot turn them into a number, so a property keeps the author's text.
  *
- * CSS expressions are runtime-evaluated functions that cannot be normalized
- * at parse time. When detected, properties should store the raw expression
- * and set normalized values to null.
- *
- * Supported functions:
- * - calc() - Mathematical calculations
- * - var() - CSS custom properties (variables)
- * - clamp() - Clamped value between min and max
- * - min() - Minimum of multiple values
- * - max() - Maximum of multiple values
- * - env() - Environment variables (safe area insets, etc.)
- * - attr() - Attribute value references
+ * Every property asks here, in any spelling (`CALC(`, `round(`, `-webkit-calc(`): one with a form of its
+ * own for `calc()` has the same form for all of them. `minmax(` is no math function.
  */
 object ExpressionDetector {
 
-    /**
-     * All CSS expression function prefixes.
-     */
-    private val EXPRESSION_FUNCTIONS = listOf(
-        "calc(",
-        "var(",
-        "clamp(",
-        "min(",
-        "max(",
-        "env(",
-        "attr("
-    )
+    private val SUBSTITUTED = """(?<![\w-])(?:var|env|attr)\(""".toRegex(RegexOption.IGNORE_CASE)
 
-    /**
-     * Check if value contains any CSS expression function.
-     *
-     * Use this when expressions can appear anywhere in the value,
-     * e.g., "10px + var(--spacing)" or "calc(100% - 20px)".
-     *
-     * @param value The CSS value to check (case-insensitive)
-     * @return true if value contains an expression function
-     */
-    fun containsExpression(value: String): Boolean {
-        val lower = value.lowercase()
-        return EXPRESSION_FUNCTIONS.any { lower.contains(it) }
-    }
+    private val QUOTED = """"[^"]*"|'[^']*'""".toRegex()
 
-    /**
-     * Check if value starts with a CSS expression function.
-     *
-     * Use this when the entire value must be an expression,
-     * e.g., "var(--color)" or "calc(100vh - 60px)".
-     *
-     * @param value The CSS value to check (case-insensitive)
-     * @return true if value starts with an expression function
-     */
+    /** Does an expression stand anywhere in [value] (`10px calc(1em + 2px)`)? */
+    fun containsExpression(value: String): Boolean = value.containsMath() || SUBSTITUTED.containsMatchIn(value)
+
+    /** The same for a value with shown text in it: `content: "min(1, 2)"` shows these letters. */
+    fun containsExpressionOutsideQuotes(value: String): Boolean = containsExpression(value.replace(QUOTED, ""))
+
+    /** Does [value] begin with an expression (`calc(100vh - 60px)`)? */
     fun startsWithExpression(value: String): Boolean {
-        val lower = value.lowercase().trim()
-        return EXPRESSION_FUNCTIONS.any { lower.startsWith(it) }
+        val head = value.trimStart()
+        return head.startsWithMath() || SUBSTITUTED.matchesAt(head, 0)
     }
 
-    /**
-     * Check if value is purely an expression (starts with function and is balanced).
-     *
-     * Alias for [startsWithExpression] for semantic clarity.
-     */
+    /** Another name of [startsWithExpression]. */
     fun isExpression(value: String): Boolean = startsWithExpression(value)
 }

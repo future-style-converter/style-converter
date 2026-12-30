@@ -86,6 +86,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 internal object PercentSizeClamp {
@@ -108,6 +109,7 @@ internal object PercentSizeClamp {
      *   (max may be [Constraints.Infinity]).
      * @param fraction the percentage as 0..1 (SizingApplier's coerced value).
      * @param minPx / maxPx the resolved min/max in px, null when absent.
+     * @param bandPx padding and borders of a content box: the share is its content (css-sizing-3 §3.3).
      */
     internal fun band(
         incomingMin: Int,
@@ -115,10 +117,11 @@ internal object PercentSizeClamp {
         fraction: Float,
         minPx: Int?,
         maxPx: Int?,
+        bandPx: Float = 0f,
     ): Pair<Int, Int> {
         if (incomingMax != Constraints.Infinity) {
             // FillNode: width = round(maxWidth × fraction) …
-            var v = (incomingMax * fraction).roundToInt()
+            var v = (incomingMax * fraction + bandPx).roundToInt()
             // … then the CSS clamp, max first so a larger min wins (§10.4).
             if (maxPx != null) v = minOf(v, maxPx)
             if (minPx != null) v = maxOf(v, minPx)
@@ -140,12 +143,12 @@ internal object PercentSizeClamp {
  * [PercentSizeClamp.band]; report the child's size and place at the origin —
  * FillNode's layout() and placeRelative(IntOffset.Zero) exactly.
  */
-internal fun Modifier.percentWidthClamped(fraction: Float, min: Dp?, max: Dp?): Modifier =
+internal fun Modifier.percentWidthClamped(fraction: Float, min: Dp?, max: Dp?, band: Dp = 0.dp): Modifier =
     this.layout { measurable, constraints ->
         // Dp→px like SizeNode: roundToPx, floored at 0.
         val (lo, hi) = PercentSizeClamp.band(
             constraints.minWidth, constraints.maxWidth, fraction,
-            min?.roundToPx()?.coerceAtLeast(0), max?.roundToPx()?.coerceAtLeast(0),
+            min?.roundToPx()?.coerceAtLeast(0), max?.roundToPx()?.coerceAtLeast(0), band.toPx(),
         )
         // Only the width band changes; the height axis passes through.
         val placeable = measurable.measure(constraints.copy(minWidth = lo, maxWidth = hi))
@@ -155,11 +158,11 @@ internal fun Modifier.percentWidthClamped(fraction: Float, min: Dp?, max: Dp?): 
     }.then(intrinsicFloor(min, max, rowAxis = true))
 
 /** Height axis twin of [percentWidthClamped] (CSS 2.1 §10.7). */
-internal fun Modifier.percentHeightClamped(fraction: Float, min: Dp?, max: Dp?): Modifier =
+internal fun Modifier.percentHeightClamped(fraction: Float, min: Dp?, max: Dp?, band: Dp = 0.dp): Modifier =
     this.layout { measurable, constraints ->
         val (lo, hi) = PercentSizeClamp.band(
             constraints.minHeight, constraints.maxHeight, fraction,
-            min?.roundToPx()?.coerceAtLeast(0), max?.roundToPx()?.coerceAtLeast(0),
+            min?.roundToPx()?.coerceAtLeast(0), max?.roundToPx()?.coerceAtLeast(0), band.toPx(),
         )
         val placeable = measurable.measure(constraints.copy(minHeight = lo, maxHeight = hi))
         layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }

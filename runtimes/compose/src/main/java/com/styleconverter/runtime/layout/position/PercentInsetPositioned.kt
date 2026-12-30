@@ -50,7 +50,8 @@ internal fun Modifier.percentInsetPositioned(config: PositionConfig): Modifier =
     // legacy value is kept, so those baselines stay byte-identical by
     // construction rather than by re-measurement.
     val resolved =
-        if (com.styleconverter.runtime.core.renderer.LocalWptCaptureMode.current) {
+        // Wave 61: a share with pixels beside it has no old value to keep.
+        if (com.styleconverter.runtime.core.renderer.LocalWptCaptureMode.current || config.percent?.offsets?.isNotEmpty() == true) {
             PercentInsetResolve.resolve(
                 config,
                 // THIS element's own containing block (CSS 2.1 §10.1), not

@@ -77,4 +77,43 @@ class TransformMarginBoxTest {
         assertEquals(turn to DpOffset.Zero,
             TransformMarginBox.conjugate(turn, DpOffset.Zero, MarginInsets.NONE, 10.dp))
     }
+
+    /** Wave 61: `translate(50%)` of a box 60 wide with margins of 20 and 10 is 30, not half of the 90 of its node. */
+    @Test
+    fun `a share of the box does not count the margins`() {
+        fun moved(c: TransformConfig, width: Float? = null) =
+            TransformMarginBox.conjugate(c, DpOffset.Zero, MarginInsets(20.dp, 6.dp, 10.dp, (-4).dp), width?.dp).first
+        val node = 90f to 46f                                                   // 60 x 40 and what the margins pad
+        fun TransformFunction.Translate.px() = x.value + xFraction * node.first to y.value + yFraction * node.second
+        val listed = TransformConfig(functions = listOf(TransformFunction.Rotate(10f), TransformFunction.Translate(5.dp, 1.dp, 0.dp, 0.5f, -0.5f)))
+        for (width in listOf(null, 60f)) {
+            val (x, y) = (moved(listed, width).functions[1] as TransformFunction.Translate).px()
+            assertEquals(35f, x, 0.01f)
+            assertEquals(-19f, y, 0.01f)
+            val own = moved(TransformConfig(translateXFraction = 0.5f, translateY = 3.dp, translateYFraction = 0.5f), width)
+            assertEquals(30f, own.translateX!!.value + own.translateXFraction!! * node.first, 0.01f)
+            assertEquals(23f, own.translateY!!.value + own.translateYFraction!! * node.second, 0.01f)
+        }
+        val plain = TransformConfig(translateX = 5.dp, functions = listOf(TransformFunction.Translate(5.dp, 1.dp)))
+        assertEquals(plain, moved(plain))
+    }
+
+    /** Wave 61: `translateX(clamp(10px, 50%, 40px))` counts from the box 60 wide, not from its margins of 20 and 30. */
+    @Test
+    fun `a clamped share counts from the border box`() {
+        fun moved(width: androidx.compose.ui.unit.Dp?, text: String): Float {
+            val fn = TransformFunction.Translate(0.dp, 0.dp, xFraction = 1f, xText = text)
+            val (c, _) = TransformMarginBox.conjugate(TransformConfig(functions = listOf(fn), translateXFraction = 1f, translateXText = text),
+                DpOffset.Zero, MarginInsets(20.dp, 0.dp, 30.dp, 0.dp), width)
+            val out = c.functions.single() as TransformFunction.Translate
+            val x = TranslatePercent.moved(out.x, out.xFraction, out.xText, 110f, 1f)
+            // The longhand goes the same way.
+            assertEquals(x, TranslatePercent.moved(c.translateX, c.translateXFraction, c.translateXText, 110f, 1f), 0.01f)
+            return x
+        }
+        for (width in listOf(60.dp, null)) {
+            assertEquals(30f, moved(width, "clamp(10px, 50%, 40px)"), 0.01f)
+            assertEquals(-30f, moved(width, "max(-50%, -40px)"), 0.01f)
+        }
+    }
 }

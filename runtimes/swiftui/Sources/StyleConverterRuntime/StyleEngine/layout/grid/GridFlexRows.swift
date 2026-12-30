@@ -13,20 +13,18 @@ enum GridFlexRows {
     /// The row heights, or nil when no row is flexible or nothing is left to give.
     static func grown(_ heights: [CGFloat], template: [GridTrack.Kind]?, gap: CGFloat, height: CGFloat?) -> [CGFloat]? {
         guard let height, let template else { return nil }
-        var shares: [Int: CGFloat] = [:]
+        // A row keeps the height of its content, or the least one it names (§11.7.1).
+        var rows: [Int: (weight: CGFloat, least: CGFloat)] = [:]
         for (row, kind) in template.enumerated() where row < heights.count {
-            if case .flexible(let fr) = kind, fr > 0 { shares[row] = CGFloat(fr) }
+            switch kind {
+            case .flexible(let fr) where fr > 0, .floored(_, let fr) where fr > 0: rows[row] = (fr, heights[row])
+            default: break
+            }
         }
         let room = height - gap * CGFloat(max(0, heights.count - 1))
-        guard !shares.isEmpty, room > heights.reduce(0, +) else { return nil }
-        // §11.7.1: a row whose content is higher than its share keeps its height and leaves the sharing.
-        while !shares.isEmpty {
-            let fixed = heights.indices.filter { shares[$0] == nil }.reduce(0) { $0 + heights[$1] }
-            let unit = (room - fixed) / max(1, shares.values.reduce(0, +))
-            let high = shares.filter { heights[$0.key] > unit * $0.value }.keys
-            if high.isEmpty { return heights.indices.map { row in shares[row].map { $0 * unit } ?? heights[row] } }
-            for row in high { shares[row] = nil }
-        }
-        return nil
+        guard !rows.isEmpty, room > heights.reduce(0, +) else { return nil }
+        let fixed = heights.indices.reduce(CGFloat(0)) { rows[$1] == nil ? $0 + heights[$1] : $0 }
+        let used = GridTrackMath.shared(room - fixed, rows)
+        return heights.indices.map { used[$0] ?? heights[$0] }
     }
 }

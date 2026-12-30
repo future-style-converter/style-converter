@@ -136,7 +136,11 @@ enum class MaskRadialShape {
  */
 data class MaskColorStop(
     val color: Color,
-    val position: Float
+    val position: Float,
+    /** The author gave [position]; false for one that stands evenly between the others. */
+    val isDeclared: Boolean = true,
+    /** `40px`, `calc(100% - 40px)`: read where the box is known (MaskStopLengths). */
+    val length: String? = null
 )
 
 /**

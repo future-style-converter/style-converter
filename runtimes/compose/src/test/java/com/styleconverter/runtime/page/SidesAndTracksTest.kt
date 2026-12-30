@@ -36,6 +36,15 @@ class SidesAndTracksTest {
         assertNull(PageExcerpts.px(inner, "BorderSpacing"))
     }
 
+    /** An empty `<colgroup width>` is one column (CSS 2.1 §17.2.1): its width goes to the cell. */
+    @Test fun anEmptyColumnGroupIsOneColumn() {
+        val wide = IRProperty("Width", JsonObject(mapOf("type" to JsonPrimitive("length"), "px" to JsonPrimitive(120))))
+        val table = IRComponent(id = "t", name = "t", _tag = "table", children = listOf(
+            IRComponent(id = "g", name = "g", _tag = "colgroup", properties = listOf(wide)),
+            IRComponent(id = "r", name = "r", _tag = "tr", children = listOf(IRComponent(id = "c", name = "c", _tag = "td", _text = "x")))))
+        assertEquals(120.0, PageExcerpts.px(all(PageTableSizes.applied(table)).single { it._tag == "td" }, "Width"))
+    }
+
     /** `th { text-align: -internal-center }` under the `start` that a table resets to. */
     @Test fun headersStandInTheMiddle() {
         val heads = boxes(PageRowsSix.nestedTables).filter { it._tag == "th" }

@@ -76,7 +76,9 @@ enum TableTrackSizes {
 
     /// The room a declared table height leaves for its rows; a `<table>` counts its border and padding in.
     static func innerHeight(_ properties: [IRProperty], resolved: Bool) -> Double? {
-        guard let px = ValueExtractors.extractPx(properties.last { $0.type == "Height" }?.data) else { return nil }
+        // Wave 61: `min-height` too (css-tables-3 §3.10).
+        let asked = ["Height", "MinHeight"].compactMap { type in ValueExtractors.extractPx(properties.last { $0.type == type }?.data) }
+        guard let px = asked.max() else { return nil }
         let sizing = ValueExtractors.normalize(ValueExtractors.extractKeyword(properties.last { $0.type == "BoxSizing" }?.data))
         let around = resolved || sizing == "CONTENT_BOX" ? 0 : bands(properties, ["Top", "Bottom"])
         return max(0, Double(px) - around)

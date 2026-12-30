@@ -5,6 +5,9 @@ import app.irmodels.IRPercentage
 import app.irmodels.properties.effects.ClipPathProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
 import app.parsing.css.properties.primitiveParsers.PositionParser
 import app.parsing.css.properties.primitiveParsers.UrlParser
 
@@ -28,7 +31,7 @@ import app.parsing.css.properties.primitiveParsers.UrlParser
  */
 object ClipPathPropertyParser : PropertyParser {
     override fun parse(value: String): ClipPathProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         val geometryBoxes = setOf("margin-box", "border-box", "padding-box", "content-box", "fill-box", "stroke-box", "view-box")
 
@@ -66,8 +69,8 @@ object ClipPathPropertyParser : PropertyParser {
             }
             // Check for geometry-box alone or geometry-box + shape
             else -> {
-                val tokens = value.trim().split(Regex("\\s+"), limit = 2)
-                val firstToken = tokens[0].lowercase()
+                val tokens = value.trim().split(Regex("\\s+"), limit = 2)  // the box; the shape stays whole
+                val firstToken = tokens[0].lowercaseKeepingMath()
                 if (firstToken in geometryBoxes) {
                     if (tokens.size > 1) {
                         // geometry-box + shape (e.g., "margin-box circle(50%)")
@@ -165,7 +168,7 @@ object ClipPathPropertyParser : PropertyParser {
     }
 
     private fun parseShapeValue(value: String): ClipPathProperty.Shape? {
-        val lower = value.lowercase()
+        val lower = value.lowercaseKeepingMath()
         return when {
             lower.startsWith("circle(") -> parseCircle(value)
             lower.startsWith("ellipse(") -> parseEllipse(value)
@@ -230,7 +233,7 @@ object ClipPathPropertyParser : PropertyParser {
         val rectPart = parts[0].trim()
         val roundPart = if (parts.size > 1) parts[1].trim() else null
 
-        val values = rectPart.split(Regex("\\s+"))
+        val values = rectPart.splitAtBlanks()
         if (values.size < 4) return null
 
         // Parse each value - 'auto' becomes null
@@ -238,7 +241,7 @@ object ClipPathPropertyParser : PropertyParser {
         val right = parseRectValue(values[1])
         val bottom = parseRectValue(values[2])
         val left = parseRectValue(values[3])
-        val round = if (roundPart != null) LengthParser.parse(roundPart) else null
+        val round = if (roundPart != null) LengthParser.parse(roundPart, percentInMath = true) else null
         // More than one radius: the four-corner form (null for a plain `round r`).
         val corners = if (roundPart != null && round == null) ClipRoundRadiiParser.parse(roundPart) else null
 
@@ -249,7 +252,7 @@ object ClipPathPropertyParser : PropertyParser {
      * Parse a rect() value - either 'auto' (returns null) or a length.
      */
     private fun parseRectValue(value: String): app.irmodels.IRLength? {
-        return if (value.trim().lowercase() == "auto") null else LengthParser.parse(value)
+        return if (value.trim().lowercase() == "auto") null else LengthParser.parse(value, percentInMath = true)
     }
 
     /**
@@ -265,14 +268,14 @@ object ClipPathPropertyParser : PropertyParser {
         val xywhPart = parts[0].trim()
         val roundPart = if (parts.size > 1) parts[1].trim() else null
 
-        val values = xywhPart.split(Regex("\\s+"))
+        val values = xywhPart.splitAtBlanks()
         if (values.size < 4) return null
 
-        val x = LengthParser.parse(values[0]) ?: return null
-        val y = LengthParser.parse(values[1]) ?: return null
-        val width = LengthParser.parse(values[2]) ?: return null
-        val height = LengthParser.parse(values[3]) ?: return null
-        val round = if (roundPart != null) LengthParser.parse(roundPart) else null
+        val x = LengthParser.parse(values[0], percentInMath = true) ?: return null
+        val y = LengthParser.parse(values[1], percentInMath = true) ?: return null
+        val width = LengthParser.parse(values[2], percentInMath = true) ?: return null
+        val height = LengthParser.parse(values[3], percentInMath = true) ?: return null
+        val round = if (roundPart != null) LengthParser.parse(roundPart, percentInMath = true) else null
         // More than one radius: the four-corner form (null for a plain `round r`).
         val corners = if (roundPart != null && round == null) ClipRoundRadiiParser.parse(roundPart) else null
 
@@ -294,7 +297,7 @@ object ClipPathPropertyParser : PropertyParser {
      * everywhere else). See swarm-003 clip-path-borderBox-1a investigation.
      */
     private fun parseCircle(value: String): ClipPathProperty.Shape? {
-        val lower = value.lowercase()
+        val lower = value.lowercaseKeepingMath()
         if (!lower.startsWith("circle(") || !lower.endsWith(")")) return null
 
         val content = value.substring(7, value.length - 1).trim()
@@ -344,7 +347,7 @@ object ClipPathPropertyParser : PropertyParser {
         // Split by "at" keyword
         val parts = content.split(Regex("""\s+at\s+"""))
 
-        val radii = parts[0].trim().split(Regex("""\s+"""))
+        val radii = parts[0].trim().splitAtBlanks()
         // Per-axis dispatch through parseShapeRadius so a keyword on
         // either axis is preserved as a [ShapeRadius.Keyword] rather than
         // collapsed to null. `parseShapeRadius` returns null only when the
@@ -384,7 +387,7 @@ object ClipPathPropertyParser : PropertyParser {
      */
     private fun parseShapeRadius(value: String): ClipPathProperty.ShapeRadius? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
         // (1) Keyword forms — exact spec match only. Lowercased on store
         // so any case-variant collapses to the canonical form.
         if (lower in ClipPathProperty.ShapeRadius.KEYWORDS) {
@@ -415,10 +418,10 @@ object ClipPathPropertyParser : PropertyParser {
         if (!value.startsWith("polygon(") || !value.endsWith(")")) return null
 
         val content = value.substring(8, value.length - 1).trim()
-        val pointStrings = content.split(",")
+        val pointStrings = content.splitAtCommas()
 
         val points = pointStrings.mapNotNull { pointStr ->
-            val coords = pointStr.trim().split(Regex("""\s+"""))
+            val coords = pointStr.trim().splitAtBlanks()
             if (coords.size != 2) return@mapNotNull null
 
             // parseLengthOrPercentageValue accepts px/em/rem/vw/% / unitless
@@ -451,14 +454,14 @@ object ClipPathPropertyParser : PropertyParser {
         val insetPart = parts[0].trim()
         val roundPart = if (parts.size > 1) parts[1].trim() else null
 
-        val insets = insetPart.split(Regex("""\s+"""))
+        val insets = insetPart.splitAtBlanks()
 
-        val top = LengthParser.parse(insets.getOrNull(0) ?: "0") ?: return null
-        val right = LengthParser.parse(insets.getOrNull(1) ?: insets[0]) ?: return null
-        val bottom = LengthParser.parse(insets.getOrNull(2) ?: insets[0]) ?: return null
-        val left = LengthParser.parse(insets.getOrNull(3) ?: insets.getOrNull(1) ?: insets[0]) ?: return null
+        val top = LengthParser.parse(insets.getOrNull(0) ?: "0", percentInMath = true) ?: return null
+        val right = LengthParser.parse(insets.getOrNull(1) ?: insets[0], percentInMath = true) ?: return null
+        val bottom = LengthParser.parse(insets.getOrNull(2) ?: insets[0], percentInMath = true) ?: return null
+        val left = LengthParser.parse(insets.getOrNull(3) ?: insets.getOrNull(1) ?: insets[0], percentInMath = true) ?: return null
 
-        val round = if (roundPart != null) LengthParser.parse(roundPart) else null
+        val round = if (roundPart != null) LengthParser.parse(roundPart, percentInMath = true) else null
         // More than one radius: the four-corner form (null for a plain `round r`).
         val corners = if (roundPart != null && round == null) ClipRoundRadiiParser.parse(roundPart) else null
 
@@ -483,7 +486,7 @@ object ClipPathPropertyParser : PropertyParser {
      * path-interpolation-with-zoom animation).
      */
     private fun parsePath(value: String): ClipPathProperty.Shape? {
-        val lower = value.lowercase()
+        val lower = value.lowercaseKeepingMath()
         if (!lower.startsWith("path(") || !lower.endsWith(")")) return null
 
         val content = value.substring(5, value.length - 1).trim()
@@ -569,7 +572,7 @@ object ClipPathPropertyParser : PropertyParser {
         }
 
         // Try length
-        return LengthParser.parse(trimmed)
+        return LengthParser.parse(trimmed, percentInMath = true)
     }
 
     /**
@@ -605,14 +608,14 @@ object ClipPathPropertyParser : PropertyParser {
         // (CSS Values 4 §5.3). Treat as Length(0px) so a polygon mixing
         // `0` with `100px` lands in a consistent unit space.
         if (trimmed == "0" || trimmed == "0.0" || trimmed == "-0" || trimmed == "+0") {
-            return IRLengthPercentage.Length(LengthParser.parse(trimmed) ?: return null)
+            return IRLengthPercentage.Length(LengthParser.parse(trimmed, percentInMath = true) ?: return null)
         }
 
         // (3) Length with explicit unit (LengthParser handles px/em/rem/
         // vw/% and friends). Note LengthParser also matches trailing `%`,
         // but branch (1) already handled that and produced the canonical
         // raw-number Percentage form.
-        LengthParser.parse(trimmed)?.let { return IRLengthPercentage.Length(it) }
+        LengthParser.parse(trimmed, percentInMath = true)?.let { return IRLengthPercentage.Length(it) }
 
         // (4) Last-resort: a bare unitless number. The original parser
         // treated this as a 0..1 percentage scaled to 0..100. Preserve

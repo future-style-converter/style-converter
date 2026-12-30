@@ -5,15 +5,17 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.transforms.TranslateProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 object TranslatePropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
         if (trimmed == "none") {
             return TranslateProperty(TranslateProperty.Translate.None())
         }
 
-        val parts = trimmed.split(Regex("\\s+"))
+        val parts = trimmed.splitAtBlanks()
         return when (parts.size) {
             1 -> {
                 val lp = parseLengthPercentage(parts[0]) ?: return null
@@ -39,7 +41,7 @@ object TranslatePropertyParser : PropertyParser {
             val percent = s.removeSuffix("%").toDoubleOrNull() ?: return null
             TranslateProperty.LengthPercentage.PercentageValue(IRPercentage(percent))
         } else {
-            val length = LengthParser.parse(s) ?: return null
+            val length = LengthParser.parse(s, percentInMath = true) ?: return null
             TranslateProperty.LengthPercentage.LengthValue(length)
         }
     }

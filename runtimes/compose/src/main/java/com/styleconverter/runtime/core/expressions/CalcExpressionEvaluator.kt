@@ -72,6 +72,11 @@ object CalcExpressionEvaluator {
     fun evaluate(expression: String, context: EvalContext = EvalContext()): Double? {
         val trimmed = expression.trim()
 
+        // Wave 61: by the types first (TypedCalc); a bare number and an argument without a basis are read below.
+        val percent = (context.containerWidth ?: context.containerHeight)?.toDouble()
+        TypedCalc.px(trimmed, TypedCalc.Bases(context.baseFontSize.toDouble(), context.rootFontSize.toDouble(), percent,
+            viewportWidth = context.viewportWidth.toDouble(), viewportHeight = context.viewportHeight.toDouble()))?.let { return it }
+
         // Handle nested functions by processing innermost first
         return try {
             evaluateExpression(trimmed, context)

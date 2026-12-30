@@ -3,8 +3,10 @@
 //   { alpha: 0.5, original: {...} }  (normalised form)
 //   { alpha: 0.5 }                    (minimal form)
 //   0.5                               (bare number)
+//   { original: { type: 'expression', expr } }  (calc(), min(), var())
 //   "0.5"                             (stringified number, defensive)
 
+import { mathExpression } from '../core/types/RawMath';
 import type { OpacityConfig, OpacityPropertyType } from './OpacityConfig';
 import { OPACITY_PROPERTY_TYPE } from './OpacityConfig';
 
@@ -24,7 +26,7 @@ export function isOpacityProperty(type: string): type is OpacityPropertyType {
 }
 
 // Parse one IR payload into a 0..1 float, or null on failure.
-function parseOpacity(data: unknown): number | null {
+function parseOpacity(data: unknown): number | string | null {
   if (data === null || data === undefined) return null;               // no data
   if (typeof data === 'number') return clamp01(data);                 // bare-number shape
   if (typeof data === 'string') {                                     // defensive: stringified number
@@ -42,7 +44,7 @@ function parseOpacity(data: unknown): number | null {
       return orig.type === 'percentage' ? clamp01(raw / 100) : clamp01(raw);
     }
   }
-  return null;                                                        // unrecognised shape
+  return mathExpression(data) ?? null;                                // calc(): the browser works it out
 }
 
 // Entry point — last Opacity wins (CSS cascade already handled upstream).

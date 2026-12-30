@@ -6,6 +6,7 @@
 
 import { FlexGrowConfig, FLEX_GROW_PROPERTY_TYPE } from './FlexGrowConfig';
 import { foldLast, type IRPropertyLike } from '../_shared';
+import { mathExpression } from '../../core/types/RawMath';
 
 // Shape-tolerant extractor: try normalizedValue → inner value → bare number.
 function parse(data: unknown): number | string | undefined {
@@ -15,6 +16,7 @@ function parse(data: unknown): number | string | undefined {
     if (typeof o.normalizedValue === 'number') return o.normalizedValue;          // preferred: already-normalised
     const inner = o.value as Record<string, unknown> | undefined;                 // inner sealed-subclass
     if (inner && typeof inner.value === 'number') return inner.value;             // fallback: raw number field
+    return mathExpression(data);                                                  // calc(): the browser works it out
   }
   return undefined;                                                               // unknown shape → drop
 }

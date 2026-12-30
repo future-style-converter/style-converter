@@ -5,11 +5,12 @@ import app.irmodels.properties.typography.BaselineShiftProperty
 import app.irmodels.properties.typography.BaselineShiftValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 object BaselineShiftPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Check keywords first
         val shiftValue = when (trimmed) {
@@ -23,7 +24,7 @@ object BaselineShiftPropertyParser : PropertyParser {
                 }
 
                 // Try parsing as length
-                LengthParser.parse(trimmed)?.let { length ->
+                LengthParser.parse(trimmed, percentInMath = true)?.let { length ->
                     return BaselineShiftProperty(BaselineShiftValue.Length(length))
                 }
 

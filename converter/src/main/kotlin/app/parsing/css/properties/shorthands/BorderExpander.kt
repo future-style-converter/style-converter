@@ -105,7 +105,7 @@ object BorderExpander : ShorthandExpander {
                 //   3Q        (unit absent from the list)
                 // A dropped token hits no branch and the `when` had no else,
                 // so the declaration simply lost its width.
-                LENGTH.matches(token) -> result["width"] = token
+                LENGTH.matches(token) || isLengthPiece(token) -> result["width"] = token
 
                 // Math functions resolve to a length here, not a colour.
                 // Checked before the colour-function branch so `calc(...)`
@@ -154,7 +154,7 @@ object BorderExpander : ShorthandExpander {
      */
     private val LENGTH = (
         """^(?:\d+\.?\d*|\.\d+)""" +
-        """(?:px|em|rem|ex|rex|ch|rch|cap|ic|lh|rlh|""" +
+        """(?:px|em|rem|ex|rex|ch|rch|cap|rcap|ic|ric|lh|rlh|""" +
         """vw|vh|vi|vb|vmin|vmax|svw|svh|lvw|lvh|dvw|dvh|""" +
         """cm|mm|q|in|pt|pc|%|fr)?$"""
         ).toRegex(RegexOption.IGNORE_CASE)

@@ -1,0 +1,7 @@
+== wave61-final corpus launch (cabbce787, launch 1) — 2026-12-30T11:34:34Z — HEAD cabbce787
+android  serial=emulator-5554  built app-debug.apk sha1=1230310e9ae47723ad782f1e0218cfadc0e7012b  installed base.apk sha1=1230310e9ae47723ad782f1e0218cfadc0e7012b
+android  MATCH
+ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=dd7fa4ce95d8e24c694046128cf009ac4bab4f29  installed .app digest=dd7fa4ce95d8e24c694046128cf009ac4bab4f29
+ios      MATCH
+asset    sha1 ios=MISSING android=MISSING  (the last test-all IR both bundles embed: compare digests only with the same asset line)
+

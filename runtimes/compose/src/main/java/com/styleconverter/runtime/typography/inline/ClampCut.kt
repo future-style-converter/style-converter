@@ -223,36 +223,50 @@ internal class ClampCut private constructor(
             val p = component.properties
             val clamped = p.any { it.type == "LineClamp" }
             // The cheap tests first. `continue: collapse` draws no marker (`block-ellipsis` starts as `no-ellipsis`).
-            val n = (if (clamped) LineClampCap.linesCount(p.map { it.type to it.data }) else ClampReads.collapsedLines(component))
+            val n = (if (clamped) LineClampCap.linesCount(p.map { it.type to it.data }) else ClampReads.collapsedLines(component, inherited))
                 ?.takeIf { it >= 1 } ?: return component
             if (LineClampWire.markerSuppressed(p)) return component             // `no-ellipsis`: the cap does it
-            return try {
-                val own = inherited.filter { i -> p.none { it.type == i.type } } + p
-                // A justified line is stretched where it is drawn, and only while the clamp says that text follows it (BrokenRunJustify).
-                if (clamped && ClampReads.keywordOf(own, "TextAlign") == "justify") throw ClampRefused("text-align: justify")
-                ClampReads.guard(component)
-                if (component.selectors.isNotEmpty() || component.media.isNotEmpty()) throw ClampRefused("states")
-                own.forEach { if (it.type in ClampReads.UNCOUNTED && !ClampReads.inert(it)) throw ClampRefused(it.type) }
-                val mono = ClampReads.isMono(own)
-                val base = ClampReads.fontPx(inherited, 16f) ?: 16f
-                val font = ClampReads.fontPx(p, base) ?: throw ClampRefused("a font size of unknown length")
-                val width = p.lastOrNull { it.type == "Width" }?.data
-                val ch = ClampReads.chWidth(width)
-                val exact = mono && ch != null
-                val px = if (width == null) containingWidthPx else ValueExtractors.extractDp(width)?.value
-                val room = if (exact) ch else (px ?: throw ClampRefused("a width of unknown length")) -
-                    (ClampReads.inlineBands(p) ?: throw ClampRefused("edges of unknown length"))
-                if (exact && ClampReads.keywordOf(own, "WhiteSpace") !in setOf("pre", "nowrap") &&
-                    (ClampReads.keywordOf(own, "WordBreak") ?: "normal") != "normal") throw ClampRefused("word-break")
-                val cut = ClampCut(n, if (clamped) MARKER else "", exact, (ClampReads.keywordOf(own, "OverflowWrap") ?: "normal") != "normal")
-                cut.walk(component, Context(font, room, ClampReads.keywordOf(own, "WhiteSpace") ?: "normal", mono), emptyList())
-                val at = cut.end
-                if (at == null || !cut.more) return component                   // nothing behind line N: no marker
-                cut.rebuilt(component, at, 0, ClampReads.keywordOf(own, "Direction") == "rtl")
+            val own = inherited.filter { i -> p.none { it.type == i.type } } + p
+            // A monospaced line is counted in cells; what that count refuses is estimated in px.
+            val width = p.lastOrNull { it.type == "Width" }?.data
+            val written = ClampReads.unit(width, "CH")
+            val cells = if (ClampReads.isMono(own) && (written != null || !ClampReads.isBorderBox(p))) ClampReads.count(width, "CH", component, inherited) else null
+            if (cells != null) try {
+                return cut(component, n, clamped, inherited, own, containingWidthPx, cells)
             } catch (r: ClampRefused) {
-                runCatching { android.util.Log.i("ClampCut", "${component.name}: ${r.message} — height cap only") }
-                component
+                if (written != null) return kept(component, r)
             }
+            return try { cut(component, n, clamped, inherited, own, containingWidthPx, null) } catch (r: ClampRefused) { kept(component, r) }
+        }
+
+        private fun kept(component: IRComponent, r: ClampRefused): IRComponent {
+            runCatching { android.util.Log.i("ClampCut", "${component.name}: ${r.message} — height cap only") }
+            return component
+        }
+
+        private fun cut(component: IRComponent, n: Int, clamped: Boolean, inherited: List<IRProperty>, own: List<IRProperty>,
+            containingWidthPx: Float?, cells: Float?): IRComponent {
+            val p = component.properties
+            // A justified line is stretched where it is drawn, and only while the clamp says that text follows it (BrokenRunJustify).
+            if (clamped && ClampReads.keywordOf(own, "TextAlign") == "justify") throw ClampRefused("text-align: justify")
+            ClampReads.guard(component)
+            if (component.selectors.isNotEmpty() || component.media.isNotEmpty()) throw ClampRefused("states")
+            own.forEach { if (it.type in ClampReads.UNCOUNTED && !ClampReads.inert(it)) throw ClampRefused(it.type) }
+            val mono = ClampReads.isMono(own)
+            val base = ClampReads.fontPx(inherited, 16f) ?: 16f
+            val font = ClampReads.fontPx(p, base) ?: throw ClampRefused("a font size of unknown length")
+            val width = p.lastOrNull { it.type == "Width" }?.data
+            val exact = cells != null
+            val px = if (width == null) containingWidthPx else ValueExtractors.extractDp(width)?.value
+            val room = if (cells != null) cells else (px ?: throw ClampRefused("a width of unknown length")) -
+                (ClampReads.inlineBands(p) ?: throw ClampRefused("edges of unknown length"))
+            if (exact && ClampReads.keywordOf(own, "WhiteSpace") !in setOf("pre", "nowrap") &&
+                (ClampReads.keywordOf(own, "WordBreak") ?: "normal") != "normal") throw ClampRefused("word-break")
+            val cut = ClampCut(n, if (clamped) MARKER else "", exact, (ClampReads.keywordOf(own, "OverflowWrap") ?: "normal") != "normal")
+            cut.walk(component, Context(font, room, ClampReads.keywordOf(own, "WhiteSpace") ?: "normal", mono), emptyList())
+            val at = cut.end
+            if (at == null || !cut.more) return component                   // nothing behind line N: no marker
+            return cut.rebuilt(component, at, 0, ClampReads.keywordOf(own, "Direction") == "rtl")
         }
     }
 }

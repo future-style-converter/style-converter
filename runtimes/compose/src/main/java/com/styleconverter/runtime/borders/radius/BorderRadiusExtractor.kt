@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.PropertyRegistry
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.core.variables.SideShare
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -50,7 +51,7 @@ object BorderRadiusExtractor {
      */
     private sealed interface Axis {
         data class Fixed(val dp: Dp) : Axis
-        data class Fraction(val f: Float) : Axis
+        data class Share(val of: SideShare) : Axis
     }
 
     /**
@@ -91,7 +92,7 @@ object BorderRadiusExtractor {
         // Split each Axis pair into the config's fixed-Dp channel and the
         // nullable fraction channel (fraction wins in the applier).
         fun dpOf(a: Axis): Dp = (a as? Axis.Fixed)?.dp ?: 0.dp
-        fun frOf(a: Axis): Float? = (a as? Axis.Fraction)?.f
+        fun frOf(a: Axis): SideShare? = (a as? Axis.Share)?.of
         return BorderRadiusConfig(
             topStart = dpOf(topStart.first) to dpOf(topStart.second),
             topEnd = dpOf(topEnd.first) to dpOf(topEnd.second),
@@ -163,7 +164,7 @@ object BorderRadiusExtractor {
 
     /**
      * Read a single IRLength into an [Axis]: `{"px": N}` (or bare number)
-     * becomes Fixed; `{original: {v, u: "PERCENT"}}` becomes Fraction(v/100).
+     * becomes Fixed; `{original: {v, u: "PERCENT"}}` becomes a share of v/100.
      * Other relative units (em/vw/…) are unresolvable here and return null
      * so the caller treats the corner as square — same policy as before.
      */
@@ -178,10 +179,12 @@ object BorderRadiusExtractor {
                 val v = original["v"]?.jsonPrimitive?.doubleOrNull
                 val u = original["u"]?.jsonPrimitive?.content?.uppercase()
                 if (v != null && u == "PERCENT") {
-                    return Axis.Fraction((v / 100.0).toFloat())
+                    return Axis.Share(SideShare((v / 100.0).toFloat()))
                 }
             }
         }
+        // Wave 61: `calc(50% - 0.5em)`, `min(50%, 1em)` — a share and a length together.
+        SideShare.ofText(el)?.let { return Axis.Share(it) }
         return null
     }
 }

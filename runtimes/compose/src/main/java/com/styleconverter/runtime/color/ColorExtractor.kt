@@ -10,6 +10,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.core.variables.SideShare
 
 /**
  * Extracts color-related configuration from IR properties.
@@ -635,7 +637,9 @@ object ColorExtractor {
             // breadcrumb beats a guessed period (iOS twin rule).
             val lenObj = obj["positionLength"] as? JsonObject
             val positionPx = lenObj?.get("px")?.jsonPrimitive?.floatOrNull
-            if (lenObj != null && positionPx == null) {
+            // Wave 61: a share beside a length waits for the line.
+            val positionText = if (positionPx == null) com.styleconverter.runtime.core.variables.SideShare.readable(lenObj) else null
+            if (lenObj != null && positionPx == null && positionText == null) {
                 GradientLog.once("gradient-stop-length-unit",
                     "gradient stop <length> in a runtime-dependent unit — treated as unpositioned on Android")
             }
@@ -647,6 +651,7 @@ object ColorExtractor {
                 position = declared ?: (index.toFloat() / (array.size - 1).coerceAtLeast(1)),
                 declaredPosition = declared,
                 positionPx = positionPx,
+                positionText = positionText,
                 // Unclipped components for lab-family stops (TypedStopColor).
                 typed = TypedStopColor.fromWire(obj["color"])
             )
@@ -724,8 +729,9 @@ object ColorExtractor {
                 }
                 if (fraction != null) {
                     return when (type) {
-                        "BackgroundPositionX" -> current.copy(x = fraction)
-                        "BackgroundPositionY" -> current.copy(y = fraction)
+                        // The whole axis is new: no offset or text of an earlier declaration stays.
+                        "BackgroundPositionX" -> current.copy(x = fraction, xOffset = 0.dp, xText = null)
+                        "BackgroundPositionY" -> current.copy(y = fraction, yOffset = 0.dp, yText = null)
                         else -> BackgroundPositionConfig(fraction, fraction)
                     }
                 }
@@ -740,17 +746,20 @@ object ColorExtractor {
                     val px = ValueExtractors.extractDp(data)
                     if (px != null) {
                         return when (type) {
-                            "BackgroundPositionX" -> current.copy(x = 0f, xOffset = px)
-                            "BackgroundPositionY" -> current.copy(y = 0f, yOffset = px)
-                            else -> current.copy(x = 0f, y = 0f, xOffset = px, yOffset = px)
+                            "BackgroundPositionX" -> current.copy(x = 0f, xOffset = px, xText = null)
+                            "BackgroundPositionY" -> current.copy(y = 0f, yOffset = px, yText = null)
+                            else -> current.copy(x = 0f, y = 0f, xOffset = px, yOffset = px, xText = null, yText = null)
                         }
                     }
+                }
+                PositionText.of(data)?.let { text ->
+                    return if (type == "BackgroundPositionY") current.copy(yText = text) else current.copy(xText = text)
                 }
                 if (tag == "edge-offset") {
                     // An offset this runtime cannot resolve (em) keeps the position, as a length does.
                     val (at, offset) = edgeOffset(data) ?: return current
-                    return if (type == "BackgroundPositionY") current.copy(y = at, yOffset = offset)
-                    else current.copy(x = at, xOffset = offset)
+                    return if (type == "BackgroundPositionY") current.copy(y = at, yOffset = offset, yText = null)
+                    else current.copy(x = at, xOffset = offset, xText = null)
                 }
                 // Legacy object with {x, y} as percentages — retained for safety.
                 val x = data["x"]?.jsonPrimitive?.floatOrNull?.div(100f) ?: current.x
@@ -790,7 +799,8 @@ object ColorExtractor {
                 val ya = shorthandEdgeAxis(obj["y"], horizontal = false)
                 BackgroundPositionConfig(
                     x = xa.first, y = ya.first,
-                    xOffset = xa.second, yOffset = ya.second
+                    xOffset = xa.second, yOffset = ya.second,
+                    xText = PositionText.of(obj["x"]), yText = PositionText.of(obj["y"]),
                 )
             }
             "keyword" -> {
@@ -939,18 +949,24 @@ object ColorExtractor {
                 val (width, widthPct) = parseSizeAxis(wEl)
                 val (height, heightPct) = parseSizeAxis(hEl)
 
+                // Wave 61: a share beside a length, `{"expr":…}`.
+                val widthText = SideShare.readable(wEl)
+                val heightText = SideShare.readable(hEl)
+
                 // Legacy object with explicit pct fields — retained for safety.
                 val legacyWPct = entry["widthPercent"]?.jsonPrimitive?.floatOrNull?.div(100f)
                 val legacyHPct = entry["heightPercent"]?.jsonPrimitive?.floatOrNull?.div(100f)
 
                 return if (width != null || height != null
                     || widthPct != null || heightPct != null
-                    || legacyWPct != null || legacyHPct != null) {
+                    || legacyWPct != null || legacyHPct != null
+                    || widthText != null || heightText != null) {
                     BackgroundSizeConfig.Dimensions(
                         width = width,
                         height = height,
                         widthPercent = widthPct ?: legacyWPct,
-                        heightPercent = heightPct ?: legacyHPct
+                        heightPercent = heightPct ?: legacyHPct,
+                        widthText = widthText, heightText = heightText,
                     )
                 } else {
                     BackgroundSizeConfig.Auto

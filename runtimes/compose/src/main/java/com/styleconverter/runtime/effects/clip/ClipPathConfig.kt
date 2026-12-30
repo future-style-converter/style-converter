@@ -278,6 +278,9 @@ sealed interface ClipShape {
      */
     data object ReferenceBox : ClipShape
 
+    /** A shape with a share beside a length: its pixels wait for the reference box (ClipShares). */
+    data class Shares(val wire: kotlinx.serialization.json.JsonObject) : ClipShape
+
     /**
      * SVG path clipping region.
      *

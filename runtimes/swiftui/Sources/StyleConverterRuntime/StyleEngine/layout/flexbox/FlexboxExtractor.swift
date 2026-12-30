@@ -266,16 +266,10 @@ enum FlexboxExtractor {
         return nil
     }
 
-    /// Wave 60: a `calc()` of percentages and px is a straight line in the size of the container; one with `min()`
-    /// or `max()` is not, and stays unread.
+    /// Wave 60: an expression of percentages and px waits for the size of the container.
     private static func mixed(_ expr: String) -> FlexBasisValue? {
-        func at(_ main: Double) -> Double? {
-            CalcEvaluator.evaluatePx(expr, ctx: .init(percentBasisPx: main))
-        }
-        guard let zero = at(0), let one = at(1000), let two = at(3000), abs((two - zero) - 3 * (one - zero)) < 0.001 else {
-            _ = PropertyTracker.logOnce(key: "flex-basis:\(expr)", message: "flex-basis: \(expr) is not read — auto")
-            return nil
-        }
-        return .mixed(percent: CGFloat((one - zero) / 10), px: CGFloat(zero))
+        if LengthShare.px(expr, of: 100) != nil { return .math(expr) }
+        _ = PropertyTracker.logOnce(key: "flex-basis:\(expr)", message: "flex-basis: \(expr) is not read — auto")
+        return nil
     }
 }

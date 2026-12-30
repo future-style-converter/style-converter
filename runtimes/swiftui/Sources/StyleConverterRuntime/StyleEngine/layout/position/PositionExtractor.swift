@@ -42,6 +42,7 @@ enum PositionExtractor {
             // non-percentage wire shape, so this is a no-op for the
             // `{"px":N}` insets that make up the whole corpus bar 7 tests.
             if let p = PercentInsetResolve.percentOf(prop.data) {
+                if let px = PercentInsetResolve.offsetOf(prop.data) { pct.offsets[prop.type] = px }
                 switch prop.type {
                 case "Top": pct.top = p
                 case "Right": pct.right = p

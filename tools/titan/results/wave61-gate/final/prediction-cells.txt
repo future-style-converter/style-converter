@@ -1,0 +1,9 @@
+css-overflow/line-clamp/discard/discard-multicol-001.html|android              P 0.9867  → P 0.9846 
+css-overflow/line-clamp/discard/discard-multicol-001.html|ios                  P 0.9928  → P 0.9928 
+css-overflow/line-clamp/discard/discard-multicol-001.html|web                  P 1       → P 1      
+css-overflow/line-clamp/discard/discard-multicol-002.html|android              P 0.9867  → P 0.9844 
+css-overflow/line-clamp/discard/discard-multicol-002.html|ios                  P 0.9926  → P 0.9926 
+css-overflow/line-clamp/discard/discard-multicol-002.html|web                  P 1       → P 1      
+css-overflow/line-clamp/discard/discard-multicol-004.html|android              P 0.9867  → P 0.9846 
+css-overflow/line-clamp/discard/discard-multicol-004.html|ios                  P 0.9928  → P 0.9928 
+css-overflow/line-clamp/discard/discard-multicol-004.html|web                  P 1       → P 1      

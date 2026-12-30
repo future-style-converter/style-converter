@@ -10,6 +10,7 @@ package com.styleconverter.runtime.effects.backdrop
 // partially-offscreen boxes, rounded clips, nested/overlapping backdrops, and
 // the dark-stage no-op gate.
 
+import com.styleconverter.runtime.core.variables.SideShare
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
@@ -273,7 +274,7 @@ class BackdropAdversarialProbeTest {
     fun `percentage radii resolve x against width and y against height`() {
         val cfg = BorderRadiusConfig(
             topStart = 0.dp to 0.dp,
-            topStartFraction = 0.5f to 0.5f,
+            topStartFraction = SideShare(0.5f) to SideShare(0.5f),
         )
         val r = BackdropClipGeometry.resolve(cfg, 200f, 80f, { d: Dp -> d.value })!!
         assertEquals(100f, r.topLeftX, 0f)

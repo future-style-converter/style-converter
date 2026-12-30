@@ -151,8 +151,7 @@ class TypographyWave2Test {
 
     @Test
     fun `small-caps synthesis uppercases lowercase runs at reduced size`() {
-        val annotated = com.styleconverter.runtime.core.renderer.ComponentRenderer
-            .synthesizeSmallCaps("Typo C06", 16f)
+        val annotated = DrawnSmallCaps.drawn("Typo C06", 16f, DrawnSmallCaps.Letters.LOWER)
         // Visible text is fully uppercased…
         assertEquals("TYPO C06", annotated.text)
         // …and exactly the lowercase run ("ypo") carries the reduced size.
@@ -160,6 +159,20 @@ class TypographyWave2Test {
         assertEquals(1, spans.size)
         assertEquals(1, spans[0].start)   // after the real capital 'T'
         assertEquals(4, spans[0].end)     // "ypo"
-        assertEquals((16f * 0.8f).sp, spans[0].item.fontSize)
+        // Chrome's factor (wave 61: 0.8 was a guess).
+        assertEquals((16f * 0.7f).sp, spans[0].item.fontSize)
+    }
+
+    /** Wave 61: `all-small-caps` and `all-petite-caps` make the capitals and the digits small too. */
+    @Test
+    fun `all-small-caps makes the whole text small`() {
+        assertEquals(DrawnSmallCaps.Letters.ALL, DrawnSmallCaps.of(FontVariantCaps.ALL_PETITE_CAPS))
+        assertEquals(DrawnSmallCaps.Letters.LOWER, DrawnSmallCaps.of(FontVariantCaps.PETITE_CAPS))
+        val annotated = DrawnSmallCaps.drawn("Typo C06", 16f, DrawnSmallCaps.Letters.ALL)
+        assertEquals("TYPO C06", annotated.text)
+        assertEquals(listOf(0 to 8), annotated.spanStyles.map { it.start to it.end })
+        // Inter has small capitals of its own.
+        assertTrue(DrawnSmallCaps.hasThem(InterFontFamily))
+        assertFalse(DrawnSmallCaps.hasThem(androidx.compose.ui.text.font.FontFamily.Serif))
     }
 }

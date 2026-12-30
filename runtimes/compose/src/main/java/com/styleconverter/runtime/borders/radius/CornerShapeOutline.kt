@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import com.styleconverter.runtime.core.variables.SideShare
 import kotlin.math.min
 
 /**
@@ -85,9 +86,9 @@ internal object CornerShapeOutline {
 
     /** [points] for [config]'s used radii and shapes, placed around [box], added to [into]. */
     fun addTo(into: Path, config: BorderRadiusConfig, box: Rect, inset: Float, density: Density, ltr: Boolean) {
-        fun radius(dp: Pair<Dp, Dp>, share: Pair<Float?, Float?>) =
+        fun radius(dp: Pair<Dp, Dp>, share: Pair<SideShare?, SideShare?>) =
             with(density) {
-                CornerRadius(share.first?.times(box.width) ?: dp.first.toPx(), share.second?.times(box.height) ?: dp.second.toPx())
+                CornerRadius(share.first?.size(box.width, this.density) ?: dp.first.toPx(), share.second?.size(box.height, this.density) ?: dp.second.toPx())
             }
         val c = config
         val r = listOf(radius(c.topStart, c.topStartFraction), radius(c.topEnd, c.topEndFraction),

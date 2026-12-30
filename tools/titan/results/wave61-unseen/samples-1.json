@@ -1,0 +1,1082 @@
+[
+ {
+  "property": "border-top-width",
+  "category": "borders",
+  "decl": "border-top-width: 0.45em",
+  "html": "<div class=\"u001a\"><div class=\"u001t\" data-t>Pro plan</div></div>",
+  "css": ".u001a{font:14px Arial;color:#222;}.u001t{font-size:150%;border-top:2px solid #06c;background:#eef;padding:8px;width:100px}",
+  "visible": true,
+  "shows": "The card has a thick blue bar on top, about 9px, instead of a thin line."
+ },
+ {
+  "property": "border-left-width",
+  "category": "borders",
+  "decl": "border-left-width: 0.6rem",
+  "html": "<div class=\"u002a\"><blockquote class=\"u002t\" data-t>Less is more.</blockquote></div>",
+  "css": ".u002a{font:14px Arial;color:#222;}.u002t{margin:0;border-left:2px solid #c33;padding:6px 10px;width:110px;background:#f6f6f6}",
+  "visible": true,
+  "shows": "The quote has a wide red rule down its left side."
+ },
+ {
+  "property": "outline-width",
+  "category": "borders",
+  "decl": "outline-width: 0.35em",
+  "html": "<div class=\"u003a\"><span class=\"u003t\" data-t>Focus</span></div>",
+  "css": ".u003a{font:14px Arial;color:#222;padding:14px}.u003t{display:inline-block;font-size:130%;outline:1px solid #e80;padding:6px 12px;background:#fff}",
+  "visible": true,
+  "shows": "A thick orange ring surrounds the button."
+ },
+ {
+  "property": "outline-offset",
+  "category": "borders",
+  "decl": "outline-offset: -0.5em",
+  "html": "<div class=\"u004a\"><div class=\"u004t\" data-t>Coupon</div></div>",
+  "css": ".u004a{font:14px Arial;color:#222;padding:8px}.u004t{font-size:1.3em;outline:2px dashed #fff;background:#639;color:#fff;width:110px;padding:16px 8px;text-align:center}",
+  "visible": true,
+  "shows": "A white dashed line is drawn inside the purple coupon, set in from its edge."
+ },
+ {
+  "property": "border-bottom-left-radius",
+  "category": "borders",
+  "decl": "border-bottom-left-radius: 2.5rem",
+  "html": "<div class=\"u005a\"><div class=\"u005t\" data-t>Tip</div></div>",
+  "css": ".u005a{font:14px Arial;color:#222;}.u005t{width:120px;height:70px;background:#fb3;padding:8px;box-sizing:border-box}",
+  "visible": true,
+  "shows": "The bottom left corner of the yellow box is a large curve."
+ },
+ {
+  "property": "height",
+  "category": "sizing",
+  "decl": "height: 3.5em",
+  "html": "<div class=\"u006a\"><div class=\"u006b\"></div><div class=\"u006t\" data-t></div></div>",
+  "css": ".u006a{font:14px Arial;color:#222;display:flex;align-items:flex-end;gap:8px;height:100px}.u006b{width:30px;height:20px;background:#999}.u006t{font-size:125%;width:30px;background:#2a7;height:8px}",
+  "visible": true,
+  "shows": "The green chart bar stands about 61px tall beside the short grey one."
+ },
+ {
+  "property": "max-width",
+  "category": "sizing",
+  "decl": "max-width: 7rem",
+  "html": "<div class=\"u007a\"><p class=\"u007t\" data-t>Free delivery on all orders this week</p></div>",
+  "css": ".u007a{font:14px Arial;color:#222;width:150px}.u007t{margin:0;background:#ffe9a8;padding:4px}",
+  "visible": true,
+  "shows": "The note wraps inside a box narrower than its row."
+ },
+ {
+  "property": "min-height",
+  "category": "sizing",
+  "decl": "min-height: 4.2em",
+  "html": "<div class=\"u008a\"><div class=\"u008t\" data-t>Empty inbox</div></div>",
+  "css": ".u008a{font:14px Arial;color:#222;}.u008t{font-size:110%;width:130px;border:2px solid #888;text-align:center}",
+  "visible": true,
+  "shows": "The bordered panel is much taller than its one line of text."
+ },
+ {
+  "property": "padding-left",
+  "category": "spacing",
+  "decl": "padding-left: 2.25em",
+  "html": "<div class=\"u009a\"><div class=\"u009t\" data-t>Settings</div></div>",
+  "css": ".u009a{font:14px Arial;color:#222;}.u009t{font-size:85%;width:140px;background:#ddd;padding-top:6px;padding-bottom:6px}",
+  "visible": true,
+  "shows": "The menu label is indented well from the left edge of its grey row."
+ },
+ {
+  "property": "margin-top",
+  "category": "spacing",
+  "decl": "margin-top: -0.9em",
+  "html": "<div class=\"u010a\"><div class=\"u010b\"></div><span class=\"u010t\" data-t>SALE</span></div>",
+  "css": ".u010a{font:14px Arial;color:#222;width:130px}.u010b{height:40px;background:#9cf}.u010t{display:block;width:56px;font-size:1.6em;background:#d00;color:#fff;margin-left:10px;text-align:center}",
+  "visible": true,
+  "shows": "The red tag overlaps the bottom of the blue image block."
+ },
+ {
+  "property": "margin-left",
+  "category": "spacing",
+  "decl": "margin-left: 3rem",
+  "html": "<div class=\"u011a\"><div class=\"u011b\">Question?</div><div class=\"u011t\" data-t>Answer.</div></div>",
+  "css": ".u011a{font:14px Arial;color:#222;width:150px}.u011b{background:#eee;padding:4px}.u011t{background:#cde;padding:4px;margin-top:4px}",
+  "visible": true,
+  "shows": "The reply bubble starts 48px to the right of the question."
+ },
+ {
+  "property": "margin",
+  "category": "spacing",
+  "decl": "margin: -0.5em 1em 0 2em",
+  "html": "<div class=\"u012a\"><div class=\"u012b\">Header</div><div class=\"u012t\" data-t>Card</div></div>",
+  "css": ".u012a{font:14px Arial;color:#222;width:150px}.u012b{background:#345;color:#fff;padding:10px}.u012t{font-size:120%;background:#fd8;padding:8px;position:relative}",
+  "visible": true,
+  "shows": "The yellow card overlaps the dark header and is inset from both sides."
+ },
+ {
+  "property": "row-gap",
+  "category": "spacing",
+  "decl": "row-gap: 1.3em",
+  "html": "<div class=\"u013t\" data-t><div class=\"u013b\">Home</div><div class=\"u013b\">Shop</div><div class=\"u013b\">Help</div></div>",
+  "css": ".u013a{font:14px Arial;color:#222;}.u013t{display:flex;flex-direction:column;font-size:90%;width:90px}.u013b{background:#cce;padding:2px 6px}",
+  "visible": true,
+  "shows": "The three menu items are spaced apart by blank gaps."
+ },
+ {
+  "property": "column-gap",
+  "category": "spacing",
+  "decl": "column-gap: 1.75em",
+  "html": "<div class=\"u014a\" data-t><span class=\"u014b\">S</span><span class=\"u014b\">M</span><span class=\"u014b\">L</span></div>",
+  "css": ".u014a{font:14px Arial;color:#222;display:flex;font-size:14px}.u014b{border:2px solid #333;padding:4px 8px}",
+  "visible": true,
+  "shows": "The size chips sit far apart from each other."
+ },
+ {
+  "property": "font-size",
+  "category": "typography",
+  "decl": "font-size: 2.4em",
+  "html": "<div class=\"u015a\">$<span class=\"u015t\" data-t>49</span> /mo</div>",
+  "css": ".u015a{font:14px Arial;color:#222;}.u015t{font-weight:bold;color:#063}",
+  "visible": true,
+  "shows": "The price figure is much larger than the currency sign and unit."
+ },
+ {
+  "property": "letter-spacing",
+  "category": "typography",
+  "decl": "letter-spacing: -0.08em",
+  "html": "<div class=\"u016a\"><div class=\"u016t\" data-t>Big Headline</div></div>",
+  "css": ".u016a{font:14px Arial;color:#222;}.u016t{font-size:1.6em;font-weight:bold}",
+  "visible": true,
+  "shows": "The headline letters are squeezed tightly together."
+ },
+ {
+  "property": "word-spacing",
+  "category": "typography",
+  "decl": "word-spacing: 1.1em",
+  "html": "<div class=\"u017a\"><div class=\"u017t\" data-t>Fast Cheap Good</div></div>",
+  "css": ".u017a{font:14px Arial;color:#222;width:160px}.u017t{font-size:80%;background:#eee;padding:4px}",
+  "visible": true,
+  "shows": "The three words have wide gaps between them."
+ },
+ {
+  "property": "text-indent",
+  "category": "typography",
+  "decl": "text-indent: -1.4em",
+  "html": "<div class=\"u018a\"><p class=\"u018t\" data-t>1. Preheat the oven and grease the tin well.</p></div>",
+  "css": ".u018a{font:14px Arial;color:#222;width:140px}.u018t{margin:0;padding-left:28px;font-size:110%}",
+  "visible": true,
+  "shows": "The first line hangs out to the left of the following lines."
+ },
+ {
+  "property": "line-height",
+  "category": "typography",
+  "decl": "line-height: 2.1em",
+  "html": "<div class=\"u019a\"><p class=\"u019t\" data-t>Mild days with light winds ahead</p></div>",
+  "css": ".u019a{font:14px Arial;color:#222;width:120px}.u019t{margin:0;font-size:90%;background:#def}",
+  "visible": true,
+  "shows": "The lines of the forecast are spaced far apart."
+ },
+ {
+  "property": "text-underline-offset",
+  "category": "typography",
+  "decl": "text-underline-offset: 0.5em",
+  "html": "<div class=\"u020a\"><span class=\"u020t\" data-t>Read more</span></div>",
+  "css": ".u020a{font:14px Arial;color:#222;padding:8px}.u020t{font-size:1.5em;color:#05a;text-decoration:underline}",
+  "visible": true,
+  "shows": "The underline sits clearly below the link text."
+ },
+ {
+  "property": "text-decoration-thickness",
+  "category": "typography",
+  "decl": "text-decoration-thickness: 0.25em",
+  "html": "<div class=\"u021a\"><span class=\"u021t\" data-t>Offer ends</span></div>",
+  "css": ".u021a{font:14px Arial;color:#222;padding:8px}.u021t{font-size:140%;text-decoration:underline #e33}",
+  "visible": true,
+  "shows": "The red underline is a heavy bar."
+ },
+ {
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: 1.5em 1.5em",
+  "html": "<div class=\"u022a\"><div class=\"u022t\" data-t></div></div>",
+  "css": ".u022a{font:14px Arial;color:#222;}.u022t{width:140px;height:80px;background-image:linear-gradient(45deg,#06c 50%,#fc0 50%)}",
+  "visible": true,
+  "shows": "The panel is tiled with many small two-colour squares."
+ },
+ {
+  "property": "background-position",
+  "category": "background",
+  "decl": "background-position: right 1em bottom 0.5em",
+  "html": "<div class=\"u023a\"><div class=\"u023t\" data-t>Card</div></div>",
+  "css": ".u023a{font:14px Arial;color:#222;}.u023t{width:130px;height:80px;border:1px solid #999;font-size:130%;background:linear-gradient(#d22,#d22) no-repeat;background-size:20px 20px}",
+  "visible": true,
+  "shows": "A small red square sits near the bottom right corner, slightly inset."
+ },
+ {
+  "property": "box-shadow",
+  "category": "effects",
+  "decl": "box-shadow: var(--s)",
+  "html": "<div class=\"u024a\"><div class=\"u024t\" data-t>Note</div></div>",
+  "css": ".u024a{--s:0.5em 0.5em 0 #789;font:14px Arial;color:#222;}.u024t{width:100px;height:50px;background:#ffc;font-size:1.3em;padding:6px}",
+  "visible": true,
+  "shows": "A solid grey-blue shadow shows below and right of the note."
+ },
+ {
+  "property": "text-shadow",
+  "category": "effects",
+  "decl": "text-shadow: 0.12em 0.12em 0 #f90",
+  "html": "<div class=\"u025a\"><div class=\"u025t\" data-t>50% OFF</div></div>",
+  "css": ".u025a{font:14px Arial;color:#222;}.u025t{font-size:2em;font-weight:bold;color:#222}",
+  "visible": true,
+  "shows": "Each letter has an orange copy offset down and right."
+ },
+ {
+  "property": "filter",
+  "category": "effects",
+  "decl": "filter: blur(0.15em)",
+  "html": "<div class=\"u026a\"><div class=\"u026t\" data-t>SPOILER</div></div>",
+  "css": ".u026a{font:14px Arial;color:#222;padding:10px}.u026t{font-size:1.6em;font-weight:bold}",
+  "visible": true,
+  "shows": "The word is blurred."
+ },
+ {
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: translate(2em, 0.75em)",
+  "html": "<div class=\"u027a\"><div class=\"u027b\"></div><div class=\"u027c\" data-t></div></div>",
+  "css": ".u027a{font:14px Arial;color:#222;position:relative;height:90px}.u027b{position:absolute;left:0;top:0;width:60px;height:40px;border:2px dashed #999}.u027c{position:absolute;left:0;top:0;width:60px;height:40px;background:#06c;font-size:20px}",
+  "visible": true,
+  "shows": "The blue tile is shifted right and down from its dashed outline."
+ },
+ {
+  "property": "translate",
+  "category": "transforms",
+  "decl": "translate: -1.5em 0.5em",
+  "html": "<div class=\"u028a\"><span class=\"u028t\" data-t>9</span></div>",
+  "css": ".u028a{font:14px Arial;color:#222;padding-left:60px;height:60px}.u028t{display:inline-block;font-size:1.5em;background:#d22;color:#fff;border-radius:50%;width:1.6em;text-align:center}",
+  "visible": true,
+  "shows": "The notification dot is moved left and slightly down, away from its indented start."
+ },
+ {
+  "property": "transform-origin",
+  "category": "transforms",
+  "decl": "transform-origin: 0.5em 0.5em",
+  "html": "<div class=\"u029a\"><div class=\"u029t\" data-t>Tag</div></div>",
+  "css": ".u029a{font:14px Arial;color:#222;padding:20px 30px;height:80px}.u029t{width:80px;background:#6a3;color:#fff;font-size:150%;transform:rotate(30deg)}",
+  "visible": true,
+  "shows": "The tilted tag pivots near its top left, so it sits lower than a centre-rotated one."
+ },
+ {
+  "property": "top",
+  "category": "position",
+  "decl": "top: -0.7em",
+  "html": "<div class=\"u030a\"><div class=\"u030b\">Inbox</div><span class=\"u030t\" data-t>3</span></div>",
+  "css": ".u030a{font:14px Arial;color:#222;position:relative;margin:20px;width:90px}.u030b{background:#ddd;padding:10px}.u030t{position:absolute;right:-8px;top:10px;font-size:130%;background:#e22;color:#fff;padding:0 6px}",
+  "visible": true,
+  "shows": "The count badge rides above the top edge of the button."
+ },
+ {
+  "property": "left",
+  "category": "position",
+  "decl": "left: 4.5em",
+  "html": "<div class=\"u031a\"><div class=\"u031t\" data-t></div></div>",
+  "css": ".u031a{font:14px Arial;color:#222;position:relative;width:150px;height:30px;background:#ddd;margin-top:20px}.u031t{position:absolute;left:0;top:5px;width:20px;height:20px;border-radius:10px;background:#06c;font-size:20px}",
+  "visible": true,
+  "shows": "The slider knob sits well along the track."
+ },
+ {
+  "property": "stroke-width",
+  "category": "svg",
+  "decl": "stroke-width: 0.6em",
+  "html": "<div class=\"u032a\"><svg width=\"100\" height=\"80\"><circle class=\"u032t\" cx=\"50\" cy=\"40\" r=\"25\" data-t></circle></svg></div>",
+  "css": ".u032a{font:14px Arial;color:#222;}.u032t{fill:#fe9;stroke:#a50;stroke-width:1px;font-size:20px}",
+  "visible": true,
+  "shows": "The icon circle has a thick brown ring."
+ },
+ {
+  "property": "r",
+  "category": "svg",
+  "decl": "r: 2.2em",
+  "html": "<div class=\"u033a\"><svg width=\"110\" height=\"100\"><circle class=\"u033t\" cx=\"55\" cy=\"50\" r=\"6\" data-t></circle></svg></div>",
+  "css": ".u033a{font:14px Arial;color:#222;}.u033t{fill:#2a7;font-size:120%}",
+  "visible": true,
+  "shows": "The green status disc is large, about 74px across."
+ },
+ {
+  "property": "flex-basis",
+  "category": "layout",
+  "decl": "flex-basis: 6em",
+  "html": "<div class=\"u034a\"><div class=\"u034t\" data-t>A</div><div class=\"u034b\">B</div></div>",
+  "css": ".u034a{font:14px Arial;color:#222;display:flex;width:150px}.u034t{font-size:120%;background:#9d9;flex-grow:0}.u034b{background:#ddd;flex:1}",
+  "visible": true,
+  "shows": "The first column is about 101px wide and the second takes the rest."
+ },
+ {
+  "property": "gap",
+  "category": "layout",
+  "decl": "gap: 0.8em 2em",
+  "html": "<div class=\"u035a\" data-t><div class=\"u035b\"></div><div class=\"u035b\"></div><div class=\"u035b\"></div><div class=\"u035b\"></div></div>",
+  "css": ".u035a{font:14px Arial;color:#222;display:grid;grid-template-columns:40px 40px;font-size:15px}.u035b{height:28px;background:#47a}",
+  "visible": true,
+  "shows": "Four tiles form a grid with wide column gaps and narrower row gaps."
+ },
+ {
+  "property": "width",
+  "category": "sizing",
+  "decl": "width: calc(100% - 3.5em)",
+  "html": "<div class=\"u036a\"><div class=\"u036b\"><div class=\"u036t\" data-t>62%</div></div></div>",
+  "css": ".u036a{font:14px Arial;color:#222;width:150px}.u036b{background:#ddd}.u036t{font-size:90%;background:#06c;color:#fff;padding:3px 0}",
+  "visible": true,
+  "shows": "The progress fill stops short of the right end of the track."
+ },
+ {
+  "property": "min-width",
+  "category": "sizing",
+  "decl": "min-width: calc(4em + 25%)",
+  "html": "<div class=\"u037a\"><span class=\"u037t\" data-t>OK</span></div>",
+  "css": ".u037a{font:14px Arial;color:#222;width:150px}.u037t{display:inline-block;font-size:130%;background:#333;color:#fff;text-align:center;padding:5px}",
+  "visible": true,
+  "shows": "The short OK button is stretched much wider than its label."
+ },
+ {
+  "property": "max-height",
+  "category": "sizing",
+  "decl": "max-height: calc(3 * 1.2em)",
+  "html": "<div class=\"u038a\"><div class=\"u038t\" data-t>one<br>two<br>three<br>four<br>five</div></div>",
+  "css": ".u038a{font:14px Arial;color:#222;}.u038t{width:100px;line-height:1.2;overflow:hidden;background:#eec;font-size:110%}",
+  "visible": true,
+  "shows": "Only three of the five list lines show."
+ },
+ {
+  "property": "flex-basis",
+  "category": "layout",
+  "decl": "flex-basis: calc(50% + 1.5em)",
+  "html": "<div class=\"u039a\"><div class=\"u039t\" data-t>Main</div><div class=\"u039b\">Side</div></div>",
+  "css": ".u039a{font:14px Arial;color:#222;display:flex;width:150px}.u039t{font-size:85%;background:#fc9}.u039b{background:#9cf;flex:1}",
+  "visible": true,
+  "shows": "The main column is clearly wider than the side column."
+ },
+ {
+  "property": "flex",
+  "category": "layout",
+  "decl": "flex: 0 0 calc(2.5em + 1rem)",
+  "html": "<div class=\"u040a\"><div class=\"u040t\" data-t>Qty</div><div class=\"u040b\">Item</div></div>",
+  "css": ".u040a{font:14px Arial;color:#222;display:flex;width:150px}.u040t{font-size:1.2em;background:#cfc}.u040b{flex:1;background:#eee}",
+  "visible": true,
+  "shows": "The first cell is fixed at about 58px and the second fills the rest."
+ },
+ {
+  "property": "grid-template-columns",
+  "category": "layout",
+  "decl": "grid-template-columns: calc(3em + 6px) 1fr calc(20% - 0.25rem)",
+  "html": "<div class=\"u041a\" data-t><div class=\"u041b\">#1</div><div class=\"u041c\">Ana</div><div class=\"u041b\">98</div></div>",
+  "css": ".u041a{font:14px Arial;color:#222;display:grid;width:150px}.u041b{background:#bcd;padding:4px 2px}.u041c{background:#eee;padding:4px 2px}",
+  "visible": true,
+  "shows": "The leaderboard row has three unequal columns on one line."
+ },
+ {
+  "property": "grid-template-rows",
+  "category": "layout",
+  "decl": "grid-template-rows: calc(1em + 12px) calc(2em * 2)",
+  "html": "<div class=\"u042a\" data-t><div class=\"u042b\">Title</div><div class=\"u042c\">Body</div></div>",
+  "css": ".u042a{font:14px Arial;color:#222;display:grid;width:110px}.u042b{background:#567;color:#fff}.u042c{background:#dde}",
+  "visible": true,
+  "shows": "The title row is short and the body row is much taller."
+ },
+ {
+  "property": "grid-auto-rows",
+  "category": "layout",
+  "decl": "grid-auto-rows: calc(1.5em + 0.25rem)",
+  "html": "<div class=\"u043a\" data-t><div class=\"u043b\">A</div><div class=\"u043b\">B</div><div class=\"u043b\">C</div></div>",
+  "css": ".u043a{font:14px Arial;color:#222;display:grid;row-gap:3px;width:100px;font-size:16px}.u043b{background:#fda}",
+  "visible": true,
+  "shows": "Each list row is about 28px tall."
+ },
+ {
+  "property": "column-width",
+  "category": "columns",
+  "decl": "column-width: calc(3em + 8px)",
+  "html": "<div class=\"u044a\"><div class=\"u044t\" data-t>red blue green pink grey gold teal navy lime</div></div>",
+  "css": ".u044a{font:14px Arial;color:#222;}.u044t{width:150px;column-gap:8px;font-size:90%}",
+  "visible": true,
+  "shows": "The colour names flow into several narrow columns."
+ },
+ {
+  "property": "column-gap",
+  "category": "columns",
+  "decl": "column-gap: calc(1rem + 1.5em)",
+  "html": "<div class=\"u045a\"><div class=\"u045t\" data-t>Left text runs here and continues into the right column now.</div></div>",
+  "css": ".u045a{font:14px Arial;color:#222;}.u045t{width:150px;column-count:2;font-size:90%;column-rule:1px solid #999}",
+  "visible": true,
+  "shows": "A broad gutter with a rule down its middle separates the two columns."
+ },
+ {
+  "property": "column-rule-width",
+  "category": "columns",
+  "decl": "column-rule-width: calc(0.3em + 2px)",
+  "html": "<div class=\"u046a\"><div class=\"u046t\" data-t>Tea, coffee, juice, water, soda, milk, cocoa.</div></div>",
+  "css": ".u046a{font:14px Arial;color:#222;}.u046t{width:140px;column-count:2;column-gap:20px;column-rule:1px solid #c33;font-size:110%}",
+  "visible": true,
+  "shows": "A thick red bar divides the two columns."
+ },
+ {
+  "property": "columns",
+  "category": "columns",
+  "decl": "columns: calc(2em + 10px) 3",
+  "html": "<div class=\"u047a\"><div class=\"u047t\" data-t>Mon Tue Wed Thu Fri Sat</div></div>",
+  "css": ".u047a{font:14px Arial;color:#222;}.u047t{width:150px;column-gap:6px;background:#eef}",
+  "visible": true,
+  "shows": "The weekdays are arranged in three columns instead of one line."
+ },
+ {
+  "property": "padding",
+  "category": "spacing",
+  "decl": "padding: calc(0.5em + 2px) calc(10% + 0.5em)",
+  "html": "<div class=\"u048a\"><div class=\"u048t\" data-t>Total $12</div></div>",
+  "css": ".u048a{font:14px Arial;color:#222;width:150px}.u048t{font-size:125%;background:#bde}",
+  "visible": true,
+  "shows": "The total box has visible padding on all sides."
+ },
+ {
+  "property": "padding-top",
+  "category": "spacing",
+  "decl": "padding-top: calc(2em - 0.25rem)",
+  "html": "<div class=\"u049a\"><div class=\"u049t\" data-t>Caption</div></div>",
+  "css": ".u049a{font:14px Arial;color:#222;}.u049t{font-size:120%;width:100px;background:#754;color:#fff}",
+  "visible": true,
+  "shows": "The caption is pushed to the lower part of a brown tile."
+ },
+ {
+  "property": "padding-bottom",
+  "category": "spacing",
+  "decl": "padding-bottom: calc((1em + 4px) * 2)",
+  "html": "<div class=\"u050a\"><div class=\"u050t\" data-t>Header</div><div class=\"u050b\">content</div></div>",
+  "css": ".u050a{font:14px Arial;color:#222;}.u050t{width:120px;background:#cdf;font-size:90%}.u050b{background:#eee;width:120px}",
+  "visible": true,
+  "shows": "A deep blue band lies under the header word before the content."
+ },
+ {
+  "property": "margin-bottom",
+  "category": "spacing",
+  "decl": "margin-bottom: calc(1.5em + 0.5rem)",
+  "html": "<div class=\"u051a\"><h4 class=\"u051t\" data-t>Specs</h4><div class=\"u051b\">8 GB RAM</div></div>",
+  "css": ".u051a{font:14px Arial;color:#222;}.u051t{margin:0;font-size:1.3em;background:#eee;width:110px}.u051b{background:#dfd;width:110px}",
+  "visible": true,
+  "shows": "A large blank space separates the heading from the line below."
+ },
+ {
+  "property": "margin-inline-start",
+  "category": "spacing",
+  "decl": "margin-inline-start: calc(3em / 2 + 8%)",
+  "html": "<div class=\"u052a\"><div class=\"u052b\">Files</div><div class=\"u052t\" data-t>notes.txt</div></div>",
+  "css": ".u052a{font:14px Arial;color:#222;width:150px}.u052t{font-size:90%;background:#ffd;width:90px}",
+  "visible": true,
+  "shows": "The file entry is indented under its folder."
+ },
+ {
+  "property": "padding-inline",
+  "category": "spacing",
+  "decl": "padding-inline: calc(1em + 5px) calc(0.5rem * 4)",
+  "html": "<div class=\"u053a\"><span class=\"u053t\" data-t>Chip</span></div>",
+  "css": ".u053a{font:14px Arial;color:#222;}.u053t{display:inline-block;font-size:110%;background:#d6e;border-radius:12px}",
+  "visible": true,
+  "shows": "The chip has broad padding, more on the right than left."
+ },
+ {
+  "property": "gap",
+  "category": "spacing",
+  "decl": "gap: var(--g)",
+  "html": "<div class=\"u054a\" data-t><span class=\"u054b\">CSS</span><span class=\"u054b\">UI</span><span class=\"u054b\">Web</span></div>",
+  "css": ".u054a{--g:calc(0.5em + 1%);font:14px Arial;color:#222;display:flex;width:150px;font-size:18px}.u054b{background:#ccc;padding:2px 4px}",
+  "visible": true,
+  "shows": "The tags are separated by even gaps of about 10px."
+ },
+ {
+  "property": "border-width",
+  "category": "borders",
+  "decl": "border-width: calc(0.2em) calc(0.2em + 4px) calc(0.4rem * 1.5)",
+  "html": "<div class=\"u055a\"><div class=\"u055t\" data-t>Frame</div></div>",
+  "css": ".u055a{font:14px Arial;color:#222;}.u055t{font-size:150%;width:90px;border:1px solid #274;text-align:center;padding:6px}",
+  "visible": true,
+  "shows": "The frame is thin on top, thicker on the sides and thickest at the bottom."
+ },
+ {
+  "property": "border-right-width",
+  "category": "borders",
+  "decl": "border-right-width: calc(1em - 4px)",
+  "html": "<div class=\"u056a\"><div class=\"u056t\" data-t>Tab</div></div>",
+  "css": ".u056a{font:14px Arial;color:#222;}.u056t{font-size:1.3em;width:80px;border-right:1px solid #06c;background:#eee;padding:8px}",
+  "visible": true,
+  "shows": "The tab has a thick blue right edge."
+ },
+ {
+  "property": "border-bottom-width",
+  "category": "borders",
+  "decl": "border-bottom-width: calc(2rem / 8 + 0.1em)",
+  "html": "<div class=\"u057a\"><span class=\"u057t\" data-t>Active</span></div>",
+  "css": ".u057a{font:14px Arial;color:#222;}.u057t{display:inline-block;font-size:120%;border-bottom:1px solid #d40;padding:4px 10px}",
+  "visible": true,
+  "shows": "A bold orange underline bar marks the active tab."
+ },
+ {
+  "property": "border-top-right-radius",
+  "category": "borders",
+  "decl": "border-top-right-radius: calc(50% - 0.5em)",
+  "html": "<div class=\"u058a\"><div class=\"u058t\" data-t>Leaf</div></div>",
+  "css": ".u058a{font:14px Arial;color:#222;}.u058t{width:100px;height:70px;background:#3a5;color:#fff;font-size:120%}",
+  "visible": true,
+  "shows": "The top right corner of the green box is a large sweep."
+ },
+ {
+  "property": "border-spacing",
+  "category": "borders",
+  "decl": "border-spacing: calc(0.5em + 2px) calc(1em - 6px)",
+  "html": "<div class=\"u059a\"><table class=\"u059t\" data-t><tbody><tr><td class=\"u059b\">S</td><td class=\"u059b\">5</td></tr><tr><td class=\"u059b\">M</td><td class=\"u059b\">9</td></tr></tbody></table></div>",
+  "css": ".u059a{font:14px Arial;color:#222;}.u059t{font-size:120%;background:#ccd}.u059b{background:#fff;padding:3px 10px}",
+  "visible": true,
+  "shows": "The table cells are separated by wider horizontal than vertical gutters."
+ },
+ {
+  "property": "outline",
+  "category": "borders",
+  "decl": "outline: calc(0.15em + 1px) solid #c0c",
+  "html": "<div class=\"u060a\"><span class=\"u060t\" data-t>Selected</span></div>",
+  "css": ".u060a{font:14px Arial;color:#222;padding:14px}.u060t{display:inline-block;font-size:130%;padding:4px 8px;background:#eee}",
+  "visible": true,
+  "shows": "A magenta outline surrounds the label."
+ },
+ {
+  "property": "outline-offset",
+  "category": "borders",
+  "decl": "outline-offset: calc(0.4em + 3px)",
+  "html": "<div class=\"u061a\"><span class=\"u061t\" data-t>Play</span></div>",
+  "css": ".u061a{font:14px Arial;color:#222;padding:20px}.u061t{display:inline-block;font-size:120%;outline:2px solid #06c;background:#cde;padding:6px 14px}",
+  "visible": true,
+  "shows": "A blue ring floats about 10px outside the button."
+ },
+ {
+  "property": "font-size",
+  "category": "typography",
+  "decl": "font-size: calc(1em + 0.75rem)",
+  "html": "<div class=\"u062a\">Temp <span class=\"u062t\" data-t>21°</span></div>",
+  "css": ".u062a{font:14px Arial;color:#222;}.u062t{font-weight:bold;color:#c60}",
+  "visible": true,
+  "shows": "The temperature is about twice the size of its label."
+ },
+ {
+  "property": "line-height",
+  "category": "typography",
+  "decl": "line-height: calc(1em + 14px)",
+  "html": "<div class=\"u063a\"><div class=\"u063t\" data-t>Line one<br>Line two<br>Line three</div></div>",
+  "css": ".u063a{font:14px Arial;color:#222;}.u063t{font-size:120%;background:#eee;width:110px}",
+  "visible": true,
+  "shows": "Three lines are spaced about 31px apart."
+ },
+ {
+  "property": "letter-spacing",
+  "category": "typography",
+  "decl": "letter-spacing: calc(0.1em + 2px)",
+  "html": "<div class=\"u064a\"><div class=\"u064t\" data-t>GATE B12</div></div>",
+  "css": ".u064a{font:14px Arial;color:#222;}.u064t{font-size:130%;font-weight:bold;background:#fd0;width:150px}",
+  "visible": true,
+  "shows": "The boarding gate characters are spaced apart."
+ },
+ {
+  "property": "word-spacing",
+  "category": "typography",
+  "decl": "word-spacing: calc(2em - 4px)",
+  "html": "<div class=\"u065a\"><div class=\"u065t\" data-t>Home / About</div></div>",
+  "css": ".u065a{font:14px Arial;color:#222;}.u065t{font-size:90%;width:160px;color:#05a}",
+  "visible": true,
+  "shows": "The breadcrumb parts are far apart."
+ },
+ {
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: calc(0.5em + 4px)",
+  "html": "<div class=\"u066a\">E = mc<span class=\"u066t\" data-t>2</span></div>",
+  "css": ".u066a{font:14px Arial;color:#222;padding:20px;font-size:22px}.u066t{font-size:60%}",
+  "visible": true,
+  "shows": "The exponent is raised like a superscript."
+ },
+ {
+  "property": "tab-size",
+  "category": "typography",
+  "decl": "tab-size: calc(2em + 8px)",
+  "html": "<div class=\"u067a\"><div class=\"u067t\" data-t>a&#9;b&#9;c<br>10&#9;20&#9;30</div></div>",
+  "css": ".u067a{font:14px Arial;color:#222;}.u067t{white-space:pre;font-size:110%}",
+  "visible": true,
+  "shows": "The tabbed values line up in columns about 39px apart."
+ },
+ {
+  "property": "-webkit-text-stroke-width",
+  "category": "typography",
+  "decl": "-webkit-text-stroke-width: calc(0.04em + 0.5px)",
+  "html": "<div class=\"u068a\"><div class=\"u068t\" data-t>WIN</div></div>",
+  "css": ".u068a{font:14px Arial;color:#222;}.u068t{font-size:3em;font-weight:bold;color:#fd0;-webkit-text-stroke-color:#a00}",
+  "visible": true,
+  "shows": "The yellow letters have a visible red outline."
+ },
+ {
+  "property": "background-position",
+  "category": "background",
+  "decl": "background-position: calc(100% - 0.5em) calc(50% + 0.25rem)",
+  "html": "<div class=\"u069a\"><div class=\"u069t\" data-t>Select</div></div>",
+  "css": ".u069a{font:14px Arial;color:#222;}.u069t{width:140px;height:44px;font-size:120%;border:1px solid #888;background:linear-gradient(#333,#333) no-repeat;background-size:14px 14px}",
+  "visible": true,
+  "shows": "A dark square icon sits near the right edge of the field, slightly below centre."
+ },
+ {
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: calc(100% - 2em) calc(0.5em + 4px)",
+  "html": "<div class=\"u070a\"><div class=\"u070t\" data-t>Meter</div></div>",
+  "css": ".u070a{font:14px Arial;color:#222;}.u070t{width:140px;height:50px;font-size:120%;background:#ddd linear-gradient(#090,#090) no-repeat left bottom}",
+  "visible": true,
+  "shows": "A green stripe runs along the bottom but stops short of the right edge."
+ },
+ {
+  "property": "box-shadow",
+  "category": "effects",
+  "decl": "box-shadow: 0 calc(0.25em + 2px) calc(1em / 2) calc(-0.1em) #0008",
+  "html": "<div class=\"u071a\"><div class=\"u071t\" data-t>Panel</div></div>",
+  "css": ".u071a{font:14px Arial;color:#222;padding:10px}.u071t{width:100px;height:50px;background:#fff;font-size:125%;padding:6px}",
+  "visible": true,
+  "shows": "A soft drop shadow appears beneath the white panel."
+ },
+ {
+  "property": "filter",
+  "category": "effects",
+  "decl": "filter: drop-shadow(calc(0.3em + 2px) calc(0.2em * 2) 0 #39f)",
+  "html": "<div class=\"u072a\"><div class=\"u072t\" data-t></div></div>",
+  "css": ".u072a{font:14px Arial;color:#222;padding:12px}.u072t{width:50px;height:50px;border-radius:50%;background:#123;font-size:18px}",
+  "visible": true,
+  "shows": "A blue disc shadow peeks out below and right of the dark circle."
+ },
+ {
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: inset(calc(0.5em + 4px) calc(10% + 0.25em) round 0.8em)",
+  "html": "<div class=\"u073a\"><div class=\"u073t\" data-t></div></div>",
+  "css": ".u073a{font:14px Arial;color:#222;}.u073t{width:140px;height:90px;background:#c36;font-size:16px}",
+  "visible": true,
+  "shows": "The pink block is trimmed on every side into a smaller rounded shape."
+ },
+ {
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: translate(calc(50% - 1em), calc(1em + 25%))",
+  "html": "<div class=\"u074a\"><div class=\"u074t\" data-t>Toast</div></div>",
+  "css": ".u074a{font:14px Arial;color:#222;height:100px}.u074t{width:80px;background:#333;color:#fff;padding:6px;font-size:110%}",
+  "visible": true,
+  "shows": "The toast is shifted right and down from the top left corner."
+ },
+ {
+  "property": "perspective",
+  "category": "transforms",
+  "decl": "perspective: calc(4em + 20px)",
+  "html": "<div class=\"u075a\" data-t><div class=\"u075b\">Flip</div></div>",
+  "css": ".u075a{font:14px Arial;color:#222;width:120px;height:90px;padding:15px 20px;font-size:15px}.u075b{width:90px;height:60px;background:#47c;color:#fff;transform:rotateY(50deg)}",
+  "visible": true,
+  "shows": "The tilted card shows strong depth, one side taller than the other."
+ },
+ {
+  "property": "inset",
+  "category": "position",
+  "decl": "inset: calc(0.5em + 2px) calc(20% - 4px) calc(1rem) 1em",
+  "html": "<div class=\"u076a\"><div class=\"u076t\" data-t></div></div>",
+  "css": ".u076a{font:14px Arial;color:#222;position:relative;width:150px;height:100px;background:#ccc}.u076t{position:absolute;inset:0;background:#285;font-size:120%}",
+  "visible": true,
+  "shows": "A green box sits inside the grey one with different margins on each side."
+ },
+ {
+  "property": "bottom",
+  "category": "position",
+  "decl": "bottom: calc(1.5em - 2px)",
+  "html": "<div class=\"u077a\"><div class=\"u077t\" data-t>Photo by Lee</div></div>",
+  "css": ".u077a{font:14px Arial;color:#222;position:relative;width:150px;height:100px;background:#8ab}.u077t{position:absolute;bottom:0;left:0;font-size:80%;background:#000;color:#fff;padding:2px 4px}",
+  "visible": true,
+  "shows": "The credit strip floats above the bottom edge of the image block."
+ },
+ {
+  "property": "right",
+  "category": "position",
+  "decl": "right: calc(100% - 4em)",
+  "html": "<div class=\"u078a\"><span class=\"u078t\" data-t>×</span></div>",
+  "css": ".u078a{font:14px Arial;color:#222;position:relative;width:150px;height:60px;background:#eee}.u078t{position:absolute;right:4px;top:4px;font-size:1.8em;background:#c22;color:#fff;width:1em;text-align:center}",
+  "visible": true,
+  "shows": "The close button sits towards the left side of the dialog."
+ },
+ {
+  "property": "stroke-dasharray",
+  "category": "svg",
+  "decl": "stroke-dasharray: calc(0.8em) calc(0.3em + 2px)",
+  "html": "<div class=\"u079a\"><svg width=\"150\" height=\"40\"><line class=\"u079t\" x1=\"5\" y1=\"20\" x2=\"145\" y2=\"20\" data-t></line></svg></div>",
+  "css": ".u079a{font:14px Arial;color:#222;}.u079t{stroke:#333;stroke-width:5px;font-size:18px}",
+  "visible": true,
+  "shows": "The divider line is broken into dashes."
+ },
+ {
+  "property": "stroke-dashoffset",
+  "category": "svg",
+  "decl": "stroke-dashoffset: calc(1.5em - 2px)",
+  "html": "<div class=\"u080a\"><svg width=\"150\" height=\"40\"><line class=\"u080t\" x1=\"0\" y1=\"20\" x2=\"150\" y2=\"20\" data-t></line></svg></div>",
+  "css": ".u080a{font:14px Arial;color:#222;}.u080t{stroke:#a2a;stroke-width:12px;stroke-dasharray:30px 20px;font-size:16px}",
+  "visible": true,
+  "shows": "The dash pattern is shifted left, so the line starts with a short stub."
+ },
+ {
+  "property": "border-radius",
+  "category": "borders",
+  "decl": "border-radius: calc(1em + 10%) / calc(0.5em + 4px)",
+  "html": "<div class=\"u081a\"><div class=\"u081t\" data-t>Pill</div></div>",
+  "css": ".u081a{font:14px Arial;color:#222;}.u081t{width:130px;height:60px;background:#f66;color:#fff;font-size:125%;text-align:center}",
+  "visible": true,
+  "shows": "The box has wide, flat elliptical corners."
+ },
+ {
+  "property": "width",
+  "category": "sizing",
+  "decl": "width: min(12ch, 90%)",
+  "html": "<div class=\"u082a\"><div class=\"u082t\" data-t>SKU-00412</div></div>",
+  "css": ".u082a{font:14px Arial;color:#222;width:160px}.u082t{font-size:1.2em;border:2px solid #555;padding:4px}",
+  "visible": true,
+  "shows": "The code field is only about a dozen characters wide."
+ },
+ {
+  "property": "max-width",
+  "category": "sizing",
+  "decl": "max-width: 14ch",
+  "html": "<div class=\"u083a\"><p class=\"u083t\" data-t>The best way out is always through.</p></div>",
+  "css": ".u083a{font:14px Arial;color:#222;width:160px}.u083t{margin:0;font-size:115%;font-style:italic;background:#eee}",
+  "visible": true,
+  "shows": "The quote wraps into a narrow measure."
+ },
+ {
+  "property": "height",
+  "category": "sizing",
+  "decl": "height: 3lh",
+  "html": "<div class=\"u084a\"><div class=\"u084t\" data-t>Bio</div></div>",
+  "css": ".u084a{font:14px Arial;color:#222;}.u084t{font-size:110%;line-height:1.5;width:130px;border:2px solid #777}",
+  "visible": true,
+  "shows": "The text area is three lines tall."
+ },
+ {
+  "property": "min-height",
+  "category": "sizing",
+  "decl": "min-height: max(4ex, 25%)",
+  "html": "<div class=\"u085a\"><div class=\"u085t\" data-t>ad</div></div>",
+  "css": ".u085a{font:14px Arial;color:#222;height:80px}.u085t{font-size:2em;background:#fe8;width:120px}",
+  "visible": true,
+  "shows": "The yellow slot is taller than its text line."
+ },
+ {
+  "property": "min-width",
+  "category": "sizing",
+  "decl": "min-width: clamp(5ch, 70%, 14ch)",
+  "html": "<div class=\"u086a\"><span class=\"u086t\" data-t>Go</span></div>",
+  "css": ".u086a{font:14px Arial;color:#222;width:150px}.u086t{display:inline-block;background:#070;color:#fff;text-align:center;font-size:120%;padding:4px 0}",
+  "visible": true,
+  "shows": "The Go button is much wider than its two letters."
+ },
+ {
+  "property": "flex-basis",
+  "category": "layout",
+  "decl": "flex-basis: max(8ch, 30%)",
+  "html": "<div class=\"u087a\"><div class=\"u087t\" data-t>Key</div><div class=\"u087b\">Value</div></div>",
+  "css": ".u087a{font:14px Arial;color:#222;display:flex;width:150px}.u087t{background:#ddf;font-size:125%}.u087b{flex:1;background:#eee}",
+  "visible": true,
+  "shows": "The key column takes a fixed share of about 78px."
+ },
+ {
+  "property": "grid-template-columns",
+  "category": "layout",
+  "decl": "grid-template-columns: 4ch minmax(0, 1fr) min(6ch, 40%)",
+  "html": "<div class=\"u088a\" data-t><div class=\"u088b\">2x</div><div class=\"u088c\">Latte</div><div class=\"u088b\">$8</div></div>",
+  "css": ".u088a{font:14px Arial;color:#222;display:grid;width:150px}.u088b{background:#eda}.u088c{background:#eee}",
+  "visible": true,
+  "shows": "The receipt line has a narrow count, a wide name and a narrow price column."
+ },
+ {
+  "property": "padding",
+  "category": "spacing",
+  "decl": "padding: max(0.5em, 12px) min(5ch, 30%)",
+  "html": "<div class=\"u089a\"><span class=\"u089t\" data-t>Buy</span></div>",
+  "css": ".u089a{font:14px Arial;color:#222;width:160px}.u089t{display:inline-block;background:#e70;color:#fff;font-size:90%}",
+  "visible": true,
+  "shows": "The buy button has generous padding around its label."
+ },
+ {
+  "property": "margin-top",
+  "category": "spacing",
+  "decl": "margin-top: 1.5lh",
+  "html": "<div class=\"u090a\"><div class=\"u090b\">Title</div><div class=\"u090t\" data-t>Footer</div></div>",
+  "css": ".u090a{font:14px Arial;color:#222;}.u090b{background:#ddd}.u090t{font-size:90%;line-height:20px;background:#bbf}",
+  "visible": true,
+  "shows": "A 30px blank space separates the footer from the title."
+ },
+ {
+  "property": "margin-left",
+  "category": "spacing",
+  "decl": "margin-left: clamp(1em, 40%, 5ch)",
+  "html": "<div class=\"u091a\"><div class=\"u091t\" data-t>Reply</div></div>",
+  "css": ".u091a{font:14px Arial;color:#222;width:150px}.u091t{font-size:130%;background:#cec;width:70px}",
+  "visible": true,
+  "shows": "The reply block is indented from the left."
+ },
+ {
+  "property": "padding-left",
+  "category": "spacing",
+  "decl": "padding-left: 3ch",
+  "html": "<ul class=\"u092a\"><li class=\"u092t\" data-t>Milk</li></ul>",
+  "css": ".u092a{font:14px Arial;color:#222;list-style:none;margin:0;padding:0;width:120px}.u092t{font-size:1.4em;background:#eee;border-left:4px solid #06c}",
+  "visible": true,
+  "shows": "The item text is indented about three characters from the blue bar."
+ },
+ {
+  "property": "column-gap",
+  "category": "columns",
+  "decl": "column-gap: max(3ch, 5%)",
+  "html": "<div class=\"u093a\"><div class=\"u093t\" data-t>Alpha beta gamma delta epsilon zeta eta theta.</div></div>",
+  "css": ".u093a{font:14px Arial;color:#222;}.u093t{width:150px;column-count:2;font-size:90%;background:#efe;column-rule:2px dotted #555}",
+  "visible": true,
+  "shows": "A wide gutter separates the columns."
+ },
+ {
+  "property": "border-width",
+  "category": "borders",
+  "decl": "border-width: clamp(2px, 0.5ex, 8px)",
+  "html": "<div class=\"u094a\"><div class=\"u094t\" data-t>Ticket</div></div>",
+  "css": ".u094a{font:14px Arial;color:#222;}.u094t{font-size:2em;border:1px solid #336;width:100px;text-align:center}",
+  "visible": true,
+  "shows": "The ticket border is clearly heavy."
+ },
+ {
+  "property": "border-left",
+  "category": "borders",
+  "decl": "border-left: 1ch solid #d80",
+  "html": "<div class=\"u095a\"><div class=\"u095t\" data-t>Warning</div></div>",
+  "css": ".u095a{font:14px Arial;color:#222;}.u095t{font-size:1.5em;background:#fed;width:110px;padding:6px}",
+  "visible": true,
+  "shows": "The alert has a broad orange stripe on the left."
+ },
+ {
+  "property": "border-radius",
+  "category": "borders",
+  "decl": "border-radius: min(1.5ex, 40%) 0",
+  "html": "<div class=\"u096a\"><div class=\"u096t\" data-t></div></div>",
+  "css": ".u096a{font:14px Arial;color:#222;}.u096t{width:100px;height:60px;background:#468;font-size:30px}",
+  "visible": true,
+  "shows": "The top left and bottom right corners are round, the others square."
+ },
+ {
+  "property": "font-size",
+  "category": "typography",
+  "decl": "font-size: clamp(1.2em, 4ch, 1.75rem)",
+  "html": "<div class=\"u097a\"><div class=\"u097t\" data-t>Deal</div></div>",
+  "css": ".u097a{font:14px Arial;color:#222;}.u097t{font-weight:bold;color:#b00}",
+  "visible": true,
+  "shows": "The word is rendered large, at 28px."
+ },
+ {
+  "property": "line-height",
+  "category": "typography",
+  "decl": "line-height: max(2.5ex, 30px)",
+  "html": "<div class=\"u098a\"><div class=\"u098t\" data-t>Soup<br>Salad<br>Bread</div></div>",
+  "css": ".u098a{font:14px Arial;color:#222;}.u098t{font-size:90%;background:#eee;width:100px}",
+  "visible": true,
+  "shows": "The menu lines are spaced 30px apart."
+ },
+ {
+  "property": "text-indent",
+  "category": "typography",
+  "decl": "text-indent: 4ch",
+  "html": "<div class=\"u099a\"><p class=\"u099t\" data-t>Dear reader, thank you for your kind note.</p></div>",
+  "css": ".u099a{font:14px Arial;color:#222;width:140px}.u099t{margin:0;font-size:105%}",
+  "visible": true,
+  "shows": "The first line of the letter is indented."
+ },
+ {
+  "property": "letter-spacing",
+  "category": "typography",
+  "decl": "letter-spacing: min(1ex, 0.5rem)",
+  "html": "<div class=\"u100a\"><div class=\"u100t\" data-t>PIN 4821</div></div>",
+  "css": ".u100a{font:14px Arial;color:#222;}.u100t{font-size:120%;background:#ddd;width:160px}",
+  "visible": true,
+  "shows": "The PIN characters are widely separated."
+ },
+ {
+  "property": "border-spacing",
+  "category": "borders",
+  "decl": "border-spacing: 2ch 0.5ex",
+  "html": "<div class=\"u101a\"><table class=\"u101t\" data-t><tbody><tr><td class=\"u101b\">Mo</td><td class=\"u101b\">Tu</td></tr><tr><td class=\"u101b\">1</td><td class=\"u101b\">2</td></tr></tbody></table></div>",
+  "css": ".u101a{font:14px Arial;color:#222;}.u101t{background:#465}.u101b{background:#fff;padding:3px 6px}",
+  "visible": true,
+  "shows": "The calendar cells have wide side gutters and small row gutters."
+ },
+ {
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: 2ch 100%",
+  "html": "<div class=\"u102a\"><div class=\"u102t\" data-t></div></div>",
+  "css": ".u102a{font:14px Arial;color:#222;}.u102t{width:150px;height:50px;font-size:16px;background-image:linear-gradient(90deg,#333 50%,#fff 50%)}",
+  "visible": true,
+  "shows": "The strip shows many narrow vertical stripes like a barcode."
+ },
+ {
+  "property": "background-position",
+  "category": "background",
+  "decl": "background-position: min(3em, 50%) max(1ex, 20%)",
+  "html": "<div class=\"u103a\"><div class=\"u103t\" data-t></div></div>",
+  "css": ".u103a{font:14px Arial;color:#222;}.u103t{width:140px;height:90px;background:#eee linear-gradient(#06c,#06c) no-repeat;background-size:24px 24px;font-size:18px}",
+  "visible": true,
+  "shows": "The blue square sits in from the top left corner."
+ },
+ {
+  "property": "text-shadow",
+  "category": "effects",
+  "decl": "text-shadow: 0 1ex 0 #9bd",
+  "html": "<div class=\"u104a\"><div class=\"u104t\" data-t>ECHO</div></div>",
+  "css": ".u104a{font:14px Arial;color:#222;height:60px}.u104t{font-size:1.8em;font-weight:bold}",
+  "visible": true,
+  "shows": "A pale blue copy of the word appears below it."
+ },
+ {
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: translateX(clamp(2ch, 50%, 6ch))",
+  "html": "<div class=\"u105a\"><div class=\"u105t\" data-t>Next →</div></div>",
+  "css": ".u105a{font:14px Arial;color:#222;width:160px}.u105t{width:70px;background:#ddd;padding:5px;font-size:120%}",
+  "visible": true,
+  "shows": "The Next button is shifted to the right."
+ },
+ {
+  "property": "top",
+  "category": "position",
+  "decl": "top: max(1lh, 15%)",
+  "html": "<div class=\"u106a\"><div class=\"u106t\" data-t>Pin</div></div>",
+  "css": ".u106a{font:14px Arial;color:#222;position:relative;width:120px;height:100px;background:#cdc}.u106t{position:absolute;top:0;left:10px;line-height:24px;font-size:110%;background:#a22;color:#fff;padding:0 6px}",
+  "visible": true,
+  "shows": "The pin label sits a line down from the top."
+ },
+ {
+  "property": "rx",
+  "category": "svg",
+  "decl": "rx: min(2ex, 45%)",
+  "html": "<div class=\"u107a\"><svg width=\"130\" height=\"70\"><rect class=\"u107t\" x=\"5\" y=\"5\" width=\"110\" height=\"55\" data-t></rect></svg></div>",
+  "css": ".u107a{font:14px Arial;color:#222;}.u107t{fill:#528;font-size:30px}",
+  "visible": true,
+  "shows": "The rectangle icon has strongly rounded corners."
+ },
+ {
+  "property": "width",
+  "category": "sizing",
+  "decl": "width: var(--w)",
+  "html": "<div class=\"u108a\"><div class=\"u108b\"><div class=\"u108t\" data-t></div></div></div>",
+  "css": ".u108a{font:14px Arial;color:#222;}.u108b{font-size:20px;--w:5em}.u108t{font-size:60%;height:30px;background:#c60}",
+  "visible": true,
+  "shows": "The swatch is 60px wide, five of its own small ems, instead of filling the row."
+ },
+ {
+  "property": "padding",
+  "category": "spacing",
+  "decl": "padding: var(--pad)",
+  "html": "<div class=\"u109a\"><span class=\"u109t\" data-t>Tag</span></div>",
+  "css": ".u109a{font:14px Arial;color:#222;--pad:0.6em 1.2em}.u109t{display:inline-block;font-size:150%;background:#ace}",
+  "visible": true,
+  "shows": "The tag has roomy padding scaled to its larger text."
+ },
+ {
+  "property": "height",
+  "category": "sizing",
+  "decl": "height: var(--h)",
+  "html": "<div class=\"u110a\"><div class=\"u110t\" data-t></div></div>",
+  "css": ".u110a{font:14px Arial;color:#222;--h:calc(2em + 1rem)}.u110t{font-size:200%;width:60px;background:#096}",
+  "visible": true,
+  "shows": "A green block about 72px tall appears."
+ },
+ {
+  "property": "margin-left",
+  "category": "spacing",
+  "decl": "margin-left: calc(var(--step) * 3)",
+  "html": "<div class=\"u111a\"><div class=\"u111b\">Root</div><div class=\"u111t\" data-t>Leaf</div></div>",
+  "css": ".u111a{font:14px Arial;color:#222;--step:0.75em}.u111b{background:#eee}.u111t{font-size:130%;background:#fdb;width:60px}",
+  "visible": true,
+  "shows": "The tree leaf is indented three steps."
+ },
+ {
+  "property": "max-width",
+  "category": "sizing",
+  "decl": "max-width: var(--measure)",
+  "html": "<div class=\"u112a\"><p class=\"u112t\" data-t>Ships in two to three working days.</p></div>",
+  "css": ".u112a{font:14px Arial;color:#222;--measure:min(11ch, 80%);width:160px}.u112t{margin:0;font-size:125%;background:#dfe}",
+  "visible": true,
+  "shows": "The shipping note wraps in a narrow column."
+ },
+ {
+  "property": "text-indent",
+  "category": "typography",
+  "decl": "text-indent: inherit",
+  "html": "<div class=\"u113a\"><div class=\"u113b\"><p class=\"u113t\" data-t>Small print applies to every order placed.</p></div></div>",
+  "css": ".u113a{font:14px Arial;color:#222;width:150px}.u113b{font-size:20px;text-indent:2em}.u113t{margin:0;font-size:70%;text-indent:0}",
+  "visible": true,
+  "shows": "The first line of the small print is indented."
+ },
+ {
+  "property": "border-left-width",
+  "category": "borders",
+  "decl": "border-left-width: var(--bar)",
+  "html": "<div class=\"u114a\"><div class=\"u114t\" data-t>Update</div></div>",
+  "css": ".u114a{font:14px Arial;color:#222;--bar:calc(0.5em + 3px)}.u114t{font-size:160%;border-left:1px solid #639;background:#eef;width:100px;padding:6px}",
+  "visible": true,
+  "shows": "A thick purple bar marks the left side."
+ },
+ {
+  "property": "row-gap",
+  "category": "spacing",
+  "decl": "row-gap: var(--g)",
+  "html": "<div class=\"u115a\"><div class=\"u115t\" data-t><span class=\"u115b\">Name</span><span class=\"u115b\">Email</span></div></div>",
+  "css": ".u115a{font:14px Arial;color:#222;--g:1lh}.u115t{display:flex;flex-direction:column;font-size:120%;line-height:22px}.u115b{background:#ddd;width:100px}",
+  "visible": true,
+  "shows": "A full blank line separates the two form labels."
+ },
+ {
+  "property": "border-radius",
+  "category": "borders",
+  "decl": "border-radius: var(--r)",
+  "html": "<div class=\"u116a\"><div class=\"u116t\" data-t></div></div>",
+  "css": ".u116a{font:14px Arial;color:#222;--r:1.5em 0.25em}.u116t{width:100px;height:70px;font-size:20px;background:#b35}",
+  "visible": true,
+  "shows": "Two opposite corners are very round and two are nearly square."
+ },
+ {
+  "property": "inline-size",
+  "category": "sizing",
+  "decl": "inline-size: var(--len)",
+  "html": "<div class=\"u117a\"><div class=\"u117t\" data-t>New in</div></div>",
+  "css": ".u117a{font:14px Arial;color:#222;--len:min(9ch, 75%)}.u117t{font-size:130%;background:#fd6;padding:4px}",
+  "visible": true,
+  "shows": "The yellow label is only about nine characters wide."
+ },
+ {
+  "property": "margin-right",
+  "category": "spacing",
+  "decl": "margin-right: var(--space)",
+  "html": "<div class=\"u118a\"><span class=\"u118t\" data-t>Yes</span><span class=\"u118b\">No</span></div>",
+  "css": ".u118a{font:14px Arial;color:#222;display:flex;--space:4ch}.u118t{font-size:125%;background:#9d9;padding:4px 8px}.u118b{background:#e99;padding:4px 8px}",
+  "visible": true,
+  "shows": "A wide gap separates the Yes and No buttons."
+ },
+ {
+  "property": "block-size",
+  "category": "sizing",
+  "decl": "block-size: inherit",
+  "html": "<div class=\"u119a\"><div class=\"u119b\"><div class=\"u119t\" data-t>Ad</div></div></div>",
+  "css": ".u119a{font:14px Arial;color:#222;}.u119b{font-size:20px;block-size:4em}.u119t{font-size:70%;background:#bde;width:100px}",
+  "visible": true,
+  "shows": "The blue block is much taller than its one word."
+ },
+ {
+  "property": "cx",
+  "category": "svg",
+  "decl": "cx: calc(100% - 2em)",
+  "html": "<div class=\"u120a\"><svg width=\"150\" height=\"50\"><circle class=\"u120t\" cx=\"20\" cy=\"25\" r=\"14\" data-t></circle></svg></div>",
+  "css": ".u120a{font:14px Arial;color:#222;}.u120t{font-size:150%;fill:#c33}",
+  "visible": true,
+  "shows": "The red status dot sits near the right end of the strip."
+ }
+]

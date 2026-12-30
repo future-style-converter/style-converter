@@ -126,7 +126,12 @@ object CssFontFamilyResolver {
         if (!DocumentFontRegistry.isEmpty()) {
             DocumentFontRegistry.resolve(name)?.let { return it }
         }
+        return resolveInstalled(name)
+    }
 
+    /** The same without the font files of a document: before they are registered, the registry has another document's (wave 61). */
+    internal fun resolveInstalled(rawName: String): FontFamily? {
+        val name = rawName.trim().trim('"', '\'').lowercase()
         // ── The BUNDLED family. This is the B-RC7 fix: `Inter` is the head
         // of the harness font stack on all three platforms (web
         // index.html html/body rule, iOS's registered "Inter" face,

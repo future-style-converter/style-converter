@@ -1,0 +1,1247 @@
+[
+ {
+  "id": "unseen2-001",
+  "decl": "min-height: 3.2rem",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Chrome note box is 59px tall; iPhone and Android 51px (8px short, min-height counted incl. padding+border); web identical."
+ },
+ {
+  "id": "unseen2-012",
+  "decl": "outline: 0.25rem dotted #07c",
+  "otherPicture": [
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone draws no outline at all; Android ring has same 130x56 box, 4px width and colour, only the dots are square instead of round."
+ },
+ {
+  "id": "unseen2-022",
+  "decl": "box-shadow: 0.4em 0.4em 0 #c9a",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone has no shadow; Android shadow ends 2px short on the right and 1px short at the bottom (138,90 vs 140,91)."
+ },
+ {
+  "id": "unseen2-026",
+  "decl": "translate: 2.5rem 1.2em",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone square does not move (stays 40px left, 22px up); Android x is exact but y is 3px too high (40 vs 43)."
+ },
+ {
+  "id": "unseen2-032",
+  "decl": "min-block-size: calc(4rem - 0.5em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone and Android box 58px tall vs 60px in Chrome (2px short, within tolerance); Android letter face differs."
+ },
+ {
+  "id": "unseen2-033",
+  "decl": "max-width: calc(9em / 2 + 24px)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone and Android stay 120px wide instead of 76px; no narrowing, no extra wrap."
+ },
+ {
+  "id": "unseen2-039",
+  "decl": "border-left-width: calc(1rem / 2 + 0.2em)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Left border is about 3px on all three instead of about 10px; box 95px wide vs 102px in Chrome."
+ },
+ {
+  "id": "unseen2-040",
+  "decl": "border-width: calc(0.75em - 3px)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Border is about 3px on all three instead of 12px; box 56x46 vs 74x64 in Chrome."
+ },
+ {
+  "id": "unseen2-041",
+  "decl": "border-radius: calc(2em - 4px) calc(0.25rem)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Web rounds only the top-left corner (bottom-right 28px curve missing); iPhone and Android stay square (no 28px/4px corners)."
+ },
+ {
+  "id": "unseen2-042",
+  "decl": "text-indent: calc(3em - 0.5rem)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone and Android first line is not indented (Chrome indents 34px and re-wraps)."
+ },
+ {
+  "id": "unseen2-045",
+  "decl": "vertical-align: calc(1em - 0.25rem)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "The (1) stays on the baseline on iPhone and Android; Chrome raises it about 10px."
+ },
+ {
+  "id": "unseen2-046",
+  "decl": "text-underline-offset: calc(0.25em + 3px)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Underline stays close to the text on iPhone and Android; Chrome puts it about 7px lower (bottom at 34 vs 27/28)."
+ },
+ {
+  "id": "unseen2-047",
+  "decl": "text-shadow: calc(0.1em + 1px) calc(-0.1em) 0 #3cc",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "No teal shadow on iPhone and Android; Chrome shows it 4-5px right and 4px up."
+ },
+ {
+  "id": "unseen2-049",
+  "decl": "gap: calc(1em / 2) calc(1rem + 6px)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "No gap on all three: tiles form one 80x60 block; Chrome has a 22px column gap and 6px row gap (102x66)."
+ },
+ {
+  "id": "unseen2-050",
+  "decl": "grid-template-columns: 1fr calc(2rem + 1.5em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone stacks the two cells full width (150x52 instead of one 26px row); Android stacks them in a 53px wide column."
+ },
+ {
+  "id": "unseen2-051",
+  "decl": "transform: translate(calc(2em - 4px), calc(0.5rem * 3))",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Toast does not move on iPhone and Android; Chrome shifts it 26px right and 24px down."
+ },
+ {
+  "id": "unseen2-052",
+  "decl": "background-size: calc(1em + 4px) calc(0.5rem)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone and Android keep one 70px wide orange half instead of 20px repeating stripes."
+ },
+ {
+  "id": "unseen2-054",
+  "decl": "flex: 0 1 calc(4em - 0.25rem)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Tag is 48px wide in Chrome; iPhone 60px (12px too wide), Android 22px (unchanged, 26px too narrow)."
+ },
+ {
+  "id": "unseen2-056",
+  "decl": "max-width: min(60%, 7em)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Box stays 126-128px wide on all three instead of 90px; text stays on 2 lines instead of 3."
+ },
+ {
+  "id": "unseen2-057",
+  "decl": "height: calc(50% + 1em)",
+  "otherPicture": [
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone draws no blue bar (height 0, label stays on top); Android bar is the same 40x70, label within 1px."
+ },
+ {
+  "id": "unseen2-058",
+  "decl": "min-width: max(55%, 4em)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Button stays 22-23px wide on all three instead of 85px."
+ },
+ {
+  "id": "unseen2-059",
+  "decl": "max-height: min(40%, 5em)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Box stays 76px tall with all five lines on all three; Chrome clips it to 38-40px."
+ },
+ {
+  "id": "unseen2-064",
+  "decl": "left: calc(100% - 3.5em)",
+  "otherPicture": [
+   "android"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "right",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone x box is in Chrome's place (only the letter differs); Android leaves it at the left edge, about 101px off."
+ },
+ {
+  "id": "unseen2-065",
+  "decl": "top: clamp(1em, 45%, 4em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone puts Play about 11px too low; Android leaves it at the top (45px too high)."
+ },
+ {
+  "id": "unseen2-066",
+  "decl": "row-gap: calc(8% + 0.25em)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "No row gap on all three: stack is 45px tall instead of 69px (12px gaps missing)."
+ },
+ {
+  "id": "unseen2-067",
+  "decl": "column-gap: clamp(0.5em, 12%, 3em)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "No column gap on all three: row is 86-87px wide instead of 104px (18px gap missing)."
+ },
+ {
+  "id": "unseen2-068",
+  "decl": "grid-template-columns: calc(30% + 1em) minmax(2em, 1fr)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone stacks the cells full width (150x37); Android squeezes them into a 32px column with text wrapped and overflowing; Chrome is one 105px row."
+ },
+ {
+  "id": "unseen2-069",
+  "decl": "grid-template-rows: max(25%, 2em) 1fr",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone keeps the bare split (Plan row about 40px instead of 30px); Android collapses the Plan row to about 1px and its text is gone."
+ },
+ {
+  "id": "unseen2-070",
+  "decl": "flex-basis: calc(35% + 2ch)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Nav stays about 21px wide on iPhone and Android instead of 56px."
+ },
+ {
+  "id": "unseen2-071",
+  "decl": "border-radius: calc(30% + 0.5em) 10px / 1.5em calc(40% - 4px)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "All three round only the bottom-left corner slightly (about 5px); Chrome rounds all four corners with large elliptical radii."
+ },
+ {
+  "id": "unseen2-072",
+  "decl": "border-bottom-right-radius: calc(100% - 1.5em) calc(50% + 0.5em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Bottom-right corner stays square on iPhone and Android; Chrome curves it about 109x47px."
+ },
+ {
+  "id": "unseen2-073",
+  "decl": "background-size: calc(50% - 0.5em) max(20%, 1em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone and Android keep one full-size gradient instead of 63x16px repeating tiles."
+ },
+ {
+  "id": "unseen2-074",
+  "decl": "background-position: calc(100% - 1em) calc(25% + 0.25em)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Web and iPhone leave the green square at top-left (about 105px left, 17px up); Android moves it 14px too far right and leaves it 17px too high."
+ },
+ {
+  "id": "unseen2-075",
+  "decl": "clip-path: inset(10% calc(25% - 0.5em) calc(5% + 0.5em) 1em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "No clipping on iPhone and Android: full 140x100 block instead of 98x78."
+ },
+ {
+  "id": "unseen2-076",
+  "decl": "clip-path: circle(calc(30% + 0.5em) at calc(50% - 1em) 50%)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "All three draw a 100px circle centred at x 76; Chrome draws 84px centred at x 62 (radius 8px too big, 14px too far right)."
+ },
+ {
+  "id": "unseen2-077",
+  "decl": "clip-path: polygon(0 0, calc(100% - 2em) 0, 100% 50%, calc(100% - 2em) 100%, 0 100%)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "All three clip to a triangle (pointed over the full 130px width); Chrome keeps a rectangle with a 28px arrow tip."
+ },
+ {
+  "id": "unseen2-078",
+  "decl": "translate: calc(50% - 0.5em) calc(100% + 0.25em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Tip does not move on iPhone and Android; Chrome shifts it 23px right and 33px down."
+ },
+ {
+  "id": "unseen2-079",
+  "decl": "text-indent: calc(10% + 1.5em)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "No first-line indent on iPhone and Android (Chrome indents about 34px and wraps to 3 lines)."
+ },
+ {
+  "id": "unseen2-081",
+  "decl": "block-size: calc(2lh + 6px)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone box stays 24px tall instead of 52px; Android box shrinks to 17px and the text sticks out below it."
+ },
+ {
+  "id": "unseen2-082",
+  "decl": "min-height: 6ex",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone and Android box is 72px tall vs 75px in Chrome (3px short, just outside tolerance; effect otherwise present)."
+ },
+ {
+  "id": "unseen2-083",
+  "decl": "max-inline-size: 7ic",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone box has Chrome's 106x56 size but text wraps about 20px narrower into 4 lines and sticks out 7px above and below; Android box is 14px too wide (120 vs 106)."
+ },
+ {
+  "id": "unseen2-084",
+  "decl": "min-width: min(30vw, 12ch)",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Button stays 20-21px wide on all three instead of 80px."
+ },
+ {
+  "id": "unseen2-085",
+  "decl": "padding-left: calc(2ch + 6vmin)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone adds no left padding (text 37px too far left); Android adds 23px instead of 37px (text 14px too far left)."
+ },
+ {
+  "id": "unseen2-086",
+  "decl": "padding: 1ex 3ch 1cap",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Width 125px on all; iPhone box is 5px too tall (53 vs 48, bottom padding too big); Android 2px too tall (50), letter face differs."
+ },
+ {
+  "id": "unseen2-087",
+  "decl": "margin-top: 2rlh",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "why": "Outro bar sits 2px higher on iPhone and Android (y 64 vs 66), within tolerance."
+ },
+ {
+  "id": "unseen2-088",
+  "decl": "margin-left: min(20vw, 6ch)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone does not move the box (54px too far left); Android moves it only 6px (48px too far left)."
+ },
+ {
+  "id": "unseen2-090",
+  "decl": "border-bottom: max(1ex, 3px) solid #093",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Green line is 3px thick on all three instead of about 9px in Chrome."
+ },
+ {
+  "id": "unseen2-091",
+  "decl": "outline-offset: 1ch",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Outline stays tight on the box on iPhone and Android; Chrome moves it 8px outwards (102x50 vs 86x34)."
+ },
+ {
+  "id": "unseen2-092",
+  "decl": "border-radius: 2ch / 1ex",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Corners stay square on iPhone and Android; Chrome rounds them about 31x15px."
+ },
+ {
+  "id": "unseen2-093",
+  "decl": "border-spacing: 1.5ch 1ex",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone and Android table is 78x66 with about 2px gaps; Chrome is 114x84 with about 14px/9px gaps."
+ },
+ {
+  "id": "unseen2-094",
+  "decl": "columns: 5ch auto",
+  "otherPicture": [
+   "android"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "why": "Text stays one two-line block on iPhone and Android; Chrome splits it into three columns, 46px tall."
+ },
+ {
+  "id": "unseen2-095",
+  "decl": "grid-template-columns: repeat(3, max(4ch, 10vmin))",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone stacks the cells full width (160x108); Android collapses them into a 9px wide column; Chrome is one row of three 36px cells."
+ },
+ {
+  "id": "unseen2-096",
+  "decl": "grid-auto-rows: 2lh",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Rows stay 21px tall on iPhone (42px total vs 84px); Android also 21px rows and the grid shrinks to 27px wide instead of 120px."
+ },
+ {
+  "id": "unseen2-097",
+  "decl": "flex: 0 0 8ch",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Time cell stays about 25px wide on iPhone and Android instead of 58px."
+ },
+ {
+  "id": "unseen2-098",
+  "decl": "font-size: max(5vmin, 3ex)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Text stays at 20px size on iPhone and Android (79/67px wide) instead of about 31px size (123px wide)."
+ },
+ {
+  "id": "unseen2-099",
+  "decl": "line-height: 2.5ch",
+  "otherPicture": [
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Chrome box is 67px tall; iPhone 76px (lines 3px too far apart, 9px too tall); Android 66px (1px short), letter face differs."
+ },
+ {
+  "id": "unseen2-100",
+  "decl": "letter-spacing: calc(1ex - 2px)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "No letter spacing on iPhone and Android: box 83/78px wide instead of 120px."
+ },
+ {
+  "id": "unseen2-101",
+  "decl": "box-shadow: 1ch 1ex 0 0 #89a, -0.5ch 0 0 #d85",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Neither the grey-blue shadow (11px right, 10px down) nor the orange strip on the left is drawn on iPhone and Android."
+ },
+ {
+  "id": "unseen2-102",
+  "decl": "filter: drop-shadow(1ch 1ex 0 #07a)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "why": "No blue drop shadow on iPhone and Android (Chrome shows it 7px right and 7px down)."
+ },
+ {
+  "id": "unseen2-103",
+  "decl": "background-size: 100% 1lh",
+  "otherPicture": [
+   "android",
+   "ios",
+   "web"
+  ],
+  "before": {
+   "web": "wrong",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "All three draw one thick blue bar under the last line; Chrome draws a thin rule under each of the three lines (22px apart)."
+ },
+ {
+  "id": "unseen2-104",
+  "decl": "height: clamp(30px, 25vh, 8ex)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone draws nothing (height 0); Android bar is 30px tall instead of 75px."
+ },
+ {
+  "id": "unseen2-111",
+  "decl": "border-radius: var(--round, 2ch)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Corners stay square on iPhone and Android; Chrome rounds them about 20px."
+ },
+ {
+  "id": "unseen2-116",
+  "decl": "box-shadow: 0 var(--drop) 0 #357",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone has no dark shadow below the button; Android shadow ends 1px higher and 1px narrower than Chrome (letter face differs)."
+ },
+ {
+  "id": "unseen2-118",
+  "decl": "flex-basis: var(--side)",
+  "otherPicture": [
+   "android",
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "wrong"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "Icon cell stays about 31px wide on iPhone and Android instead of 40px (9px too narrow)."
+ },
+ {
+  "id": "unseen2-119",
+  "decl": "transform: translateX(calc(var(--n) * 2))",
+  "otherPicture": [
+   "ios"
+  ],
+  "before": {
+   "web": "right",
+   "ios": "wrong",
+   "android": "right"
+  },
+  "now": {
+   "web": "right",
+   "ios": "right",
+   "android": "right"
+  },
+  "why": "iPhone knob does not move (48px too far left); Android matches Chrome exactly."
+ }
+]

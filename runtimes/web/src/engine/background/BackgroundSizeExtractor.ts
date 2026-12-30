@@ -6,6 +6,7 @@
 //   { w: {px:N}, h: {px:N} }                         (both explicit lengths)
 //   { w: N, h: N }                                   (both bare numbers -> percentages)
 
+import { extractLength, toCssLength } from '../core/types/LengthValue';
 import type {
   BackgroundSizeConfig,
   BackgroundSizePropertyType,
@@ -36,6 +37,8 @@ function axisToCss(v: unknown): string {
     if (typeof o.px === 'number') return `${o.px}px`;                 // canonical length
     if (typeof o.percent === 'number') return `${o.percent}%`;        // defensive variant
     if (typeof o.value === 'number' && o.type === 'percentage') return `${o.value}%`;
+    const length = extractLength(o);                                  // {original:{v:1.5,u:'EM'}}, {expr:'calc(…)'}
+    if (length.kind === 'relative' || length.kind === 'calc') return toCssLength(length);
     if (typeof o.value === 'number' && o.unit) return `${o.value}${String(o.unit).toLowerCase()}`;
   }
   return 'auto';                                                      // unknown shape -> safe fallback

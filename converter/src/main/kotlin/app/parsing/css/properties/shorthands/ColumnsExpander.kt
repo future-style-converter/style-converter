@@ -1,5 +1,8 @@
 package app.parsing.css.properties.shorthands
 
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+
 /**
  * Expands `columns` shorthand into `column-width`, `column-count` and `column-height` longhands.
  * Syntax (css-multicol-2): [ <column-width> || <column-count> ] [ / <column-height> ]?
@@ -26,7 +29,7 @@ object ColumnsExpander : ShorthandExpander {
             ).toMap()
         }
 
-        val tokens = trimmed.split(Regex("\\s+"))
+        val tokens = trimmed.splitAtBlanks()
         var width: String? = null
         var count: String? = null
 
@@ -63,10 +66,10 @@ object ColumnsExpander : ShorthandExpander {
     }
 
     private fun isLength(value: String): Boolean {
-        return value.matches(Regex("-?[\\d.]+[a-z]+"))
+        return value.matches(Regex("-?[\\d.]+[a-z]+")) || isLengthPiece(value)
     }
 
     private fun isInteger(value: String): Boolean {
-        return value.matches(Regex("\\d+"))
+        return value.matches(Regex("\\d+")) || MathFunctionType.of(value)?.isNumber == true
     }
 }

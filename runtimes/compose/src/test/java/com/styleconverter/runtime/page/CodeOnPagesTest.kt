@@ -40,11 +40,13 @@ class CodeOnPagesTest {
     /** css-text-3 §4.2: a tab goes to its stop, counted from the start of the line. */
     @Test fun tabsGoToTheirStops() {
         val code = fold(CodeRows.tabs).text
-        assertTrue(code, code.none { it == '\t' })
-        assertEquals(listOf("if x {", "        go();", "                deep", "}"), code.lines())
+        // Wave 61: the tab stays in the line and is measured where it is drawn, in the faces of the line.
+        assertEquals(listOf("if x {", "\tgo();", "\t\tdeep", "}"), code.lines())
+        val drawn = TabStops.placed(androidx.compose.ui.text.AnnotatedString(code), null, 8, { it.length * 7f })
+        assertEquals(listOf("if x {", " go();", "  deep", "}"), drawn.text.lines())
+        assertEquals(listOf(8f, 8f, 8f), drawn.spanStyles.map { it.item.textGeometricTransform!!.scaleX })
         assertEquals("ab  c", TabStops.expand("ab\tc", 4))
-        assertEquals("    c", TabStops.expand("\tc", 4, before = "x\n"))
-        assertEquals("  c", TabStops.expand("\tc", 4, before = "ab"))
+        assertEquals("x\n    c", TabStops.expand("x\n\tc", 4))
     }
 
     /** Prism puts tokens into tokens. */

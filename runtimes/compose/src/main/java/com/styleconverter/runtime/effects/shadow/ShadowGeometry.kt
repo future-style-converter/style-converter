@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import com.styleconverter.runtime.borders.radius.EdgeBands
 import com.styleconverter.runtime.borders.radius.RoundedBox
+import com.styleconverter.runtime.core.variables.SideShare
 // Compose Color's `copy` is pure Kotlin (packed-ULong arithmetic), so the alpha
 // attenuation below is JVM-testable too.
 import androidx.compose.ui.graphics.Color
@@ -157,8 +158,8 @@ object ShadowGeometry {
      * radius is already resolved and is used as is. The spread of a shadow
      * layer changes it afterwards (`RoundedBox.spread`).
      */
-    fun cornerRadiusPx(dpPx: Float, fraction: Float?, borderBoxDimPx: Float): Float =
-        fraction?.times(borderBoxDimPx) ?: dpPx
+    fun cornerRadiusPx(dpPx: Float, share: SideShare?, borderBoxDimPx: Float, density: Float): Float =
+        share?.size(borderBoxDimPx, density) ?: dpPx
 
     /**
      * The hole of an INSET shadow in the padding box: [spreadPx] shrinks it, a negative one grows it, its corners

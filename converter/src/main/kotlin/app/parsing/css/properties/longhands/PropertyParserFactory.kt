@@ -4,6 +4,7 @@ import app.irmodels.*
 import app.irmodels.properties.layout.position.InsetValue
 import app.parsing.css.properties.primitiveParsers.ColorParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
 
 /**
  * Factory functions for creating common property parsers.
@@ -60,6 +61,7 @@ object PropertyParserFactory {
 
             // Check for CSS expressions (calc, clamp, min, max, var)
             if (LengthParser.isExpression(trimmed)) {
+                if (!MathFunctionType.fitsLength(trimmed)) return null
                 return constructor(PaddingValue.Expression(trimmed))
             }
 
@@ -105,6 +107,7 @@ object PropertyParserFactory {
 
             // Check for CSS expressions (calc, clamp, min, max, var)
             if (LengthParser.isExpression(trimmed)) {
+                if (!MathFunctionType.fitsLength(trimmed)) return null
                 return constructor(MarginValue.Expression(trimmed))
             }
 
@@ -145,6 +148,12 @@ object PropertyParserFactory {
             // Check for keyword widths
             if (lower in setOf("thin", "medium", "thick")) {
                 return constructor(BorderWidthValue.fromKeyword(lower))
+            }
+
+            // calc(1em + 2px): a length the runtimes compute, on the wire as {"expr": …}. What is
+            // no math function that gives a length (a bare var(), calc(10%)) goes on below.
+            LengthParser.parse(trimmed)?.takeIf { it.expression != null }?.let {
+                return constructor(BorderWidthValue.fromLength(it))
             }
 
             // Check for CSS expressions
@@ -225,6 +234,7 @@ object PropertyParserFactory {
 
             // Check for CSS expressions
             if (LengthParser.isExpression(trimmed)) {
+                if (!MathFunctionType.fitsLength(trimmed)) return null
                 return constructor(ScrollPaddingValue.Raw(trimmed))
             }
 
@@ -269,6 +279,7 @@ object PropertyParserFactory {
 
             // Check for CSS expressions
             if (LengthParser.isExpression(trimmed)) {
+                if (!MathFunctionType.fitsLength(trimmed)) return null
                 return constructor(InsetValue.Expression(trimmed))
             }
 

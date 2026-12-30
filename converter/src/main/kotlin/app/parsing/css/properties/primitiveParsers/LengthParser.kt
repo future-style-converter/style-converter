@@ -7,7 +7,7 @@ import app.irmodels.IRLength
  *
  * Supports:
  * - Absolute units: px, pt, cm, mm, in, pc, Q → normalized to pixels
- * - Relative units: em, rem, ex, ch, lh, rlh, ic, cap → pixels = null
+ * - Relative units: em, ex, ch, lh, ic, cap and rem, rex, rch, rlh, ric, rcap → pixels = null
  * - Viewport units: vw, vh, vmin, vmax, vi, vb → pixels = null
  * - Small viewport: svw, svh, svb, svi, svmin, svmax → pixels = null
  * - Large viewport: lvw, lvh, lvb, lvi, lvmin, lvmax → pixels = null
@@ -34,7 +34,7 @@ object LengthParser {
         "lvw", "lvh", "lvb", "lvi",
         "dvw", "dvh", "dvb", "dvi",
         "cqw", "cqh", "cqi", "cqb",
-        "rem", "rlh", "cap",
+        "rcap", "rem", "rex", "rch", "ric", "rlh", "cap",
         "em", "ex", "ch", "lh", "ic",
         "vw", "vh", "vi", "vb",
         "px", "dp", "sp", "pt", "cm", "mm", "in", "pc", "fr",
@@ -53,11 +53,23 @@ object LengthParser {
     /**
      * Parse a CSS length value, normalizing absolute units to pixels.
      *
+     * A math function that gives a length (`calc(1em + 2px)`, `min(2em, 40px)`) is a length too
+     * (css-values-4 §10). It is not computed: the result carries the author's text
+     * ([IRLength.expression]) and goes on the wire as `{"expr": …}` (schema/spec/02-values.md).
+     *
      * @param value The length string (e.g., "10px", "50%", "1.5em", "0")
+     * @param percentInMath true when the property takes a `<length-percentage>`: only then may a
+     *   math function hold a `%`. (A plain `50%` is parsed either way; the caller looks at its unit.)
      * @return IRLength instance with normalized pixels (when applicable), or null if parsing fails
      */
-    fun parse(value: String): IRLength? {
+    fun parse(value: String, percentInMath: Boolean = false): IRLength? {
         val trimmed = value.trim()
+
+        // The type check refuses what is no length: calc(2), calc(90deg), calc(1em+2px) without blanks.
+        if (trimmed.endsWith(")")) {
+            val type = MathFunctionType.of(trimmed) ?: return null
+            return if (type.isLength && (percentInMath || !type.percent)) IRLength.fromExpression(trimmed) else null
+        }
 
         // Special case: CSS allows unitless zero
         if (trimmed == "0" || trimmed == "0.0") {
@@ -94,6 +106,11 @@ object LengthParser {
             "rlh" -> IRLength.LengthUnit.RLH
             "ic" -> IRLength.LengthUnit.IC
             "cap" -> IRLength.LengthUnit.CAP
+            // The same measures of the root's font (css-values-4 §6.1.2).
+            "rcap" -> IRLength.LengthUnit.RCAP
+            "rex" -> IRLength.LengthUnit.REX
+            "rch" -> IRLength.LengthUnit.RCH
+            "ric" -> IRLength.LengthUnit.RIC
 
             // Classic viewport units
             "vw" -> IRLength.LengthUnit.VW
@@ -147,40 +164,22 @@ object LengthParser {
     }
 
     /**
+     * The same without math functions. For the properties that carry a whole function in a form of
+     * their own (`{"type":"raw","value":"calc(…)"}`, schema/spec/02-values.md) and keep that form.
+     */
+    internal fun parsePlain(value: String): IRLength? = parse(value)?.takeIf { it.expression == null }
+
+    /** True for a unit of the length dimension; [unit] is lowercase. `%` and `fr` are none. */
+    internal fun isLengthUnit(unit: String): Boolean =
+        unit != "%" && unit != "fr" && lengthRegex.matches("1$unit")
+
+    /**
      * Try to parse as length, returning a default if it fails.
      */
     fun parseOrDefault(value: String, default: IRLength): IRLength {
         return parse(value) ?: default
     }
 
-    /**
-     * Check if a value is a CSS expression (calc, clamp, min, max, var, env, or math functions).
-     */
-    fun isExpression(value: String): Boolean {
-        val trimmed = value.trim().lowercase()
-        return trimmed.startsWith("calc(") ||
-               trimmed.startsWith("clamp(") ||
-               trimmed.startsWith("min(") ||
-               trimmed.startsWith("max(") ||
-               trimmed.startsWith("var(") ||
-               trimmed.startsWith("env(") ||
-               // CSS math functions (Level 4)
-               trimmed.startsWith("round(") ||
-               trimmed.startsWith("mod(") ||
-               trimmed.startsWith("rem(") ||
-               trimmed.startsWith("abs(") ||
-               trimmed.startsWith("sign(") ||
-               trimmed.startsWith("pow(") ||
-               trimmed.startsWith("sqrt(") ||
-               trimmed.startsWith("hypot(") ||
-               trimmed.startsWith("log(") ||
-               trimmed.startsWith("exp(") ||
-               trimmed.startsWith("sin(") ||
-               trimmed.startsWith("cos(") ||
-               trimmed.startsWith("tan(") ||
-               trimmed.startsWith("asin(") ||
-               trimmed.startsWith("acos(") ||
-               trimmed.startsWith("atan(") ||
-               trimmed.startsWith("atan2(")
-    }
+    /** Does [value] begin with a math function, `var()`, `env()` or `attr()`? */
+    fun isExpression(value: String): Boolean = ExpressionDetector.startsWithExpression(value)
 }

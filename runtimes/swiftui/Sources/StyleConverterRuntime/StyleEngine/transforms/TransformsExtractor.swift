@@ -127,7 +127,7 @@ enum TransformsExtractor {
     private static func parseFunction(name: String, fields: [String: IRValue]) -> TransformFn? {
         // Helper — pixel length out of a `{ "px": N }` blob or nested length.
         func lenPx(_ k: String) -> CGFloat {
-            CGFloat(extractLengthPx(fields[k]) ?? 0)
+            TranslatePercent.pixels(fields[k])
         }
         // Percentage component as a 0…1 fraction of the element's own box
         // (css-transforms-1 §8); 0 when the axis is a length or absent.
@@ -147,11 +147,14 @@ enum TransformsExtractor {
         switch name {
         // ── translate family ───────────────────────────────────────────
         case "translate", "translate3d":
+            if let shift = TranslatePercent.shift(fields["x"], fields["y"], z: lenPx("z")) { return shift }
             return .translate(x: lenPx("x"), y: lenPx("y"), z: lenPx("z"),
                               xFrac: frac("x"), yFrac: frac("y"))
         case "translateX":
+            if let shift = TranslatePercent.shift(fields["x"], nil) { return shift }
             return .translate(x: lenPx("x"), y: 0, z: 0, xFrac: frac("x"))
         case "translateY":
+            if let shift = TranslatePercent.shift(nil, fields["y"]) { return shift }
             return .translate(x: 0, y: lenPx("y"), z: 0, yFrac: frac("y"))
         case "translateZ": return .translate(x: 0, y: 0, z: lenPx("z"))
         // ── scale family ───────────────────────────────────────────────
@@ -212,7 +215,7 @@ enum TransformsExtractor {
     }
 
     // Small helper — pulls a `px` out of a `{ "px": N }` or wrapped shape.
-    private static func extractLengthPx(_ v: IRValue?) -> Double? {
+    static func extractLengthPx(_ v: IRValue?) -> Double? {
         guard let v = v else { return nil }
         if case .object(let o) = v {
             if let px = o["px"]?.doubleValue { return px }
@@ -295,8 +298,8 @@ enum TransformsExtractor {
             agg.translate = .translate(x: 0, y: 0, z: 0)
             agg.touched = true
         case "length":
-            let px = extractLengthPx(o["length"]) ?? 0
-            agg.translate = .translate(x: CGFloat(px), y: 0, z: 0)
+            let along = o["length"] ?? data
+            agg.translate = TranslatePercent.shift(along, nil) ?? .translate(x: TranslatePercent.pixels(along), y: 0, z: 0, xFrac: TranslatePercent.share(along)?.fraction ?? 0)
             agg.touched = true
         case "percentage":
             // CSS `translate: 50%` resolves to half the element's
@@ -310,26 +313,36 @@ enum TransformsExtractor {
             let yPx = extractAxisPx(o["y"]) ?? 0
             let xPct = extractAxisPct(o["x"]) ?? 0
             let yPct = extractAxisPct(o["y"]) ?? 0
-            agg.translate = .translate(x: CGFloat(xPx), y: CGFloat(yPx), z: 0,
+            agg.translate = shift(o["x"], o["y"]) ?? .translate(x: CGFloat(xPx), y: CGFloat(yPx), z: 0,
                                        xFrac: CGFloat(xPct), yFrac: CGFloat(yPct))
             agg.touched = true
         case "3d":
             let x = extractAxisPx(o["x"]) ?? 0
             let y = extractAxisPx(o["y"]) ?? 0
             let z = extractLengthPx(o["z"]) ?? 0
-            agg.translate = .translate(x: CGFloat(x), y: CGFloat(y), z: CGFloat(z))
+            agg.translate = shift(o["x"], o["y"], z: CGFloat(z)) ?? .translate(x: CGFloat(x), y: CGFloat(y), z: CGFloat(z),
+                                       xFrac: CGFloat(extractAxisPct(o["x"]) ?? 0), yFrac: CGFloat(extractAxisPct(o["y"]) ?? 0))
             agg.touched = true
         default: break
         }
     }
 
+    /// A longhand with an axis that needs the box as a whole; its percentages have their own field here.
+    private static func shift(_ x: IRValue?, _ y: IRValue?, z: CGFloat = 0) -> TransformFn? {
+        func component(_ axis: IRValue?) -> IRValue? {
+            guard let percent = axis?["percentage"]?.doubleValue else { return axis }
+            return .object(["original": .object(["v": .double(percent), "u": .string("PERCENT")])])
+        }
+        return TranslatePercent.shift(component(x), component(y), z: z)
+    }
+
     // 2d translate axes can be either `{ "type": "length", "px": N }` or
-    // `{ "type": "percentage", "percentage": N }`. Percentages resolve to
-    // 0 here (see TODO above); px flows through normally.
+    // `{ "type": "percentage", "percentage": N }`. A percentage has
+    // no px of its own; in a calc() it has some beside it (TranslatePercent).
     private static func extractAxisPx(_ v: IRValue?) -> Double? {
         guard let v = v, case .object(let o) = v else { return nil }
         if o["type"]?.stringValue == "percentage" { return 0 }
-        return extractLengthPx(v)
+        return TranslatePercent.share(v).map { Double($0.px) } ?? extractLengthPx(v)
     }
 
     // Companion to `extractAxisPx` for the `translate:` longhand: returns
@@ -338,6 +351,7 @@ enum TransformsExtractor {
     // element's own width/height inside a GeometryReader.
     private static func extractAxisPct(_ v: IRValue?) -> Double? {
         guard let v = v, case .object(let o) = v else { return nil }
+        if let share = TranslatePercent.share(v) { return Double(share.fraction) }
         if o["type"]?.stringValue != "percentage" { return nil }
         return (o["percentage"]?.doubleValue ?? 0) / 100.0
     }

@@ -7,8 +7,13 @@
 //  indent as an empty strip before its first letter instead (MemberSideSpace); the
 //  strip counts for the line breaks, as in a browser.
 //
-//  Left with the padding: one line (the same picture) and a negative indent (a strip
-//  has no negative width; logged).
+//  Left with the padding: one line (the same picture).
+//
+//  Wave 61: a hanging indent. A strip has no negative width, so the padding moves the whole
+//  text out, and every line after the first gets a strip as wide as the way back in. The
+//  first line has that much more room for its words. What is drawn over the letters (boxes
+//  on the line, underlines) counts the strips too (`lineLeads`). Text behind a `<br>` that
+//  is a label of its own is no first line (css-text-3 §8.1 without `each-line`).
 //
 //  Twin: Compose has TextIndent(firstLine:) of its own.
 //
@@ -32,12 +37,31 @@ enum FirstLineIndent {
 
     /// Does the indent of this text need a strip?
     static func applies(px: CGFloat?, capture: Bool, line: @autoclosure () -> Double, room: CGFloat?) -> Bool {
-        guard capture, let px, px != 0, let room, line() > Double(room) + 0.02 else { return false }
-        if px < 0 {
-            PropertyTracker.logOnce(key: "text-indent:negative-moves-every-line",
-                                    message: "text-indent: a negative indent moves every line of the paragraph")
-            return false
-        }
+        guard capture, let px, px > 0, let room, line() > Double(room) + 0.02 else { return false }
         return true
+    }
+
+    /// How far the first line hangs out; 0 for every other text.
+    static func hang(px: CGFloat?, capture: Bool) -> CGFloat { capture ? max(0, -(px ?? 0)) : 0 }
+
+    /// The strips of a hanging indent: one behind each line break, as PlaceholderLabel's gaps count them.
+    static func leads(_ text: String, hang: CGFloat) -> [Int: CGFloat] {
+        guard hang > 0 else { return [:] }
+        var out: [Int: CGFloat] = [:]
+        for (i, c) in text.enumerated() where c == "\n" { out[i] = hang }
+        return out
+    }
+
+    /// The same strips by the offset of the line's first letter.
+    static func lineLeads(_ text: String, hang: CGFloat) -> [Int: CGFloat] {
+        Dictionary(uniqueKeysWithValues: leads(text, hang: hang).map { ($0.key + 1, $0.value) })
+    }
+
+    /// The text of a label that does not begin its block.
+    static func behindFirstLine(_ config: TextConfig, capture: Bool) -> TextConfig {
+        guard hang(px: config.textIndentPx, capture: capture) > 0 else { return config }
+        var out = config
+        out.textIndentPx = nil
+        return out
     }
 }

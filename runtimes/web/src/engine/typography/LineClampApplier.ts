@@ -2,6 +2,7 @@
 // Web is the privileged platform for typography: native CSS `lineClamp`
 // handles every variant we parse.  This file only formats and returns.
 
+import { rawMath } from '../core/types/RawMath';
 import type { CSSProperties } from 'react';
 import type { LineClampConfig } from './LineClampConfig';
 
@@ -114,7 +115,8 @@ export function clampedBoxStyle(
  * Any other display (flex, grid, inline…) is no block container and stays.
  */
 export function keepClampBox(styles: Record<string, unknown>, boxOrient = false): void {
-  if (typeof styles.WebkitLineClamp !== 'number') return;             // no fixed-count clamp here
+  // No count of lines here; `calc(1 + 1)` is one that the browser works out.
+  if (typeof styles.WebkitLineClamp !== 'number' && rawMath(styles.WebkitLineClamp) === undefined) return;
   // wave 60: the wire says FLEX for `display: -webkit-box` too. Beside a `-webkit-box-orient` it is that one: the
   // usual three lines of a clamp (`-webkit-box`, `vertical`, a count), and css-overflow-4 §5.2 names just them.
   if (boxOrient && styles.display === 'flex') styles.display = '-webkit-box';

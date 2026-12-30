@@ -16,7 +16,7 @@ import app.parsing.css.properties.primitiveParsers.LengthParser
 object RowRuleInsetPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         // One shared length primitive → identical normalisation everywhere.
-        val length = LengthParser.parse(value.trim()) ?: return null
+        val length = LengthParser.parse(value.trim(), percentInMath = true) ?: return null
         return RowRuleInsetProperty(length)
     }
 }

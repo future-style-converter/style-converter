@@ -30,8 +30,10 @@ enum GapExtractor {
                 touched = true
             case "RowGap":
                 cfg.row = extractLength(prop.data); touched = true
+                cfg.rowText = GapShares.text(prop.data)
             case "ColumnGap":
                 cfg.column = extractLength(prop.data); touched = true
+                cfg.columnText = GapShares.text(prop.data)
             default:
                 break
             }

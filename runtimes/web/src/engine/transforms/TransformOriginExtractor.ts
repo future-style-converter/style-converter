@@ -4,10 +4,13 @@
 
 import { foldLast, positionAxis, type IRPropertyLike } from '../effects/_shared';
 import { extractLength, toCssLength } from '../core/types/LengthValue';
+import { rawMath } from '../core/types/RawMath';
 import type { TransformOriginConfig } from './TransformOriginConfig';
 import { TRANSFORM_ORIGIN_PROPERTY_TYPE } from './TransformOriginConfig';
 
 function parseOne(data: unknown): string | undefined {
+  const text = rawMath(data);                                                      // the whole value with calc() in it
+  if (text !== undefined) return text;
   if (!data || typeof data !== 'object') return undefined;                         // expect {x,y,z?}
   const o = data as Record<string, unknown>;
   const x = positionAxis(o.x);                                                     // horizontal

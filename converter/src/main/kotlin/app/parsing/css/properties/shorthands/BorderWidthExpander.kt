@@ -1,5 +1,7 @@
 package app.parsing.css.properties.shorthands
 
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+
 /**
  * Expands the `border-width` shorthand property.
  *
@@ -14,7 +16,7 @@ package app.parsing.css.properties.shorthands
  */
 object BorderWidthExpander : ShorthandExpander {
     override fun expand(value: String): Map<String, String> {
-        val parts = value.trim().split("""\s+""".toRegex())
+        val parts = value.trim().splitAtBlanks()
 
         return when (parts.size) {
             1 -> mapOf(

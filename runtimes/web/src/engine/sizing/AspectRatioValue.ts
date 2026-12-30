@@ -9,6 +9,8 @@
 // element uses its natural ratio and only falls back to 16/9 without one, so
 // the `auto` keyword has to survive to the browser.
 
+import { mathExpression } from '../core/types/RawMath';
+
 // Output consumed by the SizeApplier to emit `aspectRatio: '<ratio>'` inline.
 export interface AspectRatioValue {
   // 0 when isAuto is true (sentinel); width / height otherwise.
@@ -18,6 +20,8 @@ export interface AspectRatioValue {
   // Set (true) only for `auto <ratio>`; absent otherwise. The applier must
   // re-emit the keyword or an <img> loses its natural ratio.
   autoFallback?: true;
+  // `calc(1 + 1) / 1` as written, when there is math in it: the browser works it out.
+  text?: string;
 }
 
 // Pure extractor — returns null for anything we don't recognise so the caller
@@ -50,6 +54,8 @@ export function extractAspectRatio(data: unknown): AspectRatioValue | null {
       return { ratio: r.value, isAuto: false };
     }
   }
+  const text = mathExpression(data);
+  if (text !== undefined) return { ratio: 0, isAuto: false, text };
   // Unrecognised shape — caller should not emit anything.
   return null;
 }

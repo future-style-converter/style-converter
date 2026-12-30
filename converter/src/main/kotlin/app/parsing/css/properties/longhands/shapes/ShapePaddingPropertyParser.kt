@@ -17,7 +17,7 @@ object ShapePaddingPropertyParser : PropertyParser {
                 ShapePaddingValue.Percentage(IRPercentage(percent))
             }
             else -> {
-                val length = LengthParser.parse(trimmed) ?: return null
+                val length = LengthParser.parse(trimmed, percentInMath = true) ?: return null
                 ShapePaddingValue.Length(length)
             }
         }

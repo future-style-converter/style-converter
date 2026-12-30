@@ -11,7 +11,10 @@ import Foundation
 enum FirstLetterLaneDocs {
 
     static func root(_ doc: String) throws -> IRComponent {
-        try JSONDecoder().decode(IRDocument.self, from: Data(doc.utf8)).components[0]
+        // As StylePageDocument reads a page.
+        let decoder = JSONDecoder()
+        decoder.userInfo[FontUnits.Host.pageKey] = true
+        return try decoder.decode(IRDocument.self, from: Data(doc.utf8)).components[0]
     }
 
     /// The content in order: text, `|` for a break, `<…>` for an inline element, `[…]` for a block.

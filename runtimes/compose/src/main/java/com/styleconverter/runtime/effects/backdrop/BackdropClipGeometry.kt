@@ -3,7 +3,9 @@ package com.styleconverter.runtime.effects.backdrop
 // The radius values come from the element's OWN border-radius config, the
 // same one BordersFacade clips its box with — patch and box must agree on
 // the corner shape or the filtered pixels would leak past the border.
+import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.core.variables.SideShare
 
 /**
  * The eight corner radii of a border box, resolved to pixels, in physical
@@ -69,10 +71,10 @@ object BackdropClipGeometry {
         // BorderRadiusApplier.applyRadius, so a square element costs nothing.
         if (!config.hasRadius) return null
 
-        // One axis of one corner: the percentage fraction (if any) resolves
+        // One axis of one corner: the percentage (if any) resolves
         // against the given extent, otherwise the fixed Dp converts to px.
-        fun axis(dp: androidx.compose.ui.unit.Dp, fraction: Float?, extent: Float): Float =
-            fraction?.times(extent) ?: dpToPx(dp)
+        fun axis(dp: androidx.compose.ui.unit.Dp, share: SideShare?, extent: Float): Float =
+            share?.size(extent, dpToPx(1.dp)) ?: dpToPx(dp)
 
         // Logical corners first (start/end, as the IR and Compose name them).
         val startTopX = axis(config.topStart.first, config.topStartFraction.first, widthPx)

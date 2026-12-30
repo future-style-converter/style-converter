@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.effects
 
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.irmodels.IRPercentage
 import app.irmodels.properties.color.FilterFunction
 import app.irmodels.properties.effects.BackdropFilterProperty
@@ -32,7 +33,7 @@ object BackdropFilterPropertyParser : PropertyParser {
     private val functionRegex = """(\w+[-\w]*)\(([^)]+)\)""".toRegex()
     override fun parse(value: String): BackdropFilterProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle "none" keyword - return empty filter list
         if (lower == "none") {

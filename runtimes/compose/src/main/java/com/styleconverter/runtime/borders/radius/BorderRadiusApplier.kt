@@ -21,6 +21,7 @@ import com.styleconverter.runtime.borders.sides.AllBordersConfig
 import com.styleconverter.runtime.borders.sides.BorderRingPlan
 import com.styleconverter.runtime.borders.sides.BorderSideApplier
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
+import com.styleconverter.runtime.core.variables.SideShare
 
 /**
  * Applies CSS border-radius to a Compose modifier.
@@ -269,11 +270,11 @@ private class EllipticalCornerShape(
         // Dp→px via the Density Compose hands us here.
         fun cr(
             pair: Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp>,
-            fraction: Pair<Float?, Float?>
+            fraction: Pair<SideShare?, SideShare?>
         ) = with(density) {
             CornerRadius(
-                fraction.first?.times(size.width) ?: pair.first.toPx(),
-                fraction.second?.times(size.height) ?: pair.second.toPx()
+                fraction.first?.size(size.width, this.density) ?: pair.first.toPx(),
+                fraction.second?.size(size.height, this.density) ?: pair.second.toPx()
             )
         }
 
