@@ -90,7 +90,12 @@ object ClipPathApplier {
     /** Build the Compose [Shape] for [config] with the border box at [insets]. */
     private fun buildShape(config: ClipPathConfig, insets: ClipNodeInsets): Shape {
         val ref = ClipRefBox(config.box, config.geometryBox, insets)
-        return when (val shape = config.shape!!) {
+        return outlineOf(config.shape!!, ref)
+    }
+
+    /** The Compose shape of [shape] against [ref]. */
+    internal fun outlineOf(shape: ClipShape, ref: ClipRefBox): Shape {
+        return when (shape) {
             is ClipShape.Circle -> ClipRadialShapes.createCircleShape(shape, ref)
             is ClipShape.Ellipse -> ClipRadialShapes.createEllipseShape(shape, ref)
             is ClipShape.Inset -> ClipRectShapes.createInsetShape(shape, ref)
@@ -99,6 +104,7 @@ object ClipPathApplier {
             is ClipShape.LegacyRect -> ClipRectShapes.createLegacyRectShape(shape, ref)
             is ClipShape.Xywh -> ClipRectShapes.createXywhShape(shape, ref)
             is ClipShape.Rect -> ClipRectShapes.createRectShape(shape, ref)
+            is ClipShape.Shares -> ClipShares.shape(shape.wire, ref)
             ClipShape.ReferenceBox -> ClipRectShapes.createReferenceBoxShape(ref)
         }
     }

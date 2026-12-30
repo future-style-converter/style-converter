@@ -58,7 +58,7 @@ object BorderBlockExpander : ShorthandExpander {
 
     private fun isWidth(value: String): Boolean {
         return value in setOf("thin", "medium", "thick") ||
-               value.matches(Regex("-?[\\d.]+[a-z]*"))
+               value.matches(Regex("-?[\\d.]+[a-z]*")) || isLengthOrMath(value)
     }
 
 }

@@ -52,8 +52,10 @@ class MonospaceUAFontSizeTest {
     }
 
     @Test
-    fun `ui-monospace generic arms the gate`() {
-        assertTrue(MonospaceUAFontSize.appliesToFamily(json("""["ui-monospace"]""")))
+    fun `other monospaced lists do not arm the gate`() {
+        // Measured in Chrome (wave 61): 16px for both, `monospace` alone has 13px.
+        assertFalse(MonospaceUAFontSize.appliesToFamily(json("""["ui-monospace"]""")))
+        assertFalse(MonospaceUAFontSize.appliesToFamily(json("""["monospace","monospace"]""")))
     }
 
     @Test

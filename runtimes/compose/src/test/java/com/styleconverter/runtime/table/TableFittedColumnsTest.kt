@@ -94,13 +94,13 @@ class TableFittedColumnsTest {
 
     /** css-contain/contain-content-004: FixedTableTracks shares its width and its height, 100 px each. */
     @Test
-    fun `a fixed layout and a declared height keep their path`() {
+    fun `a fixed layout keeps its path`() {
         val table = SlotComposer.compose(IRDocumentDecoder.decode(CONTENT_004)).single()
         assertNull(TableSpanGrid.of(table))
-        // Each of the two alone too; without both the texts make the columns.
+        // The fixed layout alone too. Wave 61: a height in px alone goes on the tracks, as on the iPhone (TableOwnLimits.rows).
         fun without(vararg types: String) = table.copy(properties = table.properties.filterNot { it.type in types })
         assertNull(TableSpanGrid.of(without("Height")))
-        assertNull(TableSpanGrid.of(without("TableLayout")))
+        assertEquals(true, TableSpanGrid.of(without("TableLayout"))?.limits?.height)
         assertEquals(2, TableSpanGrid.of(without("Height", "TableLayout"))?.cols)
     }
 

@@ -16,15 +16,24 @@ import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import com.styleconverter.runtime.core.types.LengthUnit
 import com.styleconverter.runtime.core.types.LengthValue
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.core.variables.LengthShare
 import com.styleconverter.runtime.core.types.extractLength
 import com.styleconverter.runtime.images.ReplacedImageContent
 
-/** A size that is px, a share of the container's content box, or both added. */
-internal data class FlexFlowSize(val px: Float, val share: Float = 0f) {
+/**
+ * A size that is px, a share of the container's content box, or both added.
+ * @param math what is no such sum, `max(70px, 30%)`: it comes on top, and only the container's size tells its px.
+ * @param scale pixels of the screen in one css px of [math]; [px] has them already.
+ */
+internal data class FlexFlowSize(val px: Float, val share: Float = 0f, val math: String? = null, private val scale: Float = 1f) {
     /** In px; null for a share of an unknown container. `calc(100% - 500px)` is never less than 0. */
-    fun used(container: Float?): Float? = if (share == 0f) px else container?.let { (it * share + px).coerceAtLeast(0f) }
+    fun used(container: Float?): Float? = when {
+        math != null -> container?.let { c -> LengthShare.px(math, c / scale)?.let { it.coerceAtLeast(0f) * scale + px } }
+        share == 0f -> px
+        else -> container?.let { (it * share + px).coerceAtLeast(0f) }
+    }
 
-    fun scaled(density: Float) = FlexFlowSize(px * density, share)
+    fun scaled(density: Float) = copy(px = px * density, scale = scale * density)
 }
 
 internal data class FlexFlowItem(
@@ -165,18 +174,15 @@ internal data class FlexFlowItem(
 
         private fun wrapsAgain(c: IRComponent): Boolean = whiteSpace(c) != null || c.children.orEmpty().any(::wrapsAgain)
 
-        /** `calc(50% - 6px)`, the usual width of a card beside a gap; other sums are not read. */
-        private val SHARE_AND_PX = Regex("""calc\(\s*([\d.]+)%\s*([+-])\s*([\d.]+)px\s*\)""")
-
         private fun size(p: List<IRProperty>, axis: Axis, vararg names: String): FlexFlowSize? {
             val data = p.lastOrNull { it.type in names }?.data ?: return null
             val value = extractLength(data)
             return when {
                 value is LengthValue.Exact -> outer(p, axis, value.px.toFloat(), 0f)
                 value is LengthValue.Relative && value.unit == LengthUnit.PERCENT -> outer(p, axis, 0f, value.value.toFloat() / 100f)
-                value is LengthValue.Calc -> SHARE_AND_PX.matchEntire(value.expression.trim())?.destructured?.let { (share, sign, px) ->
-                    outer(p, axis, if (sign == "-") -px.toFloat() else px.toFloat(), share.toFloat() / 100f)
-                }
+                value is LengthValue.Calc -> LengthShare.split(value.expression)?.let { outer(p, axis, it.px, it.share) }
+                    // `max(70px, 30%)`: what stands around it is known, the size itself when the line is.
+                    ?: value.expression.takeIf { LengthShare.px(it, 100f) != null }?.let { outer(p, axis, 0f, 1f).copy(share = 0f, math = it) }
                 value is LengthValue.Relative -> value.pxFallback?.let { outer(p, axis, it.toFloat(), 0f) }
                 else -> null
             }

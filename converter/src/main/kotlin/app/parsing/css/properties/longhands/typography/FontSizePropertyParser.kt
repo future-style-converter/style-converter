@@ -5,6 +5,8 @@ import app.irmodels.properties.typography.FontSize
 import app.irmodels.properties.typography.FontSizeProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
@@ -29,7 +31,7 @@ import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 object FontSizePropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords first
         if (GlobalKeywords.isGlobalKeyword(lower)) {
@@ -50,11 +52,13 @@ object FontSizePropertyParser : PropertyParser {
 
         // Handle calc(), clamp(), min(), max(), var() expressions
         if (ExpressionDetector.containsExpression(lower)) {
+            // `calc(2)` and `calc(1s)` are no size: the browser drops the declaration.
+            if (!MathFunctionType.fitsLength(lower)) return null
             return FontSizeProperty(FontSize.fromExpression(trimmed))
         }
 
         // Try parsing as length/percentage
-        val length = LengthParser.parse(lower) ?: return null
+        val length = LengthParser.parse(lower, percentInMath = true) ?: return null
         val fontSize = if (length.unit == IRLength.LengthUnit.PERCENT) {
             FontSize.fromPercentage(IRPercentage(length.value))
         } else {

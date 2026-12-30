@@ -369,12 +369,12 @@ object MaskExtractor {
                 val color = extractMaskColor(colorData) ?: return null
 
                 // Get position — wire percent (0–100) → fraction (0–1).
-                val position = (element["position"]?.jsonPrimitive?.floatOrNull
+                val declared = (element["position"]?.jsonPrimitive?.floatOrNull
                     ?: element["pos"]?.jsonPrimitive?.floatOrNull)
                     ?.let { it / 100f }
-                    ?: evenFraction
 
-                return MaskColorStop(color, position.coerceIn(0f, 1f))
+                return MaskColorStop(color, (declared ?: evenFraction).coerceIn(0f, 1f),
+                    isDeclared = declared != null, length = MaskStopLengths.text(element["positionLength"]))
             }
             is JsonArray -> {
                 // [position, color] or [color, position] format — same

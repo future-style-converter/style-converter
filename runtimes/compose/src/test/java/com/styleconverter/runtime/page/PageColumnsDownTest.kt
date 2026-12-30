@@ -31,6 +31,17 @@ class PageColumnsDownTest {
     @Test fun threeLinesAreTwoAndOne() =
         assertEquals(listOf(0 until 32, 32 until 48), MulticolLinesDown.plan(listOf(Box(isText = true)), listOf(Measured(48, 12, 44)), 2).columns)
 
+    /** Seven lines of 16.25px: their baselines are 17 apart on Android, the text is 114 high. */
+    @Test fun linesOfAFractionAreCounted() {
+        assertEquals(7, MulticolLinesDown.lineCount(114f, 102))
+        assertEquals(6, MulticolLinesDown.lineCount(98f, 85))
+        assertEquals(5, MulticolLinesDown.lineCount(80f, 64))
+        assertEquals(2, MulticolLinesDown.lineCount(50f, 25))
+        // Two lines in each column of 2lh, not three quarters of a line.
+        assertEquals(listOf(0 until 33, 33 until 65, 65 until 98),
+            MulticolLinesDown.plan(listOf(Box(isText = true)), listOf(Measured(98, 11, 96)), 3, room = MulticolLinesDown.Room(32.5f, false)).columns)
+    }
+
     /** A height is another rule (`column-fill`), with its own path. */
     @Test fun aHeightKeepsItsPath() {
         val text = PageExcerpts.root(CheckerRows.columnText)

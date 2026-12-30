@@ -7,7 +7,7 @@ import app.parsing.css.properties.primitiveParsers.LengthParser
 
 object StrokeWidthPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val length = LengthParser.parse(value) ?: return null
+        val length = LengthParser.parse(value, percentInMath = true) ?: return null
         return StrokeWidthProperty(length)
     }
 }

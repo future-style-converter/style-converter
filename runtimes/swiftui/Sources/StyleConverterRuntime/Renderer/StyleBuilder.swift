@@ -104,6 +104,8 @@ struct TextConfig {
     // pairs than a more invasive NSAttributedString-based renderer
     // would risk regressing).
     var textIndentPx: CGFloat?    = nil
+    /// Wave 61: an indent with a percentage; ComponentRenderer turns it into the points above.
+    var textIndentText: String?   = nil
     // Wave 19 — line-clamp's resolved line cap (css-overflow-4 §5). The
     // TypographyApplier's outer LineLimitMod is CLOBBERED by the label's
     // own inner `.lineLimit(nil)` (SwiftUI: the modifier closest to the
@@ -526,6 +528,7 @@ enum StyleBuilder {
             // Same assignment rule: a length must clear an earlier number.
             s.text.lineHeightIsNumber = agg.lineHeightIsNumber
             if let ti = agg.textIndentPx   { s.text.textIndentPx = ti }
+            s.text.textIndentText = agg.textIndentText
             if let a = agg.textAlign       { s.text.textAlign = a }
             s.text.underline = s.text.underline || agg.underline
             s.text.strikethrough = s.text.strikethrough || agg.strikethrough

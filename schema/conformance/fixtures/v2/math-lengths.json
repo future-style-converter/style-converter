@@ -1,0 +1,163 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "mathlengths-001",
+            "name": "MathLengths",
+            "properties": [
+                {
+                    "type": "MaxWidth",
+                    "data": {
+                        "type": "length",
+                        "expr": "calc(100% - 40px)"
+                    }
+                },
+                {
+                    "type": "BorderTopWidth",
+                    "data": {
+                        "expr": "calc(1em + 2px)"
+                    }
+                },
+                {
+                    "type": "BorderTopRightRadius",
+                    "data": {
+                        "horizontal": {
+                            "expr": "calc(1em + 30px)"
+                        },
+                        "vertical": {
+                            "original": {
+                                "v": 3.0,
+                                "u": "EM"
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "OutlineWidth",
+                    "data": {
+                        "type": "length",
+                        "expr": "min(0.5em, 6px)"
+                    }
+                },
+                {
+                    "type": "BackgroundSize",
+                    "data": [
+                        {
+                            "w": {
+                                "expr": "calc(1em + 2px)"
+                            },
+                            "h": {
+                                "original": {
+                                    "v": 2.0,
+                                    "u": "EM"
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "GridAutoRows",
+                    "data": [
+                        {
+                            "px": 10.0
+                        },
+                        {
+                            "expr": "clamp(1px, 2em, 40px)"
+                        }
+                    ]
+                },
+                {
+                    "type": "LetterSpacing",
+                    "data": {
+                        "px": 0.0,
+                        "original": {
+                            "type": "length",
+                            "expr": "calc(0.1em + 1px)"
+                        }
+                    }
+                },
+                {
+                    "type": "TextShadow",
+                    "data": [
+                        {
+                            "x": {
+                                "expr": "calc(1em + 2px)"
+                            },
+                            "y": {
+                                "px": 2.0
+                            },
+                            "blur": {
+                                "px": 3.0
+                            },
+                            "c": {
+                                "srgb": {
+                                    "r": 1.0,
+                                    "g": 0.0,
+                                    "b": 0.0
+                                },
+                                "original": "red"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "RowGap",
+                    "data": {
+                        "type": "raw",
+                        "value": "calc(1em + 2px)"
+                    }
+                },
+                {
+                    "type": "Translate",
+                    "data": {
+                        "type": "length",
+                        "length": {
+                            "expr": "calc(100% - 1em)"
+                        }
+                    }
+                },
+                {
+                    "type": "MaskImage",
+                    "data": [
+                        {
+                            "type": "radial-gradient",
+                            "shape": "circle",
+                            "stops": [
+                                {
+                                    "color": {
+                                        "srgb": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0
+                                        },
+                                        "original": "black"
+                                    },
+                                    "position": 40.0,
+                                    "positionLength": {
+                                        "expr": "calc(calc(1em + 2px) * 0.4)"
+                                    }
+                                },
+                                {
+                                    "color": {
+                                        "srgb": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "original": "transparent"
+                                    },
+                                    "position": 100.0,
+                                    "positionLength": {
+                                        "expr": "calc(1em + 2px)"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

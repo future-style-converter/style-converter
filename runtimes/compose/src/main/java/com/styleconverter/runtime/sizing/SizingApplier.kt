@@ -103,8 +103,11 @@ object SizingApplier {
         // §10.4/§10.7: used = clamp(percent-resolved, min, max), min wins.
         // Null for every non-percent axis and for a percent WITHOUT min/max
         // — those keep their byte-identical chains below.
-        val pctW = SizingClamps.percentClampSpec(rawW, minWv, maxWv, ctx)
-        val pctH = SizingClamps.percentClampSpec(rawH, minHv, maxHv, ctx)
+        // Wave 61: the limits of a content box are limits of its content (css-sizing-3 §3.3).
+        val bandX = limitBand(config, config.contentBoxInflateX)
+        val bandY = limitBand(config, config.contentBoxInflateY)
+        val pctW = SizingClamps.percentClampSpec(rawW, minWv, maxWv, ctx, bandX)
+        val pctH = SizingClamps.percentClampSpec(rawH, minHv, maxHv, ctx, bandY)
         // Physical width wins over logical inlineSize (CSS spec).
         // Lane BX — `box-sizing: content-box` (css-sizing-3 §3): the
         // declared width/height size the CONTENT box, but this chain's
@@ -120,7 +123,7 @@ object SizingApplier {
         // Retro R2 (A11#10): the percent+min/max lane replaces the fill on
         // its axis (pairs-01 PW_Background_Sizing_04: 50% + min 300 →
         // 300, was 179); otherwise the pre-existing emission runs unchanged.
-        // Wave 55 (L2 U2): WPT content-box % + band → PercentContentBoxBand.kt (both axes; asked first so its clamp breadcrumb fires).
+        // Wave 55 (L2 U2): WPT content-box % + band → PercentContentBoxBand.kt (both axes).
         // Wave 60: the share counts from the containing block, margins included; and a px width stops at a percentage maximum (ContainerShare).
         val marginBand = ContainerShare.marginBand(rawW, config)
         val maxShare = ContainerShare.maximum(rawW, maxWv, config)
@@ -128,7 +131,7 @@ object SizingApplier {
             as LengthValue.Exact).px.toFloat().dp, maxShare, config.contentBoxInflateX.dp, config.marginX.dp))
         else if (PercentContentBoxBand.owns(rawW, config, config.contentBoxInflateX, pctW != null) || ((marginBand != 0f || rawW is LengthValue.Relative && config.marginShare != 0f) && pctW == null && (rawW as LengthValue.Relative).value <= 100.0))
             r = r.percentFillPlusBand(ContainerShare.ofRoom(rawW, config), config.contentBoxInflateX + marginBand, horizontal = true)
-        else if (pctW != null) r = r.percentWidthClamped(pctW.fraction, pctW.minDp, pctW.maxDp)
+        else if (pctW != null) r = r.percentWidthClamped(pctW.fraction, pctW.minDp, pctW.maxDp, pctW.band)
         else if (!minWCalcOwnsAxis) r = applyWidth(r, inflateForContentBox(
             clampLength(rawW, minWv, maxWv, ctx),
             // RC-B6b: the WPT flag rides the config into the width branch
@@ -138,7 +141,7 @@ object SizingApplier {
             // exact font/line-height basis the apply branch would use.
             config.boxSizing, config.contentBoxInflateX, ctx), ctx, config.wptCaptureMode)
         if (PercentContentBoxBand.owns(rawH, config, config.contentBoxInflateY, pctH != null)) r = r.percentFillPlusBand(rawH, config.contentBoxInflateY, horizontal = false)
-        else if (pctH != null) r = r.percentHeightClamped(pctH.fraction, pctH.minDp, pctH.maxDp)
+        else if (pctH != null) r = r.percentHeightClamped(pctH.fraction, pctH.minDp, pctH.maxDp, pctH.band)
         else if (!minHCalcOwnsAxis) r = applyHeight(r, inflateForContentBox(
             clampLength(rawH, minHv, maxHv, ctx),
             // Wave 44 (lane U6): ctx threaded — see the width twin above.
@@ -162,8 +165,8 @@ object SizingApplier {
         // the clamp's own inner SizeNode (PercentSizeClamp.kt, "The INTRINSIC
         // pass": the three css-tables cells wave 50 lost), so a widthIn/
         // heightIn here would be a redundant third node on that axis.
-        if (pctW == null) r = applyWidthIn(r, minWv, maxWv, ctx)
-        if (pctH == null) r = applyHeightIn(r, minHv, maxHv, ctx)
+        if (pctW == null) r = applyWidthIn(r, minWv, maxWv, ctx, bandX)
+        if (pctH == null) r = applyHeightIn(r, minHv, maxHv, ctx, bandY)
         // calc-size MIN (floor) lane — css-flexbox-1 §4.5 / css-sizing-3
         // §5.2. The specified px rides in when the axis had a definite
         // size (the suppressed emission above); a Relative/intrinsic
@@ -487,28 +490,22 @@ object SizingApplier {
         is LengthValue.Calc, is LengthValue.Fraction -> m
     }
 
-    /** Min/max width constraint.
-     *
-     *  KNOWN GAP (wave-3 skeptic, mirrored by the explicit TODO in iOS
-     *  SizeApplier.swift): under an explicit `box-sizing: content-box`,
-     *  css-sizing-3 §3 resolves min/max in the SAME box as width, so the
-     *  frame constraint should be min/max + padding + border — e.g.
-     *  `content-box; min-width: 100px; padding: 20px; border: 2px` means a
-     *  144px frame floor on web while this emits 100. The explicit-size
-     *  lane inflates (inflateForContentBox); this min/max-WITHOUT-size lane
-     *  does not yet — deferred with the repro until a fixture exercises it,
-     *  documented here so the fallthrough is not silent. */
-    private fun applyWidthIn(m: Modifier, min: LengthValue?, max: LengthValue?, ctx: SpacingContext): Modifier {
+    /** What the limits of a content box do not hold: its padding and its borders (css-sizing-3 §3.3). */
+    private fun limitBand(config: SizingConfig, inflatePx: Float): Float =
+        if (config.boxSizing == BoxSizingKeyword.CONTENT_BOX) inflatePx else 0f
+
+    /** Min/max width constraint; [band] makes the declared limits those of the border box. */
+    private fun applyWidthIn(m: Modifier, min: LengthValue?, max: LengthValue?, ctx: SpacingContext, band: Float): Modifier {
         // Retro R2 (A11#10): min-wins band (CSS 2.1 §10.4) — identical to the
         // former `min ?: 0.dp, max ?: Infinity` whenever min ≤ max.
-        val (lo, hi) = SizingClamps.minMaxBand(toDpOrNull(min, ctx), toDpOrNull(max, ctx)) ?: return m
+        val (lo, hi) = SizingClamps.minMaxBand(toDpOrNull(min, ctx)?.plus(band.dp), toDpOrNull(max, ctx)?.plus(band.dp)) ?: return m
         return m.widthIn(min = lo, max = hi)
     }
 
     /** Min/max height constraint. */
-    private fun applyHeightIn(m: Modifier, min: LengthValue?, max: LengthValue?, ctx: SpacingContext): Modifier {
+    private fun applyHeightIn(m: Modifier, min: LengthValue?, max: LengthValue?, ctx: SpacingContext, band: Float): Modifier {
         // Retro R2 (A11#10): min-wins band (CSS 2.1 §10.7), height twin.
-        val (lo, hi) = SizingClamps.minMaxBand(toDpOrNull(min, ctx), toDpOrNull(max, ctx)) ?: return m
+        val (lo, hi) = SizingClamps.minMaxBand(toDpOrNull(min, ctx)?.plus(band.dp), toDpOrNull(max, ctx)?.plus(band.dp)) ?: return m
         return m.heightIn(min = lo, max = hi)
     }
 
@@ -538,12 +535,12 @@ object SizingApplier {
         // Retro R2 (A11#10): same percent+min/max lane as applySizing.
         val minW = config.minWidth ?: config.minInlineSize
         val maxW = config.maxWidth ?: config.maxInlineSize
-        val pctW = SizingClamps.percentClampSpec(rawW, minW, maxW, ctx)
+        val pctW = SizingClamps.percentClampSpec(rawW, minW, maxW, ctx, limitBand(config, config.contentBoxInflateX))
         // Lane BX — flex items honour content-box the same way the main
         // lane does (identity unless the item explicitly declared it).
         // RC-B6b: the WPT relative-overflow routing also rides the config
         // here so a flex item's ch/em width resolves identically.
-        if (pctW != null) r = r.percentWidthClamped(pctW.fraction, pctW.minDp, pctW.maxDp)
+        if (pctW != null) r = r.percentWidthClamped(pctW.fraction, pctW.minDp, pctW.maxDp, pctW.band)
         else if (!minOwns) r = applyWidth(r, inflateForContentBox(
             rawW,
             // Wave 44 (lane U6): the flex-item lane threads its own local
@@ -551,7 +548,7 @@ object SizingApplier {
             // with) so a content-box Relative width inflates identically.
             config.boxSizing, config.contentBoxInflateX, ctx), ctx, config.wptCaptureMode)
         config.widthCalc?.let { r = r.calcSizePreferred(rowAxis = true, spec = it) }
-        if (pctW == null) r = applyWidthIn(r, minW, maxW, ctx)
+        if (pctW == null) r = applyWidthIn(r, minW, maxW, ctx, limitBand(config, config.contentBoxInflateX))
         config.minWidthCalc?.let {
             r = r.calcSizeMin(rowAxis = true, spec = it,
                 specifiedPx = (rawW as? LengthValue.Exact)?.px?.let { px ->
@@ -570,16 +567,16 @@ object SizingApplier {
         // Retro R2 (A11#10): height twin of applyWidthOnly's percent lane.
         val minH = config.minHeight ?: config.minBlockSize
         val maxH = config.maxHeight ?: config.maxBlockSize
-        val pctH = SizingClamps.percentClampSpec(rawH, minH, maxH, ctx)
+        val pctH = SizingClamps.percentClampSpec(rawH, minH, maxH, ctx, limitBand(config, config.contentBoxInflateY))
         // Lane BX — same explicit-content-box inflation as applyWidthOnly.
-        if (pctH != null) r = r.percentHeightClamped(pctH.fraction, pctH.minDp, pctH.maxDp)
+        if (pctH != null) r = r.percentHeightClamped(pctH.fraction, pctH.minDp, pctH.maxDp, pctH.band)
         else if (!minOwns) r = applyHeight(r, inflateForContentBox(
             rawH,
             // Wave 44 (lane U6): ctx threaded — the height twin of
             // applyWidthOnly's inflation call above.
             config.boxSizing, config.contentBoxInflateY, ctx), ctx)
         config.heightCalc?.let { r = r.calcSizePreferred(rowAxis = false, spec = it) }
-        if (pctH == null) r = applyHeightIn(r, minH, maxH, ctx)
+        if (pctH == null) r = applyHeightIn(r, minH, maxH, ctx, limitBand(config, config.contentBoxInflateY))
         config.minHeightCalc?.let {
             r = r.calcSizeMin(rowAxis = false, spec = it,
                 specifiedPx = (rawH as? LengthValue.Exact)?.px?.let { px ->

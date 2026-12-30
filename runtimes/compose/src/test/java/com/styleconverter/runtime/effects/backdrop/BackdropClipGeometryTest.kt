@@ -5,6 +5,7 @@ package com.styleconverter.runtime.effects.backdrop
 // with `border-radius: 10px 20px 30px 40px`, whose inversion must follow the
 // rounded corners and stop at the border box everywhere else.
 
+import com.styleconverter.runtime.core.variables.SideShare
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import org.junit.Assert.assertEquals
@@ -60,7 +61,7 @@ class BackdropClipGeometryTest {
         // its HEIGHT — `border-radius: 50%` on a 300x50 box is an ellipse.
         val config = BorderRadiusConfig(
             topStart = 0.dp to 0.dp,
-            topStartFraction = 0.5f to 0.5f,
+            topStartFraction = SideShare(0.5f) to SideShare(0.5f),
         )
         val r = BackdropClipGeometry.resolve(config, 300f, 50f, dpToPx)!!
         assertEquals(150f, r.topLeftX, 0f)

@@ -79,6 +79,8 @@ struct InsetPercents: Equatable {
     var blockEnd: CGFloat? = nil
     var inlineStart: CGFloat? = nil
     var inlineEnd: CGFloat? = nil
+    /// Wave 61: the px beside the share, by the name of the property: -28 for `calc(100% - 28px)`.
+    var offsets: [String: CGFloat] = [:]
 
     /// True when at least one side was declared as a percentage.
     var any: Bool {
@@ -98,6 +100,8 @@ struct InsetPercents: Equatable {
         var out = self
         out.left = self.right
         out.right = self.left
+        out.offsets["Left"] = offsets["Right"]
+        out.offsets["Right"] = offsets["Left"]
         return out
     }
 }
@@ -112,7 +116,20 @@ enum PercentInsetResolve {
     static func percentOf(_ value: IRValue) -> CGFloat? {
         if case .double(let d) = value { return CGFloat(d) }
         if case .int(let i) = value { return CGFloat(i) }
-        return nil
+        return value["share"]?["percent"]?.doubleValue.map { CGFloat($0) }
+    }
+
+    /// The px beside it; nil for a percentage alone.
+    static func offsetOf(_ value: IRValue) -> CGFloat? { value["share"]?["px"]?.doubleValue.map { CGFloat($0) } }
+
+    /// The insets whose percentages count from the height of the containing block (css-position-3 §3.1).
+    static let blockAxis: Set<String> = ["Top", "Bottom", "InsetBlockStart", "InsetBlockEnd"]
+
+    /// `calc(100% - 28px)` as the share and the pixels it is made of, for the place that knows the height.
+    /// Nil when it is no sum of the two (`min(50%, 40px)`) or a unit in it is not known.
+    static func split(_ text: String, _ base: CalcEvaluator.EvalContext) -> IRValue? {
+        guard text.contains("%"), let parts = LengthShare.split(text, base) else { return nil }
+        return .object(["share": .object(["percent": .double(Double(parts.share) * 100), "px": .double(Double(parts.px))])])
     }
 
     /// Resolve `percents` against the containing block and return the used
@@ -142,19 +159,19 @@ enum PercentInsetResolve {
         // CSS 2.1 §9.4.3 axis table: left/right (and the inline logical
         // spellings) scale the containing block's WIDTH, top/bottom (and
         // the block logical spellings) its HEIGHT.
-        if let p = pct.top { out.top = side(p, cbHeight) }
-        if let p = pct.bottom { out.bottom = side(p, cbHeight) }
-        if let p = pct.left { out.left = side(p, cbWidth) }
-        if let p = pct.right { out.right = side(p, cbWidth) }
+        if let p = pct.top { out.top = side(p, cbHeight, pct.offsets["Top"]) }
+        if let p = pct.bottom { out.bottom = side(p, cbHeight, pct.offsets["Bottom"]) }
+        if let p = pct.left { out.left = side(p, cbWidth, pct.offsets["Left"]) }
+        if let p = pct.right { out.right = side(p, cbWidth, pct.offsets["Right"]) }
         // Logical spellings, folded onto the same physical slots the
         // extractor already folds them onto (horizontal-tb is the only
         // writing mode this runtime models). A physical percentage
         // declared on the same side wins, matching the extractor's own
         // "physical wins" ordering, so these only fill an empty slot.
-        if pct.top == nil, let p = pct.blockStart { out.top = side(p, cbHeight) }
-        if pct.bottom == nil, let p = pct.blockEnd { out.bottom = side(p, cbHeight) }
-        if pct.left == nil, let p = pct.inlineStart { out.left = side(p, cbWidth) }
-        if pct.right == nil, let p = pct.inlineEnd { out.right = side(p, cbWidth) }
+        if pct.top == nil, let p = pct.blockStart { out.top = side(p, cbHeight, pct.offsets["InsetBlockStart"]) }
+        if pct.bottom == nil, let p = pct.blockEnd { out.bottom = side(p, cbHeight, pct.offsets["InsetBlockEnd"]) }
+        if pct.left == nil, let p = pct.inlineStart { out.left = side(p, cbWidth, pct.offsets["InsetInlineStart"]) }
+        if pct.right == nil, let p = pct.inlineEnd { out.right = side(p, cbWidth, pct.offsets["InsetInlineEnd"]) }
         return out
     }
 
@@ -162,8 +179,8 @@ enum PercentInsetResolve {
     /// (css-values-4 §5.5); a nil base on a modelled containing block is
     /// the CSS-indefinite case and resolves to 0 (css-position-3
     /// §relpos-insets — position-relative-006's own assert).
-    private static func side(_ percent: CGFloat, _ base: CGFloat?) -> CGFloat {
+    private static func side(_ percent: CGFloat, _ base: CGFloat?, _ offset: CGFloat?) -> CGFloat {
         guard let base = base else { return 0 }
-        return base * percent / 100
+        return base * percent / 100 + (offset ?? 0)
     }
 }

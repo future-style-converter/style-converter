@@ -4,10 +4,11 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.table.BorderSpacingProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 object BorderSpacingPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val parts = value.trim().split(Regex("\\s+"))
+        val parts = value.trim().splitAtBlanks()
 
         return when (parts.size) {
             1 -> {

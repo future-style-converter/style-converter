@@ -55,8 +55,8 @@ struct ItemPlacement: Equatable {
         /// the child cannot know its container's axis or size, so the
         /// claim rides unresolved, exactly like the grid claims do.
         var basisPercent: CGFloat? = nil
-        /// Wave 60: the px beside that percentage in a `calc()`.
-        var basisExtraPx: CGFloat = 0
+        /// Wave 60: `calc(50% - 8px)`, wave 61: `max(70px, 30%)`, as written.
+        var basisMath: String? = nil
         /// `align-self` override; nil/auto → container align-items.
         var alignSelf: AlignmentKeyword? = nil
         /// Wave 52 (lane L10, M2) — each physical margin in px, signed
@@ -196,7 +196,7 @@ enum ItemPlacementExtractor {
         // consuming layout resolves it against its own main content size
         // (css-flexbox-1 §7.2.3), which the child cannot know here.
         if case .percent(let pct)? = flexAgg.flexBasis { p.flex.basisPercent = pct }
-        if case .mixed(let pct, let px)? = flexAgg.flexBasis { (p.flex.basisPercent, p.flex.basisExtraPx) = (pct, px) }
+        if case .math(let text)? = flexAgg.flexBasis { p.flex.basisMath = text }
         p.flex.alignSelf = flexAgg.alignSelf
         // Wave 52 (lane L10): outer-size facts for the consuming layout
         // (css-flexbox-1 §9.2 step 3) — raw IR px, see FlexOuterFacts.

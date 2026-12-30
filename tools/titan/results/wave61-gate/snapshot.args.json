@@ -1,0 +1,12 @@
+{
+ "prev": "tools/titan/results/corpus-v6-26.json",
+ "snapshot": "corpus-v6.27",
+ "run": "wave61-final",
+ "base": "wave60-final",
+ "exp": "tools/titan/results/wave61-plan/expectations.json",
+ "gate": "tools/titan/results/wave61-gate",
+ "date": "2026-12-30",
+ "devSha": "2d328341d+wave61 (code of cabbce787)",
+ "against": "wave60-final (no opening run: no runtime, converter, app, capture script or scoring rule differs between f0f32551e, the code that run measured, and dev 2d328341d, where this wave starts; the page reader's changed helpers were proven in wave 60 by reading the fixtures again, 0 bytes differed)",
+ "reproduceAdjudicate": "node tools/titan/adjudicate.mjs tools/titan/results/wave61-gate/score-final.json --exp tools/titan/results/wave61-plan/expectations.json"
+}

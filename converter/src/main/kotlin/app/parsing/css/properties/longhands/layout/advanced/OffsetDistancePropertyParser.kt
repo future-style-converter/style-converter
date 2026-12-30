@@ -6,13 +6,14 @@ import app.irmodels.properties.layout.advanced.OffsetDistanceProperty
 import app.irmodels.properties.layout.advanced.OffsetDistanceValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 object OffsetDistancePropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lowered = trimmed.lowercase()
+        val lowered = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(lowered)) {
@@ -31,7 +32,7 @@ object OffsetDistancePropertyParser : PropertyParser {
                 OffsetDistanceProperty(OffsetDistanceValue.Percentage(IRPercentage(percent)))
             }
             else -> {
-                val length = LengthParser.parse(trimmed)
+                val length = LengthParser.parsePlain(trimmed)
                     ?: return OffsetDistanceProperty(OffsetDistanceValue.Raw(trimmed))
                 OffsetDistanceProperty(OffsetDistanceValue.Length(length))
             }

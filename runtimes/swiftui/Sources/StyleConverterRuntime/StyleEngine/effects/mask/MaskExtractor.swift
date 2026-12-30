@@ -77,6 +77,11 @@ enum MaskExtractor {
                     message: "mask-image layer object with neither 'url' nor 'type' — dropped (unknown wire shape)")
                 continue
             }
+            // Wave 61: a stop at a length waits for the box.
+            if let waiting = MaskStopLengths.layer(t, angleDeg: extractAngle(o["angle"])?.degrees ?? 180, o) {
+                layers.append(waiting)
+                continue
+            }
             switch t {
             case "linear-gradient", "repeating-linear-gradient":
                 // Optional angle; default 180° (top→bottom) per CSS spec.

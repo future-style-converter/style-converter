@@ -1,0 +1,3002 @@
+[
+{
+"id": "unseen-000",
+"property": "border-top-width",
+"category": "borders",
+"decl": "border-top-width: 0.45em",
+"visible": true,
+"why": null,
+"shows": "The card has a thick blue bar on top, about 9px, instead of a thin line.",
+"effect": 1484,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1484
+},
+"ios": {
+"off": 63,
+"bareOff": 63,
+"effect": 1413
+},
+"android": {
+"off": 354,
+"bareOff": 354,
+"effect": 1427
+}
+},
+{
+"id": "unseen-001",
+"property": "border-left-width",
+"category": "borders",
+"decl": "border-left-width: 0.6rem",
+"visible": true,
+"why": null,
+"shows": "The quote has a wide red rule down its left side.",
+"effect": 590,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 590
+},
+"ios": {
+"off": 43,
+"bareOff": 43,
+"effect": 553
+},
+"android": {
+"off": 180,
+"bareOff": 180,
+"effect": 532
+}
+},
+{
+"id": "unseen-002",
+"property": "outline-width",
+"category": "borders",
+"decl": "outline-width: 0.35em",
+"visible": true,
+"why": null,
+"shows": "A thick orange ring surrounds the button.",
+"effect": 1210,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1210
+},
+"ios": {
+"off": 266,
+"bareOff": 56,
+"effect": 1420
+},
+"android": {
+"off": 553,
+"bareOff": 287,
+"effect": 1476
+}
+},
+{
+"id": "unseen-003",
+"property": "outline-offset",
+"category": "borders",
+"decl": "outline-offset: -0.5em",
+"visible": true,
+"why": null,
+"shows": "A white dashed line is drawn inside the purple coupon, set in from its edge.",
+"effect": 392,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 392
+},
+"ios": {
+"off": 162,
+"bareOff": 162,
+"effect": 384
+},
+"android": {
+"off": 355,
+"bareOff": 355,
+"effect": 388
+}
+},
+{
+"id": "unseen-004",
+"property": "border-bottom-left-radius",
+"category": "borders",
+"decl": "border-bottom-left-radius: 2.5rem",
+"visible": true,
+"why": null,
+"shows": "The bottom left corner of the yellow box is a large curve.",
+"effect": 367,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 367
+},
+"ios": {
+"off": 16,
+"bareOff": 16,
+"effect": 360
+},
+"android": {
+"off": 63,
+"bareOff": 60,
+"effect": 360
+}
+},
+{
+"id": "unseen-005",
+"property": "height",
+"category": "sizing",
+"decl": "height: 3.5em",
+"visible": true,
+"why": null,
+"shows": "The green chart bar stands about 61px tall beside the short grey one.",
+"effect": 1590,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1590
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 1590
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 1590
+}
+},
+{
+"id": "unseen-006",
+"property": "max-width",
+"category": "sizing",
+"decl": "max-width: 7rem",
+"visible": true,
+"why": null,
+"shows": "The note wraps inside a box narrower than its row.",
+"effect": 3716,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3716
+},
+"ios": {
+"off": 183,
+"bareOff": 206,
+"effect": 3702
+},
+"android": {
+"off": 850,
+"bareOff": 897,
+"effect": 3723
+}
+},
+{
+"id": "unseen-007",
+"property": "min-height",
+"category": "sizing",
+"decl": "min-height: 4.2em",
+"visible": true,
+"why": null,
+"shows": "The bordered panel is much taller than its one line of text.",
+"effect": 708,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 708
+},
+"ios": {
+"off": 223,
+"bareOff": 223,
+"effect": 708
+},
+"android": {
+"off": 361,
+"bareOff": 361,
+"effect": 708
+}
+},
+{
+"id": "unseen-008",
+"property": "padding-left",
+"category": "spacing",
+"decl": "padding-left: 2.25em",
+"visible": true,
+"why": null,
+"shows": "The menu label is indented well from the left edge of its grey row.",
+"effect": 331,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 331
+},
+"ios": {
+"off": 10,
+"bareOff": 13,
+"effect": 307
+},
+"android": {
+"off": 113,
+"bareOff": 88,
+"effect": 274
+}
+},
+{
+"id": "unseen-009",
+"property": "margin-top",
+"category": "spacing",
+"decl": "margin-top: -0.9em",
+"visible": true,
+"why": null,
+"shows": "The red tag overlaps the bottom of the blue image block.",
+"effect": 2067,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2067
+},
+"ios": {
+"off": 222,
+"bareOff": 222,
+"effect": 2127
+},
+"android": {
+"off": 414,
+"bareOff": 414,
+"effect": 2130
+}
+},
+{
+"id": "unseen-010",
+"property": "margin-left",
+"category": "spacing",
+"decl": "margin-left: 3rem",
+"visible": true,
+"why": null,
+"shows": "The reply bubble starts 48px to the right of the question.",
+"effect": 1379,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1379
+},
+"ios": {
+"off": 57,
+"bareOff": 57,
+"effect": 1366
+},
+"android": {
+"off": 356,
+"bareOff": 356,
+"effect": 1340
+}
+},
+{
+"id": "unseen-011",
+"property": "margin",
+"category": "spacing",
+"decl": "margin: -0.5em 1em 0 2em",
+"visible": true,
+"why": null,
+"shows": "The yellow card overlaps the dark header and is inset from both sides.",
+"effect": 3670,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3670
+},
+"ios": {
+"off": 194,
+"bareOff": 157,
+"effect": 3652
+},
+"android": {
+"off": 357,
+"bareOff": 373,
+"effect": 3645
+}
+},
+{
+"id": "unseen-012",
+"property": "row-gap",
+"category": "spacing",
+"decl": "row-gap: 1.3em",
+"visible": true,
+"why": null,
+"shows": "The three menu items are spaced apart by blank gaps.",
+"effect": 4180,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 4180
+},
+"ios": {
+"off": 73,
+"bareOff": 73,
+"effect": 4164
+},
+"android": {
+"off": 234,
+"bareOff": 234,
+"effect": 4131
+}
+},
+{
+"id": "unseen-013",
+"property": "column-gap",
+"category": "spacing",
+"decl": "column-gap: 1.75em",
+"visible": true,
+"why": null,
+"shows": "The size chips sit far apart from each other.",
+"effect": 791,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 791
+},
+"ios": {
+"off": 385,
+"bareOff": 254,
+"effect": 778
+},
+"android": {
+"off": 282,
+"bareOff": 195,
+"effect": 752
+}
+},
+{
+"id": "unseen-014",
+"property": "font-size",
+"category": "typography",
+"decl": "font-size: 2.4em",
+"visible": true,
+"why": null,
+"shows": "The price figure is much larger than the currency sign and unit.",
+"effect": 855,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 855
+},
+"ios": {
+"off": 208,
+"bareOff": 44,
+"effect": 792
+},
+"android": {
+"off": 610,
+"bareOff": 253,
+"effect": 801
+}
+},
+{
+"id": "unseen-015",
+"property": "letter-spacing",
+"category": "typography",
+"decl": "letter-spacing: -0.08em",
+"visible": true,
+"why": null,
+"shows": "The headline letters are squeezed tightly together.",
+"effect": 1074,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1074
+},
+"ios": {
+"off": 280,
+"bareOff": 311,
+"effect": 1135
+},
+"android": {
+"off": 1144,
+"bareOff": 1232,
+"effect": 1019
+}
+},
+{
+"id": "unseen-016",
+"property": "word-spacing",
+"category": "typography",
+"decl": "word-spacing: 1.1em",
+"visible": true,
+"why": null,
+"shows": "The three words have wide gaps between them.",
+"effect": 341,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 341
+},
+"ios": {
+"off": 62,
+"bareOff": 73,
+"effect": 323
+},
+"android": {
+"off": 350,
+"bareOff": 352,
+"effect": 299
+}
+},
+{
+"id": "unseen-017",
+"property": "text-indent",
+"category": "typography",
+"decl": "text-indent: -1.4em",
+"visible": true,
+"why": null,
+"shows": "The first line hangs out to the left of the following lines.",
+"effect": 603,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 603
+},
+"ios": {
+"off": 1718,
+"bareOff": 205,
+"effect": 1913
+},
+"android": {
+"off": 1598,
+"bareOff": 1009,
+"effect": 1651
+}
+},
+{
+"id": "unseen-018",
+"property": "line-height",
+"category": "typography",
+"decl": "line-height: 2.1em",
+"visible": true,
+"why": null,
+"shows": "The lines of the forecast are spaced far apart.",
+"effect": 1459,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1459
+},
+"ios": {
+"off": 140,
+"bareOff": 140,
+"effect": 1352
+},
+"android": {
+"off": 656,
+"bareOff": 947,
+"effect": 1246
+}
+},
+{
+"id": "unseen-019",
+"property": "text-underline-offset",
+"category": "typography",
+"decl": "text-underline-offset: 0.5em",
+"visible": true,
+"why": null,
+"shows": "The underline sits clearly below the link text.",
+"effect": 416,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 416
+},
+"ios": {
+"off": 144,
+"bareOff": 144,
+"effect": 416
+},
+"android": {
+"off": 843,
+"bareOff": 843,
+"effect": 408
+}
+},
+{
+"id": "unseen-020",
+"property": "text-decoration-thickness",
+"category": "typography",
+"decl": "text-decoration-thickness: 0.25em",
+"visible": true,
+"why": null,
+"shows": "The red underline is a heavy bar.",
+"effect": 546,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 546
+},
+"ios": {
+"off": 151,
+"bareOff": 151,
+"effect": 546
+},
+"android": {
+"off": 850,
+"bareOff": 838,
+"effect": 564
+}
+},
+{
+"id": "unseen-021",
+"property": "background-size",
+"category": "background",
+"decl": "background-size: 1.5em 1.5em",
+"visible": true,
+"why": null,
+"shows": "The panel is tiled with many small two-colour squares.",
+"effect": 5485,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 5485
+},
+"ios": {
+"off": 536,
+"bareOff": 37,
+"effect": 5484
+},
+"android": {
+"off": 0,
+"bareOff": 43,
+"effect": 5480
+}
+},
+{
+"id": "unseen-022",
+"property": "background-position",
+"category": "background",
+"decl": "background-position: right 1em bottom 0.5em",
+"visible": true,
+"why": null,
+"shows": "A small red square sits near the bottom right corner, slightly inset.",
+"effect": 739,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 739
+},
+"ios": {
+"off": 33,
+"bareOff": 26,
+"effect": 749
+},
+"android": {
+"off": 261,
+"bareOff": 247,
+"effect": 751
+}
+},
+{
+"id": "unseen-023",
+"property": "box-shadow",
+"category": "effects",
+"decl": "box-shadow: var(--s)",
+"visible": true,
+"why": null,
+"shows": "A solid grey-blue shadow shows below and right of the note.",
+"effect": 1485,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1485
+},
+"ios": {
+"off": 50,
+"bareOff": 50,
+"effect": 1485
+},
+"android": {
+"off": 202,
+"bareOff": 202,
+"effect": 1485
+}
+},
+{
+"id": "unseen-024",
+"property": "text-shadow",
+"category": "effects",
+"decl": "text-shadow: 0.12em 0.12em 0 #f90",
+"visible": true,
+"why": null,
+"shows": "Each letter has an orange copy offset down and right.",
+"effect": 962,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 962
+},
+"ios": {
+"off": 687,
+"bareOff": 205,
+"effect": 899
+},
+"android": {
+"off": 1738,
+"bareOff": 1196,
+"effect": 881
+}
+},
+{
+"id": "unseen-025",
+"property": "filter",
+"category": "effects",
+"decl": "filter: blur(0.15em)",
+"visible": true,
+"why": null,
+"shows": "The word is blurred.",
+"effect": 1443,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1443
+},
+"ios": {
+"off": 0,
+"bareOff": 236,
+"effect": 1376
+},
+"android": {
+"off": 208,
+"bareOff": 1064,
+"effect": 1188
+}
+},
+{
+"id": "unseen-026",
+"property": "transform",
+"category": "transforms",
+"decl": "transform: translate(2em, 0.75em)",
+"visible": true,
+"why": null,
+"shows": "The blue tile is shifted right and down from its dashed outline.",
+"effect": 3800,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3800
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 3800
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 3800
+}
+},
+{
+"id": "unseen-027",
+"property": "translate",
+"category": "transforms",
+"decl": "translate: -1.5em 0.5em",
+"visible": true,
+"why": null,
+"shows": "The notification dot is moved left and slightly down, away from its indented start.",
+"effect": 1184,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1184
+},
+"ios": {
+"off": 135,
+"bareOff": 58,
+"effect": 1222
+},
+"android": {
+"off": 179,
+"bareOff": 74,
+"effect": 1240
+}
+},
+{
+"id": "unseen-028",
+"property": "transform-origin",
+"category": "transforms",
+"decl": "transform-origin: 0.5em 0.5em",
+"visible": true,
+"why": null,
+"shows": "The tilted tag pivots near its top left, so it sits lower than a centre-rotated one.",
+"effect": 2437,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2437
+},
+"ios": {
+"off": 117,
+"bareOff": 192,
+"effect": 2509
+},
+"android": {
+"off": 146,
+"bareOff": 136,
+"effect": 2491
+}
+},
+{
+"id": "unseen-029",
+"property": "top",
+"category": "position",
+"decl": "top: -0.7em",
+"visible": true,
+"why": null,
+"shows": "The count badge rides above the top edge of the button.",
+"effect": 824,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 824
+},
+"ios": {
+"off": 110,
+"bareOff": 110,
+"effect": 899
+},
+"android": {
+"off": 153,
+"bareOff": 153,
+"effect": 887
+}
+},
+{
+"id": "unseen-030",
+"property": "left",
+"category": "position",
+"decl": "left: 4.5em",
+"visible": true,
+"why": null,
+"shows": "The slider knob sits well along the track.",
+"effect": 644,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 644
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 664
+},
+"android": {
+"off": 16,
+"bareOff": 16,
+"effect": 664
+}
+},
+{
+"id": "unseen-031",
+"property": "stroke-width",
+"category": "svg",
+"decl": "stroke-width: 0.6em",
+"visible": true,
+"why": null,
+"shows": "The icon circle has a thick brown ring.",
+"effect": 1867,
+"web": {
+"off": 1,
+"bareOff": 49,
+"effect": 1874
+},
+"ios": {
+"off": 84,
+"bareOff": 61,
+"effect": 1774
+},
+"android": {
+"off": 84,
+"bareOff": 61,
+"effect": 1774
+}
+},
+{
+"id": "unseen-032",
+"property": "r",
+"category": "svg",
+"decl": "r: 2.2em",
+"visible": true,
+"why": null,
+"shows": "The green status disc is large, about 74px across.",
+"effect": 4247,
+"web": {
+"off": 5,
+"bareOff": 0,
+"effect": 4240
+},
+"ios": {
+"off": 83,
+"bareOff": 14,
+"effect": 4200
+},
+"android": {
+"off": 83,
+"bareOff": 14,
+"effect": 4200
+}
+},
+{
+"id": "unseen-033",
+"property": "flex-basis",
+"category": "layout",
+"decl": "flex-basis: 6em",
+"visible": true,
+"why": null,
+"shows": "The first column is about 101px wide and the second takes the rest.",
+"effect": 1849,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1849
+},
+"ios": {
+"off": 13,
+"bareOff": 60,
+"effect": 1816
+},
+"android": {
+"off": 83,
+"bareOff": 87,
+"effect": 1846
+}
+},
+{
+"id": "unseen-034",
+"property": "gap",
+"category": "layout",
+"decl": "gap: 0.8em 2em",
+"visible": true,
+"why": null,
+"shows": "Four tiles form a grid with wide column gaps and narrower row gaps.",
+"effect": 4560,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 4560
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 4560
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 4560
+}
+},
+{
+"id": "unseen-035",
+"property": "width",
+"category": "sizing",
+"decl": "width: calc(100% - 3.5em)",
+"visible": true,
+"why": null,
+"shows": "The progress fill stops short of the right end of the track.",
+"effect": 880,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 880
+},
+"ios": {
+"off": 92,
+"bareOff": 92,
+"effect": 880
+},
+"android": {
+"off": 252,
+"bareOff": 296,
+"effect": 924
+}
+},
+{
+"id": "unseen-036",
+"property": "min-width",
+"category": "sizing",
+"decl": "min-width: calc(4em + 25%)",
+"visible": true,
+"why": null,
+"shows": "The short OK button is stretched much wider than its label.",
+"effect": 2672,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2672
+},
+"ios": {
+"off": 68,
+"bareOff": 99,
+"effect": 2630
+},
+"android": {
+"off": 170,
+"bareOff": 673,
+"effect": 3090
+}
+},
+{
+"id": "unseen-037",
+"property": "max-height",
+"category": "sizing",
+"decl": "max-height: calc(3 * 1.2em)",
+"visible": true,
+"why": null,
+"shows": "Only three of the five list lines show.",
+"effect": 3700,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3700
+},
+"ios": {
+"off": 80,
+"bareOff": 113,
+"effect": 3700
+},
+"android": {
+"off": 362,
+"bareOff": 876,
+"effect": 3500
+}
+},
+{
+"id": "unseen-038",
+"property": "flex-basis",
+"category": "layout",
+"decl": "flex-basis: calc(50% + 1.5em)",
+"visible": true,
+"why": null,
+"shows": "The main column is clearly wider than the side column.",
+"effect": 1225,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1225
+},
+"ios": {
+"off": 22,
+"bareOff": 22,
+"effect": 1205
+},
+"android": {
+"off": 184,
+"bareOff": 201,
+"effect": 1187
+}
+},
+{
+"id": "unseen-039",
+"property": "flex",
+"category": "layout",
+"decl": "flex: 0 0 calc(2.5em + 1rem)",
+"visible": true,
+"why": null,
+"shows": "The first cell is fixed at about 58px and the second fills the rest.",
+"effect": 296,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 296
+},
+"ios": {
+"off": 35,
+"bareOff": 145,
+"effect": 260
+},
+"android": {
+"off": 261,
+"bareOff": 305,
+"effect": 252
+}
+},
+{
+"id": "unseen-040",
+"property": "grid-template-columns",
+"category": "layout",
+"decl": "grid-template-columns: calc(3em + 6px) 1fr calc(20% - 0.25rem)",
+"visible": true,
+"why": null,
+"shows": "The leaderboard row has three unequal columns on one line.",
+"effect": 5597,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 5597
+},
+"ios": {
+"off": 5584,
+"bareOff": 0,
+"effect": 0
+},
+"android": {
+"off": 2095,
+"bareOff": 163,
+"effect": 5856
+}
+},
+{
+"id": "unseen-041",
+"property": "grid-template-rows",
+"category": "layout",
+"decl": "grid-template-rows: calc(1em + 12px) calc(2em * 2)",
+"visible": true,
+"why": null,
+"shows": "The title row is short and the body row is much taller.",
+"effect": 1323,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1323
+},
+"ios": {
+"off": 57,
+"bareOff": 57,
+"effect": 1301
+},
+"android": {
+"off": 216,
+"bareOff": 216,
+"effect": 1272
+}
+},
+{
+"id": "unseen-042",
+"property": "grid-auto-rows",
+"category": "layout",
+"decl": "grid-auto-rows: calc(1.5em + 0.25rem)",
+"visible": true,
+"why": null,
+"shows": "Each list row is about 28px tall.",
+"effect": 3939,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3939
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 3933
+},
+"android": {
+"off": 202,
+"bareOff": 1144,
+"effect": 4028
+}
+},
+{
+"id": "unseen-043",
+"property": "column-width",
+"category": "columns",
+"decl": "column-width: calc(3em + 8px)",
+"visible": true,
+"why": null,
+"shows": "The colour names flow into several narrow columns.",
+"effect": 1198,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1198
+},
+"ios": {
+"off": 1184,
+"bareOff": 116,
+"effect": 0
+},
+"android": {
+"off": 1179,
+"bareOff": 1263,
+"effect": 986
+}
+},
+{
+"id": "unseen-044",
+"property": "column-gap",
+"category": "columns",
+"decl": "column-gap: calc(1rem + 1.5em)",
+"visible": true,
+"why": null,
+"shows": "A broad gutter with a rule down its middle separates the two columns.",
+"effect": 821,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 821
+},
+"ios": {
+"off": 1732,
+"bareOff": 1667,
+"effect": 0
+},
+"android": {
+"off": 1642,
+"bareOff": 1643,
+"effect": 683
+}
+},
+{
+"id": "unseen-045",
+"property": "column-rule-width",
+"category": "columns",
+"decl": "column-rule-width: calc(0.3em + 2px)",
+"visible": true,
+"why": null,
+"shows": "A thick red bar divides the two columns.",
+"effect": 360,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 360
+},
+"ios": {
+"off": 1766,
+"bareOff": 1676,
+"effect": 235
+},
+"android": {
+"off": 1096,
+"bareOff": 1096,
+"effect": 576
+}
+},
+{
+"id": "unseen-046",
+"property": "columns",
+"category": "columns",
+"decl": "columns: calc(2em + 10px) 3",
+"visible": true,
+"why": null,
+"shows": "The weekdays are arranged in three columns instead of one line.",
+"effect": 815,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 815
+},
+"ios": {
+"off": 852,
+"bareOff": 69,
+"effect": 0
+},
+"android": {
+"off": 513,
+"bareOff": 678,
+"effect": 722
+}
+},
+{
+"id": "unseen-047",
+"property": "padding",
+"category": "spacing",
+"decl": "padding: calc(0.5em + 2px) calc(10% + 0.5em)",
+"visible": true,
+"why": null,
+"shows": "The total box has visible padding on all sides.",
+"effect": 3845,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3845
+},
+"ios": {
+"off": 48,
+"bareOff": 78,
+"effect": 3787
+},
+"android": {
+"off": 601,
+"bareOff": 571,
+"effect": 3734
+}
+},
+{
+"id": "unseen-048",
+"property": "padding-top",
+"category": "spacing",
+"decl": "padding-top: calc(2em - 0.25rem)",
+"visible": true,
+"why": null,
+"shows": "The caption is pushed to the lower part of a brown tile.",
+"effect": 3135,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3135
+},
+"ios": {
+"off": 156,
+"bareOff": 156,
+"effect": 3140
+},
+"android": {
+"off": 317,
+"bareOff": 317,
+"effect": 3104
+}
+},
+{
+"id": "unseen-049",
+"property": "padding-bottom",
+"category": "spacing",
+"decl": "padding-bottom: calc((1em + 4px) * 2)",
+"visible": true,
+"why": null,
+"shows": "A deep blue band lies under the header word before the content.",
+"effect": 2526,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2526
+},
+"ios": {
+"off": 24,
+"bareOff": 24,
+"effect": 2488
+},
+"android": {
+"off": 436,
+"bareOff": 436,
+"effect": 2460
+}
+},
+{
+"id": "unseen-050",
+"property": "margin-bottom",
+"category": "spacing",
+"decl": "margin-bottom: calc(1.5em + 0.5rem)",
+"visible": true,
+"why": null,
+"shows": "A large blank space separates the heading from the line below.",
+"effect": 796,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 796
+},
+"ios": {
+"off": 131,
+"bareOff": 131,
+"effect": 722
+},
+"android": {
+"off": 782,
+"bareOff": 782,
+"effect": 630
+}
+},
+{
+"id": "unseen-051",
+"property": "margin-inline-start",
+"category": "spacing",
+"decl": "margin-inline-start: calc(3em / 2 + 8%)",
+"visible": true,
+"why": null,
+"shows": "The file entry is indented under its folder.",
+"effect": 377,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 377
+},
+"ios": {
+"off": 56,
+"bareOff": 56,
+"effect": 337
+},
+"android": {
+"off": 283,
+"bareOff": 283,
+"effect": 311
+}
+},
+{
+"id": "unseen-052",
+"property": "padding-inline",
+"category": "spacing",
+"decl": "padding-inline: calc(1em + 5px) calc(0.5rem * 4)",
+"visible": true,
+"why": null,
+"shows": "The chip has broad padding, more on the right than left.",
+"effect": 1123,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1123
+},
+"ios": {
+"off": 122,
+"bareOff": 32,
+"effect": 1137
+},
+"android": {
+"off": 194,
+"bareOff": 219,
+"effect": 1120
+}
+},
+{
+"id": "unseen-053",
+"property": "gap",
+"category": "spacing",
+"decl": "gap: var(--g)",
+"visible": true,
+"why": null,
+"shows": "The tags are separated by even gaps of about 10px.",
+"effect": 1403,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1403
+},
+"ios": {
+"off": 1376,
+"bareOff": 360,
+"effect": 0
+},
+"android": {
+"off": 1748,
+"bareOff": 831,
+"effect": 0
+}
+},
+{
+"id": "unseen-054",
+"property": "border-width",
+"category": "borders",
+"decl": "border-width: calc(0.2em) calc(0.2em + 4px) calc(0.4rem * 1.5)",
+"visible": true,
+"why": null,
+"shows": "The frame is thin on top, thicker on the sides and thickest at the bottom.",
+"effect": 2665,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2665
+},
+"ios": {
+"off": 89,
+"bareOff": 89,
+"effect": 2605
+},
+"android": {
+"off": 194,
+"bareOff": 194,
+"effect": 2580
+}
+},
+{
+"id": "unseen-055",
+"property": "border-right-width",
+"category": "borders",
+"decl": "border-right-width: calc(1em - 4px)",
+"visible": true,
+"why": null,
+"shows": "The tab has a thick blue right edge.",
+"effect": 481,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 481
+},
+"ios": {
+"off": 18,
+"bareOff": 18,
+"effect": 481
+},
+"android": {
+"off": 163,
+"bareOff": 163,
+"effect": 481
+}
+},
+{
+"id": "unseen-056",
+"property": "border-bottom-width",
+"category": "borders",
+"decl": "border-bottom-width: calc(2rem / 8 + 0.1em)",
+"visible": true,
+"why": null,
+"shows": "A bold orange underline bar marks the active tab.",
+"effect": 264,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 264
+},
+"ios": {
+"off": 53,
+"bareOff": 53,
+"effect": 264
+},
+"android": {
+"off": 867,
+"bareOff": 467,
+"effect": 268
+}
+},
+{
+"id": "unseen-057",
+"property": "border-top-right-radius",
+"category": "borders",
+"decl": "border-top-right-radius: calc(50% - 0.5em)",
+"visible": true,
+"why": null,
+"shows": "The top right corner of the green box is a large sweep.",
+"effect": 256,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 256
+},
+"ios": {
+"off": 933,
+"bareOff": 75,
+"effect": 1087
+},
+"android": {
+"off": 1008,
+"bareOff": 172,
+"effect": 1065
+}
+},
+{
+"id": "unseen-058",
+"property": "border-spacing",
+"category": "borders",
+"decl": "border-spacing: calc(0.5em + 2px) calc(1em - 6px)",
+"visible": true,
+"why": null,
+"shows": "The table cells are separated by wider horizontal than vertical gutters.",
+"effect": 4522,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 4522
+},
+"ios": {
+"off": 1196,
+"bareOff": 116,
+"effect": 4780
+},
+"android": {
+"off": 1515,
+"bareOff": 637,
+"effect": 4762
+}
+},
+{
+"id": "unseen-059",
+"property": "outline",
+"category": "borders",
+"decl": "outline: calc(0.15em + 1px) solid #c0c",
+"visible": true,
+"why": null,
+"shows": "A magenta outline surrounds the label.",
+"effect": 732,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 732
+},
+"ios": {
+"off": 338,
+"bareOff": 78,
+"effect": 992
+},
+"android": {
+"off": 798,
+"bareOff": 640,
+"effect": 1507
+}
+},
+{
+"id": "unseen-060",
+"property": "outline-offset",
+"category": "borders",
+"decl": "outline-offset: calc(0.4em + 3px)",
+"visible": true,
+"why": null,
+"shows": "A blue ring floats about 10px outside the button.",
+"effect": 920,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 920
+},
+"ios": {
+"off": 594,
+"bareOff": 54,
+"effect": 936
+},
+"android": {
+"off": 757,
+"bareOff": 257,
+"effect": 1188
+}
+},
+{
+"id": "unseen-061",
+"property": "font-size",
+"category": "typography",
+"decl": "font-size: calc(1em + 0.75rem)",
+"visible": true,
+"why": null,
+"shows": "The temperature is about twice the size of its label.",
+"effect": 703,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 703
+},
+"ios": {
+"off": 281,
+"bareOff": 51,
+"effect": 633
+},
+"android": {
+"off": 316,
+"bareOff": 231,
+"effect": 602
+}
+},
+{
+"id": "unseen-062",
+"property": "line-height",
+"category": "typography",
+"decl": "line-height: calc(1em + 14px)",
+"visible": true,
+"why": null,
+"shows": "Three lines are spaced about 31px apart.",
+"effect": 1585,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1585
+},
+"ios": {
+"off": 257,
+"bareOff": 257,
+"effect": 1494
+},
+"android": {
+"off": 872,
+"bareOff": 872,
+"effect": 1375
+}
+},
+{
+"id": "unseen-063",
+"property": "letter-spacing",
+"category": "typography",
+"decl": "letter-spacing: calc(0.1em + 2px)",
+"visible": true,
+"why": null,
+"shows": "The boarding gate characters are spaced apart.",
+"effect": 728,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 728
+},
+"ios": {
+"off": 95,
+"bareOff": 99,
+"effect": 697
+},
+"android": {
+"off": 811,
+"bareOff": 755,
+"effect": 617
+}
+},
+{
+"id": "unseen-064",
+"property": "word-spacing",
+"category": "typography",
+"decl": "word-spacing: calc(2em - 4px)",
+"visible": true,
+"why": null,
+"shows": "The breadcrumb parts are far apart.",
+"effect": 336,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 336
+},
+"ios": {
+"off": 79,
+"bareOff": 27,
+"effect": 293
+},
+"android": {
+"off": 395,
+"bareOff": 386,
+"effect": 308
+}
+},
+{
+"id": "unseen-065",
+"property": "vertical-align",
+"category": "typography",
+"decl": "vertical-align: calc(0.5em + 4px)",
+"visible": true,
+"why": null,
+"shows": "The exponent is raised like a superscript.",
+"effect": 523,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 523
+},
+"ios": {
+"off": 138,
+"bareOff": 91,
+"effect": 469
+},
+"android": {
+"off": 426,
+"bareOff": 420,
+"effect": 419
+}
+},
+{
+"id": "unseen-066",
+"property": "tab-size",
+"category": "typography",
+"decl": "tab-size: calc(2em + 8px)",
+"visible": true,
+"why": null,
+"shows": "The tabbed values line up in columns about 39px apart.",
+"effect": 412,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 412
+},
+"ios": {
+"off": 68,
+"bareOff": 62,
+"effect": 386
+},
+"android": {
+"off": 463,
+"bareOff": 470,
+"effect": 0
+}
+},
+{
+"id": "unseen-067",
+"property": "-webkit-text-stroke-width",
+"category": "typography",
+"decl": "-webkit-text-stroke-width: calc(0.04em + 0.5px)",
+"visible": true,
+"why": null,
+"shows": "The yellow letters have a visible red outline.",
+"effect": 1145,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1145
+},
+"ios": {
+"off": 619,
+"bareOff": 377,
+"effect": 1221
+},
+"android": {
+"off": 1761,
+"bareOff": 1045,
+"effect": 1244
+}
+},
+{
+"id": "unseen-068",
+"property": "background-position",
+"category": "background",
+"decl": "background-position: calc(100% - 0.5em) calc(50% + 0.25rem)",
+"visible": true,
+"why": null,
+"shows": "A dark square icon sits near the right edge of the field, slightly below centre.",
+"effect": 347,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 347
+},
+"ios": {
+"off": 434,
+"bareOff": 23,
+"effect": 367
+},
+"android": {
+"off": 728,
+"bareOff": 244,
+"effect": 363
+}
+},
+{
+"id": "unseen-069",
+"property": "background-size",
+"category": "background",
+"decl": "background-size: calc(100% - 2em) calc(0.5em + 4px)",
+"visible": true,
+"why": null,
+"shows": "A green stripe runs along the bottom but stops short of the right edge.",
+"effect": 5574,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 5574
+},
+"ios": {
+"off": 583,
+"bareOff": 15,
+"effect": 5201
+},
+"android": {
+"off": 790,
+"bareOff": 180,
+"effect": 5213
+}
+},
+{
+"id": "unseen-070",
+"property": "box-shadow",
+"category": "effects",
+"decl": "box-shadow: 0 calc(0.25em + 2px) calc(1em / 2) calc(-0.1em) #0008",
+"visible": true,
+"why": null,
+"shows": "A soft drop shadow appears beneath the white panel.",
+"effect": 724,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 724
+},
+"ios": {
+"off": 84,
+"bareOff": 84,
+"effect": 628
+},
+"android": {
+"off": 220,
+"bareOff": 220,
+"effect": 638
+}
+},
+{
+"id": "unseen-071",
+"property": "filter",
+"category": "effects",
+"decl": "filter: drop-shadow(calc(0.3em + 2px) calc(0.2em * 2) 0 #39f)",
+"visible": true,
+"why": null,
+"shows": "A blue disc shadow peeks out below and right of the dark circle.",
+"effect": 534,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 534
+},
+"ios": {
+"off": 50,
+"bareOff": 3,
+"effect": 552
+},
+"android": {
+"off": 54,
+"bareOff": 4,
+"effect": 563
+}
+},
+{
+"id": "unseen-072",
+"property": "clip-path",
+"category": "effects",
+"decl": "clip-path: inset(calc(0.5em + 4px) calc(10% + 0.25em) round 0.8em)",
+"visible": true,
+"why": null,
+"shows": "The pink block is trimmed on every side into a smaller rounded shape.",
+"effect": 5985,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 5985
+},
+"ios": {
+"off": 2413,
+"bareOff": 0,
+"effect": 3632
+},
+"android": {
+"off": 2420,
+"bareOff": 0,
+"effect": 3632
+}
+},
+{
+"id": "unseen-073",
+"property": "transform",
+"category": "transforms",
+"decl": "transform: translate(calc(50% - 1em), calc(1em + 25%))",
+"visible": true,
+"why": null,
+"shows": "The toast is shifted right and down from the top left corner.",
+"effect": 4415,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 4415
+},
+"ios": {
+"off": 83,
+"bareOff": 96,
+"effect": 4520
+},
+"android": {
+"off": 156,
+"bareOff": 163,
+"effect": 4501
+}
+},
+{
+"id": "unseen-074",
+"property": "perspective",
+"category": "transforms",
+"decl": "perspective: calc(4em + 20px)",
+"visible": true,
+"why": null,
+"shows": "The tilted card shows strong depth, one side taller than the other.",
+"effect": 3737,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3737
+},
+"ios": {
+"off": 199,
+"bareOff": 38,
+"effect": 3844
+},
+"android": {
+"off": 163,
+"bareOff": 45,
+"effect": 3773
+}
+},
+{
+"id": "unseen-075",
+"property": "inset",
+"category": "position",
+"decl": "inset: calc(0.5em + 2px) calc(20% - 4px) calc(1rem) 1em",
+"visible": true,
+"why": null,
+"shows": "A green box sits inside the grey one with different margins on each side.",
+"effect": 7082,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 7082
+},
+"ios": {
+"off": 7918,
+"bareOff": 0,
+"effect": 15000
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 7082
+}
+},
+{
+"id": "unseen-076",
+"property": "bottom",
+"category": "position",
+"decl": "bottom: calc(1.5em - 2px)",
+"visible": true,
+"why": null,
+"shows": "The credit strip floats above the bottom edge of the image block.",
+"effect": 2168,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2168
+},
+"ios": {
+"off": 165,
+"bareOff": 165,
+"effect": 2174
+},
+"android": {
+"off": 368,
+"bareOff": 368,
+"effect": 2100
+}
+},
+{
+"id": "unseen-077",
+"property": "right",
+"category": "position",
+"decl": "right: calc(100% - 4em)",
+"visible": true,
+"why": null,
+"shows": "The close button sits towards the left side of the dialog.",
+"effect": 1332,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1332
+},
+"ios": {
+"off": 43,
+"bareOff": 38,
+"effect": 1368
+},
+"android": {
+"off": 69,
+"bareOff": 51,
+"effect": 1350
+}
+},
+{
+"id": "unseen-078",
+"property": "stroke-dasharray",
+"category": "svg",
+"decl": "stroke-dasharray: calc(0.8em) calc(0.3em + 2px)",
+"visible": true,
+"why": null,
+"shows": "The divider line is broken into dashes.",
+"effect": 278,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 280
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 270
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 270
+}
+},
+{
+"id": "unseen-079",
+"property": "stroke-dashoffset",
+"category": "svg",
+"decl": "stroke-dashoffset: calc(1.5em - 2px)",
+"visible": true,
+"why": null,
+"shows": "The dash pattern is shifted left, so the line starts with a short stub.",
+"effect": 1440,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1440
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 1440
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 1440
+}
+},
+{
+"id": "unseen-080",
+"property": "border-radius",
+"category": "borders",
+"decl": "border-radius: calc(1em + 10%) / calc(0.5em + 4px)",
+"visible": true,
+"why": null,
+"shows": "The box has wide, flat elliptical corners.",
+"effect": 356,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 356
+},
+"ios": {
+"off": 423,
+"bareOff": 67,
+"effect": 0
+},
+"android": {
+"off": 462,
+"bareOff": 106,
+"effect": 0
+}
+},
+{
+"id": "unseen-081",
+"property": "width",
+"category": "sizing",
+"decl": "width: min(12ch, 90%)",
+"visible": true,
+"why": null,
+"shows": "The code field is only about a dozen characters wide.",
+"effect": 256,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 256
+},
+"ios": {
+"off": 396,
+"bareOff": 140,
+"effect": 0
+},
+"android": {
+"off": 1621,
+"bareOff": 676,
+"effect": 1617
+}
+},
+{
+"id": "unseen-082",
+"property": "max-width",
+"category": "sizing",
+"decl": "max-width: 14ch",
+"visible": true,
+"why": null,
+"shows": "The quote wraps into a narrow measure.",
+"effect": 1004,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1004
+},
+"ios": {
+"off": 225,
+"bareOff": 193,
+"effect": 928
+},
+"android": {
+"off": 1349,
+"bareOff": 1460,
+"effect": 1025
+}
+},
+{
+"id": "unseen-083",
+"property": "height",
+"category": "sizing",
+"decl": "height: 3lh",
+"visible": true,
+"why": null,
+"shows": "The text area is three lines tall.",
+"effect": 704,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 704
+},
+"ios": {
+"off": 11,
+"bareOff": 11,
+"effect": 704
+},
+"android": {
+"off": 161,
+"bareOff": 71,
+"effect": 805
+}
+},
+{
+"id": "unseen-084",
+"property": "min-height",
+"category": "sizing",
+"decl": "min-height: max(4ex, 25%)",
+"visible": true,
+"why": null,
+"shows": "The yellow slot is taller than its text line.",
+"effect": 3120,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3120
+},
+"ios": {
+"off": 3170,
+"bareOff": 50,
+"effect": 0
+},
+"android": {
+"off": 3164,
+"bareOff": 284,
+"effect": 0
+}
+},
+{
+"id": "unseen-085",
+"property": "min-width",
+"category": "sizing",
+"decl": "min-width: clamp(5ch, 70%, 14ch)",
+"visible": true,
+"why": null,
+"shows": "The Go button is much wider than its two letters.",
+"effect": 2385,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2385
+},
+"ios": {
+"off": 2329,
+"bareOff": 106,
+"effect": 0
+},
+"android": {
+"off": 2365,
+"bareOff": 308,
+"effect": 310
+}
+},
+{
+"id": "unseen-086",
+"property": "flex-basis",
+"category": "layout",
+"decl": "flex-basis: max(8ch, 30%)",
+"visible": true,
+"why": null,
+"shows": "The key column takes a fixed share of about 78px.",
+"effect": 354,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 354
+},
+"ios": {
+"off": 378,
+"bareOff": 199,
+"effect": 0
+},
+"android": {
+"off": 491,
+"bareOff": 360,
+"effect": 0
+}
+},
+{
+"id": "unseen-087",
+"property": "grid-template-columns",
+"category": "layout",
+"decl": "grid-template-columns: 4ch minmax(0, 1fr) min(6ch, 40%)",
+"visible": true,
+"why": null,
+"shows": "The receipt line has a narrow count, a wide name and a narrow price column.",
+"effect": 3789,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3789
+},
+"ios": {
+"off": 3781,
+"bareOff": 15,
+"effect": 0
+},
+"android": {
+"off": 1599,
+"bareOff": 156,
+"effect": 4549
+}
+},
+{
+"id": "unseen-088",
+"property": "padding",
+"category": "spacing",
+"decl": "padding: max(0.5em, 12px) min(5ch, 30%)",
+"visible": true,
+"why": null,
+"shows": "The buy button has generous padding around its label.",
+"effect": 3249,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3249
+},
+"ios": {
+"off": 2692,
+"bareOff": 58,
+"effect": 601
+},
+"android": {
+"off": 2389,
+"bareOff": 162,
+"effect": 971
+}
+},
+{
+"id": "unseen-089",
+"property": "margin-top",
+"category": "spacing",
+"decl": "margin-top: 1.5lh",
+"visible": true,
+"why": null,
+"shows": "A 30px blank space separates the footer from the title.",
+"effect": 6400,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 6400
+},
+"ios": {
+"off": 30,
+"bareOff": 30,
+"effect": 6400
+},
+"android": {
+"off": 190,
+"bareOff": 190,
+"effect": 6400
+}
+},
+{
+"id": "unseen-090",
+"property": "margin-left",
+"category": "spacing",
+"decl": "margin-left: clamp(1em, 40%, 5ch)",
+"visible": true,
+"why": null,
+"shows": "The reply block is indented from the left.",
+"effect": 2265,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2265
+},
+"ios": {
+"off": 2265,
+"bareOff": 98,
+"effect": 0
+},
+"android": {
+"off": 1656,
+"bareOff": 394,
+"effect": 1078
+}
+},
+{
+"id": "unseen-091",
+"property": "padding-left",
+"category": "spacing",
+"decl": "padding-left: 3ch",
+"visible": true,
+"why": null,
+"shows": "The item text is indented about three characters from the blue bar.",
+"effect": 511,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 511
+},
+"ios": {
+"off": 78,
+"bareOff": 31,
+"effect": 484
+},
+"android": {
+"off": 393,
+"bareOff": 229,
+"effect": 484
+}
+},
+{
+"id": "unseen-092",
+"property": "column-gap",
+"category": "columns",
+"decl": "column-gap: max(3ch, 5%)",
+"visible": true,
+"why": null,
+"shows": "A wide gutter separates the columns.",
+"effect": 611,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 611
+},
+"ios": {
+"off": 1232,
+"bareOff": 1165,
+"effect": 0
+},
+"android": {
+"off": 1409,
+"bareOff": 1243,
+"effect": 0
+}
+},
+{
+"id": "unseen-093",
+"property": "border-width",
+"category": "borders",
+"decl": "border-width: clamp(2px, 0.5ex, 8px)",
+"visible": true,
+"why": null,
+"shows": "The ticket border is clearly heavy.",
+"effect": 2947,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 2947
+},
+"ios": {
+"off": 2952,
+"bareOff": 216,
+"effect": 1621
+},
+"android": {
+"off": 2917,
+"bareOff": 723,
+"effect": 1067
+}
+},
+{
+"id": "unseen-094",
+"property": "border-left",
+"category": "borders",
+"decl": "border-left: 1ch solid #d80",
+"visible": true,
+"why": null,
+"shows": "The alert has a broad orange stripe on the left.",
+"effect": 1027,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1027
+},
+"ios": {
+"off": 1006,
+"bareOff": 111,
+"effect": 0
+},
+"android": {
+"off": 971,
+"bareOff": 368,
+"effect": 0
+}
+},
+{
+"id": "unseen-095",
+"property": "border-radius",
+"category": "borders",
+"decl": "border-radius: min(1.5ex, 40%) 0",
+"visible": true,
+"why": null,
+"shows": "The top left and bottom right corners are round, the others square.",
+"effect": 255,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 255
+},
+"ios": {
+"off": 255,
+"bareOff": 0,
+"effect": 0
+},
+"android": {
+"off": 255,
+"bareOff": 0,
+"effect": 2
+}
+},
+{
+"id": "unseen-096",
+"property": "font-size",
+"category": "typography",
+"decl": "font-size: clamp(1.2em, 4ch, 1.75rem)",
+"visible": true,
+"why": null,
+"shows": "The word is rendered large, at 28px.",
+"effect": 734,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 734
+},
+"ios": {
+"off": 740,
+"bareOff": 16,
+"effect": 0
+},
+"android": {
+"off": 710,
+"bareOff": 145,
+"effect": 242
+}
+},
+{
+"id": "unseen-097",
+"property": "line-height",
+"category": "typography",
+"decl": "line-height: max(2.5ex, 30px)",
+"visible": true,
+"why": null,
+"shows": "The menu lines are spaced 30px apart.",
+"effect": 869,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 869
+},
+"ios": {
+"off": 818,
+"bareOff": 41,
+"effect": 367
+},
+"android": {
+"off": 371,
+"bareOff": 579,
+"effect": 757
+}
+},
+{
+"id": "unseen-098",
+"property": "text-indent",
+"category": "typography",
+"decl": "text-indent: 4ch",
+"visible": true,
+"why": null,
+"shows": "The first line of the letter is indented.",
+"effect": 1567,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1567
+},
+"ios": {
+"off": 1535,
+"bareOff": 243,
+"effect": 0
+},
+"android": {
+"off": 1722,
+"bareOff": 1586,
+"effect": 0
+}
+},
+{
+"id": "unseen-099",
+"property": "letter-spacing",
+"category": "typography",
+"decl": "letter-spacing: min(1ex, 0.5rem)",
+"visible": true,
+"why": null,
+"shows": "The PIN characters are widely separated.",
+"effect": 546,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 546
+},
+"ios": {
+"off": 522,
+"bareOff": 61,
+"effect": 0
+},
+"android": {
+"off": 550,
+"bareOff": 353,
+"effect": 0
+}
+},
+{
+"id": "unseen-100",
+"property": "border-spacing",
+"category": "borders",
+"decl": "border-spacing: 2ch 0.5ex",
+"visible": true,
+"why": null,
+"shows": "The calendar cells have wide side gutters and small row gutters.",
+"effect": 3071,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3071
+},
+"ios": {
+"off": 3068,
+"bareOff": 280,
+"effect": 0
+},
+"android": {
+"off": 3037,
+"bareOff": 562,
+"effect": 0
+}
+},
+{
+"id": "unseen-101",
+"property": "background-size",
+"category": "background",
+"decl": "background-size: 2ch 100%",
+"visible": true,
+"why": null,
+"shows": "The strip shows many narrow vertical stripes like a barcode.",
+"effect": 3950,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3950
+},
+"ios": {
+"off": 3950,
+"bareOff": 0,
+"effect": 0
+},
+"android": {
+"off": 3950,
+"bareOff": 0,
+"effect": 0
+}
+},
+{
+"id": "unseen-102",
+"property": "background-position",
+"category": "background",
+"decl": "background-position: min(3em, 50%) max(1ex, 20%)",
+"visible": true,
+"why": null,
+"shows": "The blue square sits in from the top left corner.",
+"effect": 1152,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1152
+},
+"ios": {
+"off": 1152,
+"bareOff": 0,
+"effect": 0
+},
+"android": {
+"off": 1152,
+"bareOff": 0,
+"effect": 0
+}
+},
+{
+"id": "unseen-103",
+"property": "text-shadow",
+"category": "effects",
+"decl": "text-shadow: 0 1ex 0 #9bd",
+"visible": true,
+"why": null,
+"shows": "A pale blue copy of the word appears below it.",
+"effect": 540,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 540
+},
+"ios": {
+"off": 635,
+"bareOff": 109,
+"effect": 0
+},
+"android": {
+"off": 1320,
+"bareOff": 829,
+"effect": 0
+}
+},
+{
+"id": "unseen-104",
+"property": "transform",
+"category": "transforms",
+"decl": "transform: translateX(clamp(2ch, 50%, 6ch))",
+"visible": true,
+"why": null,
+"shows": "The Next button is shifted to the right.",
+"effect": 464,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 464
+},
+"ios": {
+"off": 459,
+"bareOff": 50,
+"effect": 0
+},
+"android": {
+"off": 449,
+"bareOff": 270,
+"effect": 0
+}
+},
+{
+"id": "unseen-105",
+"property": "top",
+"category": "position",
+"decl": "top: max(1lh, 15%)",
+"visible": true,
+"why": null,
+"shows": "The pin label sits a line down from the top.",
+"effect": 1556,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1556
+},
+"ios": {
+"off": 1582,
+"bareOff": 76,
+"effect": 0
+},
+"android": {
+"off": 1545,
+"bareOff": 51,
+"effect": 0
+}
+},
+{
+"id": "unseen-106",
+"property": "rx",
+"category": "svg",
+"decl": "rx: min(2ex, 45%)",
+"visible": true,
+"why": null,
+"shows": "The rectangle icon has strongly rounded corners.",
+"effect": 791,
+"web": {
+"off": 2,
+"bareOff": 2,
+"effect": 774
+},
+"ios": {
+"off": 70,
+"bareOff": 0,
+"effect": 747
+},
+"android": {
+"off": 580,
+"bareOff": 0,
+"effect": 1257
+}
+},
+{
+"id": "unseen-107",
+"property": "width",
+"category": "sizing",
+"decl": "width: var(--w)",
+"visible": true,
+"why": null,
+"shows": "The swatch is 60px wide, five of its own small ems, instead of filling the row.",
+"effect": 3000,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3000
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 3000
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 3000
+}
+},
+{
+"id": "unseen-108",
+"property": "padding",
+"category": "spacing",
+"decl": "padding: var(--pad)",
+"visible": true,
+"why": null,
+"shows": "The tag has roomy padding scaled to its larger text.",
+"effect": 3558,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 3558
+},
+"ios": {
+"off": 56,
+"bareOff": 36,
+"effect": 3534
+},
+"android": {
+"off": 2303,
+"bareOff": 159,
+"effect": 3154
+}
+},
+{
+"id": "unseen-109",
+"property": "height",
+"category": "sizing",
+"decl": "height: var(--h)",
+"visible": true,
+"why": null,
+"shows": "A green block about 72px tall appears.",
+"effect": 4320,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 4320
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 4320
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 4320
+}
+},
+{
+"id": "unseen-110",
+"property": "margin-left",
+"category": "spacing",
+"decl": "margin-left: calc(var(--step) * 3)",
+"visible": true,
+"why": null,
+"shows": "The tree leaf is indented three steps.",
+"effect": 1821,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1821
+},
+"ios": {
+"off": 46,
+"bareOff": 46,
+"effect": 1817
+},
+"android": {
+"off": 330,
+"bareOff": 330,
+"effect": 1815
+}
+},
+{
+"id": "unseen-111",
+"property": "max-width",
+"category": "sizing",
+"decl": "max-width: var(--measure)",
+"visible": true,
+"why": null,
+"shows": "The shipping note wraps in a narrow column.",
+"effect": 1708,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1708
+},
+"ios": {
+"off": 1764,
+"bareOff": 392,
+"effect": 0
+},
+"android": {
+"off": 2363,
+"bareOff": 1295,
+"effect": 2084
+}
+},
+{
+"id": "unseen-112",
+"property": "text-indent",
+"category": "typography",
+"decl": "text-indent: inherit",
+"visible": true,
+"why": null,
+"shows": "The first line of the small print is indented.",
+"effect": 1702,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1702
+},
+"ios": {
+"off": 219,
+"bareOff": 233,
+"effect": 1635
+},
+"android": {
+"off": 795,
+"bareOff": 1047,
+"effect": 1481
+}
+},
+{
+"id": "unseen-113",
+"property": "border-left-width",
+"category": "borders",
+"decl": "border-left-width: var(--bar)",
+"visible": true,
+"why": null,
+"shows": "A thick purple bar marks the left side.",
+"effect": 1066,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1066
+},
+"ios": {
+"off": 116,
+"bareOff": 116,
+"effect": 1051
+},
+"android": {
+"off": 574,
+"bareOff": 574,
+"effect": 975
+}
+},
+{
+"id": "unseen-114",
+"property": "row-gap",
+"category": "spacing",
+"decl": "row-gap: var(--g)",
+"visible": true,
+"why": null,
+"shows": "A full blank line separates the two form labels.",
+"effect": 580,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 580
+},
+"ios": {
+"off": 124,
+"bareOff": 124,
+"effect": 502
+},
+"android": {
+"off": 754,
+"bareOff": 448,
+"effect": 0
+}
+},
+{
+"id": "unseen-115",
+"property": "border-radius",
+"category": "borders",
+"decl": "border-radius: var(--r)",
+"visible": true,
+"why": null,
+"shows": "Two opposite corners are very round and two are nearly square.",
+"effect": 435,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 435
+},
+"ios": {
+"off": 0,
+"bareOff": 0,
+"effect": 438
+},
+"android": {
+"off": 0,
+"bareOff": 0,
+"effect": 434
+}
+},
+{
+"id": "unseen-116",
+"property": "inline-size",
+"category": "sizing",
+"decl": "inline-size: var(--len)",
+"visible": true,
+"why": null,
+"shows": "The yellow label is only about nine characters wide.",
+"effect": 1769,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1769
+},
+"ios": {
+"off": 1839,
+"bareOff": 70,
+"effect": 0
+},
+"android": {
+"off": 2770,
+"bareOff": 253,
+"effect": 4451
+}
+},
+{
+"id": "unseen-117",
+"property": "margin-right",
+"category": "spacing",
+"decl": "margin-right: var(--space)",
+"visible": true,
+"why": null,
+"shows": "A wide gap separates the Yes and No buttons.",
+"effect": 1943,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1943
+},
+"ios": {
+"off": 144,
+"bareOff": 101,
+"effect": 1972
+},
+"android": {
+"off": 377,
+"bareOff": 233,
+"effect": 1904
+}
+},
+{
+"id": "unseen-118",
+"property": "block-size",
+"category": "sizing",
+"decl": "block-size: inherit",
+"visible": true,
+"why": null,
+"shows": "The blue block is much taller than its one word.",
+"effect": 6400,
+"web": {
+"off": 6400,
+"bareOff": 0,
+"effect": 0
+},
+"ios": {
+"off": 6400,
+"bareOff": 0,
+"effect": 0
+},
+"android": {
+"off": 6437,
+"bareOff": 37,
+"effect": 0
+}
+},
+{
+"id": "unseen-119",
+"property": "cx",
+"category": "svg",
+"decl": "cx: calc(100% - 2em)",
+"visible": true,
+"why": null,
+"shows": "The red status dot sits near the right end of the strip.",
+"effect": 1282,
+"web": {
+"off": 0,
+"bareOff": 0,
+"effect": 1264
+},
+"ios": {
+"off": 28,
+"bareOff": 28,
+"effect": 1232
+},
+"android": {
+"off": 28,
+"bareOff": 28,
+"effect": 1232
+}
+}
+]

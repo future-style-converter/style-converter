@@ -19,10 +19,11 @@ final class PageLineMembersTests: XCTestCase {
     func testSmallCapsNameStaysInItsSentence() throws {
         let host = try PageExcerpts.root(PageExcerpts.speaker)
         let folded = try XCTUnwrap(fold(host))
-        XCTAssertTrue(folded.text.hasPrefix("Noor: By breaking"), folded.text)
-        let own = try XCTUnwrap(folded.spans.first?.style.own)
-        XCTAssertTrue(own.smallCaps)
-        XCTAssertNotNil(own.trackingPx(paragraph: 17))
+        // Wave 61: the default face has no small capitals, the letters are written as smaller capitals.
+        XCTAssertTrue(folded.text.hasPrefix("NOOR: By breaking"), folded.text)
+        let name = folded.spans.map(\.style).filter { $0.own.trackingPx(paragraph: 17) != nil }
+        XCTAssertGreaterThan(name.count, 0)
+        XCTAssertNil(name.first?.own.smallCaps)
     }
 
     /// Links after a word were a row of their own under it.

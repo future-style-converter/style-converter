@@ -30,6 +30,9 @@ enum TransformFn: Equatable {
     // let the applier sum `x + size.width * xFrac` (and same for y).
     case translate(x: CGFloat, y: CGFloat, z: CGFloat,
                    xFrac: CGFloat = 0, yFrac: CGFloat = 0)
+    // Wave 61: a translation with an axis that is no sum of points and a share
+    // (`translateX(min(50%, 40px))`): both axes as text (TranslatePercent.shift).
+    case shift(x: String, y: String, z: CGFloat)
     // Uniform or per-axis scale. 1.0 is identity.
     case scale(x: CGFloat, y: CGFloat, z: CGFloat)
     // Single rotation around an arbitrary axis; (0,0,1) is the 2D case.

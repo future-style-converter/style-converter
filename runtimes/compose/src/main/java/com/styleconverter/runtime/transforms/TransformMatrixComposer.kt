@@ -155,7 +155,10 @@ object TransformMatrixComposer {
         // orthographic wave-49 route.
         val projective = perspectiveInEffect(config) && anyRotation3D
         val skew3D = config.hasSkew && (anyRotation3D || matrix3d)     // the skew route's cos·scaleZ approximations
-        return matrix2d || matrix3d || diagonal || twoAxis || projective || skew3D || (scaleZ && anyRotation3D)
+        // Wave 61: `translateX(min(50%, 40px))` is no fraction and no length; the other routes add those up.
+        val clamped = config.translateXText != null || config.translateYText != null ||
+            fns.any { it is TransformFunction.Translate && (it.xText != null || it.yText != null) }
+        return clamped || matrix2d || matrix3d || diagonal || twoAxis || projective || skew3D || (scaleZ && anyRotation3D)
     }
 
     /**
@@ -167,7 +170,8 @@ object TransformMatrixComposer {
      */
     fun functionMatrix(fn: TransformFunction, density: Float, w: Float, h: Float): Mat4 = when (fn) {
         is TransformFunction.Translate -> Mat4.translate(
-            fn.x.value * density + fn.xFraction * w, fn.y.value * density + fn.yFraction * h, fn.z.value * density)
+            TranslatePercent.moved(fn.x, fn.xFraction, fn.xText, w, density),
+            TranslatePercent.moved(fn.y, fn.yFraction, fn.yText, h, density), fn.z.value * density)
         is TransformFunction.TranslateX -> Mat4.translate(fn.x.value * density, 0f, 0f)
         is TransformFunction.TranslateY -> Mat4.translate(0f, fn.y.value * density, 0f)
         is TransformFunction.TranslateZ -> Mat4.translate(0f, 0f, fn.z.value * density)
@@ -214,8 +218,8 @@ object TransformMatrixComposer {
     fun ctm(config: TransformConfig, density: Float, w: Float, h: Float, pivotXPx: Float, pivotYPx: Float): Mat4 {
         var m = Mat4.translate(pivotXPx, pivotYPx, 0f)     // §6 step 2 (+ retro-R1 abspos shift, already in the pivot)
         // Step 3 — `translate` longhand: dp·density plus own-size fractions.
-        val tx = (config.translateX?.value ?: 0f) * density + (config.translateXFraction ?: 0f) * w
-        val ty = (config.translateY?.value ?: 0f) * density + (config.translateYFraction ?: 0f) * h
+        val tx = TranslatePercent.moved(config.translateX, config.translateXFraction, config.translateXText, w, density)
+        val ty = TranslatePercent.moved(config.translateY, config.translateYFraction, config.translateYText, h, density)
         val tz = (config.translateZ?.value ?: 0f) * density
         if (tx != 0f || ty != 0f || tz != 0f) m *= Mat4.translate(tx, ty, tz)
         // Step 4 — `rotate` longhand in whichever form the extractor kept.

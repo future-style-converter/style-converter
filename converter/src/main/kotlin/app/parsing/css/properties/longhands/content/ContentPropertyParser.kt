@@ -38,7 +38,7 @@ object ContentPropertyParser : PropertyParser {
         }
 
         // Check for var() or other complex expressions that we can't fully parse
-        if (ExpressionDetector.containsExpression(lowered)) {
+        if (ExpressionDetector.containsExpressionOutsideQuotes(lowered)) {
             return ContentProperty(ContentValue.Raw(trimmed))
         }
 

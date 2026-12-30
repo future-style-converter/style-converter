@@ -4,10 +4,11 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.columns.ColumnRuleWidthProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 object ColumnRuleWidthPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         val width = when (trimmed) {
             "thin" -> ColumnRuleWidthProperty.RuleWidth.Keyword(ColumnRuleWidthProperty.RuleWidthKeyword.THIN)

@@ -4,6 +4,8 @@ import app.irmodels.*
 import app.irmodels.properties.animations.AnimationRangeProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
@@ -22,7 +24,7 @@ import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 object AnimationRangePropertyParser : PropertyParser {
     override fun parse(value: String): AnimationRangeProperty {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(lower)) {
@@ -39,7 +41,7 @@ object AnimationRangePropertyParser : PropertyParser {
         }
 
         // Try parsing as two percentage values (e.g., "0% 100%")
-        val parts = lower.split(Regex("\\s+"))
+        val parts = lower.splitAtBlanks()
 
         // Handle simple percentage pairs
         if (parts.size == 2) {
@@ -71,7 +73,7 @@ object AnimationRangePropertyParser : PropertyParser {
         }
 
         // Try length
-        LengthParser.parse(value)?.let {
+        LengthParser.parsePlain(value)?.let {
             return AnimationRangeValue.Length(it)
         }
 

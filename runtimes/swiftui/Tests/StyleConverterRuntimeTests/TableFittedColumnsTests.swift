@@ -104,6 +104,57 @@ final class TableFittedColumnsTests: XCTestCase {
         XCTAssertEqual(widths[1] / widths[0], 5.0 / 3.0, accuracy: 0.01)
     }
 
+    /// Wave 61 — css-tables-3 §3.9.1: the columns share the used width of the table, its limits applied.
+    func testTheLimitsOfTheTableCountForItsColumns() throws {
+        func widths(_ limits: [String: Double], _ last: String = "Beans", _ more: [IRProperty] = []) throws -> [Double]? {
+            let own = limits.sorted { $0.key < $1.key }.map { IRProperty(type: $0.key, data: length($0.value)) } + more
+            return try XCTUnwrap(plan(box("table", [box("tr", [box("td", text: "Tea"), box("td", text: last)])], own))).widths
+        }
+        XCTAssertEqual(try widths(["MinWidth": 160]), [60, 100])
+        XCTAssertEqual(try widths(["Width": 100, "MinWidth": 160]), [60, 100])
+        XCTAssertNil(try widths(["MinWidth": 60]))
+        XCTAssertEqual(try widths(["MaxWidth": 130], sentence), [30, 100])
+        XCTAssertEqual(try widths(["Width": 200, "MaxWidth": 160]), [60, 100])
+        // The border counts in, and does not with `box-sizing: content-box`.
+        let line = ["Left", "Right"].flatMap { side in
+            [IRProperty(type: "Border\(side)Width", data: .object(["px": .double(4)])),
+             IRProperty(type: "Border\(side)Style", data: .string("SOLID"))]
+        }
+        XCTAssertEqual(try widths(["MinWidth": 168], "Beans", line), [60, 100])
+        XCTAssertEqual(try widths(["MinWidth": 160], "Beans", line + [IRProperty(type: "BoxSizing", data: .string("CONTENT_BOX"))]), [60, 100])
+        let half = IRProperty(type: "MinWidth", data: .object(["type": .string("percentage"), "value": .double(50)]))
+        XCTAssertEqual(try XCTUnwrap(widths([:], "Beans", [half])).reduce(0, +), 179, accuracy: 0.1)
+    }
+
+    /// Wave 61 — `width: calc(100% - 158px)`: the share counts from the width around the table, as that of `50%` does.
+    func testAShareInAnExpressionIsAWidthOfTheTable() throws {
+        func widths(_ type: String, _ text: String, _ tag: String = "table", _ more: [IRProperty] = []) throws -> [Double]? {
+            let own = [IRProperty(type: type, data: .object(["type": .string("expression"), "expr": .string(text)]))] + more
+            return try XCTUnwrap(plan(box(tag, [box("tr", [box("td", text: "Tea"), box("td", text: "Beans")])], own))).widths
+        }
+        XCTAssertEqual(try widths("Width", "calc(100% - 198px)"), [60, 100])
+        XCTAssertEqual(try widths("InlineSize", "min(100%, 160px)"), [60, 100])
+        XCTAssertEqual(try widths("MinWidth", "calc(50% - 19px)"), [60, 100])
+        XCTAssertEqual(try widths("Width", "calc(0% - 5px)"), [30, 50])           // below 0, so the least width
+        // The edges of a `<table>` are inside its width, those of `display: table` beside it.
+        let line = [IRProperty(type: "BorderLeftWidth", data: .object(["px": .double(8)])), IRProperty(type: "BorderLeftStyle", data: .string("SOLID"))]
+        XCTAssertEqual(try widths("Width", "calc(100% - 190px)", "table", line), [60, 100])
+        XCTAssertEqual(try widths("Width", "calc(100% - 198px)", "div", line + [IRProperty(type: "Display", data: .string("TABLE"))]), [60, 100])
+        let px = line + [IRProperty(type: "Display", data: .string("TABLE")), IRProperty(type: "Width", data: length(160))]
+        XCTAssertEqual(try XCTUnwrap(plan(box("div", [box("tr", [box("td", text: "Tea"), box("td", text: "Beans")])], px))).widths, [60, 100])
+    }
+
+    /// Wave 61 — `min-height` is shared among the rows as `height` is.
+    func testALeastHeightIsSharedAmongTheRows() {
+        func inner(_ sizes: [String: Double]) -> Double? {
+            TableSpanGrid.of(box("table", [box("tr", [box("td", text: "Tea")])], sizes.map { IRProperty(type: $0.key, data: length($0.value)) }))?.innerHeight
+        }
+        XCTAssertEqual(inner(["MinHeight": 60]), 60)
+        XCTAssertEqual(inner(["Height": 40, "MinHeight": 60]), 60)
+        XCTAssertEqual(inner(["Height": 80, "MinHeight": 60]), 80)
+        XCTAssertNil(inner([:]))
+    }
+
     func testATableThatFitsKeepsTheWidthsItsCellsMeasure() throws {
         // On shared columns, but not solved before the layout.
         let fits = try XCTUnwrap(plan(box("table", [box("tr", [box("td", text: "Tea"), box("td", text: "Beans")])])))

@@ -50,6 +50,7 @@ object PositionExtractor {
                     // inset — it must never enter the percentage channel.
                     else -> pct
                 }
+                PercentInsetResolve.offsetOf(data)?.let { pct = pct.copy(offsets = pct.offsets + (type to it)) }
             }
             config = when (type) {
                 // Position type

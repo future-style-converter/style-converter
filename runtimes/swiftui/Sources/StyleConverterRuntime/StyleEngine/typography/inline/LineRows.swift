@@ -24,10 +24,30 @@ struct LineRows: Equatable {
 
     func baseline(_ line: Int) -> CGFloat { top(line) + (up.indices.contains(line) ? up[line] : 0) }
 
+    /// Wave 61: is one of several lines made of small capitals alone (DrawnSmallCaps)? The text engine makes it lower
+    /// than the others, whatever the distance of the lines.
+    static func hasLowLine(_ drawn: String, original: String?, spans: [InlineRunFlow.Span]?) -> Bool {
+        let low = (spans ?? []).filter { $0.style.own.line == .px(0) && $0.style.shift == nil }
+        guard !low.isEmpty, drawn.contains("\n"), let original,
+              let map = InlineSpanRing.alignment(original: original, transformed: drawn) else { return false }
+        var isSmall = drawn.map(\.isWhitespace)
+        for span in low where span.start >= 0 && span.end < map.count && span.start <= span.end {
+            for i in map[span.start]..<map[span.end] where isSmall.indices.contains(i) { isSmall[i] = true }
+        }
+        var from = 0
+        for line in drawn.split(separator: "\n", omittingEmptySubsequences: false) {
+            let range = from..<(from + line.count)
+            if line.contains(where: { !$0.isWhitespace }), isSmall[range].allSatisfy({ $0 }) { return true }
+            from = range.upperBound + 1
+        }
+        return false
+    }
+
     /// nil when the ordinary, evenly spaced lines are right. `phase`: UnevenLines.
     static func of(spans: [InlineRunFlow.Span]?, edges: [ShiftedSpanLineGrowth.Edge], lineCount: Int,
-                   strut: (up: CGFloat, down: CGFloat), phase: CGFloat? = nil) -> LineRows? {
-        guard phase != nil || spans?.contains(where: { $0.style.atom != nil || $0.style.own.tall }) == true else { return nil }
+                   strut: (up: CGFloat, down: CGFloat), phase: CGFloat? = nil, hasLowLine: Bool = false) -> LineRows? {
+        guard phase != nil || hasLowLine || spans?.contains(where: { $0.style.atom != nil || $0.style.own.tall }) == true
+        else { return nil }
         let grown = (0..<lineCount).map { edges.indices.contains($0) ? edges[$0] : .init() }
         // A raised word gives thirds of a pixel; every baseline and every top stands on a whole one.
         var up: [CGFloat] = [], down: [CGFloat] = []

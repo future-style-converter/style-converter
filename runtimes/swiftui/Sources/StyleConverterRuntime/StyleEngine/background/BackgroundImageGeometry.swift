@@ -82,6 +82,7 @@ enum BackgroundImageGeometry {
         case .auto:              return nil
         case .px(let v):         return CGFloat(v)
         case .percent(let pct):  return boxAxis * CGFloat(pct) / 100.0
+        case .text(let text):    return LengthShare.px(text, of: boxAxis).map { max(0, $0) }
         }
     }
 
@@ -129,6 +130,9 @@ enum BackgroundImageGeometry {
             return (box - tile) * CGFloat(pct) / 100.0
         case .farEdge(let v):
             return box - tile - CGFloat(v)
+        case .text(let text):
+            // The percentage counts from the free space (css-backgrounds-3 §2.6).
+            return LengthShare.px(text, of: box - tile) ?? 0
         case .keyword(let kw):
             // Parser normalizes to upper-case labels; tolerate case.
             switch kw.uppercased() {

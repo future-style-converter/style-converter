@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import com.styleconverter.runtime.core.variables.SideShare
 import kotlin.math.max
 import kotlin.math.min
 
@@ -133,10 +134,10 @@ internal data class RoundedBox(val rect: Rect, val corners: BoxCorners) {
         fun borderBox(
             size: Size, radius: BorderRadiusConfig, density: Density, direction: LayoutDirection,
         ): RoundedBox {
-            fun resolve(dp: Pair<Dp, Dp>, fraction: Pair<Float?, Float?>) = with(density) {
+            fun resolve(dp: Pair<Dp, Dp>, fraction: Pair<SideShare?, SideShare?>) = with(density) {
                 CornerRadius(
-                    fraction.first?.times(size.width) ?: dp.first.toPx(),
-                    fraction.second?.times(size.height) ?: dp.second.toPx(),
+                    fraction.first?.size(size.width, this.density) ?: dp.first.toPx(),
+                    fraction.second?.size(size.height, this.density) ?: dp.second.toPx(),
                 )
             }
             val ts = resolve(radius.topStart, radius.topStartFraction)

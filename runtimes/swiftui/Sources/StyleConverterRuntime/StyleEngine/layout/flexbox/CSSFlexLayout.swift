@@ -177,10 +177,10 @@ enum CSSFlexMath {
     static func percentBasis(_ claim: ItemPlacement.FlexClaim,
                              available: CGFloat?) -> CGFloat? {
         // No percent claim, or nothing definite to resolve it against.
-        guard let pct = claim.basisPercent,
-              let a = available, a.isFinite else { return nil }
+        guard let a = available, a.isFinite else { return nil }
         // Never below zero (css-values-4 §10.12).
-        return max(0, a * pct / 100 + claim.basisExtraPx)
+        if let math = claim.basisMath { return LengthShare.px(math, of: a).map { max(0, $0) } }
+        return claim.basisPercent.map { max(0, a * $0 / 100) }
     }
 
     /// Wave 52 (lane L10) — the extent between a resolved percent basis

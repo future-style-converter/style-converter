@@ -98,6 +98,8 @@ class BorderWidthContext private constructor(
             }
             // css-cascade-4 §7.3.2: `inherit` takes the parent's COMPUTED value, so 1em on a 16px
             // parent stays 16px on a 32px child. `this` is the parent's context.
+            // A math function is computed by the runtimes, which know every unit in it.
+            is BorderWidthOriginal.Expression -> null
             is BorderWidthOriginal.Keyword ->
                 if (o.keyword == "inherit" && side != null) widths[side]?.let { width.copy(pixels = it.pixels) }
                 else null

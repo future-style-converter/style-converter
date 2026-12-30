@@ -4,6 +4,7 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.typography.TextDecorationThicknessProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 /**
@@ -13,7 +14,7 @@ import app.parsing.css.properties.primitiveParsers.PercentageParser
  */
 object TextDecorationThicknessPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         val thickness = when (trimmed) {
             "auto" -> TextDecorationThicknessProperty.Thickness.Auto()
@@ -25,7 +26,7 @@ object TextDecorationThicknessPropertyParser : PropertyParser {
                     TextDecorationThicknessProperty.Thickness.PercentageValue(percentage)
                 } else {
                     // Try parsing as length
-                    val length = LengthParser.parse(trimmed)
+                    val length = LengthParser.parse(trimmed, percentInMath = true)
                     if (length != null) {
                         TextDecorationThicknessProperty.Thickness.LengthValue(length)
                     } else {

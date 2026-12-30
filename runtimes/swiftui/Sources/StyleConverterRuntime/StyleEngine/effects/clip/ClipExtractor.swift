@@ -92,6 +92,16 @@ enum ClipExtractor {
     // `cfg` receives side-channel facts a shape carries beyond its
     // geometry (today: the path() fill rule).
     private static func parseShape(_ o: [String: IRValue], into cfg: inout ClipConfig) -> ClipShape? {
+        // Wave 61: a share beside a length has its points only with the box.
+        guard ClipShares.waits(o) else { return shape(of: o, into: &cfg) }
+        if ClipShares.readable(o) { return .shares(o) }
+        // As a property that was never declared (css-values-4 §10.1), and never an empty clip.
+        PropertyTracker.logOnce(key: "clip-path:unreadable", message: "clip-path: a length of \(o) cannot be read: no clip")
+        return nil
+    }
+
+    /// The shape of a wire whose lengths are pixels or plain percentages.
+    static func shape(of o: [String: IRValue], into cfg: inout ClipConfig) -> ClipShape? {
         guard let t = o["type"]?.stringValue else { return nil }
         switch t {
         case "inset":
@@ -326,7 +336,7 @@ enum ClipExtractor {
     }
 
     /// `{original:{v, u:"PERCENT"}}` → v/100, else nil (px or absent).
-    private static func percentFraction(_ v: IRValue?) -> CGFloat? {
+    static func percentFraction(_ v: IRValue?) -> CGFloat? {
         guard let o = v?.objectValue, let orig = o["original"]?.objectValue,
               orig["u"]?.stringValue == "PERCENT",
               let vv = orig["v"]?.doubleValue else { return nil }

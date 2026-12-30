@@ -28,16 +28,17 @@
 //  `medium` — the INITIAL value, i.e. what an element with no `font-size`
 //  declaration computes to — against whichever of the two matches the used
 //  generic family. Blink implements this in `FontBuilder::UpdateComputedSize`
-//  gated on `FontDescription::GenericFamily() == kMonospaceFamily`, and that
-//  generic is taken from the **first** entry of the declared family list only.
+//  gated on a family list that is the `monospace` generic and NOTHING else.
+//  Measured in Chrome (wave 61): `monospace` 13px; `monospace, monospace` (what
+//  most resets write to get out of the quirk), `monospace, Arial` and
+//  `ui-monospace` 16px.
 //
-//  So: no `font-size` declaration + first declared family is the `monospace`
-//  (or `ui-monospace`) generic ⇒ the element's font size is `fixedDefaultPx`,
-//  not 16. Web needs no twin — it emits `font-family: monospace` verbatim and
+//  So: no `font-size` declaration + the one declared family is the `monospace`
+//  generic ⇒ the element's font size is `fixedDefaultPx`, not 16. Web needs no twin — it emits `font-family: monospace` verbatim and
 //  the browser applies its own quirk, which is precisely why the web column
 //  already passes every cell this gate is aimed at.
 //
-//  ── Why the FIRST entry, and only the generic ──────────────────────────────
+//  ── Why only the generic ──────────────────────────────
 //  `font-family: "Courier New", Courier, monospace` (css-text hyphens) names a
 //  concrete face first, so Blink's generic stays `kStandardFamily` and the size
 //  stays 16 — even though the list ends in the monospace generic and even
@@ -105,18 +106,18 @@ enum MonospaceUAFontSize {
         }
     }
 
-    /// True iff `familyData` declares the `monospace` / `ui-monospace` generic
-    /// as its FIRST family — the exact condition Blink keys the quirk on.
+    /// True iff `familyData` is the `monospace` generic alone — the exact
+    /// condition Blink keys the quirk on (FontDescription::IsMonospace).
     static func appliesToFamily(_ familyData: IRValue?) -> Bool {
         guard let names = families(familyData) else { return false }
         // Quoting is stripped by the converter, but hand-authored IR and the
         // conformance goldens may still carry it — normalise the same way the
         // family resolvers do so the two agree character-for-character.
-        guard let first = names.first?
+        guard names.count == 1, let first = names.first?
             .trimmingCharacters(in: .whitespaces)
             .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
             .lowercased() else { return false }
-        return first == "monospace" || first == "ui-monospace"
+        return first == "monospace"
     }
 
     /// The element's font size in px when the quirk fires, else nil (meaning

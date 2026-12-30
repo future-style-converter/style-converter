@@ -8,12 +8,14 @@ package app.parsing.css.properties.longhands.effects
 import app.irmodels.IRLength
 import app.irmodels.properties.effects.ClipRoundRadii
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtSlashes
 
 internal object ClipRoundRadiiParser {
 
     /** The radii, or null when any token is not a length (the tail is then dropped, as before). */
     fun parse(tail: String): ClipRoundRadii? {
-        val halves = tail.split("/")
+        val halves = tail.splitAtSlashes()
         // At most one slash separates the horizontal from the vertical set.
         if (halves.size > 2) return null
         val horizontal = expand(halves[0]) ?: return null
@@ -23,7 +25,7 @@ internal object ClipRoundRadiiParser {
 
     /** One to four values to TL, TR, BR, BL by the border-radius rule. */
     private fun expand(half: String): List<IRLength>? {
-        val v = half.trim().split(Regex("\\s+")).map { LengthParser.parse(it) ?: return null }
+        val v = half.trim().splitAtBlanks().map { LengthParser.parse(it, percentInMath = true) ?: return null }
         return when (v.size) {
             1 -> List(4) { v[0] }
             // Two: the diagonals. Three: TL, TR = BL, BR.

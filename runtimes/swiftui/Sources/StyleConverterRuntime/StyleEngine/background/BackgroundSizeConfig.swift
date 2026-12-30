@@ -17,6 +17,8 @@ enum BackgroundSizeDim: Equatable {
     case px(Double)
     // Percent 0..100. Stored verbatim to match the IR for debuggability.
     case percent(Double)
+    /// `calc(50% - 4px)`, `min(3em, 50%)`: read with the box.
+    case text(String)
     // Explicit `auto` — lets the other axis size via aspect ratio.
     case auto
 }

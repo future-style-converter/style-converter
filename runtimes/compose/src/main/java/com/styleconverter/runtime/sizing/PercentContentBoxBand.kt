@@ -68,9 +68,6 @@ internal object PercentContentBoxBand {
     /** A dark-stage box that DECLARES content-box + a % size + a band keeps the frozen fill. */
     const val DARK_STAGE_BREADCRUMB = "Sizing[dark-stage-percent-content-box-band]"
 
-    /** A % axis the min/max lane (PercentSizeClamp) owns does not get the band yet. */
-    const val CLAMP_BREADCRUMB = "Sizing[percent-clamp-content-box-band]"
-
     /**
      * Does this axis take the fill-plus-band lane? True iff ALL hold:
      * WPT capture; the effective box-sizing is content-box; [raw] is a
@@ -88,8 +85,8 @@ internal object PercentContentBoxBand {
         if (bandPx == 0f) return false
         // Dark stage (an explicit content-box): frozen fill, named not fixed.
         if (!cfg.wptCaptureMode) return breadcrumb(DARK_STAGE_BREADCRUMB)
-        // The min/max lane owns the axis through one clamp: named limitation.
-        if (clampOwnsAxis) return breadcrumb(CLAMP_BREADCRUMB)
+        // The min/max lane owns the axis through one clamp, which adds the band itself (wave 61).
+        if (clampOwnsAxis) return false
         // Every condition holds: the band is added at layout time.
         return true
     }

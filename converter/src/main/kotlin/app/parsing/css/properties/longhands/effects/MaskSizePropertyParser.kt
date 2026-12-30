@@ -4,6 +4,8 @@ import app.irmodels.properties.effects.MaskSizeProperty
 import app.irmodels.properties.effects.MaskSizeValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
@@ -23,7 +25,7 @@ object MaskSizePropertyParser : PropertyParser {
     override fun parse(value: String): MaskSizeProperty? {
         // Strip trailing commas from values like "cover," that come from comma-separated lists
         val trimmed = value.trim().trimEnd(',').trim()
-        val lowered = trimmed.lowercase()
+        val lowered = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(lowered)) {
@@ -58,7 +60,7 @@ object MaskSizePropertyParser : PropertyParser {
         }
 
         // Split into width and height
-        val parts = lowered.split("""\s+""".toRegex())
+        val parts = lowered.splitAtBlanks()
 
         val width = parseSizeValue(parts[0]) ?: MaskSizeValue.Raw(parts[0])
         val height = if (parts.size > 1) {
@@ -72,14 +74,14 @@ object MaskSizePropertyParser : PropertyParser {
 
     private fun parseSizeValue(value: String): MaskSizeValue? {
         // Strip any trailing commas from individual values
-        val cleaned = value.trimEnd(',').trim().lowercase()
+        val cleaned = value.trimEnd(',').trim().lowercaseKeepingMath()
         return when (cleaned) {
             "auto" -> MaskSizeValue.Auto
             "cover" -> MaskSizeValue.Cover
             "contain" -> MaskSizeValue.Contain
             else -> {
                 // Try length
-                LengthParser.parse(cleaned)?.let { return MaskSizeValue.Length(it) }
+                LengthParser.parse(cleaned, percentInMath = true)?.let { return MaskSizeValue.Length(it) }
                 // Try percentage
                 PercentageParser.parse(cleaned)?.let { return MaskSizeValue.Percentage(it) }
                 null

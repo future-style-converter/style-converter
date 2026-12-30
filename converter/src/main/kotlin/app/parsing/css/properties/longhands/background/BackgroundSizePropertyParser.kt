@@ -6,18 +6,21 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.background.BackgroundSizeProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 object BackgroundSizePropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Check for global keywords first (they apply to entire property, not per-layer)
         if (GlobalKeywords.isGlobalKeyword(trimmed)) {
             return BackgroundSizeProperty(listOf(BackgroundSizeProperty.BackgroundSize.GlobalKeyword(trimmed)))
         }
 
-        val sizes = trimmed.split(Regex("\\s*,\\s*")).mapNotNull { part ->
+        val sizes = trimmed.splitAtCommas().mapNotNull { part ->
             parseSize(part)
         }
         if (sizes.isEmpty()) return null
@@ -32,7 +35,7 @@ object BackgroundSizePropertyParser : PropertyParser {
         fun axis(token: String): IRLengthPercentage? =
             if (token.endsWith("%")) token.dropLast(1).toDoubleOrNull()
                 ?.let { IRLengthPercentage.Percentage(IRPercentage(it)) }
-            else LengthParser.parse(token)?.let { IRLengthPercentage.Length(it) }
+            else LengthParser.parse(token, percentInMath = true)?.let { IRLengthPercentage.Length(it) }
         val width = if (first == "auto") null else axis(first) ?: return null
         return BackgroundSizeProperty.BackgroundSize.MixedValue(width, axis(second) ?: return null)
     }
@@ -49,7 +52,7 @@ object BackgroundSizePropertyParser : PropertyParser {
                 BackgroundSizeProperty.BackgroundSize.SizeKeyword.AUTO
             )
             else -> {
-                val parts = value.split(Regex("\\s+"))
+                val parts = value.splitAtBlanks()
                 if (parts.isEmpty()) return null
                 
                 val isPercent1 = parts[0].endsWith("%")
@@ -75,8 +78,8 @@ object BackgroundSizePropertyParser : PropertyParser {
                         height?.let { IRPercentage(it) }
                     )
                 } else {
-                    val width = LengthParser.parse(parts[0]) ?: return null
-                    val height = parts.getOrNull(1)?.let { LengthParser.parse(it) }
+                    val width = LengthParser.parse(parts[0], percentInMath = true) ?: return null
+                    val height = parts.getOrNull(1)?.let { LengthParser.parse(it, percentInMath = true) }
                     BackgroundSizeProperty.BackgroundSize.LengthValue(width, height)
                 }
             }

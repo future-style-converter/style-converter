@@ -75,9 +75,6 @@ object ScalePropertyParser : PropertyParser {
     }
 
     private fun isExpression(value: String): Boolean {
-        return ExpressionDetector.startsWithExpression(value) ||
-               value.startsWith("clamp(") ||
-               value.startsWith("min(") ||
-               value.startsWith("max(")
+        return ExpressionDetector.startsWithExpression(value)
     }
 }

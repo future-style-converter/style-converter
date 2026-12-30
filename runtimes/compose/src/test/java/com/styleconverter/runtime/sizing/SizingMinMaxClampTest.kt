@@ -20,6 +20,7 @@ package com.styleconverter.runtime.sizing
 // Wire shapes are the converter's own output for the two fixtures (retro R2
 // scratch run of `convert --from css --to ir`).
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -145,6 +146,21 @@ class SizingMinMaxClampTest {
         assertEquals(120 to 120, PercentSizeClamp.band(120, Constraints.Infinity, 1f, 80, 50))
     }
 
+    /** Wave 61: the limits of a content box stand around its content, the share too (css-sizing-3 §3.3). */
+    @Test fun `a content box adds its padding and borders to its limits`() {
+        // `width: 50%; max-width: 300px; padding: 0 20px` in 400px and in 1000px.
+        assertEquals(240 to 240, PercentSizeClamp.band(0, 400, 0.5f, null, 340, 40f))
+        assertEquals(340 to 340, PercentSizeClamp.band(0, 1000, 0.5f, null, 340, 40f))
+        // `min-height: 96px; padding: 8px; border: 1px` is 114px high: the node carries that minimum.
+        fun chain(sizing: String?) = SizingApplier.applySizing(androidx.compose.ui.Modifier, SizingConfig(
+            minHeight = LengthValue.Exact(96.0), contentBoxInflateY = 18f,
+            boxSizing = sizing?.let { BoxSizingKeyword.valueOf(it) }))
+        val expected = { px: Int -> androidx.compose.ui.Modifier.heightIn(min = px.dp, max = androidx.compose.ui.unit.Dp.Infinity) }
+        assertEquals(expected(114), chain("CONTENT_BOX"))
+        assertEquals(expected(96), chain("BORDER_BOX"))
+        assertEquals(expected(96), chain(null))
+    }
+
     // ── 4. Wiring lock (source scan) ───────────────────────────────────────
 
     private fun applierSource(): String {
@@ -161,13 +177,13 @@ class SizingMinMaxClampTest {
     @Test fun `applier routes percent-with-bounds through the clamp and widthIn through the band`() {
         val src = applierSource()
         // Both axes of applySizing and the flex-item variants take the lane.
-        assertTrue(src.contains("r.percentWidthClamped(pctW.fraction, pctW.minDp, pctW.maxDp)"))
-        assertTrue(src.contains("r.percentHeightClamped(pctH.fraction, pctH.minDp, pctH.maxDp)"))
+        assertTrue(src.contains("r.percentWidthClamped(pctW.fraction, pctW.minDp, pctW.maxDp, pctW.band)"))
+        assertTrue(src.contains("r.percentHeightClamped(pctH.fraction, pctH.minDp, pctH.maxDp, pctH.band)"))
         // The axis the clamp owns skips the redundant widthIn/heightIn.
-        assertTrue(src.contains("if (pctW == null) r = applyWidthIn(r, minWv, maxWv, ctx)"))
-        assertTrue(src.contains("if (pctH == null) r = applyHeightIn(r, minHv, maxHv, ctx)"))
+        assertTrue(src.contains("if (pctW == null) r = applyWidthIn(r, minWv, maxWv, ctx, bandX)"))
+        assertTrue(src.contains("if (pctH == null) r = applyHeightIn(r, minHv, maxHv, ctx, bandY)"))
         // widthIn/heightIn bands come from minMaxBand, never raw min/max.
-        assertTrue(src.contains("SizingClamps.minMaxBand(toDpOrNull(min, ctx), toDpOrNull(max, ctx)) ?: return m"))
+        assertTrue(src.contains("SizingClamps.minMaxBand(toDpOrNull(min, ctx)?.plus(band.dp), toDpOrNull(max, ctx)?.plus(band.dp)) ?: return m"))
         assertTrue(!src.contains("max = mx ?: Dp.Infinity"))
     }
 

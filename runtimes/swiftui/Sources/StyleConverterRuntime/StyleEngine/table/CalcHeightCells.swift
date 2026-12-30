@@ -1,7 +1,7 @@
 //
 //  CalcHeightCells.swift
-//  Wave 57 (lane L10, U6) — a table whose cells all declare `height: calc(<n>px)`
-//  and hold one line of text (css-values/calc-height-table-1). Three rules of
+//  Wave 57 (lane L10, U6) — a table whose cells all declare a height in px well over
+//  their line and hold one line of text (css-values/calc-height-table-1). Three rules of
 //  CSS 2.1 were missing on it:
 //
 //   1. §17.5.3: the height of a row or row group is a MINIMUM. The row group's
@@ -19,10 +19,10 @@
 //  Wave 58 (lane L7, U8) adds a fourth, for the width: see ColumnText.
 //  Twin: Compose ColumnText.kt (wave 59).
 //
-//  SCOPE. Only an UNBAKED calc() height: a cell whose px height was read back
-//  from the page is as high as its line in every passing table, so the three
-//  rules would change nothing there but the rounding. Capture-gated by the
-//  caller. Twin of the Compose CalcHeightCells.kt.
+//  SCOPE. `calc(500px)` is 500px (wave 61, ComputedLengths), so the size has to say it: only
+//  cells more than two font sizes high. A cell whose height was read back from the page is as
+//  high as its line, and the three rules would change nothing there but the rounding.
+//  Capture-gated by the caller. Twin of the Compose CalcHeightCells.kt.
 //
 
 import SwiftUI
@@ -81,18 +81,16 @@ enum CalcHeightCells {
         c.properties.contains { bails.contains($0.type) }
     }
 
-    /// The px of a `calc(<n>px)` Height, or nil for every other height.
-    private static func calcPx(_ c: IRComponent) -> Double? {
-        guard let expr = c.properties.last(where: { $0.type == "Height" })?.data["expr"]?.stringValue
-        else { return nil }
-        let word = expr.filter { !$0.isWhitespace }                              // one length: spaces carry nothing
-        guard word.hasPrefix("calc("), word.hasSuffix("px)") else { return nil }
-        return Double(String(word.dropFirst("calc(".count).dropLast("px)".count)))  // a sum is no number: nil
+    /// The px of a Height that leaves room around one line, or nil for every other height.
+    private static func roomyPx(_ c: IRComponent) -> Double? {
+        func px(_ type: String) -> Double? { c.properties.last { $0.type == type }?.data["px"]?.doubleValue }
+        guard let height = px("Height"), height > 2 * (px("FontSize") ?? 16) else { return nil }
+        return height
     }
 
-    /// Is `cell` one line of text under a calc() height, with nothing that places it?
+    /// Is `cell` one line of text in a much higher cell, with nothing that places it?
     private static func isPlainCell(_ cell: IRComponent) -> Bool {
-        role(cell) == .cell && ["td", "th"].contains(cell.meta?.sourceTag) && calcPx(cell) != nil
+        role(cell) == .cell && ["td", "th"].contains(cell.meta?.sourceTag) && roomyPx(cell) != nil
             && !(cell.text ?? "").allSatisfy(\.isWhitespace) && (cell.children ?? []).isEmpty
             && (cell.meta?.runs ?? []).isEmpty && cell.pseudos == nil && !isPlaced(cell)
     }
@@ -125,7 +123,7 @@ enum CalcHeightCells {
 
     /// Rule 3: the text in a centring box of the cell's height; the cell wraps that box.
     private static func withMiddleText(_ cell: IRComponent) -> IRComponent {
-        guard let px = calcPx(cell) else { return cell }                         // proven by `applies`
+        guard let px = roomyPx(cell) else { return cell }                         // proven by `applies`
         let height: IRValue = .object(["type": .string("length"), "px": .double(px)])
         let box = IRComponent(
             id: cell.id + suffix, name: cell.name + suffix,

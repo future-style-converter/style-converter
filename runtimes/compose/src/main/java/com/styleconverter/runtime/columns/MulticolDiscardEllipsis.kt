@@ -10,9 +10,10 @@ package com.styleconverter.runtime.columns
 // already; this gives the text its last line. Compose's own ellipsis cannot:
 // it cuts by characters and paints "Line 6 …".
 
+import com.styleconverter.runtime.core.renderer.FontUnits
+import com.styleconverter.runtime.typography.MonospaceUAFontSize
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRProperty
-import com.styleconverter.runtime.core.types.LengthUnit
 import com.styleconverter.runtime.core.types.LengthValue
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.core.types.extractLength
@@ -62,17 +63,12 @@ object MulticolDiscardEllipsis {
         return GreedyLineBreaker.Clamp(columns * perColumn, marker)
     }
 
-    /** Whole lines in the declared height: an `lh` height counts them itself,
-     *  a px height needs a px line height. */
+    /** Whole lines in the declared height (LateLengths has made pixels of `2lh`): the line is what `lh` is on a page. */
     private fun linesPerColumn(properties: List<IRProperty>): Int? {
-        val height = length(properties, "Height")
-        val lineHeight = length(properties, "LineHeight")
-        return when {
-            height is LengthValue.Relative && height.unit == LengthUnit.LH -> floor(height.value + EPSILON).toInt()
-            height is LengthValue.Exact && lineHeight is LengthValue.Exact && lineHeight.px > 0.0 ->
-                floor(height.px / lineHeight.px + EPSILON).toInt()
-            else -> null
-        }
+        val height = length(properties, "Height") as? LengthValue.Exact ?: return null
+        val font = (length(properties, "FontSize") as? LengthValue.Exact)?.px ?: MonospaceUAFontSize.resolveSp(properties)?.toDouble() ?: 16.0
+        val line = FontUnits(font, properties, FontUnits.Host(isPage = true, fontFiles = null)).pixelsPer("lh")?.takeIf { it > 0 } ?: return null
+        return floor(height.px / line + EPSILON).toInt()
     }
 
     /** `auto` is the ellipsis, a string is itself, `none` (initial) is no marker. */

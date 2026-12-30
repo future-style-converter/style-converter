@@ -43,6 +43,8 @@ enum InheritedText {
     static let inheritedTypes: Set<String> = [
         // Font family/geometry (css-fonts-4).
         "FontFamily", "FontSize", "FontWeight", "FontStyle", "FontStretch",
+        // css-fonts-4 §6.6: small capitals inherit too (wave 61).
+        "FontVariantCaps",
         // Glyph-run spacing (css-text-4).
         "LetterSpacing", "LineHeight", "WordSpacing",
         // Paragraph-level text behaviour.

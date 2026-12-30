@@ -2,6 +2,7 @@ package com.styleconverter.runtime.borders.radius
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.core.variables.SideShare
 
 /**
  * Configuration for border radius on all four corners.
@@ -37,11 +38,12 @@ data class BorderRadiusConfig(
     // `border-radius: 50%` on an unsized box render as a full ellipse
     // (Borders_Decorated: web ellipse vs Android's old plain rectangle,
     // SSIM 0.7746 — percent radii used to be dropped entirely when the IR
-    // carried no Width/Height to resolve against).
-    val topStartFraction: Pair<Float?, Float?> = null to null,
-    val topEndFraction: Pair<Float?, Float?> = null to null,
-    val bottomEndFraction: Pair<Float?, Float?> = null to null,
-    val bottomStartFraction: Pair<Float?, Float?> = null to null,
+    // carried no Width/Height to resolve against). Wave 61: a share beside a
+    // length (`calc(50% - 8px)`) rides along the same way (SideShare).
+    val topStartFraction: Pair<SideShare?, SideShare?> = null to null,
+    val topEndFraction: Pair<SideShare?, SideShare?> = null to null,
+    val bottomEndFraction: Pair<SideShare?, SideShare?> = null to null,
+    val bottomStartFraction: Pair<SideShare?, SideShare?> = null to null,
     // css-borders-4 `corner-*-shape`: how each of those corners is bent.
     val shapes: CornerShapes = CornerShapes(),
     /**

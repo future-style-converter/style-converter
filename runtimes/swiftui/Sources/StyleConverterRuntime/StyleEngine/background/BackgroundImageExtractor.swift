@@ -94,8 +94,10 @@ enum BackgroundImageExtractor {
     // rather than render a blank "none" in their place.
     private static func parseLayer(_ v: IRValue, ctx: FontContext) -> BackgroundImageLayer? {
         // `none` literal — bare CSS keyword, IR keeps it as a string.
-        if case .string(let s) = v, s.lowercased() == "none" {
-            return BackgroundImageLayer.none
+        // Wave 61: any other string is the address of a file. Without its place in the list the
+        // positions and sizes of the layers below went to the wrong layer. Same as Compose.
+        if case .string(let s) = v {
+            return s.lowercased() == "none" ? BackgroundImageLayer.none : .url(s)
         }
         // Must be an object for any structured layer.
         guard case .object(let o) = v else { return nil }
@@ -285,7 +287,7 @@ enum BackgroundImageExtractor {
     // Any stop whose `color` object has no `srgb` AND is not a dynamic
     // colour is treated as a shape keyword leakage; we capture the
     // `original` string and skip that stop.
-    private static func parseStops(_ raw: [IRValue], interp: GradientInterpolation = .legacy)
+    static func parseStops(_ raw: [IRValue], interp: GradientInterpolation = .legacy)
         -> (stops: [BackgroundImageStop], shapeKeyword: String?) {
 
         var out: [BackgroundImageStop] = []
@@ -322,12 +324,14 @@ enum BackgroundImageExtractor {
             // breadcrumb beats a guessed period.
             let lenObj = o["positionLength"]?.objectValue
             let posPx = lenObj?["px"]?.doubleValue
-            if lenObj != nil && posPx == nil {
+            // Wave 61: a share beside a length waits for the line.
+            let posText = posPx == nil ? LengthShare.readable(o["positionLength"]) : nil
+            if lenObj != nil && posPx == nil && posText == nil {
                 PropertyTracker.logOnce(key: "gradient-stop-length-unit",
                     message: "gradient stop <length> in a runtime-dependent unit — treated as unpositioned on iOS")
             }
             out.append(BackgroundImageStop(color: color, position: pos,
-                                           positionPx: posPx, interp: interp,
+                                           positionPx: posPx, positionText: posText, interp: interp,
                                            typed: TypedStopColor.fromWire(colorValue)))
         }
         return (out, shape)

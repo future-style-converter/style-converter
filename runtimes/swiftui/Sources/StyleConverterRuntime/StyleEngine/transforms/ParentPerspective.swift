@@ -113,6 +113,7 @@ enum ParentPerspectiveMath {
         for fn in all {
             if case .rotate(let x, let y, _, let deg) = fn, deg != 0, x != 0 || y != 0 { return true }
             if case .translate(_, _, let z, _, _) = fn, z != 0 { return true }
+            if case .shift(_, _, let z) = fn, z != 0 { return true }
         }
         return false
     }
@@ -142,6 +143,9 @@ enum ParentPerspectiveMath {
             let tx = x + size.width * xFrac
             let ty = y + size.height * yFrac
             return CATransform3DMakeTranslation(tx, ty, z)
+        case .shift(let x, let y, let z):
+            let moved = TranslatePercent.Texts(x: x, y: y).moved(in: size)
+            return CATransform3DMakeTranslation(moved.width, moved.height, z)
         case .scale(let x, let y, let z):
             return CATransform3DMakeScale(x, y, z)
         case .rotate(let x, let y, let z, let deg):

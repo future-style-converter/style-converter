@@ -4,6 +4,8 @@
 
 import { extractColor } from '../core/types/ColorValue';
 import { extractAngle } from '../core/types/AngleValue';
+import { cssWideKeyword } from '../core/types/LengthValue';
+import { splitAtCommas } from '../core/types/RawMath';
 import { colorToCss } from '../color/DynamicColorCss';
 // Shared always-quoted url() serialiser (css-values-4 §4.5): an unquoted
 // url() token cannot contain whitespace/quotes/parens, so data URIs with
@@ -74,6 +76,7 @@ function stopPosCss(s: IRStop): string {
       return ` ${orig.v}${unit}`;
     }
     if (typeof o.px === 'number') return ` ${o.px}px`;                 // absolute length
+    if (typeof o.expr === 'string') return ` ${o.expr}`;               // calc() and the like, as written
   }
   return '';                                                           // no explicit position
 }
@@ -251,6 +254,7 @@ function positionAxisCss(axis: unknown): string {
       return `${orig.v}${unit}`;
     }
     if (typeof o.px === 'number') return `${o.px}px`;                  // absolute length
+    if (typeof o.expr === 'string') return o.expr;                     // calc() and the like, as written
   }
   return '50%';                                                        // defensive default = center
 }
@@ -317,7 +321,7 @@ function conicGradientCss(obj: Record<string, unknown>, repeating: boolean): str
 //     function (a var() reference, a stray keyword) is still dropped;
 //   * paren balance + no ';' or '}', so a malformed corpus value can never
 //     escape its inline-style declaration;
-//   * SINGLE-LAYER ONLY (see parseLayers): in a comma-joined multi-layer
+//   * ONE entry only (see parseLayers): in a comma-joined multi-layer
 //     declaration one invalid layer would take the valid ones down with it,
 //     which is the only way this could lose a currently-passing cell.
 const PASSTHROUGH_IMAGE_FNS = [
@@ -342,6 +346,20 @@ function rawImageFunctionCss(raw: string): string | null {
   if (depth !== 0) return null;                                        // unbalanced → not a whole function
   if (!v.endsWith(')')) return null;                                   // trailing junk after the function
   return v;
+}
+
+// A whole list the converter kept as text because a math function or var() stands in one of its layers:
+// `url(a.png), linear-gradient(red, blue calc(100% - 22px))`. A picture goes through the same quoting as a typed one.
+// One layer without a reading refuses the list, as one invalid layer does in CSS.
+function rawImageList(raw: string): string[] | null {
+  const out: string[] = [];
+  for (const part of splitAtCommas(raw)) {
+    const url = /^url\(\s*([\s\S]*?)\s*\)$/i.exec(part)?.[1].replace(/^(["'])([\s\S]*)\1$/, '$2');
+    const css = part.toLowerCase() === 'none' ? 'none' : url !== undefined ? layerCss(url) : rawImageFunctionCss(part);
+    if (css === null) return null;
+    out.push(css);
+  }
+  return out;
 }
 
 // Reconstruct one layer from an arbitrary IR entry.  Returns null on garbage.
@@ -565,6 +583,9 @@ function crossFadeCss(obj: Record<string, unknown>): string | null {
 function parseLayers(data: unknown): BackgroundLayer[] {
   const arr = Array.isArray(data) ? data : [data];                     // single-layer shorthand
   const layers: BackgroundLayer[] = [];                                // accumulator
+  // `background-image: inherit` arrives as ["inherit"]; it is no picture of that name.
+  const wide = arr.length === 1 ? cssWideKeyword(arr[0]) : undefined;
+  if (wide !== undefined) return [{ css: wide }];
   for (const entry of arr) {
     const css = layerCss(entry);                                       // reconstruct one layer
     if (css !== null) { layers.push({ css }); continue; }              // keep successful reconstructions
@@ -575,8 +596,8 @@ function parseLayers(data: unknown): BackgroundLayer[] {
     if (arr.length === 1 && entry && typeof entry === 'object') {
       const raw = (entry as Record<string, unknown>).raw;
       if (typeof raw === 'string') {
-        const passthrough = rawImageFunctionCss(raw);
-        if (passthrough !== null) layers.push({ css: passthrough });
+        const list = rawImageList(raw);
+        if (list !== null) layers.push(...list.map((css) => ({ css })));
       }
     }
   }

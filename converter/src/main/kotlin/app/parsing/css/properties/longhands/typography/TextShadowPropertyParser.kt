@@ -5,6 +5,8 @@ import app.irmodels.properties.typography.TextShadowProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.ColorParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
 
 /**
  * Parser for `text-shadow` property.
@@ -22,7 +24,7 @@ object TextShadowPropertyParser : PropertyParser {
         }
 
         // Split by comma for multiple shadows
-        val shadowStrings = trimmed.split(",").map { it.trim() }
+        val shadowStrings = trimmed.splitAtCommas()
         val shadows = shadowStrings.mapNotNull { parseShadow(it) }
 
         if (shadows.isEmpty()) return null
@@ -32,7 +34,7 @@ object TextShadowPropertyParser : PropertyParser {
 
     private fun parseShadow(shadowStr: String): TextShadowProperty.Shadow? {
         // Shadow format: <offset-x> <offset-y> <blur-radius>? <color>?
-        val parts = shadowStr.split(Regex("\\s+"))
+        val parts = shadowStr.splitAtBlanks()
         if (parts.size < 2) return null
 
         var index = 0

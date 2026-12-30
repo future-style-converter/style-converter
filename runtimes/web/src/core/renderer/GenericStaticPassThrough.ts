@@ -36,8 +36,19 @@ const STATIC_PASS_THROUGH: Readonly<Record<string, RegExp>> = {
   'font-weight': /^(inherit|unset|initial)$/i,
 };
 
+/** A CSS-wide keyword has no length for the converter to type; which size it means only the browser's cascade knows. */
+const CSS_WIDE = /^(inherit|initial|unset|revert|revert-layer)$/i;
+
+/** The properties of box and paint sizes it is handed on for, and `box-sizing`, which says what those sizes measure. */
+const TAKES_LENGTH = new RegExp('^(?:' + [
+  'box-sizing', '(?:min-|max-)?(?:width|height|inline-size|block-size)', '(?:row|column)-gap', 'column-width',
+  'border-(?:top|bottom|start|end)-(?:left|right|start|end)-radius', 'outline-(?:width|offset)',
+  'background-position-[xy]', 'text-decoration-thickness', 'vertical-align',
+].join('|') + ')$');
+
 /** True when `name: raw` is on the list and may be emitted verbatim. */
 export function passesStaticGeneric(name: string, raw: string): boolean {
+  if (TAKES_LENGTH.test(name) && CSS_WIDE.test(raw.trim())) return true;
   // `hasOwn` rather than a bare lookup: `name` comes from the wire, and
   // `constructor` & co. must not resolve to something on Object.prototype.
   if (!Object.prototype.hasOwnProperty.call(STATIC_PASS_THROUGH, name)) return false;

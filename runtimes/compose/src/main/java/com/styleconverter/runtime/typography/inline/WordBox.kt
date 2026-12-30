@@ -71,7 +71,8 @@ object WordBox {
     private fun raisesLine(member: IRComponent): Boolean {
         fun px(type: String) = member.properties.lastOrNull { it.type == type }?.let { ValueExtractors.extractDp(it.data)?.value } ?: 0f
         val around = px("PaddingTop") + px("PaddingBottom") + px("BorderTopWidth") + px("BorderBottomWidth")
-        val size = ClampReads.fontPx(member.properties, 16f) ?: return false
+        // Wave 61: `font-size: 150%` too; a badge with it stood in the line with its padding over the text above.
+        val size = InlineSpanRing.fontSize(member.properties).let { (px, share) -> px ?: ((share ?: 1f) * 16f) }
         return around > (16f - size).coerceAtLeast(0f) * 1.5f + 1f && member.properties.none { it.type == "LineHeight" }
     }
 

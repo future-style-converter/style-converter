@@ -65,7 +65,7 @@ object OutlineExpander : ShorthandExpander {
                     result["width"] = token
                 }
                 // Check if it's a length (width)
-                token.matches("""^\d+\.?\d*(px|em|rem|%|pt|cm|mm|in|pc|ex|ch|vw|vh|vmin|vmax|fr)?$""".toRegex()) -> {
+                token.matches("""^\d+\.?\d*(px|em|rem|%|pt|cm|mm|in|pc|ex|ch|vw|vh|vmin|vmax|fr)?$""".toRegex()) || isLengthOrMath(token) -> {
                     result["width"] = token
                 }
                 // Check if it's a color (hex, rgb, rgba, hsl, hsla, named)

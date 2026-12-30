@@ -7,10 +7,12 @@ package com.styleconverter.runtime.transforms
 // is from fidelity/pairwise/pairs-04. The one-axis shapes used to decode as
 // identity (Translate_OneAxis_Px: Android x0 = 16 vs iOS/web 36).
 
+import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TranslateLonghandWireTest {
@@ -101,5 +103,38 @@ class TranslateLonghandWireTest {
         val c = config("Translate" to """{"x":{"px":50.0},"y":{"px":100.0}}""")
         assertEquals(50f, c.translateX!!.value, 0f)
         assertEquals(100f, c.translateY!!.value, 0f)
+    }
+
+    /** Wave 61: `calc(100% - 90px)` is a part of the box and pixels, in the longhand and in the function list. */
+    @Test
+    fun `math with a percentage keeps both parts`() {
+        val two = config("Translate" to """{"type":"2d","x":{"type":"length","expr":"calc(100% - 90px)"},"y":{"type":"length","px":4}}""")
+        assertEquals(1f, two.translateXFraction!!, 1e-6f)
+        assertEquals(-90f, two.translateX!!.value, 1e-4f)
+        assertEquals(4f, two.translateY!!.value, 0f)
+        val one = config("Translate" to """{"type":"length","length":{"expr":"calc(50% + 16px)"}}""")
+        assertEquals(0.5f, one.translateXFraction!!, 1e-6f)
+        assertEquals(16f, one.translateX!!.value, 1e-4f)
+        val listed = config("Transform" to """{"type":"functions","list":[{"fn":"translate","x":{"expr":"calc(50% + 16px)"},"y":{"px":3}}]}""")
+        assertEquals(TransformFunction.Translate(16.dp, 3.dp, xFraction = 0.5f), listed.functions.single())
+        // No sum of the two: it has no single share.
+        assertNull(TranslatePercent.share(parse("""{"expr":"min(50%, 40px)"}""")))
+    }
+
+    /** `min(50%, 40px)` is no sum of a share and pixels: the box decides (wave 61). */
+    @Test fun `an axis that compares a share with a length`() {
+        fun moved(type: String, wire: String, w: Float = 200f, h: Float = 40f, density: Float = 1f): Pair<Float, Float> {
+            val config = TransformExtractor.extractTransformConfig(listOf(type to Json.parseToJsonElement(wire)))
+            assertTrue(TransformMatrixComposer.takesMatrixPath(config))
+            val at = TransformMatrixComposer.ctm(config, density, w, h, 0f, 0f).planeHomography()
+            return at[2] / at[8] to at[5] / at[8]
+        }
+        val list = """{"type":"functions","list":[{"fn":"translate","x":{"expr":"min(50%, 40px)"},"y":{"expr":"calc(50% + 4px)"}}]}"""
+        assertEquals(40f to 24f, moved("Transform", list))
+        assertEquals(30f to 24f, moved("Transform", list, w = 60f))
+        assertEquals(80f to 28f, moved("Transform", list, w = 200f, density = 2f))
+        assertEquals(20f to 0f, moved("Transform", """{"type":"functions","list":[{"fn":"translateX","x":{"expr":"clamp(20px, 5%, 60px)"}}]}"""))
+        assertEquals(10f to 20f, moved("Translate", """{"type":"2d","x":{"type":"length","expr":"min(10px, 20%)"},"y":{"type":"length","px":20.0}}"""))
+        assertEquals(10f to 0f, moved("Translate", """{"type":"length","expr":"min(10px, 20%)"}"""))
     }
 }

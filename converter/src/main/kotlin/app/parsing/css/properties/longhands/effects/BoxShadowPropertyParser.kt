@@ -5,6 +5,7 @@ import app.parsing.css.properties.longhands.PropertyParser
 import app.irmodels.properties.borders.BoxShadowProperty
 import app.parsing.css.properties.primitiveParsers.ColorParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
@@ -15,7 +16,7 @@ import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 object BoxShadowPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle none
         if (lower == "none") {

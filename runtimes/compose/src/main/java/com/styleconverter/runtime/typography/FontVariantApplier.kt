@@ -47,10 +47,11 @@ object FontVariantApplier {
                 features.add("\"smcp\" 1")
                 features.add("\"c2sc\" 1")
             }
-            FontVariantCaps.PETITE_CAPS -> features.add("\"pcap\" 1")
+            // Without petite capitals the small ones stand in (css-fonts-4 §6.6), and no face here has any.
+            FontVariantCaps.PETITE_CAPS -> features.add("\"smcp\" 1")
             FontVariantCaps.ALL_PETITE_CAPS -> {
-                features.add("\"pcap\" 1")
-                features.add("\"c2pc\" 1")
+                features.add("\"smcp\" 1")
+                features.add("\"c2sc\" 1")
             }
             FontVariantCaps.UNICASE -> features.add("\"unic\" 1")
             FontVariantCaps.TITLING_CAPS -> features.add("\"titl\" 1")

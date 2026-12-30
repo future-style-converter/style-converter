@@ -16,6 +16,7 @@ package com.styleconverter.runtime.layout
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.core.variables.DynamicValueResolver
 import com.styleconverter.runtime.core.variables.ContainingBlock
 import com.styleconverter.runtime.table.TableBoxTree
 import com.styleconverter.runtime.table.TableSpanGrid
@@ -38,6 +39,16 @@ internal object LineWidth {
     }
 
     private val SIDE_MARGINS = setOf("MarginLeft", "MarginRight", "MarginInlineStart", "MarginInlineEnd")
+
+    /** The content box of [component] itself, as far as it is known before the layout. */
+    fun ownContentBox(component: IRComponent, properties: List<IRProperty>, parent: ContainingBlock, viewportPx: Float?,
+                      composed: Boolean, isItem: Boolean): ContainingBlock {
+        val declared = DynamicValueResolver.childContainingBlock(properties, parent, wptCaptureMode = true)
+        // Its columns count for its children, and not for the box around them.
+        val own = properties.filter { it.type != "ColumnCount" && it.type != "ColumnWidth" }
+        val box = publish(declared, component, own, KnownWidth.kind(component, properties, composed, isItem), parent, viewportPx)
+        return box.copy(widthPx = box.widthPx ?: box.lineWidthPx)
+    }
 
     fun publish(
         block: ContainingBlock, component: IRComponent, properties: List<IRProperty>, kind: KnownWidth.Kind,

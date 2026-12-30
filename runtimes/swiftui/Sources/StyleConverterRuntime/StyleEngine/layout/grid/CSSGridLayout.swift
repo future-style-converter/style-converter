@@ -148,12 +148,13 @@ struct CSSGridLayout: Layout {
                                                    containerWidth: containerW,
                                                    columnGap: columnGap,
                                                    maxContent: maxContent)
+        let given = ownHeight ? proposalHeight.flatMap { $0.isFinite ? $0 : nil } : nil
         // Row heights from template/auto-rows/content.
         let plainRows = GridTrackMath.rowHeights(template: rowTemplate,
                                               autoRows: autoRows,
                                               rowCount: rowCount,
-                                              items: zip(cells, sizes).map { ($0, $1.height) })
-        let given = ownHeight ? proposalHeight.flatMap { $0.isFinite ? $0 : nil } : nil
+                                              items: zip(cells, sizes).map { ($0, $1.height) },
+                                              room: given)
         let natural = plainRows.reduce(0, +) + rowGap * CGFloat(max(0, rowCount - 1))
         let height = LeastSize.room(leastHeight, content: given ?? natural) ?? given
         // Flexible rows take the free room first, whatever `align-content` says.
@@ -258,7 +259,9 @@ struct CSSGridLayout: Layout {
         let solved = solve(proposalWidth: proposal.width, proposalHeight: proposal.height, subviews: subviews)
         for (i, sub) in subviews.enumerated() {
             let cell = solved.frames[i]
-            let item = solved.items[i]
+            // Wave 61: a share of the area is the height the item stands in it with.
+            let share = sub[LineShareValue.self]?.height(of: solved.frames[i].height)
+            let item = CGSize(width: solved.items[i].width, height: share ?? solved.items[i].height)
             // Inline-axis anchor: start (CSS default here) / center / end
             // — resolved by claims() from the subview's own placement
             // against this container's justify-items default.
@@ -282,7 +285,7 @@ struct CSSGridLayout: Layout {
             // environment (see ComponentRenderer), so no cell-size
             // proposal is needed.
             // Wave 60: an item that fills its row gets the height of its area (FillsLine).
-            let height = sub[FillsLineValue.self] ? max(item.height, cell.height) : item.height
+            let height = sub[FillsLineValue.self] ? (share == nil ? max(item.height, cell.height) : cell.height) : item.height
             sub.place(at: CGPoint(x: bounds.minX + jx, y: bounds.minY + jy),
                       anchor: .topLeading,
                       proposal: ProposedViewSize(width: item.width, height: height))

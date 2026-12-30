@@ -37,7 +37,10 @@ public enum IRComposer {
     /// Compose a flat v2 component list into root trees (children
     /// populated, nil when empty — matching the v1 in-memory shape the
     /// renderer's placeholder branch keys on).
-    public static func compose(_ flat: [IRComponent]) -> [IRComponent] {
+    public static func compose(_ flat: [IRComponent]) -> [IRComponent] { compose(flat, host: FontUnits.Host()) }
+
+    /// `host`: where the tree will be drawn, for the units that count from a font.
+    static func compose(_ flat: [IRComponent], host: FontUnits.Host) -> [IRComponent] {
         // Empty documents compose to an empty forest.
         guard !flat.isEmpty else { return [] }
         // The id universe — used to detect dangling parent references.
@@ -89,8 +92,10 @@ public enum IRComposer {
         }
         // Wave 58 (L30): the box-tree rules, then the absolute boxes of plain flex boxes.
         // Wave 59 (L8 U2): between them, flex lines with auto margins in boxes that shrink to fit.
-        // Wave 60: first of all, em and rem lengths get their pixels (ComputedLengths).
-        return roots.map(LegacyNames.applied).map(WrittenRuby.applied).map(SkippedContent.applied).map(EmptyCellsHide.applied).map(PresentationForms.applied).map(FixedBackground.applied).map(GridColumnFlow.applied).map(ComputedLengths.resolved).map(MathDepthSize.applied).map(ClampBox.applied).map(UASideMargins.applied).map(UAItemMargins.applied).map(ColumnTextAmongBlocks.applied).map(ColumnLists.applied).map(FlowNamedAutoMargins.applied).map(TableSectionOrder.applied).map(ColumnGrounds.applied).map(StyledControl.applied).map(ShownInHidden.applied).map(GridTextItem.applied).map(ComposedTreeRules.applied).map(FlexAutoMarginHug.applied).map(AbsposStaticRehome.applied)
+        // Wave 60: first of all, em and rem lengths get their pixels (ComputedLengths). Wave 61: before the
+        // rewrites too, which read lengths, and once more behind them for the boxes they made.
+        let lengths = { (root: IRComponent) in ComputedLengths.resolved(root, host: host) }
+        return roots.map(LegacyNames.applied).map(lengths).map(InheritedSizes.applied).map(TableBorderBox.applied).map(WrittenRuby.applied).map(SkippedContent.applied).map(EmptyCellsHide.applied).map(TablePartLimits.applied).map(PresentationForms.applied).map(FixedBackground.applied).map(GridColumnFlow.applied).map(lengths).map(MathDepthSize.applied).map(ClampBox.applied).map(UASideMargins.applied).map(UAItemMargins.applied).map(ColumnTextAmongBlocks.applied).map(ColumnLists.applied).map(FlowNamedAutoMargins.applied).map(TableSectionOrder.applied).map(ColumnGrounds.applied).map(StyledControl.applied).map(ShownInHidden.applied).map(GridTextItem.applied).map(ComposedTreeRules.applied).map(FlexAutoMarginHug.applied).map(AbsposStaticRehome.applied)
             .map(PseudoSpan.applied)         // wave 60: inline generated boxes with a margin or a colour
             .map(HiddenUnderGround.applied)  // wave 60: boxes under the ground of a panel
             .map(FloatFlowHost.applied)      // wave 60: blocks whose text goes around floats

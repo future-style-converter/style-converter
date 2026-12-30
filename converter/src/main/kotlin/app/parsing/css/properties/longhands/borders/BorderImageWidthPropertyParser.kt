@@ -5,6 +5,8 @@ import app.irmodels.properties.borders.BorderImageWidthProperty
 import app.irmodels.properties.borders.BorderImageWidthValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.NumberParser
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
@@ -27,7 +29,7 @@ object BorderImageWidthPropertyParser : PropertyParser {
         val trimmed = value.trim()
 
         // Split the value into parts
-        val parts = trimmed.split("""\s+""".toRegex())
+        val parts = trimmed.splitAtBlanks()
 
         if (parts.isEmpty() || parts.size > 4) {
             return null
@@ -61,7 +63,7 @@ object BorderImageWidthPropertyParser : PropertyParser {
      * Parse a single width value (auto, length, percentage, or number).
      */
     private fun parseWidthValue(value: String): BorderImageWidthValue? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Check for 'auto' keyword
         if (trimmed == "auto") {
@@ -74,7 +76,7 @@ object BorderImageWidthPropertyParser : PropertyParser {
         }
 
         // Try length
-        LengthParser.parse(trimmed)?.let {
+        LengthParser.parse(trimmed, percentInMath = true)?.let {
             return BorderImageWidthValue.Length(it)
         }
 

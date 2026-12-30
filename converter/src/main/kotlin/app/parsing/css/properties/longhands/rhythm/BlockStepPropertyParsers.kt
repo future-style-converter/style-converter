@@ -4,6 +4,8 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.rhythm.*
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 object BlockStepAlignPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
@@ -50,14 +52,14 @@ object BlockStepSizePropertyParser : PropertyParser {
 
 object BlockStepPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val parts = value.trim().split("\\s+".toRegex())
+        val parts = value.trim().splitAtBlanks()
         var size: app.irmodels.IRLength? = null
         var insert: BlockStepInsertValue? = null
         var align: BlockStepAlignValue? = null
         var round: BlockStepRoundValue? = null
 
         for (part in parts) {
-            val lower = part.lowercase()
+            val lower = part.lowercaseKeepingMath()
             when {
                 lower == "margin" -> insert = BlockStepInsertValue.MARGIN
                 lower == "padding" -> insert = BlockStepInsertValue.PADDING

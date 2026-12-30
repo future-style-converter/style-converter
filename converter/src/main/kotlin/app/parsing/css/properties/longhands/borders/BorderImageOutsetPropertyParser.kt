@@ -5,6 +5,7 @@ import app.irmodels.properties.borders.BorderImageOutsetProperty
 import app.irmodels.properties.borders.BorderImageOutsetValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.NumberParser
 
 /**
@@ -27,7 +28,7 @@ object BorderImageOutsetPropertyParser : PropertyParser {
         val trimmed = value.trim()
 
         // Split the value into parts
-        val parts = trimmed.split("""\s+""".toRegex())
+        val parts = trimmed.splitAtBlanks()
 
         if (parts.isEmpty() || parts.size > 4) {
             return null

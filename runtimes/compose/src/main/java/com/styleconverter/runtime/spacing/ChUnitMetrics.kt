@@ -171,6 +171,26 @@ object ChUnitMetrics {
         }
     }
 
+    /**
+     * Wave 61: the bundled Inter in numbers, for the time a document is composed: nobody has a Context to read the font
+     * file then. Units of the file over its em of 2048; InterMetricsTest reads the files.
+     */
+    internal object Inter {
+        const val X_HEIGHT = 1118 / 2048.0
+        const val CAP_HEIGHT = 1490 / 2048.0
+
+        /** The advance of "0" in the face InterFontFamily takes for a weight (css-fonts-4 §5.2). */
+        fun zero(weight: Int?): Double = when (weight ?: 400) {
+            in 0..400 -> 1292
+            in 401..500 -> 1322
+            in 501..700 -> 1381
+            else -> 1456
+        } / 2048.0
+
+        /** Ascent and descent of the face, each a whole number: the line of `normal`, and an upright "0". */
+        fun line(px: Double): Double = (Math.round(px * 1984 / 2048) + Math.round(px * 494 / 2048)).toDouble()
+    }
+
     /** M-A: does the label paint this family as the bundled Inter? True for
      *  null (ComponentRenderer's `textStyle.fontFamily ?: InterFontFamily`
      *  bottom-out — no font-family declared) and for InterFontFamily itself
@@ -181,6 +201,8 @@ object ChUnitMetrics {
      *  Internal so the unit suite pins the split without a device. */
     internal fun paintsInter(fontFamily: FontFamily?): Boolean =
         fontFamily == null || fontFamily == com.styleconverter.runtime.typography.InterFontFamily
+
+    internal fun typefaceOf(fontFamily: FontFamily?): android.graphics.Typeface? = resolveTypeface(fontFamily)
 
     /** Map the Compose family onto the android.graphics Typeface the text
      *  engine resolves it to (TextStyleApplier maps CSS "monospace" →
@@ -273,7 +295,7 @@ object ChUnitMetrics {
      * exactly like [verticalMetricsProbe].
      */
     internal var devicePixelsPerPx: () -> Float? =
-        { boundContext?.resources?.displayMetrics?.density }
+        { (boundContext?.resources ?: android.content.res.Resources.getSystem())?.displayMetrics?.density }
 
     /** Float noise just above a whole device pixel that [fitSafePx] still
      *  reads as that pixel (504.0003 is "504", not "504 and a bit"). */

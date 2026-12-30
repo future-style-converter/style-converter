@@ -1,5 +1,8 @@
 package app.parsing.css.properties.longhands.layout.grid
 
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
+import app.parsing.css.properties.primitiveParsers.containsMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.irmodels.IRNumber
 import app.irmodels.properties.layout.grid.RepeatCount
 import app.irmodels.properties.layout.grid.TrackSize
@@ -37,7 +40,8 @@ object GridTrackListParser {
     }
 
     private fun parseSimpleTrack(input: String): Pair<TrackSize, String>? {
-        val endIdx = input.indexOfFirst { it.isWhitespace() }.takeIf { it >= 0 } ?: input.length
+        // A blank inside calc(…) does not end the track.
+        val endIdx = input.trimStart().splitAtBlanks()[0].length + (input.length - input.trimStart().length)
         val token = input.substring(0, endIdx).trim()
         val rest = input.substring(endIdx)
         val track = when (token.lowercase()) {
@@ -57,7 +61,7 @@ object GridTrackListParser {
                     if (percentage != null) {
                         TrackSize.PercentageValue(percentage)
                     } else {
-                        val length = LengthParser.parse(token)
+                        val length = LengthParser.parse(token, percentInMath = true)
                         if (length != null) {
                             TrackSize.LengthValue(length)
                         } else {
@@ -96,10 +100,7 @@ object GridTrackListParser {
         val closeIdx = findMatchingParen(input, 6) ?: return null
         val content = input.substring(7, closeIdx)
         val rest = input.substring(closeIdx + 1)
-        val commaIdx = content.indexOf(',')
-        if (commaIdx < 0) return null
-        val minStr = content.substring(0, commaIdx).trim()
-        val maxStr = content.substring(commaIdx + 1).trim()
+        val (minStr, maxStr) = content.splitAtCommas().takeIf { it.size == 2 } ?: return null
         val (minTrack, _) = parseSimpleTrack(minStr) ?: return null
         val (maxTrack, _) = parseSimpleTrack(maxStr) ?: return null
         return Pair(TrackSize.MinMax(minTrack, maxTrack), rest)
@@ -110,7 +111,7 @@ object GridTrackListParser {
         val closeIdx = findMatchingParen(input, 11) ?: return null
         val content = input.substring(12, closeIdx).trim()
         val rest = input.substring(closeIdx + 1)
-        val length = LengthParser.parse(content) ?: return null
+        val length = LengthParser.parse(content, percentInMath = true) ?: return null
         return Pair(TrackSize.FitContent(length), rest)
     }
 
@@ -150,13 +151,12 @@ object GridTrackListParser {
         return max
     }
 
-    /** `min(` / `max(` / `clamp(` as functions of their own: `minmax(` ends in the same letters (wave 60). */
-    private val mathFunction = Regex("(?<![-\\w])(?:min|max|clamp)\\(")
-
     /**
      * `repeat(auto-fit, minmax(…))`: how many tracks there are depends on the width, so nothing is known here that the
      * text does not say, and both phones read it from the text (GridSoleItem, GridExtractor). It stays an expression.
      */
     private val autoMinmax = Regex("repeat\\(\\s*auto-fi(?:t|ll)\\s*,.*minmax\\(", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-    fun hasMathFunction(value: String): Boolean = mathFunction.containsMatchIn(value) || autoMinmax.containsMatchIn(value)
+    
+    /** A template with a math function in it goes on the wire as ONE expression, the text the author wrote. */
+    fun hasMathFunction(value: String): Boolean = value.containsMath() || autoMinmax.containsMatchIn(value)
 }

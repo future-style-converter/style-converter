@@ -23,7 +23,7 @@ object ColumnRuleInsetPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         // Delegate to the one shared length primitive so unit normalisation
         // (pt/cm/in → px, %/em → pixels=null) matches every other property.
-        val length = LengthParser.parse(value.trim()) ?: return null
+        val length = LengthParser.parse(value.trim(), percentInMath = true) ?: return null
         return ColumnRuleInsetProperty(length)
     }
 }

@@ -99,7 +99,7 @@ enum GridApplier {
                 // layout for true fr weighting.
                 _ = w
                 return GridItem(.flexible(), spacing: columnGap)
-            case .automatic, .percent, .content:
+            case .automatic, .percent, .content, .share:
                 // Both collapse to `.flexible()` for now — neither has
                 // a direct SwiftUI expression. TODO: percent needs parent
                 // GeometryReader to resolve; auto needs intrinsic sizing.
@@ -116,6 +116,9 @@ enum GridApplier {
                     return GridItem(.adaptive(minimum: lo), spacing: columnGap)
                 }
                 return GridItem(.flexible(), spacing: columnGap)
+            case .floored(let lo, _):
+                // No weight here either; the least size is kept.
+                return GridItem(.flexible(minimum: lo), spacing: columnGap)
             case .adaptive(let lo, let hi):
                 // repeat(auto-fill, minmax(a, b)) — this is THE canonical
                 // SwiftUI `.adaptive` use case.

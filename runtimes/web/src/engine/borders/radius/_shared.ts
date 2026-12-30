@@ -15,6 +15,7 @@
 
 import type { CSSProperties } from 'react';                               // React CSS key typing
 import { extractLength, toCssLength, type LengthValue } from '../../core/types/LengthValue';// shared length parser
+import { rawMath, splitAtBlanks } from '../../core/types/RawMath';
 
 // Config value: either a single length (circular) or a horizontal/vertical
 // pair (elliptical).  Keeping both in the union lets the applier emit the
@@ -36,6 +37,12 @@ export function extractBorderCornerRadius(data: unknown): BorderRadiusValue | un
       if (h.kind === 'unknown' || v.kind === 'unknown') return undefined; // drop if either fails
       return { kind: 'pair', horizontal: h, vertical: v };                // valid pair
     }
+  }
+  // `calc(1em + 2px) 3em` as one text (BorderEndEndRadius keeps that form): two radii.
+  const parts = splitAtBlanks(rawMath(data) ?? '');
+  if (parts.length === 2) {
+    const [horizontal, vertical] = parts.map((raw) => extractLength({ expr: raw }));
+    return { kind: 'pair', horizontal, vertical };
   }
   // Fall-through: single circular radius.
   const single = extractLength(data);                                     // generic length parser

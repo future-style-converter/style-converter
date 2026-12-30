@@ -71,20 +71,26 @@ object AnonymousTableFixup {
      * row they lack. Without it TableBoxTree.consumableRowList declines the
      * table and its border-spacing is lost
      * (height-distribution/percentage-sizing-of-table-cell-007 sat 2 px too far
-     * up and left). Only a table WITH spacing is rewritten: at 0, and in the
-     * collapsing model, the block path already draws a lone cell in its place.
+     * up and left). A table without spacing (the initial value, and the collapsing
+     * model) is rewritten only when a cell holds nothing but text: the block path
+     * draws a cell with boxes in its place, but took one of text for a row without
+     * cells and drew nothing (wave 61: `display: table` around one `table-cell`).
      * Compose only — the iOS tracks place a cell directly in the table.
      */
     private fun withRowForDirectCells(table: IRComponent, children: List<IRComponent>): IRComponent {
         val spacing = TableSeparatedTracks.usedSpacing(table.properties.map { it.type to it.data }, table._tag)
-        if (spacing == null || spacing == TableSeparatedTracks.Spacing.ZERO) return table
         val flow = children.filterNot(::isOutOfFlow)
+        if ((spacing == null || spacing == TableSeparatedTracks.Spacing.ZERO) && flow.none(::isTextCell)) return table
         // The HTML tag counts here: the parser does leave a <td> directly in a <table> on this wire.
         if (flow.isEmpty() ||
             flow.any { TableBoxTree.roleOf(it, useUaTagDefaults = true) != TableBoxTree.Role.CELL }) return table
         return table.copy(children =
             listOf(anonymous(table, "#row", "TABLE_ROW", flow)) + children.filter(::isOutOfFlow))
     }
+
+    /** A cell by `display` with a text and no boxes. */
+    private fun isTextCell(c: IRComponent) =
+        TableBoxTree.roleOf(c) == TableBoxTree.Role.CELL && !c._text.isNullOrBlank() && c.children.isNullOrEmpty()
 
     /** [component] with its loose table parts wrapped, or the same instance. */
     fun resolve(component: IRComponent): IRComponent {

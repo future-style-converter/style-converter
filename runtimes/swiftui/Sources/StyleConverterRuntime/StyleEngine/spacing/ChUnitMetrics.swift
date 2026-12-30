@@ -174,7 +174,7 @@ enum ChUnitMetrics {
 
     // Map the resolved family onto the font SwiftUI renders with: the
     // document @font-face when one is registered, else the generic design.
-    private static func resolvedFont(design: String, size: CGFloat,
+    static func resolvedFont(design: String, size: CGFloat,
                                      documentFaceName: String? = nil) -> CTFont? {
         #if canImport(UIKit)
         // wave-47 lane Z4 (SEAM 2): the document face FIRST — the same

@@ -9,4 +9,8 @@
 
 import CoreGraphics
 
-struct TextIndentConfig: Equatable { var px: CGFloat? = nil }
+struct TextIndentConfig: Equatable {
+    var px: CGFloat? = nil
+    /// An indent with a percentage, until the renderer knows the width of the lines (GapShares).
+    var text: String? = nil
+}

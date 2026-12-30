@@ -1,5 +1,6 @@
 // MaskSizeExtractor.ts — IR {width,height} -> CSS two-token size value.
 import { extractLength, toCssLength } from '../../core/types/LengthValue';          // length parser
+import { rawMath } from '../../core/types/RawMath';
 import { foldLast, type IRPropertyLike } from '../_shared';
 import type { MaskSizeConfig } from './MaskSizeConfig';
 import { MASK_SIZE_PROPERTY_TYPE } from './MaskSizeConfig';
@@ -21,6 +22,9 @@ function axis(raw: unknown): string | undefined {
 function parseOne(data: unknown): string | undefined {
   if (!data || typeof data !== 'object') return undefined;                          // expect {width,height}
   const o = data as Record<string, unknown>;
+  // A size with calc() in it: the converter puts the whole text of the layer on both axes.
+  const text = rawMath(o.width);
+  if (text !== undefined) return text;
   const w = axis(o.width), h = axis(o.height);
   if (!w || !h) return undefined;                                                   // both required
   // Per spec: if both are the same single-keyword (cover/contain) emit just the

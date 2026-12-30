@@ -6,6 +6,8 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.transforms.TransformFunction
 import app.irmodels.properties.transforms.TransformProperty
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
 import app.parsing.css.properties.primitiveParsers.NumberParser
 import app.parsing.css.properties.primitiveParsers.AngleParser
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
@@ -38,7 +40,7 @@ import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 object TransformPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
         if (lower == "none") {
             return TransformProperty(emptyList())
         }
@@ -54,21 +56,9 @@ object TransformPropertyParser : PropertyParser {
         return TransformProperty(functions)
     }
 
-    private fun containsExpression(value: String): Boolean {
-        val lower = value.lowercase()
-        return lower.contains("calc(") || lower.contains("var(") ||
-               lower.contains("clamp(") || lower.contains("min(") ||
-               lower.contains("max(") || lower.contains("env(") ||
-               // CSS math functions (Level 4)
-               lower.contains("sin(") || lower.contains("cos(") ||
-               lower.contains("tan(") || lower.contains("asin(") ||
-               lower.contains("acos(") || lower.contains("atan(") ||
-               lower.contains("atan2(") || lower.contains("pow(") ||
-               lower.contains("sqrt(") || lower.contains("hypot(") ||
-               lower.contains("log(") || lower.contains("exp(") ||
-               // Infinity is a valid CSS value
-               lower.contains("infinity")
-    }
+    /** Any math function or var(); `infinity` is a value of css-values-4 §10.7 that no typed function holds. */
+    private fun containsExpression(value: String): Boolean =
+        ExpressionDetector.containsExpression(value) || value.contains("infinity", ignoreCase = true)
 
     private fun parseTransformFunctions(value: String): List<TransformFunction> {
         val functions = mutableListOf<TransformFunction>()
@@ -114,7 +104,7 @@ object TransformPropertyParser : PropertyParser {
         val closeParen = funcStr.lastIndexOf(')')
         if (closeParen == -1) return null
         val argsStr = funcStr.substring(openParen + 1, closeParen)
-        val args = argsStr.split(',').map { it.trim() }
+        val args = argsStr.splitAtCommas()
         return when (funcName) {
             "translate" -> parseTranslate(args)
             "translatex" -> parseTranslateX(args)

@@ -2,6 +2,7 @@ package app.parsing.css.properties.longhands.layout.grid
 
 // Shared <grid-line> reader. Same package as every caller, so no import.
 import app.irmodels.properties.layout.grid.GridLine
+import app.parsing.css.properties.primitiveParsers.NumericCalcEvaluator
 
 /**
  * The css-grid-2 `<grid-line>` grammar:
@@ -38,17 +39,21 @@ internal object GridLineParsing {
         }
         if (trimmed.startsWith("span ")) {
             val spanValue = trimmed.substring(5).trim()
-            val spanCount = spanValue.toIntOrNull()
+            val spanCount = integer(spanValue)
             return if (spanCount != null) {
                 GridLine.Span(spanCount)
             } else {
                 GridLine.SpanName(spanValue)
             }
         }
-        val lineNumber = trimmed.toIntOrNull()
+        val lineNumber = integer(trimmed)
         if (lineNumber != null) {
             return GridLine.LineNumber(lineNumber)
         }
         return GridLine.LineName(trimmed)
     }
+
+    /** A whole number, or `calc(1 + 1)`, which is one and no line name (css-values-4 §10.11); as z-index reads it. */
+    private fun integer(text: String): Int? =
+        text.toIntOrNull() ?: NumericCalcEvaluator.evaluate(text)?.let(NumericCalcEvaluator::toIntegerValue)
 }

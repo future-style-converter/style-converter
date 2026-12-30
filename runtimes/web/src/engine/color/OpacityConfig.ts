@@ -4,7 +4,7 @@
 
 // Simple holder — optional alpha so "not set" is distinguishable from 0.
 export interface OpacityConfig {
-  alpha?: number;                                                     // 0..1 after clamping; absent if unset
+  alpha?: number | string;                                                     // 0..1 after clamping; absent if unset; text for calc()
 }
 
 // IR property type handled here.

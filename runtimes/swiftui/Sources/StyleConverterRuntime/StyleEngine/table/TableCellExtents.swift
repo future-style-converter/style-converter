@@ -112,7 +112,7 @@ struct TableCellExtents {
         // The borders of a resolved table belong to its cells.
         let own = grid.resolved ? 0 : band
         let around = own + gap * Double(grid.cols + 1)
-        let inner = keyword(box.properties, "BoxSizing") == "CONTENT_BOX" ? own : 0
+        let inner = TableBorderBox.holdsEdges(box.properties, tag: box.meta?.sourceTag) ? 0 : own
         let declared = grid.tableWidth.map { $0 + inner } ?? 0
         let least = max(declared, columns.reduce(around) { $0 + $1.least })
         let line = max(declared, columns.reduce(around) { $0 + max($1.least, $1.line) })

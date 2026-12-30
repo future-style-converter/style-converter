@@ -81,6 +81,9 @@ struct ClipApplier: ViewModifier {
                 let eo = (cfg.pathFillRule ?? cfg.rule) == .evenodd
                 v = AnyView(v.clipShape(SvgPathClip(data: d, ref: ref),
                                         style: FillStyle(eoFill: eo)))
+            case .shares(let wire):
+                v = AnyView(v.clipShape(ClipSharesShape(wire: wire, ref: ref),
+                                        style: FillStyle(eoFill: cfg.rule == .evenodd)))
             case .rect(let t, let r, let b, let l, let cr, let corners):
                 v = AnyView(v.clipShape(RectClip(top: t, right: r, bottom: b,
                                                    left: l, cornerRadius: cr,

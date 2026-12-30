@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.core.variables.SideShare
 import com.styleconverter.runtime.spacing.CollapsedMargin
 import com.styleconverter.runtime.spacing.MarginApplier
 import com.styleconverter.runtime.spacing.MarginConfig
@@ -246,9 +247,9 @@ object ClipReferenceBox {
      * smallest `side / (sum of the two adjacent radii)` ratio below 1.
      */
     internal fun borderRadii(cfg: BorderRadiusConfig, box: Rect, density: Density): Array<CornerRadius> {
-        fun axis(dp: Dp, fraction: Float?, extent: Float): Float =
-            fraction?.let { extent * it } ?: with(density) { dp.toPx() }
-        fun corner(pair: Pair<Dp, Dp>, fr: Pair<Float?, Float?>) =
+        fun axis(dp: Dp, share: SideShare?, extent: Float): Float =
+            share?.size(extent, density.density) ?: with(density) { dp.toPx() }
+        fun corner(pair: Pair<Dp, Dp>, fr: Pair<SideShare?, SideShare?>) =
             CornerRadius(axis(pair.first, fr.first, box.width), axis(pair.second, fr.second, box.height))
         val tl = corner(cfg.topStart, cfg.topStartFraction)
         val tr = corner(cfg.topEnd, cfg.topEndFraction)

@@ -107,6 +107,8 @@ struct TypographyAggregate: Equatable {
     /// `text-indent` in points — applied as `.padding(.leading, …)` on the
     /// first line by the text renderer. Stored here for the future.
     var textIndentPx: CGFloat? = nil
+    /// An indent with a percentage (GapShares).
+    var textIndentText: String? = nil
     /// `tab-size` integer (character count). SwiftUI has no direct API.
     var tabSize: Int? = nil
 

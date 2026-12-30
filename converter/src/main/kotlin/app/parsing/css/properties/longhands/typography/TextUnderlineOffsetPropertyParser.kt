@@ -4,6 +4,7 @@ import app.irmodels.IRProperty
 import app.irmodels.properties.typography.TextUnderlineOffsetProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 /**
@@ -13,7 +14,7 @@ import app.parsing.css.properties.primitiveParsers.PercentageParser
  */
 object TextUnderlineOffsetPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         val offset = when (trimmed) {
             "auto" -> TextUnderlineOffsetProperty.Offset.Auto()
@@ -24,7 +25,7 @@ object TextUnderlineOffsetPropertyParser : PropertyParser {
                     TextUnderlineOffsetProperty.Offset.PercentageValue(percentage)
                 } else {
                     // Try parsing as length
-                    val length = LengthParser.parse(trimmed)
+                    val length = LengthParser.parse(trimmed, percentInMath = true)
                     if (length != null) {
                         TextUnderlineOffsetProperty.Offset.LengthValue(length)
                     } else {

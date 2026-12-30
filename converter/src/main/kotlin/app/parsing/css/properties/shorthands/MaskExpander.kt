@@ -74,7 +74,7 @@ object MaskExpander : ShorthandExpander {
                 }
                 // Position keywords
                 part in setOf("top", "bottom", "left", "right", "center") ||
-                    part.endsWith("%") || part.matches(Regex("\\d+(\\.\\d+)?(px|em|rem|%)")) -> {
+                    part.endsWith("%") || part.matches(Regex("\\d+(\\.\\d+)?(px|em|rem|%)")) || isLengthOrMath(part) -> {
                     val existing = result["mask-position"]
                     result["mask-position"] = if (existing != null) "$existing $part" else part
                 }

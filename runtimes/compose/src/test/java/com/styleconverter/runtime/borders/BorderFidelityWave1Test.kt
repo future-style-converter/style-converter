@@ -109,8 +109,8 @@ class BorderFidelityWave1Test {
         ))
         assertTrue(cfg.hasRadius)
         assertTrue(cfg.hasFraction)
-        assertEquals(0.5f, cfg.topStartFraction.first!!, 0.001f)
-        assertEquals(0.5f, cfg.topStartFraction.second!!, 0.001f)
+        assertEquals(0.5f, cfg.topStartFraction.first!!.fraction, 0.001f)
+        assertEquals(0.5f, cfg.topStartFraction.second!!.fraction, 0.001f)
     }
 
     @Test
@@ -122,7 +122,7 @@ class BorderFidelityWave1Test {
         ))
         assertEquals(40.dp, cfg.bottomStart.first)
         assertNull(cfg.bottomStartFraction.first)
-        assertEquals(0.5f, cfg.bottomStartFraction.second!!, 0.001f)
+        assertEquals(0.5f, cfg.bottomStartFraction.second!!.fraction, 0.001f)
     }
 
     @Test

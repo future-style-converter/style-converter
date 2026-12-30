@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.core.variables.SideShare
 
 /** The bands around the content, in CSS px: left, top, right, bottom. */
 internal data class ReplacedCorners(val radius: BorderRadiusConfig, val bands: List<Float>) : Shape {
@@ -25,8 +26,8 @@ internal data class ReplacedCorners(val radius: BorderRadiusConfig, val bands: L
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val (l, t, r, b) = bands.map { it * density.density }
         val box = Size(size.width + l + r, size.height + t + b)
-        fun px(dp: Pair<Dp, Dp>, share: Pair<Float?, Float?>) = with(density) {
-            CornerRadius(share.first?.times(box.width) ?: dp.first.toPx(), share.second?.times(box.height) ?: dp.second.toPx())
+        fun px(dp: Pair<Dp, Dp>, share: Pair<SideShare?, SideShare?>) = with(density) {
+            CornerRadius(share.first?.size(box.width, this.density) ?: dp.first.toPx(), share.second?.size(box.height, this.density) ?: dp.second.toPx())
         }
         val start = listOf(px(radius.topStart, radius.topStartFraction), px(radius.topEnd, radius.topEndFraction),
             px(radius.bottomEnd, radius.bottomEndFraction), px(radius.bottomStart, radius.bottomStartFraction))

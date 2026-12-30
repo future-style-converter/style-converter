@@ -45,7 +45,7 @@ enum TableSharedColumns {
 
     /// A height other than px on `height` itself: nothing here resolves it.
     private static func isUnknownHeight(_ p: IRProperty) -> Bool {
-        heights.contains(p.type) && !(p.type == "Height" && ValueExtractors.extractPx(p.data) != nil)
+        heights.contains(p.type) && !(["Height", "MinHeight"].contains(p.type) && ValueExtractors.extractPx(p.data) != nil)
     }
 
     private static let heights: Set<String> = ["Height", "BlockSize", "MinHeight", "MaxHeight"]

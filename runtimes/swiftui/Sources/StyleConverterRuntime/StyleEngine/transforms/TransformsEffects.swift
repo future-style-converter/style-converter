@@ -87,12 +87,17 @@ struct TranslateEffect: GeometryEffect {
     /// Fractional components: CSS `50%` → 0.5 of the own-box axis size.
     var xFrac: CGFloat
     var yFrac: CGFloat
+    /// The axes of a `shift` in place of the four above.
+    var texts: TranslatePercent.Texts? = nil
 
     // Called by SwiftUI with the final laid-out size of the content —
     // exactly the CSS reference box for the percentage resolution.
     func effectValue(size: CGSize) -> ProjectionTransform {
+        if let moved = texts?.moved(in: size) {
+            return ProjectionTransform(CGAffineTransform(translationX: moved.width, y: moved.height))
+        }
         // Mix absolute pts with own-size-relative pts per component.
-        ProjectionTransform(CGAffineTransform(
+        return ProjectionTransform(CGAffineTransform(
             translationX: x + size.width * xFrac,
             y: y + size.height * yFrac))
     }

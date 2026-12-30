@@ -7,11 +7,13 @@ import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 object FlexBasisPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle keywords
         return when (lower) {
@@ -27,6 +29,7 @@ object FlexBasisPropertyParser : PropertyParser {
                 }
                 // Check for expressions (calc, var, etc.)
                 if (ExpressionDetector.containsExpression(lower)) {
+                    if (!MathFunctionType.fitsLength(trimmed)) return null
                     return FlexBasisProperty.fromExpression(trimmed)
                 }
                 // Check for percentage
@@ -35,7 +38,7 @@ object FlexBasisPropertyParser : PropertyParser {
                     return FlexBasisProperty.fromPercentage(IRPercentage(percentValue))
                 }
                 // Parse as length
-                val length = LengthParser.parse(lower) ?: return null
+                val length = LengthParser.parse(lower, percentInMath = true) ?: return null
                 FlexBasisProperty.fromLength(length)
             }
         }

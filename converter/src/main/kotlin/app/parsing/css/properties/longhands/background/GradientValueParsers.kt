@@ -13,6 +13,7 @@ import app.irmodels.IRPercentage
 import app.irmodels.properties.background.BackgroundImageProperty
 import app.parsing.css.properties.primitiveParsers.ColorParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 
@@ -50,7 +51,7 @@ internal object GradientValueParsers {
         // `repeating-linear-gradient(…, white 30px)` lost the 30px REPEAT
         // PERIOD and painted one full-size ramp (WPT css-images
         // gradient-border-box / gradient-content-box, web 0.6458 / 0.6504).
-        LengthParser.parse(tok)?.let { return StopPos(null, it) }
+        LengthParser.parse(tok, percentInMath = true)?.let { return StopPos(null, it) }
         return null
     }
 
@@ -100,7 +101,7 @@ internal object GradientValueParsers {
     // The old version resolved ONLY keywords/percentages, so `at 100px
     // 50px` silently dropped the whole clause (A-RC8) — a lossy:false loss.
     internal fun parsePosition(value: String): BackgroundImageProperty.Position? {
-        val tokens = value.split(Regex("\\s+")).filter { it.isNotBlank() }
+        val tokens = value.splitAtBlanks().filter { it.isNotBlank() }
         if (tokens.isEmpty()) return null
         // One axis token → length-or-percentage (pct/bare-0/length — the
         // keyword forms are handled by the axis logic below because side
@@ -112,7 +113,7 @@ internal object GradientValueParsers {
             if (tok == "0") return IRLengthPercentage.Percentage(IRPercentage(0.0))
             // <length> — LengthParser normalizes absolute units to px and
             // carries relative units typed with pixels=null.
-            LengthParser.parse(tok)?.let { return IRLengthPercentage.Length(it) }
+            LengthParser.parse(tok, percentInMath = true)?.let { return IRLengthPercentage.Length(it) }
             return null
         }
         // Percentage helper for keyword equivalents (§5.4 mapping).

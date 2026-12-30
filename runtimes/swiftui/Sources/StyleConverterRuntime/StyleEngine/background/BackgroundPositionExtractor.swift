@@ -144,7 +144,7 @@ enum BackgroundPositionExtractor {
         case "center": return .keyword("CENTER")
         // Absolute length: converter pre-resolves to px ({"px": N}).
         case "length":
-            guard let px = o["px"]?.doubleValue else { return nil }
+            guard let px = o["px"]?.doubleValue else { return PositionText.of(o).map { .text($0) } }
             return .px(px)
         // Percentage 0..100 — applier divides by 100 for UnitPoint math.
         case "percentage":
@@ -169,13 +169,15 @@ enum BackgroundPositionExtractor {
             let raw = o["value"]?.stringValue ?? ""
             return .keyword(raw.uppercased())
         case "length":
-            guard let px = o["px"]?.doubleValue else { return nil }
+            guard let px = o["px"]?.doubleValue else { return PositionText.of(o).map { .text($0) } }
             return .px(px)
         case "percentage":
             guard let pct = o["percentage"]?.doubleValue else { return nil }
             return .percent(pct)
         case "edge-offset":
             return parseEdgeOffset(o)
+        case "raw":
+            return PositionText.of(o).map { .text($0) }
         default:
             return nil
         }
@@ -185,7 +187,7 @@ enum BackgroundPositionExtractor {
     // {type:"edge-offset", edge:"RIGHT"|"BOTTOM", offset:{px:N}}.
     // An offset without px (em) is not resolved here: nil, as for a length.
     private static func parseEdgeOffset(_ o: [String: IRValue]) -> BackgroundAxisPosition? {
-        guard let px = o["offset"]?["px"]?.doubleValue else { return nil }
+        guard let px = o["offset"]?["px"]?.doubleValue else { return PositionText.of(o).map { .text($0) } }
         let edge = o["edge"]?.stringValue ?? ""
         return edge == "RIGHT" || edge == "BOTTOM" ? .farEdge(px) : .px(px)
     }

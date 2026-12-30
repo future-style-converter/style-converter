@@ -9,7 +9,7 @@
 // under the 200-line ceiling from CLAUDE.md → *Per-property contract*.
 
 import type { CSSProperties } from 'react';                               // typed keys of React style object
-import { extractLength, toCssLength, type LengthValue } from '../../core/types/LengthValue';// width values
+import { cssWideKeyword, extractLength, toCssLength, type LengthValue } from '../../core/types/LengthValue';// width values
 import { cssWideColor, extractColor, type ColorValue } from '../../core/types/ColorValue';// color values
 import { colorToCss } from '../../color/DynamicColorCss';                 // dynamic-color reconstruction
 import { extractKeyword } from '../../core/types/KeywordValue';            // style keyword parse
@@ -21,7 +21,13 @@ import { extractKeyword } from '../../core/types/KeywordValue';            // st
 // applier never emits a value CSS would reject.  Mirrors the flavors in
 // src/main/kotlin/app/parsing/css/properties/longhands/borders/sides/BorderTopWidthPropertyParser.kt.
 export function extractBorderSideWidth(data: unknown): LengthValue | undefined {
-  const v = extractLength(data);                                          // reuse shared length parser
+  const o = data as { px?: unknown; original?: { original?: { v?: unknown } } } | null;
+  // `1lh`, `2vw`: the converter has no size for these units and writes px 0 beside the author's length; that length
+  // is the value, the 0 only a stand-in (em and rem come with their real px).
+  const standIn = o?.px === 0 && typeof o.original?.original?.v === 'number';
+  // `border-width: inherit` comes as the keyword with the 3px of `medium` beside it.
+  const wide = cssWideKeyword(o?.original);
+  const v = extractLength(wide ?? (standIn ? o.original : data));         // reuse shared length parser
   if (v.kind === 'unknown') return undefined;                             // no value recognised
   // Auto isn't valid for border widths per spec — drop to keep output clean.
   if (v.kind === 'auto') return undefined;                                // CSS rejects `auto` for width

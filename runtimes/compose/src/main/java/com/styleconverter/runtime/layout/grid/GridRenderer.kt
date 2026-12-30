@@ -240,8 +240,12 @@ object GridRenderer {
             val asked = claims.map { resolvePlacementSpec(it.grid, count, explicitRowCount, areaMap) }
             if (downwards) GridColumnFlow.place(asked, explicitRowCount, dense) else placeItems(asked, columnsFor(asked, count), dense)
         }
+        // Wave 61: the percentages of an item count from its area (GridCellBlock).
+        val around = com.styleconverter.runtime.core.variables.LocalContainingBlock.current
+        val blocks = GridCellBlock.blocks(component, around, placements, horizontalSpacing.value, verticalSpacing.value,
+            onPage = com.styleconverter.runtime.core.renderer.LocalWptComposedMode.current)
         val pageItems: @Composable () -> Unit = {
-            GridPageCells.Items(flowChildren, claims, justifyItems, displayConfig.alignItems)
+            GridPageCells.Items(flowChildren, claims, justifyItems, displayConfig.alignItems, blocks)
         }
         val placedCellContent: @Composable () -> Unit = {
             placements.forEach { cell ->
@@ -302,7 +306,8 @@ object GridRenderer {
                     // self-alignment wrapper inside RenderComponent so
                     // grid items don't double-align (css-align-3 §6).
                     androidx.compose.runtime.CompositionLocalProvider(
-                        ComponentRenderer.LocalSelfAlignmentHandled provides true
+                        ComponentRenderer.LocalSelfAlignmentHandled provides true,
+                        com.styleconverter.runtime.core.variables.LocalContainingBlock provides (blocks[cell.childIndex] ?: around)
                     ) {
                         ComponentRenderer.RenderComponent(
                             child,

@@ -162,6 +162,9 @@ object ShorthandRegistry {
         "border-inline-end" to BorderInlineEndExpander
     )
 
+    /** Every shorthand this registry expands. */
+    fun registeredPropertyNames(): Set<String> = expanders.keys
+
     /**
      * Check if a property name is a shorthand.
      */

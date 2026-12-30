@@ -1,5 +1,6 @@
 // ScaleExtractor.ts — IR -> ScaleConfig.
 import { foldLast, type IRPropertyLike } from '../effects/_shared';
+import { mathExpression } from '../core/types/RawMath';
 import type { ScaleConfig } from './ScaleConfig';
 import { SCALE_PROPERTY_TYPE } from './ScaleConfig';
 
@@ -12,7 +13,7 @@ function parseOne(data: unknown): string | undefined {
   if (o.type === 'uniform') return typeof o.value === 'number' ? String(o.value) : undefined;
   if (o.type === '2d')      return `${o.x ?? 1} ${o.y ?? 1}`;                      // 2D 2-factor form
   if (o.type === '3d')      return `${o.x ?? 1} ${o.y ?? 1} ${o.z ?? 1}`;          // 3D 3-factor form
-  return undefined;                                                                 // other shapes drop
+  return mathExpression(data);                                                     // `calc(1 + 0.5) 2` as written; other shapes drop
 }
 
 export function extractScale(properties: IRPropertyLike[]): ScaleConfig {

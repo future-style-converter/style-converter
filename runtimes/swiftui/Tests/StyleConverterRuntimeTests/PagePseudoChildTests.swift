@@ -55,4 +55,17 @@ final class PagePseudoChildTests: XCTestCase {
         XCTAssertTrue(AbsposUsedBox.needsHeight([bar]))
         XCTAssertFalse(AbsposUsedBox.needsWidth([bar]))
     }
+
+    /// Wave 61: `inset-block-start: calc(100% - 28px)` counts from the used height too, `calc(28px)` does not.
+    func testAShareInMathNeedsTheUsedHeight() {
+        func placed(_ type: String, _ expr: String) -> IRComponent {
+            IRComponent(id: "b", name: "b", properties: [IRProperty(type: type, data: .object(["expr": .string(expr)]))],
+                        selectors: nil, media: nil, children: nil, slot: nil, text: nil, pseudos: nil, meta: nil)
+        }
+        for side in ["Top", "Bottom", "InsetBlockStart", "InsetBlockEnd"] {
+            XCTAssertTrue(AbsposUsedBox.needsHeight([placed(side, "calc(100% - 28px)")]), side)
+            XCTAssertFalse(AbsposUsedBox.needsWidth([placed(side, "calc(100% - 28px)")]), side)
+            XCTAssertFalse(AbsposUsedBox.needsHeight([placed(side, "calc(28px)")]), side)
+        }
+    }
 }

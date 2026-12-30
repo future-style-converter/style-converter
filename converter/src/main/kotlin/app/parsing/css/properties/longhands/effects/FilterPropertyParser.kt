@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.effects
 
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.irmodels.properties.color.FilterProperty
 import app.irmodels.properties.color.FilterFunction
 import app.parsing.css.properties.longhands.PropertyParser
@@ -29,7 +30,7 @@ object FilterPropertyParser : PropertyParser {
 
     override fun parse(value: String): FilterProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle "none" keyword
         if (lower == "none") {

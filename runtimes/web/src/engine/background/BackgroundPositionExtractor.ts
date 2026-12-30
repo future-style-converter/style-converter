@@ -11,6 +11,8 @@
 // longhand's { type:'keyword', value:'…' } shape — see converter
 // irmodels/properties/background/BackgroundPositionProperty.kt).
 
+import { extractLength, isWholeVarExpression, toCssLength } from '../core/types/LengthValue';
+import { rawMath, splitAtBlanks } from '../core/types/RawMath';
 import type {
   BackgroundPositionConfig,
   BackgroundPositionPropertyType,
@@ -37,13 +39,34 @@ export function isBackgroundPositionProperty(
       || type === BACKGROUND_POSITION_INLINE;
 }
 
+// A length in any unit, or a math function; null for everything else.
+function lengthCss(data: unknown): string | null {
+  const v = extractLength(data);
+  return v.kind === 'exact' || v.kind === 'relative' || v.kind === 'calc' ? toCssLength(v) : null;
+}
+
 // `right 10px`: {type:'edge-offset', edge:'RIGHT'|'BOTTOM', offset:{px}} — an offset inwards from the far edge, the
 // same shape in both wires. Written as calc(), which every property that takes one axis alone accepts too.
 function parseEdgeOffset(obj: Record<string, unknown>): string | null {
-  const px = (obj.offset as { px?: unknown } | null | undefined)?.px;
-  if (typeof px !== 'number') return null;                            // em and the like: not resolved here
+  const offset = lengthCss(obj.offset);                               // `1em` and `calc(…)` as well as px
+  if (offset === null) return null;
   const far = obj.edge === 'RIGHT' || obj.edge === 'BOTTOM';
-  return far ? `calc(100% - ${px}px)` : `${px}px`;
+  return far ? `calc(100% - ${offset})` : offset;
+}
+
+// A whole position with a math function or var() in it, as the author wrote it: one, two or four parts.
+function applyRaw(text: string, cfg: BackgroundPositionConfig): void {
+  const p = splitAtBlanks(text);
+  const vertical = (s: string) => /^(?:top|bottom)$/i.test(s);
+  // `var(--pos)` alone may hold both axes, which this config cannot say.
+  if (p.length === 1 && isWholeVarExpression(p[0])) console.warn(`[background-position] no reading for '${text}'`);
+  else if (p.length === 1) { cfg.x = p[0]; cfg.y = 'center'; }
+  else if (p.length === 2) [cfg.x, cfg.y] = vertical(p[0]) ? [p[1], p[0]] : p;
+  // `right calc(1em + 2px) top 3px`: an edge and its offset together are one axis.
+  else if (p.length === 4) {
+    const [a, b] = [`${p[0]} ${p[1]}`, `${p[2]} ${p[3]}`];
+    [cfg.x, cfg.y] = vertical(p[0]) ? [b, a] : [a, b];
+  } else console.warn(`[background-position] no reading for '${text}'`);
 }
 
 // Convert one shorthand-wire EdgeValue into a per-axis CSS token, or null on
@@ -58,8 +81,8 @@ function parseEdge(edge: unknown): string | null {
     case 'top': case 'bottom':                                        // …vertical edge keywords…
     case 'center':                                                    // …and the shared centre keyword
       return obj.type;                                                // tag doubles as the CSS token
-    case 'length':                                                    // IRLength — absolute px payload
-      return typeof obj.px === 'number' ? `${obj.px}px` : null;       // e.g. {type:'length',px:10} → '10px'
+    case 'length':                                                    // IRLength, any unit or a math function
+      return lengthCss(obj);                                          // e.g. {type:'length',px:10} → '10px'
     case 'percentage':                                                // IRPercentage payload
       return typeof obj.percentage === 'number' ? `${obj.percentage}%` : null; // e.g. 25 → '25%'
     case 'edge-offset':                                               // `right 10px`
@@ -108,13 +131,20 @@ function applyEntry(entry: unknown, cfg: BackgroundPositionConfig): void {
       else { cfg.x = kw; cfg.y = 'center'; }
       break;
     }
-    default:
-      // 'raw' (unresolvable var()/calc() text) and future variants have no
-      // per-axis decomposition — drop and keep the comparison honest rather
-      // than emit a possibly-wrong axis. TODO: thread raw through untouched
-      // once the config grows a whole-declaration field.
-      break;
+    default: {
+      const text = rawMath(first);                                    // math or var(): the browser resolves it
+      if (text !== undefined) applyRaw(text, cfg);
+      break;                                                          // any other raw text has no reading
+    }
   }
+}
+
+// One axis as the author wrote it. `bottom calc(1em)` beside a plain value of the other axis would be a position of
+// three parts, which is no position (css-backgrounds-3 §2.6): the edge goes into calc(), as for a typed offset.
+function rawAxis(text: string | undefined): string | undefined {
+  const [edge, offset, more] = splitAtBlanks(text ?? '');
+  if (offset === undefined || more !== undefined || !/^(?:left|right|top|bottom)$/i.test(edge)) return text;
+  return /^(?:right|bottom)$/i.test(edge) ? `calc(100% - ${offset})` : offset;
 }
 
 // Parse a single axis payload into a CSS token, or null on unknown shapes.
@@ -134,11 +164,7 @@ function parseAxis(data: unknown): string | null {
     return `${obj.value}%`;                                           // alternate 'value' key
   }
   if (obj.type === 'edge-offset') return parseEdgeOffset(obj);        // `right 10px`
-  if (obj.type === 'length' && typeof obj.px === 'number') {
-    return `${obj.px}px`;                                             // canonical length
-  }
-  if (typeof obj.px === 'number') return `${obj.px}px`;               // bare {px:N}
-  return null;                                                        // unknown shape
+  return lengthCss(obj) ?? rawAxis(rawMath(obj)) ?? null;             // {px}, {original:{v,u}}, {expr}, raw math
 }
 
 // Entry point — last X/Y write wins (CSS cascade).

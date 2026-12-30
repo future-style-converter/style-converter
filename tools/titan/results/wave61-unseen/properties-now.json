@@ -1,0 +1,5988 @@
+[
+ {
+  "id": "boxes-000",
+  "property": "block-size",
+  "category": "sizing",
+  "decl": "block-size: 90px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-001",
+  "property": "inline-size",
+  "category": "sizing",
+  "decl": "inline-size: 80px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-002",
+  "property": "box-sizing",
+  "category": "sizing",
+  "decl": "box-sizing: border-box",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-003",
+  "property": "max-block-size",
+  "category": "sizing",
+  "decl": "max-block-size: 40px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-004",
+  "property": "max-inline-size",
+  "category": "sizing",
+  "decl": "max-inline-size: 80px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-005",
+  "property": "min-block-size",
+  "category": "sizing",
+  "decl": "min-block-size: 90px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-006",
+  "property": "min-inline-size",
+  "category": "sizing",
+  "decl": "min-inline-size: 130px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": "",
+  "wave60": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
+ },
+ {
+  "id": "boxes-007",
+  "property": "aspect-ratio",
+  "category": "spacing",
+  "decl": "aspect-ratio: 16 / 9",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-008",
+  "property": "width",
+  "category": "spacing",
+  "decl": "width: 70px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-009",
+  "property": "height",
+  "category": "spacing",
+  "decl": "height: 80px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-010",
+  "property": "max-width",
+  "category": "spacing",
+  "decl": "max-width: 90px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-011",
+  "property": "max-height",
+  "category": "spacing",
+  "decl": "max-height: 50px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-012",
+  "property": "min-width",
+  "category": "spacing",
+  "decl": "min-width: 120px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-013",
+  "property": "min-height",
+  "category": "spacing",
+  "decl": "min-height: 80px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-014",
+  "property": "margin-top",
+  "category": "spacing",
+  "decl": "margin-top: 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-015",
+  "property": "margin-bottom",
+  "category": "spacing",
+  "decl": "margin-bottom: 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-016",
+  "property": "margin-left",
+  "category": "spacing",
+  "decl": "margin-left: 30px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-017",
+  "property": "margin-right",
+  "category": "spacing",
+  "decl": "margin-right: 40px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-018",
+  "property": "margin-block-start",
+  "category": "spacing",
+  "decl": "margin-block-start: 18px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-019",
+  "property": "margin-block-end",
+  "category": "spacing",
+  "decl": "margin-block-end: 18px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-020",
+  "property": "margin-inline-start",
+  "category": "spacing",
+  "decl": "margin-inline-start: 34px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-021",
+  "property": "margin-inline-end",
+  "category": "spacing",
+  "decl": "margin-inline-end: 44px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-022",
+  "property": "margin",
+  "category": "spacing",
+  "decl": "margin: 12px 24px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-023",
+  "property": "padding-top",
+  "category": "spacing",
+  "decl": "padding-top: 30px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-024",
+  "property": "padding-bottom",
+  "category": "spacing",
+  "decl": "padding-bottom: 30px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-025",
+  "property": "padding-left",
+  "category": "spacing",
+  "decl": "padding-left: 40px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-026",
+  "property": "padding-right",
+  "category": "spacing",
+  "decl": "padding-right: 40px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-027",
+  "property": "padding-block-start",
+  "category": "spacing",
+  "decl": "padding-block-start: 26px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-028",
+  "property": "padding-block-end",
+  "category": "spacing",
+  "decl": "padding-block-end: 26px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-029",
+  "property": "padding-inline-start",
+  "category": "spacing",
+  "decl": "padding-inline-start: 36px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-030",
+  "property": "padding-inline-end",
+  "category": "spacing",
+  "decl": "padding-inline-end: 36px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-031",
+  "property": "padding",
+  "category": "spacing",
+  "decl": "padding: 14px 26px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-032",
+  "property": "gap",
+  "category": "spacing",
+  "decl": "gap: 12px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-033",
+  "property": "row-gap",
+  "category": "spacing",
+  "decl": "row-gap: 14px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-034",
+  "property": "margin-trim",
+  "category": "spacing",
+  "decl": null
+ },
+ {
+  "id": "boxes-035",
+  "property": "float",
+  "category": "layout",
+  "decl": "float: left",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-036",
+  "property": "float",
+  "category": "layout",
+  "decl": "float: right",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-037",
+  "property": "clear",
+  "category": "layout",
+  "decl": "clear: both",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-038",
+  "property": "overlay",
+  "category": "layout",
+  "decl": null
+ },
+ {
+  "id": "boxes-039",
+  "property": "reading-flow",
+  "category": "layout",
+  "decl": null
+ },
+ {
+  "id": "boxes-040",
+  "property": "display",
+  "category": "layout/flexbox",
+  "decl": "display: flex",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-041",
+  "property": "display",
+  "category": "layout/flexbox",
+  "decl": "display: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-042",
+  "property": "display",
+  "category": "layout/flexbox",
+  "decl": "display: inline-block",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-043",
+  "property": "flex-direction",
+  "category": "layout/flexbox",
+  "decl": "flex-direction: column",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-044",
+  "property": "flex-direction",
+  "category": "layout/flexbox",
+  "decl": "flex-direction: row-reverse",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-045",
+  "property": "flex-wrap",
+  "category": "layout/flexbox",
+  "decl": "flex-wrap: wrap",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-046",
+  "property": "flex-wrap",
+  "category": "layout/flexbox",
+  "decl": "flex-wrap: wrap-reverse",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-047",
+  "property": "flex-flow",
+  "category": "layout/flexbox",
+  "decl": "flex-flow: column wrap",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-048",
+  "property": "justify-content",
+  "category": "layout/flexbox",
+  "decl": "justify-content: center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-049",
+  "property": "justify-content",
+  "category": "layout/flexbox",
+  "decl": "justify-content: space-between",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-050",
+  "property": "justify-content",
+  "category": "layout/flexbox",
+  "decl": "justify-content: flex-end",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-051",
+  "property": "align-items",
+  "category": "layout/flexbox",
+  "decl": "align-items: center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-052",
+  "property": "align-items",
+  "category": "layout/flexbox",
+  "decl": "align-items: flex-end",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-053",
+  "property": "align-content",
+  "category": "layout/flexbox",
+  "decl": "align-content: space-between",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-054",
+  "property": "align-self",
+  "category": "layout/flexbox",
+  "decl": "align-self: flex-end",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-055",
+  "property": "flex-basis",
+  "category": "layout/flexbox",
+  "decl": "flex-basis: 80px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-056",
+  "property": "flex-grow",
+  "category": "layout/flexbox",
+  "decl": "flex-grow: 1",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-057",
+  "property": "flex",
+  "category": "layout/flexbox",
+  "decl": "flex: 1",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-058",
+  "property": "flex-shrink",
+  "category": "layout/flexbox",
+  "decl": "flex-shrink: 0",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-059",
+  "property": "order",
+  "category": "layout/flexbox",
+  "decl": "order: 1",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-060",
+  "property": "grid-template-columns",
+  "category": "layout/grid",
+  "decl": "grid-template-columns: 1fr 2fr 1fr",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-061",
+  "property": "grid-template-columns",
+  "category": "layout/grid",
+  "decl": "grid-template-columns: repeat(3, 40px)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-062",
+  "property": "grid-template-columns",
+  "category": "layout/grid",
+  "decl": "grid-template-columns: repeat(auto-fill, minmax(60px, 1fr))",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-063",
+  "property": "grid-template-rows",
+  "category": "layout/grid",
+  "decl": "grid-template-rows: 50px 24px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-064",
+  "property": "grid-auto-rows",
+  "category": "layout/grid",
+  "decl": "grid-auto-rows: 44px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-065",
+  "property": "grid-auto-columns",
+  "category": "layout/grid",
+  "decl": "grid-auto-columns: 26px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-066",
+  "property": "grid-auto-flow",
+  "category": "layout/grid",
+  "decl": "grid-auto-flow: column",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-067",
+  "property": "grid-column-start",
+  "category": "layout/grid",
+  "decl": "grid-column-start: 3",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-068",
+  "property": "grid-column-end",
+  "category": "layout/grid",
+  "decl": "grid-column-end: span 2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-069",
+  "property": "grid-row-start",
+  "category": "layout/grid",
+  "decl": "grid-row-start: 2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-070",
+  "property": "grid-row-end",
+  "category": "layout/grid",
+  "decl": "grid-row-end: span 2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-071",
+  "property": "grid-column",
+  "category": "layout/grid",
+  "decl": "grid-column: 2 / 4",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-072",
+  "property": "grid-row",
+  "category": "layout/grid",
+  "decl": "grid-row: 2 / 4",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-073",
+  "property": "grid-area",
+  "category": "layout/grid",
+  "decl": "grid-area: 2 / 2 / 4 / 4",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-074",
+  "property": "grid-template-areas",
+  "category": "layout/grid",
+  "decl": "grid-template-areas: \"h h\" \"n m\"",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-075",
+  "property": "grid-template",
+  "category": "layout/grid",
+  "decl": "grid-template: \"h h\" 24px \"n m\" 60px / 45px 1fr",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-076",
+  "property": "justify-items",
+  "category": "layout/grid",
+  "decl": "justify-items: center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-077",
+  "property": "place-items",
+  "category": "layout/grid",
+  "decl": "place-items: center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-078",
+  "property": "place-content",
+  "category": "layout/grid",
+  "decl": "place-content: center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-079",
+  "property": "justify-self",
+  "category": "layout/grid",
+  "decl": "justify-self: end",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-080",
+  "property": "align-tracks",
+  "category": "layout/grid",
+  "decl": null
+ },
+ {
+  "id": "boxes-081",
+  "property": "justify-tracks",
+  "category": "layout/grid",
+  "decl": null
+ },
+ {
+  "id": "boxes-082",
+  "property": "masonry-auto-flow",
+  "category": "layout/grid",
+  "decl": null
+ },
+ {
+  "id": "boxes-083",
+  "property": "grid-auto-track",
+  "category": "layout/grid",
+  "decl": null
+ },
+ {
+  "id": "boxes-084",
+  "property": "top",
+  "category": "layout/position",
+  "decl": "top: 55px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-085",
+  "property": "left",
+  "category": "layout/position",
+  "decl": "left: 70px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-086",
+  "property": "right",
+  "category": "layout/position",
+  "decl": "right: 10px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-087",
+  "property": "bottom",
+  "category": "layout/position",
+  "decl": "bottom: 8px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-088",
+  "property": "inset-block-start",
+  "category": "layout/position",
+  "decl": "inset-block-start: 55px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-089",
+  "property": "inset-block-end",
+  "category": "layout/position",
+  "decl": "inset-block-end: 8px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-090",
+  "property": "inset-inline-start",
+  "category": "layout/position",
+  "decl": "inset-inline-start: 70px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-091",
+  "property": "inset-inline-end",
+  "category": "layout/position",
+  "decl": "inset-inline-end: 10px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-092",
+  "property": "inset",
+  "category": "layout/position",
+  "decl": "inset: 24px 20px 12px 30px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-093",
+  "property": "position",
+  "category": "layout/position",
+  "decl": "position: absolute",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-094",
+  "property": "position",
+  "category": "layout/position",
+  "decl": "position: relative",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-095",
+  "property": "position",
+  "category": "layout/position",
+  "decl": "position: sticky",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "broken",
+  "android": "broken",
+  "note": "The header stays at its normal place on the phones instead of sticking."
+ },
+ {
+  "id": "boxes-096",
+  "property": "z-index",
+  "category": "layout/position",
+  "decl": "z-index: 2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-097",
+  "property": "anchor-name",
+  "category": "layout/advanced",
+  "decl": "anchor-name: --bx91n",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-098",
+  "property": "anchor-scope",
+  "category": "layout/advanced",
+  "decl": "anchor-scope: --bx92n",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-099",
+  "property": "position-anchor",
+  "category": "layout/advanced",
+  "decl": "position-anchor: --bx93b",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-100",
+  "property": "position-area",
+  "category": "layout/advanced",
+  "decl": "position-area: bottom right",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-101",
+  "property": "inset-area",
+  "category": "layout/advanced",
+  "decl": null
+ },
+ {
+  "id": "boxes-102",
+  "property": "position-fallback",
+  "category": "layout/advanced",
+  "decl": null
+ },
+ {
+  "id": "boxes-103",
+  "property": "position-try-options",
+  "category": "layout/advanced",
+  "decl": null
+ },
+ {
+  "id": "boxes-104",
+  "property": "position-try-fallbacks",
+  "category": "layout/advanced",
+  "decl": "position-try-fallbacks: flip-block",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-105",
+  "property": "position-try",
+  "category": "layout/advanced",
+  "decl": "position-try: flip-block",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-106",
+  "property": "position-try-order",
+  "category": "layout/advanced",
+  "decl": "position-try-order: most-height",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-107",
+  "property": "position-visibility",
+  "category": "layout/advanced",
+  "decl": "position-visibility: no-overflow",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-108",
+  "property": "offset-path",
+  "category": "layout/advanced",
+  "decl": "offset-path: path('M 30 90 L 120 30')",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-109",
+  "property": "offset-distance",
+  "category": "layout/advanced",
+  "decl": "offset-distance: 70%",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-110",
+  "property": "offset-rotate",
+  "category": "layout/advanced",
+  "decl": "offset-rotate: 0deg",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-111",
+  "property": "offset-anchor",
+  "category": "layout/advanced",
+  "decl": "offset-anchor: left top",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-112",
+  "property": "offset-position",
+  "category": "layout/advanced",
+  "decl": "offset-position: 20px 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-113",
+  "property": "offset",
+  "category": "layout/advanced",
+  "decl": "offset: path('M 20 90 Q 75 0 130 90') 25% 0deg",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-114",
+  "property": "container-type",
+  "category": "container",
+  "decl": "container-type: inline-size",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-115",
+  "property": "container-name",
+  "category": "container",
+  "decl": "container-name: bx106n",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-116",
+  "property": "container",
+  "category": "container",
+  "decl": "container: bx107n / inline-size",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-117",
+  "property": "contain",
+  "category": "performance",
+  "decl": "contain: paint",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-118",
+  "property": "contain-intrinsic-size",
+  "category": "performance",
+  "decl": "contain-intrinsic-size: 100px 60px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-119",
+  "property": "contain-intrinsic-width",
+  "category": "performance",
+  "decl": "contain-intrinsic-width: 100px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-120",
+  "property": "contain-intrinsic-inline-size",
+  "category": "performance",
+  "decl": "contain-intrinsic-inline-size: 110px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-121",
+  "property": "contain-intrinsic-height",
+  "category": "performance",
+  "decl": "contain-intrinsic-height: 60px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-122",
+  "property": "contain-intrinsic-block-size",
+  "category": "performance",
+  "decl": "contain-intrinsic-block-size: 70px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-123",
+  "property": "isolation",
+  "category": "performance",
+  "decl": "isolation: isolate",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-124",
+  "property": "will-change",
+  "category": "performance",
+  "decl": "will-change: transform",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-125",
+  "property": "overflow-clip-margin",
+  "category": "scrolling",
+  "decl": "overflow-clip-margin: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "partly",
+  "note": "Android paints the border over the child."
+ },
+ {
+  "id": "boxes-126",
+  "property": "scrollbar-color",
+  "category": "scrolling",
+  "decl": "scrollbar-color: #d33 #fdd",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-127",
+  "property": "scrollbar-width",
+  "category": "scrolling",
+  "decl": "scrollbar-width: none",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-128",
+  "property": "scrollbar-gutter",
+  "category": "scrolling",
+  "decl": "scrollbar-gutter: stable both-edges",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "boxes-129",
+  "property": "scroll-marker-group",
+  "category": "scrolling",
+  "decl": "scroll-marker-group: after",
+  "sampleOk": true,
+  "web": "broken",
+  "ios": "broken",
+  "android": "broken",
+  "note": "Web, iPhone, Android: the three scroll-marker dots are not drawn."
+ },
+ {
+  "id": "boxes-130",
+  "property": "overflow-anchor",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-131",
+  "property": "overscroll-behavior",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-132",
+  "property": "overscroll-behavior-block",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-133",
+  "property": "overscroll-behavior-inline",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-134",
+  "property": "overscroll-behavior-x",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-135",
+  "property": "overscroll-behavior-y",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-136",
+  "property": "scroll-margin-block-end",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-137",
+  "property": "scroll-margin-block-start",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-138",
+  "property": "scroll-margin-bottom",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-139",
+  "property": "scroll-margin-inline-end",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-140",
+  "property": "scroll-margin-inline-start",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-141",
+  "property": "scroll-margin-left",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-142",
+  "property": "scroll-margin-right",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-143",
+  "property": "scroll-margin-top",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-144",
+  "property": "scroll-padding-block-end",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-145",
+  "property": "scroll-padding-block-start",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-146",
+  "property": "scroll-padding-bottom",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-147",
+  "property": "scroll-padding-inline-end",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-148",
+  "property": "scroll-padding-inline-start",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-149",
+  "property": "scroll-padding-left",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-150",
+  "property": "scroll-padding-right",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-151",
+  "property": "scroll-padding-top",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-152",
+  "property": "scroll-snap-align",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-153",
+  "property": "scroll-snap-stop",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-154",
+  "property": "scroll-snap-type",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-155",
+  "property": "scroll-start",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-156",
+  "property": "scroll-start-block",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-157",
+  "property": "scroll-start-inline",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-158",
+  "property": "scroll-start-target",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-159",
+  "property": "scroll-start-target-block",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-160",
+  "property": "scroll-start-target-inline",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-161",
+  "property": "scroll-start-target-x",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-162",
+  "property": "scroll-start-target-y",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-163",
+  "property": "scroll-start-x",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-164",
+  "property": "scroll-start-y",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-165",
+  "property": "scroll-target-group",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-166",
+  "property": "scroll-timeline",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-167",
+  "property": "scroll-timeline-axis",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "boxes-168",
+  "property": "scroll-timeline-name",
+  "category": "scrolling",
+  "decl": null
+ },
+ {
+  "id": "paint-000",
+  "property": "background-attachment",
+  "category": "background",
+  "decl": "background-attachment: fixed",
+  "sampleOk": true,
+  "web": "broken",
+  "ios": "works",
+  "android": "works",
+  "note": "Web ignores fixed attachment and shows the same picture as without it."
+ },
+ {
+  "id": "paint-001",
+  "property": "background-clip",
+  "category": "background",
+  "decl": "background-clip: content-box",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-002",
+  "property": "background-clip",
+  "category": "background",
+  "decl": "background-clip: text",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-003",
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: linear-gradient(135deg, #2563eb, #f472b6)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-004",
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: radial-gradient(circle at center, #fde047, #dc2626 70%)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-005",
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #ef4444)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-006",
+  "property": "background-image",
+  "category": "background",
+  "decl": "background-image: url(support/product.png)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-007",
+  "property": "background-origin",
+  "category": "background",
+  "decl": "background-origin: content-box",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-008",
+  "property": "background-position",
+  "category": "background",
+  "decl": "background-position: right bottom",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-009",
+  "property": "background-position-block",
+  "category": "background",
+  "decl": null
+ },
+ {
+  "id": "paint-010",
+  "property": "background-position-inline",
+  "category": "background",
+  "decl": null
+ },
+ {
+  "id": "paint-011",
+  "property": "background-position-x",
+  "category": "background",
+  "decl": "background-position-x: 100%",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-012",
+  "property": "background-position-y",
+  "category": "background",
+  "decl": "background-position-y: 100%",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-013",
+  "property": "background-repeat",
+  "category": "background",
+  "decl": "background-repeat: no-repeat",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-014",
+  "property": "background-repeat",
+  "category": "background",
+  "decl": "background-repeat: space",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-015",
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: cover",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-016",
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: contain",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-017",
+  "property": "background-size",
+  "category": "background",
+  "decl": "background-size: 60px 40px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-018",
+  "property": "background",
+  "category": "background",
+  "decl": "background: #0f766e url(support/icon.png) no-repeat center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-019",
+  "property": "border-top-color",
+  "category": "borders",
+  "decl": "border-top-color: #dc2626",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-020",
+  "property": "border-top-style",
+  "category": "borders",
+  "decl": "border-top-style: dashed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-021",
+  "property": "border-top-width",
+  "category": "borders",
+  "decl": "border-top-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-022",
+  "property": "border-right-color",
+  "category": "borders",
+  "decl": "border-right-color: #2563eb",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-023",
+  "property": "border-right-style",
+  "category": "borders",
+  "decl": "border-right-style: dotted",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-024",
+  "property": "border-right-width",
+  "category": "borders",
+  "decl": "border-right-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-025",
+  "property": "border-bottom-color",
+  "category": "borders",
+  "decl": "border-bottom-color: #16a34a",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-026",
+  "property": "border-bottom-style",
+  "category": "borders",
+  "decl": "border-bottom-style: double",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-027",
+  "property": "border-bottom-width",
+  "category": "borders",
+  "decl": "border-bottom-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-028",
+  "property": "border-left-color",
+  "category": "borders",
+  "decl": "border-left-color: #d97706",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-029",
+  "property": "border-left-style",
+  "category": "borders",
+  "decl": "border-left-style: dashed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-030",
+  "property": "border-left-width",
+  "category": "borders",
+  "decl": "border-left-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-031",
+  "property": "border-block-start-color",
+  "category": "borders",
+  "decl": "border-block-start-color: #9333ea",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-032",
+  "property": "border-block-start-style",
+  "category": "borders",
+  "decl": "border-block-start-style: dotted",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-033",
+  "property": "border-block-start-width",
+  "category": "borders",
+  "decl": "border-block-start-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-034",
+  "property": "border-block-end-color",
+  "category": "borders",
+  "decl": "border-block-end-color: #db2777",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-035",
+  "property": "border-block-end-style",
+  "category": "borders",
+  "decl": "border-block-end-style: double",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-036",
+  "property": "border-block-end-width",
+  "category": "borders",
+  "decl": "border-block-end-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-037",
+  "property": "border-inline-start-color",
+  "category": "borders",
+  "decl": "border-inline-start-color: #0891b2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-038",
+  "property": "border-inline-start-style",
+  "category": "borders",
+  "decl": "border-inline-start-style: dashed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-039",
+  "property": "border-inline-start-width",
+  "category": "borders",
+  "decl": "border-inline-start-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-040",
+  "property": "border-inline-end-color",
+  "category": "borders",
+  "decl": "border-inline-end-color: #65a30d",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-041",
+  "property": "border-inline-end-style",
+  "category": "borders",
+  "decl": "border-inline-end-style: dotted",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-042",
+  "property": "border-inline-end-width",
+  "category": "borders",
+  "decl": "border-inline-end-width: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-043",
+  "property": "border-top-left-radius",
+  "category": "borders",
+  "decl": "border-top-left-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-044",
+  "property": "corner-top-left-shape",
+  "category": "borders",
+  "decl": "corner-top-left-shape: bevel",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-045",
+  "property": "border-top-right-radius",
+  "category": "borders",
+  "decl": "border-top-right-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-046",
+  "property": "corner-top-right-shape",
+  "category": "borders",
+  "decl": "corner-top-right-shape: scoop",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-047",
+  "property": "border-bottom-right-radius",
+  "category": "borders",
+  "decl": "border-bottom-right-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-048",
+  "property": "corner-bottom-right-shape",
+  "category": "borders",
+  "decl": "corner-bottom-right-shape: notch",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-049",
+  "property": "border-bottom-left-radius",
+  "category": "borders",
+  "decl": "border-bottom-left-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-050",
+  "property": "corner-bottom-left-shape",
+  "category": "borders",
+  "decl": "corner-bottom-left-shape: squircle",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-051",
+  "property": "border-start-start-radius",
+  "category": "borders",
+  "decl": "border-start-start-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-052",
+  "property": "corner-start-start-shape",
+  "category": "borders",
+  "decl": "corner-start-start-shape: scoop",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-053",
+  "property": "border-start-end-radius",
+  "category": "borders",
+  "decl": "border-start-end-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-054",
+  "property": "corner-start-end-shape",
+  "category": "borders",
+  "decl": "corner-start-end-shape: bevel",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-055",
+  "property": "border-end-start-radius",
+  "category": "borders",
+  "decl": "border-end-start-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-056",
+  "property": "corner-end-start-shape",
+  "category": "borders",
+  "decl": "corner-end-start-shape: notch",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-057",
+  "property": "border-end-end-radius",
+  "category": "borders",
+  "decl": "border-end-end-radius: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-058",
+  "property": "corner-end-end-shape",
+  "category": "borders",
+  "decl": "corner-end-end-shape: bevel",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-059",
+  "property": "border-radius",
+  "category": "borders",
+  "decl": "border-radius: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-060",
+  "property": "border-radius",
+  "category": "borders",
+  "decl": "border-radius: 50% / 30%",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-061",
+  "property": "border",
+  "category": "borders",
+  "decl": "border: 4px solid #dc2626",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-062",
+  "property": "border-width",
+  "category": "borders",
+  "decl": "border-width: 4px 10px 16px 22px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-063",
+  "property": "border-style",
+  "category": "borders",
+  "decl": "border-style: dashed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-064",
+  "property": "border-style",
+  "category": "borders",
+  "decl": "border-style: double",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-065",
+  "property": "border-style",
+  "category": "borders",
+  "decl": "border-style: groove",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-066",
+  "property": "border-boundary",
+  "category": "borders",
+  "decl": null
+ },
+ {
+  "id": "paint-067",
+  "property": "border-image-source",
+  "category": "borders",
+  "decl": "border-image-source: linear-gradient(45deg, #dc2626, #2563eb)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-068",
+  "property": "border-image-slice",
+  "category": "borders",
+  "decl": "border-image-slice: 100",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-069",
+  "property": "border-image-width",
+  "category": "borders",
+  "decl": "border-image-width: 24px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-070",
+  "property": "border-image-outset",
+  "category": "borders",
+  "decl": "border-image-outset: 12px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-071",
+  "property": "border-image-repeat",
+  "category": "borders",
+  "decl": "border-image-repeat: round",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-072",
+  "property": "box-decoration-break",
+  "category": "borders",
+  "decl": "box-decoration-break: clone",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "broken",
+  "note": "Android does not clone the border and padding onto each wrapped line; looks like without it."
+ },
+ {
+  "id": "paint-073",
+  "property": "box-shadow",
+  "category": "borders",
+  "decl": "box-shadow: 0 6px 14px rgba(0,0,0,0.3)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-074",
+  "property": "box-shadow",
+  "category": "borders",
+  "decl": "box-shadow: inset 0 0 14px rgba(0,0,0,0.45)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-075",
+  "property": "box-shadow",
+  "category": "borders",
+  "decl": "box-shadow: 0 0 0 4px #2563eb, 8px 8px 0 4px #f59e0b",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-076",
+  "property": "outline",
+  "category": "borders",
+  "decl": "outline: 4px solid #dc2626",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-077",
+  "property": "outline-color",
+  "category": "borders",
+  "decl": "outline-color: #16a34a",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-078",
+  "property": "outline-style",
+  "category": "borders",
+  "decl": "outline-style: dashed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-079",
+  "property": "outline-width",
+  "category": "borders",
+  "decl": "outline-width: 10px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-080",
+  "property": "outline-offset",
+  "category": "borders",
+  "decl": "outline-offset: 10px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-081",
+  "property": "accent-color",
+  "category": "color",
+  "decl": "accent-color: #dc2626",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-082",
+  "property": "background-blend-mode",
+  "category": "color",
+  "decl": "background-blend-mode: multiply",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-083",
+  "property": "background-color",
+  "category": "color",
+  "decl": "background-color: #fbbf24",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-084",
+  "property": "color",
+  "category": "color",
+  "decl": "color: #2563eb",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-085",
+  "property": "color-scheme",
+  "category": "color",
+  "decl": "color-scheme: dark",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-086",
+  "property": "dynamic-range-limit",
+  "category": "color",
+  "decl": null
+ },
+ {
+  "id": "paint-087",
+  "property": "filter",
+  "category": "color",
+  "decl": "filter: grayscale(1)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-088",
+  "property": "filter",
+  "category": "color",
+  "decl": "filter: blur(4px)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-089",
+  "property": "filter",
+  "category": "color",
+  "decl": "filter: hue-rotate(120deg) saturate(2)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-090",
+  "property": "mix-blend-mode",
+  "category": "color",
+  "decl": "mix-blend-mode: difference",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-091",
+  "property": "opacity",
+  "category": "color",
+  "decl": "opacity: 0.35",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-092",
+  "property": "image-rendering",
+  "category": "images",
+  "decl": "image-rendering: pixelated",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-093",
+  "property": "object-fit",
+  "category": "images",
+  "decl": "object-fit: cover",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-094",
+  "property": "object-fit",
+  "category": "images",
+  "decl": "object-fit: contain",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-095",
+  "property": "object-fit",
+  "category": "images",
+  "decl": "object-fit: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-096",
+  "property": "object-position",
+  "category": "images",
+  "decl": "object-position: left top",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-097",
+  "property": "object-view-box",
+  "category": "images",
+  "decl": "object-view-box: inset(25% 25% 25% 25%)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-098",
+  "property": "appearance",
+  "category": "appearance",
+  "decl": "appearance: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-099",
+  "property": "appearance-variant",
+  "category": "appearance",
+  "decl": null
+ },
+ {
+  "id": "paint-100",
+  "property": "color-adjust",
+  "category": "appearance",
+  "decl": null
+ },
+ {
+  "id": "paint-101",
+  "property": "image-rendering-quality",
+  "category": "appearance",
+  "decl": null
+ },
+ {
+  "id": "paint-102",
+  "property": "caret",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-103",
+  "property": "caret-shape",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-104",
+  "property": "cursor",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-105",
+  "property": "interactivity",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-106",
+  "property": "pointer-events",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-107",
+  "property": "resize",
+  "category": "interactions",
+  "decl": "resize: both",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-108",
+  "property": "scroll-behavior",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-109",
+  "property": "touch-action",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-110",
+  "property": "user-select",
+  "category": "interactions",
+  "decl": null
+ },
+ {
+  "id": "paint-111",
+  "property": "color-interpolation",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-112",
+  "property": "color-interpolation-filters",
+  "category": "rendering",
+  "decl": "color-interpolation-filters: sRGB",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-113",
+  "property": "color-rendering",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-114",
+  "property": "content-visibility",
+  "category": "rendering",
+  "decl": "content-visibility: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-115",
+  "property": "field-sizing",
+  "category": "rendering",
+  "decl": "field-sizing: content",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "paint-116",
+  "property": "forced-color-adjust",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-117",
+  "property": "image-orientation",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-118",
+  "property": "image-resolution",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-119",
+  "property": "input-security",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-120",
+  "property": "interpolate-size",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-121",
+  "property": "print-color-adjust",
+  "category": "rendering",
+  "decl": null
+ },
+ {
+  "id": "paint-122",
+  "property": "zoom",
+  "category": "rendering",
+  "decl": "zoom: 1.6",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-000",
+  "property": "backdrop-filter",
+  "category": "effects",
+  "decl": "backdrop-filter: blur(5px)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-001",
+  "property": "clip",
+  "category": "effects",
+  "decl": "clip: rect(10px, 90px, 70px, 20px)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-002",
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: circle(45% at 50% 50%)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-003",
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: polygon(50% 0, 100% 100%, 0 100%)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-004",
+  "property": "clip-path",
+  "category": "effects",
+  "decl": "clip-path: inset(10px 20px round 16px)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-005",
+  "property": "clip-path-geometry-box",
+  "category": "effects",
+  "decl": null
+ },
+ {
+  "id": "effects-006",
+  "property": "clip-rule",
+  "category": "effects",
+  "decl": "clip-rule: evenodd",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-007",
+  "property": "mask-border-mode",
+  "category": "effects",
+  "decl": null
+ },
+ {
+  "id": "effects-008",
+  "property": "mask-border-outset",
+  "category": "effects",
+  "decl": null
+ },
+ {
+  "id": "effects-009",
+  "property": "mask-border-repeat",
+  "category": "effects",
+  "decl": null
+ },
+ {
+  "id": "effects-010",
+  "property": "mask-border-slice",
+  "category": "effects",
+  "decl": null
+ },
+ {
+  "id": "effects-011",
+  "property": "mask-border-source",
+  "category": "effects",
+  "decl": null
+ },
+ {
+  "id": "effects-012",
+  "property": "mask-border-width",
+  "category": "effects",
+  "decl": null
+ },
+ {
+  "id": "effects-013",
+  "property": "mask-clip",
+  "category": "effects",
+  "decl": "mask-clip: content-box",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-014",
+  "property": "mask-composite",
+  "category": "effects",
+  "decl": "mask-composite: exclude",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-015",
+  "property": "mask-image",
+  "category": "effects",
+  "decl": "mask-image: linear-gradient(to right, black, transparent)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-016",
+  "property": "mask-mode",
+  "category": "effects",
+  "decl": "mask-mode: luminance",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-017",
+  "property": "mask-origin",
+  "category": "effects",
+  "decl": "mask-origin: content-box",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-018",
+  "property": "mask-position",
+  "category": "effects",
+  "decl": "mask-position: right bottom",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-019",
+  "property": "mask-position-x",
+  "category": "effects",
+  "decl": "mask-position-x: 90px",
+  "sampleOk": false,
+  "web": "partly",
+  "ios": "works",
+  "android": "works",
+  "note": "Web moves the circle to the right; Chrome leaves it at the left."
+ },
+ {
+  "id": "effects-020",
+  "property": "mask-position-y",
+  "category": "effects",
+  "decl": "mask-position-y: 40px",
+  "sampleOk": false,
+  "web": "partly",
+  "ios": "works",
+  "android": "works",
+  "note": "Web moves the circle down; Chrome leaves it at the top."
+ },
+ {
+  "id": "effects-021",
+  "property": "mask-repeat",
+  "category": "effects",
+  "decl": "mask-repeat: no-repeat",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-022",
+  "property": "mask-size",
+  "category": "effects",
+  "decl": "mask-size: 40px 40px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-023",
+  "property": "mask-type",
+  "category": "effects",
+  "decl": "mask-type: alpha",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-024",
+  "property": "overflow-block",
+  "category": "effects",
+  "decl": "overflow-block: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-025",
+  "property": "overflow-inline",
+  "category": "effects",
+  "decl": "overflow-inline: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-026",
+  "property": "overflow-x",
+  "category": "effects",
+  "decl": "overflow-x: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-027",
+  "property": "overflow-x",
+  "category": "effects",
+  "decl": "overflow-x: scroll",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-028",
+  "property": "overflow-y",
+  "category": "effects",
+  "decl": "overflow-y: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-029",
+  "property": "overflow-y",
+  "category": "effects",
+  "decl": "overflow-y: auto",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-030",
+  "property": "overflow",
+  "category": "effects",
+  "decl": "overflow: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-031",
+  "property": "visibility",
+  "category": "effects",
+  "decl": "visibility: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-032",
+  "property": "backface-visibility",
+  "category": "transforms",
+  "decl": "backface-visibility: hidden",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-033",
+  "property": "perspective",
+  "category": "transforms",
+  "decl": "perspective: 150px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-034",
+  "property": "perspective-origin",
+  "category": "transforms",
+  "decl": "perspective-origin: 0% 0%",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-035",
+  "property": "rotate",
+  "category": "transforms",
+  "decl": "rotate: 25deg",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-036",
+  "property": "scale",
+  "category": "transforms",
+  "decl": "scale: 1.5 1.2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-037",
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: rotate(-20deg)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-038",
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: skewX(-20deg)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-039",
+  "property": "transform",
+  "category": "transforms",
+  "decl": "transform: translate(30px, 20px) scale(0.6)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-040",
+  "property": "transform-box",
+  "category": "transforms",
+  "decl": "transform-box: fill-box",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-041",
+  "property": "transform-origin",
+  "category": "transforms",
+  "decl": "transform-origin: 0 0",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-042",
+  "property": "transform-style",
+  "category": "transforms",
+  "decl": "transform-style: preserve-3d",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-043",
+  "property": "translate",
+  "category": "transforms",
+  "decl": "translate: 30px 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-044",
+  "property": "buffered-rendering",
+  "category": "svg",
+  "decl": null
+ },
+ {
+  "id": "effects-045",
+  "property": "cx",
+  "category": "svg",
+  "decl": "cx: 110px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-046",
+  "property": "cy",
+  "category": "svg",
+  "decl": "cy: 65px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-047",
+  "property": "enable-background",
+  "category": "svg",
+  "decl": null
+ },
+ {
+  "id": "effects-048",
+  "property": "fill",
+  "category": "svg",
+  "decl": "fill: #2a7",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-049",
+  "property": "fill-opacity",
+  "category": "svg",
+  "decl": "fill-opacity: 0.3",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-050",
+  "property": "fill-rule",
+  "category": "svg",
+  "decl": "fill-rule: evenodd",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-051",
+  "property": "flood-color",
+  "category": "svg",
+  "decl": "flood-color: #c33",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-052",
+  "property": "flood-opacity",
+  "category": "svg",
+  "decl": "flood-opacity: 0.3",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-053",
+  "property": "lighting-color",
+  "category": "svg",
+  "decl": "lighting-color: #3c6",
+  "sampleOk": true,
+  "web": "partly",
+  "ios": "partly",
+  "android": "partly",
+  "note": "Colour applies; web's inner bevel edges are faint, iPhone and Android draw no bevel."
+ },
+ {
+  "id": "effects-054",
+  "property": "marker",
+  "category": "svg",
+  "decl": "marker: url(#sv9m)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-055",
+  "property": "marker-end",
+  "category": "svg",
+  "decl": "marker-end: url(#sv10m)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-056",
+  "property": "marker-mid",
+  "category": "svg",
+  "decl": "marker-mid: url(#sv11m)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-057",
+  "property": "marker-start",
+  "category": "svg",
+  "decl": "marker-start: url(#sv12m)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-058",
+  "property": "marker-side",
+  "category": "svg",
+  "decl": null
+ },
+ {
+  "id": "effects-059",
+  "property": "paint-order",
+  "category": "svg",
+  "decl": "paint-order: stroke",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-060",
+  "property": "rx",
+  "category": "svg",
+  "decl": "rx: 30px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-061",
+  "property": "ry",
+  "category": "svg",
+  "decl": "ry: 25px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-062",
+  "property": "shape-rendering",
+  "category": "svg",
+  "decl": "shape-rendering: crispEdges",
+  "sampleOk": true,
+  "web": "broken",
+  "ios": "works",
+  "android": "works",
+  "note": "Web edges stay smoothed, as if crispEdges were not there."
+ },
+ {
+  "id": "effects-063",
+  "property": "stop-color",
+  "category": "svg",
+  "decl": "stop-color: #c33",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-064",
+  "property": "stop-opacity",
+  "category": "svg",
+  "decl": "stop-opacity: 0",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-065",
+  "property": "stroke",
+  "category": "svg",
+  "decl": "stroke: #c33",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-066",
+  "property": "stroke-dasharray",
+  "category": "svg",
+  "decl": "stroke-dasharray: 14 8",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-067",
+  "property": "stroke-dashoffset",
+  "category": "svg",
+  "decl": "stroke-dashoffset: 10px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-068",
+  "property": "stroke-linecap",
+  "category": "svg",
+  "decl": "stroke-linecap: round",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-069",
+  "property": "stroke-linejoin",
+  "category": "svg",
+  "decl": "stroke-linejoin: round",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-070",
+  "property": "stroke-miterlimit",
+  "category": "svg",
+  "decl": "stroke-miterlimit: 1",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-071",
+  "property": "stroke-opacity",
+  "category": "svg",
+  "decl": "stroke-opacity: 0.3",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-072",
+  "property": "stroke-width",
+  "category": "svg",
+  "decl": "stroke-width: 14px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-073",
+  "property": "vector-effect",
+  "category": "svg",
+  "decl": "vector-effect: non-scaling-stroke",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-074",
+  "property": "shape-image-threshold",
+  "category": "shapes",
+  "decl": "shape-image-threshold: 0.5",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "partly",
+  "android": "works",
+  "note": "iPhone paints the translucent shape over the text, tinting the letters blue."
+ },
+ {
+  "id": "effects-075",
+  "property": "shape-margin",
+  "category": "shapes",
+  "decl": "shape-margin: 16px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-076",
+  "property": "shape-outside",
+  "category": "shapes",
+  "decl": "shape-outside: polygon(0 0, 100% 100%, 0 100%)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-077",
+  "property": "shape-inside",
+  "category": "shapes",
+  "decl": null
+ },
+ {
+  "id": "effects-078",
+  "property": "shape-padding",
+  "category": "shapes",
+  "decl": null
+ },
+ {
+  "id": "effects-079",
+  "property": "animation-composition",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-080",
+  "property": "animation-delay",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-081",
+  "property": "animation-direction",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-082",
+  "property": "animation-duration",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-083",
+  "property": "animation-fill-mode",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-084",
+  "property": "animation-iteration-count",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-085",
+  "property": "animation-name",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-086",
+  "property": "animation-play-state",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-087",
+  "property": "animation-timing-function",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-088",
+  "property": "transition-behavior",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-089",
+  "property": "transition-delay",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-090",
+  "property": "transition-duration",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-091",
+  "property": "transition-property",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-092",
+  "property": "transition-timing-function",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-093",
+  "property": "view-transition-class",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-094",
+  "property": "view-transition-group",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-095",
+  "property": "view-transition-name",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-096",
+  "property": "animation-range",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-097",
+  "property": "animation-range-end",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-098",
+  "property": "animation-range-start",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-099",
+  "property": "animation-timeline",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-100",
+  "property": "timeline-scope",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-101",
+  "property": "view-timeline",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-102",
+  "property": "view-timeline-axis",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-103",
+  "property": "view-timeline-inset",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-104",
+  "property": "view-timeline-name",
+  "category": "animations",
+  "decl": null
+ },
+ {
+  "id": "effects-105",
+  "property": "all",
+  "category": "global",
+  "decl": "all: unset",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-106",
+  "property": "presentation-level",
+  "category": "experimental",
+  "decl": null
+ },
+ {
+  "id": "effects-107",
+  "property": "running",
+  "category": "experimental",
+  "decl": null
+ },
+ {
+  "id": "effects-108",
+  "property": "string-set",
+  "category": "experimental",
+  "decl": null
+ },
+ {
+  "id": "effects-109",
+  "property": "math-depth",
+  "category": "math",
+  "decl": "math-depth: 3",
+  "sampleOk": true,
+  "web": "broken",
+  "ios": "works",
+  "android": "broken",
+  "note": "Web and Android do not shrink the deeper text."
+ },
+ {
+  "id": "effects-110",
+  "property": "math-shift",
+  "category": "math",
+  "decl": "math-shift: compact",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-111",
+  "property": "math-style",
+  "category": "math",
+  "decl": "math-style: compact",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "effects-112",
+  "property": "nav-down",
+  "category": "navigation",
+  "decl": null
+ },
+ {
+  "id": "effects-113",
+  "property": "nav-left",
+  "category": "navigation",
+  "decl": null
+ },
+ {
+  "id": "effects-114",
+  "property": "nav-right",
+  "category": "navigation",
+  "decl": null
+ },
+ {
+  "id": "effects-115",
+  "property": "nav-up",
+  "category": "navigation",
+  "decl": null
+ },
+ {
+  "id": "effects-116",
+  "property": "reading-order",
+  "category": "navigation",
+  "decl": null
+ },
+ {
+  "id": "text-000",
+  "property": "alignment-baseline",
+  "category": "typography",
+  "decl": "alignment-baseline: hanging",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-001",
+  "property": "baseline-shift",
+  "category": "typography",
+  "decl": "baseline-shift: super",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-002",
+  "property": "baseline-source",
+  "category": "typography",
+  "decl": "baseline-source: first",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-003",
+  "property": "block-ellipsis",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-004",
+  "property": "caret-color",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-005",
+  "property": "direction",
+  "category": "typography",
+  "decl": "direction: rtl",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-006",
+  "property": "dominant-baseline",
+  "category": "typography",
+  "decl": "dominant-baseline: hanging",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-007",
+  "property": "dominant-baseline-adjust",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-008",
+  "property": "font-display",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-009",
+  "property": "font-family",
+  "category": "typography",
+  "decl": "font-family: Georgia, serif",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-010",
+  "property": "font-feature-settings",
+  "category": "typography",
+  "decl": "font-feature-settings: \"smcp\"",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-011",
+  "property": "font-kerning",
+  "category": "typography",
+  "decl": "font-kerning: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-012",
+  "property": "font-language-override",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-013",
+  "property": "font-max-size",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-014",
+  "property": "font-min-size",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-015",
+  "property": "font-named-instance",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-016",
+  "property": "font-optical-sizing",
+  "category": "typography",
+  "decl": "font-optical-sizing: none",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-017",
+  "property": "font-palette",
+  "category": "typography",
+  "decl": "font-palette: --ty-alt",
+  "sampleOk": true,
+  "web": "broken",
+  "ios": "broken",
+  "android": "broken",
+  "note": "Web, iPhone and Android draw black AAA instead of the recoloured square glyphs."
+ },
+ {
+  "id": "text-018",
+  "property": "font-size",
+  "category": "typography",
+  "decl": "font-size: 24px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-019",
+  "property": "font-size-adjust",
+  "category": "typography",
+  "decl": "font-size-adjust: 0.7",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-020",
+  "property": "font-smooth",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-021",
+  "property": "font-stretch",
+  "category": "typography",
+  "decl": "font-stretch: condensed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "broken",
+  "note": "Android text is not condensed or bold; it looks like the undeclared sample."
+ },
+ {
+  "id": "text-022",
+  "property": "font-style",
+  "category": "typography",
+  "decl": "font-style: italic",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-023",
+  "property": "font-synthesis-position",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-024",
+  "property": "font-synthesis-small-caps",
+  "category": "typography",
+  "decl": "font-synthesis-small-caps: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-025",
+  "property": "font-synthesis-style",
+  "category": "typography",
+  "decl": "font-synthesis-style: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-026",
+  "property": "font-synthesis-weight",
+  "category": "typography",
+  "decl": "font-synthesis-weight: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-027",
+  "property": "font-variant-alternates",
+  "category": "typography",
+  "decl": "font-variant-alternates: historical-forms",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-028",
+  "property": "font-variant-caps",
+  "category": "typography",
+  "decl": "font-variant-caps: small-caps",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": "",
+  "wave60": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
+ },
+ {
+  "id": "text-029",
+  "property": "font-variant-east-asian",
+  "category": "typography",
+  "decl": "font-variant-east-asian: traditional",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "broken",
+  "note": "Android keeps the simplified characters instead of traditional ones."
+ },
+ {
+  "id": "text-030",
+  "property": "font-variant-emoji",
+  "category": "typography",
+  "decl": "font-variant-emoji: emoji",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-031",
+  "property": "font-variant-ligatures",
+  "category": "typography",
+  "decl": "font-variant-ligatures: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-032",
+  "property": "font-variant-numeric",
+  "category": "typography",
+  "decl": "font-variant-numeric: oldstyle-nums",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-033",
+  "property": "font-variant-position",
+  "category": "typography",
+  "decl": "font-variant-position: super",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-034",
+  "property": "font-variation-settings",
+  "category": "typography",
+  "decl": "font-variation-settings: \"wght\" 900",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "partly",
+  "note": "Android text is bold but visibly less heavy and narrower than Chrome's weight 900."
+ },
+ {
+  "id": "text-035",
+  "property": "font-weight",
+  "category": "typography",
+  "decl": "font-weight: 700",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-036",
+  "property": "font",
+  "category": "typography",
+  "decl": "font: italic bold 18px/24px Georgia, serif",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-037",
+  "property": "glyph-orientation-horizontal",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-038",
+  "property": "glyph-orientation-vertical",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-039",
+  "property": "hanging-punctuation",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-040",
+  "property": "hyphenate-character",
+  "category": "typography",
+  "decl": "hyphenate-character: \"=\"",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-041",
+  "property": "hyphenate-limit-chars",
+  "category": "typography",
+  "decl": "hyphenate-limit-chars: 30",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-042",
+  "property": "hyphenate-limit-last",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-043",
+  "property": "hyphenate-limit-lines",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-044",
+  "property": "hyphenate-limit-zone",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-045",
+  "property": "hyphens",
+  "category": "typography",
+  "decl": "hyphens: auto",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-046",
+  "property": "initial-letter",
+  "category": "typography",
+  "decl": "initial-letter: 3",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-047",
+  "property": "initial-letter-align",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-048",
+  "property": "kerning",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-049",
+  "property": "letter-spacing",
+  "category": "typography",
+  "decl": "letter-spacing: 3px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-050",
+  "property": "line-break",
+  "category": "typography",
+  "decl": "line-break: anywhere",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-051",
+  "property": "line-clamp",
+  "category": "typography",
+  "decl": "-webkit-line-clamp: 2",
+  "sampleOk": true,
+  "web": "partly",
+  "ios": "works",
+  "android": "works",
+  "note": "Web truncates earlier, showing \"to…\" where Chrome shows \"to ne…\"."
+ },
+ {
+  "id": "text-052",
+  "property": "line-height",
+  "category": "typography",
+  "decl": "line-height: 30px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-053",
+  "property": "line-grid",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-054",
+  "property": "line-height-step",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-055",
+  "property": "line-snap",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-056",
+  "property": "max-lines",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-057",
+  "property": "orphans",
+  "category": "typography",
+  "decl": "orphans: 1",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-058",
+  "property": "overflow-wrap",
+  "category": "typography",
+  "decl": "overflow-wrap: anywhere",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-059",
+  "property": "ruby-align",
+  "category": "typography",
+  "decl": "ruby-align: start",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-060",
+  "property": "ruby-merge",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-061",
+  "property": "ruby-overhang",
+  "category": "typography",
+  "decl": "ruby-overhang: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-062",
+  "property": "ruby-position",
+  "category": "typography",
+  "decl": "ruby-position: under",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-063",
+  "property": "tab-size",
+  "category": "typography",
+  "decl": "tab-size: 2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": "",
+  "wave60": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
+ },
+ {
+  "id": "text-064",
+  "property": "text-align",
+  "category": "typography",
+  "decl": "text-align: center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-065",
+  "property": "text-align",
+  "category": "typography",
+  "decl": "text-align: right",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-066",
+  "property": "text-align",
+  "category": "typography",
+  "decl": "text-align: justify",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-067",
+  "property": "text-align-all",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-068",
+  "property": "text-align-last",
+  "category": "typography",
+  "decl": "text-align-last: center",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-069",
+  "property": "text-anchor",
+  "category": "typography",
+  "decl": "text-anchor: end",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-070",
+  "property": "text-autospace",
+  "category": "typography",
+  "decl": "text-autospace: normal",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "partly",
+  "note": "Android adds gaps around ABC but none around the digits 123."
+ },
+ {
+  "id": "text-071",
+  "property": "text-box-edge",
+  "category": "typography",
+  "decl": "text-box-edge: cap alphabetic",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-072",
+  "property": "text-box-trim",
+  "category": "typography",
+  "decl": "text-box-trim: trim-both",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-073",
+  "property": "text-combine-upright",
+  "category": "typography",
+  "decl": "text-combine-upright: all",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-074",
+  "property": "text-decoration-color",
+  "category": "typography",
+  "decl": "text-decoration-color: red",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-075",
+  "property": "text-decoration-line",
+  "category": "typography",
+  "decl": "text-decoration-line: underline",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-076",
+  "property": "text-decoration-line",
+  "category": "typography",
+  "decl": "text-decoration-line: line-through",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-077",
+  "property": "text-decoration-line",
+  "category": "typography",
+  "decl": "text-decoration-line: overline",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-078",
+  "property": "text-decoration-skip",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-079",
+  "property": "text-decoration-skip-ink",
+  "category": "typography",
+  "decl": "text-decoration-skip-ink: none",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-080",
+  "property": "text-decoration-style",
+  "category": "typography",
+  "decl": "text-decoration-style: wavy",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-081",
+  "property": "text-decoration-thickness",
+  "category": "typography",
+  "decl": "text-decoration-thickness: 5px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-082",
+  "property": "text-decoration",
+  "category": "typography",
+  "decl": "text-decoration: underline wavy red 2px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-083",
+  "property": "text-emphasis",
+  "category": "typography",
+  "decl": "text-emphasis: filled circle red",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-084",
+  "property": "text-emphasis-color",
+  "category": "typography",
+  "decl": "text-emphasis-color: red",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-085",
+  "property": "text-emphasis-position",
+  "category": "typography",
+  "decl": "text-emphasis-position: under right",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-086",
+  "property": "text-emphasis-style",
+  "category": "typography",
+  "decl": "text-emphasis-style: open triangle",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "partly",
+  "note": "Android triangle marks are too large and overlap each other."
+ },
+ {
+  "id": "text-087",
+  "property": "text-group-align",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-088",
+  "property": "text-indent",
+  "category": "typography",
+  "decl": "text-indent: 30px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-089",
+  "property": "text-justify",
+  "category": "typography",
+  "decl": "text-justify: inter-character",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-090",
+  "property": "text-orientation",
+  "category": "typography",
+  "decl": "text-orientation: upright",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-091",
+  "property": "text-overflow",
+  "category": "typography",
+  "decl": "text-overflow: ellipsis",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-092",
+  "property": "text-rendering",
+  "category": "typography",
+  "decl": "text-rendering: optimizeSpeed",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-093",
+  "property": "text-shadow",
+  "category": "typography",
+  "decl": "text-shadow: 3px 3px 2px #888",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-094",
+  "property": "text-size-adjust",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-095",
+  "property": "text-space-collapse",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-096",
+  "property": "text-space-trim",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-097",
+  "property": "text-spacing",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-098",
+  "property": "text-spacing-trim",
+  "category": "typography",
+  "decl": "text-spacing-trim: space-all",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-099",
+  "property": "text-transform",
+  "category": "typography",
+  "decl": "text-transform: uppercase",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-100",
+  "property": "text-transform",
+  "category": "typography",
+  "decl": "text-transform: lowercase",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-101",
+  "property": "text-transform",
+  "category": "typography",
+  "decl": "text-transform: capitalize",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-102",
+  "property": "text-underline-offset",
+  "category": "typography",
+  "decl": "text-underline-offset: 7px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-103",
+  "property": "text-underline-position",
+  "category": "typography",
+  "decl": "text-underline-position: under",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-104",
+  "property": "text-wrap",
+  "category": "typography",
+  "decl": "text-wrap: balance",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-105",
+  "property": "text-wrap",
+  "category": "typography",
+  "decl": "text-wrap: nowrap",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-106",
+  "property": "text-wrap-mode",
+  "category": "typography",
+  "decl": "text-wrap-mode: nowrap",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-107",
+  "property": "text-wrap-style",
+  "category": "typography",
+  "decl": "text-wrap-style: balance",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-108",
+  "property": "unicode-bidi",
+  "category": "typography",
+  "decl": "unicode-bidi: bidi-override",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-109",
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: super",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-110",
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: middle",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-111",
+  "property": "vertical-align",
+  "category": "typography",
+  "decl": "vertical-align: bottom",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-112",
+  "property": "vertical-align-last",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-113",
+  "property": "white-space",
+  "category": "typography",
+  "decl": "white-space: pre",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-114",
+  "property": "white-space",
+  "category": "typography",
+  "decl": "white-space: nowrap",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-115",
+  "property": "white-space",
+  "category": "typography",
+  "decl": "white-space: pre-wrap",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-116",
+  "property": "white-space-collapse",
+  "category": "typography",
+  "decl": "white-space-collapse: preserve",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-117",
+  "property": "widows",
+  "category": "typography",
+  "decl": "widows: 4",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-118",
+  "property": "word-break",
+  "category": "typography",
+  "decl": "word-break: break-all",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-119",
+  "property": "word-space-transform",
+  "category": "typography",
+  "decl": null
+ },
+ {
+  "id": "text-120",
+  "property": "word-spacing",
+  "category": "typography",
+  "decl": "word-spacing: 10px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-121",
+  "property": "word-wrap",
+  "category": "typography",
+  "decl": "word-wrap: break-word",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "text-122",
+  "property": "writing-mode",
+  "category": "typography",
+  "decl": "writing-mode: vertical-rl",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-000",
+  "property": "column-count",
+  "category": "columns",
+  "decl": "column-count: 2",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-001",
+  "property": "column-width",
+  "category": "columns",
+  "decl": "column-width: 65px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-002",
+  "property": "columns",
+  "category": "columns",
+  "decl": "columns: 3",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-003",
+  "property": "column-gap",
+  "category": "columns",
+  "decl": "column-gap: 40px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-004",
+  "property": "column-fill",
+  "category": "columns",
+  "decl": "column-fill: auto",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-005",
+  "property": "column-height",
+  "category": "columns",
+  "decl": "column-height: 32px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-006",
+  "property": "column-wrap",
+  "category": "columns",
+  "decl": "column-wrap: nowrap",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-007",
+  "property": "column-rule",
+  "category": "columns",
+  "decl": "column-rule: 3px solid #2563eb",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-008",
+  "property": "column-rule-color",
+  "category": "columns",
+  "decl": "column-rule-color: #16a34a",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-009",
+  "property": "column-rule-style",
+  "category": "columns",
+  "decl": "column-rule-style: dashed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-010",
+  "property": "column-rule-width",
+  "category": "columns",
+  "decl": "column-rule-width: 10px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-011",
+  "property": "column-span",
+  "category": "columns",
+  "decl": "column-span: all",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-012",
+  "property": "row-rule-width",
+  "category": "columns",
+  "decl": "row-rule-width: 12px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-013",
+  "property": "row-rule-color",
+  "category": "columns",
+  "decl": "row-rule-color: #16a34a",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-014",
+  "property": "row-rule-style",
+  "category": "columns",
+  "decl": "row-rule-style: dashed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-015",
+  "property": "column-rule-break",
+  "category": "columns",
+  "decl": "column-rule-break: intersection",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-016",
+  "property": "row-rule-break",
+  "category": "columns",
+  "decl": "row-rule-break: intersection",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-017",
+  "property": "column-rule-inset",
+  "category": "columns",
+  "decl": "column-rule-inset: 14px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-018",
+  "property": "column-rule-inset-cap-start",
+  "category": "columns",
+  "decl": "column-rule-inset-cap-start: 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-019",
+  "property": "column-rule-inset-cap-end",
+  "category": "columns",
+  "decl": "column-rule-inset-cap-end: 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-020",
+  "property": "column-rule-inset-junction-start",
+  "category": "columns",
+  "decl": "column-rule-inset-junction-start: 8px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-021",
+  "property": "column-rule-inset-junction-end",
+  "category": "columns",
+  "decl": "column-rule-inset-junction-end: 8px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-022",
+  "property": "row-rule-inset",
+  "category": "columns",
+  "decl": "row-rule-inset: 14px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-023",
+  "property": "row-rule-inset-cap-start",
+  "category": "columns",
+  "decl": "row-rule-inset-cap-start: 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-024",
+  "property": "row-rule-inset-cap-end",
+  "category": "columns",
+  "decl": "row-rule-inset-cap-end: 20px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-025",
+  "property": "row-rule-inset-junction-start",
+  "category": "columns",
+  "decl": "row-rule-inset-junction-start: 8px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-026",
+  "property": "row-rule-inset-junction-end",
+  "category": "columns",
+  "decl": "row-rule-inset-junction-end: 8px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-027",
+  "property": "rule-overlap",
+  "category": "columns",
+  "decl": "rule-overlap: column-over-row",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-028",
+  "property": "border-collapse",
+  "category": "table",
+  "decl": "border-collapse: collapse",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-029",
+  "property": "border-spacing",
+  "category": "table",
+  "decl": "border-spacing: 12px",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-030",
+  "property": "caption-side",
+  "category": "table",
+  "decl": "caption-side: bottom",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-031",
+  "property": "empty-cells",
+  "category": "table",
+  "decl": "empty-cells: hide",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-032",
+  "property": "table-layout",
+  "category": "table",
+  "decl": "table-layout: fixed",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-033",
+  "property": "list-style-type",
+  "category": "lists",
+  "decl": "list-style-type: square",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-034",
+  "property": "list-style-type",
+  "category": "lists",
+  "decl": "list-style-type: decimal",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-035",
+  "property": "list-style-type",
+  "category": "lists",
+  "decl": "list-style-type: upper-roman",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-036",
+  "property": "list-style-image",
+  "category": "lists",
+  "decl": "list-style-image: url(support/icon.png)",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-037",
+  "property": "list-style-position",
+  "category": "lists",
+  "decl": "list-style-position: inside",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-038",
+  "property": "list-style",
+  "category": "lists",
+  "decl": "list-style: inside upper-alpha",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-039",
+  "property": "content",
+  "category": "content",
+  "decl": "content: \"New: \"",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-040",
+  "property": "quotes",
+  "category": "content",
+  "decl": "quotes: \"\\00AB\" \"\\00BB\"",
+  "sampleOk": false,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": "",
+  "wave60": {
+   "web": "works",
+   "ios": "works",
+   "android": "works"
+  }
+ },
+ {
+  "id": "flow-041",
+  "property": "counter-increment",
+  "category": "counters",
+  "decl": "counter-increment: s 5",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-042",
+  "property": "counter-reset",
+  "category": "counters",
+  "decl": "counter-reset: s 7",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-043",
+  "property": "counter-set",
+  "category": "counters",
+  "decl": "counter-set: s 20",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-044",
+  "property": "break-before",
+  "category": "paging",
+  "decl": "break-before: column",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-045",
+  "property": "break-after",
+  "category": "paging",
+  "decl": "break-after: column",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-046",
+  "property": "break-inside",
+  "category": "paging",
+  "decl": "break-inside: avoid",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-047",
+  "property": "page-break-inside",
+  "category": "paging",
+  "decl": "page-break-inside: avoid",
+  "sampleOk": true,
+  "web": "works",
+  "ios": "works",
+  "android": "works",
+  "note": ""
+ },
+ {
+  "id": "flow-048",
+  "property": "page-break-after",
+  "category": "paging",
+  "decl": null
+ },
+ {
+  "id": "flow-049",
+  "property": "page-break-before",
+  "category": "paging",
+  "decl": null
+ },
+ {
+  "id": "flow-050",
+  "property": "margin-break",
+  "category": "paging",
+  "decl": null
+ },
+ {
+  "id": "flow-051",
+  "property": "page",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-052",
+  "property": "size",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-053",
+  "property": "bleed",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-054",
+  "property": "bookmark-label",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-055",
+  "property": "bookmark-level",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-056",
+  "property": "bookmark-state",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-057",
+  "property": "bookmark-target",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-058",
+  "property": "footnote-display",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-059",
+  "property": "footnote-policy",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-060",
+  "property": "leader",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-061",
+  "property": "marks",
+  "category": "print",
+  "decl": null
+ },
+ {
+  "id": "flow-062",
+  "property": "continue",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-063",
+  "property": "copy-into",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-064",
+  "property": "flow-from",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-065",
+  "property": "flow-into",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-066",
+  "property": "region-fragment",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-067",
+  "property": "wrap-after",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-068",
+  "property": "wrap-before",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-069",
+  "property": "wrap-flow",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-070",
+  "property": "wrap-inside",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-071",
+  "property": "wrap-through",
+  "category": "regions",
+  "decl": null
+ },
+ {
+  "id": "flow-072",
+  "property": "block-step",
+  "category": "rhythm",
+  "decl": null
+ },
+ {
+  "id": "flow-073",
+  "property": "block-step-align",
+  "category": "rhythm",
+  "decl": null
+ },
+ {
+  "id": "flow-074",
+  "property": "block-step-insert",
+  "category": "rhythm",
+  "decl": null
+ },
+ {
+  "id": "flow-075",
+  "property": "block-step-round",
+  "category": "rhythm",
+  "decl": null
+ },
+ {
+  "id": "flow-076",
+  "property": "block-step-size",
+  "category": "rhythm",
+  "decl": null
+ },
+ {
+  "id": "flow-077",
+  "property": "azimuth",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-078",
+  "property": "cue",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-079",
+  "property": "cue-after",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-080",
+  "property": "cue-before",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-081",
+  "property": "elevation",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-082",
+  "property": "pause",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-083",
+  "property": "pause-after",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-084",
+  "property": "pause-before",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-085",
+  "property": "pitch",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-086",
+  "property": "pitch-range",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-087",
+  "property": "rest",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-088",
+  "property": "rest-after",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-089",
+  "property": "rest-before",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-090",
+  "property": "richness",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-091",
+  "property": "speak",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-092",
+  "property": "speak-as",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-093",
+  "property": "speech-rate",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-094",
+  "property": "stress",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-095",
+  "property": "voice-balance",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-096",
+  "property": "voice-duration",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-097",
+  "property": "voice-family",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-098",
+  "property": "voice-pitch",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-099",
+  "property": "voice-range",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-100",
+  "property": "voice-rate",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-101",
+  "property": "voice-stress",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-102",
+  "property": "voice-volume",
+  "category": "speech",
+  "decl": null
+ },
+ {
+  "id": "flow-103",
+  "property": "volume",
+  "category": "speech",
+  "decl": null
+ }
+]

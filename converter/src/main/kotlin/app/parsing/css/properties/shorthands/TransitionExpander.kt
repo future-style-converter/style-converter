@@ -7,6 +7,7 @@ package app.parsing.css.properties.shorthands
 //   — its 1 call site now calls the shared utility instead.
 // One tokenizer rule, one body: a per-expander copy is exactly how the
 // wave-47 border-shorthand defect (fix one, miss six) became possible.
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 
 /**
@@ -112,7 +113,7 @@ object TransitionExpander : ShorthandExpander {
 
     private fun isTimeValue(token: String): Boolean {
         val lower = token.lowercase()
-        return lower.matches(Regex("-?[\\d.]+m?s"))
+        return lower.matches(Regex("-?[\\d.]+m?s")) || MathFunctionType.of(lower)?.isTime == true
     }
 
 }

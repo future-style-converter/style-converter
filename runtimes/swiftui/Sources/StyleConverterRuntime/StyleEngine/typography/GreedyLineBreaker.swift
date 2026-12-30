@@ -317,6 +317,7 @@ enum GreedyLineBreaker {
     ///     in the same position with the same default.
     ///   - keepAll: wave 58 — `word-break: keep-all`, see IdeographBreaks.
     ///   - anywhere: wave 60 — a word that may be cut between its letters.
+    ///   - firstLineMore: wave 61 — the room a hanging indent gives the first line (css-text-3 §8.1).
     static func lines(text: String,
                       maxWidth: CGFloat,
                       measure: (String) -> CGFloat,
@@ -325,17 +326,21 @@ enum GreedyLineBreaker {
                       clamp: Clamp? = nil,
                       hanging: HangingPunctuation? = nil,
                       keepAll: Bool = false,
-                      anywhere: AnyBreak = AnyBreak()) -> [String] {
+                      anywhere: AnyBreak = AnyBreak(),
+                      firstLineMore: CGFloat = 0) -> [String] {
         // Wave 58: what hangs at a line end does not have to fit.
         func fit(_ line: String) -> CGFloat { measure(fitting(line, hanging)) }
         // The fold proper (below), then the wave-52 clamp trim over it —
         // identity when no clamp rides, byte-for-byte the wave-41 result.
         let body = hanging?.splitLast(text) ?? (text: text, mark: "")
         var folded = fold(text: body.text, maxWidth: maxWidth, measure: fit,
-                          hyphenate: hyphenate, hyphenChar: hyphenChar, keepAll: keepAll, anywhere: anywhere)
+                          hyphenate: hyphenate, hyphenChar: hyphenChar, keepAll: keepAll, anywhere: anywhere,
+                          firstLineMore: firstLineMore)
         folded[folded.count - 1] += body.mark
         // Hanging spaces that stick out are not drawn: TextKit would wrap there.
-        folded = folded.map { measure($0) > maxWidth ? HangingSpaces.drawn($0) : $0 }
+        for i in folded.indices where measure(folded[i]) > maxWidth + (i == 0 ? firstLineMore : 0) {
+            folded[i] = HangingSpaces.drawn(folded[i])
+        }
         guard let clamp else { return folded }
         // `text` rides along so the clamp sees line N's soft hyphens.
         return clampLines(folded, clamp: clamp, maxWidth: maxWidth, measure: measure,
@@ -344,13 +349,16 @@ enum GreedyLineBreaker {
 
     /// The greedy fold itself — see `lines` for the contract.
     private static func fold(text: String,
-                             maxWidth: CGFloat,
+                             maxWidth width: CGFloat,
                              measure: (String) -> CGFloat,
                              hyphenate: ((String) -> [Int])?,
                              hyphenChar: String,
                              keepAll: Bool,
-                             anywhere: AnyBreak) -> [String] {
+                             anywhere: AnyBreak,
+                             firstLineMore: CGFloat) -> [String] {
         var out: [String] = []
+        // The line that is being filled is the first one until a line is committed.
+        var maxWidth: CGFloat { out.isEmpty ? width + firstLineMore : width }
         // Hard breaks split paragraphs; each wraps independently.
         let paragraphs = text.components(separatedBy: "\n")
         for (at, para) in paragraphs.enumerated() {
@@ -364,7 +372,7 @@ enum GreedyLineBreaker {
             // current line. The first word always opens a line; an
             // opening word that overflows breaks at its own ops first
             // (CSS 2.1 §9.5 overflow only remains for words with none).
-            var line = open(words[0], maxWidth: maxWidth, out: &out,
+            var line = open(words[0], maxWidth: maxWidth, next: width, out: &out,
                             measure: measure, hyphenate: hyphenate,
                             hyphenChar: hyphenChar, anywhere: anywhere)
             for (n, word) in words.enumerated().dropFirst() {
@@ -393,13 +401,13 @@ enum GreedyLineBreaker {
                     out.append(line + " " + head)
                     // The tail opens the next line and may need splitting
                     // again (a long word can span three lines in a narrow box).
-                    line = open(tail, maxWidth: maxWidth, out: &out,
+                    line = open(tail, maxWidth: width, next: width, out: &out,
                                 measure: measure, hyphenate: hyphenate,
                                 hyphenChar: hyphenChar, anywhere: anywhere)
                     continue
                 }
                 out.append(line)           // commit the full line…
-                line = open(word, maxWidth: maxWidth, out: &out,
+                line = open(word, maxWidth: width, next: width, out: &out,
                             measure: measure, hyphenate: hyphenate,
                             hyphenChar: hyphenChar, anywhere: anywhere)
             }
@@ -420,7 +428,8 @@ enum GreedyLineBreaker {
     /// (see `WordBreakOpportunities.split`).
     private static func open(
         _ word: WordBreakOpportunities.Word,
-        maxWidth: CGFloat,
+        maxWidth first: CGFloat,
+        next: CGFloat,
         out: inout [String],
         measure: (String) -> CGFloat,
         hyphenate: ((String) -> [Int])?,
@@ -428,6 +437,7 @@ enum GreedyLineBreaker {
         anywhere: AnyBreak
     ) -> String {
         var rest = word
+        var maxWidth = first
         // Bounded: every accepted split strictly shortens `rest`, and the
         // loop stops the moment no point is usable.
         while measure(rest.text) > maxWidth,
@@ -446,6 +456,7 @@ enum GreedyLineBreaker {
                                 ?? anywhere.cut(rest, maxWidth: maxWidth, measure: measure) {
             out.append(head)
             rest = tail
+            maxWidth = next
         }
         return rest.text
     }

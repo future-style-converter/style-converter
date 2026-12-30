@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 // The resolved margin bands ride in as a value too (retro round-2 F1) — see
 // the marginInsets param KDoc on paint and ShadowGeometry's class KDoc.
 import com.styleconverter.runtime.borders.radius.RoundedBox
+import com.styleconverter.runtime.core.variables.SideShare
 import com.styleconverter.runtime.spacing.MarginInsets
 // The perimeter of a box with css-borders-4 corner shapes.
 import com.styleconverter.runtime.borders.radius.CornerShapeOutline
@@ -137,11 +138,11 @@ internal object OutsetShadowPainter {
             // slowly, a sharp corner not at all), ZERO for the knockout box.
             fun corner(
                 dp: Pair<Dp, Dp>,
-                frac: Pair<Float?, Float?>,
+                frac: Pair<SideShare?, SideShare?>,
                 grow: Float,
             ): CornerRadius {
-                val rx = ShadowGeometry.cornerRadiusPx(dp.first.toPx(), frac.first, box.width)
-                val ry = ShadowGeometry.cornerRadiusPx(dp.second.toPx(), frac.second, box.height)
+                val rx = ShadowGeometry.cornerRadiusPx(dp.first.toPx(), frac.first, box.width, density)
+                val ry = ShadowGeometry.cornerRadiusPx(dp.second.toPx(), frac.second, box.height, density)
                 return RoundedBox.spread(CornerRadius(rx, ry), grow, box)
             }
             // Legacy single-Dp radius keeps working when no per-corner

@@ -71,6 +71,13 @@ class PageLinesTest {
         assertNull(MemberBox.of(small.properties, InlineSpanRing.Style(), 14f))
     }
 
+    /** Wave 61: `font-size: 150%` counts like the 24px it is; the padding stood over the line above. */
+    @Test fun aBadgeInLargerTypeRaisesItsLine() {
+        val badge = arrayOf(p("Display", "\"INLINE_BLOCK\""), p("PaddingTop", """{"px":12}"""), p("PaddingBottom", """{"px":12}"""))
+        for (size in listOf("""{"px":24}""", """{"original":{"type":"percentage","value":150}}"""))
+            assertNull(size, WordBox.asSpan(box("span", "Tag", *badge, p("FontSize", size))))
+    }
+
     /** A badge of two words can break, one with a width of its own needs a box: both stay boxes. */
     @Test fun onlyAWordBecomesASpan() {
         val badge = arrayOf(p("Display", "\"INLINE_BLOCK\""), p("PaddingLeft", """{"px":6}"""))

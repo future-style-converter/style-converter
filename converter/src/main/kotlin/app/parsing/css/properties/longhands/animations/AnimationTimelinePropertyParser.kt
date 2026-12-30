@@ -3,6 +3,7 @@ package app.parsing.css.properties.longhands.animations
 // A6#14: this parser's private `splitByComma` was byte-identical to
 // ColorParser's; both now call TokenizationUtils.splitByCommaRaw, the
 // untrimmed comma policy (distinct from splitByComma/splitByTopLevelComma).
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 import app.irmodels.IRProperty
 import app.irmodels.properties.animations.AnimationTimelineProperty
@@ -29,7 +30,7 @@ import app.parsing.css.properties.longhands.PropertyParser
 object AnimationTimelinePropertyParser : PropertyParser {
 
     private val scrollRegex = """scroll\s*\(\s*(.*?)\s*\)""".toRegex(RegexOption.IGNORE_CASE)
-    private val viewRegex = """view\s*\(\s*(.*?)\s*\)""".toRegex(RegexOption.IGNORE_CASE)
+    private val viewRegex = """view\s*\(\s*(.*)\s*\)""".toRegex(RegexOption.IGNORE_CASE)
 
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
@@ -83,7 +84,7 @@ object AnimationTimelinePropertyParser : PropertyParser {
             return AnimationTimelineValue.Scroll()
         }
 
-        val tokens = args.split("\\s+".toRegex())
+        val tokens = args.splitAtBlanks()
         var scroller = ScrollScroller.NEAREST
         var axis = ScrollAxis.BLOCK
 
@@ -111,7 +112,7 @@ object AnimationTimelinePropertyParser : PropertyParser {
         }
 
         val lower = args.lowercase()
-        val tokens = args.split("\\s+".toRegex())
+        val tokens = args.splitAtBlanks()
 
         var axis = ScrollAxis.BLOCK
         var insetStart: String? = null

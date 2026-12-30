@@ -5,6 +5,7 @@ import app.irmodels.properties.scrolling.ScrollStartBlockProperty
 import app.irmodels.properties.scrolling.ScrollStartValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 
 /**
  * Parser for `scroll-start-block` property.
@@ -13,7 +14,7 @@ import app.parsing.css.properties.primitiveParsers.LengthParser
  */
 object ScrollStartBlockPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Check for keyword values
         val keywordValue = when (trimmed) {
@@ -29,7 +30,7 @@ object ScrollStartBlockPropertyParser : PropertyParser {
         }
 
         // Try to parse as length or percentage
-        val length = LengthParser.parse(trimmed) ?: return null
+        val length = LengthParser.parse(trimmed, percentInMath = true) ?: return null
 
         val scrollStartValue = if (length.unit == IRLength.LengthUnit.PERCENT) {
             ScrollStartValue.Percentage(IRPercentage(length.value))

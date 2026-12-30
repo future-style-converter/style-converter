@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextGeometricTransform
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
@@ -1254,27 +1255,28 @@ object TextStyleApplier {
                         "number" -> {
                             val value = data["value"]
                             val spaces = if (value is JsonObject) {
-                                value["value"]?.jsonPrimitive?.intOrNull
+                                value["value"]?.jsonPrimitive?.doubleOrNull?.toInt()
                             } else {
-                                value?.jsonPrimitive?.intOrNull
+                                // The wire writes `4.0`, and an Int does not read that (wave 61: every count was 8).
+                                value?.jsonPrimitive?.doubleOrNull?.toInt()
                             }
                             TabSizeConfig(spaces ?: 8, null)
                         }
                         "length" -> {
-                            val length = data["length"]
-                            val pixels = ValueExtractors.extractDp(length)?.value
-                            TabSizeConfig(null, pixels)
+                            // The wire has the pixels beside the type; a nested length is the older form.
+                            val pixels = ValueExtractors.extractDp(data["length"] ?: data)?.value
+                            TabSizeConfig(if (pixels == null) 8 else null, pixels)
                         }
                         else -> {
                             // Try direct value extraction
-                            val spaces = data["value"]?.jsonPrimitive?.intOrNull
-                                ?: data["spaces"]?.jsonPrimitive?.intOrNull
+                            val spaces = data["value"]?.jsonPrimitive?.doubleOrNull?.toInt()
+                                ?: data["spaces"]?.jsonPrimitive?.doubleOrNull?.toInt()
                             TabSizeConfig(spaces ?: 8, null)
                         }
                     }
                 }
                 is JsonPrimitive -> {
-                    val spaces = data.intOrNull
+                    val spaces = data.doubleOrNull?.toInt()
                     TabSizeConfig(spaces ?: 8, null)
                 }
                 else -> TabSizeConfig(8, null)
@@ -1287,8 +1289,10 @@ object TextStyleApplier {
     /**
      * Process text by replacing tabs with the spaces up to their stop (css-text-3 §4.2).
      */
-    fun applyTabSize(text: String, tabConfig: TabSizeConfig): String =
-        com.styleconverter.runtime.typography.inline.TabStops.expand(text, tabConfig.effectiveSpaces)
+    fun applyTabSize(text: String, tabConfig: TabSizeConfig, measured: Boolean = tabConfig.pixels != null): String =
+        // Where white space is kept the tab is measured, where the text is drawn (TabStops.placed).
+        if (measured) text
+        else com.styleconverter.runtime.typography.inline.TabStops.expand(text, tabConfig.effectiveSpaces)
 
     // ==================== DIRECTION ====================
 

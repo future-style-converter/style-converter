@@ -598,21 +598,17 @@ object InlineRunFold {
         if (isolatedMembers > 0 &&
             (MemberSideSpace.isRightToLeft(hostProperties) || MemberBidi.hasRightToLeft(sb))
         ) return Outcome.Bailed("member-unicode-bidi-rtl")
-        // Host gate 3 — a tab the line keeps is spaces by now (FoldLine); one in a line
-        // that collapses white space is not the reader's output.
-        if (sb.indexOf("\t") >= 0) return Outcome.Bailed("contains-tab")
-        // Host gate 4 (wave 47) — small-caps synthesis rewrites the
-        // string's case downstream (synthesizeSmallCaps), and `uppercase()`
-        // is not always length-preserving (ß→SS), which would break the
-        // span alignment; no styled victim declares font-variant-caps.
-        if (spans.isNotEmpty() && hostProperties.any { it.type == "FontVariantCaps" }) {
-            return Outcome.Bailed("styled-host-font-variant")
-        }
+        // Host gate 3 — a tab in a line that collapses white space is not the reader's output.
+        if (sb.indexOf("\t") >= 0 && !StackedRunText.preservesSpaces(hostProperties)) return Outcome.Bailed("contains-tab")
+        // Host gate 4 (wave 47, narrowed in wave 61) — small capitals of the line are 0.7 of ITS size; with a member
+        // of another size, or one without them, they are written here. Colours, weights and the rest lie over them.
+        val lineCaps = MemberSmallCaps.letters(hostProperties)?.takeIf { MemberSmallCaps.writesLine(hostProperties, spans) }
+        if (lineCaps != null && !MemberSmallCaps.canWriteLine(hostProperties)) return Outcome.Bailed("styled-host-font-variant")
         // An all-empty merge has nothing to paint — the stacked fallback's
         // empty boxes are the established rendering for that shape. A
         // MARKER-only (wave 45) or breaks-only merge counts as empty too:
         // a glyph-less host keeps its established stacked rendering.
-        val marked = MemberSmallCaps.drawn(sb, spans)
+        val marked = MemberSmallCaps.drawn(sb, lineCaps?.let { MemberSmallCaps.withLine(sb, spans, it) } ?: spans)
         val merged = line.closed(sb.toString())
         val drawn = marked.map { if (it.end > merged.length) it.copy(end = merged.length) else it }
         if (merged.none { it != InlineAtomRing.MARKER && it != '\n' }) return Outcome.Bailed("empty-merge")
@@ -620,7 +616,8 @@ object InlineRunFold {
         // member policy appended LAST (PlaceholderContent's own-list-first
         // Hyphens read finds it; an existing host declaration was never
         // overridden — adoption only happens when the host declared none).
-        val host = if (lineCase == MemberCase.AS_WRITTEN) hostProperties else hostProperties.filterNot { it.type == "TextTransform" }
+        val written = setOfNotNull("TextTransform".takeIf { lineCase != MemberCase.AS_WRITTEN }, "FontVariantCaps".takeIf { lineCaps != null })
+        val host = if (written.isEmpty()) hostProperties else hostProperties.filterNot { it.type in written }
         val properties = adopted?.let { host + it } ?: host
         // The faithful fold (atoms in marker order — see Atom's contract;
         // spans in wire order — see Span's contract).

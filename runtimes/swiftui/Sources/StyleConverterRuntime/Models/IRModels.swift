@@ -37,7 +37,7 @@ public struct IRDocument: Decodable {
     public let irVersion: Int
     // public: the harness walks/flattens the composed component tree for
     // capture; for v2 documents these are the slot-composed roots.
-    public let components: [IRComponent]
+    public internal(set) var components: [IRComponent]
     /// v2 only: the raw FLAT wire list in array order (the sibling-order
     /// contract of schema/spec/03-children.md). nil for v1 documents.
     public let flatComponents: [IRComponent]?
@@ -90,7 +90,9 @@ public struct IRDocument: Decodable {
             // parent. Identity pass-through for a document without the
             // keyword.
             components = BackgroundColorInheritance.resolveAll(
-                IRComposer.compose(envelope.components))
+                IRComposer.compose(envelope.components, host: FontUnits.Host(
+                    isPage: decoder.userInfo[FontUnits.Host.pageKey] as? Bool,
+                    fontFiles: Set((fontFaces ?? []).map { $0.family.lowercased() }))))
         } else {
             // v1 window — the legacy tolerant decode, unchanged behavior
             // (unknown keys ignored), plus a loud deprecation warning so
@@ -480,6 +482,8 @@ public struct IRMeta: Equatable {
     var yieldingWidth: Double?
     /// Not on the wire: a clearfix box, taken out by FloatFlowHost, made this block as high as its floats.
     var floatsCleared = false
+    /// Not on the wire: what em lengths said before they had pixels, below a state that changes the font (LengthsInForce).
+    var written: WrittenLengths?
     var flowsAroundFloats: Bool {
         get { floatFlow == .host }
         set { floatFlow = newValue ? .host : nil }

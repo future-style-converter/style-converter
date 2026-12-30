@@ -88,9 +88,8 @@ class ColumnRowsWireTest {
 
     @Test
     fun `a slash inside a function divides and does not start the height`() {
-        // calc() is no width this expander reads, so nothing is set, as before the height was known;
-        // cut at that slash it became `column-height: 2)`.
-        assertEquals(emptyMap(), ColumnsExpander.expand("calc(100px/2)"))
+        // calc() is a width since wave 61; cut at that slash it became `column-height: 2)`.
+        assertEquals(mapOf("column-width" to "calc(100px/2)"), ColumnsExpander.expand("calc(100px/2)"))
         // The separator is still found beside such a division.
         assertEquals(
             mapOf("column-count" to "2", "column-height" to "calc(100px/2)"),

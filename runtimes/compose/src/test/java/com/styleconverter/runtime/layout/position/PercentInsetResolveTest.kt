@@ -201,6 +201,21 @@ class PercentInsetResolveTest {
         assertEquals(20f, out.end?.value)     // 10% of 200
     }
 
+    /** Wave 61: `calc(100% - 28px)` counts from the height, not from the width; a `min()` is no share and pixels. */
+    @Test fun `a calc inset is a share and pixels`() {
+        for (type in listOf("InsetBlockStart", "Top")) {
+            val cfg = PositionExtractor.extractPositionConfig(listOf(p("Position", "\"ABSOLUTE\""), p(type, """{"expr":"calc(100% - 28px)"}""")))
+            val out = PercentInsetResolve.resolve(cfg, ContainingBlock(140f, 100f))
+            assertEquals(72f, (out.top ?: out.insetBlockStart)?.value)
+            val mount = AbsoluteMount.of(com.styleconverter.runtime.core.ir.IRComponent(id = "c", name = "c", properties = listOf(
+                com.styleconverter.runtime.core.ir.IRProperty("Position", Json.parseToJsonElement("\"ABSOLUTE\"")),
+                com.styleconverter.runtime.core.ir.IRProperty("Left", Json.parseToJsonElement("""{"px":0}""")),
+                com.styleconverter.runtime.core.ir.IRProperty(type, Json.parseToJsonElement("""{"expr":"calc(100% - 28px)"}""")))), first = false)
+            assertEquals(72, mount?.top?.of(100, androidx.compose.ui.unit.Density(1f)))
+        }
+        assertNull(PercentInsetResolve.percentOf(Json.parseToJsonElement("""{"expr":"min(50%, 40px)"}""")))
+    }
+
     @Test fun `P5 - the logical spellings take the same axes`() {
         // fixtures/properties/layout/inset-logical.json is the fixture that
         // exercises this family (`inset-block-start: 10%`, …). Horizontal-tb

@@ -34,7 +34,9 @@ public final class StylePageDocument: @unchecked Sendable {
     /// Reads the converter's JSON. The decoder's errors come through unchanged:
     /// an unknown or missing version is an error, never an empty page.
     public static func parse(_ json: Data, assets: StylePageAssets = .none) throws -> StylePageDocument {
-        StylePageDocument(try JSONDecoder().decode(IRDocument.self, from: json), assets: assets)
+        let decoder = JSONDecoder()
+        decoder.userInfo[FontUnits.Host.pageKey] = true
+        return StylePageDocument(try decoder.decode(IRDocument.self, from: json), assets: assets)
     }
 
     /// Whether the document brings files that the process-wide registries must hold.

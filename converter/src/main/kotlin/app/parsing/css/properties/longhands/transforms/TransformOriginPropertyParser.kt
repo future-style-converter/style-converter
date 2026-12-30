@@ -5,6 +5,8 @@ import app.irmodels.properties.transforms.TransformOriginProperty
 import app.irmodels.properties.transforms.TransformOriginProperty.OriginValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 
@@ -30,7 +32,7 @@ import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 object TransformOriginPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty {
         val trimmed = value.trim()
-        val lowerValue = trimmed.lowercase()
+        val lowerValue = trimmed.lowercaseKeepingMath()
 
         // 1. Handle global keywords
         when (lowerValue) {
@@ -39,13 +41,12 @@ object TransformOriginPropertyParser : PropertyParser {
         }
 
         // 2. Handle CSS functions (var(), env(), calc())
-        if (ExpressionDetector.startsWithExpression(lowerValue) ||
-            lowerValue.contains("calc(")) {
+        if (ExpressionDetector.containsExpression(lowerValue)) {
             return TransformOriginProperty.Raw(trimmed)
         }
 
         // 3. Parse position values
-        val parts = lowerValue.split(Regex("\\s+"))
+        val parts = lowerValue.splitAtBlanks()
         if (parts.isEmpty()) return TransformOriginProperty.Raw(trimmed)
 
         // Parse the first value
@@ -68,7 +69,7 @@ object TransformOriginPropertyParser : PropertyParser {
 
         // Parse z value (optional, for 3D transforms)
         val z = if (parts.size >= 3) {
-            LengthParser.parse(parts[2])
+            LengthParser.parse(parts[2], percentInMath = true)
         } else {
             null
         }
@@ -86,7 +87,7 @@ object TransformOriginPropertyParser : PropertyParser {
             else -> {
                 // Try percentage first, then length
                 PercentageParser.parse(value)?.let { OriginValue.PercentageValue(it) }
-                    ?: LengthParser.parse(value)?.let { OriginValue.LengthValue(it) }
+                    ?: LengthParser.parse(value, percentInMath = true)?.let { OriginValue.LengthValue(it) }
             }
         }
     }

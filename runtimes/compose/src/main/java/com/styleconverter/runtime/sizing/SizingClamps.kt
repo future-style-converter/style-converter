@@ -24,9 +24,10 @@ internal object SizingClamps {
 
     /**
      * The inputs of one percent-clamp axis: the fraction exactly as the
-     * fillMax* branch computes it plus the resolved min/max (null = absent).
+     * fillMax* branch computes it plus the resolved min/max (null = absent),
+     * these with the padding and borders of a content box, and those alone ([band]).
      */
-    internal data class PercentClampSpec(val fraction: Float, val minDp: Dp?, val maxDp: Dp?)
+    internal data class PercentClampSpec(val fraction: Float, val minDp: Dp?, val maxDp: Dp?, val band: Dp = 0.dp)
 
     /**
      * Does this axis take the percent-clamp lane (PercentSizeClamp)?
@@ -42,14 +43,15 @@ internal object SizingClamps {
         min: LengthValue?,
         max: LengthValue?,
         ctx: SpacingContext,
+        band: Float = 0f,
     ): PercentClampSpec? {
         if (v !is LengthValue.Relative || v.unit != LengthUnit.PERCENT) return null
         // Same reduction the widthIn/heightIn lane uses, so the two lanes
         // can never disagree about what a min/max resolves to.
-        val mn = SizingApplier.toDpOrNull(min, ctx)
-        val mx = SizingApplier.toDpOrNull(max, ctx)
+        val mn = SizingApplier.toDpOrNull(min, ctx)?.plus(band.dp)
+        val mx = SizingApplier.toDpOrNull(max, ctx)?.plus(band.dp)
         if (mn == null && mx == null) return null
-        return PercentClampSpec((v.value.toFloat() / 100f).coerceIn(0f, 1f), mn, mx)
+        return PercentClampSpec((v.value.toFloat() / 100f).coerceIn(0f, 1f), mn, mx, band.dp)
     }
 
     /**

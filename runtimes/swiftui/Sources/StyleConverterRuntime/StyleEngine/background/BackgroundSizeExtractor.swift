@@ -62,6 +62,8 @@ enum BackgroundSizeExtractor {
         if case .object(let o) = v, let px = o["px"]?.doubleValue {
             return .px(px)
         }
+        // Wave 61: a share beside a length, `{"expr":…}`.
+        if v.objectValue != nil, let text = LengthShare.readable(v) { return .text(text) }
         if case .double(let d) = v { return .percent(d) }
         if case .int(let i) = v    { return .percent(Double(i)) }
         // String keyword `"auto"` occasionally slips in at the dim level.

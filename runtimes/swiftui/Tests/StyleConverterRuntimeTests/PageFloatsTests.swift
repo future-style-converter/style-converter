@@ -31,8 +31,8 @@ final class PageFloatsTests: XCTestCase {
         XCTAssertEqual(lead.meta?.flowsAroundFloats, true)
         XCTAssertEqual(kinds(lead), [.float(.left), .block])
         XCTAssertEqual(lead.children?.first?.text, "E")
-        // Small capitals of the span are not handed to the capital, which has its own size.
-        XCTAssertFalse(lead.children?.first?.properties.contains { $0.type == "FontVariantCaps" } ?? true)
+        // The small capitals of the span are handed down (wave 61); a capital looks the same with `small-caps`.
+        XCTAssertTrue(lead.children?.first?.properties.contains { $0.type == "FontVariantCaps" } ?? false)
     }
 
     /// The paragraph is as high as its lines: the capital does not stand on a line of its own.

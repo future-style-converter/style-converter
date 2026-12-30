@@ -5,6 +5,9 @@ import app.irmodels.properties.effects.MaskPositionProperty
 import app.irmodels.properties.effects.MaskPositionValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtCommas
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 /**
@@ -20,10 +23,10 @@ import app.parsing.css.properties.primitiveParsers.PercentageParser
 object MaskPositionPropertyParser : PropertyParser {
 
     override fun parse(value: String): MaskPositionProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         // Split by comma for multiple positions
-        val positionStrings = trimmed.split(",").map { it.trim() }
+        val positionStrings = trimmed.splitAtCommas()
         val positions = positionStrings.mapNotNull { parseSinglePosition(it) }
 
         if (positions.isEmpty()) return null
@@ -32,7 +35,7 @@ object MaskPositionPropertyParser : PropertyParser {
     }
 
     private fun parseSinglePosition(value: String): MaskPosition? {
-        val parts = value.split(Regex("\\s+"))
+        val parts = value.splitAtBlanks()
 
         val x = parsePositionValue(parts[0]) ?: return null
         val y = if (parts.size > 1) {
@@ -57,7 +60,7 @@ object MaskPositionPropertyParser : PropertyParser {
             "right" -> MaskPositionValue.Right
             else -> {
                 // Try length
-                LengthParser.parse(value)?.let { return MaskPositionValue.Length(it) }
+                LengthParser.parse(value, percentInMath = true)?.let { return MaskPositionValue.Length(it) }
                 // Try percentage
                 PercentageParser.parse(value)?.let { return MaskPositionValue.Percentage(it) }
                 null

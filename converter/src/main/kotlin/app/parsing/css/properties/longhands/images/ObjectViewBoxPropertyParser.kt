@@ -6,6 +6,8 @@ import app.irmodels.properties.images.ObjectViewBoxProperty
 import app.irmodels.properties.images.ObjectViewBoxValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 /**
@@ -18,7 +20,7 @@ import app.parsing.css.properties.primitiveParsers.PercentageParser
  */
 object ObjectViewBoxPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         if (trimmed == "none") {
             return ObjectViewBoxProperty(ObjectViewBoxValue.None)
@@ -28,9 +30,9 @@ object ObjectViewBoxPropertyParser : PropertyParser {
         // so its frozen wire shape does not move.
         if (trimmed.startsWith("inset(") && trimmed.endsWith(")")) {
             val inner = trimmed.removePrefix("inset(").removeSuffix(")").trim()
-            val parts = inner.split("\\s+".toRegex())
+            val parts = inner.splitAtBlanks()
 
-            val lengths = parts.mapNotNull { LengthParser.parse(it) }
+            val lengths = parts.mapNotNull { LengthParser.parse(it, percentInMath = true) }
             if (lengths.isEmpty()) return null
 
             val (top, right, bottom, left) = when (lengths.size) {
@@ -53,7 +55,7 @@ object ObjectViewBoxPropertyParser : PropertyParser {
         for ((fn, build) in FOUR_ARG_SHAPES) {
             if (!trimmed.startsWith("$fn(") || !trimmed.endsWith(")")) continue
             val inner = trimmed.removePrefix("$fn(").removeSuffix(")").trim()
-            val parts = inner.split("\\s+".toRegex()).filter { it.isNotBlank() }
+            val parts = inner.splitAtBlanks().filter { it.isNotBlank() }
             if (parts.size != 4) return null
             val args = parts.map { lengthPercentage(it) ?: return null }
             return ObjectViewBoxProperty(build(args))
@@ -75,7 +77,7 @@ object ObjectViewBoxPropertyParser : PropertyParser {
      */
     private fun lengthPercentage(token: String): IRLengthPercentage? {
         PercentageParser.parse(token)?.let { return IRLengthPercentage.Percentage(it) }
-        LengthParser.parse(token)?.let { return IRLengthPercentage.Length(it) }
+        LengthParser.parse(token, percentInMath = true)?.let { return IRLengthPercentage.Length(it) }
         return null
     }
 }

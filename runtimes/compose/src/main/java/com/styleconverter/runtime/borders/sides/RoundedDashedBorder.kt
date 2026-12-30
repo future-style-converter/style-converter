@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.borders.radius.CornerShapeOutline
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
+import com.styleconverter.runtime.core.variables.SideShare
 
 /**
  * A uniform `dashed` border on a rounded box: ONE closed line along the rounded
@@ -42,9 +43,9 @@ internal object RoundedDashedBorder {
 
     /** The rounded rectangle half a width inside the border box, radii shrunk with it. */
     private fun DrawScope.middleLine(width: Float, radius: BorderRadiusConfig): RoundRect {
-        fun corner(pair: Pair<Dp, Dp>, fraction: Pair<Float?, Float?>) = CornerRadius(
-            fraction.first?.times(size.width) ?: pair.first.toPx(),
-            fraction.second?.times(size.height) ?: pair.second.toPx(),
+        fun corner(pair: Pair<Dp, Dp>, fraction: Pair<SideShare?, SideShare?>) = CornerRadius(
+            fraction.first?.size(size.width, density) ?: pair.first.toPx(),
+            fraction.second?.size(size.height, density) ?: pair.second.toPx(),
         )
         val ts = corner(radius.topStart, radius.topStartFraction)
         val te = corner(radius.topEnd, radius.topEndFraction)

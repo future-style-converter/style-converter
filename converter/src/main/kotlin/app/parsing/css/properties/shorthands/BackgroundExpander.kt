@@ -339,7 +339,7 @@ object BackgroundExpander : ShorthandExpander {
     private fun isLengthOrPercent(token: String): Boolean {
         val lower = token.lowercase()
         return lower.matches(Regex("-?[\\d.]+(%|px|em|rem|vh|vw|vmin|vmax|ch|ex|cm|mm|in|pt|pc)?")) ||
-               lower.startsWith("calc(") || lower.startsWith("var(")
+               lower.startsWith("var(") || isLengthOrMath(token)
     }
 
     private fun tokenize(value: String): List<String> {

@@ -58,7 +58,8 @@ import SwiftUI
     let geometry: StylePageGeometry
 
     @_spi(Capture) public init(document: IRDocument, geometry: StylePageGeometry) {
-        self.document = document
+        // Wave 61: its font files are registered by now.
+        self.document = LateLengths.page(document)
         self.geometry = geometry
     }
 

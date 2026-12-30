@@ -24,6 +24,8 @@ enum BackgroundAxisPosition: Equatable {
     case percent(Double)
     // Pixels inwards from the far edge: `right 10px`, `bottom 10px`.
     case farEdge(Double)
+    /// A share beside a length (`calc(50% + 0.25rem)`), read with the free space (PositionText).
+    case text(String)
 }
 
 struct BackgroundPositionConfig: Equatable {

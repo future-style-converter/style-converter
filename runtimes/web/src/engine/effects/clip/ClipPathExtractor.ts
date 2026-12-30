@@ -53,6 +53,7 @@ function shapeRadius(raw: unknown): string {
 //
 //   circle(40px)               -> {type:'circle', px:40}
 //   circle(50%)                -> {type:'circle', original:{v:50,u:'PERCENT'}}
+//   circle(calc(1em + 2px))    -> {type:'circle', expr:'calc(1em + 2px)'}
 //   circle(at 200px 150px)     -> {type:'circle', x:{px:200}, y:{px:150}}
 //   circle(50% at 50% 50%)     -> {type:'circle', r:…, pos:{x:…,y:…}}   (2 fields, no flatten)
 //
@@ -60,11 +61,12 @@ function shapeRadius(raw: unknown): string {
 // Compose extractor already handled the flattened radius; web did not, so
 // `circle(50%)` was reaching the browser as `circle(closest-side)` — a
 // value that only coincidentally agrees on a square box.  IRLength's wire
-// keys (`px` / `original`) and Position's (`x` / `y`) are disjoint, so
+// keys (`px` / `original` / `expr`) and Position's (`x` / `y`) are disjoint, so
 // which one was inlined is unambiguous.
 function flattenedLengthOf(o: Record<string, unknown>): unknown | undefined {
   if (o.px !== undefined) return { px: o.px };                                       // absolute IRLength
   if (o.original !== undefined) return { original: o.original };                     // relative/percent IRLength
+  if (o.expr !== undefined) return { expr: o.expr };                                 // calc() and the like
   return undefined;                                                                  // nothing inlined here
 }
 

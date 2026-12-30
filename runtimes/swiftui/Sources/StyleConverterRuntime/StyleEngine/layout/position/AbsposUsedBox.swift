@@ -11,7 +11,7 @@
 //  This says which children need the used size; the renderer then reads it in the
 //  overlay, which is laid out after the box.
 //
-//  Twin: layout/position/AbsposUsedBox.kt on Compose.
+//  Compose needs no twin: there the placed children are measured after the box.
 //
 
 import Foundation
@@ -20,22 +20,25 @@ enum AbsposUsedBox {
 
     /// Does a child count its height or its vertical place from the box?
     static func needsHeight(_ children: [IRComponent]) -> Bool {
-        children.contains { needs($0, start: "Top", end: "Bottom", size: "Height") }
+        children.contains { needs($0, start: ["Top", "InsetBlockStart"], end: ["Bottom", "InsetBlockEnd"], size: "Height", "BlockSize") }
     }
 
     static func needsWidth(_ children: [IRComponent]) -> Bool {
-        children.contains { needs($0, start: "Left", end: "Right", size: "Width") }
+        children.contains { needs($0, start: ["Left", "InsetInlineStart"], end: ["Right", "InsetInlineEnd"], size: "Width", "InlineSize") }
     }
 
-    private static func needs(_ child: IRComponent, start: String, end: String, size: String) -> Bool {
+    private static func needs(_ child: IRComponent, start: [String], end: [String], size: String, _ logical: String) -> Bool {
         let value = { (type: String) in child.properties.last { $0.type == type }?.data }
+        // Wave 61: `calc(100% - 28px)` counts from it too.
+        let isShare = { (type: String) -> Bool in value(type)?["expr"]?.stringValue?.contains("%") ?? false }
         // A percentage of a side is a bare number on the wire.
-        if [start, end].contains(where: { value($0)?.doubleValue ?? 0 != 0 }) { return true }
-        if [size, "Min" + size, "Max" + size].contains(where: { value($0)?["type"]?.stringValue == "percentage" }) { return true }
+        if (start + end).contains(where: { value($0)?.doubleValue ?? 0 != 0 || isShare($0) }) { return true }
+        if [size, "Min" + size, "Max" + size, logical].contains(where: {
+            value($0)?["type"]?.stringValue == "percentage" || isShare($0) }) { return true }
         let set = { (type: String) -> Bool in
             guard let data = value(type) else { return false }
             return data.stringValue?.lowercased() != "auto"
         }
-        return set(start) && set(end) && !set(size)
+        return start.contains(where: set) && end.contains(where: set) && !set(size) && !set(logical)
     }
 }

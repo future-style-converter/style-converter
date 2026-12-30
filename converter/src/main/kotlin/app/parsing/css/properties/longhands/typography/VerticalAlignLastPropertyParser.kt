@@ -5,11 +5,12 @@ import app.irmodels.properties.typography.VerticalAlignLastProperty
 import app.irmodels.properties.typography.VerticalAlignLastValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 object VerticalAlignLastPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
+        val trimmed = value.trim().lowercaseKeepingMath()
 
         val alignValue = when (trimmed) {
             "auto" -> VerticalAlignLastValue.Auto
@@ -24,7 +25,7 @@ object VerticalAlignLastPropertyParser : PropertyParser {
                 PercentageParser.parse(trimmed)?.let {
                     return VerticalAlignLastProperty(VerticalAlignLastValue.Percentage(it))
                 }
-                LengthParser.parse(trimmed)?.let {
+                LengthParser.parse(trimmed, percentInMath = true)?.let {
                     return VerticalAlignLastProperty(VerticalAlignLastValue.Length(it))
                 }
                 return null

@@ -5,11 +5,14 @@ import app.irmodels.properties.spacing.WidthProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.CalcSizeParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 
 object WidthPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         val widthValue = when {
             lower == "auto" -> WidthProperty.WidthValue.Auto()
@@ -33,7 +36,7 @@ object WidthPropertyParser : PropertyParser {
             lower == "fit-content" -> WidthProperty.WidthValue.FitContent(null)
             lower.startsWith("fit-content(") && lower.endsWith(")") -> {
                 val sizeStr = lower.substring(12, lower.length - 1)
-                val size = LengthParser.parse(sizeStr)
+                val size = LengthParser.parse(sizeStr, percentInMath = true)
                 WidthProperty.WidthValue.FitContent(size)
             }
             lower.startsWith("anchor-size(") && lower.endsWith(")") -> {
@@ -55,9 +58,11 @@ object WidthPropertyParser : PropertyParser {
                 null -> return null
             }
             // Handle calc(), clamp(), min(), max(), var(), env() and math function expressions
+            // calc(2) is no width: the declaration is invalid, as in the browser.
+            LengthParser.isExpression(lower) && !MathFunctionType.fitsLength(trimmed) -> return null
             LengthParser.isExpression(lower) -> WidthProperty.WidthValue.Expression(trimmed)
             else -> {
-                val length = LengthParser.parse(lower) ?: return null
+                val length = LengthParser.parse(lower, percentInMath = true) ?: return null
                 if (length.unit == IRLength.LengthUnit.PERCENT) {
                     WidthProperty.WidthValue.PercentageValue(IRPercentage(length.value))
                 } else {
@@ -72,7 +77,7 @@ object WidthPropertyParser : PropertyParser {
     private fun parseAnchorSize(value: String): WidthProperty.WidthValue.AnchorSize {
         // Formats: anchor-size(dimension) or anchor-size(--name dimension)
         val content = value.substringAfter("anchor-size(").substringBefore(")").trim()
-        val tokens = content.split(Regex("\\s+"))
+        val tokens = content.splitAtBlanks()
         return if (tokens.size >= 2 && tokens[0].startsWith("--")) {
             WidthProperty.WidthValue.AnchorSize(anchorName = tokens[0], dimension = tokens[1])
         } else {

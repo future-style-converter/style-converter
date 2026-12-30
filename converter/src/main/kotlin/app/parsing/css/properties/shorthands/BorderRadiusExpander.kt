@@ -1,5 +1,8 @@
 package app.parsing.css.properties.shorthands
 
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
+import app.parsing.css.properties.primitiveParsers.splitAtSlashes
+
 /**
  * Expands the `border-radius` shorthand property into individual corner properties.
  *
@@ -23,7 +26,7 @@ object BorderRadiusExpander : ShorthandExpander {
         val trimmed = value.trim()
 
         // Check for elliptical syntax with "/"
-        if (trimmed.contains("/")) {
+        if (trimmed.splitAtSlashes().size > 1) {
             return expandElliptical(trimmed)
         }
 
@@ -31,7 +34,7 @@ object BorderRadiusExpander : ShorthandExpander {
     }
 
     private fun expandSimple(value: String): Map<String, String> {
-        val values = value.split("""\s+""".toRegex())
+        val values = value.splitAtBlanks()
 
         return when (values.size) {
             1 -> {
@@ -77,11 +80,11 @@ object BorderRadiusExpander : ShorthandExpander {
     }
 
     private fun expandElliptical(value: String): Map<String, String> {
-        val parts = value.split("/").map { it.trim() }
+        val parts = value.splitAtSlashes()
         if (parts.size != 2) return emptyMap()
 
-        val horizontal = parts[0].split("""\s+""".toRegex())
-        val vertical = parts[1].split("""\s+""".toRegex())
+        val horizontal = parts[0].splitAtBlanks()
+        val vertical = parts[1].splitAtBlanks()
 
         // Expand each side to 4 values
         val h = expandToFour(horizontal)

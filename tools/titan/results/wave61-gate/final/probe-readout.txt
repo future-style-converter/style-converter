@@ -1,0 +1,21 @@
+probe-readout  wave60-final → wave61-final   (Δ = wave61-final − wave60-final; a gain prints +, a fall −)
+  sections read (1): css-overflow
+  lanes that decide: all
+
+rule 1 — lost carriers (P on the base, f on the probe):
+  none
+
+rules 2 / 3 — prediction rows:
+  READ      L3-android  css-overflow/line-clamp/discard/discard-multicol-001.html android  P 0.9867 → P 0.9846 Δ-0.0021  (predicted P, same verdict; LOW, undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L3-android  css-overflow/line-clamp/discard/discard-multicol-001.html android  P 0.9867 → P 0.9846 Δ-0.0021  (predicted P, same verdict; LOW, undirected)
+  READ      L3-android  css-overflow/line-clamp/discard/discard-multicol-002.html android  P 0.9867 → P 0.9844 Δ-0.0023  (predicted P, same verdict; LOW, undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L3-android  css-overflow/line-clamp/discard/discard-multicol-002.html android  P 0.9867 → P 0.9844 Δ-0.0023  (predicted P, same verdict; LOW, undirected)
+  READ      L3-android  css-overflow/line-clamp/discard/discard-multicol-004.html android  P 0.9867 → P 0.9846 Δ-0.0021  (predicted P, same verdict; LOW, undirected)  — undirected fall: look at it against the ref and name its cause (exempt from rule 2)
+  ok        L3-android  css-overflow/line-clamp/discard/discard-multicol-004.html android  P 0.9867 → P 0.9846 Δ-0.0021  (predicted P, same verdict; LOW, undirected)
+
+non-carrier cells — must-not-move (any move = leak signal), may-move (0.002 band), ring-fenced (report only):
+  141 non-carrier cells read (141 must-not-move lines, 0 may-move of which 0 moved within the band); 0 leak signal(s)
+
+summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 0 · undirected falls read 3 · unmeasured 0 · recorded for another lane 0
+
+PROBE: rules 1, 2, 3 and the must-not-move read hold

@@ -8,6 +8,7 @@
 //   lengths-special.json    -> { type:'percentage', value:N } or { fr:N }
 //   Max*/Min* sizing        -> { type:'percentage', percentage:N } (the
 //       kotlinx-polymorphic spelling of the same value — see extractLength)
+//   { type:'raw', value:'calc(…)' } | { raw:'calc(…)' } -> one math function in a raw form (RawMath.ts)
 //   Many property shapes also pass raw { px:N } (no 'type' wrapper).
 //
 // Retro P2e (dangling-pointer sweep): every `examples/primitives/*.json`
@@ -17,10 +18,13 @@
 // shapes enumerated above (and the pins over them) are now the only record
 // of that wire contract: read the names as history, not as a path to open.
 
+import { rawMathLength } from './RawMath';
+
 // Exhaustive list of CSS length units we recognise (lowercased per IR convention).
 export type LengthUnit =
   | 'px' | 'pt' | 'cm' | 'mm' | 'in' | 'pc' | 'Q'                  // absolute
   | 'em' | 'rem' | 'ex' | 'ch' | 'cap' | 'ic' | 'lh' | 'rlh'       // font-relative
+  | 'rex' | 'rch' | 'ric' | 'rcap'                                  // the same of the root's font
   | 'percent'                                                       // %
   | 'vw' | 'vh' | 'vmin' | 'vmax' | 'vi' | 'vb'                    // viewport classic
   | 'svw' | 'svh' | 'svmin' | 'svmax' | 'svi' | 'svb'              // small viewport
@@ -46,7 +50,7 @@ export type LengthValue =
 // Set for O(1) validation of unit strings produced by toLowerCase() on IR 'u'.
 const VALID_UNITS = new Set<string>([
   'px','pt','cm','mm','in','pc','q',
-  'em','rem','ex','ch','cap','ic','lh','rlh',
+  'em','rem','ex','ch','cap','ic','lh','rlh','rex','rch','ric','rcap',
   'percent',
   'vw','vh','vmin','vmax','vi','vb',
   'svw','svh','svmin','svmax','svi','svb',
@@ -68,6 +72,16 @@ function normaliseUnit(u: unknown): LengthUnit | null {
 
 // Intrinsic keyword strings we accept as bare 'data'.
 const INTRINSICS = new Set(['min-content','max-content','fit-content']);
+
+// css-cascade-4 §7: `inherit` and its kind stand where any value does, as a bare string or as {expr}. The browser
+// resolves them, so they are written as they are and never inside calc().
+const CSS_WIDE = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+
+/** The keyword when [data] is a CSS-wide one (any case), else undefined. */
+export function cssWideKeyword(data: unknown): string | undefined {
+  const word = typeof data === 'string' ? data.trim().toLowerCase() : undefined;
+  return word !== undefined && CSS_WIDE.has(word) ? word : undefined;
+}
 
 // True when the whole string is ONE var() function — i.e. it starts with
 // 'var(' and the paren opened there closes exactly at the last character.
@@ -101,6 +115,8 @@ export function extractLength(data: unknown): LengthValue {
     if (INTRINSICS.has(data)) {
       return { kind: 'intrinsic', intrinsicKind: data as 'min-content' | 'max-content' | 'fit-content' };
     }
+    const wide = cssWideKeyword(data);
+    if (wide !== undefined) return { kind: 'calc', expression: wide };
     return { kind: 'unknown' };                                     // 'fit-content' accepted even if not yet parsed
   }
 
@@ -145,14 +161,15 @@ export function extractLength(data: unknown): LengthValue {
   if (obj.type === 'calc' && typeof obj.expression === 'string') {
     return { kind: 'calc', expression: obj.expression };
   }
-  if (typeof obj.expr === 'string') {
-    const raw = obj.expr.trim();
+  const expr = typeof obj.expr === 'string' ? obj.expr.trim() : rawMathLength(obj);
+  if (expr !== undefined) {
+    const raw = expr;
     // Whole-value var() reference: keep the FULL string as the expression —
     // toCssLength emits it bare (no calc() wrapper) so the declaration
     // round-trips verbatim per the wave-6 preservation contract.
     if (isWholeVarExpression(raw)) return { kind: 'calc', expression: raw };
     // Strip redundant 'calc(...)' wrapper if IR already includes it, so callers can wrap uniformly.
-    const inner = raw.startsWith('calc(') && raw.endsWith(')') ? raw.slice(5, -1) : raw;
+    const inner = /^calc\(/i.test(raw) && raw.endsWith(')') ? raw.slice(5, -1) : raw;
     return { kind: 'calc', expression: inner };
   }
 
@@ -237,7 +254,7 @@ export function toCssLength(v: LengthValue): string {
     // Whole-value var() references emit BARE (verbatim pass-through — the
     // browser substitutes them; a calc() wrapper would corrupt non-numeric
     // tokens). Everything else is a calc interior and gets re-wrapped.
-    case 'calc':      return isWholeVarExpression(v.expression)
+    case 'calc':      return isWholeVarExpression(v.expression) || cssWideKeyword(v.expression) !== undefined
       ? v.expression                                                // 'var(--x[, fb])' verbatim
       : `calc(${v.expression})`;                                    // arithmetic interior → calc(...)
     case 'unknown':   return 'auto';                                // safe fallback

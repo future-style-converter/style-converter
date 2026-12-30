@@ -6,6 +6,8 @@ import app.irmodels.TimelineRangeName
 import app.irmodels.properties.animations.AnimationRangeStartProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 /**
@@ -32,7 +34,7 @@ object AnimationRangeStartPropertyParser : PropertyParser {
 
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Try parsing as percentage first
         PercentageParser.parse(trimmed)?.let {
@@ -40,13 +42,13 @@ object AnimationRangeStartPropertyParser : PropertyParser {
         }
 
         // Try parsing as length
-        LengthParser.parse(trimmed)?.let {
+        LengthParser.parsePlain(trimmed)?.let {
             return AnimationRangeStartProperty(AnimationRangeValue.Length(it))
         }
 
         // Check for named range with offset (e.g., "cover 25%")
         if (lower.contains(" ")) {
-            val parts = lower.split("\\s+".toRegex())
+            val parts = lower.splitAtBlanks()
             if (parts.size == 2) {
                 val rangeName = rangeNames[parts[0]]
                 val offset = PercentageParser.parse(parts[1])

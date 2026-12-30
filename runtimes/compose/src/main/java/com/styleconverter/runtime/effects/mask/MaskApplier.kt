@@ -326,7 +326,7 @@ object MaskApplier {
                 drawContent()
 
                 // Create and apply the mask gradient
-                val maskBrush = createMaskBrush(gradient, size, config.mode)
+                val maskBrush = gradientBrush(gradient, size, density, config.mode)
                 if (maskBrush != null) {
                     drawRect(
                         brush = maskBrush,
@@ -335,6 +335,10 @@ object MaskApplier {
                 }
             }
     }
+
+    /** What is painted over a box of [size]: its stops at a length have their places only here (MaskStopLengths). */
+    internal fun gradientBrush(gradient: MaskGradientConfig, size: Size, density: Float, mode: MaskModeValue): Brush? =
+        createMaskBrush(MaskStopLengths.placed(gradient, size, density), size, mode)
 
     /**
      * Create a Brush from MaskGradientConfig.

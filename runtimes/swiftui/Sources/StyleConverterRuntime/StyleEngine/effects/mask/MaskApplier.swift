@@ -43,6 +43,18 @@ struct MaskApplier: ViewModifier {
     // for gradients via an Alignment offset.
     @ViewBuilder
     private func buildLayer(_ layer: MaskLayer, cfg: MaskConfig) -> some View {
+        if case .atLengths(let angle, let shape, let stops, let repeating) = layer {
+            GeometryReader { geo in
+                shareLayer(MaskStopLengths.placed(angleDeg: angle, shape: shape, stops: stops, repeating: repeating, size: geo.size), cfg: cfg)
+            }
+        } else {
+            shareLayer(layer, cfg: cfg)
+        }
+    }
+
+    // One layer whose stops are shares.
+    @ViewBuilder
+    private func shareLayer(_ layer: MaskLayer, cfg: MaskConfig) -> some View {
         // `mask-mode: luminance` (CSS Masking 1 §7.3) converts the mask
         // source to a luminance channel before use: the mask value at
         // each pixel is `relativeLuminance × alpha` instead of the raw
@@ -55,7 +67,7 @@ struct MaskApplier: ViewModifier {
             cfg.mode == .luminance ? stops.map(Self.luminanceStop) : stops
         }
         switch layer {
-        case .none:
+        case .none, .atLengths:
             // No-op — we still render a transparent colour so the ZStack
             // survives the ForEach indexing contract.
             Color.clear

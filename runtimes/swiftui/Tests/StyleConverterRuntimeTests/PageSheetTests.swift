@@ -46,5 +46,13 @@ final class PageSheetTests: XCTestCase {
         XCTAssertTrue(FirstLineIndent.applies(px: 28, capture: true, line: 400, room: 300))
         XCTAssertFalse(FirstLineIndent.applies(px: 28, capture: true, line: 200, room: 300))
         XCTAssertFalse(FirstLineIndent.applies(px: -28, capture: true, line: 400, room: 300))
+        // Wave 61: a hanging indent. The first line has more room, the others start further in.
+        XCTAssertEqual(FirstLineIndent.hang(px: -28, capture: true), 28)
+        XCTAssertEqual(FirstLineIndent.hang(px: 28, capture: true), 0)
+        XCTAssertEqual(FirstLineIndent.leads("ab\nc\nd", hang: 28), [2: 28, 4: 28])
+        let letters = { (s: String) in CGFloat(s.count) * 10 }
+        XCTAssertEqual(GreedyLineBreaker.lines(text: "aa bb cc dd ee", maxWidth: 50, measure: letters, firstLineMore: 30),
+                       ["aa bb cc", "dd ee"])
+        XCTAssertEqual(GreedyLineBreaker.lines(text: "aa bb cc dd ee", maxWidth: 50, measure: letters), ["aa bb", "cc dd", "ee"])
     }
 }

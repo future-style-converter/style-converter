@@ -175,7 +175,16 @@ object ClipPathExtractor {
      */
     private fun extractShape(json: JsonElement): ClipShape? {
         if (json !is JsonObject) return null
+        // Wave 61: a share beside a length has its pixels only with the box.
+        if (!ClipShares.waits(json)) return shapeOf(json)
+        if (ClipShares.readable(json)) return ClipShape.Shares(json)
+        // As a property that was never declared (css-values-4 §10.1), and never an empty clip.
+        com.styleconverter.runtime.core.ir.IRLog.warn("clip-path", "a length of $json cannot be read: no clip")
+        return null
+    }
 
+    /** The shape of a wire whose lengths are pixels or plain percentages. */
+    internal fun shapeOf(json: JsonObject): ClipShape? {
         val type = json["type"]?.jsonPrimitive?.content?.lowercase()
 
         return when (type) {

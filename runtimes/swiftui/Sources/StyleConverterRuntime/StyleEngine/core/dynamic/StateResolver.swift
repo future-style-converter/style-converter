@@ -133,6 +133,14 @@ enum StateResolver {
         return out
     }
 
+    /// The declarations of the blocks of `box` that hold, in the order of the fold above (LengthsInForce). What is
+    /// outside the grammar is logged there.
+    static func holding(_ box: IRComponent, state: ComponentState, environment: MediaQueryEvaluator.Environment) -> [[IRProperty]] {
+        let queries = (box.media ?? []).filter { MediaQueryEvaluator.evaluate($0.query, in: environment) == .active }
+        let states = (box.selectors ?? []).filter { conditionActive(normalize($0.condition), state: state) == true }
+        return queries.map(\.properties) + states.map(\.properties)
+    }
+
     // MARK: - Overlay primitive
 
     /// §3 overlay: for each bucket entry, REPLACE the entry with the

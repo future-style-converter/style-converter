@@ -19,7 +19,7 @@ private fun parseSvgLengthValue(value: String): SvgLengthValue {
         if (pct != null) SvgLengthValue.Percentage(IRPercentage(pct))
         else SvgLengthValue.Raw(trimmed)
     } else {
-        val length = LengthParser.parse(trimmed)
+        val length = LengthParser.parse(trimmed, percentInMath = true)
         if (length != null) SvgLengthValue.Length(length)
         else SvgLengthValue.Raw(trimmed)
     }

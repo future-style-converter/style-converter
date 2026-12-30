@@ -4,13 +4,15 @@ import app.irmodels.*
 import app.irmodels.properties.sizing.BlockSizeProperty
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.MathFunctionType
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
 import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 object BlockSizePropertyParser : PropertyParser {
-    override fun parse(value: String): IRProperty {
+    override fun parse(value: String): IRProperty? {
         val trimmed = value.trim()
-        val lower = trimmed.lowercase()
+        val lower = trimmed.lowercaseKeepingMath()
 
         // Handle global keywords
         if (GlobalKeywords.isGlobalKeyword(lower)) {
@@ -19,6 +21,7 @@ object BlockSizePropertyParser : PropertyParser {
 
         // Handle var(), env(), calc() expressions
         if (ExpressionDetector.containsExpression(lower)) {
+            if (!MathFunctionType.fitsLength(trimmed)) return null
             return BlockSizeProperty(SizeValue.Expression(trimmed))
         }
 
@@ -34,11 +37,11 @@ object BlockSizePropertyParser : PropertyParser {
             lower == "fit-content" -> SizeValue.FitContent(null)
             lower.startsWith("fit-content(") && lower.endsWith(")") -> {
                 val sizeStr = lower.substring(12, lower.length - 1)
-                val size = LengthParser.parse(sizeStr)
+                val size = LengthParser.parse(sizeStr, percentInMath = true)
                 SizeValue.FitContent(size)
             }
             else -> {
-                val length = LengthParser.parse(lower)
+                val length = LengthParser.parse(lower, percentInMath = true)
                 if (length == null) {
                     return BlockSizeProperty(SizeValue.Expression(trimmed))
                 }

@@ -10,7 +10,7 @@ import com.styleconverter.runtime.core.renderer.SlotComposer
 
 internal object FirstLetterLaneDocs {
 
-    fun root(doc: String): IRComponent = SlotComposer.compose(IRDocumentDecoder.decode(doc)).single()
+    fun root(doc: String): IRComponent = SlotComposer.compose(IRDocumentDecoder.decode(doc), isPage = true).single()
 
     /** The content in order: text, `|` for a break, `<…>` for an inline element, `[…]` for a block. */
     fun drawn(c: IRComponent): String {

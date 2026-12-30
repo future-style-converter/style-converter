@@ -5,6 +5,8 @@ import app.irmodels.properties.transforms.PerspectiveOriginProperty
 import app.irmodels.properties.transforms.PerspectiveOriginValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.lowercaseKeepingMath
+import app.parsing.css.properties.primitiveParsers.splitAtBlanks
 import app.parsing.css.properties.primitiveParsers.PercentageParser
 
 /**
@@ -24,8 +26,8 @@ import app.parsing.css.properties.primitiveParsers.PercentageParser
  */
 object PerspectiveOriginPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim().lowercase()
-        val parts = trimmed.split(Regex("\\s+"))
+        val trimmed = value.trim().lowercaseKeepingMath()
+        val parts = trimmed.splitAtBlanks()
 
         // Parse x value
         val x = when {
@@ -62,7 +64,7 @@ object PerspectiveOriginPropertyParser : PropertyParser {
             else -> {
                 // Try percentage first, then length
                 PercentageParser.parse(value)?.let { PerspectiveOriginValue.Percentage(it) }
-                    ?: LengthParser.parse(value)?.let { PerspectiveOriginValue.Length(it) }
+                    ?: LengthParser.parse(value, percentInMath = true)?.let { PerspectiveOriginValue.Length(it) }
             }
         }
     }

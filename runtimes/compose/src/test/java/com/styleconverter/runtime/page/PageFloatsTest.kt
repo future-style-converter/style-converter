@@ -50,8 +50,8 @@ class PageFloatsTest {
         assertTrue(lead.flowsAroundFloats)
         assertEquals(listOf(left, Kind.Block), kinds(lead))
         assertEquals("E", lead.children!![0]._text)
-        // `font-variant` is none of the types the renderer hands down, and a capital looks the same without it.
-        assertFalse(lead.children!![0].properties.any { it.type == "FontVariantCaps" })
+        // `font-variant-caps` is handed down (wave 61); a capital looks the same with `small-caps`.
+        assertTrue(lead.children!![0].properties.any { it.type == "FontVariantCaps" })
     }
 
     /** What stands behind the capital can be cut into words, so that each line has its own room. */

@@ -33,8 +33,7 @@ enum GridStretchWidth {
             var widths: [Int: CGFloat] = [:]
             for (i, child) in children.enumerated() where stretches(child, parent: parent) {
                 guard let area = area(of: cells[i], columns: columns, gap: columnGap) else { continue }
-                let margins = FlexOuterFacts.margins(child.properties)
-                widths[i] = max(0, area - margins.left - margins.right)
+                widths[i] = max(0, area - margins(child, in: area))
             }
             return widths
         }
@@ -55,7 +54,7 @@ enum GridStretchWidth {
         return widths
     }
 
-    /// The width of the grid area of each child that has a width in per cent: the area is its containing
+    /// The width of the grid area of each child with a share of it: the area is its containing
     /// block (css-grid-1 §9). `img { width: 100% }` was as wide as the whole grid.
     static func areas(children: [IRComponent], cells: [GridCell], parent: LayoutAggregate, columnGap: CGFloat,
                       contentWidth: CGFloat?, extent: (IRComponent) -> CGFloat?) -> [Int: CGFloat] {
@@ -69,10 +68,33 @@ enum GridStretchWidth {
         return out
     }
 
+    /// A size, padding or margin with a percentage: alone (a bare number on the wire of the last two), or, since wave 61,
+    /// in an expression. What a `var()` holds is not known here. Compose: GridCellBlock.
     private static func countsFromArea(_ child: IRComponent) -> Bool {
         child.properties.contains { p in
-            ["Width", "MaxWidth", "MinWidth"].contains(p.type) && p.data["type"]?.stringValue == "percentage"
+            if let text = p.data["expr"]?.stringValue { return isAcross(p.type) && (text.contains("%") || text.contains("var(")) }
+            if sizes.contains(p.type) { return p.data["type"]?.stringValue == "percentage" }
+            return isAcross(p.type) && (p.data.doubleValue ?? 0) != 0
         }
+    }
+
+    private static let sizes: Set<String> = ["Width", "MaxWidth", "MinWidth", "InlineSize", "MaxInlineSize", "MinInlineSize"]
+
+    /// Paddings and margins of all four sides count from the width (CSS 2.1 §8.3, §8.4).
+    private static func isAcross(_ type: String) -> Bool {
+        sizes.contains(type) || type.hasPrefix("Padding") || type.hasPrefix("Margin")
+    }
+
+    /// The left and right margin of `child` together, its shares of `area` counted (a bare number is a percentage).
+    private static func margins(_ child: IRComponent, in area: CGFloat) -> CGFloat {
+        let plain = FlexOuterFacts.margins(child.properties)
+        func side(_ type: String, _ px: CGFloat) -> CGFloat {
+            guard let data = child.properties.last(where: { $0.type == type })?.data else { return px }
+            if let share = data.doubleValue { return area * CGFloat(share) / 100 }
+            if let text = data["expr"]?.stringValue { return LengthShare.px(text, of: area) ?? px }
+            return px
+        }
+        return side("MarginLeft", plain.left) + side("MarginRight", plain.right)
     }
 
     /// The covered columns and the gutters between them (css-grid-1 §11.1).
@@ -90,7 +112,7 @@ enum GridStretchWidth {
         var content = [CGFloat](repeating: 0, count: tracks.count)
         for (i, track) in tracks.enumerated() {
             switch track {
-            case .fixed, .percent, .flexible, .minmax: continue
+            case .fixed, .percent, .flexible, .minmax, .floored, .share: continue
             case .adaptive: return nil                      // GridRepeatCount wrote out the ones it knows
             case .automatic, .content:
                 for (n, cell) in cells.enumerated() where cell.col == i && cell.colSpan == 1 {

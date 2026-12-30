@@ -41,6 +41,15 @@ enum GradientStopResolver {
         guard !stops.isEmpty else { return [] }
         // Step 0 — declared position per stop (fraction) or nil.
         var loc: [Double?] = stops.map { s in
+            // `calc(100% - 32px)` counts from this very line; without one its share is what is left.
+            if let text = s.positionText {
+                let px = lengthPx.flatMap { $0 > 0 ? LengthShare.px(text, of: CGFloat($0)).map { Double($0) } : nil }
+                if let px, let lengthPx { return px / lengthPx }
+                if let share = LengthShare.split(text)?.share { return Double(share) }
+                PropertyTracker.logOnce(key: "gradient-stop-text",
+                    message: "gradient stop position '\(text)' cannot be read here — treated as unpositioned")
+                return nil
+            }
             if let p = s.position { return p }
             if let px = s.positionPx {
                 if let len = lengthPx, len > 0 { return px / len }

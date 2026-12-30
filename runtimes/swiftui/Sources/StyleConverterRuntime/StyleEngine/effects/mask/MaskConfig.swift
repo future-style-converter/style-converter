@@ -34,6 +34,8 @@ enum MaskLayer: Equatable {
     // two radial paths stay mirror images.
     case radialGradient(shape: String?, stops: [Gradient.Stop])
     case conicGradient(stops: [Gradient.Stop])
+    // Wave 61: linear (with an angle) or radial, with a stop at a length (MaskStopLengths).
+    case atLengths(angleDeg: Double?, shape: String?, stops: [BackgroundImageStop], repeating: Bool)
 }
 
 // `mask-mode`: alpha vs luminance. SwiftUI always uses alpha; we record

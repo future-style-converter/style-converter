@@ -83,6 +83,9 @@ data class TransformConfig(
     val translateXFraction: Float? = null,
     /** Vertical translation as a fraction (0.0–1.0) of the element's own height. */
     val translateYFraction: Float? = null,
+    /** An axis such as `min(50%, 40px)`, counted from its fraction of the side (TranslatePercent.moved). */
+    val translateXText: String? = null,
+    val translateYText: String? = null,
     /** Z-axis scale (for 3D depth simulation) */
     val scaleZ: Float? = null,
     /** Skew X angle in degrees */
@@ -223,6 +226,9 @@ sealed interface TransformFunction {
         val z: Dp = 0.dp,
         val xFraction: Float = 0f,
         val yFraction: Float = 0f,
+        /** As [TransformConfig.translateXText]. Only TransformMatrixComposer draws these. */
+        val xText: String? = null,
+        val yText: String? = null,
     ) : TransformFunction
 
     /**
