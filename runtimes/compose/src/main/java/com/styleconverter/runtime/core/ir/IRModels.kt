@@ -375,6 +375,12 @@ data class IRComponent(
     @kotlinx.serialization.Transient val holdsFloats: Boolean = false,
     // Nor this (wave 61): what em lengths said before they had pixels, below a state that changes the font (LengthsInForce).
     @kotlinx.serialization.Transient val written: com.styleconverter.runtime.core.renderer.WrittenLengths? = null,
+    // Nor this (wave 62): where an absolute box would have stood in the wrapper it left (AncestorLift).
+    @kotlinx.serialization.Transient val staticPlace: com.styleconverter.runtime.layout.position.StaticPlace? = null,
+    // Nor this (wave 62): what its old wrappers still hand down to that box.
+    @kotlinx.serialization.Transient val handedDown: com.styleconverter.runtime.layout.position.HandedDown? = null,
+    // Nor this (wave 62): the order its boxes are painted in, read before some of them left their wrappers.
+    @kotlinx.serialization.Transient val paintOrder: List<com.styleconverter.runtime.layout.position.PaintedItem>? = null,
 )
 
 /**

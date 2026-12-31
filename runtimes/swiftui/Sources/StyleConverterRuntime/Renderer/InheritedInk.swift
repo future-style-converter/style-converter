@@ -18,11 +18,12 @@ import Foundation
 
 enum InheritedInk {
 
-    /// Elements whose ink the UA stylesheet declares itself (HTML §15.3 links,
-    /// `mark` and form controls), so nothing is inherited there. The runtimes
-    /// do not paint a link colour yet; these keep the default ink until they do.
+    /// Elements whose ink the UA stylesheet declares itself (HTML §15.3 `mark`
+    /// and form controls), so nothing is inherited there; these keep the default ink.
+    /// Wave 62: not `a`. The document carries the colour of a link (HTML §15.3.4); an
+    /// `a` without one has no `href` or a sheet that says `inherit`.
     private static let uaColouredTags: Set<String> = [
-        "a", "mark", "button", "input", "select", "option", "optgroup", "textarea",
+        "mark", "button", "input", "select", "option", "optgroup", "textarea",
     ]
 
     /// Must this leaf ignore the merged list's colour?

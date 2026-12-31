@@ -734,11 +734,22 @@ object CanvasRootHoist {
      *   RC1 static-position mount: its flow slot's constraint envelope IS
      *   the width the box would have resolved in flow, which §10.3.7's
      *   static-position case prescribes).
+     * @param hugsBlocks see the function of that name.
      */
     data class ShrinkToFitSpec(
         val widthAuto: Boolean,
         val availableX: Dp? = null,
+        val hugsBlocks: Boolean = false,
     )
+
+    /**
+     * Wave 62: blocks fill what they are given, so a box around them is as wide as the band ([shrinkToFitMaxPx]) and not as its
+     * words (`<div class=tip><p>Saved</p></div>`). Such a box is measured with its preferred width. One that holds nothing but
+     * a line has that width by itself; two insets stretch the box.
+     */
+    internal fun hugsBlocks(box: IRComponent): Boolean = widthIsAuto(box.properties) && box.children.orEmpty().any {
+            !com.styleconverter.runtime.spacing.InlineLevel.holds(it) && !com.styleconverter.runtime.core.renderer.ComponentRenderer.isOutOfFlowChild(it.properties) } &&
+        PositionExtractor.extractPositionConfig(box.properties.map { it.type to it.data }).let { it.resolvedStart == null || it.resolvedEnd == null }
 
     /**
      * Is `width` auto for shrink-to-fit purposes? Pure IR predicate
@@ -871,7 +882,10 @@ object CanvasRootHoist {
             }
             // max(preferred-min, available) as the wrap band, or the
             // frozen unbounded measure when either input is unknowable.
-            val maxPx = availablePx?.let { shrinkToFitMaxPx(preferredMinPx, it) }
+            val preferredPx = if (availablePx == null || !shrinkToFit.hugsBlocks) null else
+                com.styleconverter.runtime.layout.IntrinsicChannel.probe("CanvasRootHoist", "a box around blocks keeps the width of the room.") {
+                    measurable.maxIntrinsicWidth(Constraints.Infinity) }
+            val maxPx = availablePx?.let { shrinkToFitMaxPx(preferredMinPx, minOf(it, preferredPx ?: it)) }
             if (maxPx != null) Constraints(maxWidth = maxPx) else Constraints()
         } else Constraints()
         val placeable = measurable.measure(childConstraints)
@@ -936,6 +950,7 @@ object CanvasRootHoist {
         canvasWidth: Dp?,
         canvasHeight: Dp?,
         canvasFrame: Dp,
+        hugsBlocks: Boolean,
     ): Modifier {
         // Read the insets through the SAME extractor the live style chain
         // uses, so the anchor and the offset can never disagree about
@@ -963,6 +978,7 @@ object CanvasRootHoist {
                     availableX = shrinkAvailableWidth(
                         canvasWidth, config.resolvedStart, config.resolvedEnd,
                     ),
+                    hugsBlocks = hugsBlocks,
                 )
             } else null,
         )
@@ -1141,7 +1157,7 @@ object CanvasRootHoist {
                         // box anchors flush with the ICB's right/bottom
                         // edge, both measured inside the frame.
                         itemModifier = canvasAnchor(
-                            node.properties, canvasWidth, canvasHeight, canvasFrame,
+                            node.properties, canvasWidth, canvasHeight, canvasFrame, hugsBlocks(node),
                         ),
                     )
             }

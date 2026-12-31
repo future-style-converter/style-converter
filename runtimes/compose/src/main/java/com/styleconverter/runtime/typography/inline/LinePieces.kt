@@ -211,6 +211,8 @@ internal object LinePieces {
         for (leaf in leaves) {
             // A float is not in the line: the space before it and the one behind it are one.
             if (leaf.float != null) continue
+            // Nor is the marker of a box that is placed elsewhere (AncestorLift).
+            if (com.styleconverter.runtime.layout.position.AncestorLift.isPlace(leaf.atom)) continue
             if (leaf.atom != null) { spaced = false; continue }
             if (leaf.text == "\n") { spaced = true; continue }
             // `white-space: pre` on a member keeps its spaces; a line break inside it is not modelled.

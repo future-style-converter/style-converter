@@ -17,24 +17,28 @@ import Foundation
 
 enum AbsposDeadAutoMargin {
 
-    /// `margin` with every dead `auto` side set to 0. Call it for an absolute
-    /// or fixed box, after the stretch and the auto-margin solve: a stretched
-    /// size is no longer auto, and a solved margin no longer says `auto`.
+    /// `margin` with every dead `auto` side set to 0, for an absolute or fixed box.
+    /// Called twice: before the stretch, for the axes two insets stretch, and after
+    /// the auto-margin solve, for what that left (an axis without both insets).
+    /// An axis with a limit waits for the solve: a box that `max-width` keeps from
+    /// filling the room has free space after all (CSS 2.1 §10.4, `beforeStretch`).
     static func zeroed(_ margin: MarginConfig?, size: SizeConfig,
-                       properties: [IRProperty]) -> MarginConfig? {
+                       properties: [IRProperty], beforeStretch: Bool = false) -> MarginConfig? {
         guard var m = margin else { return nil }
         let zero = LengthValue.exact(px: 0)
         // Horizontal: left + width + right must all be given for an auto to live.
         let anchoredX = isDeclared("Left", or: "InsetInlineStart", in: properties)
             && isDeclared("Right", or: "InsetInlineEnd", in: properties)
-        if !anchoredX || isAuto(size.width) {
+        let waitsX = beforeStretch && !(isAuto(size.minWidth) && isAuto(size.maxWidth))
+        if !anchoredX || isAuto(size.width) && !waitsX {
             if case .auto = m.left { m.left = zero }
             if case .auto = m.right { m.right = zero }
         }
         // Vertical: the same with top + height + bottom.
         let anchoredY = isDeclared("Top", or: "InsetBlockStart", in: properties)
             && isDeclared("Bottom", or: "InsetBlockEnd", in: properties)
-        if !anchoredY || isAuto(size.height) {
+        let waitsY = beforeStretch && !(isAuto(size.minHeight) && isAuto(size.maxHeight))
+        if !anchoredY || isAuto(size.height) && !waitsY {
             if case .auto = m.top { m.top = zero }
             if case .auto = m.bottom { m.bottom = zero }
         }

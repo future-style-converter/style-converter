@@ -1,0 +1,1082 @@
+[
+ {
+  "property": "top",
+  "category": "badge on icon button",
+  "decl": "top:-6px;right:-8px",
+  "html": "<div class=\"u001a\"><header class=\"hd\"><ul class=\"nav\"><li class=\"it\"><a class=\"ic\"><span class=\"glyph\">Mail</span><span class=\"bd\" data-t>7</span></a></li></ul></header></div>",
+  "css": ".u001a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u001a .hd{padding:14px 16px;background:#eee}.u001a .nav{margin:0;padding:0;list-style:none;display:flex}.u001a .it{position:relative;border:2px solid #333;padding:4px 10px}.u001a .ic{display:block;padding:2px}.u001a .bd{position:absolute;background:#e00;color:#fff;border-radius:9px;min-width:18px;text-align:center}",
+  "visible": true,
+  "shows": "A red badge with 7 overlaps the top right corner of the Mail item."
+ },
+ {
+  "property": "right",
+  "category": "badge on icon button",
+  "decl": "right:4px;top:2px",
+  "html": "<div class=\"u002a\"><div class=\"bar\"><button class=\"btn\"><span class=\"lbl\">Inbox <span class=\"bd\" data-t>12</span></span></button></div></div>",
+  "css": ".u002a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u002a .bar{padding:20px 12px}.u002a .btn{position:relative;width:120px;height:44px;border:0;background:#26c;color:#fff;font:13px Arial}.u002a .lbl{padding:0 6px}.u002a .bd{position:absolute;background:#fc0;color:#000;padding:0 4px}",
+  "visible": true,
+  "shows": "A yellow 12 sits in the top right corner of the blue Inbox button."
+ },
+ {
+  "property": "left",
+  "category": "badge on icon button",
+  "decl": "left:100%;bottom:100%;margin:0 0 -8px -10px",
+  "html": "<div class=\"u003a\"><nav class=\"nv\"><div class=\"wrap\"><p class=\"row\"><span class=\"cart\">Cart<em class=\"bd\" data-t>3</em></span></p></div></nav></div>",
+  "css": ".u003a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u003a .nv{padding:24px 30px}.u003a .wrap{position:relative;display:inline-block;background:#cde;padding:8px 14px}.u003a .row{margin:0}.u003a .cart{font-weight:bold}.u003a .bd{position:absolute;width:20px;height:20px;border-radius:10px;background:#d0006f;color:#fff;font-style:normal;text-align:center;line-height:20px}",
+  "visible": true,
+  "shows": "A pink round 3 badge straddles the top right corner of the light blue Cart box."
+ },
+ {
+  "property": "bottom",
+  "category": "status dot on avatar",
+  "decl": "bottom:0;right:0",
+  "html": "<div class=\"u004a\"><div class=\"user\"><figure class=\"av\"><span class=\"ph\"></span><span class=\"dot\" data-t></span></figure><p class=\"nm\">Ada L.</p></div></div>",
+  "css": ".u004a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u004a .user{display:flex;gap:10px;padding:20px}.u004a .av{position:relative;margin:0;width:52px;height:52px}.u004a .ph{display:block;width:52px;height:52px;border-radius:26px;background:#96c}.u004a .nm{margin:16px 0 0}.u004a .dot{position:absolute;width:14px;height:14px;border-radius:7px;background:#0b5;border:2px solid #fff}",
+  "visible": true,
+  "shows": "A green status dot sits at the bottom right of the purple avatar."
+ },
+ {
+  "property": "right",
+  "category": "status dot on avatar",
+  "decl": "right:2px;top:2px",
+  "html": "<div class=\"u005a\"><ul class=\"ls\"><li class=\"row\"><span class=\"av\"><span class=\"in\"><b class=\"dot\" data-t></b></span></span> Grace</li></ul></div>",
+  "css": ".u005a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u005a .ls{margin:0;padding:16px 12px;list-style:none}.u005a .row{display:flex;align-items:center;gap:8px}.u005a .av{position:relative;display:block;width:56px;height:56px;background:#f80;border-radius:8px}.u005a .in{display:block;padding:6px 8px}.u005a .dot{position:absolute;width:13px;height:13px;border-radius:7px;background:#00c}",
+  "visible": true,
+  "shows": "A blue dot sits in the top right corner of the orange avatar."
+ },
+ {
+  "property": "width",
+  "category": "status dot on avatar",
+  "decl": "width:30%;height:30%;left:0;bottom:0",
+  "html": "<div class=\"u006a\"><div class=\"card\"><div class=\"av\"><div class=\"ring\"><span class=\"st\" data-t></span></div></div></div></div>",
+  "css": ".u006a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u006a .card{padding:18px 40px}.u006a .av{position:relative;width:70px;height:70px;background:#999}.u006a .ring{margin:8px;height:54px;background:#ccc}.u006a .st{position:absolute;background:#e22}",
+  "visible": true,
+  "shows": "A red square, 30 percent of the avatar, fills its bottom left corner."
+ },
+ {
+  "property": "top",
+  "category": "price tag on product card",
+  "decl": "top:8px;left:0",
+  "html": "<div class=\"u007a\"><article class=\"card\"><div class=\"body\"><h3 class=\"h\">Lamp</h3><p class=\"p\"><span class=\"tag\" data-t>$29</span>Brass finish</p></div></article></div>",
+  "css": ".u007a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u007a .card{position:relative;margin:6px;height:90px;border:2px solid #555}.u007a .body{padding:36px 10px 0}.u007a .h{margin:0;font-size:13px}.u007a .p{margin:0}.u007a .tag{position:absolute;background:#c00;color:#fff;padding:2px 8px;font-weight:bold}",
+  "visible": true,
+  "shows": "A red $29 tag is attached to the left edge near the top of the card."
+ },
+ {
+  "property": "right",
+  "category": "price tag on product card",
+  "decl": "right:-4px;bottom:10px",
+  "html": "<div class=\"u008a\"><div class=\"prod\"><div class=\"media\"></div><div class=\"info\"><span class=\"name\">Chair</span><span class=\"price\" data-t>45 EUR</span></div></div></div>",
+  "css": ".u008a{position:relative;width:140px;height:104px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;margin:4px 8px;background:#eef;}.u008a .media{height:50px;background:#8ab}.u008a .info{padding:6px 8px;border-top:3px solid #246}.u008a .price{position:absolute;background:#111;color:#ff0;padding:3px 6px}",
+  "visible": true,
+  "shows": "A black price label sticks out past the right edge near the bottom of the card."
+ },
+ {
+  "property": "transform",
+  "category": "sale ribbon",
+  "decl": "top:10px;right:-28px;transform:rotate(45deg)",
+  "html": "<div class=\"u009a\"><div class=\"card\"><header class=\"head\"><p class=\"t\"><span class=\"rb\" data-t>SALE</span>Shoes</p></header></div></div>",
+  "css": ".u009a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u009a .card{position:relative;overflow:hidden;margin:5px 15px;width:120px;height:90px;background:#ddd}.u009a .head{padding:40px 10px}.u009a .t{margin:0}.u009a .rb{position:absolute;width:100px;text-align:center;background:#e30;color:#fff}",
+  "visible": true,
+  "shows": "A diagonal red SALE ribbon crosses the top right corner of the grey card."
+ },
+ {
+  "property": "left",
+  "category": "sale ribbon",
+  "decl": "left:-6px;top:12px",
+  "html": "<div class=\"u010a\"><div class=\"shell\"><section class=\"c\"><div class=\"c-body\"><strong class=\"rib\" data-t>NEW</strong><p class=\"tx\">Desk set, oak</p></div></section></div></div>",
+  "css": ".u010a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u010a .shell{padding:4px 12px}.u010a .c{position:relative;border:1px solid #000;height:88px}.u010a .c-body{padding:40px 8px 0}.u010a .tx{margin:0}.u010a .rib{position:absolute;background:#063;color:#fff;padding:2px 14px 2px 12px}",
+  "visible": true,
+  "shows": "A green NEW ribbon overhangs the left border of the card."
+ },
+ {
+  "property": "padding",
+  "category": "sale ribbon",
+  "decl": "padding:40px 0 0 30px",
+  "html": "<div class=\"u011a\"><div class=\"card\"><div class=\"slot\" data-t><span class=\"txt\">Deal of day</span></div></div></div>",
+  "css": ".u011a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u011a .card{position:relative;width:140px;height:96px;margin:2px 8px;background:#fe9}.u011a .slot::before{content:'-20%';position:absolute;background:#909;color:#fff;padding:2px 8px}",
+  "visible": true,
+  "shows": "The purple -20% ribbon starts where the padded slot content starts, not at the card corner."
+ },
+ {
+  "property": "inset",
+  "category": "price tag on product card",
+  "decl": "inset:auto 0 0 0",
+  "html": "<div class=\"u012a\"><ul class=\"grid\"><li class=\"cell\"><div class=\"pic\"></div><div class=\"meta\"><div class=\"pr\" data-t>$12.00</div></div></li></ul></div>",
+  "css": ".u012a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u012a .grid{margin:0;padding:8px;list-style:none;display:grid;grid-template-columns:120px}.u012a .cell{position:relative;height:84px;background:#cfc}.u012a .pic{height:30px;background:#494}.u012a .meta{padding:4px 12px}.u012a .pr{position:absolute;background:#222;color:#fff;text-align:center;padding:3px 0}",
+  "visible": true,
+  "shows": "A dark price strip spans the whole bottom of the product cell."
+ },
+ {
+  "property": "bottom",
+  "category": "image caption overlay",
+  "decl": "bottom:0;left:0;right:0",
+  "html": "<div class=\"u013a\"><figure class=\"fig\"><div class=\"img\"></div><figcaption class=\"cap\"><span class=\"c\" data-t>Harbour at dusk</span></figcaption></figure></div>",
+  "css": ".u013a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u013a .fig{position:relative;margin:8px 10px;width:130px;height:84px}.u013a .img{height:60px;background:#38a}.u013a .cap{padding:2px 6px}.u013a .c{position:absolute;background:#000;color:#fff;padding:4px 6px}",
+  "visible": true,
+  "shows": "A black caption bar spans the bottom of the figure."
+ },
+ {
+  "property": "inset",
+  "category": "gradient overlay",
+  "decl": "inset:0",
+  "html": "<div class=\"u014a\"><a class=\"tile\"><div class=\"inner\"><div class=\"shade\" data-t></div><p class=\"ttl\">City guide</p></div></a></div>",
+  "css": ".u014a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u014a .tile{position:relative;display:block;margin:10px;width:130px;height:90px;background:#fc3}.u014a .inner{padding:60px 10px 0}.u014a .ttl{margin:0}.u014a .shade{position:absolute;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,0.8))}",
+  "visible": true,
+  "shows": "A dark gradient covers the whole yellow tile, darkest at the bottom."
+ },
+ {
+  "property": "top",
+  "category": "gradient overlay",
+  "decl": "top:50%;bottom:0;left:0;right:0",
+  "html": "<div class=\"u015a\"><div class=\"hero\"><div class=\"media\"><picture class=\"pc\"><span class=\"fade\" data-t></span></picture></div></div></div>",
+  "css": ".u015a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u015a .hero{position:relative;width:140px;height:96px;margin:6px;background:#e66}.u015a .media{padding:5px}.u015a .pc{display:block;height:20px;background:#fff}.u015a .fade{position:absolute;background:linear-gradient(#4440,#003)}",
+  "visible": true,
+  "shows": "The lower half of the red hero has a gradient fading to dark navy."
+ },
+ {
+  "property": "height",
+  "category": "image caption overlay",
+  "decl": "left:0;bottom:0;width:100%;height:35%",
+  "html": "<div class=\"u016a\"><div class=\"post\"><figure class=\"f\"><p class=\"wrap\"><span class=\"band\" data-t>Summit</span></p></figure></div></div>",
+  "css": ".u016a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u016a .post{padding:8px 12px}.u016a .f{position:relative;margin:0;width:120px;height:80px;background:#6b4}.u016a .wrap{margin:0;padding:6px}.u016a .band{position:absolute;background:#204;color:#fff}",
+  "visible": true,
+  "shows": "A dark band covering the bottom 35 percent of the green image holds the word Summit."
+ },
+ {
+  "property": "top",
+  "category": "image caption overlay",
+  "decl": "top:0;right:0",
+  "html": "<div class=\"u017a\"><figure class=\"f\"><div class=\"im\"></div><figcaption class=\"fc\">Photo by <cite class=\"cr\" data-t>M. Ito</cite></figcaption></figure></div>",
+  "css": ".u017a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u017a .f{position:relative;margin:6px 10px;width:130px}.u017a .im{height:66px;background:#a86}.u017a .fc{padding:4px;border-bottom:2px solid #000}.u017a .cr{position:absolute;background:#fff;color:#00a;font-style:normal;padding:1px 5px;border:1px solid #00a}",
+  "visible": true,
+  "shows": "The photographer credit is in the top right corner of the image."
+ },
+ {
+  "property": "top",
+  "category": "close button in dialog",
+  "decl": "top:6px;right:6px",
+  "html": "<div class=\"u018a\"><div class=\"dlg\"><header class=\"h\"><h2 class=\"t\">Delete?</h2><button class=\"x\" data-t>x</button></header><p class=\"m\">No undo.</p></div></div>",
+  "css": ".u018a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u018a .dlg{position:relative;margin:4px;height:92px;border:2px solid #222;background:#fafafa}.u018a .h{padding:22px 10px 0}.u018a .t{margin:0;font-size:14px}.u018a .m{margin:0;padding:0 10px}.u018a .x{position:absolute;width:22px;height:22px;border:0;background:#c22;color:#fff}",
+  "visible": true,
+  "shows": "A red close button is in the top right corner of the dialog."
+ },
+ {
+  "property": "right",
+  "category": "close button in toast",
+  "decl": "right:8px;top:calc(50% - 10px)",
+  "html": "<div class=\"u019a\"><div class=\"stack\"><div class=\"toast\"><div class=\"content\"><span class=\"msg\">Saved</span> <span class=\"close\" data-t>X</span></div></div></div></div>",
+  "css": ".u019a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u019a .stack{padding:30px 6px}.u019a .toast{position:relative;background:#263;color:#fff;height:48px}.u019a .content{padding:4px 12px}.u019a .close{position:absolute;width:20px;height:20px;text-align:center;line-height:20px;background:#fff;color:#000}",
+  "visible": true,
+  "shows": "A white X box is vertically centred at the right of the green toast."
+ },
+ {
+  "property": "top",
+  "category": "close button in dialog",
+  "decl": "top:-10px;right:-10px",
+  "html": "<div class=\"u020a\"><section class=\"modal\"><div class=\"body\"><div class=\"row\"><a class=\"cl\" data-t></a><p class=\"p\">Join our list</p></div></div></section></div>",
+  "css": ".u020a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u020a .modal{position:relative;margin:16px;width:118px;height:70px;background:#bdf}.u020a .body{padding:14px 8px}.u020a .p{margin:0}.u020a .cl{position:absolute;display:block;width:22px;height:22px;border-radius:11px;background:#000;border:2px solid #f80}",
+  "visible": true,
+  "shows": "A black round close button overlaps the top right corner of the dialog."
+ },
+ {
+  "property": "inset",
+  "category": "close button in toast",
+  "decl": "inset:8px 8px auto auto",
+  "html": "<div class=\"u021a\"><aside class=\"note\"><div class=\"ic\"></div><div class=\"copy\"><b class=\"t\">Update</b><span class=\"dis\" data-t>Dismiss</span></div></aside></div>",
+  "css": ".u021a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u021a .note{position:absolute;left:5px;top:10px;width:144px;height:80px;display:flex;gap:8px;background:#fde;border-left:6px solid #c06}.u021a .ic{width:20px;height:20px;margin:30px 0 0 6px;background:#c06}.u021a .copy{padding-top:32px}.u021a .t{display:block}.u021a .dis{position:absolute;color:#06c;text-decoration:underline}",
+  "visible": true,
+  "shows": "A Dismiss link sits at the top right of the pink notification."
+ },
+ {
+  "property": "top",
+  "category": "dropdown under button",
+  "decl": "top:100%;left:0",
+  "html": "<div class=\"u022a\"><div class=\"dd\"><div class=\"trig\"><button class=\"b\">Menu</button><ul class=\"menu\" data-t><li>Edit</li><li>Copy</li></ul></div></div></div>",
+  "css": ".u022a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u022a .dd{position:relative;display:inline-block;margin:8px 20px;padding:6px;background:#eee}.u022a .trig{padding:2px 10px}.u022a .b{width:70px;height:26px}.u022a .menu{position:absolute;margin:0;padding:4px 14px;list-style:none;background:#037;color:#fff}",
+  "visible": true,
+  "shows": "A blue menu hangs directly below the grey dropdown box, aligned with its left edge."
+ },
+ {
+  "property": "right",
+  "category": "dropdown under button",
+  "decl": "right:0;top:calc(100% + 4px)",
+  "html": "<div class=\"u023a\"><nav class=\"nv\"><ul class=\"ul\"><li class=\"li\"><a class=\"a\">Account</a><div class=\"panel\" data-t>Sign out</div></li></ul></nav></div>",
+  "css": ".u023a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u023a .nv{padding:8px 10px;background:#222;color:#fff}.u023a .ul{margin:0;padding:0;list-style:none;display:flex;justify-content:flex-end}.u023a .li{position:relative;padding:4px 8px;background:#555}.u023a .panel{position:absolute;width:50px;padding:8px;background:#fa0;color:#000}",
+  "visible": true,
+  "shows": "An orange panel drops below the Account item with right edges aligned."
+ },
+ {
+  "property": "min-width",
+  "category": "dropdown under button",
+  "decl": "top:100%;left:0;min-width:100%",
+  "html": "<div class=\"u024a\"><form class=\"f\"><div class=\"select\"><div class=\"val\">Choose size</div><div class=\"opts\"><p class=\"o\" data-t>S</p></div></div></form></div>",
+  "css": ".u024a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u024a .f{padding:14px 12px}.u024a .select{position:relative;width:126px;border:2px solid #000}.u024a .val{padding:4px 8px}.u024a .opts{padding:0 4px}.u024a .o{position:absolute;margin:0;background:#9e9;padding:6px 8px;box-sizing:border-box}",
+  "visible": true,
+  "shows": "A green option box as wide as the select sits right under it."
+ },
+ {
+  "property": "top",
+  "category": "dropdown under button",
+  "decl": "top:38px;right:12px",
+  "html": "<div class=\"u025a\"><header class=\"top\"><div class=\"actions\"><span class=\"more\">More</span><span class=\"pop\" data-t>Share<br>Print</span></div></header></div>",
+  "css": ".u025a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#f4f4f4;}.u025a .top{padding:10px;border-bottom:2px solid #999}.u025a .actions{display:flex;gap:6px}.u025a .pop{position:absolute;background:#fff;border:2px solid #60c;padding:4px 16px}",
+  "visible": true,
+  "shows": "A bordered popup appears below the header at the right."
+ },
+ {
+  "property": "bottom",
+  "category": "tooltip with arrow",
+  "decl": "bottom:calc(100% + 6px);left:0",
+  "html": "<div class=\"u026a\"><p class=\"line\">Hover <span class=\"term\"><span class=\"word\">SSR</span><span class=\"tip\" data-t>Server</span></span></p></div>",
+  "css": ".u026a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u026a .line{margin:0;padding:60px 14px 0}.u026a .term{position:relative;display:inline-block;background:#ff8}.u026a .word{padding:0 4px}.u026a .tip{position:absolute;white-space:nowrap;background:#000;color:#fff;padding:3px 8px}.u026a .tip::after{content:'';position:absolute;top:100%;left:8px;border:6px solid transparent;border-top-color:#000;border-bottom:0}",
+  "visible": true,
+  "shows": "A black tooltip with a downward arrow sits above the highlighted word."
+ },
+ {
+  "property": "left",
+  "category": "tooltip with arrow",
+  "decl": "left:calc(100% + 8px);top:0",
+  "html": "<div class=\"u027a\"><div class=\"group\"><div class=\"anchor\"><div class=\"icon\"><span class=\"bubble\" data-t>Help</span></div></div></div></div>",
+  "css": ".u027a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u027a .group{padding:40px 20px}.u027a .anchor{position:relative;width:30px;height:30px}.u027a .icon{width:30px;height:30px;border-radius:15px;background:#088}.u027a .bubble{position:absolute;background:#520;color:#fff;padding:6px 12px}.u027a .bubble::before{content:'';position:absolute;right:100%;top:9px;border:6px solid transparent;border-right-color:#520;border-left:0}",
+  "visible": true,
+  "shows": "A brown tooltip with a left arrow sits to the right of the teal circle."
+ },
+ {
+  "property": "top",
+  "category": "tooltip with arrow",
+  "decl": "top:calc(100% + 8px);left:50%;margin-left:-30px",
+  "html": "<div class=\"u028a\"><div class=\"tb\"><span class=\"host\"><button class=\"b\">Save</button><span class=\"tt\"><span class=\"tx\" data-t>Ctrl+S</span></span></span></div></div>",
+  "css": ".u028a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u028a .tb{padding:16px 20px}.u028a .host{position:relative;display:inline-block}.u028a .b{width:70px;height:28px}.u028a .tt{font-size:12px}.u028a .tx{position:absolute;width:60px;text-align:center;background:#334;color:#fff;padding:4px 0}",
+  "visible": true,
+  "shows": "A dark tooltip is centred below the Save button."
+ },
+ {
+  "property": "top",
+  "category": "play button on thumbnail",
+  "decl": "top:50%;left:50%;transform:translate(-50%,-50%)",
+  "html": "<div class=\"u029a\"><div class=\"video\"><a class=\"link\"><div class=\"thumb\"><span class=\"play\" data-t></span></div></a></div></div>",
+  "css": ".u029a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u029a .video{position:relative;width:140px;height:90px;margin:10px}.u029a .link{display:block}.u029a .thumb{height:90px;background:#246}.u029a .play{position:absolute;width:36px;height:36px;border-radius:18px;background:#f22}",
+  "visible": true,
+  "shows": "A red round play button is centred on the blue thumbnail."
+ },
+ {
+  "property": "inset",
+  "category": "play button on thumbnail",
+  "decl": "inset:0;margin:auto",
+  "html": "<div class=\"u030a\"><article class=\"clip\"><div class=\"frame\"><p class=\"c\"><i class=\"btn\" data-t></i></p></div></article></div>",
+  "css": ".u030a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u030a .clip{position:relative;margin:8px;width:140px;height:100px;background:#777}.u030a .frame{padding:8px}.u030a .c{margin:0}.u030a .btn{position:absolute;width:40px;height:30px;background:#fff;border-radius:6px}",
+  "visible": true,
+  "shows": "A white play box is exactly centred in the grey video."
+ },
+ {
+  "property": "right",
+  "category": "video duration label",
+  "decl": "right:4px;bottom:4px",
+  "html": "<div class=\"u031a\"><ul class=\"list\"><li class=\"v\"><div class=\"th\"><span class=\"dur\" data-t>12:04</span></div><div class=\"nm\">Intro</div></li></ul></div>",
+  "css": ".u031a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u031a .list{margin:0;padding:6px 20px;list-style:none}.u031a .v{width:110px}.u031a .th{position:relative;height:70px;background:#593}.u031a .nm{padding:4px 0}.u031a .dur{position:absolute;background:#000;color:#fff;padding:0 4px;font-size:11px}",
+  "visible": true,
+  "shows": "A black duration label is in the bottom right corner of the thumbnail."
+ },
+ {
+  "property": "left",
+  "category": "play button on thumbnail",
+  "decl": "left:calc(50% - 20px);top:calc(50% - 20px)",
+  "html": "<div class=\"u032a\"><div class=\"yt\"><div class=\"ov\"><div class=\"hit\"><span class=\"pl\" data-t></span></div></div></div></div>",
+  "css": ".u032a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#111;}.u032a .ov{padding:4px}.u032a .hit{border:1px solid #444;height:90px}.u032a .pl{position:absolute;width:40px;height:40px;background:#fc0;clip-path:polygon(0 0,100% 50%,0 100%)}",
+  "visible": true,
+  "shows": "A yellow play triangle is centred on the black player."
+ },
+ {
+  "property": "left",
+  "category": "carousel arrow",
+  "decl": "left:4px;top:35px",
+  "html": "<div class=\"u033a\"><div class=\"car\"><div class=\"track\"><div class=\"slide\">Slide 1</div><button class=\"prev\" data-t>&lt;</button></div></div></div>",
+  "css": ".u033a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u033a .car{position:relative;width:146px;height:92px;margin:4px 2px;background:#adf}.u033a .track{padding:6px 30px}.u033a .slide{height:60px;background:#fff}.u033a .prev{position:absolute;width:24px;height:24px;background:#000;color:#fff;border:0}",
+  "visible": true,
+  "shows": "A black previous arrow is at the left side, vertically in the middle."
+ },
+ {
+  "property": "right",
+  "category": "carousel arrow",
+  "decl": "right:0;top:0;bottom:0",
+  "html": "<div class=\"u034a\"><section class=\"sl\"><div class=\"vp\"><ul class=\"tr\"><li class=\"s\">A<span class=\"next\" data-t></span></li></ul></div></section></div>",
+  "css": ".u034a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u034a .sl{position:relative;margin:6px;height:90px;background:#ffd}.u034a .vp{padding:10px}.u034a .tr{margin:0;padding:0;list-style:none}.u034a .s{padding:20px;border:2px dashed #555}.u034a .next{position:absolute;width:22px;background:rgba(0,0,0,.6)}",
+  "visible": true,
+  "shows": "A dark full-height strip is on the right edge of the slider."
+ },
+ {
+  "property": "bottom",
+  "category": "carousel dots",
+  "decl": "bottom:8px;left:50%;margin-left:-24px",
+  "html": "<div class=\"u035a\"><div class=\"gal\"><div class=\"stage\"><div class=\"dots\" data-t><i class=\"d on\"></i><i class=\"d\"></i><i class=\"d\"></i></div></div></div></div>",
+  "css": ".u035a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u035a .gal{position:relative;width:140px;height:90px;margin:10px;background:#543}.u035a .stage{padding:10px}.u035a .dots{position:absolute;display:flex;gap:6px;width:48px}.u035a .d{width:12px;height:12px;border-radius:6px;background:#bbb}.u035a .on{background:#ff0}",
+  "visible": true,
+  "shows": "Three dots are centred near the bottom of the brown gallery."
+ },
+ {
+  "property": "width",
+  "category": "carousel dots",
+  "decl": "bottom:0;left:0;width:100%",
+  "html": "<div class=\"u036a\"><div class=\"car\"><footer class=\"ft\"><ol class=\"pg\" data-t><li></li><li></li><li></li></ol></footer></div></div>",
+  "css": ".u036a{position:relative;width:140px;height:96px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;margin:8px 10px;background:#cdd;}.u036a .ft{padding:6px 20px}.u036a .pg{position:absolute;box-sizing:border-box;margin:0;padding:6px 0;list-style:none;display:flex;justify-content:center;gap:8px;background:#055}.u036a .pg li{width:16px;height:6px;background:#fff}",
+  "visible": true,
+  "shows": "A teal pager bar spans the full width at the bottom with three centred marks."
+ },
+ {
+  "property": "inset",
+  "category": "stretched card link",
+  "decl": "inset:0",
+  "html": "<div class=\"u037a\"><div class=\"card\"><div class=\"body\"><h3 class=\"h\">Report</h3><a class=\"lnk\" data-t></a></div></div></div>",
+  "css": ".u037a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u037a .card{position:relative;margin:8px;height:80px;border:1px solid #888}.u037a .body{padding:16px}.u037a .h{margin:0;font-size:13px}.u037a .lnk{position:absolute;display:block;border:4px solid #06f;background:rgba(0,100,255,.2)}",
+  "visible": true,
+  "shows": "A translucent blue outlined link covers the entire card."
+ },
+ {
+  "property": "inset",
+  "category": "stretched card link",
+  "decl": "inset:-2px",
+  "html": "<div class=\"u038a\"><ul class=\"ul\"><li class=\"item\"><span class=\"ttl\">Plan <a class=\"st\" data-t></a></span></li></ul></div>",
+  "css": ".u038a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u038a .ul{margin:0;padding:20px;list-style:none}.u038a .item{position:relative;background:#eee;border:2px solid #eee;height:56px}.u038a .ttl{padding:8px;display:block}.u038a .st{position:absolute;border:3px solid #e0a}",
+  "visible": true,
+  "shows": "A magenta frame surrounds the list item exactly over its border."
+ },
+ {
+  "property": "top",
+  "category": "stretched card link",
+  "decl": "top:0;left:0;width:100%;height:100%",
+  "html": "<div class=\"u039a\"><article class=\"teaser\"><p class=\"kick\">News</p><p class=\"more\"><a class=\"cover\" data-t><span class=\"sr\"></span></a>Read more</p></article></div>",
+  "css": ".u039a{position:relative;width:140px;height:90px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;margin:12px 10px;background:#def;}.u039a .kick{margin:0;padding:8px}.u039a .more{margin:0;padding:20px 8px}.u039a .cover{position:absolute;background:rgba(255,120,0,.35)}",
+  "visible": true,
+  "shows": "An orange tint covers the whole teaser."
+ },
+ {
+  "property": "left",
+  "category": "input leading icon",
+  "decl": "left:8px;top:50%;margin-top:-6px",
+  "html": "<div class=\"u040a\"><form class=\"fm\"><div class=\"ctl\"><label class=\"lb\"><span class=\"mag\" data-t></span><input class=\"in\" value=\"Search\"></label></div></form></div>",
+  "css": ".u040a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u040a .fm{padding:40px 10px}.u040a .ctl{position:relative}.u040a .lb{display:block}.u040a .in{width:140px;height:30px;box-sizing:border-box;padding:0 0 0 28px;border:2px solid #555;font:13px Arial}.u040a .mag{position:absolute;width:12px;height:12px;border-radius:6px;background:#e40}",
+  "visible": true,
+  "shows": "A red search dot sits inside the left side of the input."
+ },
+ {
+  "property": "right",
+  "category": "unit label in field",
+  "decl": "right:8px;top:6px",
+  "html": "<div class=\"u041a\"><div class=\"row\"><div class=\"fld\"><div class=\"box\"><span class=\"unit\" data-t>kg</span></div></div></div></div>",
+  "css": ".u041a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u041a .row{padding:36px 14px}.u041a .fld{position:relative}.u041a .box{height:30px;border:2px solid #000}.u041a .unit{position:absolute;background:#ddd;padding:0 6px;font-weight:bold}",
+  "visible": true,
+  "shows": "A grey kg unit is inside the right end of the field."
+ },
+ {
+  "property": "right",
+  "category": "unit label in field",
+  "decl": "right:0;bottom:0;top:0",
+  "html": "<div class=\"u042a\"><div class=\"grp\"><div class=\"inner\"><input class=\"in\" value=\"250\"><span class=\"addon\" data-t>EUR</span></div></div></div>",
+  "css": ".u042a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u042a .grp{position:relative;margin:36px 10px;width:140px;height:34px}.u042a .inner{display:flex}.u042a .in{width:140px;height:34px;box-sizing:border-box;font:13px Arial}.u042a .addon{position:absolute;background:#247;color:#fff;padding:0 8px;line-height:34px}",
+  "visible": true,
+  "shows": "A blue EUR addon fills the right end of the input at full height."
+ },
+ {
+  "property": "top",
+  "category": "input trailing icon",
+  "decl": "top:50%;transform:translateY(-50%);right:6px",
+  "html": "<div class=\"u043a\"><fieldset class=\"fs\"><div class=\"w\"><div class=\"ctrl\"><input class=\"pw\" value=\"secret\" type=\"text\"><b class=\"eye\" data-t></b></div></div></fieldset></div>",
+  "css": ".u043a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u043a .fs{margin:8px;padding:12px 6px;border:2px solid #999}.u043a .w{position:relative}.u043a .ctrl{display:flex;flex-direction:column}.u043a .pw{height:40px;width:100%;box-sizing:border-box}.u043a .eye{position:absolute;width:20px;height:12px;border-radius:6px;background:#306}",
+  "visible": true,
+  "shows": "A purple eye pill is vertically centred at the right inside the input."
+ },
+ {
+  "property": "left",
+  "category": "unit label in field",
+  "decl": "left:0;top:0",
+  "html": "<div class=\"u044a\"><div class=\"money\"><div class=\"f\"><div class=\"v\">1,200</div><span class=\"cur\" data-t>$</span></div></div></div>",
+  "css": ".u044a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u044a .money{padding:36px 12px}.u044a .f{position:relative;height:32px;border:1px solid #333}.u044a .v{padding:7px 0 0 36px}.u044a .cur{position:absolute;width:28px;line-height:32px;text-align:center;background:#080;color:#fff}",
+  "visible": true,
+  "shows": "A green dollar box fills the left end of the field."
+ },
+ {
+  "property": "width",
+  "category": "progress fill",
+  "decl": "left:0;top:0;bottom:0;width:65%",
+  "html": "<div class=\"u045a\"><div class=\"prog\"><div class=\"track\"><div class=\"clip\"><span class=\"fill\" data-t></span></div></div></div></div>",
+  "css": ".u045a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u045a .prog{padding:46px 10px}.u045a .track{position:relative;height:18px;background:#ddd}.u045a .clip{height:6px}.u045a .fill{position:absolute;background:#0a6}",
+  "visible": true,
+  "shows": "A green fill covers 65 percent of the progress track at full height."
+ },
+ {
+  "property": "left",
+  "category": "progress label",
+  "decl": "left:40%;top:-22px",
+  "html": "<div class=\"u046a\"><div class=\"meter\"><div class=\"rail\"><div class=\"bar\"><span class=\"val\" data-t>40%</span></div></div></div></div>",
+  "css": ".u046a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u046a .meter{padding:50px 10px}.u046a .rail{position:relative;height:12px;background:#ccc}.u046a .bar{width:40%;height:12px;background:#36c}.u046a .val{position:absolute;background:#000;color:#fff;padding:0 4px}",
+  "visible": true,
+  "shows": "A black 40% label floats above the bar at the end of the fill."
+ },
+ {
+  "property": "inset",
+  "category": "progress label",
+  "decl": "inset:0;text-align:center;line-height:24px",
+  "html": "<div class=\"u047a\"><div class=\"p\"><div class=\"t\"><div class=\"f\"></div><p class=\"l\"><span class=\"n\" data-t>Uploading</span></p></div></div></div>",
+  "css": ".u047a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u047a .p{padding:44px 12px}.u047a .t{position:relative;height:24px;background:#eee;border:1px solid #000}.u047a .f{width:30%;height:24px;background:#fb0}.u047a .l{margin:0}.u047a .n{position:absolute;font-weight:bold}",
+  "visible": true,
+  "shows": "The word Uploading is centred over the whole progress bar."
+ },
+ {
+  "property": "right",
+  "category": "progress label",
+  "decl": "right:0;bottom:100%",
+  "html": "<div class=\"u048a\"><section class=\"goal\"><header class=\"h\">Goal</header><div class=\"bar\"><i class=\"pct\" data-t>8/10</i></div></section></div>",
+  "css": ".u048a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u048a .goal{position:relative;margin:36px 10px}.u048a .h{padding:2px 0}.u048a .bar{height:14px;background:#f66}.u048a .pct{position:absolute;font-style:normal;background:#ff9;padding:0 6px}",
+  "visible": true,
+  "shows": "A yellow 8/10 label sits above the top right of the goal section."
+ },
+ {
+  "property": "left",
+  "category": "timeline dot",
+  "decl": "left:-7px;top:4px",
+  "html": "<div class=\"u049a\"><ol class=\"tl\"><li class=\"ev\"><div class=\"c\"><span class=\"dot\" data-t></span><p class=\"t\">Ordered</p></div></li></ol></div>",
+  "css": ".u049a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u049a .tl{position:relative;margin:10px 0 0 30px;padding:0 0 0 16px;list-style:none;border-left:4px solid #999;height:90px}.u049a .ev{padding-top:30px}.u049a .t{margin:0}.u049a .dot{position:absolute;width:16px;height:16px;border-radius:8px;background:#d20;margin-top:30px;margin-left:-2px}",
+  "visible": true,
+  "shows": "A red dot is on the grey timeline line beside Ordered."
+ },
+ {
+  "property": "top",
+  "category": "timeline line",
+  "decl": "top:0;bottom:0;left:11px",
+  "html": "<div class=\"u050a\"><div class=\"hist\"><ul class=\"u\"><li class=\"e\">Start<span class=\"ln\" data-t></span></li><li class=\"e\">Ship</li><li class=\"e\">Done</li></ul></div></div>",
+  "css": ".u050a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u050a .hist{position:relative;margin:8px;height:90px;background:#f7f7f7}.u050a .u{margin:0;padding:12px 0 0 30px;list-style:none}.u050a .e{padding:4px 0}.u050a .ln{position:absolute;width:4px;background:#07a}",
+  "visible": true,
+  "shows": "A blue vertical line runs the full height at the left of the list."
+ },
+ {
+  "property": "padding",
+  "category": "timeline dot",
+  "decl": "padding:30px 0 0 24px",
+  "html": "<div class=\"u051a\"><div class=\"feed\"><div class=\"item\" data-t><p class=\"tx\">Deployed v2</p></div></div></div>",
+  "css": ".u051a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u051a .feed{position:relative;margin:6px 10px;height:100px}.u051a .item .tx{margin:0}.u051a .item .tx::before{content:'';position:absolute;width:12px;height:12px;margin:3px 0 0 -18px;background:#a0a;border-radius:6px}",
+  "visible": true,
+  "shows": "The purple dot and its text move together 30px down and 24px right."
+ },
+ {
+  "property": "inset",
+  "category": "timeline line",
+  "decl": "inset:20px auto 20px 50%",
+  "html": "<div class=\"u052a\"><section class=\"axis\"><div class=\"col\"><div class=\"yr\">2024</div><div class=\"spine\" data-t></div><div class=\"yr\">2025</div></div></section></div>",
+  "css": ".u052a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u052a .axis{position:relative;width:120px;height:110px;margin:4px 20px;background:#eef}.u052a .col{padding:2px 6px}.u052a .yr{margin-bottom:34px}.u052a .spine{position:absolute;width:6px;background:#e70}",
+  "visible": true,
+  "shows": "An orange spine runs down the middle, 20px from top and bottom."
+ },
+ {
+  "property": "left",
+  "category": "table row marker",
+  "decl": "left:0",
+  "html": "<div class=\"u053a\"><div class=\"tw\"><table class=\"tb\"><tbody><tr><td class=\"c\"><span class=\"mark\" data-t></span>Alice</td><td class=\"c\">9</td></tr><tr><td class=\"c\">Bob</td><td class=\"c\">4</td></tr></tbody></table></div></div>",
+  "css": ".u053a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u053a .tw{position:relative;padding:20px 14px}.u053a .tb{border-collapse:collapse;width:120px}.u053a .c{padding:6px 10px;border-bottom:1px solid #999}.u053a .mark{position:absolute;width:6px;height:24px;background:#e00}",
+  "visible": true,
+  "shows": "A red marker sits at the far left edge of the table wrapper beside the first row."
+ },
+ {
+  "property": "right",
+  "category": "table row marker",
+  "decl": "right:2px",
+  "html": "<div class=\"u054a\"><div class=\"grid\"><div class=\"tr\"><div class=\"td\">CPU <em class=\"flag\" data-t>HOT</em></div></div><div class=\"tr\"><div class=\"td\">RAM ok</div></div></div></div>",
+  "css": ".u054a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u054a .grid{position:relative;margin:14px 5px;display:table;width:150px}.u054a .tr{display:table-row}.u054a .td{display:table-cell;padding:10px;border:1px solid #000}.u054a .flag{position:absolute;font-style:normal;background:#f50;color:#fff;padding:0 5px}",
+  "visible": true,
+  "shows": "An orange HOT flag is at the right edge of the first row."
+ },
+ {
+  "property": "height",
+  "category": "table row marker",
+  "decl": "left:-6px;height:100%;top:0",
+  "html": "<div class=\"u055a\"><div class=\"rows\"><div class=\"row\"><div class=\"cell\"><i class=\"sel\" data-t></i>Invoice 14</div></div></div></div>",
+  "css": ".u055a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u055a .rows{padding:30px 16px}.u055a .row{position:relative;background:#def;height:46px}.u055a .cell{padding:14px 10px}.u055a .sel{position:absolute;width:6px;background:#04c}",
+  "visible": true,
+  "shows": "A blue selection bar of the row's full height sits just left of the row."
+ },
+ {
+  "property": "top",
+  "category": "corner fold",
+  "decl": "top:0;right:0",
+  "html": "<div class=\"u056a\"><div class=\"note\"><div class=\"paper\"><p class=\"t\">Memo: call<br><span class=\"fold\" data-t></span></p></div></div></div>",
+  "css": ".u056a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u056a .note{position:relative;margin:10px 20px;width:110px;height:90px;background:#fe8}.u056a .paper{padding:30px 10px}.u056a .t{margin:0}.u056a .fold{position:absolute;width:0;height:0;border-style:solid;border-width:0 26px 26px 0;border-color:transparent #fff transparent transparent}",
+  "visible": true,
+  "shows": "A white folded corner is at the top right of the yellow note."
+ },
+ {
+  "property": "padding",
+  "category": "corner fold",
+  "decl": "padding:50px 0 0 60px",
+  "html": "<div class=\"u057a\"><div class=\"doc\"><div class=\"pg\" data-t><span class=\"nm\">a.txt</span></div></div></div>",
+  "css": ".u057a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u057a .doc{position:relative;width:110px;height:100px;margin:8px 24px;background:#ccd}.u057a .pg::after{content:'';position:absolute;right:0;bottom:0;border-style:solid;border-width:24px 24px 0 0;border-color:#447 #fff}",
+  "visible": true,
+  "shows": "The text is padded down and right while the dark fold stays in the bottom right corner of the document."
+ },
+ {
+  "property": "border-width",
+  "category": "corner fold",
+  "decl": "right:0;bottom:0;border-width:0 0 30px 30px",
+  "html": "<div class=\"u058a\"><article class=\"tk\"><section class=\"s\"><div class=\"d\">Ticket<b class=\"cn\" data-t></b></div></section></article></div>",
+  "css": ".u058a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u058a .tk{position:relative;margin:12px;height:88px;background:#9cf}.u058a .s{padding:8px}.u058a .cn{position:absolute;border-style:solid;border-color:transparent transparent #036 transparent}",
+  "visible": true,
+  "shows": "A dark triangle fills the bottom right corner of the ticket."
+ },
+ {
+  "property": "bottom",
+  "category": "bottom action bar",
+  "decl": "bottom:0;left:0;right:0",
+  "html": "<div class=\"u059a\"><div class=\"screen\"><main class=\"m\"><p class=\"p\">Order #5</p><div class=\"actions\" data-t><span>Cancel</span><span>Pay</span></div></main></div></div>",
+  "css": ".u059a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;border:2px solid #000;}.u059a .m{padding:8px}.u059a .p{margin:0}.u059a .actions{position:absolute;display:flex;justify-content:space-around;padding:8px 0;background:#161;color:#fff}",
+  "visible": true,
+  "shows": "A green action bar with Cancel and Pay is pinned to the bottom of the screen."
+ },
+ {
+  "property": "width",
+  "category": "bottom action bar",
+  "decl": "bottom:6px;left:6px;width:calc(100% - 12px)",
+  "html": "<div class=\"u060a\"><div class=\"sheet\"><div class=\"content\"><div class=\"ft\"><button class=\"cta\" data-t>Continue</button></div></div></div></div>",
+  "css": ".u060a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#eee;}.u060a .content{padding:10px}.u060a .ft{padding:2px}.u060a .cta{position:absolute;height:30px;border:0;background:#c14;color:#fff}",
+  "visible": true,
+  "shows": "A wide red Continue button sits 6px above the bottom with 6px side gaps."
+ },
+ {
+  "property": "inset",
+  "category": "bottom action bar",
+  "decl": "inset:auto 0 0",
+  "html": "<div class=\"u061a\"><div class=\"app\"><ul class=\"tabs\" data-t><li>Home</li><li>Me</li></ul></div></div>",
+  "css": ".u061a{position:relative;width:140px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;margin:6px 10px;background:#fdf;}.u061a .tabs{position:absolute;margin:0;padding:6px 0;list-style:none;display:flex;justify-content:space-around;background:#313;color:#fff}",
+  "visible": true,
+  "shows": "A dark tab bar spans the bottom of the app."
+ },
+ {
+  "property": "margin-bottom",
+  "category": "bottom action bar",
+  "decl": "bottom:0;right:0;margin:0 8px 8px 0",
+  "html": "<div class=\"u062a\"><section class=\"pane\"><div class=\"scroll\"><p class=\"p\">Notes<span class=\"fab\" data-t>+</span></p></div></section></div>",
+  "css": ".u062a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u062a .pane{position:relative;height:100px;background:#e8f0ff}.u062a .scroll{padding:6px 10px}.u062a .p{margin:0}.u062a .fab{position:absolute;width:34px;height:34px;border-radius:17px;background:#e50;color:#fff;text-align:center;line-height:34px;font-size:20px}",
+  "visible": true,
+  "shows": "A round orange add button floats at the bottom right of the pane."
+ },
+ {
+  "property": "top",
+  "category": "floating label",
+  "decl": "top:-9px;left:10px",
+  "html": "<div class=\"u063a\"><div class=\"wrap\"><div class=\"field\"><div class=\"ctl\"><label class=\"fl\" data-t>Email</label><div class=\"in\">a@b.co</div></div></div></div></div>",
+  "css": ".u063a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u063a .wrap{padding:30px 12px}.u063a .field{position:relative;border:2px solid #60a;border-radius:4px}.u063a .in{padding:12px 10px}.u063a .fl{position:absolute;background:#fff;color:#60a;padding:0 4px;font-size:11px}",
+  "visible": true,
+  "shows": "The Email label sits across the top border of the field."
+ },
+ {
+  "property": "font-size",
+  "category": "floating label",
+  "decl": "top:2px;left:8px;font-size:10px",
+  "html": "<div class=\"u064a\"><div class=\"mat\"><div class=\"inner\"><input class=\"in\" value=\"Jane\"><span class=\"lab\" data-t>FIRST NAME</span></div></div></div>",
+  "css": ".u064a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u064a .mat{padding:34px 10px}.u064a .inner{position:relative}.u064a .in{width:140px;height:38px;box-sizing:border-box;padding:14px 8px 0;border:0;border-bottom:3px solid #06c;background:#eef;font:13px Arial}.u064a .lab{position:absolute;color:#c00;font-weight:bold}",
+  "visible": true,
+  "shows": "A small red FIRST NAME label sits at the top inside the filled input."
+ },
+ {
+  "property": "transform",
+  "category": "floating label",
+  "decl": "left:0;top:0;transform:translateY(-100%)",
+  "html": "<div class=\"u065a\"><div class=\"f\"><div class=\"g\"><p class=\"h\"><span class=\"cap\" data-t>City</span></p></div></div></div>",
+  "css": ".u065a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u065a .f{padding:40px 16px}.u065a .g{position:relative;border-bottom:3px solid #000;height:34px}.u065a .h{margin:0;padding:10px 0 0 20px}.u065a .cap{position:absolute;color:#fff;background:#093;padding:0 6px}",
+  "visible": true,
+  "shows": "A green City label sits just above the field area at its left."
+ },
+ {
+  "property": "padding-right",
+  "category": "breadcrumb separator",
+  "decl": "padding:0 30px 0 0",
+  "html": "<div class=\"u066a\"><nav class=\"bc\"><ol class=\"l\"><li class=\"i\"><a class=\"a\" data-t>Home</a></li><li class=\"i\">Docs</li></ol></nav></div>",
+  "css": ".u066a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u066a .bc{padding:40px 8px}.u066a .l{display:flex;margin:0;padding:0;list-style:none}.u066a .i{position:relative;padding:0 18px 0 0}.u066a .a::after{content:'/';position:absolute;right:4px;color:#e00;font:bold 22px Arial}",
+  "visible": true,
+  "shows": "Home has extra right padding and the red slash stays at the right end of its item."
+ },
+ {
+  "property": "right",
+  "category": "breadcrumb separator",
+  "decl": "right:-4px;top:5px",
+  "html": "<div class=\"u067a\"><ul class=\"crumbs\"><li class=\"c\"><a class=\"a\">Shop<span class=\"sep\" data-t></span></a></li><li class=\"c\">Hats</li></ul></div>",
+  "css": ".u067a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u067a .crumbs{display:flex;margin:0;padding:44px 10px;list-style:none;gap:20px}.u067a .c{position:relative;background:#eee;padding:0 6px}.u067a .sep{position:absolute;width:8px;height:8px;margin-right:-12px;border-top:3px solid #c0c;border-right:3px solid #c0c;transform:rotate(45deg)}",
+  "visible": true,
+  "shows": "A purple chevron sits between Shop and Hats."
+ },
+ {
+  "property": "left",
+  "category": "breadcrumb separator",
+  "decl": "left:calc(100% + 4px);top:2px",
+  "html": "<div class=\"u068a\"><div class=\"path\"><span class=\"seg\"><span class=\"txt\"><i class=\"ar\" data-t></i>root</span></span> <span class=\"seg2\">src</span></div></div>",
+  "css": ".u068a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u068a .path{padding:48px 20px;display:flex;gap:28px}.u068a .seg{position:relative}.u068a .ar{position:absolute;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:14px solid #06a}",
+  "visible": true,
+  "shows": "A blue arrow sits just right of root, before src."
+ },
+ {
+  "property": "top",
+  "category": "quote mark",
+  "decl": "top:-6px;left:4px",
+  "html": "<div class=\"u069a\"><blockquote class=\"q\"><div class=\"b\"><p class=\"p\"><span class=\"m\" data-t>&#8220;</span>Ship it today.</p></div></blockquote></div>",
+  "css": ".u069a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u069a .q{position:relative;margin:14px 10px;background:#eee;height:84px}.u069a .b{padding:36px 14px}.u069a .p{margin:0}.u069a .m{position:absolute;font:bold 56px/56px Arial;color:#c40}",
+  "visible": true,
+  "shows": "A large orange opening quote sits at the top left corner of the quote box."
+ },
+ {
+  "property": "right",
+  "category": "quote mark",
+  "decl": "right:8px;bottom:-14px",
+  "html": "<div class=\"u070a\"><figure class=\"t\"><blockquote class=\"bq\">Great tool,<span class=\"end\" data-t>&#8221;</span></blockquote><figcaption class=\"who\">Kim</figcaption></figure></div>",
+  "css": ".u070a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u070a .t{position:relative;margin:8px;height:90px;border:2px solid #246}.u070a .bq{margin:0;padding:14px}.u070a .who{padding:0 14px}.u070a .end{position:absolute;font:bold 60px/60px Arial;color:#07c}",
+  "visible": true,
+  "shows": "A large blue closing quote sits at the bottom right of the figure."
+ },
+ {
+  "property": "padding-left",
+  "category": "quote mark",
+  "decl": "padding:24px 0 0 40px",
+  "html": "<div class=\"u071a\"><div class=\"quote\"><div class=\"txt\" data-t>Less is more.</div></div></div>",
+  "css": ".u071a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u071a .quote{position:relative;margin:10px;height:90px;background:#ffe}.u071a .txt::before{content:'\\201C';position:absolute;left:4px;font:bold 48px/48px Arial;color:#808}",
+  "visible": true,
+  "shows": "The quote text is indented while the purple mark stays at the left edge of the box."
+ },
+ {
+  "property": "left",
+  "category": "map pin",
+  "decl": "left:62%;top:30%",
+  "html": "<div class=\"u072a\"><div class=\"map\"><div class=\"layer\"><ul class=\"pins\"><li class=\"pin\"><span class=\"mk\" data-t></span></li></ul></div></div></div>",
+  "css": ".u072a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#bdb;}.u072a .layer{padding:4px}.u072a .pins{margin:0;padding:0;list-style:none}.u072a .mk{position:absolute;width:18px;height:18px;border-radius:9px 9px 0 9px;background:#d00;transform:rotate(45deg)}",
+  "visible": true,
+  "shows": "A red map pin sits right of centre, about a third down the map."
+ },
+ {
+  "property": "top",
+  "category": "map pin",
+  "decl": "top:calc(50% - 30px);left:calc(3em + 10px)",
+  "html": "<div class=\"u073a\"><div class=\"mapbox\"><div class=\"tiles\"><div class=\"row\"><div class=\"marker\" data-t>HQ</div></div></div></div></div>",
+  "css": ".u073a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#dde;border:1px solid #66a;}.u073a .tiles{padding:6px}.u073a .row{height:40px;border-bottom:2px solid #fff}.u073a .marker{position:absolute;background:#111;color:#fff;padding:4px 8px}",
+  "visible": true,
+  "shows": "A black HQ marker is placed above the middle, about 49px from the left."
+ },
+ {
+  "property": "bottom",
+  "category": "map pin",
+  "decl": "bottom:30px;right:25%",
+  "html": "<div class=\"u074a\"><section class=\"loc\"><div class=\"area\"><a class=\"poi\"><b class=\"p\" data-t></b></a></div></section></div>",
+  "css": ".u074a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#cde;}.u074a .loc{padding:10px}.u074a .area{border:2px dashed #555;height:40px}.u074a .p{position:absolute;width:16px;height:24px;background:#f60}",
+  "visible": true,
+  "shows": "An orange pin sits in the lower right area of the map."
+ },
+ {
+  "property": "top",
+  "category": "calendar event block",
+  "decl": "top:25%;height:40%;left:34px;right:4px",
+  "html": "<div class=\"u075a\"><div class=\"day\"><div class=\"hours\"><div class=\"h\">9:00</div><div class=\"h\">10:00</div></div><div class=\"events\"><div class=\"ev\" data-t>Standup</div></div></div></div>",
+  "css": ".u075a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;border:1px solid #999;}.u075a .h{height:40px;border-bottom:1px solid #ccc;font-size:10px;padding:2px}.u075a .ev{position:absolute;background:#47c;color:#fff;padding:2px 6px}",
+  "visible": true,
+  "shows": "A blue Standup block spans from 25 to 65 percent of the day, right of the hour labels."
+ },
+ {
+  "property": "height",
+  "category": "calendar event block",
+  "decl": "top:20px;left:54px;width:44px;height:60px",
+  "html": "<div class=\"u076a\"><div class=\"week\"><div class=\"cols\"><div class=\"col\">Mo</div><div class=\"col\">Tu<span class=\"bk\" data-t></span></div><div class=\"col\">We</div></div></div></div>",
+  "css": ".u076a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;border:2px solid #333;}.u076a .cols{display:flex}.u076a .col{width:48px;height:94px;border-right:1px solid #aaa;padding-left:2px;box-sizing:border-box}.u076a .bk{position:absolute;background:#e83}",
+  "visible": true,
+  "shows": "An orange event block sits in the Tuesday column."
+ },
+ {
+  "property": "z-index",
+  "category": "calendar event block",
+  "decl": "top:30px;left:50px;z-index:2",
+  "html": "<div class=\"u077a\"><div class=\"cal\"><div class=\"slot\"><div class=\"a\" data-t>Lunch</div></div><div class=\"b\">Review</div></div></div>",
+  "css": ".u077a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u077a .slot{padding:4px}.u077a .a{position:absolute;width:70px;height:40px;background:#3a5;color:#fff}.u077a .b{position:absolute;left:30px;top:45px;width:80px;height:45px;background:#a35;color:#fff;z-index:1}",
+  "visible": true,
+  "shows": "The green Lunch block overlaps on top of the maroon Review block."
+ },
+ {
+  "property": "height",
+  "category": "chart bar",
+  "decl": "bottom:0;left:30px;height:70%",
+  "html": "<div class=\"u078a\"><div class=\"chart\"><div class=\"plot\"><div class=\"series\"><div class=\"bar\" data-t></div></div></div></div></div>",
+  "css": ".u078a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u078a .chart{padding:8px 10px}.u078a .plot{position:relative;height:80px;border-left:2px solid #000;border-bottom:2px solid #000}.u078a .series{padding-top:4px}.u078a .bar{position:absolute;width:24px;background:#27a}",
+  "visible": true,
+  "shows": "A blue bar 70 percent tall stands on the x axis."
+ },
+ {
+  "property": "bottom",
+  "category": "chart axis label",
+  "decl": "bottom:-18px;left:40%",
+  "html": "<div class=\"u079a\"><figure class=\"ch\"><div class=\"area\"><div class=\"x\"><span class=\"lab\" data-t>Q2</span></div></div></figure></div>",
+  "css": ".u079a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u079a .ch{margin:0;padding:10px 14px}.u079a .area{position:relative;height:70px;background:#f3f3f3;border-bottom:2px solid #000}.u079a .x{padding:4px}.u079a .lab{position:absolute;font-weight:bold;color:#c00}",
+  "visible": true,
+  "shows": "A red Q2 label sits below the x axis."
+ },
+ {
+  "property": "top",
+  "category": "chart axis label",
+  "decl": "top:-7px;right:calc(100% + 4px)",
+  "html": "<div class=\"u080a\"><div class=\"c\"><div class=\"p\"><div class=\"grid\"><div class=\"line\"><span class=\"y\" data-t>100</span></div></div></div></div></div>",
+  "css": ".u080a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u080a .c{padding:24px 10px 0 40px}.u080a .p{height:70px;border-left:2px solid #333}.u080a .grid{position:relative;height:35px}.u080a .line{border-top:1px dashed #999;height:10px}.u080a .y{position:absolute;font-size:11px;background:#fe7}",
+  "visible": true,
+  "shows": "The yellow 100 label sits left of the axis, level with the top gridline."
+ },
+ {
+  "property": "bottom",
+  "category": "chart bar",
+  "decl": "bottom:0;right:14px;top:30%;width:20px",
+  "html": "<div class=\"u081a\"><ul class=\"bars\"><li class=\"g\"><span class=\"v\" data-t></span>Sales</li></ul></div>",
+  "css": ".u081a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u081a .bars{position:relative;margin:8px;padding:0;height:96px;list-style:none;border-bottom:3px solid #111}.u081a .g{padding:70px 10px 0}.u081a .v{position:absolute;background:#d52}",
+  "visible": true,
+  "shows": "An orange bar from 30 percent down to the baseline stands near the right."
+ },
+ {
+  "property": "left",
+  "category": "notebook margin line",
+  "decl": "left:30px;top:0;bottom:0",
+  "html": "<div class=\"u082a\"><div class=\"pad\"><div class=\"sheet\"><p class=\"ln\">Buy milk<span class=\"rule\" data-t></span></p><p class=\"ln\">Call Bo</p></div></div></div>",
+  "css": ".u082a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#ffc;}.u082a .sheet{padding:10px 0 0 40px}.u082a .ln{margin:0;border-bottom:1px solid #9bd}.u082a .rule{position:absolute;width:3px;background:#e33}",
+  "visible": true,
+  "shows": "A red vertical margin line runs the full height of the yellow pad."
+ },
+ {
+  "property": "width",
+  "category": "notebook margin line",
+  "decl": "left:0;top:0;bottom:0;width:2em",
+  "html": "<div class=\"u083a\"><div class=\"nb\"><section class=\"pg\"><div class=\"body\"><span class=\"gut\" data-t></span>Dear diary</div></section></div></div>",
+  "css": ".u083a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u083a .nb{position:relative;margin:8px;height:96px;background:#eef}.u083a .pg{padding:8px 0 0 36px}.u083a .gut{position:absolute;background:#c9a}",
+  "visible": true,
+  "shows": "A 2em wide tan gutter covers the left side of the notebook."
+ },
+ {
+  "property": "top",
+  "category": "notebook margin note",
+  "decl": "top:50px;left:4px",
+  "html": "<div class=\"u084a\"><article class=\"page\"><div class=\"col\"><p class=\"p\">Text body.<sup class=\"side\" data-t>note</sup></p></div></article></div>",
+  "css": ".u084a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u084a .page{position:relative;margin:4px;height:100px;border-left:36px solid #fcc}.u084a .col{padding:8px}.u084a .p{margin:0}.u084a .side{position:absolute;color:#b00;font-weight:bold;background:#ffb}",
+  "visible": true,
+  "shows": "A red note is placed lower down near the left of the page area."
+ },
+ {
+  "property": "left",
+  "category": "chat bubble tail",
+  "decl": "left:-12px;bottom:6px",
+  "html": "<div class=\"u085a\"><div class=\"chat\"><div class=\"msg\"><div class=\"bub\"><p class=\"tx\">Hi there<span class=\"tail\" data-t></span></p></div></div></div></div>",
+  "css": ".u085a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u085a .chat{padding:30px 20px}.u085a .msg{position:relative;width:110px;background:#ddd;border-radius:8px}.u085a .bub{padding:8px}.u085a .tx{margin:0;height:30px}.u085a .tail{position:absolute;border-style:solid;border-width:0 12px 18px 0;border-color:transparent #888 transparent transparent}",
+  "visible": true,
+  "shows": "A grey tail points left from the lower left of the bubble."
+ },
+ {
+  "property": "right",
+  "category": "chat bubble tail",
+  "decl": "right:-11px;top:10px",
+  "html": "<div class=\"u086a\"><ul class=\"th\"><li class=\"me\"><span class=\"t\">On my way<i class=\"tl\" data-t></i></span></li></ul></div>",
+  "css": ".u086a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u086a .th{margin:0;padding:30px 20px;list-style:none;display:flex;justify-content:flex-end}.u086a .me{position:relative;background:#0a7;color:#fff;padding:12px 10px;border-radius:6px}.u086a .tl{position:absolute;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:12px solid #0a7}",
+  "visible": true,
+  "shows": "A green tail sticks out of the right side of the message bubble."
+ },
+ {
+  "property": "bottom",
+  "category": "chat bubble tail",
+  "decl": "bottom:-12px;left:20px",
+  "html": "<div class=\"u087a\"><div class=\"speech\"><div class=\"inner\"><em class=\"pt\" data-t></em>Hello!</div></div></div>",
+  "css": ".u087a{position:relative;width:120px;height:60px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;margin:20px 20px;background:#47f;color:#fff;}.u087a .inner{padding:14px}.u087a .pt{position:absolute;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid #47f}",
+  "visible": true,
+  "shows": "A triangular tail hangs below the blue speech bubble."
+ },
+ {
+  "property": "left",
+  "category": "numbered step marker",
+  "decl": "left:0;top:0",
+  "html": "<div class=\"u088a\"><ol class=\"steps\"><li class=\"s\"><div class=\"c\"><h4 class=\"h\"><span class=\"n\" data-t>1</span>Sign up</h4></div></li></ol></div>",
+  "css": ".u088a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u088a .steps{margin:0;padding:10px;list-style:none}.u088a .s{position:relative;padding:8px 0 0 38px;height:70px;background:#eef}.u088a .h{margin:12px 0;font-size:13px}.u088a .n{position:absolute;width:28px;height:28px;line-height:28px;text-align:center;border-radius:14px;background:#228;color:#fff}",
+  "visible": true,
+  "shows": "A navy circle with 1 is in the top left corner of the step."
+ },
+ {
+  "property": "top",
+  "category": "step connector line",
+  "decl": "top:13px;left:25%;right:25%",
+  "html": "<div class=\"u089a\"><div class=\"wiz\"><div class=\"row\"><div class=\"st\">Cart</div><div class=\"st\">Pay<span class=\"con\" data-t></span></div></div></div></div>",
+  "css": ".u089a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u089a .wiz{position:relative;margin:30px 5px}.u089a .row{display:flex}.u089a .st{flex:1;text-align:center;padding-top:28px;border-top:2px solid #eee}.u089a .con{position:absolute;height:6px;background:#0a5}",
+  "visible": true,
+  "shows": "A green connector spans the middle half above the two step names."
+ },
+ {
+  "property": "margin-left",
+  "category": "numbered step marker",
+  "decl": "left:50%;margin-left:-14px;top:4px",
+  "html": "<div class=\"u090a\"><div class=\"step\"><div class=\"lbl\"><p class=\"p\"><b class=\"num\" data-t>2</b>Verify</p></div></div></div>",
+  "css": ".u090a{position:relative;width:120px;height:90px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;margin:12px 20px;border:2px solid #000;}.u090a .lbl{padding:40px 0 0;text-align:center}.u090a .p{margin:0}.u090a .num{position:absolute;width:28px;height:28px;line-height:28px;border-radius:14px;background:#d80;color:#fff}",
+  "visible": true,
+  "shows": "An orange numbered circle is centred at the top of the step box."
+ },
+ {
+  "property": "left",
+  "category": "seat in seat map",
+  "decl": "left:40px;top:30px",
+  "html": "<div class=\"u091a\"><div class=\"hall\"><div class=\"deck\"><div class=\"row\"><span class=\"seat\" data-t>A3</span></div></div></div></div>",
+  "css": ".u091a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#223;}.u091a .deck{padding:80px 6px 0}.u091a .row{border-top:2px solid #fff}.u091a .seat{position:absolute;width:24px;height:22px;background:#3c6;text-align:center;border-radius:5px 5px 0 0}",
+  "visible": true,
+  "shows": "A green seat A3 is placed in the upper left part of the dark hall."
+ },
+ {
+  "property": "inset",
+  "category": "seat in seat map",
+  "decl": "inset:20px 30px 60px 90px",
+  "html": "<div class=\"u092a\"><div class=\"plane\"><ul class=\"cabin\"><li class=\"r\"><i class=\"s\" data-t></i></li></ul></div></div>",
+  "css": ".u092a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#dde;}.u092a .cabin{margin:0;padding:50px 10px;list-style:none}.u092a .r{height:10px;background:#99a}.u092a .s{position:absolute;background:#e22}",
+  "visible": true,
+  "shows": "A red seat rectangle occupies the area given by the four insets."
+ },
+ {
+  "property": "top",
+  "category": "seat in seat map",
+  "decl": "top:2em;right:1.5em",
+  "html": "<div class=\"u093a\"><div class=\"venue\"><div class=\"zone\"><div class=\"grid\"><button class=\"st\" data-t>VIP</button></div></div></div></div>",
+  "css": ".u093a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#eee;}.u093a .zone{padding:56px 10px}.u093a .grid{display:grid;grid-template-columns:1fr 1fr}.u093a .st{position:absolute;width:40px;height:30px;border:0;background:#709;color:#fff;font:13px Arial}",
+  "visible": true,
+  "shows": "A purple VIP seat is 2em from the top and 1.5em from the right."
+ },
+ {
+  "property": "bottom",
+  "category": "active tab underline",
+  "decl": "bottom:-3px;left:0;right:0",
+  "html": "<div class=\"u094a\"><div class=\"tabs\"><a class=\"tab\"><span class=\"t\">Files<span class=\"ul\" data-t></span></span></a><a class=\"tab\">Log</a></div></div>",
+  "css": ".u094a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u094a .tabs{display:flex;margin:30px 8px;border-bottom:3px solid #ccc}.u094a .tab{position:relative;padding:8px 18px}.u094a .ul{position:absolute;height:5px;background:#e0004d}",
+  "visible": true,
+  "shows": "A red underline spans the Files tab over the grey rule."
+ },
+ {
+  "property": "top",
+  "category": "toggle switch knob",
+  "decl": "top:3px;left:33px",
+  "html": "<div class=\"u095a\"><div class=\"set\"><label class=\"sw\"><span class=\"track\"><span class=\"knob\" data-t></span></span></label></div></div>",
+  "css": ".u095a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u095a .set{padding:40px 40px}.u095a .sw{position:relative;display:block;width:60px;height:30px;background:#2b5;border-radius:15px}.u095a .track{display:block;padding:8px 0}.u095a .knob{position:absolute;width:24px;height:24px;border-radius:12px;background:#fff}",
+  "visible": true,
+  "shows": "A white knob sits at the right end of the green switch."
+ },
+ {
+  "property": "top",
+  "category": "custom checkbox mark",
+  "decl": "top:3px;left:6px",
+  "html": "<div class=\"u096a\"><ul class=\"opts\"><li class=\"o\"><label class=\"l\"><span class=\"box\"></span><span class=\"tick\" data-t></span>Agree</label></li></ul></div>",
+  "css": ".u096a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u096a .opts{margin:0;padding:40px 20px;list-style:none}.u096a .l{position:relative;display:block;padding-left:28px}.u096a .box{position:absolute;left:0;top:0;width:20px;height:20px;background:#06c}.u096a .tick{position:absolute;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}",
+  "visible": true,
+  "shows": "A white tick is inside the blue checkbox."
+ },
+ {
+  "property": "right",
+  "category": "accordion chevron",
+  "decl": "right:12px;top:12px",
+  "html": "<div class=\"u097a\"><div class=\"acc\"><h3 class=\"h\"><button class=\"q\"><span class=\"t\">FAQ</span><span class=\"chev\" data-t></span></button></h3></div></div>",
+  "css": ".u097a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u097a .acc{padding:30px 8px}.u097a .h{position:relative;margin:0}.u097a .q{width:100%;height:38px;text-align:left;border:1px solid #000;background:#eee;font:13px Arial}.u097a .chev{position:absolute;width:10px;height:10px;border-right:3px solid #d00;border-bottom:3px solid #d00;transform:rotate(45deg)}",
+  "visible": true,
+  "shows": "A red chevron sits at the right side of the FAQ header."
+ },
+ {
+  "property": "left",
+  "category": "vertical side label",
+  "decl": "left:-2px;top:50%;transform:translateY(-50%) rotate(-90deg)",
+  "html": "<div class=\"u098a\"><div class=\"widget\"><div class=\"inner\"><div class=\"c\"><span class=\"side\" data-t>HELP</span></div></div></div></div>",
+  "css": ".u098a{position:relative;width:140px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;margin:8px 10px;background:#eef;}.u098a .inner{padding:8px 40px}.u098a .c{height:80px;background:#ccf}.u098a .side{position:absolute;background:#311;color:#fff;padding:2px 10px}",
+  "visible": true,
+  "shows": "A rotated HELP tab is at the middle of the left edge."
+ },
+ {
+  "property": "max-width",
+  "category": "toast stack",
+  "decl": "right:6px;bottom:6px;max-width:60%",
+  "html": "<div class=\"u099a\"><div class=\"page\"><div class=\"region\"><div class=\"toast\" data-t>Your file has been uploaded to the team</div></div></div></div>",
+  "css": ".u099a{position:relative;width:150px;height:110px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;background:#f0f0f0;}.u099a .region{padding:4px}.u099a .toast{position:absolute;background:#222;color:#fff;padding:4px 6px}",
+  "visible": true,
+  "shows": "A narrow dark toast wraps its text in the bottom right corner."
+ },
+ {
+  "property": "z-index",
+  "category": "stacked avatar overlap",
+  "decl": "left:40px;top:30px;z-index:-1",
+  "html": "<div class=\"u100a\"><div class=\"stack\"><div class=\"g\"><span class=\"behind\" data-t></span><p class=\"front\">Team A</p></div></div></div>",
+  "css": ".u100a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;z-index:0;}.u100a .g{padding:36px 20px}.u100a .front{margin:0;background:#fd0;width:90px;padding:4px}.u100a .behind{position:absolute;width:60px;height:50px;background:#05a}",
+  "visible": true,
+  "shows": "A blue block lies partly behind the yellow Team A label."
+ },
+ {
+  "property": "top",
+  "category": "decorative section accent",
+  "decl": "top:0;left:0;width:100%;height:6px",
+  "html": "<div class=\"u101a\"><div class=\"plan\"><header class=\"hd\"><h3 class=\"h\"><span class=\"acc\" data-t></span>Basic</h3></header></div></div>",
+  "css": ".u101a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u101a .plan{position:relative;margin:10px 16px;height:90px;border:1px solid #999}.u101a .hd{padding:20px 10px}.u101a .h{margin:0;font-size:14px}.u101a .acc{position:absolute;background:#f0a}",
+  "visible": true,
+  "shows": "A pink accent bar runs along the top of the plan card."
+ },
+ {
+  "property": "width",
+  "category": "search suggestion panel",
+  "decl": "left:10px;right:10px;top:44px",
+  "html": "<div class=\"u102a\"><div class=\"search\"><div class=\"bar\"><div class=\"q\">lamp</div><div class=\"sg\" data-t>lamp shade</div></div></div></div>",
+  "css": ".u102a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u102a .bar{padding:10px}.u102a .q{border:2px solid #000;padding:2px 6px}.u102a .sg{position:absolute;background:#6cf;padding:8px}",
+  "visible": true,
+  "shows": "A light blue suggestion panel spans the width with 10px margins below the query box."
+ },
+ {
+  "property": "top",
+  "category": "badge on icon button",
+  "decl": "top:-8px;right:-8px",
+  "html": "<div class=\"u103a\"><div class=\"wrap\"><span class=\"ico\"><span class=\"n\" data-t>5</span></span></div></div>",
+  "css": ".u103a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u103a .wrap{padding:36px 56px}.u103a .ico{position:relative;display:block;width:40px;height:40px;background:#456}.u103a .n{position:absolute;width:20px;height:20px;border-radius:10px;background:#f30;color:#fff;text-align:center;line-height:20px}",
+  "visible": true,
+  "shows": "A red 5 badge overlaps the icon's top right corner."
+ },
+ {
+  "property": "inset",
+  "category": "gradient overlay",
+  "decl": "inset:40% 0 0 0",
+  "html": "<div class=\"u104a\"><div class=\"img\"><div class=\"lay\"><div class=\"ov\" data-t></div></div></div></div>",
+  "css": ".u104a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u104a .img{position:relative;margin:10px;height:90px;background:#8cf}.u104a .lay{padding:8px 12px}.u104a .ov{position:absolute;background:linear-gradient(#0000,#000c)}",
+  "visible": true,
+  "shows": "A dark gradient covers the lower 60 percent of the image."
+ },
+ {
+  "property": "left",
+  "category": "carousel arrow",
+  "decl": "right:4px;top:calc(50% - 12px)",
+  "html": "<div class=\"u105a\"><div class=\"view\"><div class=\"trk\"><button class=\"nx\" data-t>&gt;</button></div></div></div>",
+  "css": ".u105a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u105a .view{position:relative;margin:8px;height:90px;background:#fca}.u105a .trk{padding:10px 20px}.u105a .nx{position:absolute;width:24px;height:24px;border:0;background:#222;color:#fff}",
+  "visible": true,
+  "shows": "A dark next arrow is centred at the right edge."
+ },
+ {
+  "property": "bottom",
+  "category": "image caption overlay",
+  "decl": "bottom:8px;left:8px",
+  "html": "<div class=\"u106a\"><div class=\"ph\"><p class=\"pp\"><span class=\"cap\" data-t>Oslo</span></p></div></div>",
+  "css": ".u106a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u106a .ph{position:relative;margin:6px 10px;height:100px;background:#375}.u106a .pp{margin:0;padding:10px 20px}.u106a .cap{position:absolute;background:#fff;padding:2px 8px}",
+  "visible": true,
+  "shows": "A white Oslo caption is near the bottom left."
+ },
+ {
+  "property": "right",
+  "category": "close button in toast",
+  "decl": "top:4px;right:4px",
+  "html": "<div class=\"u107a\"><div class=\"al\">Disk full<i class=\"x\" data-t></i></div></div>",
+  "css": ".u107a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u107a .al{position:relative;margin:30px 8px;height:54px;padding:18px 8px;box-sizing:border-box;background:#fbb}.u107a .x{position:absolute;width:16px;height:16px;background:#800}",
+  "visible": true,
+  "shows": "A dark red square is in the alert's top right corner."
+ },
+ {
+  "property": "top",
+  "category": "tooltip with arrow",
+  "decl": "top:-30px;left:10px",
+  "html": "<div class=\"u108a\"><div class=\"h\"><div class=\"tip\" data-t>New!</div>Features</div></div>",
+  "css": ".u108a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u108a .h{position:relative;margin:50px 20px;background:#def;padding:6px}.u108a .tip{position:absolute;background:#520;color:#fff;padding:3px 10px}.u108a .tip::after{content:'';position:absolute;bottom:-6px;left:10px;width:12px;height:6px;background:#520;clip-path:polygon(0 0,100% 0,50% 100%)}",
+  "visible": true,
+  "shows": "A brown New! tooltip floats above the Features bar."
+ },
+ {
+  "property": "width",
+  "category": "progress fill",
+  "decl": "left:0;top:0;height:100%;width:calc(100% - 3em)",
+  "html": "<div class=\"u109a\"><div class=\"meter\"><div class=\"tk\"><span class=\"f\" data-t></span></div></div></div>",
+  "css": ".u109a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u109a .meter{position:relative;margin:48px 10px;height:20px;background:#ddd}.u109a .tk{margin:0 14px;height:8px}.u109a .f{position:absolute;background:#83c}",
+  "visible": true,
+  "shows": "A violet fill covers the meter except the last 3em."
+ },
+ {
+  "property": "inset",
+  "category": "stretched card link",
+  "decl": "inset:4px",
+  "html": "<div class=\"u110a\"><a class=\"card\"><span class=\"ring\" data-t></span>Open project</a></div>",
+  "css": ".u110a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u110a .card{position:relative;display:block;margin:12px;height:80px;padding:30px;box-sizing:border-box;background:#eee}.u110a .ring{position:absolute;border:3px solid #06f}",
+  "visible": true,
+  "shows": "A blue ring is inset 4px inside the card."
+ },
+ {
+  "property": "left",
+  "category": "timeline dot",
+  "decl": "left:-9px;top:50%;margin-top:-7px",
+  "html": "<div class=\"u111a\"><div class=\"ev\"><span class=\"d\" data-t></span><p class=\"p\">Released</p></div></div>",
+  "css": ".u111a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u111a .ev{position:relative;margin:20px 30px;height:70px;border-left:4px solid #888;padding-left:14px}.u111a .p{margin:0;padding-top:26px}.u111a .d{position:absolute;width:14px;height:14px;border-radius:7px;background:#06c}",
+  "visible": true,
+  "shows": "A blue dot is on the line halfway down the event."
+ },
+ {
+  "property": "right",
+  "category": "price tag on product card",
+  "decl": "right:0;top:12px",
+  "html": "<div class=\"u112a\"><div class=\"it\"><span class=\"off\" data-t>-50%</span>Backpack</div></div>",
+  "css": ".u112a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u112a .it{position:relative;margin:10px;height:90px;padding:60px 8px 0;box-sizing:border-box;background:#cde}.u112a .off{position:absolute;background:#d00;color:#fff;padding:2px 8px}",
+  "visible": true,
+  "shows": "A red -50% tag is on the right edge near the top."
+ },
+ {
+  "property": "bottom",
+  "category": "chart bar",
+  "decl": "bottom:0;left:60%;width:18%;height:3em",
+  "html": "<div class=\"u113a\"><div class=\"pl\"><div class=\"se\"><div class=\"b\" data-t></div></div></div></div>",
+  "css": ".u113a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u113a .pl{position:relative;margin:10px;height:90px;border-bottom:2px solid #000;background:#f7f7f7}.u113a .se{padding:6px 10px}.u113a .b{position:absolute;background:#290}",
+  "visible": true,
+  "shows": "A green bar 3em tall stands on the baseline at 60 percent across."
+ },
+ {
+  "property": "height",
+  "category": "calendar event block",
+  "decl": "top:10px;left:8px;right:8px;height:calc(50% - 10px)",
+  "html": "<div class=\"u114a\"><div class=\"cell\">14<div class=\"e\" data-t>Demo</div></div></div>",
+  "css": ".u114a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u114a .cell{position:relative;margin:6px 20px;height:104px;border:2px solid #555}.u114a .e{position:absolute;background:#c47;color:#fff}",
+  "visible": true,
+  "shows": "A pink Demo block fills the upper part of the calendar cell."
+ },
+ {
+  "property": "margin",
+  "category": "map pin",
+  "decl": "left:50%;top:50%;margin:-20px 0 0 -10px",
+  "html": "<div class=\"u115a\"><div class=\"m\"><i class=\"pin\" data-t></i></div></div>",
+  "css": ".u115a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u115a .m{position:relative;margin:8px;height:100px;background:#cda}.u115a .pin{position:absolute;width:20px;height:20px;border-radius:10px;background:#b00}",
+  "visible": true,
+  "shows": "A red pin sits with its bottom at the map centre."
+ },
+ {
+  "property": "left",
+  "category": "input leading icon",
+  "decl": "left:6px;bottom:6px",
+  "html": "<div class=\"u116a\"><div class=\"f\"><span class=\"at\" data-t>@</span><input class=\"in\" value=\"name\"></div></div>",
+  "css": ".u116a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u116a .f{position:relative;margin:40px 8px}.u116a .in{width:134px;height:32px;box-sizing:border-box;padding-left:32px;font:13px Arial}.u116a .at{position:absolute;width:20px;height:20px;background:#047;color:#fff;text-align:center}",
+  "visible": true,
+  "shows": "A blue @ square is inside the left end of the input."
+ },
+ {
+  "property": "top",
+  "category": "floating label",
+  "decl": "top:-9px;right:10px",
+  "html": "<div class=\"u117a\"><div class=\"box\"><span class=\"lg\" data-t>Optional</span>Notes</div></div>",
+  "css": ".u117a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u117a .box{position:relative;margin:30px 10px;border:2px solid #333;padding:18px 8px}.u117a .lg{position:absolute;background:#fd3;padding:0 6px;font-size:11px}",
+  "visible": true,
+  "shows": "A yellow Optional label sits across the top border at the right."
+ },
+ {
+  "property": "left",
+  "category": "sale ribbon",
+  "decl": "left:0;bottom:12px",
+  "html": "<div class=\"u118a\"><div class=\"card\"><span class=\"rb\" data-t>Last items</span>Vase</div></div>",
+  "css": ".u118a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u118a .card{position:relative;margin:6px 14px;height:100px;padding:8px;box-sizing:border-box;background:#def}.u118a .rb{position:absolute;background:#b30059;color:#fff;padding:2px 10px}",
+  "visible": true,
+  "shows": "A crimson Last items ribbon is at the lower left of the card."
+ },
+ {
+  "property": "inset",
+  "category": "quote mark",
+  "decl": "inset:auto 6px 0 auto",
+  "html": "<div class=\"u119a\"><blockquote class=\"q\">Keep going.<span class=\"m\" data-t>&#8221;</span></blockquote></div>",
+  "css": ".u119a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u119a .q{position:relative;margin:10px;height:90px;padding:10px;box-sizing:border-box;background:#eee}.u119a .m{position:absolute;font:bold 60px/44px Arial;color:#d50}",
+  "visible": true,
+  "shows": "A big orange closing quote sits in the bottom right corner."
+ },
+ {
+  "property": "top",
+  "category": "seat in seat map",
+  "decl": "top:50%;left:50%;margin:-12px 0 0 -12px",
+  "html": "<div class=\"u120a\"><div class=\"pod\"><i class=\"s\" data-t></i></div></div>",
+  "css": ".u120a{position:relative;width:150px;height:100px;display:flow-root;box-sizing:border-box;font:13px/18px Arial;color:#111;}.u120a .pod{position:relative;margin:8px 20px;height:100px;border:3px dashed #555}.u120a .s{position:absolute;width:24px;height:24px;background:#06a;border-radius:6px}",
+  "visible": true,
+  "shows": "A blue seat is centred in the dashed pod."
+ }
+]

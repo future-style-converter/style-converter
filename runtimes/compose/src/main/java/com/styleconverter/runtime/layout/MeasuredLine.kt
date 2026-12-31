@@ -1,7 +1,7 @@
 package com.styleconverter.runtime.layout
 
 // Wave 60, round 7. A page that was read after it was laid out carries the size of every box as the browser had
-// it (BakedLayoutSignature). Those are the sizes of ITS letters; the phone's are wider or narrower:
+// it (core/renderer/BakedLayoutSignature). Those are the sizes of ITS letters; the phone's are wider or narrower:
 //  - "December 2026" in a box of 105.6px broke in two, and the second line lay over the next row;
 //  - the line under "Continue reading" was longer than the words.
 // So a text that is one line in the document's own measure stays one line, and a box that was as wide as its words
@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.core.ir.AnonymousLine
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
-import com.styleconverter.runtime.core.renderer.BakedLayoutSignature
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.spacing.InlineLevel
 import kotlinx.serialization.json.JsonObject
@@ -77,12 +76,21 @@ internal data class MeasuredLine(private val px: Double) : LayoutModifier {
 
         private fun isOneLine(box: IRComponent, line: Double): Boolean {
             val p = box.properties
-            if (box._text.isNullOrBlank() || !BakedLayoutSignature.bakedPhysicalBox(p) || AnonymousLine.display(box) !in setOf(null, "BLOCK", "INLINE_BLOCK")) return false
+            if (box._text.isNullOrBlank() || !isMeasured(p) || AnonymousLine.display(box) !in setOf(null, "BLOCK", "INLINE_BLOCK")) return false
             if (box.children.orEmpty().any { !InlineLevel.holds(it) || it._tag?.lowercase() == "br" } || word(p, "WhiteSpace") !in setOf(null, "NORMAL")) return false
             if (word(p, "WritingMode") !in setOf(null, "HORIZONTAL_TB") || word(p, "BoxSizing") != "BORDER_BOX") return false
             val height = (px(p, "Height") ?: return false) - around(p, "Top", "Bottom")
             return height > 0 && height < line * 1.9
         }
+
+        /**
+         * All that is written on a box whose size was measured. BakedLayoutSignature asks for four of these, which a button of
+         * `width: 24px` has as well once StyledControl made a box of it: it became as wide as its label and its padding.
+         */
+        private val MEASURED = setOf("Width", "Height", "BoxSizing", "Position", "OverflowX", "OverflowY", "BackgroundColor") +
+            listOf("Top", "Right", "Bottom", "Left").flatMap { listOf("Margin$it", "Padding$it", "Border${it}Width", "Border${it}Style", "Border${it}Color") }
+
+        private fun isMeasured(p: List<IRProperty>) = p.mapTo(HashSet(p.size)) { it.type }.containsAll(MEASURED)
 
         private fun kept(box: IRComponent, hugs: Boolean): IRComponent {
             var own = box.properties.filter { it.type != "WhiteSpace" } + IRProperty("WhiteSpace", JsonPrimitive("NOWRAP"))

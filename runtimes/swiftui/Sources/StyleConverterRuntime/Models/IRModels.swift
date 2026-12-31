@@ -490,6 +490,12 @@ public struct IRMeta: Equatable {
     }
     /// Not on the wire: this float comes behind so many letters of the line block after it.
     var floatBehind: Int?
+    /// Not on the wire (wave 62): the axes on which a box that left its wrapper still stands at its static place (AncestorLift).
+    var staticAxes: StaticAxes?
+    /// Not on the wire (wave 62): what its old wrappers still hand down to that box.
+    var handedDown: HandedDown?
+    /// Not on the wire (wave 62): the order its boxes are painted in, read before some of them left their wrappers.
+    var paintOrder: [PaintedItem]?
 
     // internal: constructed by the decode paths and by tests. The attrs /
     // decorations / markerText / lang / runs defaults keep every earlier
@@ -610,6 +616,22 @@ public struct IRComponent: Decodable {
     func withMeta(_ change: (inout IRMeta) -> Void) -> IRComponent {
         IRComponent(id: id, name: name, properties: properties, selectors: selectors, media: media, children: children,
                     slot: slot, text: text, pseudos: pseudos, meta: (meta ?? IRMeta()).with(change), variables: variables)
+    }
+
+    /// Without what its media blocks say about these `types`.
+    func withoutInMedia(_ types: Set<String>) -> IRComponent {
+        guard !types.isEmpty, let media, !media.isEmpty else { return self }
+        return IRComponent(id: id, name: name, properties: properties, selectors: selectors,
+                           media: media.map { IRMedia(query: $0.query, properties: $0.properties.filter { !types.contains($0.type) }) },
+                           children: children, slot: slot, text: text, pseudos: pseudos, meta: meta, variables: variables)
+    }
+
+    /// With another list for each of its states (`:hover`, `:active` …).
+    func withStates(_ change: ([IRProperty]) -> [IRProperty]) -> IRComponent {
+        guard let selectors, !selectors.isEmpty else { return self }
+        return IRComponent(id: id, name: name, properties: properties,
+                           selectors: selectors.map { IRSelector(condition: $0.condition, properties: change($0.properties)) },
+                           media: media, children: children, slot: slot, text: text, pseudos: pseudos, meta: meta, variables: variables)
     }
 
     func withProperties(_ props: [IRProperty]) -> IRComponent {

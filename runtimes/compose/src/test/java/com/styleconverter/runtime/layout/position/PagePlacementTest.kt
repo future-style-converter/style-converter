@@ -14,6 +14,9 @@ class PagePlacementTest {
         while (dir != null && !File(dir, path).exists()) dir = dir.parentFile
         val screen = File(requireNotNull(dir) { "repo root not found" }, path).readText()
         val call = screen.substringAfter("fun StylePageCanvas(\n").substringBefore("rootImagePlan")
-        assertTrue(call, call.contains("PagePlacement.rewrite(com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots))"))
+        // Wave 62 put one more rewrite in between; the order is part of the rule, so all three are named.
+        assertTrue(call, call.replace(Regex("\\s+"), "").contains(
+            "PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(" +
+                "com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots),surface,dark))"))
     }
 }

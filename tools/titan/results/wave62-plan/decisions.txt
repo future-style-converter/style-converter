@@ -1,0 +1,5 @@
+# wave 62, phase 3: decisions taken while planning.
+expectations['planDecisions'] = [
+  {'id': 'D1', 'conflict': '33 of the 1435 scored documents hold an absolute box in a plain wrapper, and none of them fails by it', 'resolution': 'no pass is forecast; the scored tests are a guard: none may be lost and no picture may move.'},
+  {'id': 'D2', 'conflict': 'no geometry probes', 'resolution': 'the wave is judged by samples beside Chrome; every changed picture is looked at.'},
+]

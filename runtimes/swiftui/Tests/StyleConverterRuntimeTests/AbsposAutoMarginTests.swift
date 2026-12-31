@@ -462,9 +462,9 @@ final class AbsposAutoMarginTests: XCTestCase {
         XCTAssertTrue(fold.isNone)
     }
 
-    /// M7 — a 0/0 split moves nothing, so the fold is the identity and the
-    /// css-align abspos stretch captures stay byte-identical.
-    func testResolveForIsIdentityWhenTheSplitIsZero() throws {
+    /// M7, changed in wave 62: nothing is left to share, so the box stays at its
+    /// insets, and its `auto` keywords go (AbsposAutoMarginPlaceTests draws it).
+    func testASplitOfZeroMovesNothingAndTakesTheAutoAway() throws {
         let comp = try JSONDecoder().decode(IRComponent.self, from: Data(#"""
         {"id":"c","name":"c","properties":[
           {"type":"Position","data":"ABSOLUTE"},
@@ -484,7 +484,11 @@ final class AbsposAutoMarginTests: XCTestCase {
             size: style.size,
             inset: AbsposInsetStretch.strictInsets(from: comp.properties),
             cbW: 400, cbH: 400)
-        XCTAssertTrue(fold.isNone)
+        XCTAssertNil(fold.leftPx)
+        XCTAssertNil(fold.topPx)
+        // Left in place, MarginApplier would centre the box a second time, from its inset on.
+        XCTAssertTrue(fold.clearsBottomMargin)
+        XCTAssertTrue(fold.clearsTopMargin)
     }
 
     /// M2 on the live backdrop-filter-basic-blur shape (`margin: 0px auto`

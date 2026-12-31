@@ -1192,7 +1192,7 @@ extension View {
     /// and must sit BELOW the element's positioned descendants
     /// (CSS 2.1 Appendix E: steps 2–4 paint before step 8).
     @ViewBuilder
-    func applyBoxDecoration(_ style: ComponentStyle, under: AnyView? = nil) -> some View {
+    func applyBoxDecoration(_ style: ComponentStyle, under: UnderLayer.Under? = nil) -> some View {
         // `background-attachment: local` places its image in the scrolled content.
         let scrolled = BackgroundScrollArea.of(style)
         let sides = BorderImagePicture.of(style.borderImage) == nil ? style.borderSides : nil
@@ -1243,7 +1243,7 @@ extension View {
             // Wave 58 (L28): `contain: paint` cuts the content, not the box's own paint.
             .enginePaintContainment(PaintContainmentClip.shape(style))
             // Wave 60: positioned boxes the flow is painted above (PaintedUnder), over the border and the ground.
-            .modifier(UnderLayer(view: under))
+            .modifier(UnderLayer(layer: under))
             // Wave 58 — the border, as the TOPMOST background layer: above every
             // background, below the content (CSS 2.1 Appendix E steps 1-2 come
             // before the descendants). Boxes that must keep it on top are drawn

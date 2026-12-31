@@ -74,7 +74,7 @@ struct LineFold {
     }
 
     /// Text in an inline element of any tag (`<label>`, an inline `<li>`), or of one with a declaration the exact
-    /// fold refuses. A link without a colour on the wire keeps its old place: its ink is not known (InheritedInk).
+    /// fold refuses. A `mark` without a colour on the wire keeps its old place: its ink is not known (InheritedInk).
     static func takes(_ child: IRComponent) -> Bool {
         let display = MarginCollapse.rawDisplayKeyword(child)
         guard display == nil || display == "INLINE", BlockMarginRun.isInline(child, display), !LineAtom.isAtom(child),

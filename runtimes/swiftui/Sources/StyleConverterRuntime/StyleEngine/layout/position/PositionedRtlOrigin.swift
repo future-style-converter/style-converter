@@ -121,8 +121,8 @@ struct AnchoredInsetPlacement: ViewModifier {
                 // containing block's) even under a wider box; without it the
                 // frame would grow with the box and the RTL stack around it
                 // would push the surplus out on the wrong side.
-                .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity,
-                       alignment: alignment)
+                .frame(minWidth: 0, maxWidth: .infinity,
+                       minHeight: alignment.vertical == .bottom ? 0 : nil, maxHeight: .infinity, alignment: alignment)
                 .offset(x: dx, y: dy)
                 // Outermost: a frame resolves `.leading`, and an offset its
                 // x, in the environment installed AROUND them.
@@ -132,7 +132,10 @@ struct AnchoredInsetPlacement: ViewModifier {
                 // Flow-filling frame so we can anchor to a corner of whatever
                 // ZStack mounts this box (parent overlay for absolute,
                 // canvas-root FixedHoistOverlay for hoisted roots).
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+                // Wave 62: hung from the right or the bottom, a box larger than its containing block sticks out on
+                // the other side (CSS 2.1 §10.3.7); without the 0 the frame grew with it, away from that edge.
+                .frame(minWidth: alignment.horizontal == .trailing ? 0 : nil, maxWidth: .infinity,
+                       minHeight: alignment.vertical == .bottom ? 0 : nil, maxHeight: .infinity, alignment: alignment)
                 .offset(x: dx, y: dy)
         }
     }

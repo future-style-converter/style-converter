@@ -55,6 +55,16 @@ final class AbsposBlockStaticPositionTests: XCTestCase {
         XCTAssertEqual(try shift(#",{"type":"Direction","data":"RTL"}"#).width, -5)
     }
 
+    /// Wave 62: a box in front of the words stands where the first line starts; behind them it does not.
+    func testABoxInFrontOfTheWords() throws {
+        let front = #","text":"Line 1","meta":{"runs":[{"child":"c"},{"text":"Line 1"}]}"#
+        let behind = #","text":"Line 1","meta":{"runs":[{"text":"Line 1"},{"child":"c"}]}"#
+        let centred = #",{"type":"TextAlign","data":"CENTER"}"#
+        XCTAssertEqual(try shift("", text: front), CGSize(width: 3, height: 7))
+        XCTAssertEqual(try shift(centred, text: front), CGSize(width: 3, height: 7))
+        XCTAssertEqual(try shift("", text: behind), .zero)
+    }
+
     func testParentsWithRulesOfTheirOwnAreLeftAlone() throws {
         for display in ["FLEX", "GRID", "INLINE", "TABLE"] {
             XCTAssertEqual(try shift(#",{"type":"Display","data":"\#(display)"}"#), .zero, display)

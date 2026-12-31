@@ -60,7 +60,8 @@ object SlotComposer {
             .map(com.styleconverter.runtime.borders.image.BorderImageInstead::applied)
             .map(com.styleconverter.runtime.layout.position.InlineSides::applied)
             .map(com.styleconverter.runtime.typography.inline.TextStyledRuns::applied)
-            .map(com.styleconverter.runtime.content.PseudoWithoutBox::applied).let { roots ->
+            .map(com.styleconverter.runtime.content.PseudoWithoutBox::applied)
+            .map(com.styleconverter.runtime.content.PseudoFont::applied).let { roots ->
             val plain = roots.none {
                 it.role == "body-root" && !com.styleconverter.runtime.content.PseudoInlineBox.keepsPlainLine(it) }
             roots.map { com.styleconverter.runtime.content.PositionedPseudo.mounted(it, plain) }

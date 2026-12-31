@@ -32,6 +32,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import com.styleconverter.runtime.core.renderer.ContentsUnboxing
 import com.styleconverter.runtime.core.types.LengthValue
+import com.styleconverter.runtime.layout.position.AncestorLift
 import com.styleconverter.runtime.core.types.ValueExtractors
 
 internal object BlockMarginRun {
@@ -75,7 +76,12 @@ internal object BlockMarginRun {
         var bearsBelow = false            // on its bottom (a block) or on its top (an empty box)
         var hoistTop = 0f
         // A line, or the closed end of the container: the set stays where it is.
+        // Wave 62: the markers of absolute boxes in this set, each with the margin above it (§10.6.4).
+        val marks = mutableMapOf<Int, Float>()
         fun settle() {
+            // Behind the box that carries the set a marker stands below all of it already.
+            marks.forEach { (i, px) -> top[i] = if (i > bearer && bearer >= 0) px - set.px else px }
+            marks.clear()
             if (bearer < 0) return
             if (bearsBelow) bottom[bearer] = set.px else top[bearer] = set.px
         }
@@ -86,13 +92,16 @@ internal object BlockMarginRun {
         parts.forEachIndexed { i, part ->
             if (i in text) line()
             when (part) {
-                Part.Gone -> untouched += i
+                Part.Gone -> if (AncestorLift.isPlace(children[i]) && !atTop) marks[i] = set.px else untouched += i
                 is Part.Empty -> {
                     set += part.margin
                     if (bearer < 0) { bearer = i; bearsBelow = false }
                 }
                 Part.Line -> { line(); untouched += i }
                 is Part.Block -> {
+                    // The gap is painted above this block, so below the markers in it.
+                    marks.forEach { (m, px) -> top[m] = px }
+                    marks.clear()
                     set += part.top
                     if (atTop && set.least == 0f) hoistTop = band(set.px, own.topPx) else top[i] = set.px
                     set = Joined() + part.bottom
@@ -104,7 +113,10 @@ internal object BlockMarginRun {
         if (parts.none { it is Part.Block }) return Answer(null)
         var hoistBottom = 0f
         if (parts.size in text || !open.bottom || set.least < 0f) settle()
-        else if (bearer >= 0) hoistBottom = band(set.px, own.bottomPx)
+        else {
+            marks.forEach { (i, px) -> top[i] = px }
+            if (bearer >= 0) hoistBottom = band(set.px, own.bottomPx)
+        }
         if (parts.none { it is Part.Block && (it.top != 0f || it.bottom != 0f || it.ownsBands) || it is Part.Empty && it.margin != 0f }) return Answer(null)
         return Answer(BlockCollapsePlan(hoistTop, hoistBottom, parts.mapIndexed { i, p ->
             CollapsedMargin(top[i], bottom[i], ownsBands = p is Part.Block && p.ownsBands) }, untouched))
@@ -122,7 +134,7 @@ internal object BlockMarginRun {
     }
 
     private fun part(child: IRComponent, parent: IRComponent, within: UaBlockEdgeContext): Part {
-        if (AnonymousLine.display(child) == "NONE" || ComponentRenderer.isOutOfFlowChild(child.properties) || isFloated(child)) return Part.Gone
+        if (AncestorLift.isPlace(child) || AnonymousLine.display(child) == "NONE" || ComponentRenderer.isOutOfFlowChild(child.properties) || isFloated(child)) return Part.Gone
         if (InlineLevel.holds(child) || bucketsDeclareMargins(child)) return Part.Line
         EmptyBlockMargins.collapsed(child, parent)?.let { return Part.Empty(it) }
         val own = edges(child, within) ?: return Part.Line

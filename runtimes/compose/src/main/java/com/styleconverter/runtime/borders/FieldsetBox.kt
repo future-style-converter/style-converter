@@ -83,7 +83,7 @@ internal object FieldsetBox {
         for (side in listOf("Top", "Bottom")) {                                 // it would move the border too
             if ((FieldsetValues.px(legend.properties, "Margin$side") ?: 0.0) != 0.0) return refuse(c, "legend margin")
         }
-        val content = contentBox(c, props, rest, legend.name)
+        val content = contentBox(c, props, rest, legend)
         // The box: everything that is not a band, with a border-box size.
         val box = props.filter { !isBand(it.type) && it.type !in SIZE_TYPES }.toMutableList()
         box.removeAll { it.type == "Contain" && FieldsetValues.containsInlineSize(listOf(it)) }  // used up below
@@ -131,15 +131,26 @@ internal object FieldsetBox {
     }
 
     /** The anonymous content box: the fieldset's padding around all the rest. */
-    private fun contentBox(c: IRComponent, props: List<IRProperty>, rest: List<IRComponent>, legendName: String) =
+    private fun contentBox(c: IRComponent, props: List<IRProperty>, rest: List<IRComponent>, legend: IRComponent) =
         com.styleconverter.runtime.typography.inline.TextRanges.taken(source = c, box = IRComponent(
             id = c.id + "#content", name = c.name + "#content",
             // A fieldset is a formatting context of its own.
-            properties = props.filter { it.type.startsWith("Padding") } + IRProperty("Display", JsonPrimitive("FLOW_ROOT")),
+            properties = props.filter { it.type.startsWith("Padding") } + IRProperty("Display", JsonPrimitive("FLOW_ROOT")) + held(props, rest),
             children = rest.ifEmpty { null }, _text = c._text, _tag = "div",
-            runs = c.runs?.filter { it.child != legendName },                   // the legend left the line
-            pseudos = c.pseudos,
+            runs = c.runs?.filter { it.child != legend.name },                   // the legend left the line
+            pseudos = c.pseudos, paintOrder = c.paintOrder?.let { all -> idsIn(legend).let { gone -> all.filterNot { it.id in gone } } },
         ))
+
+    /**
+     * Wave 62: the absolute children of a positioned fieldset count from its padding box, and the generated box has the
+     * margins inside and no border: this box has the right three sides. Its top lies below the legend, not below the border.
+     */
+    private fun held(props: List<IRProperty>, rest: List<IRComponent>): List<IRProperty> =
+        if (FieldsetValues.keyword(props, "Position") in setOf("RELATIVE", "STICKY") &&
+            rest.any { FieldsetValues.keyword(it.properties, "Position") == "ABSOLUTE" }) listOf(IRProperty("Position", JsonPrimitive("RELATIVE")))
+        else emptyList()
+
+    private fun idsIn(c: IRComponent): Set<String> = c.children.orEmpty().flatMapTo(hashSetOf(c.id), ::idsIn)
 
     /** Does the box take its width from its content? */
     private fun shrinks(props: List<IRProperty>): Boolean =

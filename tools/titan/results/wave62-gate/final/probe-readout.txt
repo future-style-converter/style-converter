@@ -1,0 +1,2 @@
+usage: probe-readout.mjs <score.json> (--exp <expectations.json> | --wave <NN>) [--base <run-id>] [--stage1] [--sections a,b] [--lanes L1,L2] [--may-move-owner <lane>:<unit>]
+  REFUSED — the plan's probeRun.sections is empty and no --sections was given: nothing would be read

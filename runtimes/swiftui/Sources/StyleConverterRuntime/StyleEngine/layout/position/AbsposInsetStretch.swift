@@ -161,6 +161,26 @@ enum AbsposInsetStretch {
         return Resolved(widthPx: outW, heightPx: outH)
     }
 
+    /// The insets with the box's margins on top: what a stretched box leaves free on each side (css-position-3 §4.1,
+    /// "stretch-fit": the margin box fills the room). Without them `inset: 0; margin: 8px` hung out of its containing
+    /// block by both margins. An auto margin is 0 here (CSS 2.1 §10.3.7), a percentage counts from the width on both
+    /// axes (§8.3), and what is not known in px counts as before, as nothing.
+    static func withMargins(_ inset: InsetRect?, _ margin: MarginConfig?, cbW: Double?) -> InsetRect? {
+        guard var rect = inset, let margin else { return inset }
+        func px(_ v: LengthValue) -> CGFloat {
+            switch v {
+            case .exact(let px): return CGFloat(px)
+            case .relative(let value, .percent, _): return CGFloat(value * (cbW ?? 0) / 100)
+            default: return 0
+            }
+        }
+        rect.left = rect.left.map { $0 + px(margin.left) }
+        rect.right = rect.right.map { $0 + px(margin.right) }
+        rect.top = rect.top.map { $0 + px(margin.top) }
+        rect.bottom = rect.bottom.map { $0 + px(margin.bottom) }
+        return rect
+    }
+
     /// Strict px read of the four inset sides for the STRETCH math only
     /// (pin S1's honesty rule, wave-18 skeptic fix — twin of Compose
     /// AbsposInsetStretch.strictSidePx): the typed {"px":N} wire is the
@@ -175,10 +195,14 @@ enum AbsposInsetStretch {
     /// {"keyword":"auto"}) counts as ABSENT and falls through to the
     /// logical longhand, mirroring the extractor's physical-over-logical
     /// precedence (last declaration wins per type, like the fold).
-    static func strictInsets(from properties: [IRProperty]) -> InsetRect? {
+    ///
+    /// Wave 62: with the sides of the containing block given, a percentage is honest
+    /// too: it is that share of them (css-position-3 §3.1), and it stretches the axis
+    /// like any length. A shade with `top: 50%; bottom: 0` had no height without it.
+    static func strictInsets(from properties: [IRProperty], cbW: Double? = nil, cbH: Double? = nil) -> InsetRect? {
         // One side: .none = absent/auto; .some(nil) = present but not
         // honest px (percent bare number, calc, …) → disables the axis.
-        func read(_ type: String) -> Double?? {
+        func read(_ type: String, _ base: Double?) -> Double?? {
             guard let data = properties.last(where: { $0.type == type })?.data
             else { return .none }
             // Keyword auto — bare string or wrapped — IS the initial
@@ -192,17 +216,20 @@ enum AbsposInsetStretch {
             if case .object(let o) = data, let px = o["px"]?.doubleValue {
                 return .some(px)
             }
+            if let base, let share = PercentInsetResolve.percentOf(data) {
+                return .some(base * Double(share) / 100 + Double(PercentInsetResolve.offsetOf(data) ?? 0))
+            }
             return .some(nil)
         }
-        func side(_ physical: String, _ logical: String) -> CGFloat? {
-            let v = read(physical) ?? read(logical) ?? nil
+        func side(_ physical: String, _ logical: String, _ base: Double?) -> CGFloat? {
+            let v = read(physical, base) ?? read(logical, base) ?? nil
             return v.map { CGFloat($0) }
         }
         var rect = InsetRect()
-        rect.left = side("Left", "InsetInlineStart")
-        rect.right = side("Right", "InsetInlineEnd")
-        rect.top = side("Top", "InsetBlockStart")
-        rect.bottom = side("Bottom", "InsetBlockEnd")
+        rect.left = side("Left", "InsetInlineStart", cbW)
+        rect.right = side("Right", "InsetInlineEnd", cbW)
+        rect.top = side("Top", "InsetBlockStart", cbH)
+        rect.bottom = side("Bottom", "InsetBlockEnd", cbH)
         // nil when no side survived — resolveFor treats it like no insets.
         return (rect.left != nil || rect.right != nil
             || rect.top != nil || rect.bottom != nil) ? rect : nil

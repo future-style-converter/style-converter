@@ -46,30 +46,34 @@ enum ComputedLengthsOfStates {
 
     private static func generated(_ pseudos: IRValue, _ bases: LengthText.Bases) -> IRValue {
         guard case .object(let roles) = pseudos else { return pseudos }
-        return .object(roles.mapValues { bucket in
-            guard case .object(var fields) = bucket, case .object(let written)? = fields["properties"] else { return bucket }
-            let ownNames = written.compactMapValues(\.stringValue).filter { $0.key.hasPrefix("--") }
-            var bases = bases
-            bases.variables = VariableStore.merge(inherited: bases.variables, own: ownNames)
-            // The em of a custom property counts from the box that uses it: it goes in first.
-            let declared = written.mapValues { value -> IRValue in
-                guard let text = value.stringValue, text.contains("var(") else { return value }
-                return VarSubstitutor.substitute(text, store: bases.variables).map { .string($0) } ?? value
-            }
-            let own = GeneratedFont.bases(declared.compactMapValues(\.stringValue), bases)
-            var out = declared
-            // No reader of a generated box knows the units of a font or math in these two.
-            if let size = declared["font-size"]?.stringValue, let px = own.em, GeneratedFont.isBeyondReaders(size) { out["font-size"] = .string(LengthText.written(px)) }
-            if let line = declared["line-height"]?.stringValue, GeneratedFont.isBeyondReaders(line) {
-                var parents = own
-                parents.font = own.font?.onLineHeight(in: bases.font)
-                if let px = LengthText.evaluated(line, parents, percent: own.em) { out["line-height"] = .string(LengthText.written(px)) }
-            }
-            for (name, value) in declared where !kept.contains(name) && !name.hasPrefix("--") {
-                if let text = value.stringValue { out[name] = .string(LengthText.inPixels(text, own)) }
-            }
-            fields["properties"] = .object(out)
-            return .object(fields)
-        })
+        return .object(Dictionary(uniqueKeysWithValues: roles.map { role, bucket in (role, generated(role, bucket, bases)) }))
+    }
+
+    private static func generated(_ role: String, _ bucket: IRValue, _ bases: LengthText.Bases) -> IRValue {
+        guard case .object(var fields) = bucket, case .object(let written)? = fields["properties"] else { return bucket }
+        let ownNames = written.compactMapValues(\.stringValue).filter { $0.key.hasPrefix("--") }
+        var bases = bases
+        bases.variables = VariableStore.merge(inherited: bases.variables, own: ownNames)
+        // The em of a custom property counts from the box that uses it: it goes in first.
+        var declared = written.mapValues { value -> IRValue in
+            guard let text = value.stringValue, text.contains("var(") else { return value }
+            return VarSubstitutor.substitute(text, store: bases.variables).map { .string($0) } ?? value
+        }
+        // The number of a list keeps the font its own readers know.
+        if role != "marker" { declared = GeneratedFont.withLonghands(declared, bases) }
+        let own = GeneratedFont.bases(declared.compactMapValues(\.stringValue), bases)
+        var out = declared
+        // No reader of a generated box knows the units of a font or math in these two.
+        if let size = declared["font-size"]?.stringValue, let px = own.em, GeneratedFont.isBeyondReaders(size) { out["font-size"] = .string(LengthText.written(px)) }
+        if let line = declared["line-height"]?.stringValue, GeneratedFont.isBeyondReaders(line) {
+            var parents = own
+            parents.font = own.font?.onLineHeight(in: bases.font)
+            if let px = LengthText.evaluated(line, parents, percent: own.em) { out["line-height"] = .string(LengthText.written(px)) }
+        }
+        for (name, value) in declared where !kept.contains(name) && !name.hasPrefix("--") {
+            if let text = value.stringValue { out[name] = .string(LengthText.inPixels(text, own)) }
+        }
+        fields["properties"] = .object(out)
+        return .object(fields)
     }
 }

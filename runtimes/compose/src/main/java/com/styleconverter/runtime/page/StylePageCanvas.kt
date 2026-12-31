@@ -85,6 +85,8 @@ fun StylePageCanvas(
     scroller: Modifier = Modifier,
     onPlaced: (LayoutCoordinates) -> Unit = {},
 ) {
+    val surface = com.styleconverter.runtime.core.renderer.composedIcbExtentDp(geometry.width.value, geometry.frame.value)
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
     // A page has the browser's rules, whoever draws it. Outside a page both
     // stay off: the gallery and the per-component pictures keep their own.
     CompositionLocalProvider(
@@ -95,7 +97,10 @@ fun StylePageCanvas(
         StylePageSheet(
             // wave-58 L1: what only the tree can say about a lifted box (PagePlacement).
             // Wave 61: the units of its font files, which are registered by now (LateLengths).
-            roots = remember(document) { PagePlacement.rewrite(com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots)) },
+            // Wave 62: and where the media blocks of this screen put its boxes, before anybody asks which ones are lifted.
+            roots = remember(document, surface, dark) {
+                PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(
+                    com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots), surface, dark)) },
             geometry = geometry,
             keyframes = document.keyframes,
             recording = recording,

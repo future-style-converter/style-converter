@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.graphics.Color
 // Wave 30 (lane 3, fix B6): the marker SHAPE needs the glyph's resolved
 // ink at composition time (a draw scope cannot read a CompositionLocal),
@@ -723,6 +724,23 @@ object ComponentRenderer {
         return CollapsePlanResult(answer.plan, answer.refusal)
     }
 
+    /**
+     * Wave 62 — the hoist band of a box that AbsoluteLayer draws. Its flow is laid out inside the ground of the box, so the
+     * band would push the content down in it. Same conditions as in the block branch of RenderComponentContent.
+     */
+    @Composable
+    private fun hoistBandOutside(component: IRComponent, displayConfig: DisplayConfig): Modifier {
+        if (displayConfig.type != DisplayType.BLOCK) return Modifier
+        val clearance = com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
+        if (clearance?.scopeIds?.contains(component.id) == true) return Modifier
+        if (com.styleconverter.runtime.spacing.EmptyBlockMargins.LocalTaken.current?.ownsBands == true ||
+            com.styleconverter.runtime.spacing.BlockMarginCollapse.suppressesHoistBand(
+                com.styleconverter.runtime.spacing.BlockMarginCollapse.LocalHoistBandSuppressedFor.current, component.id)) return Modifier
+        val plan = blockCollapsePlanFor(component, LocalWptCaptureMode.current, com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(
+            component, com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current)).plan ?: return Modifier
+        return Modifier.padding(top = plan.hoistTopPx.dp, bottom = plan.hoistBottomPx.dp)
+    }
+
     /** Wave 60 — does [box] stack its children as blocks, so that it has a collapse plan? */
     internal fun stacksBlocks(box: IRComponent): Boolean = extractDisplayConfig(box.properties).type == DisplayType.BLOCK
 
@@ -910,6 +928,22 @@ object ComponentRenderer {
         return inherited.filter { it.type !in declaredTypes } + effectiveOwn
     }
 
+    /** The declarations a child inherits from a box with [resolved], which itself inherited [inheritedProperties]. */
+    private fun inheritableFrom(resolved: List<IRProperty>, inheritedProperties: List<IRProperty>): List<IRProperty> = resolved.filter {
+        it.type in INHERITED_PROPERTY_TYPES
+    }.map { p ->
+        // css-color-4 §6.4: the COMPUTED value of `color: currentColor`
+        // is the inherited color — children must inherit the resolved
+        // ancestor color, not the unresolvable keyword (an unresolved
+        // currentColor entry would null out every descendant's color
+        // extraction). Substitute the inherited entry when available;
+        // with no ancestor Color the keyword rides along unchanged and
+        // resolves to the same defaults at each level.
+        if (p.type == "Color" && isCurrentColorValue(p.data)) {
+            inheritedProperties.firstOrNull { it.type == "Color" } ?: p
+        } else p
+    }
+
     /**
      * Render a single IR component.
      *
@@ -926,6 +960,50 @@ object ComponentRenderer {
         com.styleconverter.runtime.borders.sides.BorderPixelSnap.bind(
             androidx.compose.ui.platform.LocalDensity.current.density, LocalWptCaptureMode.current,
             device = com.styleconverter.runtime.page.LocalStylePageMetrics.current == com.styleconverter.runtime.page.StylePageMetrics.DEVICE)
+        // Wave 62 — painted after an absolute box of its host: what it draws is shown at its turn (PaintedLater).
+        val later = com.styleconverter.runtime.layout.position.PaintedLater.Local.current
+        if (later != null && component.id in later.ids) {
+            CompositionLocalProvider(com.styleconverter.runtime.layout.position.PaintedLater.Local provides null) {
+                RenderComponent(component, itemModifier.then(later.recording(component.id)))
+            }
+            return
+        }
+        // Wave 62 — an absolute box below a plain wrapper belongs to this box
+        // (CSS 2.1 §10.1). Before everything that reads the children.
+        val place = component.staticPlace
+        if (place != null) {
+            if (component.id.endsWith(com.styleconverter.runtime.layout.position.AncestorLift.PLACE)) {
+                place.Marker(component, itemModifier)
+            } else {
+                RenderComponent(androidx.compose.runtime.remember(component) { component.copy(staticPlace = null) },
+                    itemModifier.then(place.reader()))
+            }
+            return
+        }
+        // Its old wrappers first: they still say what it inherits.
+        if (component.handedDown != null) {
+            RenderComponent(androidx.compose.runtime.remember(component) { component.handedDown.around(component) }, itemModifier)
+            return
+        }
+        val surface = com.styleconverter.runtime.core.media.MediaBucketEvaluator.LocalRenderSurfaceWidthPx.current
+            ?: androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat()
+        val dark = androidx.compose.foundation.isSystemInDarkTheme()
+        val stops = com.styleconverter.runtime.animations.KeyframeAnimationDriver.LocalDocumentKeyframes.current
+        val around = LocalInheritedProperties.current
+        val layers = LocalWptComposedMode.current && !LocalVerticalFlowScope.current && !com.styleconverter.runtime.layout.KnownWidth.InColumns.current
+        val whole = androidx.compose.runtime.remember(component, surface, dark, stops, around, layers) {
+            val force = com.styleconverter.runtime.layout.position.PlacedInForce(stops, around) {
+                com.styleconverter.runtime.core.media.MediaBucketEvaluator.evaluate(it, surface, dark) }
+            com.styleconverter.runtime.layout.position.AncestorLift.resolvePlaceable(component, force, layers)
+        }
+        if (whole !== component) {
+            // It is the same box: who named it by identity (the page's overlay, a grid's) means this one too.
+            val bypass = com.styleconverter.runtime.layout.position.CanvasRootHoist.LocalBypass
+            val owner = com.styleconverter.runtime.layout.position.CanvasRootHoist.LocalStaticPositionOwner
+            CompositionLocalProvider(bypass provides bypass.current.let { if (it === component) whole else it },
+                owner provides owner.current.let { if (it === component) whole else it }) { RenderComponent(whole, itemModifier) }
+            return
+        }
         // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
         // legend cut into the top border. FieldsetBox rewrites the element,
         // FieldsetFrame draws the part it generates; all others pass through.
@@ -1354,8 +1432,9 @@ object ComponentRenderer {
             component._tag,
             allReset.own,
             listUaProperties,
-            standsDown = com.styleconverter.runtime.typography.UAHeadingFoldGate
-                .standsDown(component, listUaProperties, onAPage = LocalWptComposedMode.current),
+            standsDown = !com.styleconverter.runtime.layout.position.HandedDown.isShell(component) &&
+                com.styleconverter.runtime.typography.UAHeadingFoldGate
+                    .standsDown(component, listUaProperties, onAPage = LocalWptComposedMode.current),
         )
         // Wave 55 (lane L4, U1-android) - the THIRD tag-keyed UA step: an
         // OUT-OF-FLOW h1…h6 takes its UA `margin-block` (HTML §15.3, .67em
@@ -1590,6 +1669,20 @@ object ComponentRenderer {
             // Its flow-relative borders go to the sides of its writing mode.
             else com.styleconverter.runtime.borders.sides.FlowBorderSides.physical(
                 com.styleconverter.runtime.table.VerticalTableFlow.paintedByTheBox(component, declaredProperties))
+        // Wave 62 — a wrapper that a lifted box left: only what it hands down counts (HandedDown).
+        if (com.styleconverter.runtime.layout.position.HandedDown.isShell(component)) {
+            if (com.styleconverter.runtime.layout.position.HandedDown.isGone(keywordInkProperties)) return
+            CompositionLocalProvider(
+                LocalInheritedProperties provides inheritableFrom(keywordInkProperties, inheritedProperties),
+                // A list below a list has no margins of the user agent (HTML §15.3.7).
+                com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth provides
+                    (com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current +
+                        if (com.styleconverter.runtime.spacing.UaBlockEdgeContext.isList(component)) 1 else 0),
+                com.styleconverter.runtime.core.variables.LocalCssVariables provides varScope) {
+                component.children?.forEach { RenderComponent(it, itemModifier) }
+            }
+            return
+        }
         // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow() and gradients.
         val inkResolvedProperties = com.styleconverter.runtime.color.CurrentColorLayers
             .resolve(keywordInkProperties)
@@ -2295,20 +2388,7 @@ object ComponentRenderer {
         // parent's COMPUTED FontSize px (css-cascade-4 §7.3: inherited
         // values are computed values) — a parent `font-size: 1.5em` hands
         // 24px down, never the raw em that would compound per level.
-        val inheritableForChildren = keywordInkProperties.filter {
-            it.type in INHERITED_PROPERTY_TYPES
-        }.map { p ->
-            // css-color-4 §6.4: the COMPUTED value of `color: currentColor`
-            // is the inherited color — children must inherit the resolved
-            // ancestor color, not the unresolvable keyword (an unresolved
-            // currentColor entry would null out every descendant's color
-            // extraction). Substitute the inherited entry when available;
-            // with no ancestor Color the keyword rides along unchanged and
-            // resolves to the same defaults at each level.
-            if (p.type == "Color" && isCurrentColorValue(p.data)) {
-                inheritedProperties.firstOrNull { it.type == "Color" } ?: p
-            } else p
-        }
+        val inheritableForChildren = inheritableFrom(keywordInkProperties, inheritedProperties)
         // The containing block THIS component establishes for its children:
         // its resolved content box (width channel, CSS 2.1 §10.1). Unknown
         // axes stay null — resolution then leaves child % values untouched.
@@ -2536,6 +2616,9 @@ object ComponentRenderer {
                 // providing it costs no layout node.
                 com.styleconverter.runtime.layout.position.CanvasRootHoist
                     .LocalHasPositionedAncestor provides childHasPositionedAncestor,
+                // Wave 62: is this box an item, and are its children?
+                com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalItems provides
+                    com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalItems.current.below(component),
                 // Wave-49 (lane A7): the multicol stamp that the spanner
                 // chain-restart above reads. Provided unconditionally for the
                 // same reason as its two neighbours — outside a host it is
@@ -2657,8 +2740,7 @@ object ComponentRenderer {
             flexDecision?.kind == com.styleconverter.runtime.layout.flexbox.FlexContainerKind.Row ||
                 flexDecision?.kind == com.styleconverter.runtime.layout.flexbox.FlexContainerKind.FlowRow
         )
-        @Suppress("NAME_SHADOWING")
-        val modifier = modifier.gapDecorations(gapSink)
+        val box = modifier.gapDecorations(gapSink)
         // ══ end GAP-DECORATIONS DRAW HOOK ═══════════════════════════════
         // Phase 7b engine-driven flex branch. Only activates when the
         // style-engine produced a FlexDecision; falls through to the legacy
@@ -2668,31 +2750,52 @@ object ComponentRenderer {
             return
         }
         // Wave 60: absolute children stand on the finished box (AbsoluteLayer); the rest is laid out without them.
-        val layer = if (!LocalWptComposedMode.current || !com.styleconverter.runtime.layout.KnownWidth.Local.current) null
+        val layer = if (!com.styleconverter.runtime.layout.position.AbsoluteLayer.serves(component, LocalWptComposedMode.current,
+                known = com.styleconverter.runtime.layout.KnownWidth.Local.current,
+                horizontal = !LocalVerticalFlowScope.current && !com.styleconverter.runtime.layout.KnownWidth.InColumns.current)) null
             else androidx.compose.runtime.remember(component) { com.styleconverter.runtime.layout.position.AbsoluteLayer.split(component) }
         if (layer != null) {
             if (layer.above.isEmpty()) {
-                RenderComponentContent(layer.flow, modifier, displayConfig, textColor, engineDecision, flexDecision)
+                RenderComponentContent(layer.flow, box, displayConfig, textColor, engineDecision, flexDecision)
                 return
             }
-            com.styleconverter.runtime.layout.position.AbsoluteLayer.Render(layer, modifier) {
-                Box(propagateMinConstraints = true) {
-                    RenderComponentContent(layer.flow, Modifier, displayConfig, textColor, engineDecision, flexDecision)
-                }
-                layer.above.forEach { mount ->
-                    CompositionLocalProvider(com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalMounted provides mount.child.id) {
-                        Box(propagateMinConstraints = true) { RenderComponent(mount.child, absposPaintOrder(mount.child)) }
+            // The margin that leaves the box through its edge stays outside its ground (CSS 2.1 §8.3.1).
+            val leaves = !com.styleconverter.runtime.layout.position.AbsoluteLayer.keepsMargins(component,
+                isItem = com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalItems.current.isItem)
+            val band = if (leaves) hoistBandOutside(layer.flow, displayConfig) else Modifier
+            com.styleconverter.runtime.layout.position.AbsoluteLayer.Render(layer, band.then(box)) {
+                CompositionLocalProvider(com.styleconverter.runtime.layout.position.PaintedLater.Local provides
+                    (layer.recordings ?: com.styleconverter.runtime.layout.position.PaintedLater.Local.current),
+                    com.styleconverter.runtime.spacing.BlockMarginCollapse.LocalHoistBandSuppressedFor provides
+                        if (leaves) layer.flow.id else com.styleconverter.runtime.spacing.BlockMarginCollapse.LocalHoistBandSuppressedFor.current) {
+                    Box(Modifier.onPlaced { layer.ground = it }, propagateMinConstraints = true) {
+                        RenderComponentContent(layer.flow, Modifier, displayConfig, textColor, engineDecision, flexDecision)
                     }
                 }
+                val around = com.styleconverter.runtime.core.variables.LocalContainingBlock
+                val paddingBox = layer.paddingBox(around.current)
+                layer.above.forEach { mount ->
+                    CompositionLocalProvider(com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalMounted provides mount.child.id,
+                        // Its least width is the longest word (CSS 2.1 §10.3.7), not one letter of it.
+                        com.styleconverter.runtime.typography.inline.LocalWholeWords provides true,
+                        around provides paddingBox) {
+                        Box(propagateMinConstraints = true) { RenderComponent(mount.drawn, absposPaintOrder(mount.child)) }
+                    }
+                }
+                layer.later.forEach { layer.recordings?.Replay(it) }
             }
             return
         }
         // Wave 60, round 10: what a button holds stands in the middle of its height.
         if (com.styleconverter.runtime.widgets.ButtonContent.isMarked(component)) {
             val content = androidx.compose.runtime.remember(component) { com.styleconverter.runtime.widgets.ButtonContent.unmarked(component) }
-            RenderComponentContent(content, modifier.then(com.styleconverter.runtime.widgets.ButtonContent.around(component)), displayConfig, textColor, engineDecision, flexDecision)
+            RenderComponentContent(content, box.then(com.styleconverter.runtime.widgets.ButtonContent.around(component)), displayConfig, textColor, engineDecision, flexDecision)
             return
         }
+        // Wave 62: what is taller than its box hangs out of it, and is not squeezed into it.
+        @Suppress("NAME_SHADOWING")
+        val modifier = if (LocalWptComposedMode.current && com.styleconverter.runtime.layout.OverTallContent.applies(component))
+            box.then(com.styleconverter.runtime.layout.OverTallContent.modifier(component)) else box
         // Wave 58 (L4): a multicol container whose boxes are known to the pixel
         // is drawn by a fragmentation plan; null for every other component.
         val boxFlow = com.styleconverter.runtime.columns.MulticolBoxFlowLayout
@@ -3377,6 +3480,8 @@ object ComponentRenderer {
                             RenderContent(component, textColor, displayConfig)
                         }
                     }
+                } else if (LocalWptComposedMode.current && com.styleconverter.runtime.layout.InlineBlockFlow.stacks(component)) {
+                    Column(modifier = modifier) { RenderContent(component, textColor, displayConfig) }
                 } else Row(
                     modifier = modifier,
                     horizontalArrangement = displayConfig.toRowArrangement()
@@ -4425,6 +4530,11 @@ object ComponentRenderer {
                                     composedCapture = LocalWptComposedMode.current,
                                     parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
                                 )
+                                // Wave 62: nor does the child of a plain wrapper take room (CSS 2.1 §9.3.1).
+                                .then(com.styleconverter.runtime.layout.position.StaticPlace.withoutRoom(child, component,
+                                    LocalWptComposedMode.current && com.styleconverter.runtime.layout.position.CanvasRootHoist
+                                        .LocalHasPositionedAncestor.current,
+                                    rtl = LocalLayoutDirection.current == LayoutDirection.Rtl))
                         // Wave 58 (L24 U7): insets count from the padding edge.
                         val paddingOrigin: Modifier =
                             if (com.styleconverter.runtime.layout.position.PositionedParentFlowSlot

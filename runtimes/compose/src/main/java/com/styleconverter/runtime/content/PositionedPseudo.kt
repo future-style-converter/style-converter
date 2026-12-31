@@ -74,6 +74,9 @@ internal object PositionedPseudo {
         if (roles.isEmpty()) return if (plain) PseudoInlineBox.resolve(host) else host
         // Wave 60: beside a sentence of runs, which goes into the anonymous block it is anyway (CSS 2.1 §9.2.1.1).
         if (!host.runs.isNullOrEmpty()) (besideLine(host, pseudos, roles) ?: besideRuns(host, pseudos, roles))?.let { return it }
+        // Wave 62: a box behind the text without a `top` stands on its last line, where the words end.
+        if (host.runs == null && host.children.isNullOrEmpty() && !host._text.isNullOrBlank() && host.textStyles.isNullOrEmpty() &&
+            host.markerText == null && "after" in roles) onTheLine(host, pseudos, roles)?.let { return it }
         // Wave 60, round 3: a box before the text without a `top` stands where the text starts (CSS 2.1 §10.6.4).
         if (host.runs == null && host.children.isNullOrEmpty() && !host._text.isNullOrBlank() && "before" in roles && host.markerText == null &&
             AnonymousLine.display(host).let { it == null || it == "BLOCK" || it == "LIST_ITEM" }) {
@@ -134,6 +137,28 @@ internal object PositionedPseudo {
         fun boxes(role: String): List<IRComponent> = if (role !in roles) emptyList() else
             listOfNotNull(PseudoGeneratedBox.claim(pseudos[role] as? JsonObject, role, host.role)?.let { PseudoBoxFold.boxComponent(host, role, it) })
         return host.copy(_text = null, runs = null, children = boxes("before") + line + boxes("after"),
+            pseudos = JsonObject(pseudos - roles.toSet()).takeIf { it.isNotEmpty() })
+    }
+
+    /**
+     * [host] with its boxes as members of its line, when the one behind the text has an axis without an inset and was inline before
+     * `position` made a block of it (CSS 2.1 §10.6.4: the static position is that of the box it would have been). Else null.
+     */
+    private fun onTheLine(host: IRComponent, pseudos: JsonObject, roles: List<String>): IRComponent? {
+        if (AnonymousLine.display(host) !in setOf(null, "BLOCK", "LIST_ITEM", "INLINE", "INLINE_BLOCK")) return null
+        val boxes = roles.associateWith { role ->
+            val bucket = pseudos[role] as? JsonObject
+            val inline = raw(bucket?.get("properties") as? JsonObject ?: return null, "display").let { it == null || it.startsWith("inline") }
+            val claim = PseudoGeneratedBox.claim(bucket, role, host.role) ?: return null
+            val box = PseudoBoxFold.boxComponent(host, role, claim)
+            // A span on a line, as the element `<span>` in its place would be.
+            if (inline) box.copy(_tag = "span", properties = box.properties.filter { it.type != "Display" }) else if (role == "after") return null else box
+        }
+        val sides = boxes.getValue("after").properties.mapTo(HashSet()) { it.type }
+        if (("Top" in sides || "Bottom" in sides) && ("Left" in sides || "Right" in sides)) return null
+        fun run(role: String) = listOfNotNull(boxes[role]?.let { com.styleconverter.runtime.core.ir.IRRun(child = it.name) })
+        return host.copy(_text = null, children = listOfNotNull(boxes["before"], boxes["after"]),
+            runs = run("before") + com.styleconverter.runtime.core.ir.IRRun(text = host._text) + run("after"),
             pseudos = JsonObject(pseudos - roles.toSet()).takeIf { it.isNotEmpty() })
     }
 

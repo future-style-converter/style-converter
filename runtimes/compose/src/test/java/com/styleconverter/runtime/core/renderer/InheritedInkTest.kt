@@ -31,10 +31,15 @@ class InheritedInkTest {
 
     @Test
     fun `tags the UA colours itself do not take the parent colour`() {
-        // selectors/has-visited: links in a yellow box are not yellow.
-        for (tag in listOf("a", "A", "mark", "button", "input", "select", "option", "textarea")) {
+        for (tag in listOf("mark", "MARK", "button", "input", "select", "option", "textarea")) {
             assertTrue(tag, InheritedInk.withheld(inheritedOnly = true, wptCapture = true, sourceTag = tag))
         }
+    }
+
+    /** Wave 62: `<nav style="color: #fff"><a>Account</a>` is white. A link (`:link`) brings its blue as its own colour. */
+    @Test
+    fun `an anchor takes the parent colour`() {
+        assertFalse(InheritedInk.withheld(inheritedOnly = true, wptCapture = true, sourceTag = "a"))
     }
 
     @Test

@@ -147,7 +147,8 @@ enum AbsposAutoMargin {
         startAuto: Bool,
         endAuto: Bool,
         startMarginPx: Double? = 0,
-        endMarginPx: Double? = 0
+        endMarginPx: Double? = 0,
+        keepsStart: Bool = true
     ) -> Axis? {
         // M1 — nothing to solve for.
         if !startAuto && !endAuto { return nil }
@@ -172,7 +173,8 @@ enum AbsposAutoMargin {
         // rule when the equal split would go negative. Both declared terms
         // are 0 here, so `free` is the classic four-term value.
         if startAuto && endAuto {
-            return free >= 0
+            // Wave 62: down the page §10.6.4 has no such exception, the box hangs out at both ends (`keepsStart` false).
+            return free >= 0 || !keepsStart
                 ? Axis(startPx: free / 2, endPx: free / 2)
                 : Axis(startPx: 0, endPx: free)
         }
@@ -227,20 +229,32 @@ enum AbsposAutoMargin {
     /// AbsposInsetStretch fold) — the spec order too: §10.3.7 resolves
     /// the used width first and the margins then absorb the free space.
     ///
-    /// M7 (identity guard): an axis that moves nothing and solves nothing
-    /// to a non-zero band needs no write-back; leaving the `auto` keywords
-    /// in place keeps the css-align abspos stretch captures byte-identical.
+    /// M7: an axis that solves to 0 moves nothing, but its `auto` keywords go
+    /// (wave 62): MarginApplier would centre the box in the whole containing
+    /// block, from its inset on, and `left: 80px; right: 20px` put it 50px off.
     static func resolveFor(margin: MarginConfig?,
                            size: SizeConfig,
                            inset: InsetRect?,
-                           cbW: Double?, cbH: Double?) -> Fold {
+                           cbW: Double?, cbH: Double?,
+                           band: (h: CGFloat, v: CGFloat) = (0, 0),
+                           least: (w: CGFloat?, h: CGFloat?) = (nil, nil),
+                           most: (w: CGFloat?, h: CGFloat?) = (nil, nil)) -> Fold {
         // No margin config at all → no `auto` anywhere → M1 identity.
         guard let margin else { return .none }
-        // Only an EXACT px size is a definite used size; `auto`,
-        // intrinsic keywords and unresolved calc/% all take M2.
-        func exactPx(_ v: LengthValue?) -> Double? {
-            if case .exact(let px) = v { return px }
-            return nil
+        // A px size and a share of the containing block are definite used sizes; `auto`,
+        // intrinsic keywords and unresolved calc all take M2. `around` is what a content
+        // box has outside its size: the borders and the padding take from the free space too.
+        // `least` and `most` are its limits: a dialog of `max-width: 400px` is centred as 400px wide (§10.4).
+        func exactPx(_ v: LengthValue?, _ base: Double?, _ around: CGFloat, _ least: CGFloat?, _ most: CGFloat?) -> Double? {
+            let said: Double
+            switch v {
+            case .exact(let px): said = px
+            case .relative(let value, .percent, _):
+                guard let base else { return nil }
+                said = value * base / 100
+            default: return nil
+            }
+            return max(min(said, most.map(Double.init) ?? said), least.map(Double.init) ?? 0) + Double(around)
         }
         func isAuto(_ v: LengthValue) -> Bool {
             if case .auto = v { return true }
@@ -268,7 +282,7 @@ enum AbsposAutoMargin {
         let x = split(cb: cbW,
                       startInset: (inset?.left).map(Double.init),
                       endInset: (inset?.right).map(Double.init),
-                      sizePx: exactPx(size.width),
+                      sizePx: exactPx(size.width, cbW, band.h, least.w, most.w),
                       startAuto: lAuto,
                       endAuto: rAuto,
                       // Declared only — an auto side is the unknown.
@@ -277,25 +291,22 @@ enum AbsposAutoMargin {
         let y = split(cb: cbH,
                       startInset: (inset?.top).map(Double.init),
                       endInset: (inset?.bottom).map(Double.init),
-                      sizePx: exactPx(size.height),
+                      sizePx: exactPx(size.height, cbH, band.v, least.h, most.h),
                       startAuto: tAuto,
                       endAuto: bAuto,
                       startMarginPx: tAuto ? 0 : declaredPx(margin.top),
-                      endMarginPx: bAuto ? 0 : declaredPx(margin.bottom))
+                      endMarginPx: bAuto ? 0 : declaredPx(margin.bottom),
+                      keepsStart: false)
         // How far each START edge actually moves. A DECLARED start margin
         // already paints as its own outer `.padding` band, so folding it
         // into the inset too would double-count it — only a solved AUTO
         // margin moves the inset.
         let dx = (lAuto ? x?.startPx : 0) ?? 0
         let dy = (tAuto ? y?.startPx : 0) ?? 0
-        // The solved value on an auto END side. Non-zero means the style
-        // must still lose its `auto` keyword even though the inset does
-        // not move (probe cases D/F).
-        let endX = (rAuto ? x?.endPx : 0) ?? 0
-        let endY = (bAuto ? y?.endPx : 0) ?? 0
-        // M7 per axis — an axis is live only if it changes something.
-        let liveX = (x != nil && !(dx == 0 && endX == 0))
-        let liveY = (y != nil && !(dy == 0 && endY == 0))
+        // M7 per axis — a solved axis loses its `auto` even if nothing moves
+        // (probe cases D/F, and a free space of 0).
+        let liveX = x != nil
+        let liveY = y != nil
         guard liveX || liveY else { return .none }
         return Fold(
             // Used position = cb start edge + start inset + SOLVED start

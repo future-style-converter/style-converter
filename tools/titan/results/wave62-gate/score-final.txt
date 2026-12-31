@@ -1,0 +1,42 @@
+score-gate  prev=wave61-final  cur=wave62-final
+  prev totals: web 1396/1422  ios 1387/1411  android 1376/1411
+  cur  totals: web 1396/1422  ios 1387/1411  android 1377/1411
+  per-cell: gained 1  lost 0  newly-measured 0  unmeasured-now 0  movers(|Δ|>=0.005) 0
+  per section (prev → cur):
+    CSS2                     web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-anchor-position      web 47/48→47/48  ios 47/48→47/48  android 47/48→47/48
+    css-backgrounds          web 46/46→46/46  ios 46/46→46/46  android 46/46→46/46
+    css-break                web 45/48→45/48  ios 45/48→45/48  android 45/48→45/48
+    css-cascade              web 42/42→42/42  ios 42/42→42/42  android 42/42→42/42
+    css-color                web 46/48→46/48  ios 46/48→46/48  android 46/48→46/48
+    css-contain              web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-counter-styles       web 48/48→48/48  ios 37/37→37/37  android 36/37→36/37
+    css-display              web 47/48→47/48  ios 47/48→47/48  android 47/48→47/48
+    css-flexbox              web 47/47→47/47  ios 47/47→47/47  android 47/47→47/47
+    css-gaps                 web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-grid                 web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-images               web 45/47→45/47  ios 45/47→45/47  android 45/47→45/47
+    css-lists                web 48/48→48/48  ios 48/48→48/48  android 47/48→47/48
+    css-masking              web 47/47→47/47  ios 47/47→47/47  android 47/47→47/47
+    css-multicol             web 48/48→48/48  ios 47/48→47/48  android 47/48→47/48
+    css-overflow             web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-position             web 46/48→46/48  ios 46/48→46/48  android 46/48→46/48
+    css-pseudo               web 44/44→44/44  ios 44/44→44/44  android 43/44→43/44
+    css-sizing               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-tables               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-text                 web 44/48→44/48  ios 48/48→48/48  android 46/48→46/48
+    css-text-decor           web 46/48→46/48  ios 47/48→47/48  android 42/48→42/48
+    css-transforms           web 45/47→45/47  ios 46/47→46/47  android 46/47→46/47
+    css-ui                   web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-values               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-view-transitions     web 45/47→45/47  ios 45/47→45/47  android 45/47→45/47
+    css-writing-modes        web 46/48→46/48  ios 43/48→43/48  android 43/48→43/48
+    filter-effects           web 44/47→44/47  ios 44/47→44/47  android 43/47→44/47
+    selectors                web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+  GAINED (f → P):
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html android  0.9076 → 0.9958
+  WATCHLIST (tools/titan/results/wave62-plan/watchlist.txt):
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html web  P 1 → P 1   [filter-effects/backdrop-filter-basic-blur.html web]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html ios  P 0.9977 → P 0.9977   [filter-effects/backdrop-filter-basic-blur.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html android  f 0.9076 → P 0.9958   [filter-effects/backdrop-filter-basic-blur.html android]
+  json → tools/titan/results/wave62-gate/score-final.movers0005.json

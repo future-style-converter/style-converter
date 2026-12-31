@@ -21,7 +21,11 @@ enum AbsposBlockStaticPosition {
                              properties: [IRProperty], child: IRComponent) -> CGSize {
         // Wave 60: a `::before` stands in front of the text, so at the start of its first line.
         let leads = child.id == parent.id + "::before"
-        guard isPlainBlock(parent, style: style, properties: properties, beforeText: leads) else { return .zero }
+        // Wave 62: so does any box in front of the words; a block-level one also when the lines are centred.
+        let front = parent.meta?.runs?.first?.child.map { $0 == child.id || $0 == child.name } ?? false
+        let blockInFront = front && !AbsposAfterText.isInline(child)
+        guard isPlainBlock(parent, style: style, properties: properties, beforeText: leads || front, anyLine: blockInFront)
+        else { return .zero }
         let rtl = DirectionExtractor.extract(from: properties)?.direction == .rightToLeft
         var shift = CGSize.zero
         if !declares(["Left", "Right", "InsetInlineStart", "InsetInlineEnd"], child.properties) {
@@ -40,20 +44,46 @@ enum AbsposBlockStaticPosition {
         return shift
     }
 
+    /// Wave 62 — the box of the flow that `child` stands under, when it has no `top` or `bottom` and comes after a
+    /// block: a menu below its button, a caption below its picture. How high that box is, only the layout knows.
+    static func blockAbove(_ child: IRComponent, parent: IRComponent, style: ComponentStyle, properties: [IRProperty]) -> String? {
+        guard ComponentRenderer.isOutOfFlow(child), !declares(["Top", "Bottom", "InsetBlockStart", "InsetBlockEnd"], child.properties),
+              isPlainBlock(parent, style: style, properties: properties, beforeText: false, anyLine: false) else { return nil }
+        let earlier = (parent.children ?? []).prefix { $0.id != child.id }
+        guard let last = earlier.last(where: { !ComponentRenderer.isOutOfFlow($0) && keyword($0, "Display") != "NONE" }),
+              // After a button or a picture a block begins a new line below it; an inline box would stand beside it.
+              !isInlineLevel(last) || !isInlineLevel(child),
+              ["", "NONE"].contains(keyword(last, "Float")) else { return nil }
+        return last.id
+    }
+
+    private static func isInlineLevel(_ box: IRComponent) -> Bool {
+        let display = keyword(box, "Display")
+        return display.isEmpty ? InlineTagShrinkToFit.isInlineLevel(box) || AbsposAfterText.isInline(box) : display.hasPrefix("INLINE")
+    }
+
+    private static func keyword(_ box: IRComponent, _ type: String) -> String {
+        ValueExtractors.normalize(ValueExtractors.extractKeyword(box.properties.last { $0.type == type }?.data))
+    }
+
+    /// A block container. Wave 62: a cell is one too (css-display-3 §2.4). Its overlay goes along when `vertical-align`
+    /// moves the content.
+    static func isBlockContainer(_ properties: [IRProperty]) -> Bool {
+        let display = ValueExtractors.normalize(ValueExtractors.extractKeyword(properties.last { $0.type == "Display" }?.data))
+        return ["", "BLOCK", "FLOW_ROOT", "INLINE_BLOCK", "LIST_ITEM", "TABLE_CELL"].contains(display)
+    }
+
     /// A block container laid out left-to-right or right-to-left, without text of
     /// its own: beside text the static place is one on a line, and an inline
     /// box's padding is only on its first line.
     private static func isPlainBlock(_ parent: IRComponent, style: ComponentStyle,
-                                     properties: [IRProperty], beforeText: Bool) -> Bool {
-        let display = properties.last { $0.type == "Display" }
-            .flatMap { ValueExtractors.extractKeyword($0.data) }?
-            .uppercased().replacingOccurrences(of: "-", with: "_")
-        guard ["BLOCK", "FLOW_ROOT", "INLINE_BLOCK", "LIST_ITEM"].contains(display ?? "BLOCK"),
+                                     properties: [IRProperty], beforeText: Bool, anyLine: Bool) -> Bool {
+        guard isBlockContainer(properties),
               style.columns?.isMulticolContainer != true,
               WritingModeExtractor.extract(from: properties)?.isVertical != true
         else { return false }
         let hasText = parent.text?.isEmpty == false || parent.meta?.runs?.isEmpty == false
-        return (!hasText || beforeText && startsLines(properties)) && !InlineTagShrinkToFit.isInlineLevel(parent)
+        return (!hasText || beforeText && (anyLine || startsLines(properties))) && !InlineTagShrinkToFit.isInlineLevel(parent)
     }
 
     /// Do the lines start at the start side? Else the place depends on their length.

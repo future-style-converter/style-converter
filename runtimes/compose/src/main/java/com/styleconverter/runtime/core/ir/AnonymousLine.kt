@@ -164,7 +164,7 @@ internal object AnonymousLine {
         if (tag !in InlineSpanRing.STYLED_MEMBER_TAGS || c.pseudos != null) return false
         // Weights set on a part of the text (`textStyles`) do not travel through the fold.
         if (!c.textStyles.isNullOrEmpty() || (c._text.isNullOrEmpty() && c.runs.isNullOrEmpty())) return false
-        // A link without a colour keeps the browser's; in a line it would take the paragraph's.
+        // `mark` without a colour keeps the browser's; in a line it would take the paragraph's.
         if (c.properties.none { it.type == "Color" } && InheritedInk.withheld(true, true, tag)) return false
         if (ComponentRenderer.isOutOfFlowChild(c.properties)) return false
         if (LineBoxChildMetrics.keyword(c.properties, "Float").let { it != null && it != "none" }) return false

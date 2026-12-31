@@ -1,0 +1,13 @@
+{
+ "run": "wave62-final",
+ "against": "wave61-final",
+ "_": "One cell went from f to P. It is ring-fenced and not counted as a gain. No other scored picture changed. Looked at by Opus 5.6 beside the Chrome reference and wave61-final (sheets-gained/basic-blur-android.png).",
+ "gained": {
+  "filter-effects/css/filter-effects/backdrop-filter-basic-blur.html android": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "The red box and the three outlined boxes stand as in Chrome, each with the same blur where it covers the red box. In wave61-final the three boxes stood 100 px too far right and showed hardly any blur. Ring-fenced: moved by the general repair of negative side margins of absolute boxes, not counted."
+  }
+ },
+ "otherChanged": {}
+}
