@@ -171,6 +171,10 @@ public struct ComponentRenderer: View {
 
     /// Wave 57 (L9 U5): some ancestor is a list (UABlockEdgeContext.insideList).
     @Environment(\.insideList) var insideList
+    /// Wave 62: this view only holds the place of a box that is drawn later (PaintedLater).
+    @Environment(\.isOnlyMeasured) private var isOnlyMeasured
+    /// Wave 62: the room of a box at its static place, when that is less than its containing block (StaticPlaceShift).
+    @Environment(\.staticRoom) private var staticRoom
     // Wave 60: the floats beside this block (ComponentRendererFloats).
     @Environment(\.floatBand) var floatBand
     @Environment(\.floatReport) var floatReport
@@ -963,11 +967,13 @@ public struct ComponentRenderer: View {
     private var paintedUnder: Set<String> { wptCaptureMode ? PaintedUnder.ids(of: component, properties: component.properties) : [] }
 
     /// Wave 60: those, for the place between the ground of the box and its flow.
-    private func underLayer(style: ComponentStyle) -> AnyView? {
+    private func underLayer(style: ComponentStyle) -> UnderLayer.Under? {
         let ids = paintedUnder
         let first = holdsNegativeZ ? belowZero : []
         guard !ids.isEmpty || !first.isEmpty else { return nil }
-        return positionedLayer(first + outOfFlowChildren.filter { ids.contains($0.id) }, style: style)
+        let children = first + outOfFlowChildren.filter { ids.contains($0.id) }
+        return UnderLayer.Under(content: StaticPlaceLayer(band: AllBordersConfig.bandInsets(style.borderSides),
+                                                          content: positionedLayer(children, style: style)), reads: readPlaces(children))
     }
 
     /// The children painted behind everything of the element, from its padding edge like the overlay (css-position-3 §3.1).
@@ -976,6 +982,80 @@ public struct ComponentRenderer: View {
         ZStack(alignment: .topLeading) { absoluteOverlay(negativeZChildren, style: style) }
             .physicalPadding(AllBordersConfig.bandInsets(style.borderSides))
     }
+
+    /// Wave 62: `children` over the box, or behind it; one that left its wrapper reads its corner from the box (AncestorLift).
+    private func layered(_ children: [IRComponent], _ content: AnyView, on box: AnyView, behind: Bool, style: ComponentStyle) -> AnyView {
+        let layer = StaticPlaceLayer(band: AllBordersConfig.bandInsets(style.borderSides), content: content)
+        let under = standingUnder(children, style: style)
+        let box = under.isEmpty ? box : AnyView(box.transformEnvironment(\.staticBelow) { below in
+            for (child, above) in under where below[above]?.contains(child) != true { below[above, default: []].append(child) }
+        })
+        switch (readPlaces(children) || !under.isEmpty, behind) {
+        case (false, false): return AnyView(box.overlay(alignment: .topLeading) { content })
+        case (false, true): return AnyView(box.background(alignment: .topLeading) { content })
+        case (true, false): return AnyView(box.overlayPreferenceValue(StaticPlaceKey.self, alignment: .topLeading) { layer.view($0) })
+        case (true, true): return AnyView(box.backgroundPreferenceValue(StaticPlaceKey.self, alignment: .topLeading) { layer.view($0) })
+        }
+    }
+
+    /// The absolute `children` over the box, with the boxes of the flow that are painted after one of them between and above.
+    private func overlaid(_ children: [IRComponent], on box: AnyView, style: ComponentStyle) -> AnyView {
+        guard !children.isEmpty else { return box }
+        guard let sequence = paintSequence(children) else {
+            return layered(children, positionedLayer(children, style: style), on: box, behind: false, style: style)
+        }
+        // One that the sequence does not name keeps its place under the rest.
+        let others = children.filter { child in !sequence.contains { $0.id == child.id } }
+        let ground = others.isEmpty ? box : layered(others, positionedLayer(others, style: style), on: box, behind: false, style: style)
+        // Unseen twice over is unseen: below a box that is only measured nothing is drawn later.
+        guard !isOnlyMeasured else { return layered(children, positionedLayer(children, style: style), on: box, behind: false, style: style) }
+        let start = AnyView(ground.transformEnvironment(\.paintedLater) { $0.formUnion(sequence.filter(\.flow).map(\.id)) })
+        return sequence.reduce(start) { below, item in
+            if item.flow { return AnyView(below.paintingLater(item.id) {
+                // Cut where the box cuts its other positioned boxes.
+                $0.modifier(PositionedOverlayClip(style: style)).paintContainedOverlay(PaintContainmentClip.shape(style))
+            }) }
+            let one = children.filter { $0.id == item.id }
+            return layered(one, positionedLayer(one, style: style), on: below, behind: false, style: style)
+        }
+    }
+
+    /// Wave 62: the absolute children that stand under a block of the flow, and that block.
+    private func standingUnder(_ children: [IRComponent], style: ComponentStyle) -> [String: String] {
+        guard wptCaptureMode else { return [:] }
+        return Dictionary(children.compactMap { child in
+            // A lifted child stands at its marker, and a vertical flow has a rule of its own.
+            child.meta?.staticAxes != nil || verticalStaticOrigin(child) != nil ? nil :
+            AbsposBlockStaticPosition.blockAbove(child, parent: component, style: style, properties: resolvedProperties).map { (child.id, $0) }
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The part of the margin under the block `id` that its own view does not hold: it left through the edge of this box,
+    /// or the next block draws it (CSS 2.1 §8.3.1). An absolute box after the block stands below it (§10.6.4).
+    private func marginUnder(_ id: String, style: ComponentStyle) -> CGFloat {
+        let flow = FlexboxApplier.sorted(inFlowChildren)
+        guard let at = flow.firstIndex(where: { $0.id == id }),
+              // The two margins of an empty box are one, and above it.
+              flow[at].children?.isEmpty == false || flow[at].text?.isEmpty == false
+                || flow[at].properties.contains(where: { ["Height", "BlockSize", "MinHeight", "MinBlockSize"].contains($0.type) }),
+              let used = MarginCollapse.containerPlan(component: component, style: style, uaBlockMargins: wptCaptureMode,
+                                                      verticalFlow: verticalBlockFlowZ2() != nil, above: blockEdgesAbove)?.override(at: at),
+              let whole = BlockMarginRun.sides(flow[at], of: component, within: blockEdgesAbove.inside(component)) else { return 0 }
+        return whole.bottom - used.bottom
+    }
+
+    /// The boxes in this one that a box further out draws itself.
+    @Environment(\.paintedLater) private var paintedLater
+
+    /// Nil on almost every host: nothing of the flow is painted after an absolute child.
+    private func paintSequence(_ children: [IRComponent]) -> [PaintedItem]? {
+        guard wptCaptureMode else { return nil }
+        // A box further out draws some of them already, and later than this one would.
+        let items = (component.meta?.paintOrder ?? PaintedItem.inOrder(component)).filter { !$0.flow || !paintedLater.contains($0.id) }
+        return PaintedItem.above(items, boxes: Set(children.map(\.id)))
+    }
+
+    private func readPlaces(_ children: [IRComponent]) -> Bool { children.contains { $0.meta?.staticAxes != nil } }
 
     /// Positioned `children` over the padding box, cut where the box cuts them.
     private func positionedLayer(_ children: [IRComponent], style: ComponentStyle) -> AnyView {
@@ -1031,7 +1111,19 @@ public struct ComponentRenderer: View {
         // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
         // legend cut into the top border. FieldsetBox rewrites the element,
         // FieldsetFrame draws the part it generates; all others pass through.
-        if wptCaptureMode, let unbroken = UnbrokenMembers.resolve(component) {
+        if component.id.hasSuffix(AncestorLift.place) {
+            StaticPlaceMarker(component: component)
+        } else if let handed = component.meta?.handedDown {
+            // Its old wrappers first: they still say what it inherits.
+            ComponentRenderer(component: handed.around(component))
+        } else if HandedDown.isShell(component) {
+            shellBody
+        } else if let whole = AncestorLift.resolve(component, PlacedInForce(
+            keyframes: styleKeyframes ?? [:], around: inheritedTextProperties, surface: mediaEnvironment)) {
+            // Wave 62 — an absolute box below a plain wrapper belongs to this box
+            // (CSS 2.1 §10.1). Before everything that reads the children.
+            ComponentRenderer(component: whole)
+        } else if wptCaptureMode, let unbroken = UnbrokenMembers.resolve(component) {
             // Wave 58 (L31) — a `nowrap` / `pre` piece of a line is unbreakable text.
             ComponentRenderer(component: unbroken)
         } else if wptCaptureMode, let whole = MulticolOverlayLift.resolve(component) {
@@ -1078,10 +1170,23 @@ public struct ComponentRenderer: View {
     /// Wave 58 (L11 U4) — the width an auto-width element of this component's place fills: nobody publishes it to a root,
     /// which stands in the host's containing block (the fallback of `resolvedProperties(now:)`). Unknown elsewhere.
     private var lineRoom: CGFloat? {
-        if let containingBlockWidth { return containingBlockWidth }
+        if let containingBlockWidth { return min(containingBlockWidth, staticRoom ?? containingBlockWidth) }
         guard component.slot?.parent == nil else { return nil }
         let viewport = styleViewport?.width ?? 390
         return CGFloat(styleViewport?.rootContainingBlock ?? (viewport - 32))
+    }
+
+    /// Wave 62 — a wrapper that a lifted box left: only what it hands down counts (HandedDown).
+    @ViewBuilder
+    private var shellBody: some View {
+        let resolved = resolvedProperties
+        if !HandedDown.isGone(resolved), let box = component.children?.first {
+            ComponentRenderer(component: box)
+                .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolved))
+                // A list below a list has no margins of the user agent (HTML §15.3.7).
+                .environment(\.insideList, insideList || UABlockEdgeContext.isList(component))
+                .environment(\.cssVariables, mergedVariables)
+        }
     }
 
     /// The renderer proper (the whole body before wave 57).
@@ -1267,15 +1372,19 @@ public struct ComponentRenderer: View {
                 // Wave 56 (U3): a table with auto margins gets its content
                 // size written first, so it is centred, not stretched.
                 s.size = AbsposTableFitContent.filling(s.size, component: component)
-                // Insets via the strict {"px":N}-only reader (skeptic
-                // fix): the live converter emits percent insets as BARE
-                // numbers, which the permissive layout7 lane reads as px
-                // for the offset applier — honest to OFFSET with (the
-                // pre-existing approximation) but not to SIZE with, so
-                // the stretch math refuses them (pin S1's conservatism).
+                // Wave 62: two insets stretch a box without a size, and its auto margins are 0 (CSS 2.1 §10.3.7).
+                // Asked before the stretch: after it the size no longer says `auto`, and the box moved by half of what was left.
+                if s.size.aspectRatio == nil {
+                    s.spacing.margin = AbsposDeadAutoMargin.zeroed(s.spacing.margin, size: s.size, properties: component.properties, beforeStretch: true)
+                }
+                // Insets via the strict reader: the converter emits percent
+                // insets as BARE numbers, which the permissive layout7 lane
+                // reads as px. Here they are shares of the containing block.
+                let insets = AbsposInsetStretch.strictInsets(
+                    from: resolvedProperties, cbW: containingBlockWidth.map(Double.init), cbH: containingBlockHeight.map(Double.init))
                 let stretch = AbsposInsetStretch.resolveFor(
                     size: s.size,
-                    inset: AbsposInsetStretch.strictInsets(from: resolvedProperties),
+                    inset: AbsposInsetStretch.withMargins(insets, s.spacing.margin, cbW: containingBlockWidth.map(Double.init)),
                     cbW: containingBlockWidth.map(Double.init),
                     cbH: containingBlockHeight.map(Double.init),
                     // Wave 31 (lane T) — S5's css-tables-3 available-space
@@ -1312,15 +1421,20 @@ public struct ComponentRenderer: View {
                 // MarginApplier's frame-expanding H/VAutoFrameModifier —
                 // which can only ever produce the symmetric,
                 // inset-ignoring answer — cannot re-apply the same rule.
-                // Identity (Fold.none) for every box whose split is 0/0 or
-                // whose axis has an auto inset/size, which is the entire
-                // corpus except css-tables/absolute-tables-016.
+                // Identity (Fold.none) for a box without auto margins or
+                // whose axes have an auto inset/size. The used size keeps to
+                // its limits, which count from the containing block.
+                let limit = { (v: LengthValue?, base: CGFloat?) in base.flatMap { SizeApplierResolve.constraint(v, ctx: s.spacing.context, parent: $0) } }
                 let autoMargin = AbsposAutoMargin.resolveFor(
                     margin: s.spacing.margin,
                     size: s.size,
-                    inset: AbsposInsetStretch.strictInsets(from: resolvedProperties),
+                    inset: insets,
                     cbW: containingBlockWidth.map(Double.init),
-                    cbH: containingBlockHeight.map(Double.init))
+                    cbH: containingBlockHeight.map(Double.init),
+                    // The box as it is painted: a ratio box has its bands outside its size as well.
+                    band: StyleBuilder.contentBoxInflation(s),
+                    least: (limit(s.size.minWidth, containingBlockWidth), limit(s.size.minHeight, containingBlockHeight)),
+                    most: (limit(s.size.maxWidth, containingBlockWidth), limit(s.size.maxHeight, containingBlockHeight)))
                 // The `s.layout7 != nil` guard is not defensive noise: the
                 // aggregate is where `position: absolute` itself lives, so
                 // a nil one on a box the isOutOfFlow gate accepted would
@@ -1333,8 +1447,17 @@ public struct ComponentRenderer: View {
                     // InsetRect PositionApplier reads for the anchored
                     // offset. A nil axis is left exactly as extracted.
                     var rect = s.layout7?.inset ?? InsetRect()
-                    if let l = autoMargin.leftPx { rect.left = l }
-                    if let t = autoMargin.topPx { rect.top = t }
+                    if let l = autoMargin.leftPx {
+                        rect.left = l
+                        // The margin is in it: the percentage must not be read again.
+                        s.layout7?.percentInsets?.left = nil
+                        s.layout7?.percentInsets?.inlineStart = nil
+                    }
+                    if let t = autoMargin.topPx {
+                        rect.top = t
+                        s.layout7?.percentInsets?.top = nil
+                        s.layout7?.percentInsets?.blockStart = nil
+                    }
                     s.layout7?.inset = rect
                     // Zero the solved margins, PER SIDE. Deliberately ZERO
                     // rather than the solved values: a margin renders as a
@@ -1358,6 +1481,14 @@ public struct ComponentRenderer: View {
                 // its auto margins to share, so they are 0 and must not push.
                 s.spacing.margin = AbsposDeadAutoMargin.zeroed(
                     s.spacing.margin, size: s.size, properties: component.properties)
+            }
+            // Wave 62: a box as wide as its text, but no wider than `max-width`, before its lines are broken.
+            if wptCaptureMode, Self.isOutOfFlow(component), !ReplacedImageContent.isCandidate(component), let cb = containingBlockWidth,
+               WritingModeExtractor.extract(from: resolvedProperties)?.isVertical != true {
+                let insets = AbsposInsetStretch.strictInsets(from: resolvedProperties, cbW: Double(cb))
+                s.size = AbsposMaxWidth.filling(s, component, containing: cb, insets: insets, staticRoom: staticRoom) {
+                    FlexItemExtent(cells: TableCellExtents(text: cellTextExtents)).of($0, inherited: inheritedTextProperties)
+                }
             }
             // Wave 58 (L27): see SizeConfig.clampsFitContentWidth.
             s.size.clampsFitContentWidth = (component.children ?? []).contains { child in
@@ -1687,12 +1818,9 @@ public struct ComponentRenderer: View {
             // are drawn around it (a host that draws opacity or a transform holds them itself, StackingContext).
             let grounded = negativeZChildren.isEmpty || !wptCaptureMode
                 ? decoratedBox
-                : AnyView(decoratedBox.background(alignment: .topLeading) { negativeLayer(style: style) })
-            let withOverlay = overlayChildren.isEmpty
-                ? grounded
-                : AnyView(grounded.overlay(alignment: .topLeading) {
-                    positionedLayer(overlayChildren, style: style)
-                })
+                : layered(negativeZChildren, AnyView(negativeLayer(style: style)), on: decoratedBox, behind: true, style: style)
+            // Wave 62: positioned boxes of the flow that come after one of them are drawn at their turn.
+            let withOverlay = overlaid(overlayChildren, on: grounded, style: style)
             // Stage 3: the group half of the style chain wraps box AND
             // overlay — parent opacity/filter/transform/margin apply to
             // positioned descendants too (they create stacking and
@@ -1716,7 +1844,7 @@ public struct ComponentRenderer: View {
             // same top-leading origin the overlay uses.
             let styledBox = negativeZChildren.isEmpty || wptCaptureMode
                 ? groupedBox
-                : AnyView(groupedBox.background(alignment: .topLeading) { negativeLayer(style: style) })
+                : layered(negativeZChildren, AnyView(negativeLayer(style: style)), on: groupedBox, behind: true, style: style)
             // Lane IOS-COLLAPSE (CSS 2.1 §8.3.1) — the hoisted bands: a
             // first-top / last-bottom child margin that collapses THROUGH
             // this unpadded/unbordered parent becomes TRANSPARENT outer
@@ -1764,11 +1892,13 @@ public struct ComponentRenderer: View {
                 || marginCollapseOverride?.ownsBands == true
             let bandTop = bandSuppressed ? 0 : (hoistPlan?.hoistTop ?? 0)
             let bandBottom = bandSuppressed ? 0 : (hoistPlan?.hoistBottom ?? 0)
+            let banded = bandTop > 0 || bandBottom > 0
+                ? AnyView(styledBox.padding(EdgeInsets(top: bandTop, leading: 0,
+                                                       bottom: bandBottom, trailing: 0)))
+                : styledBox
             let positioned = PositionApplier.apply(
-                bandTop > 0 || bandBottom > 0
-                    ? AnyView(styledBox.padding(EdgeInsets(top: bandTop, leading: 0,
-                                                           bottom: bandBottom, trailing: 0)))
-                    : styledBox,
+                // Wave 62: a lifted box stands around its static place, not behind it.
+                component.meta?.staticAxes?.shared(banded) ?? banded,
                 aggregate: style.layout7,
                 // Wave 56 (lane L5): `left`/`right` stay physical in an RTL container.
                 rtlOrigin: PositionedRtlOrigin.decide(component.properties),
@@ -1987,7 +2117,8 @@ public struct ComponentRenderer: View {
                                                 || layoutAgg.flexDirection == .columnReverse),
                             reversed: verticalWrap && layoutAgg.flexDirection == .columnReverse)
         } else {
-        switch style.layout.display {
+        // Wave 62: an inline-block with blocks in it is laid out as a block; boxes beside them share a line (BoxLine).
+        switch wptCaptureMode && InlineBlockFlow.stacks(component, resolvedProperties) && floatFlow(style: style) == nil ? .block : style.layout.display {
         case .flexRow:
             // Fidelity wave 2 — real CSS flexbox via CSSFlexLayout. The
             // legacy HStack ignored flex-grow/shrink/basis (children
@@ -2688,7 +2819,9 @@ public struct ComponentRenderer: View {
             && absposUsedPaddingBoxHeight(style: style) == nil && AbsposUsedBox.needsHeight(children)
         let noWidth = ContainingBlockBasis.paddingBox(style: style, vertical: false) == nil
             && AbsposUsedBox.needsWidth(children)
-        if wptCaptureMode, noHeight || noWidth {
+        // Wave 62: alignment puts a marker in the box as it was laid out.
+        let aligns = style.layout7?.display == .flex && children.contains { $0.id.hasSuffix(AncestorLift.place) }
+        if wptCaptureMode, noHeight || noWidth || aligns {
             GeometryReader { geo in
                 ZStack(alignment: .topLeading) {
                     positionedChildren(style: style, children: children, used: geo.size)
@@ -2698,6 +2831,12 @@ public struct ComponentRenderer: View {
         } else {
             positionedChildren(style: style, children: children)
         }
+    }
+
+    /// Wave 62: the content box as it was laid out (`used`: with its padding), for the marker of a lifted box only.
+    private func laidOut(_ child: IRComponent, _ style: ComponentStyle, _ used: CGFloat?, vertical: Bool) -> CGFloat? {
+        guard child.id.hasSuffix(AncestorLift.place), let used else { return nil }
+        return used - ContainingBlockBasis.paddingBand(style: style, vertical: vertical)
     }
 
     /// Wave 33 (lane C) — the §3.1 PADDING-box height of an AUTO-height
@@ -2812,8 +2951,9 @@ public struct ComponentRenderer: View {
                     ? AbsposStaticPosition.staticOffset(
                         containerProperties: resolvedProperties,
                         childProperties: child.properties,
-                        containerW: flexContentSize(style: style, vertical: false),
+                        containerW: flexContentSize(style: style, vertical: false) ?? laidOut(child, style, used?.width, vertical: false),
                         containerH: flexContentSize(style: style, vertical: true)
+                            ?? laidOut(child, style, used?.height, vertical: true)
                             ?? absposUsedPaddingBoxHeight(style: style).map {
                                 $0 - ContainingBlockBasis.paddingBand(style: style, vertical: true)
                             },
@@ -2869,6 +3009,7 @@ public struct ComponentRenderer: View {
             // Wave 60: under the lines of the text that comes before it.
             let lineShift = wptCaptureMode
                 ? staticPlaceAfterText(child, style: style, properties: resolvedProperties, used: used) : .zero
+            let blockAbove = standingUnder([child], style: style)[child.id]
             let shifts: [CGSize] = [staticShift, gridShift, multicolShift, blockShift, lineShift]
             let moved: CGSize = shifts.reduce(CGSize.zero) { (sum: CGSize, one: CGSize) -> CGSize in
                 CGSize(width: sum.width + one.width, height: sum.height + one.height)
@@ -2880,20 +3021,20 @@ public struct ComponentRenderer: View {
                 // Wave 56 (lane L10, U2) — center/end static alignment of an
                 // AUTO-height child, which staticShift cannot size ahead of
                 // layout. Identity (nil claim) for every other child.
-                .modifier(AbsposMeasuredAlign(plan: !wptCaptureMode || parentFlexDirection == nil
+                .modifier(AbsposMeasuredAlign(plan: !wptCaptureMode || parentFlexDirection == nil || child.meta?.staticAxes?.y == true
                     ? nil
                     : AbsposStaticPosition.measuredVerticalPlan(
                         containerProperties: resolvedProperties,
                         childProperties: child.properties,
                         containerH: flexContentSize(style: style, vertical: true))))
                 // Wave 60: and across, for a child without a width.
-                .modifier(AbsposMeasuredAcross(plan: !wptCaptureMode || parentFlexDirection == nil ? nil
+                .modifier(AbsposMeasuredAcross(plan: !wptCaptureMode || parentFlexDirection == nil || child.meta?.staticAxes?.x == true ? nil
                     : AbsposStaticPosition.measuredHorizontalPlan(
                         containerProperties: resolvedProperties, childProperties: child.properties,
                         containerW: flexContentSize(style: style, vertical: false)
                             ?? used.map { $0.width - ContainingBlockBasis.paddingBand(style: style, vertical: false) })))
                 // Wave 58 (L30, 58.26): the same for a grid child of unknown size.
-                .modifier(AbsposGridMeasuredAlign(plan: AbsposGridMeasured.plan(
+                .modifier(AbsposGridMeasuredAlign(plan: child.meta?.staticAxes != nil ? nil : AbsposGridMeasured.plan(
                     parentStyle: style, containerProperties: resolvedProperties, childProperties: child.properties,
                     hasItems: !inFlowChildren.isEmpty)))
                 // The static-position offset — applied on the HOST so
@@ -2906,7 +3047,11 @@ public struct ComponentRenderer: View {
                 // Wave 56 (L16): a vertical flow's static position, which
                 // excludes the three shifts below; identity when nil.
                 .modifier(VerticalStaticModifier(origin: verticalStaticOrigin(child)))
-                .offset(moved)
+                .offset(child.meta?.staticAxes.map { CGSize(width: $0.x ? 0 : moved.width, height: $0.y ? 0 : moved.height) }
+                    ?? (blockAbove.map { CGSize(width: moved.width, height: marginUnder($0, style: style)) } ?? moved))
+                // Wave 62: a lifted child stands where its wrapper says, not where this box would put it.
+                .modifier(StaticPlaceShift(id: child.id, axes: child.meta?.staticAxes ?? (blockAbove != nil ? StaticAxes(x: false, y: true) : nil)))
+                .environment(\.staticRoom, nil)
                 // Reset the size-injection channels: an absolute child
                 // never stretch-inherits grid/flex geometry (it is not
                 // an item of the parent's formatting context).
@@ -3618,6 +3763,7 @@ public struct ComponentRenderer: View {
         if let w = flexContentSize(style: style, vertical: false) { return w }
         // Fit-content: the proposal cap is the containing block…
         var w = style.spacing.context.containingBlockWidth
+        if let staticRoom { w = min(w, staticRoom) }
         // …minus the element's own padding band (same resolver lane as
         // the paint chain, StyleBuilder.horizontalPaddingPx)…
         w -= StyleBuilder.horizontalPaddingPx(style)
@@ -5482,6 +5628,7 @@ public struct ComponentRenderer: View {
                 // every non-distributing container keeps childCB).
                 .environment(\.containingBlockWidth,
                              percentWidth)
+                .environment(\.staticRoom, nil)
                 // Wave 9 — the height basis: always written (definite
                 // content height or nil), same reset discipline.
                 .environment(\.containingBlockHeight, percentHeight)

@@ -87,7 +87,7 @@ class PageAbsoluteTest {
         val insets = arrayOf(absolute, px("Top", 0), px("Bottom", 0), px("Left", 0), px("Right", 0))
         assertNotNull(AbsoluteMount.of(box("a", *insets), first = false))
         assertNull("static position after content", AbsoluteMount.of(box("a", absolute, px("Top", 0)), first = false))
-        assertNull("position-absolute-center-007", AbsoluteMount.of(box("a", *insets, p("MarginTop", "\"auto\"")), first = true))
+        assertNull("position-absolute-center-007", AbsoluteMount.of(box("a", *insets, p("Display", "\"TABLE\""), p("MarginTop", "\"auto\"")), first = true))
         assertNull("position-absolute-fit-content", AbsoluteMount.of(box("a", *insets, p("MaxHeight", """{"type":"fit-content"}""")), first = true))
         assertNull("aspect-ratio/abspos-003", AbsoluteMount.of(box("a", *insets, p("AspectRatio", """{"ratio":1}""")), first = true))
         assertNull("semi-replaced-stretch-button", AbsoluteMount.of(box("a", *insets).copy(_tag = "button"), first = true))

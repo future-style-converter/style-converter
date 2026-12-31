@@ -1,0 +1,758 @@
+[
+ {
+  "property": "bottom",
+  "category": "plain wrapper",
+  "decl": "bottom:6px;right:8px",
+  "html": "<div class=\"p001a\"><div class=\"p001w\"><div class=\"p001b\" data-t></div></div></div>",
+  "css": ".p001a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p001w{background:#ffcc00;height:30px}.p001b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box sits 8px from the right and 6px from the bottom of the blue box, outside the yellow wrapper."
+ },
+ {
+  "property": "inset",
+  "category": "plain wrapper",
+  "decl": "inset:40px 20px 10px 50px",
+  "html": "<div class=\"p002a\"><div class=\"p002w\"><div class=\"p002b\" data-t></div></div></div>",
+  "css": ".p002a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p002w{background:#ffcc00;height:24px}.p002b{position:absolute;background:#d00000}",
+  "visible": true,
+  "shows": "The red box fills the blue box except 40px top, 20px right, 10px bottom and 50px left."
+ },
+ {
+  "property": "right",
+  "category": "plain wrapper rtl",
+  "decl": "right:50px",
+  "html": "<div class=\"p003a\"><div class=\"p003w\"><div class=\"p003b\" data-t></div></div></div>",
+  "css": ".p003a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p003w{background:#ffcc00;height:30px;margin-top:40px;direction:rtl}.p003b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 50px from the right edge of the blue box, at the height where the wrapper starts."
+ },
+ {
+  "property": "top",
+  "category": "wrapper with padding",
+  "decl": "top:0;left:0",
+  "html": "<div class=\"p004a\"><div class=\"p004w\"><div class=\"p004b\" data-t></div></div></div>",
+  "css": ".p004a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p004w{background:#ffcc00;padding:30px 20px;height:20px}.p004b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the top left corner of the blue box, ignoring the wrapper padding."
+ },
+ {
+  "property": "bottom",
+  "category": "wrapper with padding",
+  "decl": "bottom:4px",
+  "html": "<div class=\"p005a\"><div class=\"p005w\"><div class=\"p005b\" data-t></div></div></div>",
+  "css": ".p005a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p005w{background:#ffcc00;padding:10px 10px 10px 40px;height:20px}.p005b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 4px above the bottom of the blue box and stays 40px from the left, its static horizontal place."
+ },
+ {
+  "property": "left",
+  "category": "wrapper with padding",
+  "decl": "left:25%",
+  "html": "<div class=\"p006a\"><div class=\"p006w\"><div class=\"p006b\" data-t></div></div></div>",
+  "css": ".p006a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p006w{background:#ffcc00;padding:24px 40px 10px 8px;height:30px}.p006b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box starts 35px from the left of the blue box and 24px down."
+ },
+ {
+  "property": "right",
+  "category": "wrapper with margin",
+  "decl": "right:5px",
+  "html": "<div class=\"p007a\"><div class=\"p007w\"><div class=\"p007b\" data-t></div></div></div>",
+  "css": ".p007a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p007w{background:#ffcc00;margin:30px 40px 0 20px;height:40px}.p007b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 5px from the right of the blue box, past the wrapper right margin, 30px down."
+ },
+ {
+  "property": "top",
+  "category": "wrapper with margin",
+  "decl": "top:6px",
+  "html": "<div class=\"p008a\"><div class=\"p008w\"><div class=\"p008b\" data-t></div></div></div>",
+  "css": ".p008a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p008w{background:#ffcc00;margin:40px 0 0 45px;height:30px}.p008b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 6px from the top of the blue box and 45px from the left."
+ },
+ {
+  "property": "inset",
+  "category": "wrapper with margin",
+  "decl": "inset:auto 0 0 auto",
+  "html": "<div class=\"p009a\"><div class=\"p009w\"><div class=\"p009b\" data-t></div></div></div>",
+  "css": ".p009a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p009w{background:#ffcc00;margin:15px 35px 25px 15px;height:40px}.p009b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the bottom right corner of the blue box."
+ },
+ {
+  "property": "left",
+  "category": "wrapper with border",
+  "decl": "left:0;bottom:0",
+  "html": "<div class=\"p010a\"><div class=\"p010w\"><div class=\"p010b\" data-t></div></div></div>",
+  "css": ".p010a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p010w{background:#ffcc00;border:12px solid #333;height:30px;margin:0 10px}.p010b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the bottom left corner of the blue box, outside the dark wrapper border."
+ },
+ {
+  "property": "top",
+  "category": "wrapper with border",
+  "decl": "top:4px;right:4px",
+  "html": "<div class=\"p011a\"><div class=\"p011w\"><div class=\"p011b\" data-t></div></div></div>",
+  "css": ".p011a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p011w{background:#ffcc00;border:solid #333;border-width:20px 30px 6px 10px;height:30px}.p011b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 4px in from the top right corner of the blue box, painted over the wrapper border."
+ },
+ {
+  "property": "bottom",
+  "category": "wrapper with border",
+  "decl": "bottom:0",
+  "html": "<div class=\"p012a\"><div class=\"p012w\"><div class=\"p012b\" data-t></div></div></div>",
+  "css": ".p012a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p012w{background:#ffcc00;border-left:24px solid #333;border-top:16px solid #333;height:30px}.p012b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box touches the bottom of the blue box, 24px from the left."
+ },
+ {
+  "property": "bottom",
+  "category": "nested wrappers",
+  "decl": "bottom:5px;left:5px",
+  "html": "<div class=\"p013a\"><div class=\"p013w\"><div class=\"p013x\"><div class=\"p013b\" data-t></div></div></div></div>",
+  "css": ".p013a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p013w{background:#ffcc00;padding:8px}.p013x{background:#ff8800;padding:10px;height:20px}.p013b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 5px from the bottom left corner of the blue box, outside both wrappers."
+ },
+ {
+  "property": "right",
+  "category": "nested wrappers",
+  "decl": "right:0;top:50%",
+  "html": "<div class=\"p014a\"><div class=\"p014w\"><div class=\"p014x\"><div class=\"p014y\"><div class=\"p014b\" data-t></div></div></div></div></div>",
+  "css": ".p014a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p014w{background:#ffcc00;padding:6px}.p014x{background:#ff8800;padding:6px}.p014y{background:#8a2;padding:6px;height:12px}.p014b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box touches the right edge of the blue box with its top at half the blue box height."
+ },
+ {
+  "property": "inset",
+  "category": "nested wrappers with transform",
+  "decl": "inset:auto 4px 4px auto",
+  "html": "<div class=\"p015a\"><div class=\"p015w\"><div class=\"p015x\"><div class=\"p015b\" data-t></div></div></div></div>",
+  "css": ".p015a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p015w{background:#ffcc00;padding:8px;width:90px;transform:translate(0px,0px)}.p015x{background:#ff8800;padding:8px;height:20px}.p015b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The transformed yellow wrapper is the containing block, so the red box is 4px from its bottom right corner."
+ },
+ {
+  "property": "right",
+  "category": "text before box",
+  "decl": "right:6px",
+  "html": "<div class=\"p016a\"><div class=\"p016w\">Hello text<div class=\"p016b\" data-t></div></div></div>",
+  "css": ".p016a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p016w{background:#ffcc00;padding:4px;margin-top:20px}.p016b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 6px from the right of the blue box, on the line just below the text."
+ },
+ {
+  "property": "bottom",
+  "category": "text before box",
+  "decl": "bottom:8px",
+  "html": "<div class=\"p017a\"><div class=\"p017w\">Hello text<div class=\"p017b\" data-t></div></div></div>",
+  "css": ".p017a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p017w{background:#ffcc00;padding:4px 4px 4px 30px}.p017b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 8px from the bottom of the blue box, under the start of the text."
+ },
+ {
+  "property": "left",
+  "category": "text before box rtl",
+  "decl": "left:12px",
+  "html": "<div class=\"p018a\"><div class=\"p018w\">Hello text<div class=\"p018b\" data-t></div></div></div>",
+  "css": ".p018a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p018w{background:#ffcc00;padding:4px;direction:rtl}.p018b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The text is right aligned and the red box is 12px from the left of the blue box, below the text line."
+ },
+ {
+  "property": "bottom",
+  "category": "text after box",
+  "decl": "bottom:0;right:0",
+  "html": "<div class=\"p019a\"><div class=\"p019w\"><div class=\"p019b\" data-t></div>After the box</div></div>",
+  "css": ".p019a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p019w{background:#ffcc00;padding:6px}.p019b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The text starts at the top of the wrapper as if the box were absent; the red box is in the bottom right corner."
+ },
+ {
+  "property": "top",
+  "category": "text after box",
+  "decl": "top:60px",
+  "html": "<div class=\"p020a\"><div class=\"p020w\"><div class=\"p020b\" data-t></div>After the box</div></div>",
+  "css": ".p020a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p020w{background:#ffcc00;padding:6px 6px 6px 40px}.p020b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 60px from the top, 40px from the left, and the text is not pushed down."
+ },
+ {
+  "property": "left",
+  "category": "text after box",
+  "decl": "left:calc(100% - 40px)",
+  "html": "<div class=\"p021a\"><div class=\"p021w\"><div class=\"p021b\" data-t></div>After the box</div></div>",
+  "css": ".p021a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p021w{background:#ffcc00;padding:30px 6px 6px}.p021b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box starts 100px from the left of the blue box, level with the text line."
+ },
+ {
+  "property": "right",
+  "category": "box with padding",
+  "decl": "right:0;bottom:0",
+  "html": "<div class=\"p022a\"><div class=\"p022w\"><div class=\"p022b\" data-t>Ab</div></div></div>",
+  "css": ".p022a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p022w{background:#ffcc00;height:30px}.p022b{position:absolute;padding:10px 16px;background:#d00000;color:#fff}",
+  "visible": true,
+  "shows": "The padded red box with white text is flush with the bottom right corner of the blue box."
+ },
+ {
+  "property": "inset",
+  "category": "box with padding",
+  "decl": "inset:10px 30px 20px 20px",
+  "html": "<div class=\"p023a\"><div class=\"p023w\"><div class=\"p023b\" data-t>Ab</div></div></div>",
+  "css": ".p023a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p023w{background:#ffcc00;height:30px;margin-left:20px}.p023b{position:absolute;padding:12px 0 0 14px;background:#d00000;color:#fff}",
+  "visible": true,
+  "shows": "The red box keeps the four insets including its padding, with text 14px right and 12px below its corner."
+ },
+ {
+  "property": "bottom",
+  "category": "box with padding",
+  "decl": "bottom:1em;right:1em",
+  "html": "<div class=\"p024a\"><div class=\"p024w\"><div class=\"p024b\" data-t>Ab</div></div></div>",
+  "css": ".p024a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p024w{background:#ffcc00;height:30px}.p024b{position:absolute;padding:8px;width:30px;background:#d00000;color:#fff;font-size:16px}",
+  "visible": true,
+  "shows": "The red box is 16px from the bottom and right edges of the blue box."
+ },
+ {
+  "property": "bottom",
+  "category": "box with border",
+  "decl": "bottom:0;right:0",
+  "html": "<div class=\"p025a\"><div class=\"p025w\"><div class=\"p025b\" data-t></div></div></div>",
+  "css": ".p025a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p025w{background:#ffcc00;height:30px}.p025b{position:absolute;width:30px;height:20px;background:#d00000;border:6px solid #000}",
+  "visible": true,
+  "shows": "The red box with its black border sits exactly in the bottom right corner."
+ },
+ {
+  "property": "top",
+  "category": "box with border",
+  "decl": "top:-6px;left:-6px",
+  "html": "<div class=\"p026a\"><div class=\"p026w\"><div class=\"p026b\" data-t></div></div></div>",
+  "css": ".p026a{position:relative;width:120px;height:90px;background:#cfe0f5;font:13px/18px Arial;color:#000;margin:10px}.p026w{background:#ffcc00;height:30px}.p026b{position:absolute;width:40px;height:30px;background:#d00000;border:8px solid #000}",
+  "visible": true,
+  "shows": "The bordered box hangs 6px outside the top left of the blue box."
+ },
+ {
+  "property": "left",
+  "category": "box with border",
+  "decl": "left:0;right:0",
+  "html": "<div class=\"p027a\"><div class=\"p027w\"><div class=\"p027b\" data-t></div></div></div>",
+  "css": ".p027a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p027w{background:#ffcc00;height:30px;margin:0 30px}.p027b{position:absolute;height:20px;background:#d00000;border:5px solid #000}",
+  "visible": true,
+  "shows": "The bordered red box stretches the full width of the blue box including its border."
+ },
+ {
+  "property": "bottom",
+  "category": "rounded clipping box",
+  "decl": "bottom:8px;right:8px",
+  "html": "<div class=\"p028a\"><div class=\"p028w\"><div class=\"p028b\" data-t><i class=\"p028i\"></i></div></div></div>",
+  "css": ".p028a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p028w{background:#ffcc00;height:24px}.p028b{position:absolute;width:60px;height:40px;background:#d00000;border-radius:20px;overflow:hidden}.p028i{display:block;width:80px;height:12px;background:#000;margin-top:4px}",
+  "visible": true,
+  "shows": "A rounded red box near the bottom right clips the black bar inside it."
+ },
+ {
+  "property": "inset",
+  "category": "rounded clipping box",
+  "decl": "inset:30px 10px 10px 30px",
+  "html": "<div class=\"p029a\"><div class=\"p029w\"><div class=\"p029b\" data-t><i class=\"p029i\"></i></div></div></div>",
+  "css": ".p029a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p029w{background:#ffcc00;height:24px}.p029b{position:absolute;border-radius:16px;overflow:hidden;background:#d00000}.p029i{display:block;width:100px;height:12px;background:#000;margin-top:4px}",
+  "visible": true,
+  "shows": "A rounded red panel fills the given insets and clips the black bar."
+ },
+ {
+  "property": "right",
+  "category": "rounded clipping box",
+  "decl": "right:-20px",
+  "html": "<div class=\"p030a\"><div class=\"p030w\"><div class=\"p030b\" data-t><i class=\"p030i\"></i></div></div></div>",
+  "css": ".p030a{position:relative;width:120px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p030w{background:#ffcc00;height:40px;margin-top:30px}.p030b{position:absolute;width:50px;height:50px;background:#d00000;border-radius:50%;overflow:hidden}.p030i{display:block;width:50px;height:12px;background:#000;margin-top:4px}",
+  "visible": true,
+  "shows": "A red circle sticks 20px out of the right of the blue box and clips its bar to the circle."
+ },
+ {
+  "property": "bottom",
+  "category": "clipping wrapper not clipping",
+  "decl": "bottom:5px;right:5px",
+  "html": "<div class=\"p031a\"><div class=\"p031w\"><div class=\"p031b\" data-t></div></div></div>",
+  "css": ".p031a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p031w{background:#ffcc00;overflow:hidden;width:60px;height:30px}.p031b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is not clipped: it shows at the bottom right of the blue box, outside the small yellow wrapper."
+ },
+ {
+  "property": "top",
+  "category": "clipping wrapper not clipping",
+  "decl": "top:20px;left:40px",
+  "html": "<div class=\"p032a\"><div class=\"p032w\"><div class=\"p032b\" data-t></div></div></div>",
+  "css": ".p032a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p032w{background:#ffcc00;overflow:hidden;width:60px;height:30px}.p032b{position:absolute;width:60px;height:40px;background:#d00000;}",
+  "visible": true,
+  "shows": "The whole red box shows even though it goes past the edges of the overflow hidden wrapper."
+ },
+ {
+  "property": "inset",
+  "category": "clipping wrapper not clipping",
+  "decl": "inset:15px",
+  "html": "<div class=\"p033a\"><div class=\"p033w\"><div class=\"p033b\" data-t></div></div></div>",
+  "css": ".p033a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p033w{background:#ffcc00;overflow:hidden;width:50px;height:25px;border-radius:12px}.p033b{position:absolute;background:#d00000}",
+  "visible": true,
+  "shows": "A red rectangle inset 15px in the blue box covers the small rounded wrapper and is not clipped by it."
+ },
+ {
+  "property": "bottom",
+  "category": "flex row wrapper",
+  "decl": "bottom:6px",
+  "html": "<div class=\"p034a\"><div class=\"p034w\"><div class=\"p034b\" data-t></div><div class=\"p034k\"></div></div></div>",
+  "css": ".p034a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p034w{background:#ffcc00;display:flex;justify-content:center;align-items:center;height:50px}.p034k{width:30px;height:20px;background:#060}.p034b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 6px from the bottom of the blue box and horizontally centred in the yellow flex wrapper."
+ },
+ {
+  "property": "top",
+  "category": "flex column wrapper",
+  "decl": "top:4px",
+  "html": "<div class=\"p035a\"><div class=\"p035w\"><div class=\"p035b\" data-t></div><div class=\"p035k\"></div></div></div>",
+  "css": ".p035a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p035w{background:#ffcc00;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;height:60px;width:100px;margin-top:30px}.p035k{width:30px;height:20px;background:#060}.p035b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 4px from the top of the blue box and aligned to the right edge of the 100px wrapper."
+ },
+ {
+  "property": "left",
+  "category": "flex row wrapper",
+  "decl": "left:8px",
+  "html": "<div class=\"p036a\"><div class=\"p036w\"><div class=\"p036b\" data-t></div><div class=\"p036k\"></div></div></div>",
+  "css": ".p036a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p036w{background:#ffcc00;display:flex;justify-content:flex-end;align-items:flex-end;height:60px}.p036k{width:30px;height:20px;background:#060}.p036b{position:absolute;width:30px;height:30px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 8px from the left, its bottom level with the bottom of the flex wrapper."
+ },
+ {
+  "property": "bottom",
+  "category": "wrapper is flex item",
+  "decl": "bottom:0;right:0",
+  "html": "<div class=\"p037a\"><div class=\"p037k\"></div><div class=\"p037w\"><div class=\"p037b\" data-t></div></div></div>",
+  "css": ".p037a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flex}.p037k{width:50px;height:40px;background:#060}.p037w{background:#ffcc00;width:50px;height:40px}.p037b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the bottom right corner of the blue flex container, not of the yellow item."
+ },
+ {
+  "property": "top",
+  "category": "wrapper is flex item",
+  "decl": "top:70px",
+  "html": "<div class=\"p038a\"><div class=\"p038k\"></div><div class=\"p038w\"><div class=\"p038b\" data-t></div></div></div>",
+  "css": ".p038a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flex;gap:10px}.p038k{width:50px;height:40px;background:#060}.p038w{background:#ffcc00;width:60px;height:40px}.p038b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 70px from the top, under the yellow flex item left edge."
+ },
+ {
+  "property": "right",
+  "category": "wrapper is flex item",
+  "decl": "right:10%",
+  "html": "<div class=\"p039a\"><div class=\"p039k\"></div><div class=\"p039w\"><div class=\"p039b\" data-t></div></div></div>",
+  "css": ".p039a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flex;flex-direction:column}.p039k{width:50px;height:40px;background:#060}.p039w{background:#ffcc00;width:40px;padding-top:20px;height:20px}.p039b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 14px from the right of the blue box, level with the content of the yellow item."
+ },
+ {
+  "property": "bottom",
+  "category": "grid wrapper",
+  "decl": "bottom:5px;right:5px",
+  "html": "<div class=\"p040a\"><div class=\"p040w\"><div class=\"p040b\" data-t></div><div class=\"p040k\"></div></div></div>",
+  "css": ".p040a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p040w{background:#ffcc00;display:grid;grid-template-columns:40px 40px;place-content:center;height:50px;width:90px}.p040k{width:30px;height:20px;background:#060}.p040b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 5px from the bottom right of the blue box and the green item takes the first grid cell."
+ },
+ {
+  "property": "left",
+  "category": "wrapper is grid item",
+  "decl": "left:4px",
+  "html": "<div class=\"p041a\"><div class=\"p041k\"></div><div class=\"p041w\"><div class=\"p041b\" data-t></div></div></div>",
+  "css": ".p041a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:grid;grid-template-columns:70px 70px;grid-template-rows:100px}.p041k{width:50px;height:40px;background:#060}.p041w{background:#ffcc00;width:50px;height:30px;place-self:end}.p041b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 4px from the left of the blue box at the top of the yellow grid item."
+ },
+ {
+  "property": "inset",
+  "category": "wrapper is grid item",
+  "decl": "inset:auto 6px 6px auto",
+  "html": "<div class=\"p042a\"><div class=\"p042k\"></div><div class=\"p042w\"><div class=\"p042b\" data-t></div></div></div>",
+  "css": ".p042a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:grid;grid-template-columns:60px 50px;grid-template-rows:50px}.p042k{width:50px;height:40px;background:#060}.p042w{background:#ffcc00;height:40px}.p042b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is 6px from the bottom right of the blue grid, outside its yellow grid cell."
+ },
+ {
+  "property": "right",
+  "category": "list item in list",
+  "decl": "right:6px",
+  "html": "<ul class=\"p043a\"><li class=\"p043k\">One</li><li class=\"p043w\">Two<span class=\"p043b\" data-t></span></li></ul>",
+  "css": ".p043a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;margin:0;padding:0 0 0 24px;box-sizing:border-box}.p043w{background:#ffcc00;}.p043k{color:#000}.p043b{position:absolute;width:20px;height:12px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red mark is 6px from the right edge of the list, on the second line area below Two."
+ },
+ {
+  "property": "bottom",
+  "category": "list item in list",
+  "decl": "bottom:4px;left:4px",
+  "html": "<ul class=\"p044a\"><li class=\"p044k\">One</li><li class=\"p044w\">Two<span class=\"p044b\" data-t></span></li></ul>",
+  "css": ".p044a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;margin:0;padding:0 0 0 24px;box-sizing:border-box}.p044w{background:#ffcc00;}.p044b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the bottom left of the list padding box, not under the second item."
+ },
+ {
+  "property": "top",
+  "category": "list item in list",
+  "decl": "top:0;right:0",
+  "html": "<ul class=\"p045a\"><li class=\"p045k\">One</li><li class=\"p045w\">Two<span class=\"p045b\" data-t></span></li></ul>",
+  "css": ".p045a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;margin:0;padding:0 0 0 24px;box-sizing:border-box}.p045w{background:#ffcc00;padding:10px 0}.p045b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the top right corner of the whole list."
+ },
+ {
+  "property": "bottom",
+  "category": "table cell",
+  "decl": "bottom:5px;right:5px",
+  "html": "<div class=\"p046a\"><table class=\"p046t\"><tr><td class=\"p046k\">A</td><td class=\"p046w\">B<div class=\"p046b\" data-t></div></td></tr></table></div>",
+  "css": ".p046a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p046t{border-collapse:collapse;margin:0}.p046t td{padding:4px;width:42px;height:34px;background:#ffcc00;border:2px solid #333}.p046b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the bottom right of the blue box, outside the table."
+ },
+ {
+  "property": "top",
+  "category": "table cell",
+  "decl": "top:0;left:100px",
+  "html": "<div class=\"p047a\"><table class=\"p047t\"><tr><td class=\"p047k\">A</td><td class=\"p047w\">B<div class=\"p047b\" data-t></div></td></tr></table></div>",
+  "css": ".p047a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p047t{border-collapse:collapse;margin:0}.p047t td{padding:4px;width:42px;height:34px;background:#ffcc00;border:2px solid #333}.p047b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is at the top of the blue box, 100px from the left, right of the table."
+ },
+ {
+  "property": "inset",
+  "category": "table cell",
+  "decl": "inset:55px 10px 10px 10px",
+  "html": "<div class=\"p048a\"><table class=\"p048t\"><tr><td class=\"p048k\">A</td><td class=\"p048w\">B<div class=\"p048b\" data-t></div></td></tr></table></div>",
+  "css": ".p048a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p048t{border-collapse:collapse;margin:0}.p048t td{padding:4px;width:42px;height:34px;background:#ffcc00;border:2px solid #333}.p048b{position:absolute;background:#d00000}",
+  "visible": true,
+  "shows": "A red band fills the lower part of the blue box below the table."
+ },
+ {
+  "property": "bottom",
+  "category": "span in paragraph",
+  "decl": "bottom:4px;right:4px",
+  "html": "<div class=\"p049a\"><p class=\"p049w\">Some words <span class=\"p049b\" data-t>tag</span> and more words here.</p></div>",
+  "css": ".p049a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p049w{margin:10px 8px;background:#ffcc00}.p049b{position:absolute;background:#d00000;color:#fff;padding:0 4px}",
+  "visible": true,
+  "shows": "The red tag leaves the sentence and sits at the bottom right of the blue box."
+ },
+ {
+  "property": "top",
+  "category": "span in paragraph",
+  "decl": "top:2px",
+  "html": "<div class=\"p050a\"><p class=\"p050w\">Some words <span class=\"p050b\" data-t>tag</span> and more words here.</p></div>",
+  "css": ".p050a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;padding-top:20px;box-sizing:border-box;display:flow-root}.p050w{margin:10px 8px;background:#ffcc00}.p050b{position:absolute;background:#d00000;color:#fff}",
+  "visible": true,
+  "shows": "The red tag is 2px from the top of the blue box, horizontally where it was in the sentence."
+ },
+ {
+  "property": "left",
+  "category": "span in paragraph",
+  "decl": "left:-4px",
+  "html": "<div class=\"p051a\"><p class=\"p051w\">Some words <span class=\"p051b\" data-t>tag</span> and more words here.</p></div>",
+  "css": ".p051a{position:relative;width:130px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;margin-left:8px;display:flow-root}.p051w{margin:10px 8px;background:#ffcc00}.p051b{position:absolute;background:#d00000;color:#fff;padding:0 6px}",
+  "visible": true,
+  "shows": "The red tag stays on the first line but starts 4px left of the blue box."
+ },
+ {
+  "property": "top",
+  "category": "badge in heading",
+  "decl": "top:-5px;right:-5px",
+  "html": "<div class=\"p052a\"><h3 class=\"p052w\">News<span class=\"p052b\" data-t>9</span></h3></div>",
+  "css": ".p052a{position:relative;width:120px;height:90px;background:#cfe0f5;font:13px/18px Arial;color:#000;margin:8px;display:flow-root}.p052w{margin:30px 20px;background:#ffcc00;font-size:15px}.p052b{position:absolute;background:#d00000;color:#fff;width:20px;height:18px;font-size:12px;text-align:center}",
+  "visible": true,
+  "shows": "A red 9 badge overlaps the top right corner of the blue box."
+ },
+ {
+  "property": "bottom",
+  "category": "badge in heading",
+  "decl": "bottom:6px",
+  "html": "<div class=\"p053a\"><h3 class=\"p053w\">News<span class=\"p053b\" data-t>9</span></h3></div>",
+  "css": ".p053a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p053w{margin:30px 20px;background:#ffcc00;font-size:15px}.p053b{position:absolute;background:#d00000;color:#fff;width:20px;height:18px;font-size:12px;text-align:center}",
+  "visible": true,
+  "shows": "The red 9 badge drops to 6px above the bottom of the blue box, just after the word News."
+ },
+ {
+  "property": "right",
+  "category": "badge in link",
+  "decl": "right:8px",
+  "html": "<div class=\"p054a\"><a class=\"p054w\">Inbox<span class=\"p054b\" data-t>3</span></a></div>",
+  "css": ".p054a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p054w{color:#00f;text-decoration:underline;background:#ffcc00;margin-left:10px}.p054b{position:absolute;background:#d00000;color:#fff;width:20px;height:18px;font-size:12px;text-align:center}",
+  "visible": true,
+  "shows": "The red 3 badge is 8px from the right of the blue box on the link line."
+ },
+ {
+  "property": "padding",
+  "category": "stretched link pseudo",
+  "decl": "padding:30px 0 0 40px",
+  "html": "<div class=\"p055a\"><div class=\"p055w\" data-t>Card link</div></div>",
+  "css": ".p055a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p055w{background:#ffcc00}.p055w::after{content:'';position:absolute;inset:0;border:6px solid #d00000}",
+  "visible": true,
+  "shows": "The text moves in by the padding while the red frame from the pseudo element surrounds the whole blue box."
+ },
+ {
+  "property": "padding",
+  "category": "corner ribbon pseudo",
+  "decl": "padding:8px 0 0 10px",
+  "html": "<div class=\"p056a\"><div class=\"p056w\" data-t>Card link</div></div>",
+  "css": ".p056a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p056w{background:#ffcc00;height:30px}.p056w::before{content:'NEW';position:absolute;right:0;bottom:0;background:#d00000;color:#fff;padding:2px 8px}",
+  "visible": true,
+  "shows": "A red NEW ribbon sits in the bottom right corner of the blue box; the wrapper text is padded."
+ },
+ {
+  "property": "margin",
+  "category": "stretched link pseudo",
+  "decl": "margin:20px 30px",
+  "html": "<div class=\"p057a\"><div class=\"p057w\" data-t>Card link</div></div>",
+  "css": ".p057a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p057w{background:#ffcc00;height:30px}.p057w::before{content:'';position:absolute;bottom:4px;right:4px;width:24px;height:24px;background:#d00000}",
+  "visible": true,
+  "shows": "The yellow wrapper moves in by its margin but the red square stays at the bottom right of the blue box."
+ },
+ {
+  "property": "width",
+  "category": "percent size",
+  "decl": "width:50%",
+  "html": "<div class=\"p058a\"><div class=\"p058w\"><div class=\"p058b\" data-t></div></div></div>",
+  "css": ".p058a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p058w{background:#ffcc00;width:60px;height:30px}.p058b{position:absolute;top:50px;height:30px;background:#d00000}",
+  "visible": true,
+  "shows": "The red bar is 70px wide, half of the blue box, not half of the wrapper."
+ },
+ {
+  "property": "height",
+  "category": "percent size",
+  "decl": "height:60%",
+  "html": "<div class=\"p059a\"><div class=\"p059w\"><div class=\"p059b\" data-t></div></div></div>",
+  "css": ".p059a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p059w{background:#ffcc00;width:60px;height:30px}.p059b{position:absolute;left:80px;width:40px;background:#d00000}",
+  "visible": true,
+  "shows": "The red bar is 60px tall, 60 percent of the blue box."
+ },
+ {
+  "property": "width",
+  "category": "percent size with padding",
+  "decl": "width:100%;height:25%",
+  "html": "<div class=\"p060a\"><div class=\"p060w\"><div class=\"p060b\" data-t></div></div></div>",
+  "css": ".p060a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p060w{background:#ffcc00;padding:0 30px;height:40px}.p060b{position:absolute;left:0;bottom:0;background:#d00000}",
+  "visible": true,
+  "shows": "The red strip spans the whole 140px bottom of the blue box and is 25px tall."
+ },
+ {
+  "property": "left",
+  "category": "horizontal stretch",
+  "decl": "left:0;right:0",
+  "html": "<div class=\"p061a\"><div class=\"p061w\"><div class=\"p061b\" data-t></div></div></div>",
+  "css": ".p061a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p061w{background:#ffcc00;margin:0 35px;height:50px}.p061b{position:absolute;height:14px;background:#d00000}",
+  "visible": true,
+  "shows": "The red bar spans the full width of the blue box, wider than the wrapper."
+ },
+ {
+  "property": "top",
+  "category": "vertical stretch",
+  "decl": "top:0;bottom:0",
+  "html": "<div class=\"p062a\"><div class=\"p062w\"><div class=\"p062b\" data-t></div></div></div>",
+  "css": ".p062a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p062w{background:#ffcc00;margin:30px 40px;height:30px}.p062b{position:absolute;width:14px;background:#d00000}",
+  "visible": true,
+  "shows": "The red bar runs the full height of the blue box, 40px from the left."
+ },
+ {
+  "property": "inset",
+  "category": "horizontal stretch",
+  "decl": "left:10px;right:20px;bottom:0",
+  "html": "<div class=\"p063a\"><div class=\"p063w\"><div class=\"p063b\" data-t></div></div></div>",
+  "css": ".p063a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p063w{background:#ffcc00;padding:20px 40px;height:20px}.p063b{position:absolute;height:18px;background:#d00000}",
+  "visible": true,
+  "shows": "A red footer bar runs along the bottom, 10px from the left and 20px from the right."
+ },
+ {
+  "property": "margin",
+  "category": "auto margin centring",
+  "decl": "margin:auto",
+  "html": "<div class=\"p064a\"><div class=\"p064w\"><div class=\"p064b\" data-t></div></div></div>",
+  "css": ".p064a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p064w{background:#ffcc00;width:60px;height:30px}.p064b{position:absolute;inset:0;width:40px;height:30px;background:#d00000}",
+  "visible": true,
+  "shows": "The red box is centred in the blue box."
+ },
+ {
+  "property": "margin",
+  "category": "auto margin centring",
+  "decl": "margin:auto 0 auto auto",
+  "html": "<div class=\"p065a\"><div class=\"p065w\"><div class=\"p065b\" data-t></div></div></div>",
+  "css": ".p065a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p065w{background:#ffcc00;width:60px;height:30px;padding:10px}.p065b{position:absolute;inset:0;width:40px;height:30px;background:#d00000}",
+  "visible": true,
+  "shows": "The red box is against the right edge of the blue box, centred vertically."
+ },
+ {
+  "property": "margin",
+  "category": "auto margin centring",
+  "decl": "margin:auto auto 0",
+  "html": "<div class=\"p066a\"><div class=\"p066w\"><div class=\"p066b\" data-t></div></div></div>",
+  "css": ".p066a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p066w{background:#ffcc00;width:40px;height:30px;margin-left:10px}.p066b{position:absolute;inset:0;width:40px;height:30px;background:#d00000}",
+  "visible": true,
+  "shows": "The red box is centred horizontally at the bottom of the blue box."
+ },
+ {
+  "property": "z-index",
+  "category": "z-index over later sibling",
+  "decl": "z-index:2",
+  "html": "<div class=\"p067a\"><div class=\"p067w\"><div class=\"p067b\" data-t></div></div><div class=\"p067k\"></div></div>",
+  "css": ".p067a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p067w{background:#ffcc00;height:30px}.p067k{position:absolute;left:40px;top:30px;width:70px;height:50px;background:#060}.p067b{position:absolute;width:60px;height:40px;background:#d00000;left:20px;top:15px}",
+  "visible": true,
+  "shows": "The red box is painted above the later green box."
+ },
+ {
+  "property": "z-index",
+  "category": "negative z-index",
+  "decl": "z-index:-1",
+  "html": "<div class=\"p068a\"><div class=\"p068w\"><div class=\"p068b\" data-t></div></div><div class=\"p068k\"></div></div>",
+  "css": ".p068a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;z-index:0}.p068w{height:30px}.p068k{margin-left:30px;width:70px;height:50px;background:#060}.p068b{position:absolute;width:60px;height:40px;background:#d00000;left:10px;top:10px}",
+  "visible": true,
+  "shows": "The red box is behind the green block but still in front of the blue background."
+ },
+ {
+  "property": "z-index",
+  "category": "negative z-index behind wrapper",
+  "decl": "z-index:-1",
+  "html": "<div class=\"p069a\"><div class=\"p069w\"><div class=\"p069b\" data-t></div></div></div>",
+  "css": ".p069a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;z-index:0;display:flow-root}.p069w{background:#ffcc00;margin:10px 30px;height:60px}.p069b{position:absolute;width:70px;height:40px;background:#d00000;left:10px;top:30px}",
+  "visible": true,
+  "shows": "The red box is behind the yellow wrapper background and shows only outside it, above the blue background."
+ },
+ {
+  "property": "top",
+  "category": "two overlapping boxes",
+  "decl": "top:35px;left:40px",
+  "html": "<div class=\"p070a\"><div class=\"p070w\"><div class=\"p070b\" data-t></div></div><div class=\"p070x\"><div class=\"p070c\"></div></div></div>",
+  "css": ".p070a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p070w{background:#ffcc00;height:20px}.p070x{background:#ff8800;height:20px}.p070b{position:absolute;width:60px;height:40px;background:#d00000;}.p070c{position:absolute;width:60px;height:40px;background:#060;top:50px;left:60px}",
+  "visible": true,
+  "shows": "The green box, later in the document, covers part of the red box."
+ },
+ {
+  "property": "bottom",
+  "category": "two overlapping boxes",
+  "decl": "bottom:10px;right:10px",
+  "html": "<div class=\"p071a\"><div class=\"p071w\"><div class=\"p071b\" data-t></div></div><div class=\"p071x\"><div class=\"p071c\"></div></div></div>",
+  "css": ".p071a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p071w{background:#ffcc00;height:20px}.p071x{background:#ff8800;height:20px}.p071b{position:absolute;width:60px;height:40px;background:#d00000;}.p071c{position:absolute;width:60px;height:40px;background:#060;bottom:25px;right:35px}",
+  "visible": true,
+  "shows": "The red box sits at the bottom right with the later green box painted on top of it."
+ },
+ {
+  "property": "inset",
+  "category": "two overlapping boxes",
+  "decl": "inset:20px 20px 30px 20px",
+  "html": "<div class=\"p072a\"><div class=\"p072w\"><div class=\"p072b\" data-t></div></div><div class=\"p072x\"><div class=\"p072c\"></div></div></div>",
+  "css": ".p072a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p072w{background:#ffcc00;height:20px}.p072x{background:#ff8800;height:20px}.p072b{position:absolute;background:#d00000}.p072c{position:absolute;width:60px;height:40px;background:#060;top:45px;left:50px}",
+  "visible": true,
+  "shows": "A large red rectangle has the green box drawn over its middle."
+ },
+ {
+  "property": "bottom",
+  "category": "wrapper with opacity",
+  "decl": "bottom:6px;right:6px",
+  "html": "<div class=\"p073a\"><div class=\"p073w\"><div class=\"p073b\" data-t></div></div></div>",
+  "css": ".p073a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p073w{background:#ffcc00;opacity:0.5;height:30px}.p073b{position:absolute;width:50px;height:30px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is at the bottom right of the blue box and half transparent like its wrapper."
+ },
+ {
+  "property": "top",
+  "category": "wrapper with opacity",
+  "decl": "top:50px;left:60px",
+  "html": "<div class=\"p074a\"><div class=\"p074w\"><div class=\"p074b\" data-t></div>Faded</div></div>",
+  "css": ".p074a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p074w{background:#ffcc00;opacity:0.4;height:30px;padding:4px}.p074b{position:absolute;width:50px;height:30px;background:#d00000;}",
+  "visible": true,
+  "shows": "The faded red box is placed 50px down and 60px across the blue box."
+ },
+ {
+  "property": "inset",
+  "category": "wrapper with transform",
+  "decl": "inset:auto 0 0 auto",
+  "html": "<div class=\"p075a\"><div class=\"p075w\"><div class=\"p075b\" data-t></div></div></div>",
+  "css": ".p075a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000;display:flow-root}.p075w{background:#ffcc00;opacity:0.6;transform:scale(1);width:80px;height:50px;margin:10px}.p075b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The transform makes the faded wrapper the containing block, so the red box is in the wrapper bottom right corner."
+ },
+ {
+  "property": "bottom",
+  "category": "inherited colour",
+  "decl": "bottom:8px;left:8px",
+  "html": "<div class=\"p076a\"><div class=\"p076w\"><div class=\"p076b\" data-t>Hi</div></div></div>",
+  "css": ".p076a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p076w{color:#d00000;font-weight:bold;height:30px;background:#ffcc00}.p076b{position:absolute;width:50px;background:#fff}",
+  "visible": true,
+  "shows": "Red bold text on a white box at the bottom left, the colour inherited from the wrapper."
+ },
+ {
+  "property": "right",
+  "category": "inherited font size",
+  "decl": "right:5px;top:50px",
+  "html": "<div class=\"p077a\"><div class=\"p077w\"><div class=\"p077b\" data-t>Hi</div></div></div>",
+  "css": ".p077a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p077w{font-size:28px;line-height:32px;color:#060;height:20px}.p077b{position:absolute;background:#fff}",
+  "visible": true,
+  "shows": "Large green text in a white box 5px from the right and 50px down."
+ },
+ {
+  "property": "inset",
+  "category": "inherited text align",
+  "decl": "inset:40px 10px 10px 10px",
+  "html": "<div class=\"p078a\"><div class=\"p078w\"><div class=\"p078b\" data-t>Hi</div></div></div>",
+  "css": ".p078a{position:relative;width:140px;height:100px;background:#cfe0f5;font:13px/18px Arial;color:#000}.p078w{text-align:right;color:#fff;height:20px;margin:0 50px 0 0}.p078b{position:absolute;background:#d00000}",
+  "visible": true,
+  "shows": "White text is aligned to the right inside a large red box placed by the insets."
+ },
+ {
+  "property": "bottom",
+  "category": "absolute ancestor",
+  "decl": "bottom:0;right:0",
+  "html": "<div class=\"p079o\"><div class=\"p079a\"><div class=\"p079w\"><div class=\"p079b\" data-t></div></div></div></div>",
+  "css": ".p079a{position:absolute;width:100px;height:80px;background:#cfe0f5;font:13px/18px Arial;color:#000;left:25px;top:15px}.p079o{position:relative;width:140px;height:110px;background:#eee}.p079w{background:#ffcc00;margin:10px;height:20px}.p079b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box is in the bottom right corner of the absolutely placed blue box."
+ },
+ {
+  "property": "top",
+  "category": "absolute ancestor",
+  "decl": "top:-10px;left:-15px",
+  "html": "<div class=\"p080o\"><div class=\"p080a\"><div class=\"p080w\"><div class=\"p080b\" data-t></div></div></div></div>",
+  "css": ".p080a{position:absolute;width:100px;height:80px;background:#cfe0f5;font:13px/18px Arial;color:#000;left:25px;top:15px}.p080o{position:relative;width:140px;height:110px;background:#eee}.p080w{background:#ffcc00;padding:20px;height:20px}.p080b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box hangs out past the top left corner of the blue box."
+ },
+ {
+  "property": "width",
+  "category": "absolute ancestor",
+  "decl": "width:80%;height:30%",
+  "html": "<div class=\"p081o\"><div class=\"p081a\"><div class=\"p081w\"><div class=\"p081b\" data-t></div></div></div></div>",
+  "css": ".p081a{position:absolute;width:100px;height:80px;background:#cfe0f5;font:13px/18px Arial;color:#000;left:25px;top:15px}.p081o{position:relative;width:140px;height:110px;background:#eee}.p081w{background:#ffcc00;width:40px;height:30px;margin:20px}.p081b{position:absolute;left:0;bottom:0;background:#d00000}",
+  "visible": true,
+  "shows": "The red box is 80 by 24 pixels in the bottom left of the absolute blue box."
+ },
+ {
+  "property": "bottom",
+  "category": "offset relative ancestor",
+  "decl": "bottom:3px;right:3px",
+  "html": "<div class=\"p082a\"><div class=\"p082w\"><div class=\"p082b\" data-t></div></div></div>",
+  "css": ".p082a{position:relative;width:110px;height:80px;background:#cfe0f5;font:13px/18px Arial;color:#000;left:20px;top:12px}.p082w{background:#ffcc00;height:30px}.p082b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box follows the shifted blue box and sits in its bottom right corner."
+ },
+ {
+  "property": "left",
+  "category": "offset relative ancestor",
+  "decl": "left:-12px;top:40px",
+  "html": "<div class=\"p083a\"><div class=\"p083w\"><div class=\"p083b\" data-t></div></div></div>",
+  "css": ".p083a{position:relative;width:110px;height:80px;background:#cfe0f5;font:13px/18px Arial;color:#000;left:20px;top:12px}.p083w{background:#ffcc00;padding:10px 30px;height:20px}.p083b{position:absolute;width:30px;height:20px;background:#d00000;}",
+  "visible": true,
+  "shows": "The red box starts 12px left of the shifted blue box."
+ },
+ {
+  "property": "inset",
+  "category": "offset relative ancestor",
+  "decl": "inset:auto 10px -8px 30px",
+  "html": "<div class=\"p084a\"><div class=\"p084w\"><div class=\"p084b\" data-t></div></div></div>",
+  "css": ".p084a{position:relative;width:110px;height:80px;background:#cfe0f5;font:13px/18px Arial;color:#000;left:20px;top:12px}.p084w{background:#ffcc00;height:30px;margin:0 20px}.p084b{position:absolute;height:24px;background:#d00000}",
+  "visible": true,
+  "shows": "A red bar spans from 30px to 100px of the shifted blue box and hangs 8px below it."
+ }
+]

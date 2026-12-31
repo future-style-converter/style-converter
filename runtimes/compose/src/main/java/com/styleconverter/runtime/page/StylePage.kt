@@ -86,15 +86,20 @@ private fun Sheet(document: StylePageDocument, width: Dp, height: Dp, pinsFixed:
         document.logOnce(StylePageRefusal.NO_SIZE, "nothing is drawn at $width x $height")
         return
     }
-    remember(document, pinsFixed) {
-        StylePageRefusal.of(PagePlacement.rewrite(document.roots), pinsFixed).forEach { (key, line) -> document.logOnce(key, line) }
-    }
     // A new document starts at its top; one that gets its files back stays where it is.
     val scroll = if (pinsFixed) key(document) { rememberScrollState() } else null
     val density = LocalDensity.current
     val window = remember(width, height, scroll, density) { with(density) { PageWindow(width.toPx(), height.toPx(), scroll) } }
     WithAssets(document) {
         AsAPage(width, height, colorScheme) {
+            // Of the tree that StylePageCanvas draws: a media block can fix a box to the screen, or free it.
+            val dark = androidx.compose.foundation.isSystemInDarkTheme()
+            remember(document, pinsFixed, width, dark) {
+                val geometry = if (pinsFixed) StylePageGeometry.page(width, height) else StylePageGeometry.host(width, height)
+                val surface = com.styleconverter.runtime.core.renderer.composedIcbExtentDp(geometry.width.value, geometry.frame.value)
+                StylePageRefusal.of(PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(document.roots, surface, dark)), pinsFixed)
+                    .forEach { (key, line) -> document.logOnce(key, line) }
+            }
             CompositionLocalProvider(LocalPageWindow provides window) {
                 if (scroll == null) {
                     Box(window.here) { StylePageCanvas(document, StylePageGeometry.host(width, height)) }

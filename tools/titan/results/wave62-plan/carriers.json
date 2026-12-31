@@ -1,0 +1,18 @@
+{
+ "L1-ios": {
+  "boxes:ancestor-lift": {
+   "android": [],
+   "ios": [],
+   "web": [],
+   "wire": []
+  }
+ },
+ "L2-android": {
+  "boxes:ancestor-lift": {
+   "android": [],
+   "ios": [],
+   "web": [],
+   "wire": []
+  }
+ }
+}

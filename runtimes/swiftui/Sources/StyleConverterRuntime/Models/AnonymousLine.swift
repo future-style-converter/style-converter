@@ -135,7 +135,7 @@ enum AnonymousLine {
         guard let tag = c.meta?.sourceTag?.lowercased(), InlineSpanRing.styledMemberTags.contains(tag),
               // Weights set on a part of the text (`textStyles`) do not travel through the fold.
               c.pseudos == nil, c.meta?.textStyles?.isEmpty != false, c.text?.isEmpty == false || c.meta?.runs?.isEmpty == false,
-              // A link without a colour keeps the browser's; in a line it would take the paragraph's.
+              // A `mark` without a colour keeps the browser's; in a line it would take the paragraph's.
               c.properties.contains(where: { $0.type == "Color" })
                 || !InheritedInk.withheld(inheritedOnly: true, wptCapture: true, sourceTag: tag),
               !ComponentRenderer.isOutOfFlow(c), !MarginCollapse.childIsFloated(c) else { return false }

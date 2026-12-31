@@ -39,7 +39,8 @@ public struct ComponentHost: View {
 
     // public: View protocol witness on a public type must be public.
     public var body: some View {
-        ComponentRenderer(component: component)
+        // Wave 62: a ComponentRenderer, which its host draws when an absolute box comes before it.
+        PaintedLater(component: component)
             // The v2 parent-data channel: ITEM-scoped declarations
             // (align-self, flex-*, grid placement, z-index — the frozen
             // PropertyScope.item list) packaged for whatever container

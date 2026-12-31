@@ -3453,6 +3453,46 @@ After the run Fable read the whole change and found one fault: on Android
 The fixture net exits 0 on all ten fixtures. Gate record: `tools/titan/results/wave61-gate/`; plan:
 `tools/titan/results/wave61-plan/`; open items: `docs/BACKLOG.md`.
 
+**Wave 62 (2026-12-31): absolute boxes in plain wrappers.**
+corpus-v6.28 (`tools/titan/results/corpus-v6-28.json`): web 1396/1422 98.2%, iOS
+1387/1411 98.3%, Android 1377/1411 97.6% (corpus-v6.27: 1396, 1387, 1376); **0 cells
+lost, 0 newly measured, 0 no longer measured** against `wave61-final`, and one that
+passes now and is not counted as a gain (below). No opening run: no drawing file differed
+in a way a scored page can show. Run of record `wave62-final`, code tree 24cd2768d: 30/30
+sections on the first attempt, css-cascade 43/43/43 and every other section 48/48/48.
+**What changed.** A box with `position: absolute` is placed and sized from its nearest
+positioned ancestor. On both phones that was always its direct parent, so a badge or menu
+inside a plain wrapper stood in the wrong corner with the wrong size. One pass over the
+document now hands such a box to its positioned ancestor, with the font, colour and other
+values it inherits from the wrappers between (`AncestorLift`, both twins); a box without
+insets stands where it would have stood in its wrapper; the order in which boxes cover each
+other follows the page, also with `z-index`; the same holds under media rules, `:hover`,
+animations and in whole pages. Repaired on the way: `min-` and `max-width`, percentages
+and negative or `auto` margins of absolute boxes, menus without insets below a paragraph
+or a button, and blocks in an `inline-block` box, which stood in a row and now stand
+below each other. The converter and the web renderer do not change.
+**How it was measured.** The scored tests hardly hold such boxes: 33 of 1435 documents. Of
+120 samples written by a model that did not know the code, drawn before the first repair
+and after the planned work, right beside Chrome before and after: web 120 and 120, iPhone 42
+and 109, Android 18 and 101 (`tools/titan/results/wave62-unseen/`; two readers who did not
+know which set was new). The common faults they showed were repaired afterwards, so that is
+the last honest count. Of the 430 property samples none got worse. The 30 ordinary pages
+are unchanged: on average 3.55 % clearly different pixels on the iPhone and 9.58 % on
+Android.
+**The one page that moved.** `filter-effects/backdrop-filter-basic-blur` on Android went
+from 0.9076 to 0.9958 and passes. It is ring-fenced: no code names it, and it is not
+counted. Its three boxes have negative side margins and stood 100 px too far right; the
+general repair of such margins puts them where Chrome has them.
+**What is left.** Of the 84 cells that still fail, 76 are walls or faults of the reference,
+the harness or Chrome. Of the boxes themselves, small faults are open (items 62.106 to
+62.114 in `docs/BACKLOG.md`), among them menus in some `inline-block` boxes and a box on a
+motion path in a padded parent on Android.
+**How the wave ran.** Opus built, Fable checked each round and judged the unseen samples.
+A complete drawing of all 1435 documents after the late repairs showed one scored page that
+had got worse on both phones; it was repaired before the closing run.
+The fixture net exits 0 on all ten fixtures at the first pass, no baseline was refreshed.
+Gate record: `tools/titan/results/wave62-gate/`; plan:
+`tools/titan/results/wave62-plan/`; open items: `docs/BACKLOG.md`.
 
 ## Test suites
 
@@ -3460,9 +3500,9 @@ The fixture net exits 0 on all ten fixtures. Gate record: `tools/titan/results/w
 |---|---|---:|
 | converter (Kotlin) | `./gradlew :converter:test` | 712 |
 | web runtime (vitest) | `npm -w runtimes/web run test` | 1630 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5239 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5310 |
 | android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 55 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3679 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3732 |
 | web-harness (vitest) | `npm -w apps/web-harness run test` | 380 |
 | tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3641 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 12 |

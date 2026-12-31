@@ -1,0 +1,1909 @@
+{
+ "before": [
+  {
+   "id": "abs2-000",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute badge about 5px left and 4px low of the corner. Android: absolute badge inside item under text, item taller, stray pink badge in cell."
+  },
+  {
+   "id": "abs2-001",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute 12 badge sits mid-button over the Inbox text. Android: absolute badge at bottom left, Inbox text pushed up."
+  },
+  {
+   "id": "abs2-002",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute badge about 8px low and left, overlapping Cart text. Android: absolute badge missing and Cart box taller."
+  },
+  {
+   "id": "abs2-003",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-004",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute blue dot at top left of avatar instead of top right."
+  },
+  {
+   "id": "abs2-005",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute red square too small and inset from the corner. Android: absolute square small and at top left."
+  },
+  {
+   "id": "abs2-006",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS and Android: absolute $29 tag sits low inside the card over 'Brass finish', not at left edge near top; Android text also shifted."
+  },
+  {
+   "id": "abs2-007",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute price label about 10px too high. Android: absolute label at left over 'Chair', not sticking out right."
+  },
+  {
+   "id": "abs2-008",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS and Android: absolute SALE ribbon shifted down-left across card middle, not the corner; Android also loses 'Shoes' text."
+  },
+  {
+   "id": "abs2-009",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute NEW ribbon inside card near bottom over text, text pushed down."
+  },
+  {
+   "id": "abs2-010",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute ribbon placed correctly, but 'Deal of day' text is on a line below instead of under the ribbon (something else)."
+  },
+  {
+   "id": "abs2-011",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute strip directly under green image, not at bottom. Android: absolute strip shrunk to text width, not at bottom."
+  },
+  {
+   "id": "abs2-012",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute caption bar narrower, inset and detached below image instead of spanning the bottom."
+  },
+  {
+   "id": "abs2-013",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute gradient overlay stops about 12px short of bottom. Android: absolute overlay missing entirely."
+  },
+  {
+   "id": "abs2-014",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS and Android: absolute gradient over lower half missing."
+  },
+  {
+   "id": "abs2-015",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute band is a thin strip at top, text spills. Android: absolute band small at top, inset."
+  },
+  {
+   "id": "abs2-016",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute credit box sits in caption line below image. Android: absolute credit missing, caption line moved up."
+  },
+  {
+   "id": "abs2-017",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute close button at left middle over text; 'No undo.' pushed down."
+  },
+  {
+   "id": "abs2-018",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute X box about 10px too high. Android: absolute X box at bottom left."
+  },
+  {
+   "id": "abs2-019",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute close button inside dialog, about 14px low and left. Android: absolute button at top left inside, text pushed down."
+  },
+  {
+   "id": "abs2-020",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute Dismiss link at top left instead of top right. Android: absolute link below Update at left."
+  },
+  {
+   "id": "abs2-021",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute menu about 12px right and 6px high, overlapping grey box. Android: absolute menu far below, leaving the cell."
+  },
+  {
+   "id": "abs2-022",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute panel 3px right of Account edge; iOS and Android: Account text black instead of white (something else, inherited colour)."
+  },
+  {
+   "id": "abs2-023",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute green option box missing, select box taller, stray blue menu from another sample on top."
+  },
+  {
+   "id": "abs2-024",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute popup about 10px too low. Android: absolute popup at left edge, cut, header line moved down."
+  },
+  {
+   "id": "abs2-025",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute tooltip about 6px low, covering SSR, shifted right. Android: absolute tooltip cut off at right; stray green box."
+  },
+  {
+   "id": "abs2-026",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute tooltip cut to about half width, arrow missing."
+  },
+  {
+   "id": "abs2-027",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute tooltip up and far right, overlapping button. Android: absolute tooltip to the right of button at top."
+  },
+  {
+   "id": "abs2-028",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute play button at left edge, half outside thumbnail, not centred."
+  },
+  {
+   "id": "abs2-029",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS and Android: absolute play box at top centre instead of vertically centred."
+  },
+  {
+   "id": "abs2-030",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-031",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-032",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute arrow button smaller and below the slider, outside it."
+  },
+  {
+   "id": "abs2-033",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute strip confined inside dashed box, not full height at right edge. Android: absolute strip missing."
+  },
+  {
+   "id": "abs2-034",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-035",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute pager bar at top instead of bottom. Android: absolute bar at top, inset and narrower."
+  },
+  {
+   "id": "abs2-036",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute overlay covers only top 60 percent of card. Android: absolute overlay is a tiny blue square, card untinted."
+  },
+  {
+   "id": "abs2-037",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute frame covers only upper part of item. Android: absolute frame collapsed to a tiny dot."
+  },
+  {
+   "id": "abs2-038",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute tint starts below News, top stays blue. Android: absolute tint only a thin strip."
+  },
+  {
+   "id": "abs2-039",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute red dot below the input instead of inside its left side."
+  },
+  {
+   "id": "abs2-040",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute kg unit at left end, overlapping the border, instead of right end."
+  },
+  {
+   "id": "abs2-041",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute EUR addon at left end instead of right; 250 text hidden."
+  },
+  {
+   "id": "abs2-042",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute purple pill at bottom left on outer border, not inside input at right."
+  },
+  {
+   "id": "abs2-043",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-044",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS and Android: absolute green fill only about a third of track height."
+  },
+  {
+   "id": "abs2-045",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute label about 30px too far left. Android: absolute label at far left and cut."
+  },
+  {
+   "id": "abs2-046",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute Uploading label below bar instead of over it. Android: absolute label missing."
+  },
+  {
+   "id": "abs2-047",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute 8/10 label about 26px low, over red bar. Android: absolute label at left over Goal, red bar thinner."
+  },
+  {
+   "id": "abs2-048",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS and Android: absolute red dot right of the line and about 30px low; Android text also moved down."
+  },
+  {
+   "id": "abs2-049",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute line short and over 'Start' text, not full height at left. Android: absolute line missing."
+  },
+  {
+   "id": "abs2-050",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute dot placed right, but text is on a line below it instead of beside (something else)."
+  },
+  {
+   "id": "abs2-051",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: absolute orange spine missing."
+  },
+  {
+   "id": "abs2-052",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute marker about 10px right and 6px high, touching Alice. Android: absolute marker inside cell, row taller, Alice pushed down."
+  },
+  {
+   "id": "abs2-053",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute HOT flag about 10px too high, on top border. Android: absolute flag at left under CPU, row taller."
+  },
+  {
+   "id": "abs2-054",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-055",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute folded corner inset and low, not at top right corner. Android: absolute corner at left middle."
+  },
+  {
+   "id": "abs2-056",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute fold too high, beside text, card notched. Android: absolute fold a black square under the text."
+  },
+  {
+   "id": "abs2-057",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute triangle near top right instead of bottom right. Android: absolute triangle at left under Ticket."
+  },
+  {
+   "id": "abs2-058",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: absolute action bar at top, Order text hidden. Android: absolute bar shrunk to text under Order #5."
+  },
+  {
+   "id": "abs2-059",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS and Android: absolute Continue button at top and narrower, instead of 6px above bottom."
+  },
+  {
+   "id": "abs2-060",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: tab bar full width but at top instead of bottom. Android: bar shrunk to text width at top-left. The absolute box itself."
+  },
+  {
+   "id": "abs2-061",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: orange button at top right, not bottom right. Android: button at left under the text. The absolute box itself."
+  },
+  {
+   "id": "abs2-062",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: label sits right, but the a@b.co text is missing and the field is shorter; something else, not the absolute box."
+  },
+  {
+   "id": "abs2-063",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-064",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: City badge about 12px right and 10px lower than Chrome. The absolute box itself."
+  },
+  {
+   "id": "abs2-065",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: slash about 15px left of Chrome and much thinner/smaller. Android: slash on next line at far left. The absolute box itself."
+  },
+  {
+   "id": "abs2-066",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: chevron about 5px too far left, touching Shop. Android: chevron below Shop, pills taller. The absolute box itself (Android also pill height)."
+  },
+  {
+   "id": "abs2-067",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: arrow sits above the word root at left, root pushed down a line. The absolute box and the text around it."
+  },
+  {
+   "id": "abs2-068",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: quote mark lies over the text instead of top-left corner. Android: quote in middle, smaller, text missing. Absolute box; Android also text."
+  },
+  {
+   "id": "abs2-069",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: quote at top right instead of bottom right. Android: quote at bottom left, Kim missing. Absolute box; Android also text."
+  },
+  {
+   "id": "abs2-070",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: quote mark tiny and at top-left. Android: quote tiny, text a line lower. The absolute box (size and place); Android also text."
+  },
+  {
+   "id": "abs2-071",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: pin at the top edge, not a third down; stray orange box below. Android: pin about 25px too far left. The absolute box itself."
+  },
+  {
+   "id": "abs2-072",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: HQ marker at the top edge over the border and about 45px too far right. The absolute box itself."
+  },
+  {
+   "id": "abs2-073",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: orange pin above the map's top edge. Android: pin outside the top-left corner. The absolute box itself."
+  },
+  {
+   "id": "abs2-074",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: block collapsed to a thin strip at the bottom, no text. Android: block below the frame, cut. The absolute box itself."
+  },
+  {
+   "id": "abs2-075",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: orange block in the We column over the right border. Android: block at lower right, spilling out. The absolute box itself."
+  },
+  {
+   "id": "abs2-076",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: Review covers Lunch (overlap reversed). Android: Lunch too far right, Review pushed down out of the sample, no overlap. Absolute box; Android also sibling."
+  },
+  {
+   "id": "abs2-077",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: bar collapsed to a thin line at the top. Android: bar floats above the axis, shifted right. The absolute box itself."
+  },
+  {
+   "id": "abs2-078",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: Q2 inside the grey area instead of below the axis; Android also shows stray pieces from other samples. The absolute box itself."
+  },
+  {
+   "id": "abs2-079",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: yellow 100 label missing from the axis (drawn far above, in the neighbouring cell). The absolute box itself."
+  },
+  {
+   "id": "abs2-080",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: orange bar missing entirely. The absolute box itself."
+  },
+  {
+   "id": "abs2-081",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: red rule is a short stub inside the text. Android: rule missing. The absolute box itself."
+  },
+  {
+   "id": "abs2-082",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: gutter is a small box covering the word Dear. Android: gutter missing. The absolute box itself."
+  },
+  {
+   "id": "abs2-083",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: note about 12px right and 8px lower. Android: note about 12px right and 25px lower. The absolute box itself."
+  },
+  {
+   "id": "abs2-084",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: tail about 8px right and 8px higher, overlapping the bubble instead of sticking out left. The absolute box itself."
+  },
+  {
+   "id": "abs2-085",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: green tail missing; Android bubble also about 20px taller. The absolute box; Android also bubble height."
+  },
+  {
+   "id": "abs2-086",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: tail under the bubble missing; Android text also a line lower. The absolute box; Android also text."
+  },
+  {
+   "id": "abs2-087",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: circle covers the word Sign instead of top-left corner. Android: circle mid-box, text pushed below. The absolute box; Android also text."
+  },
+  {
+   "id": "abs2-088",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: green connector missing. The absolute box itself."
+  },
+  {
+   "id": "abs2-089",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: circle over the word Verify, not at top. Android: circle low, Verify pushed to the bottom edge. Absolute box; Android also text."
+  },
+  {
+   "id": "abs2-090",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: A3 seat below the dark hall instead of in its upper left. The absolute box itself."
+  },
+  {
+   "id": "abs2-091",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: red seat rectangle missing. The absolute box itself."
+  },
+  {
+   "id": "abs2-092",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: VIP at bottom right, spilling below the panel. Android: VIP at bottom left, cut at the edge. The absolute box itself."
+  },
+  {
+   "id": "abs2-093",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: underline only text-wide and directly under the word, not on the grey rule. Android: underline missing. The absolute box itself."
+  },
+  {
+   "id": "abs2-094",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: knob is a small flat pill instead of a 24px circle. The absolute box itself (size)."
+  },
+  {
+   "id": "abs2-095",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-096",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: chevron about 7px left and 12px lower, over the border. Android: about 8px right and 8px lower, on the border. The absolute box itself."
+  },
+  {
+   "id": "abs2-097",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: HELP tab inside the inner panel instead of at the left edge; Android also lower. The absolute box itself."
+  },
+  {
+   "id": "abs2-098",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: toast at the top, cut, text spilling out. Android: toast full width at the top, two lines. The absolute box itself."
+  },
+  {
+   "id": "abs2-099",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: yellow Team A label missing, blue block smaller and displaced down-right. Absolute box and the label in front."
+  },
+  {
+   "id": "abs2-100",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: pink bar inset and lower, not along the card's top edge; iOS covers the title, Android title shifted down. The absolute box itself."
+  },
+  {
+   "id": "abs2-101",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: suggestion panel only text-wide, about 10px right and 35px lower. The absolute box itself."
+  },
+  {
+   "id": "abs2-102",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-103",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: dark gradient overlay missing. The absolute box itself."
+  },
+  {
+   "id": "abs2-104",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: arrow at top right, sticking out above. Android: arrow at top left. The absolute box itself."
+  },
+  {
+   "id": "abs2-105",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: Oslo caption at the top (iOS over the top edge) instead of bottom left. The absolute box itself."
+  },
+  {
+   "id": "abs2-106",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-107",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: tooltip stands right, but its pointer is a square stub instead of a triangle; something else (the clipped ::after), not the absolute box."
+  },
+  {
+   "id": "abs2-108",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "Both: violet fill is a short thin strip inset from the left, not the full-height fill. The absolute box itself."
+  },
+  {
+   "id": "abs2-109",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-110",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-111",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-112",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iOS: green bar at the top, not on the baseline. Android: bar near the top and narrower. The absolute box itself."
+  },
+  {
+   "id": "abs2-113",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-114",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-115",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: @ square about 5px left and 11px higher, sticking out above the input. The absolute box itself."
+  },
+  {
+   "id": "abs2-116",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: label sits right, but the Notes text is missing and the box is shorter; something else, not the absolute box."
+  },
+  {
+   "id": "abs2-117",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-118",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-119",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  }
+ ],
+ "after": [
+  {
+   "id": "abs2-000",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-001",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-002",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-003",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-004",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-005",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-006",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-007",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-008",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-009",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-010",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: 'Deal of' text is painted on top of the purple -20% ribbon; Chrome's ribbon covers it. Overlap of the absolute box itself is wrong."
+  },
+  {
+   "id": "abs2-011",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-012",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-013",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-014",
+   "ios": "wrong",
+   "android": "right",
+   "web": "right",
+   "why": "iPhone: the dark navy gradient over the lower half of the red hero is missing entirely. The absolute box itself is absent."
+  },
+  {
+   "id": "abs2-015",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-016",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: caption is 6px shorter, its black bottom line touches 'Photo by'. Credit box is placed right; something else (caption height) is wrong."
+  },
+  {
+   "id": "abs2-017",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: red close button is 19px wide instead of 22px (left edge 3px in). The absolute box itself has the wrong size."
+  },
+  {
+   "id": "abs2-018",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-019",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-020",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-021",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-022",
+   "ios": "wrong",
+   "android": "right",
+   "web": "right",
+   "why": "iPhone: orange Sign out panel sits 3px too far right, its right edge passes the Account item's edge. The absolute box itself is misplaced."
+  },
+  {
+   "id": "abs2-023",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-024",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-025",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iPhone: tooltip is 6px too low and overlaps SSR. Android: tooltip is cut at the word's right edge ('Serv'). The absolute box itself in both."
+  },
+  {
+   "id": "abs2-026",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: brown Help bubble is cut off on the right (42px wide instead of 56, text clipped). The absolute box itself is cut."
+  },
+  {
+   "id": "abs2-027",
+   "ios": "right",
+   "android": "right",
+   "web": "right",
+   "why": "Note only: iPhone tooltip is exactly 2px right of Chrome's (not font-related), at the limit of the tolerance, so passed."
+  },
+  {
+   "id": "abs2-028",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-029",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-030",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-031",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-032",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: black previous button is 19px wide instead of 24px. The absolute box itself has the wrong size."
+  },
+  {
+   "id": "abs2-033",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-034",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-035",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-036",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-037",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-038",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-039",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-040",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-041",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-042",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-043",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-044",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-045",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-046",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-047",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: red goal bar is 6px tall instead of 14px. The yellow 8/10 label is placed right; something else (the bar's height) is wrong."
+  },
+  {
+   "id": "abs2-048",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-049",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-050",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-051",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-052",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-053",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iPhone: HOT flag 10px too high, at the table's top edge. Android: HOT at the left, on the row divider. The absolute box itself in both."
+  },
+  {
+   "id": "abs2-054",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-055",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-056",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: the corner fold is a solid black square instead of a dark blue triangle. The absolute box itself is drawn wrong (place is right)."
+  },
+  {
+   "id": "abs2-057",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-058",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-059",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-060",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-061",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-062",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: purple field box is 42px tall instead of 48 (bottom edge 6px high); the absolute Email label itself is placed right, the field around it is wrong."
+  },
+  {
+   "id": "abs2-063",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-064",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-065",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iPhone: red slash is tiny and thin, not bold 22px (pseudo font, not position). Android: slash tiny and dropped below the line under Docs (box misplaced too)."
+  },
+  {
+   "id": "abs2-066",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-067",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-068",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-069",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-070",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iPhone and Android: purple quote mark is drawn tiny (about 6px) instead of bold 48px; the ::before font size is wrong, its left position looks right."
+  },
+  {
+   "id": "abs2-071",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-072",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-073",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-074",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-075",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-076",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-077",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-078",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-079",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: yellow label box is only 11px wide instead of 18, so the text 100 spills out over the axis line; the absolute box itself is wrong."
+  },
+  {
+   "id": "abs2-080",
+   "ios": "wrong",
+   "android": "right",
+   "web": "right",
+   "why": "iPhone: the orange bar is missing entirely; the absolute box itself is not drawn."
+  },
+  {
+   "id": "abs2-081",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-082",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-083",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-084",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-085",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-086",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-087",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-088",
+   "ios": "wrong",
+   "android": "right",
+   "web": "right",
+   "why": "iPhone: the green connector bar is missing entirely; the absolute box itself is not drawn."
+  },
+  {
+   "id": "abs2-089",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-090",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-091",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-092",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: purple VIP button is 33px wide instead of 40 (left edge 6px too far right); the absolute box itself has the wrong width."
+  },
+  {
+   "id": "abs2-093",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-094",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-095",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-096",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-097",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-098",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iPhone: toast box only two lines high, text spills above and below it, starts 18px lower. Android: toast 144px wide on two lines, max-width ignored. Absolute box itself."
+  },
+  {
+   "id": "abs2-099",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-100",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-101",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-102",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-103",
+   "ios": "wrong",
+   "android": "right",
+   "web": "right",
+   "why": "iPhone: the dark gradient overlay is missing, the image is plain light blue; the absolute box itself is not drawn."
+  },
+  {
+   "id": "abs2-104",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: dark next button is 19px wide instead of 24 (right edge correct, left edge 5px in); the absolute box itself has the wrong width."
+  },
+  {
+   "id": "abs2-105",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-106",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-107",
+   "ios": "wrong",
+   "android": "wrong",
+   "web": "right",
+   "why": "iPhone and Android: tooltip tail is a brown rectangle, not a triangle (clip-path on ::after not applied); the tooltip box itself is placed right."
+  },
+  {
+   "id": "abs2-108",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-109",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-110",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-111",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-112",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-113",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-114",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-115",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: blue @ square sits 12px too high, sticking out over the input's top border; the absolute box itself is misplaced."
+  },
+  {
+   "id": "abs2-116",
+   "ios": "right",
+   "android": "wrong",
+   "web": "right",
+   "why": "Android: the Notes text is missing and the bordered box is 18px too short; the absolute Optional label is placed right, the rest is wrong."
+  },
+  {
+   "id": "abs2-117",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-118",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  },
+  {
+   "id": "abs2-119",
+   "ios": "right",
+   "android": "right",
+   "web": "right"
+  }
+ ],
+ "causes": {
+  "verdicts": [
+   {
+    "id": "abs2-010",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. 'Deal of' is painted over the purple ribbon; in Chrome the ribbon hides it. Place and size of the ribbon are right."
+   },
+   {
+    "id": "abs2-014",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. The gradient over the lower half is absent; nothing is drawn."
+   },
+   {
+    "id": "abs2-016",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Caption line at y 92 instead of 98, exactly the 6px by which the content (106px) exceeds the 100px root. The credit box is right."
+   },
+   {
+    "id": "abs2-017",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Button 19px wide instead of 22 (height 22 right). Not a font effect: the width is set in px, and 19 is the letter plus 12px default button padding."
+   },
+   {
+    "id": "abs2-022",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. Panel 3px too far right: its left edge sits on the item's left edge instead of right on right. The panel (66px) is wider than the item (63px). Second fault missed by the first reader: 'Account' is black instead of white."
+   },
+   {
+    "id": "abs2-022",
+    "platform": "android",
+    "holds": false,
+    "note": "The first reader's RIGHT does not hold: Android is wrong. The panel is placed right, but 'Account' is pure black (0,0,0) where Chrome has white. A wrong colour, not a font difference."
+   },
+   {
+    "id": "abs2-025",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. Tooltip exactly 6px too low; it touches SSR and its tail covers the word."
+   },
+   {
+    "id": "abs2-025",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Tooltip 32px wide instead of 55, exactly the width of the yellow word box; text cut to 'Serv'. Vertical place is right."
+   },
+   {
+    "id": "abs2-026",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Bubble with its arrow is 42px wide instead of 56, and the p of 'Help' is cut at the box edge. Left edge is right."
+   },
+   {
+    "id": "abs2-032",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Button 19px wide instead of 24; same fault as 017."
+   },
+   {
+    "id": "abs2-047",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Bar 6px high instead of its declared 14px. The 8px lost is exactly the overflow of the content (108px) over the 100px root. The 8/10 label is right."
+   },
+   {
+    "id": "abs2-053",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. HOT 10px too high, at the top edge of the table instead of on the CPU line. The right edge is right to 1px."
+   },
+   {
+    "id": "abs2-053",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. HOT is one line (18px) too low and at the left; right:2px does not take effect against the table."
+   },
+   {
+    "id": "abs2-056",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. The 24x24 corner is a solid #111 square, which is the text colour, instead of a #447 / #fff triangle pair. Place and size are right."
+   },
+   {
+    "id": "abs2-062",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Field 42px high instead of 48; the 6px lost is exactly the overflow (106px in 100px). The label is right."
+   },
+   {
+    "id": "abs2-065",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. Slash drawn thin at about the inherited 13px instead of bold 22px. Too large a difference to be the letter face. Place is right."
+   },
+   {
+    "id": "abs2-065",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed, two faults: same small thin slash, and it stands one line (18px) too low, under the text line."
+   },
+   {
+    "id": "abs2-070",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. Quote mark about 4px wide instead of 18px; drawn at the inherited 13px regular, not bold 48px. Place is right."
+   },
+   {
+    "id": "abs2-070",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Same as iPhone."
+   },
+   {
+    "id": "abs2-079",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Yellow box 11px wide instead of 18; the last digit spills over the axis. A font difference would move the box with the text."
+   },
+   {
+    "id": "abs2-080",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. The orange bar is not drawn."
+   },
+   {
+    "id": "abs2-088",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. The green connector is not drawn."
+   },
+   {
+    "id": "abs2-092",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Button 33px wide instead of 40; same fault as 017. The right edge is 1px in, within tolerance."
+   },
+   {
+    "id": "abs2-098",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. The width (102px) is right but the box is 44px high instead of 62. The text wraps to 4 lines, in a column narrower than the box allows, and spills above and below."
+   },
+   {
+    "id": "abs2-098",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Toast 144px wide instead of 102, 2 lines instead of 3: max-width:60% has no effect."
+   },
+   {
+    "id": "abs2-103",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. The dark gradient is not drawn."
+   },
+   {
+    "id": "abs2-104",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Button 19px wide instead of 24; same fault as 017."
+   },
+   {
+    "id": "abs2-107",
+    "platform": "ios",
+    "holds": true,
+    "note": "Confirmed. The tail is a full 12x6 rectangle, not a triangle. Its place and size are right."
+   },
+   {
+    "id": "abs2-107",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. Same as iPhone."
+   },
+   {
+    "id": "abs2-115",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. @ exactly 12px too high, equal to the overflow (112px in 100px): the parent is measured 12px too short, so bottom:6px counts from the wrong edge. The input itself is right."
+   },
+   {
+    "id": "abs2-116",
+    "platform": "android",
+    "holds": true,
+    "note": "Confirmed. The 'Notes' line is gone and the box is 40px high instead of 58; the 18px lost is exactly the overflow (118px in 100px). The label is right."
+   }
+  ],
+  "groups": [
+   {
+    "cause": "Content taller than a fixed-height ancestor is squeezed instead of overflowing. In all five samples the missing height equals the overflow to the pixel: 6, 8, 6, 12 and 18px. Even a declared height:14px shrinks to 6. In 115 this moves a bottom-anchored box because its parent is measured too short. Limit: other samples that also overflow are drawn right (flex rows in 066, 067 and 085, fixed-height boxes inside padding in 039, 054 and 084, and 107, where the two margins alone use up the whole 100px), so the trigger is narrower than any overflow.",
+    "ids": [
+     "abs2-016",
+     "abs2-047",
+     "abs2-062",
+     "abs2-115",
+     "abs2-116"
+    ],
+    "platforms": "android",
+    "html": "<div style=\"height:100px;display:flow-root\"><div style=\"margin:36px 10px\"><div style=\"height:22px\"></div><div style=\"height:14px;background:#f66\"></div></div></div>",
+    "absoluteBox": false,
+    "common": "Common: cards, panels and rows with a fixed height whose content runs over are ordinary, and here text disappears. These samples meet it often because each root is only 100px high. The short HTML should show it without any absolute box."
+   },
+   {
+    "cause": "An absolute <button> ignores its px width and shrinks to its label plus the default 12px side padding (19px for one character, 33px for VIP). The height is obeyed. A button in normal flow with a px width (001, 021, 027) and an absolute button with a calc(100% - 12px) width (059) are right.",
+    "ids": [
+     "abs2-017",
+     "abs2-032",
+     "abs2-092",
+     "abs2-104"
+    ],
+    "platforms": "android",
+    "html": "<div style=\"position:relative;height:60px\"><button style=\"position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;background:#c22;color:#fff\">x</button></div>",
+    "absoluteBox": true,
+    "common": "Very common: close buttons and carousel arrows are normally written this way. All four samples of this shape fail."
+   },
+   {
+    "cause": "An empty absolute box whose size comes from two opposite offsets is not drawn when at least one of the two is a percentage (top:50% + bottom:0, top:30% + bottom:0, left:25% + right:25%, inset:40% 0 0 0). Opposite offsets in px or 0 work (013, 033, 036, 049, 081, 091, 093, 109), and so does a percentage without an opposite partner setting the size (005, 051, 071).",
+    "ids": [
+     "abs2-014",
+     "abs2-080",
+     "abs2-088",
+     "abs2-103"
+    ],
+    "platforms": "ios",
+    "html": "<div style=\"position:relative;height:90px;background:#8cf\"><div style=\"position:absolute;top:40%;right:0;bottom:0;left:0;background:#000\"></div></div>",
+    "absoluteBox": true,
+    "common": "Fairly common: gradient shades over the lower part of a hero or card image, chart bars, progress connectors. The box vanishes completely, so it is very visible."
+   },
+   {
+    "cause": "An absolute box without a width, hanging outside a narrow positioned ancestor, gets too small a width. In 025 it equals the ancestor's width (32px); in 026 and 079 it is 14px and 7px short. The text is cut (025, 026) or spills out (079). In Chrome it is never narrower than its longest word, or its whole text with white-space:nowrap.",
+    "ids": [
+     "abs2-025",
+     "abs2-026",
+     "abs2-079"
+    ],
+    "platforms": "android",
+    "html": "<div style=\"position:relative;width:30px;height:30px;background:#088\"><span style=\"position:absolute;left:calc(100% + 8px);top:0;background:#520;color:#fff;padding:6px 12px\">Help</span></div>",
+    "absoluteBox": true,
+    "common": "Common: tooltips and bubbles on icons or words, and axis labels. The text becomes unreadable."
+   },
+   {
+    "cause": "max-width in percent on an absolute box sized by its text. Android ignores it (box 144px wide). iPhone gives the right width (102px) but takes the height of the two-line, unlimited layout, and wraps the text in a column narrower than the box, probably with the padding taken off twice. These may be two separate faults with the same trigger. Only this one sample has a max-width, so px values are untested.",
+    "ids": [
+     "abs2-098"
+    ],
+    "platforms": "ios,android",
+    "html": "<div style=\"position:relative;width:150px;height:110px\"><div style=\"position:absolute;right:6px;bottom:6px;max-width:60%;padding:4px 6px;background:#222;color:#fff;font:13px/18px Arial\">Your file has been uploaded to the team</div></div>",
+    "absoluteBox": true,
+    "common": "Common: toasts, popovers, captions and chat bubbles usually carry a max-width."
+   },
+   {
+    "cause": "The vertical place of an absolute box without top or bottom, when it follows text on the same line. Chrome keeps it on that line. Android puts it one line lower (053, 065). iPhone puts it at the top of the positioned table (053) but is right in 065. In 053 Android also ignores right:2px against a display:table ancestor; that part may be a separate fault. When the box comes before the text (052, 010, 070) the place is right.",
+    "ids": [
+     "abs2-053",
+     "abs2-065"
+    ],
+    "platforms": "android (053, 065), ios (053 only)",
+    "html": "<div style=\"position:relative;padding:10px;font:13px/18px Arial\">CPU <em style=\"position:absolute;right:2px;background:#f50\">HOT</em></div>",
+    "absoluteBox": true,
+    "common": "Moderate: arrows, separators and flags written after the text with only left or right set. The iPhone fault was seen only with a display:table ancestor, which is rare, so the short HTML may not show it; use the markup of 053 for that."
+   },
+   {
+    "cause": "The font shorthand on ::before / ::after has no effect: the generated text is drawn at the inherited 13px regular. The colour is applied. The shorthand works on an ordinary element (092). A plain font-size on a pseudo-element is not tested here.",
+    "ids": [
+     "abs2-065",
+     "abs2-070"
+    ],
+    "platforms": "ios,android",
+    "html": "<style>p::before{content:'\\201C';font:bold 48px/48px Arial;color:#808}</style><p style=\"font:13px/18px Arial\">Less is more.</p>",
+    "absoluteBox": false,
+    "common": "Common: large quote marks, icons and separators made with pseudo-elements. Both samples of this shape fail on both platforms."
+   },
+   {
+    "cause": "clip-path on a ::before / ::after is not applied, so the full rectangle is painted. clip-path polygon on a real absolute element was called right in 031 by the first reader.",
+    "ids": [
+     "abs2-107"
+    ],
+    "platforms": "ios,android",
+    "html": "<style>div::after{content:'';display:block;width:12px;height:6px;background:#520;clip-path:polygon(0 0,100% 0,50% 100%)}</style><div></div>",
+    "absoluteBox": false,
+    "common": "Occasional: tooltip tails and decorative edges. The border-triangle form is more usual and works in 025 and 026."
+   },
+   {
+    "cause": "The border colour of a pseudo-element given as border-color with two values is lost, so all sides take the text colour and the triangle becomes a square. A four-value border-color on real elements (055, 057, 084) and border-top-color / border-right-color on a pseudo-element (025, 026) are right. Whether the two-value form or the pseudo-element is the trigger is not separated here.",
+    "ids": [
+     "abs2-056"
+    ],
+    "platforms": "android",
+    "html": "<style>div::after{content:'';display:block;width:0;border-style:solid;border-width:24px 24px 0 0;border-color:#447 #fff}</style><div></div>",
+    "absoluteBox": false,
+    "common": "Occasional: folded corners and ribbon ends. Border-drawn triangles are common, this exact form less so."
+   },
+   {
+    "cause": "An absolute ::before is painted below the text that follows it in the same parent; it should be above, because positioned boxes are painted after text in normal flow. Real absolute elements placed before text cover it correctly (013, 038).",
+    "ids": [
+     "abs2-010"
+    ],
+    "platforms": "android",
+    "html": "<style>.s::before{content:'-20%';position:absolute;background:#909;color:#fff}</style><div class=\"s\" style=\"position:relative\"><span>Deal of day</span></div>",
+    "absoluteBox": true,
+    "common": "Rare as a visible fault: a pseudo-element is seldom meant to hide text. It matters for hover shades and overlays made with ::before."
+   },
+   {
+    "cause": "An absolute box with right:0 that is wider than its positioned ancestor is aligned on the left edge instead of sticking out to the left.",
+    "ids": [
+     "abs2-022"
+    ],
+    "platforms": "ios",
+    "html": "<div style=\"position:relative;width:60px;height:26px;margin-left:80px;background:#555\"><div style=\"position:absolute;right:0;top:100%;width:120px;height:30px;background:#fa0\"></div></div>",
+    "absoluteBox": true,
+    "common": "Very common: right-aligned dropdown menus are nearly always wider than their trigger. Here the shift is only 3px; with an ordinary 200px menu it would be over 100px and could leave the screen."
+   },
+   {
+    "cause": "bottom:calc(100% + 6px) lands exactly 6px too low, as if only 100% counted. top:calc(100% + 4px), left:calc(100% + 8px) and right:calc(100% + 4px) are right on iPhone (022, 026, 079), and so is bottom:100% (047). The tail on this tooltip is also 6px high, so the tail being counted in the box is a second possible cause; test with and without it.",
+    "ids": [
+     "abs2-025"
+    ],
+    "platforms": "ios",
+    "html": "<p style=\"padding-top:60px\"><span style=\"position:relative;display:inline-block;background:#ff8\">SSR<span style=\"position:absolute;bottom:calc(100% + 6px);left:0;white-space:nowrap;background:#000;color:#fff\">Server</span></span></p>",
+    "absoluteBox": true,
+    "common": "Common: the standard way to put a tooltip above a word or button."
+   },
+   {
+    "cause": "Colour inherited from an ancestor three levels up is lost: the 'Account' link is pure black, not the nav's white and not the root's #111 either. Pure black is the colour set on the absolute panel next to it, or a default. Which of the two is not settled, nor whether the <a> tag matters. White inherited from the direct parent works (085, 021). The first reader missed this on both platforms.",
+    "ids": [
+     "abs2-022"
+    ],
+    "platforms": "ios,android",
+    "html": "<nav style=\"background:#222;color:#fff\"><ul><li><a>Account</a><div style=\"position:absolute;color:#000\">Sign out</div></li></ul></nav>",
+    "absoluteBox": false,
+    "common": "Potentially very common: dark navigation bars that set white once on the nav. Seen in one sample only, so check it with and without the panel."
+   }
+  ]
+ }
+}

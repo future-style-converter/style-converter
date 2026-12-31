@@ -5,8 +5,8 @@
 //  Where an absolute box stands on an axis without an inset, when the text of its plain parent block comes before it:
 //  a block-level box stands where the next line would begin, under the lines of that text (CSS 2.1 §10.6.4, the static
 //  position: the place the box would have in the flow). A box that is inline by itself stands behind the last letter,
-//  at the top of that line; with one inset only (`Inbox <span style="position: absolute; top: 0">3</span>`) that is the
-//  place on the other axis. The other axis goes on through AbsposBlockStaticPosition's rule for boxes without text.
+//  at the top of that line, on every axis without an inset (`Inbox <span style="position: absolute; top: 0">3</span>`).
+//  An axis with one goes on through AbsposBlockStaticPosition's rule for boxes without text.
 //
 
 import SwiftUI
@@ -20,7 +20,7 @@ enum AbsposAfterText {
     /// The text of `parent` before `child`, or nil when anything but text stands there, or nothing does.
     static func textBefore(_ child: IRComponent, in parent: IRComponent) -> String? {
         guard let runs = parent.meta?.runs, let at = runs.firstIndex(where: { $0.child == child.id || $0.child == child.name }),
-              !isInline(child) || declares(across, child.properties) != declares(down, child.properties),
+              !isInline(child) || !declares(across, child.properties) || !declares(down, child.properties),
               parent.meta?.textStyles == nil,
               !InlineTagShrinkToFit.isInlineLevel(parent) else { return nil }
         let earlier = runs[..<at]
@@ -31,6 +31,16 @@ enum AbsposAfterText {
         }
         let text = earlier.compactMap(\.text).joined()
         return isFree && text.contains { !$0.isWhitespace } ? text : nil
+    }
+
+    /// Does anything of the flow come after `child`?
+    static func lineGoesOn(after child: IRComponent, in parent: IRComponent) -> Bool {
+        let runs = parent.meta?.runs ?? []
+        guard let at = runs.firstIndex(where: { $0.child == child.id || $0.child == child.name }) else { return false }
+        return runs[(at + 1)...].contains { run in
+            guard let name = run.child else { return run.text?.contains { !$0.isWhitespace } ?? false }
+            return parent.children?.first { $0.id == name || $0.name == name }.map { !ComponentRenderer.isOutOfFlow($0) } ?? false
+        }
     }
 
     static func isInline(_ child: IRComponent) -> Bool { inlineTags.contains(child.meta?.sourceTag?.lowercased() ?? "") }
@@ -47,8 +57,7 @@ extension ComponentRenderer {
 
     /// The distance of `child` from the corner of this box's padding box, zero on an axis with an inset.
     func staticPlaceAfterText(_ child: IRComponent, style: ComponentStyle, properties: [IRProperty], used: CGSize?) -> CGSize {
-        let display = properties.last { $0.type == "Display" }.flatMap { ValueExtractors.extractKeyword($0.data) }
-        guard ["BLOCK", "FLOW_ROOT", "INLINE_BLOCK", "LIST_ITEM"].contains(ValueExtractors.normalize(display ?? "BLOCK")),
+        guard AbsposBlockStaticPosition.isBlockContainer(properties),
               WritingModeExtractor.extract(from: properties)?.isVertical != true,
               DirectionExtractor.extract(from: properties)?.direction != .rightToLeft,
               let text = AbsposAfterText.textBefore(child, in: component) else { return .zero }
@@ -74,13 +83,16 @@ extension ComponentRenderer {
         if isInline {
             // Behind the last letter and the space after it, on a line that starts at the left edge.
             guard config.textAlign == .leading else { return .zero }
-            guard AbsposAfterText.declares(AbsposAfterText.across, child.properties) else {
-                var end = label
-                end.rawText = (lines.last ?? "") + (text.last?.isWhitespace == true ? "\u{A0}" : "")
-                shift.width = AbsposGridStaticPosition.paddingEdge(style, \.left) + CGFloat(end.extents().line)
-                return shift
+            if !AbsposAfterText.declares(AbsposAfterText.down, child.properties) {
+                shift.height = AbsposGridStaticPosition.paddingEdge(style, \.top) + CGFloat(count - 1) * line
             }
-            shift.height = AbsposGridStaticPosition.paddingEdge(style, \.top) + CGFloat(count - 1) * line
+            if !AbsposAfterText.declares(AbsposAfterText.across, child.properties) {
+                // A space that ends the line is no part of it (css-text-3 §4.1.2).
+                let keepsSpace = config.preservesSpaces || AbsposAfterText.lineGoesOn(after: child, in: component)
+                var end = label
+                end.rawText = (lines.last ?? "") + (text.last?.isWhitespace == true && keepsSpace ? "\u{A0}" : "")
+                shift.width = AbsposGridStaticPosition.paddingEdge(style, \.left) + CGFloat(end.extents().line)
+            }
             return shift
         }
         shift.height = AbsposGridStaticPosition.paddingEdge(style, \.top) + CGFloat(count) * line

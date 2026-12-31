@@ -1,0 +1,12 @@
+{
+ "prev": "tools/titan/results/corpus-v6-27.json",
+ "snapshot": "corpus-v6.28",
+ "run": "wave62-final",
+ "base": "wave61-final",
+ "exp": "tools/titan/results/wave62-plan/expectations.json",
+ "gate": "tools/titan/results/wave62-gate",
+ "date": "2026-12-31",
+ "devSha": "412203b97+wave62 (code of 24cd2768d)",
+ "against": "wave61-final (no opening run: the files that draw and differ between cabbce787, the code that run measured, and dev 412203b97, where this wave starts, are used by no scored document; wave62-gate/_note.md)",
+ "reproduceAdjudicate": "node tools/titan/adjudicate.mjs tools/titan/results/wave62-gate/score-final.json --exp tools/titan/results/wave62-plan/expectations.json"
+}

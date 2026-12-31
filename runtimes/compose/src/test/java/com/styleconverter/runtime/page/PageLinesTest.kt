@@ -122,8 +122,8 @@ class PageLinesTest {
     @Test fun whatKeepsItsBoxes() {
         fun runs(tag: String, child: IRComponent) = AnonymousLine.applied(box(tag).copy(children = listOf(child))).runs
         assertNotNull(runs("div", box("em", "f")))
-        // A link needs a colour of its own: the browser's is not the paragraph's.
-        assertNull(runs("div", box("a", "f")))
+        // An `a` without a colour is no link (InheritedInk): it has the paragraph's.
+        assertNotNull(runs("div", box("a", "f")))
         assertNull(runs("div", box("span", "green", p("BackgroundColor", """{"srgb":{"r":0,"g":1,"b":0}}"""))))
     }
 

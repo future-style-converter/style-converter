@@ -14,11 +14,13 @@ package com.styleconverter.runtime.core.renderer
 
 internal object InheritedInk {
 
-    // Elements whose ink the UA stylesheet declares itself (HTML §15.3 links,
-    // `mark` and form controls), so nothing is inherited there. The runtimes
-    // do not paint a link colour yet; these keep the default ink until they do.
+    // Elements whose ink the UA stylesheet declares itself (HTML §15.3 `mark`
+    // and form controls), so nothing is inherited there. An `a` is not one of
+    // them: the browser colours `:link` only, which the document then says as
+    // the element's own colour. An `a` without a colour has no `href` and
+    // takes its parent's ink like any other phrase.
     private val UA_COLOURED_TAGS =
-        setOf("a", "mark", "button", "input", "select", "option", "optgroup", "textarea")
+        setOf("mark", "button", "input", "select", "option", "optgroup", "textarea")
 
     /**
      * Must this leaf ignore the merged list's colour?

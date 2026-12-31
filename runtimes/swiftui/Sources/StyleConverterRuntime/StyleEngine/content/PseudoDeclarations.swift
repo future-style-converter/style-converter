@@ -65,6 +65,9 @@ enum PseudoDeclarations {
             return PseudoValues.px(word, em).map { [IRProperty(type: camel, data: .object(["px": .double($0)]))] }
         case "line-height":
             if let factor = Double(word) { return [IRProperty(type: camel, data: .object(["multiplier": .double(factor)]))] }
+            if word == "normal" || word.hasSuffix("%") {
+                return ComputedLine.read(word, LengthText.Bases(em: em)).map { [IRProperty(type: camel, data: $0)] }
+            }
             guard let px = PseudoValues.px(word, em) else { return nil }
             return [IRProperty(type: camel, data: .object(["original": .object(["type": .string("length"), "px": .double(px)])]))]
         case "color", "background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color":
@@ -106,6 +109,8 @@ enum PseudoDeclarations {
             return PseudoValues.shadow(raw, em).map { [IRProperty(type: camel, data: $0)] }
         case "transform":
             return PseudoValues.transform(word, em).map { [IRProperty(type: camel, data: $0)] }
+        case "clip-path":
+            return PseudoClip.shape(raw, em).map { [IRProperty(type: camel, data: $0)] }
         case "overflow":
             return ["OverflowX", "OverflowY"].map { IRProperty(type: $0, data: .string(PseudoValues.keyword(word))) }
         case "place-items", "place-content", "place-self":

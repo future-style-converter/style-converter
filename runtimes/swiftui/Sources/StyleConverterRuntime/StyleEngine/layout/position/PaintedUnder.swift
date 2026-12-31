@@ -54,11 +54,23 @@ enum PaintedUnder {
     }
 }
 
-/// `view` between a box and what the later modifiers paint behind it.
+/// A layer between a box and what the later modifiers paint behind it.
 struct UnderLayer: ViewModifier {
-    let view: AnyView?
+    let layer: Under?
+
+    /// `reads`: a box in it stands at a static place (StaticPlace).
+    struct Under {
+        let content: StaticPlaceLayer
+        let reads: Bool
+    }
 
     @ViewBuilder func body(content: Content) -> some View {
-        if let view { content.background(alignment: .topLeading) { view } } else { content }
+        if let layer, layer.reads {
+            content.backgroundPreferenceValue(StaticPlaceKey.self, alignment: .topLeading) { layer.content.view($0) }
+        } else if let layer {
+            content.background(alignment: .topLeading) { layer.content.content }
+        } else {
+            content
+        }
     }
 }

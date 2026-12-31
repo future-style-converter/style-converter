@@ -86,8 +86,10 @@ final class PageLineMembersTests: XCTestCase {
             AnonymousLine.applied(box(tag, nil, [], [child])).meta?.runs
         }
         XCTAssertNotNil(runs("div", box("em", "f")))
-        // A link needs a colour of its own: the browser's is not the paragraph's (InheritedInk).
-        XCTAssertNil(runs("div", box("a", "f")))
+        // Marked words need a colour of their own: the browser's is not the paragraph's (InheritedInk). Wave 62: an `a`
+        // without one is no link and takes the paragraph's.
+        XCTAssertNil(runs("div", box("mark", "f")))
+        XCTAssertNotNil(runs("div", box("a", "f")))
         XCTAssertNotNil(runs("div", box("a", "f", [("Color", .object(["srgb": .object(["r": .int(0), "g": .int(0), "b": .int(1)])]))])))
         XCTAssertNil(runs("span", box("span", "f")), "MemberChain unwraps it")
         let ground = IRValue.object(["srgb": .object(["r": .int(0), "g": .int(1), "b": .int(0)])])

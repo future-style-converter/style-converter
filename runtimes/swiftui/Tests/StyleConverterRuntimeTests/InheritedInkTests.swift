@@ -31,20 +31,22 @@ final class InheritedInkTests: XCTestCase {
     }
 
     @MainActor
-    func testALinkKeepsTheDefaultInk() throws {
-        // selectors/has-visited: links do not take the colour of their box.
-        XCTAssertGreaterThan(try VerticalDocRaster.box(leaf(blue, tag: "a"), VerticalDocRaster.isBlack).width, 20)
+    func testAnchorsInheritToo() throws {
+        // Wave 62: the document writes the colour of a link (HTML §15.3.4). An `a` without one has no `href`.
+        XCTAssertGreaterThan(try VerticalDocRaster.box(leaf(blue, tag: "a"), VerticalDocRaster.isBlue).width, 20)
+        XCTAssertEqual(try VerticalDocRaster.box(leaf(blue, tag: "a"), VerticalDocRaster.isBlack), .zero)
     }
 
     func testTheRule() {
         XCTAssertFalse(InheritedInk.withheld(inheritedOnly: true, wptCapture: true, sourceTag: "td"))
         XCTAssertFalse(InheritedInk.withheld(inheritedOnly: true, wptCapture: true, sourceTag: nil))
+        XCTAssertFalse(InheritedInk.withheld(inheritedOnly: true, wptCapture: true, sourceTag: "a"))
         // The fixture stage keeps its contrast colour.
         XCTAssertTrue(InheritedInk.withheld(inheritedOnly: true, wptCapture: false, sourceTag: "td"))
         // An own or absent colour is never withheld.
         XCTAssertFalse(InheritedInk.withheld(inheritedOnly: false, wptCapture: true, sourceTag: "a"))
         XCTAssertFalse(InheritedInk.withheld(inheritedOnly: false, wptCapture: false, sourceTag: nil))
-        for tag in ["a", "A", "mark", "button", "input", "select", "option", "textarea"] {
+        for tag in ["mark", "MARK", "button", "input", "select", "option", "textarea"] {
             XCTAssertTrue(InheritedInk.withheld(inheritedOnly: true, wptCapture: true, sourceTag: tag), tag)
         }
     }

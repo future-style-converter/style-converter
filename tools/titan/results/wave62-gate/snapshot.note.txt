@@ -1,0 +1,13 @@
+Wave 62 (2026-12-31). Run of record wave62-final, code tree 24cd2768d, compared cell by cell with wave61-final. No opening device run was made (wave62-gate/_note.md). The wave places and sizes a box with position: absolute from its nearest positioned ancestor on the iPhone and on Android, also when plain wrappers stand between. The converter and the web renderer do not change. No scoring rule, threshold or reference picture was changed. 30 of 30 sections complete on the first attempt, css-cascade 43/43/43 and every other section 48/48/48. Red squares on passing pictures (tools/titan/red-square-census.mjs): 1, as in wave61-final (web 1, iOS 0, Android 0).
+
+RESULT. 0 cells lost, 0 newly measured, 0 no longer measured. One cell went from f to P and is NOT counted as a gain: the ring-fenced filter-effects/backdrop-filter-basic-blur on Android, 0.9076 to 0.9958. 84 scored cells still fail (web 26, iOS 24, Android 34).
+
+RING-FENCED TEST. No code names it. Its three boxes are absolute with negative side margins and stood 100 px too far right on Android. The general repair of such margins puts them where Chrome has them. PLAN.md names the change since the complete drawing of 30 December 2026 showed it, before this run; the plan tool takes no ring-fenced page as a carrier, so expectations.json does not hold it as a prediction.
+
+WHY NOTHING ELSE MOVED. 33 of the 1435 documents hold a box that the new pass hands to another ancestor, and none of them changed. The wave is measured by samples that are not scored (wave62-unseen: of 120, right beside Chrome before and after the planned work: web 120 and 120, iPhone 42 and 109, Android 18 and 101).
+
+PREDICTIONS. The plan forecasts no gain and holds every cell but the ring-fenced ones to must-not-move; both phones had drawn all 1435 documents before the run. Nothing else moved.
+
+FIXTURE NET. Exit 0 on all ten fixtures at the first pass, no regression against the committed baselines, none refreshed, no ledger line touched; 4 known divergences are left, all backdrop filters of composition-test.json.
+
+TARGET PICKER. The ranking was made and committed; no lane was taken from it, so nothing is concluded from it.

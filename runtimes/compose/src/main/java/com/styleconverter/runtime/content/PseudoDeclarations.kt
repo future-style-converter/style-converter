@@ -92,9 +92,10 @@ internal object PseudoDeclarations {
                 (length(value) ?: WIDTHS[value]?.let(::px))?.let { listOf(IRProperty(camel(name), it)) }
             "border-top-style", "border-right-style", "border-bottom-style", "border-left-style" ->
                 if (value in STYLES) listOf(IRProperty(camel(name), JsonPrimitive(value.uppercase()))) else null
-            "border-color" -> color(raw)?.let { c -> SIDES.map { IRProperty("Border${it}Color", c) } }
+            // One to four of them, as with the widths (css-backgrounds-3 §3.1): an arrow is `#222 transparent transparent`.
+            "border-color" -> four(parts(raw).map { color(it) ?: return null })?.let { c -> SIDES.mapIndexed { i, s -> IRProperty("Border${s}Color", c[i]) } }
             "border-width" -> sides(value)?.let { four -> SIDES.mapIndexed { i, s -> IRProperty("Border${s}Width", four[i]) } }
-            "border-style" -> if (value in STYLES) SIDES.map { IRProperty("Border${it}Style", JsonPrimitive(value.uppercase())) } else null
+            "border-style" -> four(parts(value).map { w -> w.takeIf { it in STYLES } ?: return null })?.let { w -> SIDES.mapIndexed { i, s -> IRProperty("Border${s}Style", JsonPrimitive(w[i].uppercase())) } }
             "vertical-align" -> length(value)?.let { listOf(IRProperty("VerticalAlign", sized(it))) }
                 ?: word(value)?.let { listOf(IRProperty("VerticalAlign", JsonObject(mapOf("type" to JsonPrimitive("keyword"), "value" to it)))) }
             "letter-spacing" -> if (value == "normal") emptyList() else length(value)?.let { listOf(IRProperty("LetterSpacing", it)) }
@@ -102,7 +103,9 @@ internal object PseudoDeclarations {
             "font-weight" -> (value.toIntOrNull() ?: mapOf("normal" to 400, "bold" to 700, "bolder" to 700, "lighter" to 300)[value])
                 ?.let { listOf(IRProperty("FontWeight", JsonPrimitive(it))) }
             "line-height" -> value.toDoubleOrNull()?.let { listOf(IRProperty("LineHeight", JsonObject(mapOf("multiplier" to JsonPrimitive(it))))) }
-                ?: PseudoBoxStyle.typed(name, raw, all)
+                ?: if (value == "normal") listOf(IRProperty("LineHeight", JsonObject(mapOf("multiplier" to JsonPrimitive(1.2), "original" to JsonPrimitive("normal")))))
+                else PseudoBoxStyle.typed(name, raw, all)
+            "clip-path", "-webkit-clip-path" -> if (value == "none") emptyList() else PseudoClip.shape(raw)?.let { listOf(IRProperty("ClipPath", it)) }
             "opacity" -> value.toDoubleOrNull()?.let { listOf(IRProperty("Opacity", JsonObject(mapOf("alpha" to JsonPrimitive(it))))) }
             "text-decoration", "text-decoration-line" -> if (value == "none") emptyList()
                 else if (value == "underline" || value == "line-through" || value == "overline")
@@ -203,11 +206,13 @@ internal object PseudoDeclarations {
 
     /** One to four lengths as top, right, bottom, left (CSS 2.1 §8.3). */
     private fun sides(value: String): List<JsonElement>? {
-        val parts = value.split(Regex("\\s+"))
+        return four(value.split(Regex("\\s+")))?.map { if (it == "auto") JsonPrimitive("auto") else edge(length(it) ?: return null) }
+    }
+
+    private fun <T> four(parts: List<T>): List<T>? {
         if (parts.size !in 1..4) return null
-        val four = listOf(parts[0], parts.getOrElse(1) { parts[0] }, parts.getOrElse(2) { parts[0] },
-            parts.getOrElse(3) { parts.getOrElse(1) { parts[0] } })
-        return four.map { if (it == "auto") JsonPrimitive("auto") else edge(length(it) ?: return null) }
+        val right = parts.getOrElse(1) { parts[0] }
+        return listOf(parts[0], right, parts.getOrElse(2) { parts[0] }, parts.getOrElse(3) { right })
     }
 
     /** `1px solid #888` in any order, as the longhands of one side (css-backgrounds-3 §3.4). */

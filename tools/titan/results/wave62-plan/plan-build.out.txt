@@ -1,0 +1,19 @@
+generatedWith: argv [] · 12 input files (sha256 each in expectations.json generatedWith.inputs); decisions: reverted 0 · restate 0 · contingency 0
+watchlist.txt: 3 watch lines
+expectations.json: union capture carriers {'web': 0, 'ios': 0, 'android': 0} · wire carriers 0
+scored cells 4244 = carrier cells 0 + named must-not-move 0 + complement 4241 + ring-fenced 3
+stage-1 probe (0): 
+probe sections (0):  · not probed: CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-flexbox,css-gaps,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-pseudo,css-sizing,css-tables,css-text,css-text-decor,css-transforms,css-ui,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors
+geometry keys first read at the closing gate (section not probed): 0 []
+gating predictions (floor 0.95): 0
+revert units (commits): 2 (+ contingency 0)
+predicted f->P flips by tier (DEGENERATE ones included — the scorer counts them): {"web": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 0, "LOW": 0}, "ios": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 0, "LOW": 0}, "android": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 0, "LOW": 0}}
+  L1-ios: carriers [0, 0, 0] wire 0 predictions 0 mustNotMove 0 units ['boxes:ancestor-lift'] probeSections 0
+  L2-android: carriers [0, 0, 0] wire 0 predictions 0 mustNotMove 0 units ['boxes:ancestor-lift'] probeSections 0
+undirected prediction rows (exempt from revert rule 2): 0: 
+down-preregistered rows: []
+f→f rows with floorNA: 0
+geometry keys: 0 = gating 0 + report 0 + control 0 + withdrawn 0; dropped (C4 / C6) 0; probes 0
+geometry gate: NOT APPLICABLE — 0 geometry keys in this plan (the read-outs record this and do not judge R6)
+A/B arms: 
+must-not-move exclusions (another lane's carrier on that platform, or the ring-fence): 0
