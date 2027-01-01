@@ -29,7 +29,8 @@ final class StylePageStickyAroundTests: StickyScreenCase {
 
     /// Of the content box: 25% of 180, from its edge at 10.
     func testAShareIsOfTheScrollersContentBox() throws {
-        let pads = "," + ["Top", "Right", "Bottom", "Left"].map { Page.pad($0, 10) }.joined(separator: ",") + "," + Page.word("BoxSizing", "BORDER_BOX")
+        let sides: [String] = ["Top", "Right", "Bottom", "Left"].map { Page.pad($0, 10) }
+        let pads: String = "," + (sides + [Page.word("BoxSizing", "BORDER_BOX")]).joined(separator: ",")
         let share = #"{"type":"Position","data":"STICKY"},{"type":"Top","data":25}"#
         try expectSeen([0: "red 10-350 155-195, blue 10-350 150-250", 60: "red 10-350 95-135, blue 10-350 90-190"],
                        [above, scroller("HIDDEN", pads, Page.box("h", 40, "red", share), Page.box("i", 100, "blue")), end])

@@ -73,8 +73,17 @@ class StickyScreenCase: XCTestCase {
                     let words = part.components(separatedBy: " ")
                     return (words[0], words[1...].flatMap { $0.components(separatedBy: "-").map { CGFloat(Double($0)!) } })
                 })
-                let isRight = Set(seen.keys) == Set(wanted.keys) && seen.allSatisfy { name, at in zip(at, wanted[name]!).allSatisfy { abs($0 - $1) <= 1 } }
-                let text = seen.keys.sorted().map { "\($0) \(Int(seen[$0]![0]))-\(Int(seen[$0]![1])) \(Int(seen[$0]![2]))-\(Int(seen[$0]![3]))" }.joined(separator: ", ")
+                // Small steps with plain types: an older Swift compiler gives up on long closures.
+                var isRight = Set(seen.keys) == Set(wanted.keys)
+                var texts: [String] = []
+                for name in seen.keys.sorted() {
+                    let at: [CGFloat] = seen[name]!
+                    let goal: [CGFloat] = wanted[name] ?? at
+                    for (one, other) in zip(at, goal) where abs(one - other) > 1 { isRight = false }
+                    let whole: [Int] = at.map { Int($0) }
+                    texts.append("\(name) \(whole[0])-\(whole[1]) \(whole[2])-\(whole[3])")
+                }
+                let text = texts.joined(separator: ", ")
                 XCTAssert(isRight, "\(way) at \(Int(scroll)): \(text) and not \(want[scroll]!)", line: line)
             }
         }

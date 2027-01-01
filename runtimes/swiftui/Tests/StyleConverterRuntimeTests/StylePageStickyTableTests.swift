@@ -32,9 +32,24 @@ final class StylePageStickyTableTests: StickyScreenCase {
         body(count, text: text) { self.cell("c\($0)", 60, colour) }
     }
 
+    /// The same solid border on all four sides, with padding when asked. Small steps: an older Swift compiler gives up on
+    /// the same text in one expression.
+    private static func sides(_ width: Int, _ rgb: String, pad: Int? = nil) -> String {
+        var parts: [String] = []
+        for side in ["Top", "Right", "Bottom", "Left"] {
+            parts.append(Page.border(side, width))
+            parts.append(Page.word("Border\(side)Style", "SOLID"))
+            parts.append(#"{"type":"Border\#(side)Color","data":{"srgb":\#(rgb)}}"#)
+            if let pad { parts.append(Page.pad(side, pad)) }
+        }
+        return parts.joined(separator: ",")
+    }
+
     private func table(_ rows: [String], _ more: String = "") -> String {
         let spacing = more.contains("BorderSpacing") || more.contains("COLLAPSE") ? "" : #",{"type":"BorderSpacing","data":{"type":"single","px":0}}"#
-        return Page.box("t", nil, "none", Page.px("Width", 300) + "," + Page.word("TableLayout", "FIXED") + spacing + (more.isEmpty ? "" : "," + more), tag: "table", inside: rows)
+        var look: String = [Page.px("Width", 300), Page.word("TableLayout", "FIXED")].joined(separator: ",") + spacing
+        if !more.isEmpty { look += "," + more }
+        return Page.box("t", nil, "none", look, tag: "table", inside: rows)
     }
 
     /// With and without a text.
@@ -140,7 +155,7 @@ final class StylePageStickyTableTests: StickyScreenCase {
     }
 
     func testTheSpacingIsRoom() throws {
-        let line = ["Top", "Right", "Bottom", "Left"].map { Page.border($0, 3) + "," + Page.word("Border\($0)Style", "SOLID") + #",{"type":"Border\#($0)Color","data":{"srgb":{"r":0.8,"g":0.8,"b":0.8}}},"# + Page.pad($0, 5) }.joined(separator: ",")
+        let line = Self.sides(3, #"{"r":0.8,"g":0.8,"b":0.8}"#, pad: 5)
         let look = #"{"type":"BorderSpacing","data":{"type":"single","px":20}},"# + Page.word("BoxSizing", "BORDER_BOX") + "," + line
         try both([0: "red 28-140 128-168, blue 160-272 128-168", 300: "red 28-140 0-40", 560: "red 28-140 0-28"]) { text in
             let head = row("r", "none", "", cell("h", 40, "red", Self.top, tag: "th", width: 112), cell("i", 40, "blue", tag: "th", width: 112))
@@ -168,9 +183,7 @@ final class StylePageStickyTableTests: StickyScreenCase {
 
     /// CSS 2.1 §17.6.2: the lines are the table's, and stay.
     func testCollapsedLinesStay() throws {
-        func line(_ rgb: String) -> String {
-            ["Top", "Right", "Bottom", "Left"].map { Page.border($0, 10) + "," + Page.word("Border\($0)Style", "SOLID") + #",{"type":"Border\#($0)Color","data":{"srgb":\#(rgb)}}"# }.joined(separator: ",")
-        }
+        func line(_ rgb: String) -> String { Self.sides(10, rgb) }
         let blue = line(#"{"r":0,"g":0,"b":1}"#), green = line(#"{"r":0,"g":0.63,"b":0}"#)
         func high(_ id: String, _ height: Int) -> [String] { [Page.box(id, height, "none")] }
         let head = row("r", "none", "", cell("h", nil, "red", Self.top + "," + blue, tag: "th", inside: high("h1", 40)), cell("i", nil, "none", blue, tag: "th"))
@@ -202,15 +215,21 @@ final class StylePageStickyTableTests: StickyScreenCase {
     /// which it is laid out here, it is two dark pixels and no grey. (A picture of one pixel for each point has to mix it.)
     func testAThinLineIsCrispOnItsScreen() throws {
         let line = Self.lines(#"{"r":0,"g":0,"b":0}"#, [1, 1, 1, 1])
-        let bare = { (id: String, more: String, tag: String) in
-            Page.box(id, 40, "none", line + "," + Page.pad("Left", 0) + "," + Page.pad("Right", 0) + (more.isEmpty ? "" : "," + more), tag: tag)
+        func bare(_ id: String, _ more: String, _ tag: String) -> String {
+            var parts: [String] = [line, Page.pad("Left", 0), Page.pad("Right", 0)]
+            if !more.isEmpty { parts.append(more) }
+            return Page.box(id, 40, "none", parts.joined(separator: ","), tag: tag)
         }
         let boxes = [table([row("r", "none", "", bare("h", Self.top, "th"), bare("i", "", "th"))], Page.word("BorderCollapse", "COLLAPSE")), end]
         let page = StylePageScreen(StylePage(try Page.document(boxes)), size: CGSize(width: 360, height: 600))
         let picture = try PageDrawing(XCTUnwrap(page.picture(scale: 2).cgImage))
-        let at = { (x: Int) in CGRect(x: x, y: 40, width: 1, height: 1) }
-        let dark = (0..<720).filter { picture.pixels(nil, in: at($0)) == 1 }
-        let mixed = (0..<720).filter { picture.pixels(nil, in: at($0)) == 0 && picture.pixels((255, 255, 255), in: at($0)) == 0 }
+        var dark: [Int] = [], mixed: [Int] = []
+        for x in 0..<720 {
+            let at = CGRect(x: x, y: 40, width: 1, height: 1)
+            let (darkCount, whiteCount) = (picture.pixels(nil, in: at), picture.pixels((255, 255, 255), in: at))
+            if darkCount == 1 { dark.append(x) }
+            if darkCount == 0, whiteCount == 0 { mixed.append(x) }
+        }
         XCTAssertEqual(dark, [0, 1, 299, 300, 598, 599])
         XCTAssertEqual(mixed, [])
     }

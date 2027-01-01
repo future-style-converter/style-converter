@@ -36,3 +36,9 @@ iPhone (u033), a pale line round white borders (u041, 63.8).
 
 `open-samples.json` (h01 to h08): short pages for the faults in 63.1 to 63.4 of the queue, written by the one who built the wave. Drawn with
 the last code and with dev before the wave: the same pictures, all wrong somewhere but h04.
+
+## Web
+
+Web was not read by eye. Its pictures compared with Chrome's pixel by pixel, all scroll positions of the 180 samples: 175 equal before
+the wave (not s115, u005, u015, u034, u047), 177 after the planned work (not s115, u005, u047), 180 with the last code. The five were
+right-to-left pages with fixed places and pages with a font size on the body.
