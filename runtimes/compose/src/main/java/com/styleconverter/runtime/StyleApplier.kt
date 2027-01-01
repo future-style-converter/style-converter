@@ -317,6 +317,9 @@ object StyleApplier {
         // outline currentColor ink split; default false keeps every non-WPT
         // call site byte-identical.
         wptCaptureMode: Boolean = false,
+        // Wave 63 — FilterConfig.reach: a fact of the component too.
+        reach: com.styleconverter.runtime.effects.filter.PlacedReach? = null,
+        placed: ((androidx.compose.ui.unit.Dp) -> Modifier)? = null, // see applyConfig
         // Wave-50 (lane B9) — the COMPONENT-AWARE line-clamp cap, resolved by
         // ComponentRenderer (same static-chain-can't-see-the-component
         // rationale as collapsedMargin and wptCaptureMode). css-overflow-4
@@ -336,12 +339,16 @@ object StyleApplier {
         // Wave 58 (L32 U2) — the parent's `perspective` and this element's own.
         perspective: com.styleconverter.runtime.transforms.ParentPerspective.Link =
             com.styleconverter.runtime.transforms.ParentPerspective.Link.NONE,
+        // Wave 63 — see applyConfig.
+        frame: Pair<Modifier, Modifier>? = null,
     ): Modifier {
         // Convert to type/data pairs for extractors
         val pairs = properties.map { it.type to it.data }
 
         // Extract all configurations
-        val extracted = extractConfig(pairs, wptCaptureMode)
+        val extracted = extractConfig(pairs, wptCaptureMode).let { c ->
+            if (reach != null) c.copy(effects = c.effects.copy(filters = c.effects.filters.copy(reach = reach))) else c
+        }
         // The renderer's census answer replaces the extractor's uniform one
         // when it has one; every other call site keeps the extractor's
         // config object byte-identically (no copy, no allocation).
@@ -368,6 +375,8 @@ object StyleApplier {
                 .LineHeightNormal.isDeclaredNormal(properties),
             backfaceAncestry = backfaceAncestry,
             perspective = perspective,
+            frame = frame,
+            placed = placed,
             // Only a document in the two-pass backdrop render asks (BackdropRoot).
             isBackdropRoot = com.styleconverter.runtime.effects.backdrop.BackdropPassCoordinator.current.enabled &&
                 com.styleconverter.runtime.effects.backdrop.BackdropRoot.establishes(pairs, config.effects),
@@ -504,6 +513,10 @@ object StyleApplier {
             com.styleconverter.runtime.transforms.ParentPerspective.Link.NONE,
         // Wave 59 (L4) — see EffectsFacade.apply.
         isBackdropRoot: Boolean = false,
+        // Wave 63 — what tells a sticky box inside where it is without the transform: round it, and in it (StickyPage.frame).
+        frame: Pair<Modifier, Modifier>? = null,
+        // Wave 63 — on the border box of an out-of-flow box in one with a filter, given how far its shadows reach (PlacedReach.on).
+        placed: ((androidx.compose.ui.unit.Dp) -> Modifier)? = null,
     ): Modifier {
         var result = modifier
 
@@ -639,9 +652,11 @@ object StyleApplier {
         //    Wave 58 (L32 U2): a 3D transform under the parent's `perspective`
         //    is projected through it (css-transforms-2 §8); null otherwise.
         //    Wave 59 (L4): and a box of a shared 3D space takes its place in it.
+        if (frame != null) result = result.then(frame.first)
         result = perspective.apply(result, transforms, pivotShift) {
             TransformApplier.applyTransforms(it, transforms, pivotShift)
         }
+        if (frame != null) result = result.then(frame.second)
 
         // 2.2 CSS Motion Path (css-motion-1). Only the static ray() case is
         //     wired: it behaves like a whole-element transform (translate
@@ -666,7 +681,8 @@ object StyleApplier {
 
         // Wave 59 (L4): a backdrop root keeps a picture of itself inside all its own
         // effects. Its opacity group is made by step 6, the others by step 3.
-        val fades = (paint.colors.opacity ?: 1f) < 1f
+        // Of a box with a drop-shadow() step 3 fades the whole picture (ShadowOfWhole).
+        val fades = (paint.colors.opacity ?: 1f) < 1f && !com.styleconverter.runtime.effects.filter.ShadowOfWhole.holds(config.effects.filters)
         val keepPicture: (Modifier) -> Modifier = {
             if (!isBackdropRoot || !fades) it
             else com.styleconverter.runtime.effects.backdrop.BackdropRoot.mark(
@@ -753,10 +769,7 @@ object StyleApplier {
             // ignore the value, and the resolve is a cheap value read.
             positionOffset = if (config.effects.filters.hasBackdropFilters ||
                 config.effects.filters.hasFilters ||
-                config.effects.shadows.hasShadow ||
-                // FOURTH consumer: the mix-blend-mode saveLayer has the same
-                // offset-box requirement as the color-matrix group above.
-                config.effects.blendMode.hasBlendMode)
+                config.effects.shadows.hasShadow)
                 com.styleconverter.runtime.layout.position.PositionApplier
                     .resolvedOffset(config.layout.position)
             else androidx.compose.ui.unit.DpOffset.Zero,
@@ -794,9 +807,14 @@ object StyleApplier {
         result = LayoutFacade.applyToModifier(result, config.layout, collapsedMargin, spacingCtx)
         // Wave 58 (L32 U2): inside margin and offset, this node is the border box.
         result = perspective.markOwnBox(result)
+        if (placed != null) result = result.then(placed(com.styleconverter.runtime.effects.filter.PlacedReach.ink(config.effects.shadows.shadows)))
         // Wave 60: a gradient mask lies on the border box, inside the margins (MaskLayers).
         com.styleconverter.runtime.effects.mask.MaskLayers.of(config.maskProperties)?.let {
             result = com.styleconverter.runtime.effects.mask.MaskLayers.applied(result, it) }
+
+        // 4.5. `opacity` fades the box as a whole (css-color-4 §3.3), so its outline and its border too. Wave 63: it was
+        //      inside of both, an outline stayed black, and a round box had to cut its children to keep its ground inside.
+        if (fades) result = keepPicture(com.styleconverter.runtime.color.OpacityApplier.applyOpacity(result, paint.colors.opacity ?: 1f))
 
         // 5./6. Borders then colors — with a wave-42 mode split for
         //    border-radius. css-backgrounds-3 §4.3 rounds the element's OWN
@@ -823,10 +841,6 @@ object StyleApplier {
                 // insets) would lose their rounding without the clip.
                 hasBackgroundLayers = paint.colors.backgroundImages.isNotEmpty(),
                 hasClipInsets = paint.colors.backgroundClipInsets != null,
-                // opacity < 1: the fill must stay INSIDE ColorApplier's
-                // alpha layer (its step 1 wraps its step 2); self-paint
-                // would hoist it outside and un-attenuate it.
-                hasPartialOpacity = (paint.colors.opacity ?: 1f) < 1f,
             )
         ) {
             // Rounded fill + band, no clip — children paint unclipped.
@@ -839,8 +853,8 @@ object StyleApplier {
             result = com.styleconverter.runtime.borders.outline.OutlineApplier
                 .applyOutline(result, paint.borders.outline, paint.borders.radius)
             // Colors with the solid fill suppressed (applySelfPaint is its
-            // single owner in this mode); opacity/layers logic unchanged.
-            result = ColorApplier.applyColors(result, paint.colors.copy(backgroundColor = null))
+            // single owner in this mode); layers logic unchanged.
+            result = ColorApplier.applyColors(result, paint.colors.copy(opacity = null, backgroundColor = null))
         } else {
             // Legacy route (no radius, or a combination self-paint cannot
             // express yet): radius clip sits between the outer sizing frame
@@ -854,8 +868,8 @@ object StyleApplier {
             // edge, never reaching the band, while step 7's clip sits at the
             // border box): there the band stays over the clipped content.
             result = BordersFacade.apply(result, paint.borders, sidesBehindContent = !config.overflow.shouldClip)
-            result = ColorApplier.applyColors(result, paint.colors, paint.borders.radius,
-                cutImages = config.overflow.shouldClip, insideOpacity = keepPicture)
+            result = ColorApplier.applyColors(result, paint.colors.copy(opacity = null), paint.borders.radius,
+                cutImages = config.overflow.shouldClip)
             if (!config.overflow.shouldClip) result = BordersFacade.applySidesBehindContent(result, paint.borders)
         }
 

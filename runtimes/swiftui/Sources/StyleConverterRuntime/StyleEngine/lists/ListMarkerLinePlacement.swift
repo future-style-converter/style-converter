@@ -64,16 +64,26 @@ enum ListMarkerLinePlacement {
 
     /// Rule 2: does `item`'s `inside` marker stand on a line above its content?
     static func ownsFirstLine(position: ListMarkerPosition?, item: IRComponent) -> Bool {
+        guard let first = firstBox(position, item), let display = keyword(first, "Display") else { return false }
+        return blockLevel.contains(display)
+    }
+
+    /// Wave 63, for an item that sticks: also above a `<p>` that says no `display`. Its marker stands beside the ground of
+    /// the item else.
+    static func startsWithBlock(position: ListMarkerPosition?, item: IRComponent) -> Bool {
+        firstBox(position, item).map(InsideMarkerFirstLine.isBlock) ?? false
+    }
+
+    private static func firstBox(_ position: ListMarkerPosition?, _ item: IRComponent) -> IRComponent? {
         // An `outside` marker is not part of the item's lines at all.
-        guard position == .inside else { return false }
+        guard position == .inside else { return nil }
         // Generated content may put an inline box right after the marker.
         switch item.pseudos {
         case .none, .some(.null): break
         case .some(.object(let bag)) where bag.isEmpty: break
-        default: return false
+        default: return nil
         }
-        guard let first = firstContent(item), let display = keyword(first, "Display") else { return false }
-        return blockLevel.contains(display)
+        return firstContent(item)
     }
 
     /// The in-flow child box the item's content starts with; nil when it starts
@@ -129,6 +139,8 @@ struct HandedListMarker: Equatable {
     let painted: String
     /// The resolved style, for the painted disc / circle / square.
     let type: ListMarkerType
+    /// Colour and weight of the item (css-lists-3 §3.2).
+    var ink = MarkerInk()
 }
 
 /// The marker the enclosing list handed down, or nil (every other box).

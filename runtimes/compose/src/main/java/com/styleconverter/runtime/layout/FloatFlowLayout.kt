@@ -118,12 +118,13 @@ internal fun FloatFlowLayout(
     hostID: String, children: List<FloatFlowChild>, slots: List<FloatBandSlot>, own: FloatBandSlot?, fills: Boolean,
     child: @Composable (Int) -> Unit,
 ) {
-    val policy = remember(hostID, children, slots, own, fills) { FloatFlowPolicy(hostID, children, slots, own, fills) }
+    val belowPositioned = com.styleconverter.runtime.layout.position.StickyPage.Local.current != null
+    val policy = remember(hostID, children, slots, own, fills, belowPositioned) { FloatFlowPolicy(hostID, children, slots, own, fills, belowPositioned) }
     Layout(measurePolicy = policy, content = { children.indices.forEach { child(it) } })
 }
 
 private class FloatFlowPolicy(
-    val hostID: String, val children: List<FloatFlowChild>, val slots: List<FloatBandSlot>, val own: FloatBandSlot?, val fills: Boolean,
+    val hostID: String, val children: List<FloatFlowChild>, val slots: List<FloatBandSlot>, val own: FloatBandSlot?, val fills: Boolean, val belowPositioned: Boolean,
 ) : MeasurePolicy {
 
     private fun widest(m: IntrinsicMeasurable, width: Int): Double? =
@@ -159,13 +160,15 @@ private class FloatFlowPolicy(
         }
         // Only the floats around the block: a marker stands in front of those in it.
         own?.firstLeft = (own?.read()?.lineRoom(0.0, 1.0)?.left ?: 0.0).toFloat()
+        // Wave 63: on a page with sticky boxes all of that is below a positioned box (0.5, StickyPaint).
+        val unit = if (belowPositioned) 0.125f else 1f
         val shaped = children.any { it.kind is FloatItem.Kind.Float && it.component.properties.any { p -> p.type == "ShapeOutside" } }
         return layout(width, handed(result).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)) {
             result.placed.forEachIndexed { i, placed ->
                 val item = plan.items[i]
                 // Appendix E: a float is painted above the backgrounds of the blocks behind it, and below their
                 // letters, which matters for the markers of a list: they stand over the float.
-                placeables[i]?.placeRelative((placed.x - item.margins.left).roundToInt(), placed.y.roundToInt(), if (item.isFloat) 1f else if (children[i].marks || shaped && children[i].wordsOnly) 2f else 0f)
+                placeables[i]?.placeRelative((placed.x - item.margins.left).roundToInt(), placed.y.roundToInt(), when { item.isFloat -> 1f; children[i].marks || shaped && children[i].wordsOnly -> 2f; else -> 0f } * unit)
             }
         }
     }

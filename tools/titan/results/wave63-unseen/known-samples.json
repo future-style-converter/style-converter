@@ -1,0 +1,616 @@
+[
+ {
+  "id": "k001",
+  "title": "Header stuck at top",
+  "category": "header",
+  "css": "body{margin:0;font:14px/20px Arial}.hd{position:sticky;top:0;height:50px;background:#2563eb;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"hd\">Header</div><p>Intro text.</p><div class=\"f\" style=\"height:1200px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 0 and 300 the blue header is at the very top of the window."
+ },
+ {
+  "id": "k002",
+  "title": "Toolbar below intro block",
+  "category": "header",
+  "css": "body{margin:0;font:14px/20px Arial}.in{height:120px;background:#fde68a}.tb{position:sticky;top:0;height:44px;background:#16a34a;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"in\">Intro</div><div class=\"tb\">Toolbar</div><div class=\"f\" style=\"height:1200px\"></div>",
+  "scrolls": [
+   0,
+   60,
+   300
+  ],
+  "shows": "The green toolbar is 120px down at 0, 60px down at 60, and at the top at 300."
+ },
+ {
+  "id": "k003",
+  "title": "No z-index under cards",
+  "category": "header",
+  "css": "body{margin:0;font:14px/20px Arial}.hd{position:sticky;top:0;height:60px;background:#1e293b;color:#fff}.c{position:relative;height:80px;margin:0 60px 30px;background:#f43f5e}",
+  "html": "<div class=\"hd\">Menu</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div>",
+  "scrolls": [
+   0,
+   110
+  ],
+  "shows": "At 110 the header is at the top, and the later positioned pink card paints over it where they overlap."
+ },
+ {
+  "id": "k004",
+  "title": "Header with drop shadow",
+  "category": "header",
+  "css": "body{margin:0;font:14px/20px Arial}.hd{position:sticky;top:0;z-index:1;height:48px;background:#fff;border-bottom:2px solid #111;box-shadow:0 8px 12px rgba(0,0,0,.5)}.b{height:90px;margin-bottom:10px;background:#93c5fd}",
+  "html": "<div class=\"hd\">Shop</div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "At 180 the white header is at the top with its shadow falling on the blue blocks."
+ },
+ {
+  "id": "k005",
+  "title": "Translucent header over stripes",
+  "category": "header",
+  "css": "body{margin:0;font:14px/20px Arial}.hd{position:sticky;top:0;z-index:2;height:60px;background:rgba(37,99,235,.5)}.a,.b{height:45px}.a{background:#facc15}.b{background:#dc2626}",
+  "html": "<div class=\"hd\">Glass bar</div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div><div class=\"a\"></div><div class=\"b\"></div>",
+  "scrolls": [
+   0,
+   70
+  ],
+  "shows": "At 70 the half transparent bar is at the top and the stripes show through it."
+ },
+ {
+  "id": "k006",
+  "title": "Letter headings push away",
+  "category": "sections",
+  "css": "body{margin:0;font:14px/20px Arial}h2{position:sticky;top:0;margin:0;font-size:16px;line-height:30px;background:#334155;color:#fff}ul{margin:0;padding:0;list-style:none}li{height:50px;border-bottom:1px solid #999}",
+  "html": "<section><h2>A</h2><ul><li>A name 1</li><li>A name 2</li><li>A name 3</li><li>A name 4</li><li>A name 5</li><li>A name 6</li></ul></section><section><h2>B</h2><ul><li>B name 1</li><li>B name 2</li><li>B name 3</li><li>B name 4</li><li>B name 5</li><li>B name 6</li></ul></section><section><h2>C</h2><ul><li>C name 1</li><li>C name 2</li><li>C name 3</li><li>C name 4</li><li>C name 5</li><li>C name 6</li></ul></section><section><h2>D</h2><ul><li>D name 1</li><li>D name 2</li><li>D name 3</li><li>D name 4</li><li>D name 5</li><li>D name 6</li></ul></section>",
+  "scrolls": [
+   0,
+   150,
+   320
+  ],
+  "shows": "At 150 heading A is at the top; at 320 heading B is pushing A up so A is partly above the window."
+ },
+ {
+  "id": "k007",
+  "title": "Sibling headings stack over",
+  "category": "sections",
+  "css": "body{margin:0;font:14px/20px Arial}h3{position:sticky;top:0;margin:0;line-height:32px;font-size:15px;color:#fff}.x{background:#b91c1c}.y{background:#1d4ed8}.z{background:#15803d}.f{background:#e5e7eb}",
+  "html": "<h3 class=\"x\">One</h3><div class=\"f\" style=\"height:250px\"></div><h3 class=\"y\">Two</h3><div class=\"f\" style=\"height:250px\"></div><h3 class=\"z\">Three</h3><div class=\"f\" style=\"height:700px\"></div>",
+  "scrolls": [
+   0,
+   150,
+   600
+  ],
+  "shows": "Siblings do not push: at 600 the green third heading is at the top, covering the earlier two."
+ },
+ {
+  "id": "k008",
+  "title": "Primary and secondary bar",
+  "category": "stacked",
+  "css": "body{margin:0;font:14px/20px Arial}.a{position:sticky;top:0;height:40px;background:#111;color:#fff;z-index:2}.b{position:sticky;top:40px;height:32px;background:#a855f7;color:#fff;z-index:1}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:80px\"></div><div class=\"a\">Brand</div><div class=\"f\" style=\"height:60px\"></div><div class=\"b\">Filters</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   100,
+   300
+  ],
+  "shows": "At 300 the black bar is at 0 and the purple bar directly below it at 40px."
+ },
+ {
+  "id": "k009",
+  "title": "Bottom bar over text",
+  "category": "bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.bb{position:sticky;bottom:0;height:56px;background:#059669;color:#fff}.p{height:70px;margin:10px;background:#e5e7eb}",
+  "html": "<div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"p\">Item</div><div class=\"bb\">Save changes</div><div class=\"f\" style=\"height:60px\"></div>",
+  "scrolls": [
+   0,
+   300,
+   646
+  ],
+  "shows": "At 0 and 300 the green bar is at the window bottom; at 646 it sits 60px higher, above the grey footer."
+ },
+ {
+  "id": "k010",
+  "title": "Checkout bar in cart",
+  "category": "bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.w{padding:0 12px}.r{height:90px;border-bottom:1px solid #888}.co{position:sticky;bottom:0;margin:0 -12px;padding:12px;background:#111827;color:#fff}.btn{display:block;background:#f59e0b;color:#111;text-align:center;line-height:36px}.ft{height:300px;background:#cbd5e1}",
+  "html": "<div class=\"w\"><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"r\">Shoe</div><div class=\"co\">Total 90<span class=\"btn\">Pay now</span></div></div><div class=\"ft\">Footer</div>",
+  "scrolls": [
+   0,
+   250,
+   570
+  ],
+  "shows": "At 0 and 250 the checkout bar sits at the window bottom; at 570 it has scrolled up with the end of the cart above the footer."
+ },
+ {
+  "id": "k011",
+  "title": "Stuck at both edges",
+  "category": "both",
+  "css": "body{margin:0;font:14px/20px Arial}.m{position:sticky;top:20px;bottom:20px;height:60px;margin:0 40px;background:#7c3aed;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:800px\"></div><div class=\"m\">Player</div><div class=\"f\" style=\"height:800px\"></div>",
+  "scrolls": [
+   0,
+   500,
+   1060
+  ],
+  "shows": "The purple box is 20px above the bottom at 0, 300px down at 500, and 20px below the top at 1060."
+ },
+ {
+  "id": "k012",
+  "title": "Inset in em units",
+  "category": "insets",
+  "css": "body{margin:0;font:14px/20px Arial}.hd{position:sticky;top:2em;font-size:20px;line-height:30px;background:#0ea5e9}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div class=\"hd\">Top is 2em</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the blue line sits 40px below the window top."
+ },
+ {
+  "id": "k013",
+  "title": "Inset in rem units",
+  "category": "insets",
+  "css": "body{margin:0;font:14px/20px Arial}html{font-size:10px}.x{position:sticky;top:3rem;font-size:24px;line-height:40px;background:#84cc16}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:150px\"></div><div class=\"x\">Top is 3rem</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the lime bar is 30px below the top."
+ },
+ {
+  "id": "k014",
+  "title": "Inset as percentage",
+  "category": "insets",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;top:25%;height:50px;background:#e11d48;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:300px\"></div><div class=\"x\">Top 25%</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 400 the red box is 150px below the top, a quarter of the 600px window."
+ },
+ {
+  "id": "k015",
+  "title": "Inset with calc",
+  "category": "insets",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;top:calc(10% + 2em);height:40px;background:#f97316}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:200px\"></div><div class=\"x\">calc top</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   350
+  ],
+  "shows": "At 350 the orange box is 88px below the top."
+ },
+ {
+  "id": "k016",
+  "title": "Negative top inset",
+  "category": "insets",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;top:-30px;height:80px;background:#14b8a6}.t{height:30px;background:#134e4a}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:150px\"></div><div class=\"x\"><div class=\"t\"></div>Tabs</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the dark strip is hidden above the window and only the lower 50px of the box shows at the top."
+ },
+ {
+  "id": "k017",
+  "title": "Margins on sticky header",
+  "category": "box model",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;top:0;margin:30px 20px;height:40px;background:#2563eb;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:60px\"></div><div class=\"x\">Margined</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 0 the box is 90px down and inset 20px; at 300 it touches the top, its margin not kept."
+ },
+ {
+  "id": "k018",
+  "title": "Padded parent limits travel",
+  "category": "box model",
+  "css": "body{margin:0;font:14px/20px Arial}.w{padding:40px 20px 60px;background:#fde047}.x{position:sticky;top:0;height:40px;background:#111;color:#fff}.i{height:300px;background:#fef9c3}.f{background:#e5e7eb}",
+  "html": "<div class=\"w\"><div class=\"x\">Title</div><div class=\"i\"></div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   200,
+   370
+  ],
+  "shows": "At 200 the black bar is at the top; at 370 it stops at the parent content edge, 30px above the window top."
+ },
+ {
+  "id": "k019",
+  "title": "Bordered parent box",
+  "category": "box model",
+  "css": "body{margin:0;font:14px/20px Arial}.w{border:15px solid #be123c;margin:20px}.x{position:sticky;top:10px;height:40px;margin-bottom:10px;background:#38bdf8}.i{height:350px;background:#e5e7eb}.f{background:#ddd}",
+  "html": "<div class=\"w\"><div class=\"x\">Note</div><div class=\"i\"></div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   150,
+   380
+  ],
+  "shows": "At 150 the blue bar is 10px below the top; at 380 it is carried up by the red bordered parent, stopping inside its border."
+ },
+ {
+  "id": "k020",
+  "title": "Border box sizing header",
+  "category": "box model",
+  "css": "body{margin:0;font:14px/20px Arial}.x{box-sizing:border-box;position:sticky;top:0;width:100%;height:60px;padding:10px 20px;border:8px solid #c2410c;background:#fed7aa}.y{position:sticky;top:60px;width:100%;height:30px;padding:0 20px;background:#1e3a8a;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div class=\"x\">Sized</div><div class=\"y\">Wider</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the 60px orange bar is at the top and the blue bar, wider than the window, is right below it."
+ },
+ {
+  "id": "k021",
+  "title": "Table header cells stick",
+  "category": "table",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-collapse:separate;border-spacing:0}td,th{height:40px;padding:0 8px;border-bottom:1px solid #999;text-align:left}th{position:sticky;top:0;background:#1e40af;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:60px\"></div><table><tr><th>Name</th><th>Qty</th><th>Price</th></tr><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr></table><div class=\"f\" style=\"height:300px\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the blue header row is at the top over the table body."
+ },
+ {
+  "id": "k022",
+  "title": "Sticky thead element",
+  "category": "table",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-collapse:separate;border-spacing:0}td,th{height:40px;padding:0 8px;border-bottom:1px solid #999;text-align:left}thead{position:sticky;top:0}thead th{background:#166534;color:#fff}.f{background:#e5e7eb}",
+  "html": "<table><thead><tr><th>City</th><th>Temp</th><th>Rain</th></tr></thead><tbody><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr><tr><td>r23c0</td><td>r23c1</td><td>r23c2</td></tr><tr><td>r24c0</td><td>r24c1</td><td>r24c2</td></tr></tbody></table>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the green thead is at the top of the window."
+ },
+ {
+  "id": "k023",
+  "title": "Sticky first column",
+  "category": "table",
+  "css": "body{margin:0;font:14px/20px Arial}.sc{overflow-x:auto;margin-top:20px}table{border-collapse:separate;border-spacing:0;width:700px}td,th{height:40px;border-bottom:1px solid #999;background:#fff}th{position:sticky;left:0;width:90px;background:#fca5a5}.hd{position:sticky;top:0;height:36px;background:#111;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"hd\">Stats</div><div class=\"sc\"><table><tr><th>Team 1</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Team 2</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Team 3</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Team 4</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Team 5</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Team 6</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Team 7</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Team 8</th><td>10</td><td>20</td><td>30</td><td>40</td></tr></table></div><div class=\"f\" style=\"height:800px\"></div>",
+  "scrolls": [
+   0,
+   100
+  ],
+  "shows": "At 100 the black title is at the top while the red first column stays at the left edge and scrolls vertically with its rows."
+ },
+ {
+  "id": "k024",
+  "title": "Table footer at bottom",
+  "category": "table",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-collapse:separate;border-spacing:0}td,th{height:40px;padding:0 8px;border-bottom:1px solid #999;text-align:left}tfoot td{position:sticky;bottom:0;background:#facc15;font-weight:bold}",
+  "html": "<table><tbody><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr><tr><td>r23c0</td><td>r23c1</td><td>r23c2</td></tr><tr><td>r24c0</td><td>r24c1</td><td>r24c2</td></tr><tr><td>r25c0</td><td>r25c1</td><td>r25c2</td></tr></tbody><tfoot><tr><td>Total</td><td>25</td><td>900</td></tr></tfoot></table><div class=\"f\" style=\"height:200px\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 0 and 200 the yellow total row is at the window bottom."
+ },
+ {
+  "id": "k025",
+  "title": "Sidebar in flex row",
+  "category": "sidebar",
+  "css": "body{margin:0;font:14px/20px Arial}.w{display:flex;gap:10px;align-items:flex-start}.sd{position:sticky;top:10px;width:100px;height:160px;background:#f59e0b}.mn{flex:1;height:1300px;background:#e5e7eb}",
+  "html": "<div class=\"h\" style=\"height:80px\"></div><div class=\"w\"><nav class=\"sd\">Contents</nav><main class=\"mn\">Article</main></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the amber sidebar is 10px below the top at the left."
+ },
+ {
+  "id": "k026",
+  "title": "Contents list in grid",
+  "category": "sidebar",
+  "css": "body{margin:0;font:14px/20px Arial}.w{display:grid;grid-template-columns:1fr 120px;gap:12px;padding:0 10px}.toc{position:sticky;top:20px;align-self:start;margin:0;padding:8px 8px 8px 24px;background:#c7d2fe}.mn div{height:150px;margin-bottom:12px;background:#e5e7eb}.h{height:100px;background:#312e81}",
+  "html": "<div class=\"h\"></div><div class=\"w\"><div class=\"mn\"><div>Part</div><div>Part</div><div>Part</div><div>Part</div><div>Part</div><div>Part</div><div>Part</div><div>Part</div></div><ul class=\"toc\"><li>Intro</li><li>Setup</li><li>Usage</li><li>FAQ</li></ul></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 400 the lilac list is in the right column 20px below the top."
+ },
+ {
+  "id": "k027",
+  "title": "Stretched sidebar cannot move",
+  "category": "sidebar",
+  "css": "body{margin:0;font:14px/20px Arial}.w{display:flex}.sd{position:sticky;top:0;width:110px;background:#f87171}.mn{flex:1;height:1300px;background:#e5e7eb}.i{height:60px;background:#450a0a;color:#fff}.ok{position:sticky;bottom:0;height:24px;background:#000;color:#fff}",
+  "html": "<div class=\"w\"><div class=\"sd\"><div class=\"i\">Menu</div></div><div class=\"mn\">Body</div></div><div class=\"ok\">Stays</div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The sidebar is stretched to the row height so at 300 its dark top item has scrolled away, while the black strip stays at the window bottom."
+ },
+ {
+  "id": "k028",
+  "title": "Stretched rail inner sticks",
+  "category": "sidebar",
+  "css": "body{margin:0;font:14px/20px Arial}.w{display:grid;grid-template-columns:100px 1fr}.rl{background:#bbf7d0}.in{position:sticky;top:0;height:120px;background:#15803d;color:#fff}.mn{height:1200px;background:#e5e7eb}.h{height:90px}",
+  "html": "<div class=\"h\">Top</div><div class=\"w\"><div class=\"rl\"><div class=\"in\">Links</div></div><div class=\"mn\">Body</div></div>",
+  "scrolls": [
+   0,
+   350
+  ],
+  "shows": "At 350 the dark green block is at the top inside the full height pale rail."
+ },
+ {
+  "id": "k029",
+  "title": "Toolbar in column flex",
+  "category": "flex",
+  "css": "body{margin:0;font:14px/20px Arial}.w{display:flex;flex-direction:column;gap:12px}.tb{position:sticky;top:0;height:44px;background:#be185d;color:#fff;flex:none}.c{height:120px;background:#fbcfe8;flex:none}",
+  "html": "<div class=\"w\"><div class=\"c\">Hero</div><div class=\"tb\">Tools</div><div class=\"c\">Row</div><div class=\"c\">Row</div><div class=\"c\">Row</div><div class=\"c\">Row</div><div class=\"c\">Row</div><div class=\"c\">Row</div><div class=\"c\">Row</div><div class=\"c\">Row</div><div class=\"c\">Row</div></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the dark pink toolbar is at the top."
+ },
+ {
+  "id": "k030",
+  "title": "Sticky list item",
+  "category": "list",
+  "css": "body{margin:0;font:14px/20px Arial}ol{margin:0;padding:0;list-style:none}li{height:60px;border-bottom:4px solid #fff;background:#e5e7eb}.pin{position:sticky;top:0;bottom:0;background:#fbbf24}",
+  "html": "<ol><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li class=\"pin\">Now playing</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li><li>Track</li></ol>",
+  "scrolls": [
+   0,
+   200,
+   700
+  ],
+  "shows": "The yellow item is in normal flow 384px down at 0, 184px down at 200, and stuck at the top at 700."
+ },
+ {
+  "id": "k031",
+  "title": "Inline block sticky chip",
+  "category": "inline",
+  "css": "body{margin:0;font:14px/20px Arial}.ch{display:inline-block;position:sticky;top:12px;vertical-align:top;width:90px;line-height:32px;background:#111;color:#fff;text-align:center}.tx{display:inline-block;width:260px;height:900px;margin-left:10px;background:#e5e7eb}.f{background:#ddd}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div><span class=\"ch\">Day 1</span><div class=\"tx\">Events</div></div><div class=\"f\" style=\"height:500px\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 400 the black chip is 12px below the top beside the grey column."
+ },
+ {
+  "id": "k032",
+  "title": "After floated picture",
+  "category": "float",
+  "css": "body{margin:0;font:14px/20px Arial}.im{float:left;width:120px;height:200px;margin-right:10px;background:#60a5fa}.x{position:sticky;top:0;height:36px;background:#b45309;color:#fff}.p{height:80px;margin-bottom:10px;background:#e5e7eb}",
+  "html": "<div class=\"im\"></div><p>Short caption text.</p><div class=\"x\">Read more</div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div><div class=\"p\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 0 the brown bar sits below the caption overlapping the float; at 300 it spans the top of the window."
+ },
+ {
+  "id": "k033",
+  "title": "Sticky below fixed bar",
+  "category": "fixed",
+  "css": "body{margin:0;font:14px/20px Arial}.fx{position:fixed;top:0;left:0;right:0;height:50px;background:#111;color:#fff;z-index:5}body{padding-top:50px}.x{position:sticky;top:50px;height:36px;background:#22c55e}.f{background:#e5e7eb}",
+  "html": "<div class=\"fx\">Fixed bar</div><div class=\"f\" style=\"height:100px\"></div><div class=\"x\">Sub bar</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the green bar sits directly under the black fixed bar at 50px."
+ },
+ {
+  "id": "k034",
+  "title": "Box taller than window",
+  "category": "tall",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;top:0;height:800px;background:#0891b2}.m{height:100px;background:#164e63;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div class=\"x\"><div class=\"m\">Head</div><div class=\"g\" style=\"height:600px\"></div><div class=\"m\">Tail</div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 400 the tall teal box is stuck at the top, so its Head shows and its last 200px stay below the window."
+ },
+ {
+  "id": "k035",
+  "title": "Wrapper too short",
+  "category": "container",
+  "css": "body{margin:0;font:14px/20px Arial}.w{height:44px;background:#fca5a5}.x{position:sticky;top:0;height:44px;background:#991b1b;color:#fff}.f{background:#e5e7eb}.ok{position:sticky;bottom:0;height:24px;background:#000;color:#fff}",
+  "html": "<div class=\"f\" style=\"height:60px\"></div><div class=\"w\"><div class=\"x\">No room</div></div><div class=\"f\" style=\"height:1100px\"></div><div class=\"ok\">Stays</div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the dark red box has scrolled away with its wrapper and is not at the top, while the black strip stays at the window bottom."
+ },
+ {
+  "id": "k036",
+  "title": "Inside overflow hidden card",
+  "category": "overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.cd{overflow:hidden;margin:20px;border-radius:12px;background:#e5e7eb}.x{position:sticky;top:0;height:40px;background:#1d4ed8;color:#fff}.y{position:sticky;top:0;height:40px;background:#16a34a}.f{background:#e5e7eb}",
+  "html": "<div class=\"cd\"><div class=\"x\">Card head</div><div class=\"g\" style=\"height:400px\"></div></div><div class=\"y\">Page bar</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   250,
+   600
+  ],
+  "shows": "At 250 the blue card head has scrolled away; at 600 the green bar outside the card is stuck at the top."
+ },
+ {
+  "id": "k037",
+  "title": "Inside overflow clip",
+  "category": "overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.cd{overflow:clip;margin:0 20px;border:4px solid #111}.x{position:sticky;top:0;height:40px;background:#ea580c}.i{height:600px;background:#ffedd5}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:80px\"></div><div class=\"cd\"><div class=\"x\">Clip head</div><div class=\"i\"></div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "Overflow clip does not trap stickiness, so at 300 the orange head is at the top."
+ },
+ {
+  "id": "k038",
+  "title": "Scrolling panel holds sticky",
+  "category": "overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.pn{overflow:auto;height:300px;margin:20px;border:3px solid #111}.x{position:sticky;top:0;height:36px;background:#4338ca;color:#fff}.g{background:#e0e7ff}.f{background:#e5e7eb}.ok{position:sticky;bottom:0;height:24px;background:#000;color:#fff}",
+  "html": "<div class=\"pn\"><div class=\"g\" style=\"height:100px\"></div><div class=\"x\">Panel head</div><div class=\"g\" style=\"height:600px\"></div></div><div class=\"f\" style=\"height:900px\"></div><div class=\"ok\">Stays</div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The panel itself is not scrolled, so at 200 the indigo head moves up with the panel and does not stick to the window, while the black strip stays at the window bottom."
+ },
+ {
+  "id": "k039",
+  "title": "Panel bottom bar",
+  "category": "overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.pn{overflow:auto;height:320px;margin:40px 20px;border:3px solid #111}.x{position:sticky;bottom:0;height:40px;background:#047857;color:#fff}.g{background:#d1fae5}.f{background:#e5e7eb}",
+  "html": "<div class=\"pn\"><div class=\"g\" style=\"height:700px\"></div><div class=\"x\">Send</div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   150
+  ],
+  "shows": "The green bar stays at the bottom edge of the panel: its top is 323px down at 0 and 173px down at 150."
+ },
+ {
+  "id": "k040",
+  "title": "Overflow x hidden page",
+  "category": "overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.wr{overflow-x:hidden}.x{position:sticky;top:0;height:44px;background:#c026d3;color:#fff}.f{background:#e5e7eb}.ok{position:sticky;bottom:0;height:24px;background:#000;color:#fff}",
+  "html": "<div class=\"wr\"><div class=\"f\" style=\"height:100px\"></div><div class=\"x\">Lost header</div><div class=\"f\" style=\"height:1100px\"></div></div><div class=\"ok\">Stays</div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "Overflow-x hidden on the wrapper makes it a scroll container, so at 300 the header has scrolled away, while the black strip stays at the window bottom."
+ },
+ {
+  "id": "k041",
+  "title": "Nested sticky title bar",
+  "category": "nested",
+  "css": "body{margin:0;font:14px/20px Arial}.o{position:sticky;top:0;height:200px;background:#bae6fd}.w{height:600px;background:#e0f2fe}.n{position:sticky;top:50px;height:40px;background:#075985;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"w\"><div class=\"o\"><div class=\"g\" style=\"height:60px\"></div><div class=\"n\">Inner</div></div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   300,
+   500
+  ],
+  "shows": "At 300 the outer pale box is at the top with the inner bar 60px down; at 500 the outer box is 100px above the top while the inner bar holds at 50px."
+ },
+ {
+  "id": "k042",
+  "title": "Sticky section with sticky head",
+  "category": "nested",
+  "css": "body{margin:0;font:14px/20px Arial}.s{position:sticky;top:20px;background:#fef08a;padding:0 10px 10px}.h{position:sticky;top:60px;height:30px;background:#854d0e;color:#fff}.i{height:150px}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div><div class=\"s\"><div class=\"h\">Head</div><div class=\"i\"></div></div><div class=\"f\" style=\"height:700px\"></div></div><div class=\"f\" style=\"height:500px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the yellow box is 20px down and its brown head is pushed down inside it to 60px."
+ },
+ {
+  "id": "k043",
+  "title": "Badge and menu attached",
+  "category": "absolute child",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;top:10px;margin:0 20px;height:44px;background:#334155;color:#fff;z-index:3}.bd{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:12px;background:#ef4444}.mn{position:absolute;top:44px;left:0;width:140px;height:90px;background:#fcd34d;color:#111}.c{position:relative;height:100px;margin:10px;background:#a7f3d0}",
+  "html": "<div class=\"f\" style=\"height:80px\"></div><div class=\"x\">Cart<span class=\"bd\"></span><div class=\"mn\">Menu</div></div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the bar is 10px down, its red badge and yellow menu moving with it above the cards."
+ },
+ {
+  "id": "k044",
+  "title": "Inside relative parent",
+  "category": "positioned",
+  "css": "body{margin:0;font:14px/20px Arial}.w{position:relative;top:30px;margin:0 30px;border-left:10px solid #111}.x{position:sticky;top:0;height:40px;background:#f472b6}.i{height:500px;background:#fce7f3}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div class=\"w\"><div class=\"x\">Offset parent</div><div class=\"i\"></div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 0 the pink bar is 130px down; at 300 it sticks at the window top despite the relative offset."
+ },
+ {
+  "id": "k045",
+  "title": "Inside absolute panel",
+  "category": "positioned",
+  "css": "body{margin:0;font:14px/20px Arial}.sp{height:1400px;position:relative;background:#f1f5f9}.ab{position:absolute;top:100px;left:40px;width:300px;height:700px;background:#99f6e4}.x{position:sticky;top:0;height:40px;background:#115e59;color:#fff}",
+  "html": "<div class=\"sp\"><div class=\"ab\"><div class=\"x\">Panel title</div></div></div>",
+  "scrolls": [
+   0,
+   300,
+   780
+  ],
+  "shows": "At 300 the dark title is at the top; at 780 it has left with the bottom of the absolute panel."
+ },
+ {
+  "id": "k046",
+  "title": "Faded transformed sticky bar",
+  "category": "effects",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;top:30px;height:50px;margin:0 20px;background:#1d4ed8;color:#fff;opacity:.6;transform:translate(15px,-10px)}.c{position:relative;height:90px;margin-bottom:20px;background:#fb923c}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div class=\"x\">Faded</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div><div class=\"c\">Card</div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the see-through blue bar is 20px down, shifted 15px right, and painted over the cards."
+ },
+ {
+  "id": "k047",
+  "title": "Right to left sidebar",
+  "category": "rtl",
+  "css": "body{margin:0;font:14px/20px Arial}.w{direction:rtl;display:flex;gap:10px;align-items:flex-start}.sd{position:sticky;top:0;width:110px;height:150px;background:#dc2626;color:#fff}.mn{flex:1;height:1200px;background:#e5e7eb}.hd{direction:rtl;position:sticky;bottom:0;height:40px;background:#111;color:#fff}",
+  "html": "<div class=\"w\"><div class=\"sd\">תפריט</div><div class=\"mn\">תוכן</div></div><div class=\"hd\">שמור</div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the red sidebar is at the top on the right side and the black bar is at the bottom with text to the right."
+ },
+ {
+  "id": "k048",
+  "title": "Sticky without any inset",
+  "category": "no inset",
+  "css": "body{margin:0;font:14px/20px Arial}.x{position:sticky;height:50px;background:#78716c;color:#fff}.y{position:sticky;top:auto;left:0;height:40px;background:#fdba74}.z{position:sticky;top:0;height:30px;background:#0f766e}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:100px\"></div><div class=\"x\">No inset</div><div class=\"y\">Left only</div><div class=\"f\" style=\"height:80px\"></div><div class=\"z\">Has top</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 400 the grey and peach boxes have scrolled away and only the teal bar is stuck at the top."
+ },
+ {
+  "id": "k049",
+  "title": "Media query turns sticky",
+  "category": "media query",
+  "css": "body{margin:0;font:14px/20px Arial}.x{height:44px;background:#e11d48}.y{height:44px;background:#2563eb;color:#fff}@media (max-width:500px){.y{position:sticky;top:0}}@media (min-width:501px){.x{position:sticky;top:0}}.f{background:#e5e7eb}",
+  "html": "<div class=\"f\" style=\"height:60px\"></div><div class=\"x\">Wide only</div><div class=\"y\">Narrow only</div><div class=\"f\" style=\"height:1100px\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 390 wide only the blue bar sticks: at 300 it is at the top and the red bar is gone."
+ },
+ {
+  "id": "k050",
+  "title": "Display contents parent",
+  "category": "contents",
+  "css": "body{margin:0;font:14px/20px Arial}.w{height:600px;background:#f5d0fe}.c{display:contents;overflow:hidden;position:relative;padding:40px}.x{position:sticky;top:0;height:40px;background:#86198f;color:#fff}.f{background:#e5e7eb}",
+  "html": "<div class=\"w\"><div class=\"c\"><div class=\"x\">Through</div></div></div><div class=\"f\" style=\"height:900px\"></div>",
+  "scrolls": [
+   0,
+   300,
+   580
+  ],
+  "shows": "At 300 the purple bar is at the top, limited by the outer pale box; at 580 it is leaving with that box."
+ }
+]

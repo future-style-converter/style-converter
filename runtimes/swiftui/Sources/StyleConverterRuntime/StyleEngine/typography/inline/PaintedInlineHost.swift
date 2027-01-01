@@ -47,7 +47,7 @@ enum PaintedInlineHost {
         return IRComponent(id: component.id + "-line", name: component.name + "-line",
                            properties: [], selectors: nil, media: nil, children: [member],
                            slot: nil, text: nil, pseudos: nil,
-                           meta: IRMeta(lang: meta.lang, runs: [IRRun(child: component.name)]))
+                           meta: IRMeta(lang: meta.lang, runs: [IRRun(child: component.name)])).made
     }
 
     private static func isFill(_ property: IRProperty) -> Bool { property.type == "BackgroundColor" }

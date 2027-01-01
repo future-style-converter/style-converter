@@ -84,7 +84,7 @@ enum EmptyInlineBox {
         }
         return IRComponent(id: c.id + "-line", name: c.name + "-line",
                            properties: handed,
-                           selectors: nil, media: nil, children: boxes, slot: c.slot, text: nil, pseudos: nil, meta: nil)
+                           selectors: nil, media: nil, children: boxes, slot: c.slot, text: nil, pseudos: nil, meta: nil).made
     }
 
     /// The place of a box that made no line: nothing high, nothing wide, no ink.

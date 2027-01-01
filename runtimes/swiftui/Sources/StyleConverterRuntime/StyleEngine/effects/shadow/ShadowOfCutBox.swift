@@ -19,6 +19,8 @@ enum ShadowOfCutBox {
         guard StyleBuilder.ownOverflowClips(style.visibility), style.boxShadow?.layers.contains(where: { !$0.inset }) == true
         else { return false }
         if let word = style.visibility?.visibility, word != .visible { return false }
+        // Wave 63: with a drop-shadow() all but the mask come after the cut (engineShadowOfWhole).
+        if style.castsShadow { return style.mask == nil }
         return (style.opacity?.alpha ?? 1) >= 1 && style.filter == nil && style.mask == nil && style.clipPath == nil && style.blend == nil
     }
 

@@ -219,30 +219,10 @@ enum GradientApplier {
     // AngularGradient is SwiftUI's conic equivalent. CSS's `from <angle>`
     // sets the starting position. The −90° offset maps CSS's 0deg-at-12-
     // o'clock convention onto SwiftUI's trailing-edge zero (wave 1 fix).
-    // FRACTION coords keep the original no-GeometryReader path BYTE-
-    // IDENTICAL (dark-stage 327 protection: every pre-A-RC8 fixture is
-    // percent/keyword-centered); PX coords need the box size, so only
-    // they take the GeometryReader branch.
     private static func conic(fromDeg: Double?, stops: [BackgroundImageStop],
                               cx: GradientCoord, cy: GradientCoord,
                               repeating: Bool = false) -> some View {
         // Conic stops are angles/percents of the turn — no px length.
-        Group {
-            if cx.kind == .fraction && cy.kind == .fraction {
-                // Legacy path — unchanged view hierarchy for fractions.
-                AngularGradient(gradient: toGradient(stops, repeating: repeating),
-                                center: UnitPoint(x: cx.value, y: cy.value),
-                                angle: .degrees((fromDeg ?? 0) - 90))
-            } else {
-                // Length centers (A-RC8): resolve px → fraction against
-                // the actual box before building the gradient.
-                GeometryReader { geo in
-                    AngularGradient(gradient: toGradient(stops, repeating: repeating),
-                                    center: UnitPoint(x: cx.fraction(Double(geo.size.width)),
-                                                      y: cy.fraction(Double(geo.size.height))),
-                                    angle: .degrees((fromDeg ?? 0) - 90))
-                }
-            }
-        }
+        ConicField(gradient: toGradient(stops, repeating: repeating), angle: .degrees((fromDeg ?? 0) - 90), cx: cx, cy: cy)
     }
 }

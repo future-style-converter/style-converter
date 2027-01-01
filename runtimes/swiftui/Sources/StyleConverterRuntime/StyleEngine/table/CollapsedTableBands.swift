@@ -40,7 +40,7 @@ struct CollapsedTableBands {
             out.append(IRComponent(id: table.id + name, name: table.name + name,
                                    properties: [IRProperty(type: "Display", data: .string("TABLE_ROW"))],
                                    selectors: nil, media: nil, children: run, slot: nil,
-                                   text: nil, pseudos: nil, meta: nil))
+                                   text: nil, pseudos: nil, meta: nil).made)
             run.removeAll()
         }
         for kid in kids {

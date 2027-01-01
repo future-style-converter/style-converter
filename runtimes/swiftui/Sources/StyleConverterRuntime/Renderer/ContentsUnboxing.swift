@@ -171,6 +171,32 @@ enum ContentsUnboxing {
         return out.isEmpty ? nil : out
     }
 
+    /// Wave 63: the `roots` of a page with a sticky box, with the boxes inside a plain `display: contents` in its place. That
+    /// box and what stands beside the wrapper are ordered with each other (StickyPaint), and it may go to the end of the
+    /// body; SwiftUI orders the children of one parent only. A wrapper with words or phrases keeps its box: they stand on
+    /// lines together. TWIN of ContentsUnboxing.unboxRoots on Compose.
+    static func unboxRoots(_ roots: [IRComponent]) -> [IRComponent] {
+        guard roots.contains(where: holdsBlocksOnly), StickyLimit.anywhere(roots) else { return roots }
+        return roots.flatMap { root -> [IRComponent] in
+            guard holdsBlocksOnly(root) else { return [root] }
+            return unboxRoots(splice(root).map(asRoot))
+        }
+    }
+
+    /// No part of another box any more.
+    private static func asRoot(_ box: IRComponent) -> IRComponent {
+        IRComponent(id: box.id, name: box.name, properties: box.properties, selectors: box.selectors, media: box.media,
+                    children: box.children, slot: nil, text: box.text, pseudos: box.pseudos, meta: box.meta, variables: box.variables)
+    }
+
+    private static func holdsBlocksOnly(_ box: IRComponent) -> Bool {
+        func isBlank(_ text: String?) -> Bool { (text ?? "").allSatisfy(\.isWhitespace) }
+        guard isUnboxable(box), box.meta?.role == nil, isBlank(box.text),
+              (box.meta?.runs ?? []).allSatisfy({ isBlank($0.text) }),
+              let children = box.children, !children.isEmpty else { return false }
+        return children.allSatisfy { isDisplayContents($0.properties) ? holdsBlocksOnly($0) : !BlockMarginRun.isInline($0, MarginCollapse.rawDisplayKeyword($0)) }
+    }
+
     /// The renderer entry (pin C4): resolve a component about to render.
     ///  - An unboxable component ITSELF (a document ROOT — the parent-side
     ///    splice never sees roots) strips to its inheritable declarations
@@ -199,7 +225,7 @@ enum ContentsUnboxing {
                 slot: component.slot,
                 text: component.text, pseudos: component.pseudos,
                 // Wave 58 (L29 U5) — a control without a box is only its text.
-                meta: UAButtonBox.metaWithoutBox(component), variables: component.variables)
+                meta: UAButtonBox.metaWithoutBox(component), variables: component.variables).made
         }
         // Children-only rewrite (withChildren copies every other field).
         guard hasContentsChild else { return component }

@@ -228,6 +228,14 @@ internal fun collapsedRootStackGapsPx(plans: List<RootStackMargin>): List<Float>
     // total contribution is emitted exactly once, never doubled.
     var emitted = 0f
     for (i in plans.indices) {
+        // Wave 63: the margins of items never meet (css-flexbox-1 §4.2, css-grid-2 §6.4): what is open, and its own whole.
+        if (plans[i].isItem && !plans[i].marginTransparent) {
+            gaps[i] = runningMax + runningMin - emitted + plans[i].topPx
+            runningMax = maxOf(plans[i].bottomPx, 0f)
+            runningMin = minOf(plans[i].bottomPx, 0f)
+            emitted = 0f
+            continue
+        }
         // This root's top margin joins the open set, on its own side of zero.
         runningMax = maxOf(runningMax, plans[i].topPx)
         runningMin = minOf(runningMin, plans[i].topPx)
@@ -296,6 +304,8 @@ internal data class RootStackMargin(
     // max(20,0)+max(0,20)=40. Default false keeps every pre-existing
     // caller/pin byte-identical (an opaque root closes the set as before).
     val marginTransparent: Boolean = false,
+    // Wave 63: a flex or grid item of the body, whose margins meet no others.
+    val isItem: Boolean = false,
 )
 
 /**
@@ -606,8 +616,10 @@ internal fun isSelfCollapsingRoot(root: IRComponent): Boolean {
  * @param hostActive whether CanvasRootHoist.Host will activate for this
  *   document (`CanvasRootHoist.hostActivates(roots)`) — the RC1 anchor is
  *   host-gated in the renderer, so shape 2 exists only under an active host.
+ * @param width of the body's content box, what a margin in per cent counts from (wave 63).
+ * @param isItem the body is a flex box or a grid ([bodyHasItems]): the root's margins and those of its children stay apart.
  */
-internal fun composedRootStackPlan(root: IRComponent, hostActive: Boolean): RootStackMargin {
+internal fun composedRootStackPlan(root: IRComponent, hostActive: Boolean, width: Float? = null, isItem: Boolean = false): RootStackMargin {
     // Shape 0 — no box at all: no margins, and the set stays open across it.
     // First, because a hoisted/abspos root with `display: none` has no box either.
     if (generatesNoBox(root)) {
@@ -630,7 +642,7 @@ internal fun composedRootStackPlan(root: IRComponent, hostActive: Boolean): Root
     // pin E8); null bails to R4/R5. A flow-sized out-of-flow root (host
     // inactive — the RC1 anchor never engages) bails too: it renders its own
     // margins in the flow, exactly the pre-wave-18 behaviour.
-    val staticEdges = if (isOutOfFlowRoot(root)) null else StaticEmMargin.verticalEdges(root.properties)
+    val staticEdges = if (isOutOfFlowRoot(root)) null else StaticEmMargin.verticalEdges(root.properties, width)
     // wave-46 Y8: the UA default's em basis is the root's OWN computed
     // font-size; the tag gates the monospace fixed-default rung.
     val uaBasisPx = UaBlockMarginFontBasis.ownFontSizePx(root.properties, sourceTag = root._tag)
@@ -640,15 +652,21 @@ internal fun composedRootStackPlan(root: IRComponent, hostActive: Boolean): Root
     // wave-52 L2 T2-roots: collapse THROUGH an empty root whose block margins
     // all live in the fold — stripped (R2/R3) or never declared (R1, UA only).
     val blockMarginsInFold = base.stripDeclared || ("top" !in declared && "bottom" !in declared)
-    val plan = base.copy(marginTransparent = isSelfCollapsingRoot(root) && blockMarginsInFold)
+    // The body's own empty box stands among the roots, but is none of its items.
+    val item = isItem && root.role != "body-root"
+    val plan = base.copy(marginTransparent = !item && isSelfCollapsingRoot(root) && blockMarginsInFold, isItem = item)
     // wave-26 (lane RES residual 3a): fold in the HOIST BAND the root's own
     // §8.3.1 plan would otherwise emit as padding outside its border box —
     // read through the runtime's own plan builder, so the number folded here
     // is exactly the number suppressed at the render (one decision, two
     // consumers). Transparent roots are returned unchanged by withHoistBand.
-    val band = ComponentRenderer.composedRootHoistBand(root, uaBlockMargins = true)
+    val band = ComponentRenderer.composedRootHoistBand(root, uaBlockMargins = true, isItem = item)
     return withHoistBand(plan, band.topPx to band.bottomPx)
 }
+
+/** Wave 63: are the top-level blocks flex or grid items? The page stacks them all the same. */
+internal fun bodyHasItems(roots: List<IRComponent>): Boolean = roots.firstOrNull { it.role == "body-root" }
+    ?.let(com.styleconverter.runtime.layout.position.AncestorLift::hasItems) == true
 
 /**
  * wave-52 lane L2 (T6) — a CANVAS-HOISTED root (fixed, or absolute with an

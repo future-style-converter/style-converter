@@ -79,12 +79,12 @@ internal object AncestorLift {
     }
 
     /** As [resolve], but the boxes stay in their wrappers where the host has no way to place them. */
-    fun resolvePlaceable(component: IRComponent, force: PlacedInForce, layered: Boolean): IRComponent {
+    fun resolvePlaceable(component: IRComponent, force: PlacedInForce, layered: Boolean, pageTakesFixed: Boolean = false): IRComponent {
         // The layer works in horizontal lines; the box may have inherited others (css-writing-modes-4 §3.2).
         val mode = (component.properties + force.around.filter { a -> component.properties.none { it.type == a.type } }).lastOrNull { it.type == "WritingMode" }
         val layer = layered && (ValueExtractors.extractKeyword(mode?.data)?.uppercase()?.replace('-', '_') ?: "HORIZONTAL_TB") == "HORIZONTAL_TB"
         val whole = resolve(component, force, layer)
-        if (whole.children?.size == component.children?.size || layer && AbsoluteLayer.split(whole) != null) return whole
+        if (whole.children?.size == component.children?.size || layer && AbsoluteLayer.split(whole, pageTakesFixed) != null) return whole
         val before = placed(component, force)
         // Without the layer the older branch places it, and that one knows relative blocks only: under any other host
         // the box would be one more item, or stand below the content. And beside a list, words, a float or a child

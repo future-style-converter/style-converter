@@ -87,7 +87,7 @@ object SlotComposer {
             .map(com.styleconverter.runtime.images.PagePictures::applied)
             // Wave 60: controls that their author styled are ordinary boxes.
             .map(com.styleconverter.runtime.widgets.StyledControl::applied)
-            .map(ComposedTreeRules::applied)
+            .let(ComposedTreeRules::applied)
             // Wave 59 (L8 U2): flex lines with auto margins in boxes that shrink to fit.
             .map(com.styleconverter.runtime.layout.flexbox.FlexAutoMarginHug::applied)
             .map(com.styleconverter.runtime.layout.position.AbsposStaticRehome::applied)

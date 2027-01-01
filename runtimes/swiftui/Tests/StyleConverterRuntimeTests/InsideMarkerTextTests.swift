@@ -54,6 +54,27 @@ final class InsideMarkerTextTests: XCTestCase {
         XCTAssertEqual(InsideMarkerText.separator(after: "Ժ."), " ")
     }
 
+    /// Wave 63: `one<br>two`, phrases, and a box that stands on the line, of an item that sticks.
+    func testABreakOrABoxOnTheLineIsAPhraseToo() throws {
+        func item(_ child: IRComponent, _ runs: [IRRun]) -> IRComponent {
+            IRComponent(id: "li", name: "li", properties: [], selectors: nil, media: nil, children: [child], slot: nil, text: nil, pseudos: nil,
+                        meta: IRMeta(sourceTag: "li", markerText: "2.", runs: runs))
+        }
+        func child(_ tag: String, _ display: String? = nil) -> IRComponent {
+            let own = display.map { [IRProperty(type: "Display", data: .string($0))] } ?? []
+            return IRComponent(id: "c", name: "c", properties: own, selectors: nil, media: nil, children: nil, slot: nil, text: nil, pseudos: nil, meta: IRMeta(sourceTag: tag))
+        }
+        func runs(_ item: IRComponent, sticks: Bool = true) -> [IRRun]? {
+            InsideMarkerText.join(position: .inside, type: .decimal, item: item, listProperties: [], sticks: sticks)?.meta?.runs
+        }
+        let lines = item(child("br"), [IRRun(text: "two"), IRRun(child: "c"), IRRun(text: "lines")])
+        XCTAssertEqual(runs(lines), [IRRun(text: "2. two"), IRRun(child: "c"), IRRun(text: "lines")])
+        let boxed = item(child("span", "INLINE_BLOCK"), [IRRun(child: "c"), IRRun(text: " after")])
+        XCTAssertEqual(runs(boxed), [IRRun(text: "2. "), IRRun(child: "c"), IRRun(text: " after")])
+        XCTAssertNil(runs(boxed, sticks: false), "at rest the row draws it")
+        XCTAssertNil(runs(item(child("p"), [IRRun(text: "two"), IRRun(child: "c")])), "a block is no phrase")
+    }
+
     func testEveryOtherItemKeepsItsMarkerRow() throws {
         XCTAssertNil(try joined(.outside))
         XCTAssertNil(try joined([(marker, #""role":"ws-after""#)]))
@@ -66,6 +87,40 @@ final class InsideMarkerTextTests: XCTestCase {
         XCTAssertNil(try joined(one))
         XCTAssertNil(try joined(listType: "decimal", one))
         XCTAssertEqual(try joined(listType: "armenian", one)?.text, "1. one")
+    }
+
+    /// Wave 63: a disc before phrases and a `<br>`, in an item that sticks: the first line starts behind it, the second at
+    /// the edge. A button is no text, and at rest the row draws the disc.
+    func testADiscBeforePhrases() throws {
+        func item(_ child: IRComponent) -> IRComponent {
+            IRComponent(id: "li", name: "li", properties: [], selectors: nil, media: nil, children: [child], slot: nil, text: nil, pseudos: nil,
+                        meta: IRMeta(sourceTag: "li", markerText: "•", runs: [IRRun(text: "one"), IRRun(child: child.id), IRRun(text: "two")]))
+        }
+        func indent(_ item: IRComponent, sticks: Bool) -> CGFloat? {
+            let plan = InsideSymbolMarker.plan(position: .inside, type: .disc, marker: "•", item: item, listProperties: [], fontSize: 16, sticks: sticks)
+            XCTAssertNil(plan?.item.meta?.markerText)
+            return ValueExtractors.extractPx(plan?.item.properties.last { $0.type == "TextIndent" }?.data)
+        }
+        let line = IRComponent(id: "b", name: "b", properties: [], selectors: nil, media: nil, children: nil, slot: nil, text: nil, pseudos: nil,
+                               meta: IRMeta(sourceTag: "br"))
+        let button = IRComponent(id: "b", name: "b", properties: [], selectors: nil, media: nil, children: nil, slot: nil, text: "x", pseudos: nil,
+                                 meta: IRMeta(sourceTag: "button"))
+        XCTAssertEqual(try XCTUnwrap(indent(item(line), sticks: true)), 22, accuracy: 4)
+        XCTAssertNil(indent(item(line), sticks: false))
+        XCTAssertNil(indent(item(button), sticks: true))
+    }
+
+    /// Wave 63: `<b>Mid</b> text<div>` in a centred list: marker and words are one text there, which can be centred.
+    func testALineCutOutOfACentredItemIsOneText() {
+        func aligned(_ word: String?, made: Bool = true) -> Bool {
+            let line = IRComponent(id: "l", name: "l", properties: [], selectors: nil, media: nil, children: nil, slot: nil, text: "x", pseudos: nil, meta: IRMeta(sourceTag: "li"))
+            return ListMarkerRow.isAlignedLine(made ? line.made : line, word.map { [IRProperty(type: "TextAlign", data: .string($0))] } ?? [])
+        }
+        XCTAssertTrue(aligned("CENTER"))
+        XCTAssertTrue(aligned("RIGHT"))
+        XCTAssertFalse(aligned("LEFT"))
+        XCTAssertFalse(aligned(nil))
+        XCTAssertFalse(aligned("CENTER", made: false))
     }
 
     func testAPaintedSymbolAndAStringMarkerKeepTheirRow() throws {

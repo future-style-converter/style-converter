@@ -33,6 +33,9 @@ object TableOverflow {
         return component.copy(properties = component.properties.filterNot(::scrolls))
     }
 
+    /** Wave 63: is [p] an `overflow` that leaves a row, a group of rows or a column as it is? */
+    internal fun doesNothing(p: IRProperty): Boolean = scrolls(p) || p.type in OVERFLOWS && keyword(p) == "VISIBLE"
+
     private fun scrolls(p: IRProperty) = p.type in OVERFLOWS && keyword(p) in setOf("AUTO", "SCROLL")
 
     private fun keyword(p: IRProperty): String? =

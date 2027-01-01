@@ -91,7 +91,7 @@ internal object EmptyInlineBox {
         return IRComponent(
             id = c.id + "-line", name = c.name + "-line", slot = c.slot,
             children = if (lifted.isEmpty()) listOf(inner) else lifted.map { if (toPage(it)) it else overTheLine(it) } + inner.copy(children = kept.ifEmpty { null }),
-            properties = listOf(IRProperty("Display", JsonPrimitive("FLOW_ROOT"))) + handed,
+            properties = listOf(IRProperty("Display", JsonPrimitive("FLOW_ROOT"))) + handed, isMade = true,
         )
     }
 
@@ -120,7 +120,7 @@ internal object EmptyInlineBox {
      * It is painted over the block (Appendix E step 8), though it stands before it; the order counts in here alone.
      */
     private fun overTheLine(c: IRComponent): IRComponent = IRComponent(
-        id = c.id + "-place", name = c.name + "-place", children = listOf(c),
+        id = c.id + "-place", name = c.name + "-place", children = listOf(c), isMade = true,
         properties = listOf(
             IRProperty("Display", JsonPrimitive("BLOCK")), IRProperty("Position", JsonPrimitive("RELATIVE")),
             c.properties.lastOrNull { it.type == "ZIndex" } ?: IRProperty("ZIndex", buildJsonObject { put("value", JsonPrimitive(1)) }),

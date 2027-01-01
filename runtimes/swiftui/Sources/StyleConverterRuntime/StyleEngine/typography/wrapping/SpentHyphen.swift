@@ -35,6 +35,9 @@ enum SpentHyphen {
     /// starts with a combining mark cannot fold into the preceding grapheme.
     /// Identity for nil, for `""`, and for a line that does not end with it.
     static func opportunityText(_ line: String, spentHyphen: String?) -> String {
+        // Wave 63: the author's own `-` at the end of a line is behind every letter, there is nothing left to break off:
+        // `CHECK-` in a narrower box runs out of it whole (css-text-3 §5.1).
+        let line = line.count > 1 && line.hasSuffix("-") ? String(line.dropLast()) : line
         // Nothing declared, or nothing painted: nothing was spent.
         guard let h = spentHyphen, !h.isEmpty else { return line }
         // Scalar arrays: exact suffix comparison, no canonical folding.

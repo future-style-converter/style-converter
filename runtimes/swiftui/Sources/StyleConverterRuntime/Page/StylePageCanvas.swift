@@ -43,6 +43,9 @@ import SwiftUI
 ///                                    capture-browser-ref's docHeight at 600;
 ///                                    the canvas grows past 600 on overflow)
 ///
+/// These pictures never scroll, and nothing sticks in them (wave 63): a
+/// `position: sticky` box with `bottom` is not lifted to the window's edge.
+///
 /// The ONLY thing that differs from the per-component path is the
 /// composition geometry — every node still renders through the identical
 /// ComponentHost → ComponentRenderer engine, so per-node fidelity is
@@ -74,6 +77,13 @@ import SwiftUI
 
     /// Device pixels per point, for the body's own border.
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// The boxes with their media blocks for this page.
+    var mediaForce: PlacedInForce {
+        let layout = StylePageLayout(page, geometry: geometry)
+        return PlacedInForce(surface: .init(surfaceWidthPx: Double(layout.icbWidth), prefersDark: colorScheme == .dark))
+    }
 
     /// What the document says about its roots, its body box and its background.
     private var page: StylePageRoots { StylePageRoots(document: document, frame: geometry.frame) }
@@ -93,11 +103,10 @@ import SwiftUI
         // keep the wave-17 overlay (step 8). Computed once per body eval.
         // Wave 60: without the boxes the screen keeps (StylePagePinnedLayer).
         let paint = FixedHoist.paintPartition(page.lifted(split.hoisted, pinsFixed: geometry.pinsFixed).page)
-        // GAP 1 + RC-A4 — resolve each flow root's plan (UA + static
+        // `plans` below: GAP 1 + RC-A4 — resolve each flow root's plan (UA + static
         // declared block margins, strip flags), then fold the margins with
         // adjacent collapse (no collapse at the padded top/bottom edges).
         // Wave 17: over the FLOW roots only (hoisted boxes take no space).
-        let plans = page.rootPlans(for: split.flow)
         // wave-52 lane L2 (T3) — which flow roots the VStack lifts above the
         // flow with `.zIndex(1)` (Appendix E step 8): only an RC1 root with no
         // declared z-index, no content and no later step-8 root. Index-aligned
@@ -124,8 +133,10 @@ import SwiftUI
         let pad = layout.pad
         let border = page.bodyBorder
         let flowWidth = layout.flowWidth
+        let plans = page.rootPlans(for: split.flow, width: flowWidth)
         // The stacked roots themselves: StylePageFlow.swift.
-        return flowStack(split.flow, plans: plans, aboveFlow: aboveFlow, flowWidth: flowWidth)
+        let spacing = rootSpacing(split.flow, plans: plans)
+        return flowStack(split.flow, plans: plans, aboveFlow: aboveFlow, flowWidth: flowWidth, spacing: spacing)
         // Constrain the composed content to the ref content box (358px at the
         // 16px default), anchored at the block-flow origin (top-leading) —
         // same maxWidth rule the per-component canvas applies to its single
@@ -135,6 +146,8 @@ import SwiftUI
         // wave-52 L2 (M1): minus the body's positive horizontal margin too.
         // Wave 60: and as high as the body's minimum height asks.
         .frame(maxWidth: flowWidth, minHeight: layout.flowMinHeight, alignment: .topLeading)
+        // Wave 63: the block that holds the sticky ones among them. Nothing on a page without one.
+        .modifier(StylePageRootBlock(bands: page.rootBands(plans, (spacing.gaps.leading, spacing.gaps.trailing), layout), isRTL: page.isRTL))
         // The ref's body padding — the exact offset the stitched path
         // dropped (web composedCanvasStyle carries it too). wave-24 B-RC5:
         // 16px per side by default, overridden per side by a body-root that
@@ -316,7 +329,7 @@ import SwiftUI
         // `100vh` document terminate). wave-52 L2 (M1): the root containing block,
         // the body's content box, loses its own margin too.
         // Wave 60: with the browser rules and the document's keyframes.
-        .modifier(StylePageRules(document: document, layout: layout, measuredHeight: measuredCanvasHeight))
+        .modifier(StylePageRules(document: document, layout: layout, measuredHeight: measuredCanvasHeight, window: StylePageSpace.window))
         // wave-26 (lane RES residual 2) — measure the canvas's laid-out OUTER
         // height and freeze it. A transparent background GeometryReader is the
         // standard SwiftUI read-your-own-size idiom (Color.clear takes the

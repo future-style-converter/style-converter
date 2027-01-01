@@ -496,6 +496,10 @@ public struct IRMeta: Equatable {
     var handedDown: HandedDown?
     /// Not on the wire (wave 62): the order its boxes are painted in, read before some of them left their wrappers.
     var paintOrder: [PaintedItem]?
+    /// Not on the wire (wave 63): the row or group whose colour this cell of a sticky table took over (TableRowStyles).
+    var groundOf: String?
+    /// Not on the wire (wave 63): the runtime made this box, the document has none here (`IRComponent.made`).
+    var isMade = false
 
     // internal: constructed by the decode paths and by tests. The attrs /
     // decorations / markerText / lang / runs defaults keep every earlier
@@ -617,6 +621,11 @@ public struct IRComponent: Decodable {
         IRComponent(id: id, name: name, properties: properties, selectors: selectors, media: media, children: children,
                     slot: slot, text: text, pseudos: pseudos, meta: (meta ?? IRMeta()).with(change), variables: variables)
     }
+
+    /// Marks a box the runtime made around boxes of the document. An id says nothing: the document chooses its own freely,
+    /// `tag-line` and `a#b` too. Read by the rules of sticky boxes (StickyLimit).
+    var made: IRComponent { withMeta { $0.isMade = true } }
+    var isMade: Bool { meta?.isMade == true }
 
     /// Without what its media blocks say about these `types`.
     func withoutInMedia(_ types: Set<String>) -> IRComponent {

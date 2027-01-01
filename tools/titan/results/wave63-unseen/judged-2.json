@@ -1,0 +1,577 @@
+{
+ "judged": [
+  {
+   "rows": [
+    {
+     "id": "u001",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone Q and Android P: at 180 and 520 the glass header (56px, with 'Trailbook' and its lower line) is missing; it scrolled away with the page instead of standing at the window top."
+    },
+    {
+     "id": "u002",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 400 the green search row (60px) is missing from the window top; grid items show there instead. At 0 and 64 they equal Chrome."
+    },
+    {
+     "id": "u003",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: at 300 the dark lower header line (44px, 'All - Books - Films') is missing from the window top; only list lines show."
+    },
+    {
+     "id": "u004",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "wrong",
+     "why": "iPhone Q: at 100 the black header is missing (cover shows at top), at 480 both the header and the pill row are missing. Android P: same missing header at 100 and missing header + pill row at 480, and the three grey pill backgrounds are missing at 0 and 100. Android Q: both bars stand right at all positions, but the three grey rounded pill backgrounds (80x26) inside the sticky pill row are missing at 0, 100 and 480 (only the words remain). iPhone P: only the stripe edges of the blue background are blurred over 1 to 2 px, counted as right."
+    },
+    {
+     "id": "u005",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 500 the violet pill is missing (should be 12px below the window top); panels show there uncovered."
+    },
+    {
+     "id": "u006",
+     "iphoneP": "wrong",
+     "iphoneQ": "small",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P: at 700 the yellow breadcrumb line is missing from the top; also the 5% side padding is lost at all positions. iPhone Q: the yellow line stands right at 0, 271 and 700, but the 5% side padding is lost at all positions: the breadcrumb text starts at x=0 instead of 20 (about 20px left) and the grey blocks are 390 wide instead of 351 (about 20px wider on each side). Android P: at 700 the yellow line is missing."
+    },
+    {
+     "id": "u007",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 600 the tab bar (48px) is missing from the window top; photo cards show there."
+    },
+    {
+     "id": "u008",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "wrong",
+     "why": "iPhone P: at 200 and 620 the switch is missing (bars show in its place). Android P: same missing switch at 200 and 620, and at 0 the violet 'Day' segment with its word is missing. Android Q: the switch frame stands right at 0, 200 and 620, but the violet 'Day' segment (about 108x28) and its white word are missing inside it at all three positions."
+    },
+    {
+     "id": "u009",
+     "iphoneP": "wrong",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "wrong",
+     "why": "All four: the fourth chip 'Cakes', which Chrome shows cut at the right edge (about 50px of it, from x=340), is missing inside the dark sticky row at every position where the row shows; only three chips are drawn. iPhone Q and Android Q in addition: at 350 the whole dark row is missing from the window top."
+    },
+    {
+     "id": "u010",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: at 180 the round A is missing (should be at 6), at 320 its lower part at the top edge is missing too; B, C, D are in place."
+    },
+    {
+     "id": "u011",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 300 the letter strip is not held at 60; it scrolled up to about -210 (only K to S show at the top right), and at 780 it is missing completely (Chrome shows it at -30)."
+    },
+    {
+     "id": "u012",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: at 140 the dark search field and the Design heading are missing from the top; at 310 the search field and the Design heading under it are missing, and Sales lies at its flow place without being held."
+    },
+    {
+     "id": "u013",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 200 the Monday pill is missing (should be at 8 over the bubble); at 470 its remaining lower part at the top edge is missing."
+    },
+    {
+     "id": "u014",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: at 0 and 300 the composer (60px, field and blue circle) is missing from the window bottom; bubbles show there. At 620 it is in place."
+    },
+    {
+     "id": "u015",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 120 the 'Today' heading is missing from the window top; at 415 its part above 'Last week' (the upper 15px) is missing."
+    },
+    {
+     "id": "u016",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 0 and 200 the pinned orange Sum column is missing from the right edge of the box (the June/July columns show there instead, cut at the edge)."
+    },
+    {
+     "id": "u017",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 300 the row of plan names is missing from the window top (the Disk row shows); at 690 its lower part with 0 / 9 / 29 and the violet line is missing (the Logs row shows)."
+    },
+    {
+     "id": "u018",
+     "iphoneP": "wrong",
+     "iphoneQ": "small",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 250 and 655 the red header and the table head are missing from the top; and at all positions the first column is not held 20px from the left (it starts at the table edge, about 7px too far left, no white gap). iPhone Q: all sticky boxes stand right, but a pale 1px vertical hairline shows inside the sticky head between the 'Small' and 'Big' cells at 0 and 250, which Chrome does not have."
+    },
+    {
+     "id": "u019",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 220 the blue 'Line 4' label is missing (should be at 8 in its cell); at 385 its remaining lower 8px at the top edge is missing."
+    },
+    {
+     "id": "u020",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 0 and 150 the Tax and Total rows are missing from the window bottom (Part rows show there). At 460 they are in place."
+    },
+    {
+     "id": "u021",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: at 150 the number 12 is missing (should be at 12), at 300 its part at the top edge (at -8) is missing."
+    },
+    {
+     "id": "u022",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 420 the weekday line (32px with its dark lower line) is missing from the window top; day squares show uncovered."
+    },
+    {
+     "id": "u023",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 280 and 560 the all-day row is missing from the window top; at 280 the blue event shows uncovered, at 560 the violet event."
+    },
+    {
+     "id": "u024",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone Q and Android P: at 120 the June bar and its weekday line are missing from the top (week rows show); at 300 the remaining 12px strip of the June bar at the top edge is missing."
+    },
+    {
+     "id": "u025",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 220 the 2019 badge is missing from the green line (should be at 10); at 410 it is missing too (should be at -2 above 2021)."
+    },
+    {
+     "id": "u026",
+     "iphoneP": "wrong",
+     "iphoneQ": "small",
+     "androidP": "wrong",
+     "androidQ": "small",
+     "why": "iPhone P and Android P: at 150 circle 1 is missing (should be at 16), at 290 its lower part at the top edge is missing. iPhone Q and Android Q: all circles stand right at 0, 150 and 290, but each circle has a pale orange 1px ring outside its white 4px border (the red fill shines through at the outer edge), which Chrome does not show; the same ring is on P."
+    },
+    {
+     "id": "u027",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: at 0 the framed 1900 stands at 20 instead of 26 (6px too high); at 250 it is missing (should be held at 26); at 470 its remaining part at the top edge is missing."
+    },
+    {
+     "id": "u028",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 0 and 350 the dark cookie bar (104px, text and both buttons) is missing from the window bottom. At 680 it is in place."
+    },
+    {
+     "id": "u029",
+     "iphoneP": "small",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "wrong",
+     "why": "iPhone P: the bar stands right at 0, 200 and 640 with price and button, but at 640 the lower part of its shadow is missing: Chrome shows a pale grey band about 10px high on the pink box right below the bar (up to 23 levels darker), here the pink is flat, so the pink box lies over the bar's shadow (could also be read as a covering fault). iPhone Q: at 0 and 200 the whole buy bar is missing from the window bottom; at 640 same missing lower shadow. Android P: at 0 and 200 the bar is missing; at 640 the 'Add to bag' button (150x44) is missing inside it. Android Q: the bar stands right, but the 'Add to bag' button is missing inside it at 0, 200 and 640; lower shadow at 640 missing too."
+    },
+    {
+     "id": "u030",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone Q and Android P: at 0 the first reply bar is not held 10px above the window bottom; it lies at about 568 instead of 548 (20px too low, cut by the window edge); at 130 and at 330 the second reply bar is missing (should be held at 548)."
+    }
+   ],
+   "notes": "All 30 sheets u001 to u030 were opened one by one. Besides looking, I compared every panel with the Chrome panel pixel by pixel (strong differences and pale differences separately) to find thin lines and pale colours, and cropped enlargements for u018, u026, u027 and u029 into (scratch)/judge2-1/ (also my two helper scripts d.py and c.py there). I did not open the key file, the before/after folders or any log, and did not see which version is the new one. Pattern without knowing the key: on every sheet one version per phone keeps the sticky box and the other loses it once the page is scrolled. Faults that both versions of a phone share (so not caused by the version difference): u004 and u008 Android (grey pill backgrounds / violet 'Day' segment missing inside the sticky box), u009 all four (cut fourth chip missing), u006 iPhone (5% padding lost), u018 iPhone (hairline between head cells), u026 both phones (pale ring around circles), u029 Android (button missing) and all four (lower shadow of the bar at 640 covered by the pink box). Judged as not a fault: other letter face and width, half-pixel soft edges on iPhone (for example the 4px centre line in u027 and the stripe edges in u004), different dash phase of 1px dashed lines in u020. Borderline calls a reader may want to reclassify: u029 iPhone P (small, because only the pale lower shadow is hidden), u018 iPhone Q and u026 Q versions (small for a 1px pale line or ring)."
+  },
+  {
+   "rows": [
+    {
+     "id": "u031",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: the round help bubble is missing at 0 and at 400 (Chrome holds it at the lower right, top about 519); it only shows at 720 in its own place. Q versions match Chrome at all three positions."
+    },
+    {
+     "id": "u032",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone Q and Android P: at 350 the filter box is not held 12px below the top, only its last 12px show at the window top; at 900 it is gone completely (Chrome: at -38, still 190px visible). iPhone P / Android Q follow Chrome; on both iPhone versions the right card column is 1px narrower (within tolerance)."
+    },
+    {
+     "id": "u033",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 400 the size list is not held at 16, only its lower 75px (Size 37, 38) show at the top; at 920 it is gone (Chrome: top at -40, Size 31 to 38 visible). Q versions match; on iPhone the cut last item runs 1px into the double border (within tolerance)."
+    },
+    {
+     "id": "u034",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 300 the right-hand filter box (A B C, amber edge) is missing; Chrome holds it 10px below the top. P versions match (iPhone P list starts 1px further right, within tolerance)."
+    },
+    {
+     "id": "u035",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone Q and Android P: the green summary is missing at 250 (Chrome: held at 24) and at 650 (Chrome: at -28, lower 132px visible). iPhone P and Android Q match, shadow included."
+    },
+    {
+     "id": "u036",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: the white chapter list is missing at 360 (Chrome: held at 16) and at 1080 (Chrome: at -30), only the empty grey panel shows. P versions match."
+    },
+    {
+     "id": "u037",
+     "iphoneP": "wrong",
+     "iphoneQ": "small",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: the white Deals header is missing at 175 and 330, so the red badges -5% / -10% are fully visible instead of half hidden under its lower edge. iPhone Q: header and badge covering are right, but the conic-gradient banner at 0 is coloured differently from Chrome over most of its 390x150 area (yellow wedge much wider, colours spread as if stretched sideways); the same fault is in iPhone P. Android Q matches."
+    },
+    {
+     "id": "u038",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: the dark green header is missing at 170 and 340 (Chrome: held at the top 0 to 60 with the yellow flag painted over it at 16). iPhone Q and Android P match, flag over header included."
+    },
+    {
+     "id": "u039",
+     "iphoneP": "wrong",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android P: at 200 the violet Lesson 1 title is not held at the top (missing), and at 555 no violet strip at the top. iPhone Q and Android Q: Lesson 1 title is held at the top at 200, but every card is 16px taller than in Chrome (16px white strip under the last violet-grey block; Chrome lets that bottom margin fall out of the card), so the Lesson 2 title stands 16px lower at 200 (416 instead of 400) and at 555 (71 instead of 55), and at 555 the pushed Lesson 1 title ends at 31 instead of 15 with its text 'Lesson 1' still readable where Chrome shows only a 15px violet strip. The 16px card-height fault is in all four versions."
+    },
+    {
+     "id": "u040",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: the brown Album header is missing at 150 and 320 (Chrome: held at the top, plain photo under it at 150, tilted photo over it at 320). P versions match, including the tilted photo painted over the header."
+    },
+    {
+     "id": "u041",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone Q and Android P: at 420 the red Card 1 and violet Card 2 are not held at 20 and 50; Card 1 is gone and Card 2 has scrolled up (its lower 165px show from the top), no pile under Card 3. iPhone P and Android Q match at all positions."
+    },
+    {
+     "id": "u042",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 100 the three stacked titles Part 1 / Chapter 1.1 / Paragraph a (0, 40, 72) are missing; at 290 Part 1 and the pushed Chapter 1.1 strip are missing, Chapter 1.2 stands alone at 54. P versions match."
+    },
+    {
+     "id": "u043",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: the Question 1 line is missing at 200 (Chrome: held at the top) and at 390 (Chrome: lower 19px at the top, at -25). iPhone Q and Android P match."
+    },
+    {
+     "id": "u044",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "wrong",
+     "why": "iPhone P: heading '1. Pack' missing at 160 (Chrome: held at 9) and its 9px strip missing at the top at 335. Android P and Android Q: at every position the counter number ('1.', '2.', '3.') is drawn outside the heading, left of the red side border, and the heading text starts about 12px further right, so the content of the sticky box is misplaced; in addition '1. Pack' is missing at 160 (Android P shows only a 2px red speck) and its strip is missing at 335. iPhone Q matches (stripes 1px wider than the heading, within tolerance)."
+    },
+    {
+     "id": "u045",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: the Save bar is not held at the window bottom at 0 and 280 (missing; form fields show there instead), and the red error note is missing at the top at 280 and 610. iPhone Q and Android P match."
+    },
+    {
+     "id": "u046",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: the Story label is missing at 120 and the Plan label is missing at 460 (Chrome holds each 16px below the top). P versions match."
+    },
+    {
+     "id": "u047",
+     "iphoneP": "small",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "small",
+     "why": "iPhone Q and Android P: at 200 the white bar and the Sound label held at 56 are missing; at 390 the white bar is missing (Option 6 shows at the top). iPhone P and Android Q: bar and labels stand right at all positions, but all text is drawn too large, about 16px instead of 14px ('Option 1' is about 58px wide instead of 52px, also the label text Sound / Display / Privacy); the same text size fault is in all four versions. On iPhone the switches also sit 1px higher (within tolerance)."
+    },
+    {
+     "id": "u048",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 420 the footer is drawn in its flow place (top at 480) instead of held at the window bottom (top at 320) behind the page: the word 'Imprint' is readable at 490 where Chrome shows a plain dark stripe (the stripes look alike only because 160px is two stripe periods). P versions match; iPhone has 1px stripe-edge offsets (within tolerance)."
+    },
+    {
+     "id": "u049",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone Q and Android P: the three grey column titles Shop / Help / About are missing at 520 and at 800 (Chrome: held at the window top). iPhone P and Android Q match."
+    },
+    {
+     "id": "u050",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: the hero is not held: at 150 it has scrolled up 150px (title 'North Sea' gone, only its dark lower half shows above the sheet), and at 450 it is gone, the strips left and right of the white sheet are white instead of blue. Q versions match at all positions."
+    },
+    {
+     "id": "u051",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: the term Alloy is missing at 140 (Chrome: held at the top) and at 245 (Chrome: at 0 with Bolt over it at 24). iPhone Q and Android P match."
+    },
+    {
+     "id": "u052",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 90 the term Basil is missing (Chrome: held at 13 over its text); at 250 the term Cumin is not held at 13, it has scrolled to about -9 so only its lower 15px show at the top. Q versions match."
+    },
+    {
+     "id": "u053",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: the dark caption 'Evening over the bay' is missing at 0 and at 180 (Chrome: held at the window bottom, top at 556, over the picture). P versions match."
+    },
+    {
+     "id": "u054",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: at 0 the picture stands at 156 instead of 190 (34px too high); at 400 and at 980 it is missing completely (Chrome: 190 to 410 at 400, at 156 at 980). Q versions match."
+    },
+    {
+     "id": "u055",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: the brown author line is missing at 0 and 160 (Chrome: held at the window bottom, top at 560). P versions match; on both iPhone versions the grey quote stripes have soft edges about 1 to 2px wide instead of sharp ones (within tolerance, mentioned only)."
+    },
+    {
+     "id": "u056",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "right",
+     "why": "iPhone P and Android P: the faded quotation-mark square is missing at 260 (Chrome: held at 20) and at 470 (Chrome: at -5). Q versions match; the mark glyph has another face on Android, and iPhone stripe edges are 1px soft."
+    },
+    {
+     "id": "u057",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "wrong",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: the button row is missing at 0 and 150; the dialog shows a third grey block running to its lower edge instead of the white row with Agree. Android P: the white button row with its top line is held at the right place (430 to 490 at 0, 280 at 150), but the blue Agree button inside it is missing at both positions. iPhone Q matches."
+    },
+    {
+     "id": "u058",
+     "iphoneP": "right",
+     "iphoneQ": "wrong",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone Q and Android Q: at 0 and 60 the Cut title stands 10px too high (92 instead of 102 at 0), level with Open and covering the card's top border and round corners; at 300 the Open title is missing (Chrome: held at 10). P versions match."
+    },
+    {
+     "id": "u059",
+     "iphoneP": "wrong",
+     "iphoneQ": "small",
+     "androidP": "wrong",
+     "androidQ": "small",
+     "why": "iPhone P and Android P: the green 'Festival plan' bar is missing at 300 and at 700 (Chrome: held at the top, ribbon passing under it at 700). iPhone Q and Android Q: bar and ribbon covering are right, but at 700 the 16px strip under the last block (524 to 540) is pale green #e8f5e9 instead of white as in Chrome (the last block's bottom margin is kept inside the page part); the same strip fault is in all four versions."
+    },
+    {
+     "id": "u060",
+     "iphoneP": "wrong",
+     "iphoneQ": "right",
+     "androidP": "right",
+     "androidQ": "wrong",
+     "why": "iPhone P and Android Q: the orange Gallery header with its shadow is missing at 200 and 520 (Chrome: held at 6 with the cards going under it). iPhone Q and Android P match, including shadow, grey and faded cards."
+    }
+   ],
+   "notes": "All 30 sheets u031 to u060 were opened and read one by one, each backed by a per-panel pixel comparison against the Chrome column and by enlarged crops where the sheet was too small (crops and two helper scripts only in (scratch)/judge2-2/). Nothing in any repository was changed. I did not open the key file, the unseen2-before / unseen2-after folders or any log, and did not learn which version is the new one.\n\nFaults that are the same in both versions of a phone (so they do not separate P from Q): u037 iPhone conic gradient colours; u039 cards 16px too tall on all four (margin of the last block kept inside the clipped card), which also moves the sticky titles, so I marked all four wrong and said which part is the height fault; u044 Android counter number drawn outside the heading; u047 text about 16px instead of 14px on all four; u059 16px pale green strip instead of white on all four.\n\nOne-pixel differences I accepted as right: iPhone card column 1px narrower (u032), iPhone clipped item 1px into a double border (u033), 1px stripe-edge softness or offsets in repeating gradients on iPhone (u048, u055, u056), stripes 1px wider than the heading (u044).\n\nu057 is the only sample where the two wrong Android versions fail differently: one has no button row at all, the other holds the row but without the Agree button.\n\nFor u060 my automatic column finder failed (white page edges); I redid that sheet with fixed column positions and sampled the card colours directly: gradient, grey and faded cards match Chrome on all versions."
+  }
+ ],
+ "review": {
+  "verdict": "No must-fix found by reading: no crash on plausible input, no fixture or test id in product code, and no page without a sticky box that takes a new path beyond what the notes and D5/D6 already accept. There are 7 should-fix and 6 minor defects; the two phones still follow different rules in several cases.\n\nNothing was built or run; every finding is from the code and marked where it is an inference. Not read in depth: StickyGhost.swift, StickyTable.swift, most of StickyTableParts.swift, StickyTurns.kt, CollapsedLineShare (both), the list-marker files and mac-replay. The pure rule files (StickyShift, StickyLimit, StickyScroller, StickyInset(s), StickyPaint, StickyRefusal), StickyPlan/StickyPage/StickyNode, StickyAround/StickyStyle/StickyShiftModifier, the page wiring on both phones and the bidi rule were read in full.\n\nChecked and found clean:\n- StickyShift is the same on both phones and follows the contract's rule order.\n- Spec sections cited in the new files look right.\n- All new files are under 300 lines.\n- Empty tables and empty row groups do not reach an index error.\n- Percent insets always have a finite view extent.\n- State is keyed per page and document on both phones.\n\nPaths below are relative to (tree); \"compose/…\" stands for runtimes/compose/src/main/java/com/styleconverter/runtime/… and \"swiftui/…\" for runtimes/swiftui/Sources/StyleConverterRuntime/….",
+  "defects": [
+   {
+    "title": "Android: a sticky inset in an active media block or state is applied again as a relative offset",
+    "where": "compose/layout/position/StickyInFlow.kt (settled); compose/core/renderer/ComponentRenderer.kt about lines 1394-1412 (mediaProperties); compose/layout/position/PositionApplier.kt (PositionType.STICKY branch and its header comment)",
+    "evidence": "StickyInFlow.settled strips insets only from c.properties (`c.properties.filterNot { it.type in INSETS ... }`); c.media and c.selectors keep theirs. At draw time the renderer folds the active buckets over the base again (`DynamicStyleResolver.resolve(component.properties, activeMedia, activeSelectors)`), so `Top` comes back, and `PositionType.STICKY -> applyOffset(result, config)` moves the box like a relative one. StickyNode is outermost and adds the sticky shift on top. The comment 'In a page the insets are gone (StickyInFlow)' is therefore not true. Input: `.bar{position:sticky;top:0}` with `@media (max-width:600px){.bar{top:56px}}` on a 360-wide page: the bar stands 56 px low at rest and at 112 px when stuck. The iPhone does not offset (`case .sticky: break`). The offset at rest is older than this wave, so not must-fix; the doubled stuck place is new. Read, not run.",
+    "severity": "should-fix"
+   },
+   {
+    "title": "`overflow: auto/scroll` on a table, row or row group is a scroller on Android and not on the iPhone",
+    "where": "compose/layout/position/StickyScroller.kt (scrolls); swiftui/StyleEngine/layout/position/StickyScroller.swift (scrolls)",
+    "evidence": "The iPhone reads `TableOverflow.resolve(box).properties`, which drops AUTO and SCROLL on table parts ('`overflow: auto` on a table does nothing'). Android reads `OverflowExtractor.extractOverflowConfig(c.properties...)` directly; its twin table/TableOverflow.kt is only called in ComponentRenderer line 1240. Input: `<table style=\"overflow:auto\">` or `tbody{overflow-y:auto}` with a sticky `th`, page scrolled. Android returns Area(table), whose view equals the block, so the header never moves and nothing is logged. The iPhone and Chrome stick it to the page.",
+    "severity": "should-fix"
+   },
+   {
+    "title": "A document box whose id ends in -line, -clamp, -line-item (Android also -place) or holds '#' is taken for a runtime-made box",
+    "where": "compose/layout/position/StickyLimit.kt (isMade, MADE); swiftui/StyleEngine/layout/position/StickyLimit.swift (passesThrough, madeEndings)",
+    "evidence": "Kotlin: `if (at >= 0) box.id.substring(at) != \"#content\" else MADE.any(box.id::endsWith)`. Swift: `if madeEndings.contains(where: box.id.hasSuffix) { return true }`. Ids are free strings on the wire. Input: `{id:\"tag-line\", children:[sticky top:0]}` or `market-place` on Android. The parent is passed through, so the sticky box takes the grandparent as its containing block and leaves its real parent, silently. The ending lists also differ between the phones (`-place` is only on Android).",
+    "severity": "should-fix"
+   },
+   {
+    "title": "A sticky box that itself has vertical writing-mode is refused on Android and sticks on the iPhone",
+    "where": "compose/layout/position/StickyRefusal.kt (reason); swiftui/StyleEngine/layout/position/StickyRefusal.swift (Walk.reason, reason(below:))",
+    "evidence": "Kotlin: `(around + box).any(::isVertical) -> VERTICAL`, which includes the box. Swift checks only `above.reason` (ancestors) and then the box's own zoom; it has no check of the box's own writing mode. Input: `<div style=\"position:sticky;top:0;writing-mode:vertical-rl\">` in a horizontal page. Android logs `vertical writing` and keeps it at its normal place; the iPhone moves it.",
+    "severity": "should-fix"
+   },
+   {
+    "title": "An inset `var()` without a value: no declaration on the iPhone, refused box on Android",
+    "where": "compose/layout/position/StickyInset.kt (hasAny, sides, text); swiftui/StyleEngine/layout/position/StickyInsets.swift (used)",
+    "evidence": "Swift filters such declarations out (`VarSubstitutor.substitute(...) != nil`, comment 'A `var()` with no value is no declaration (css-variables-1 §3)'), and StickyRulesTests has the row 'a variable without a value' expecting nil. Kotlin has no such step: `text()` returns the `expr`, `LengthShare.px(it.text, 100f, page)` is null, `sides` returns null and StickyPlan.take refuses with UNREADABLE. Input: `position:sticky; top:0; bottom:var(--none)`. The iPhone sticks by `top`; Android leaves the box at its normal place and logs `an inset that cannot be read`. Inferred from the code: TypedCalc has no `var(` handling.",
+    "severity": "should-fix"
+   },
+   {
+    "title": "Single component outside a page: Android moves a sticky box by its inset, the iPhone does not",
+    "where": "compose/layout/position/PositionApplier.kt (STICKY branch); swiftui/StyleEngine/layout/position/PositionApplier.swift (case .sticky)",
+    "evidence": "Kotlin: `// Outside of a page: like relative.` then `applyOffset(result, config)`. Swift: `case .sticky: break`. CONTRACT section 6 says 'single components: no shift'. Input: a lone component with `position:sticky; top:20px` is drawn 20 px lower on Android only. Older behaviour, but this wave rewrote the comment to affirm it.",
+    "severity": "should-fix"
+   },
+   {
+    "title": "Files pushed over 300 lines by this wave",
+    "where": "compose/page/StylePageFlow.kt; compose/table/TableSpanGrid.kt; swiftui/StyleEngine/table/TableSpanGrid.swift; swiftui/StyleEngine/effects/filter/FilterApplier.swift",
+    "evidence": "Line counts, base to HEAD: StylePageFlow.kt 292 to 308; TableSpanGrid.kt 298 to 315; TableSpanGrid.swift 302 to 312 (the iPhone note says 308); FilterApplier.swift 314 to 342. The Android note does not mention its two. All new files are under 300.",
+    "severity": "should-fix"
+   },
+   {
+    "title": "With several reasons the two phones log a different one (D4)",
+    "where": "compose/layout/position/StickyRefusal.kt (reason) with StickyPlan.kt (StickyReader.take); swiftui/StyleEngine/layout/position/StickyRefusal.swift (Above.inside, Walk.reason)",
+    "evidence": "Android goes by kind: line, columns, vertical, zoom, 3D, then table, unreadable, no box. The iPhone keeps the reason of the outermost ancestor (`out.reason = reason ?? StickyRefusal.reason(below: box)`) and tests `table` before any ancestor reason. Input: `<div style=\"zoom:2\"><div style=\"column-count:2\"><div sticky top:0>`. Android logs `inside columns`, the iPhone `zoom`. A sticky row with an absolute child inside columns gives `inside columns` on Android and `a table that cannot move its rows` on the iPhone. D4 asks for the section-5 order on both.",
+    "severity": "minor"
+   },
+   {
+    "title": "holdsAbsolute stops at a transformed box on the iPhone only",
+    "where": "compose/layout/position/StickyTable.kt (holdsAbsolute); swiftui/StyleEngine/table/StickyTableParts.swift (holdsAbsolute)",
+    "evidence": "Swift: `!isPlaced && !TransformContainingBlock.establishes(box.properties) && holdsAbsolute(box, force)`. Kotlin recurses through everything but RELATIVE and STICKY. Input: sticky `<tr>` whose cell holds `<div style=\"transform:rotate(1deg)\"><span style=\"position:absolute\">`. Android refuses the row (`a table that cannot move its rows`); the iPhone sticks it.",
+    "severity": "minor"
+   },
+   {
+    "title": "The scroller rule skips inline boxes and counts animated transforms on Android only",
+    "where": "compose/layout/position/StickyScroller.kt (of, holdsFixed); swiftui/StyleEngine/layout/position/StickyScroller.swift (holds, containsFixed)",
+    "evidence": "Kotlin: `if (!InlineTagShrinkToFit.isInlineLevel(c) && scrolls(c)) return Area(c.id)` and `holdsFixed` includes `moves(c)`. Swift `holds` has no inline test and `containsFixed` has no animation test. Inputs: a `<span style=\"overflow:hidden\">` round a sticky block is a scroller on the iPhone and not on Android; a fixed panel under an ancestor that only an animation transforms finds another scroller on each phone.",
+    "severity": "minor"
+   },
+   {
+    "title": "Browser side margins are in the sticky margin box on Android and not on the iPhone (inferred)",
+    "where": "compose/layout/position/StickyMargins.kt (of); swiftui/StyleEngine/layout/position/StickyStyle.swift (margins)",
+    "evidence": "Kotlin adds `effectiveUaMargins(box)` to left and right. Swift uses `UABlockMargin.effectiveVertical` for top and bottom only and `px(declared?.left/right)` for the sides. Input: a sticky `<blockquote>` or `<figure>` (40 px side margins from the browser sheet) with `left:100px` in a 360 block. Android room is 360-40-280-40 = 0, so no move; the iPhone room is 40. Only true if the iPhone's `style.spacing.margin` does not already carry the sheet's side margins; not traced.",
+    "severity": "minor"
+   },
+   {
+    "title": "The iPhone drops a sticky box without a named block silently; the shift on Android has no NaN guard",
+    "where": "swiftui/StyleEngine/layout/position/StickyStyle.swift (of); compose/layout/position/StickyPage.kt (shift)",
+    "evidence": "Swift: `guard let block = around.block, ... else { return nil }` logs nothing, and `StickyRefusal.noBox` is only given for the body-root. Android logs `the page has no box for it` through `lost()` in the same situation. No concrete page was found that reaches the Swift branch. Kotlin: `StickyShift.of(...).roundToInt()` throws on NaN. NaN needs a non-finite place, for example a singular transform that is only in a `:hover` state, which StickyFrames does not list. Hardening only.",
+    "severity": "minor"
+   },
+   {
+    "title": "A test switch is a mutable static in product code",
+    "where": "swiftui/StyleEngine/layout/position/StickyShiftModifier.swift (StickyShiftModifier.usesReader)",
+    "evidence": "`/// A test runs the way of iOS 16 on a newer system.` then `static var usesReader = false`, read in StickyMover.body. It is a global any caller can flip, and it is not limited to debug builds as `StickyStyle.asked` is.",
+    "severity": "minor"
+   }
+  ]
+ }
+}

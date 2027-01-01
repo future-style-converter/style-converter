@@ -75,16 +75,20 @@ internal object PageTableSizes {
         // `th { text-align: -internal-center }`: in the middle unless something above it aligns; `start` is no such thing.
         val starts = word(table) == "START"
 
+        val collapses = ValueExtractors.extractKeyword(table.properties.lastOrNull { it.type == "BorderCollapse" }?.data)?.uppercase() == "COLLAPSE"
+        // A collapsed line belongs to the cell above it, whole (CollapsedBorderConflict). LIMIT: the cell's own, not a thicker neighbour's.
+        fun linesOf(c: IRComponent, row: IRComponent) = -inside(c, c.properties) -
+            if (collapses && row !== rows.first()) edges(c, "Top") - (px(c, "PaddingTop") ?: 0.0) else 0.0
+
         fun cell(c: IRComponent, at: Int, rowHeight: Double?, row: IRComponent): IRComponent {
             var own = c.properties
             if (starts && c._tag?.lowercase() == "th" && word(c) == null && word(row) == null) own = own + IRProperty("TextAlign", JsonPrimitive("CENTER"))
             widths.getOrNull(at)?.let { w ->
-                if (fixed != null) own = own.filter { it.type != "Width" && it.type != "BoxSizing" } + IRProperty("Width", length(w)) + BORDER_BOX
                 // The width of a column is the outer one of its cells.
-                else if (own.none { it.type == "Width" }) own = own.filter { it.type != "BoxSizing" } + IRProperty("Width", length(w)) + BORDER_BOX
+                if (fixed != null || own.none { it.type == "Width" }) own = outer(own, linesOf(c, row)).filter { it.type != "Width" } + IRProperty("Width", length(w))
             }
             if (row === rows.firstOrNull()) shares.getOrNull(at)?.let { share ->
-                if (own.none { it.type == "Width" }) own = own.filter { it.type != "BoxSizing" } + share + BORDER_BOX }
+                if (own.none { it.type == "Width" }) own = outer(own, linesOf(c, row)) + share }
             if (rowHeight != null && own.none { it.type == "Height" }) own = own + IRProperty("Height", length(rowHeight + inside(c, own)))
             return if (own === c.properties) c else c.copy(properties = own)
         }
@@ -97,7 +101,7 @@ internal object PageTableSizes {
                 val cells = c.children.orEmpty()
                 val kids = cells.mapIndexed { i, it -> cell(it, i, h, c) }
                 if (kids.indices.all { kids[it] === cells[it] }) c
-                else c.copy(children = kids, properties = c.properties.filter { it.type != "Height" })
+                else c.copy(children = kids, properties = if (TableSpanGrid.keepsHeight(c)) c.properties else c.properties.filter { it.type != "Height" })
             }
             // HTML §15.3.8: `caption { text-align: center }`.
             role(c) == TableBoxTree.Role.CAPTION && c.properties.none { it.type == "TextAlign" } ->
@@ -109,6 +113,13 @@ internal object PageTableSizes {
         return table.copy(children = out, properties = table.properties.filterNot {
             it.type == "TableLayout" && fixed != null || it.type == "Height" && height != null })
     }
+
+    /** The declarations [own] of a cell as a border box: a height that it says for its content grows by the [edges] round it. */
+    private fun outer(own: List<IRProperty>, edges: Double): List<IRProperty> = own.filter { it.type != "BoxSizing" }.map { p ->
+        val px = if (edges > 0.0 && p.type in HEIGHTS) ValueExtractors.extractDp(p.data)?.value?.toDouble() else null
+        if (px == null) p else IRProperty(p.type, length(px + edges)) } + BORDER_BOX
+
+    private val HEIGHTS = setOf("Height", "MinHeight", "MaxHeight")
 
     /** What stands around the height of a cell when it counts the content only. */
     private fun inside(cell: IRComponent, own: List<IRProperty>): Double {

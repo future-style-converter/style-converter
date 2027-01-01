@@ -224,6 +224,10 @@ internal object BoxLine {
         return order.map { it as Int }.let { if (rtl) it.reversed() else it }
     }
 
+    /** Do the lines of a block with the declarations [own] break only at a `<br>` (css-text-3 §3)? [around]: what it inherits. */
+    fun staysWhole(own: List<com.styleconverter.runtime.core.ir.IRProperty>, around: List<com.styleconverter.runtime.core.ir.IRProperty>): Boolean =
+        listOf(own, around).firstNotNullOfOrNull { list -> com.styleconverter.runtime.typography.inline.LineBoxChildMetrics.keyword(list, "WhiteSpace") }?.uppercase() in setOf("NOWRAP", "PRE")
+
     /** Greedy lines of [boxes]; [anchor] 0 start, 0.5 centre, 1 end, against [available]. */
     fun place(boxes: List<Box>, available: Float, strut: Strut, anchor: Float, indent: Float = 0f, rtl: Boolean = false, justify: Boolean = false): Placed {
         val x = FloatArray(boxes.size)

@@ -39,7 +39,7 @@ object PaintedInlineHost {
         val member = component.copy(properties = own + IRProperty("Display", JsonPrimitive("INLINE")))
         return IRComponent(
             id = component.id + "-line", name = component.name + "-line",
-            runs = listOf(IRRun(child = component.name)), children = listOf(member), lang = component.lang)
+            runs = listOf(IRRun(child = component.name)), children = listOf(member), lang = component.lang, isMade = true)
     }
 
     private fun isFill(property: IRProperty) = property.type == "BackgroundColor"

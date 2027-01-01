@@ -40,6 +40,8 @@ struct TableCellExtents {
             guard let want = of(cell.component, inherited: inherited) else { return nil }
             out.append(want)
         }
+        // Wave 63: what a cell leaves free beside a thicker outer line is room of its columns, and none of its `width`.
+        for (i, gap) in grid.outerGaps.enumerated() where gap.start + gap.end > 0 { out[i] = out[i].wider(by: gap.start + gap.end) }
         return out
     }
 
@@ -169,15 +171,19 @@ struct TableCellExtents {
         // Wave 60: the floats stand beside each other and beside the longest line.
         var floats = 0.0
         let handed = InheritedText.inheritable(from: properties)
+        // Wave 63: boxes in `white-space: nowrap` stay on their line (css-text-3 §3), and BoxLine keeps them there.
+        let held = StyleBuilder.build(from: properties).text.noWrap
         for kid in kids {
             guard let want = of(kid, inherited: handed) else { return nil }
             out.least = max(out.least, want.least)
+            if kid.meta?.sourceTag?.lowercased() == "br" { line = 0; continue }
             if MarginCollapse.childIsFloated(kid) { floats += want.line; continue }
             let display = keyword(kid.properties, "Display")
             let atom = display.isEmpty && Self.replaced.contains(kid.meta?.sourceTag ?? "") && kid.meta?.sourceTag != "hr"
             let inline = InlineTagShrinkToFit.isInlineLevel(kid) || display == "INLINE_BLOCK" || atom
             line = inline ? line + want.line : 0
             out.line = max(out.line, line, want.line)
+            if held { out.least = max(out.least, line) }
             // White space behind an inline box is one space on its line.
             if inline, kid.meta?.role == "ws-after" { line += text(" ", nil, properties, nil)?.line ?? 0 }
         }

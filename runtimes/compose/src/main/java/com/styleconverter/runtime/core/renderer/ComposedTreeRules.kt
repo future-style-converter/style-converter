@@ -12,8 +12,9 @@ package com.styleconverter.runtime.core.renderer
 //      (css-display display-contents-oof-001/-002: a red box at the top right.)
 //  T2  A flex or grid item is block-level: an `inline` item becomes a `block`
 //      (css-display-3 §2.7), also when it sits in a `contents` wrapper. Only
-//      an item with children or a transform is rewritten (an inline box is
-//      not transformable, by tag or by declaration: InlineNotTransformable);
+//      an item with children, a transform or round corners is rewritten (an
+//      inline box is not transformable and is painted line by line, by tag or
+//      by declaration: InlineNotTransformable);
 //      any other leaf draws the same either way.
 //      (display-contents-flex-001: "0" stood beside its "S", not under it.)
 //  T3  Two or more cells directly in a table share one anonymous row
@@ -26,6 +27,9 @@ package com.styleconverter.runtime.core.renderer
 //  T5  An item of a wrapping column keeps the height it had in the container's
 //      width when its line turns out wider, and is as wide as the line when it
 //      stretches (ColumnWrapItemSize).
+//  T6  `z-index` says nothing on a box without a `position` that is no item
+//      either (CSS 2.2 §9.9.1). Compose orders by it all the same: a plain
+//      block with `z-index: 9` covered the sticky header. (Wave 63.)
 //
 // Every untouched component keeps its instance: render keys and captures of
 // the rest of the corpus do not move. Twin: Renderer/ComposedTreeRules.swift.
@@ -42,8 +46,19 @@ import kotlinx.serialization.json.JsonPrimitive
 
 object ComposedTreeRules {
 
-    /** [root] with the rules applied to it and everything below it. */
-    fun applied(root: IRComponent): IRComponent = walk(root, isItem = false)
+    /** The boxes of a document; those beside a flex or grid body are its items. */
+    fun applied(roots: List<IRComponent>): List<IRComponent> {
+        val areItems = roots.any { it.role == "body-root" && display(it) in ITEM_CONTAINERS }
+        return roots.map { walk(if (areItems) it else withoutIdleLevel(it), isItem = false) }
+    }
+
+    fun applied(root: IRComponent): IRComponent = applied(listOf(root)).single()
+
+    /** T6. A state, a media block or an animation could place the box. */
+    private fun withoutIdleLevel(c: IRComponent): IRComponent =
+        if (c.properties.none { it.type == "ZIndex" } || (keyword(c, "Position") ?: "STATIC") != "STATIC" ||
+            c.selectors.isNotEmpty() || c.media.isNotEmpty() || c.properties.any { it.type.startsWith("Animation") }) c
+        else c.copy(properties = c.properties.filterNot { it.type == "ZIndex" })
 
     /** [isItem]: the box takes part in a flex or grid layout as an item. */
     private fun walk(component: IRComponent, isItem: Boolean): IRComponent {
@@ -64,7 +79,7 @@ object ComposedTreeRules {
         // A contents wrapper hands its own role on: its children are the items.
         val kidsAreItems = if (contents) isItem else display(out) in ITEM_CONTAINERS
         val walked = children.flatMap { child ->
-            walk(child, kidsAreItems).let { if (kidsAreItems || out.runs != null) listOf(it) else opened(it) }     // T4
+            walk(if (kidsAreItems) child else withoutIdleLevel(child), kidsAreItems).let { if (kidsAreItems || out.runs != null) listOf(it) else opened(it) }     // T4
         }
         if (walked.size != children.size || walked.indices.any { walked[it] !== children[it] }) out = out.copy(children = walked)
         return withSharedRow(ColumnWrapItemSize.resolved(out))                                 // T3, T5
@@ -91,7 +106,7 @@ object ComposedTreeRules {
             id = table.id + "#row", name = table.name + "#row",
             properties = listOf(IRProperty("Display", JsonPrimitive("TABLE_ROW"))),
             // The marker keeps the demo cell stroke away, as in AnonymousTableFixup.
-            children = flow, role = TableBodyForest.ANONYMOUS_ROLE,
+            children = flow, role = TableBodyForest.ANONYMOUS_ROLE, isMade = true,
         )
         return table.copy(children = listOf(row) + loose)
     }

@@ -13,7 +13,7 @@ public enum PagePlacement {
     /// Called on the document's own roots, before the canvas takes the body's margins.
     /// public: the iOS harness's CaptureCanvas calls it.
     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] {
-        var out = LiftedBoxStart.rewrite(roots)
+        var out = LiftedBoxStart.rewrite(ContentsUnboxing.unboxRoots(roots))
         out = PaintAfterLift.rewrite(out)
         out = ClipEscape.rewrite(out)
         out = FixedFirstInScroller.rewrite(out)

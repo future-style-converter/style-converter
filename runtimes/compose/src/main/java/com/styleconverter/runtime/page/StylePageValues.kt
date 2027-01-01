@@ -26,9 +26,17 @@ internal fun StylePageValues(
     roots: List<IRComponent>,
     keyframes: Map<String, List<IRKeyframeStop>>,
     viewportHeight: Dp,
+    sticky: com.styleconverter.runtime.layout.position.StickyPage?,
     content: @Composable () -> Unit,
 ) {
     val canvasDensity = LocalDensity.current
+    // Wave 63: a page without a sticky box gives nothing down.
+    if (sticky != null) {
+        CompositionLocalProvider(com.styleconverter.runtime.layout.position.StickyPage.Local provides sticky) {
+            StylePageValues(layout, roots, keyframes, viewportHeight, null, content)
+        }
+        return
+    }
     // Same dynamic-value channels as the test app's CaptureCanvas, so %/calc,
     // media buckets and keyframes resolve identically. Forced states and
     // the animation time are the test app's; it sets them around the page.

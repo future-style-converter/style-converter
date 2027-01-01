@@ -90,6 +90,26 @@ mkdir -p "$D/Build/Products/Debug-maccatalyst" && echo new > "$D/Build/Products/
   assert.deepEqual(fs.readdirSync(path.join(kept, name)), ['bundle']);
 });
 
+// Wave 63: the pictures of scrolled pages are drawn by the compositor; the test canvas is built without that file.
+test('--view brings the page view, its photograph and the tree\'s screen into the package, a run without it takes them out', { skip: skip || (process.platform === 'darwin' ? false : 'cp -c is a Mac option') }, (t) => {
+  const { dir, write } = setup(t);
+  const bin = path.dirname(write('bin/xcodebuild', `#!/bin/bash
+while [ $# -gt 0 ]; do [ "$1" = -derivedDataPath ] && D="$2"; shift; done
+mkdir -p "$D/Build/Products/Debug-maccatalyst"
+`));
+  fs.chmodSync(path.join(bin, 'xcodebuild'), 0o755);
+  const tests = path.join(dir, 'build/pkg/runtimes/swiftui/Tests/StyleConverterRuntimeTests');
+  const packed = (...view) => {
+    fs.mkdirSync(path.join(dir, 'out/stage'), { recursive: true });
+    const r = spawnSync('bash', [SH, '--locked', TREE, path.join(dir, 'out'), 'ALL', '--run', path.join(dir, 'run'), '--build', path.join(dir, 'build'), ...view],
+      { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8', timeout: 60000 });
+    assert.equal(r.status, 0, r.stderr);
+    return fs.readdirSync(tests).filter((f) => f.endsWith('.swift')).sort();
+  };
+  assert.deepEqual(packed('--view', 'page,offset=name'), ['CompositorPhoto.swift', 'MacReplayTests.swift', 'PageViewReplayTests.swift', 'StylePageScreen.swift']);
+  assert.deepEqual(packed(), ['MacReplayTests.swift']);
+});
+
 test('parsing: options, stems and the run index', (t) => {
   const { dir } = setup(t);
   assert.throws(() => parseArgs(['--tree', 'a']), /--stage is required/);

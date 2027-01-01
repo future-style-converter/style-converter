@@ -67,7 +67,7 @@ object RootControlLine {
     /** The anonymous block box: the body's [line] and no slot (a root). */
     private fun block(kids: List<IRComponent>, line: List<IRProperty>) = IRComponent(
         id = kids.first().id + "#line", name = kids.first().name + "#line",
-        properties = line, children = kids)
+        properties = line, children = kids, isMade = true)
 
     /** SHOUTY keyword of the LAST [type] wire (the cascade's winner), null when absent. */
     private fun keyword(c: IRComponent, type: String): String? =

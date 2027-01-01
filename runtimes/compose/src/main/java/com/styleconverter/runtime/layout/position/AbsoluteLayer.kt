@@ -93,12 +93,17 @@ internal object AbsoluteLayer {
     fun serves(host: IRComponent, composed: Boolean, known: Boolean, horizontal: Boolean): Boolean = composed &&
         (known || horizontal && (host.paintOrder != null || word(host, "Position") in setOf("ABSOLUTE", "FIXED", "STICKY")))
 
-    fun split(host: IRComponent): Split? {
+    /** @param pageTakesFixed the page draws the fixed boxes in [host] (CanvasRootHoist.takesFixed): they are none of its layer.
+     *  One of them made the host lose the layer, and `top: 100%` then counted from below its text. */
+    fun split(host: IRComponent, pageTakesFixed: Boolean = false): Split? {
         // A transform, `will-change: transform`, `contain: paint` … contains its absolute boxes too (css-transforms-1 §3).
         val placed = word(host, "Position") in setOf("RELATIVE", "ABSOLUTE", "FIXED", "STICKY")
         if (!placed && !TransformContainingBlock.establishes(host.properties) && !OutOfFlowContainingBlock.establishes(host.properties)) return null
         if ((word(host, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB") return null
-        val (above, flow) = host.children.orEmpty().partition { word(it, "Position") in setOf("ABSOLUTE", "FIXED") }
+        val (out, flow) = host.children.orEmpty().partition { word(it, "Position") in setOf("ABSOLUTE", "FIXED") }
+        // It would be the host's own where that is a containing block for fixed boxes too, or cuts them.
+        val isPages = pageTakesFixed && !CanvasRootHoist.establishesTransformContainingBlock(host.properties) && !CanvasRootHoist.establishesUnescapableClip(host.properties)
+        val above = if (isPages) out.filterNot { CanvasRootHoist.shouldHoistToCanvasRoot(it.properties, hasPositionedAncestor = true) } else out
         // The box without them is drawn by the same path: `position` is taken from it, a transform stays.
         // Without `position` an absolute one would let the margins of its children out, and nobody takes them.
         if (above.isEmpty() && (!placed || keepsMargins(host))) return null
@@ -112,7 +117,7 @@ internal object AbsoluteLayer {
                 it.under = !textFirst && standsUnder(child, host.children.orEmpty(), flow)
                 it.unbroken = isUnbroken(child, word(host, "WhiteSpace")) }
         }
-        val gone = above.mapTo(HashSet()) { it.name }
+        val gone = out.mapTo(HashSet()) { it.name }
         val rest = host.copy(properties = host.properties.filterNot { it.type == "Position" },
             children = flow.takeIf { it.isNotEmpty() },
             runs = host.runs?.filterNot { it.child != null && it.child in gone })

@@ -10,6 +10,7 @@
 #   --wpt-dir DIR   test sources with fonts and images (default <tree>/tools/wpt)
 #   --view SPEC     the page view of an app instead of the test canvas, e.g.
 #                   page,width=390,height=844,offset=400 (mac-replay/PageViewReplayTests.swift)
+#                   With offset=name each document is scrolled as far as its name says (…__at-400).
 #
 # <tree> is not written to except for the default --build folder. The runtime
 # and the canvas are copied into a package of their own, so broken or slow unit
@@ -48,7 +49,7 @@ PRODUCTS="$STAGE/products"
 # The test files that go into the package beside the canvas.
 DRAWERS=("$HERE/mac-replay/MacReplayTests.swift"); CLASS=MacReplayTests
 if [ -n "$VIEW" ]; then
-  DRAWERS+=("$HERE/mac-replay/PageViewReplayTests.swift" "$TREE/runtimes/swiftui/Tests/StyleConverterRuntimeTests/StylePageScreen.swift")
+  DRAWERS+=("$HERE/mac-replay/PageViewReplayTests.swift" "$HERE/mac-replay/CompositorPhoto.swift" "$TREE/runtimes/swiftui/Tests/StyleConverterRuntimeTests/StylePageScreen.swift")
   CLASS=PageViewReplayTests
 fi
 # mark <package or tree root> <folder with the canvas sources>: one hash over every source that goes into a build.
@@ -66,7 +67,7 @@ if [ -n "${LOCKED:-}" ]; then
   mirror "$TREE/Package.swift" "$PKG/" &&
     mirror "$TREE/runtimes/swiftui/Sources/" "$PKG/runtimes/swiftui/Sources/" &&
     mirror --include='*.swift' --exclude='*' "$TREE/$SCREEN/" "$TESTS/Screenshot/" &&
-    rm -f "$TESTS/PageViewReplayTests.swift" "$TESTS/StylePageScreen.swift" &&
+    rm -f "$TESTS/PageViewReplayTests.swift" "$TESTS/CompositorPhoto.swift" "$TESTS/StylePageScreen.swift" &&
     rsync -c "${DRAWERS[@]}" "$TESTS/" ||
     { echo "mac-replay: copying the sources failed" >&2; exit 3; }
   cd "$PKG" && xcodebuild build-for-testing -scheme StyleConverterRuntime \

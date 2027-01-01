@@ -113,7 +113,7 @@ internal object FlexFlowContainer {
         }
         FlexFlowLayout(box, items, modifier) {
             CompositionLocalProvider(ComponentRenderer.LocalSelfAlignmentHandled provides true, LocalWholeWords provides true) {
-                items.forEach { item -> Box(ItemPaintOrder.of(item.component), propagateMinConstraints = true) { ComponentRenderer.RenderComponent(item.component) } }
+                items.forEach { item -> Box(com.styleconverter.runtime.layout.position.StickyPage.orderItem(item.component), propagateMinConstraints = true) { ComponentRenderer.RenderComponent(item.component) } }
             }
         }
         return true

@@ -55,15 +55,18 @@ object InlineNotTransformable {
     /**
      * A flex or grid ITEM is block-level (css-display-3 §2.7), so it IS
      * transformable: an inline one that carries a transform, by itself or in a
-     * selector or media bucket, gets the display it computes to. Every other
+     * selector or media bucket, gets the display it computes to. So does one
+     * with round corners: an inline box is painted around its letters, line by
+     * line (InlineBoxFragments), an item as one box. Every other
      * item keeps its instance. ComposedTreeRules calls this, the one place that
      * sees the parent.
      */
     fun blockifiedItem(item: IRComponent): IRComponent {
-        val turned = item.properties.any { it.type in TRANSFORM_TYPES } ||
-            item.selectors.any { s -> s.properties.any { it.type in TRANSFORM_TYPES } } ||
-            item.media.any { m -> m.properties.any { it.type in TRANSFORM_TYPES } }
-        if (!turned || !isNonReplacedInline(item, item.properties)) return item
+        fun concerned(p: IRProperty) = p.type in TRANSFORM_TYPES || p.type.endsWith("Radius")
+        val concerned = item.properties.any(::concerned) ||
+            item.selectors.any { s -> s.properties.any(::concerned) } ||
+            item.media.any { m -> m.properties.any(::concerned) }
+        if (!concerned || !isNonReplacedInline(item, item.properties)) return item
         return item.copy(properties = item.properties.filterNot { it.type == "Display" } +
             IRProperty("Display", JsonPrimitive("BLOCK")))
     }

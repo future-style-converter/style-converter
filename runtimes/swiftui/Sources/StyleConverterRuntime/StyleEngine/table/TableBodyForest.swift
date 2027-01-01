@@ -71,7 +71,7 @@ public enum TableBodyForest {
                                   _ props: [IRProperty], _ kids: [IRComponent]) -> IRComponent {
         IRComponent(id: body.id + suffix, name: body.name + suffix, properties: props,
                     selectors: nil, media: nil, children: kids, slot: nil,
-                    text: nil, pseudos: nil, meta: nil)                  // no role: never read as the body
+                    text: nil, pseudos: nil, meta: nil).made                  // no role: never read as the body
     }
 
     /// A root copied with a filtered property list (id/meta/children verbatim).

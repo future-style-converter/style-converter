@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.layout.IntrinsicChannel
 import kotlin.math.roundToInt
@@ -35,9 +36,11 @@ internal class TableOwnWidths(
         val cells = contents.map { measurables[it] }
         fun ask(question: () -> Int): Double? =
             IntrinsicChannel.probe("TableOwnWidths", TableSpanLayout.WIDTH_REFUSAL, question)?.toDouble()
-        val natural = cells.map { m -> ask { m.maxIntrinsicWidth(Constraints.Infinity) } ?: return null }
+        val beside = CollapsedLineShare.outerGaps(grid, layoutDirection == LayoutDirection.Rtl).map { (it.first + it.second) * density }
+        val texts = cells.map { m -> ask { m.maxIntrinsicWidth(Constraints.Infinity) } ?: return null }
+        val natural = texts.mapIndexed { i, w -> w + beside[i] }
         val small = cells.mapIndexed { i, m ->
-            if (!least) 0.0 else TableLeastWidths.of(grid, grid.cells[i], natural[i], ask { m.minIntrinsicWidth(Constraints.Infinity) })
+            if (!least) 0.0 else TableLeastWidths.of(grid, grid.cells[i], texts[i], ask { m.minIntrinsicWidth(Constraints.Infinity) }) + beside[i]
         }
         val sum = TableFittedColumns.columns(grid, natural, small, gaps).sumOf { if (least) it.least else maxOf(it.least, it.line) } +
             gaps * (grid.cols + 1)

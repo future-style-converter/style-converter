@@ -153,8 +153,9 @@ enum BoxLine {
         return sides + strut
     }
 
-    /// Greedy lines of `boxes`; `anchor` 0 start, 0.5 centre, 1 end, against `available`.
-    static func place(_ boxes: [Box], available: CGFloat, strut: Strut, anchor: CGFloat) -> Placed {
+    /// Greedy lines of `boxes`; `anchor` 0 start, 0.5 centre, 1 end, against `available`. With `white-space: nowrap`
+    /// around them they stay on one line, however long (css-text-3 §3).
+    static func place(_ boxes: [Box], available: CGFloat, strut: Strut, anchor: CGFloat, breaks: Bool = true) -> Placed {
         var x = [CGFloat](repeating: 0, count: boxes.count)
         var y = x
         var top: CGFloat = 0, widest: CGFloat = 0
@@ -192,7 +193,7 @@ enum BoxLine {
         for (i, box) in boxes.enumerated() {
             let space = i > 0 && !line.isEmpty && boxes[i - 1].spaceAfter ? strut.space : 0
             // A break only where the source has a space (or beside an atomic box, css-text-3 §5.1).
-            if !line.isEmpty, cursor + space + box.width > available + 0.5 { close() }
+            if breaks, !line.isEmpty, cursor + space + box.width > available + 0.5 { close() }
             x[i] = line.isEmpty ? 0 : cursor + space
             line.append(i)
             cursor = x[i] + box.width

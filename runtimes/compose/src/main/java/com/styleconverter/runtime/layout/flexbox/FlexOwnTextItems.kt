@@ -59,6 +59,11 @@ object FlexOwnTextItems {
         return component.copy(children = items, _text = null, runs = null)
     }
 
+    /** The words alone in a row are an item as wide as they are (css-flexbox-1 §4): `text-align` has no room to move them in. */
+    fun hugsWords(properties: List<IRProperty>): Boolean = keyword(properties, "Display") in ROWS &&
+        keyword(properties, "FlexDirection")?.startsWith("COLUMN") != true
+    private val ROWS = setOf("FLEX", "INLINE_FLEX")
+
     /** [component] with every `inline` item computed to `block`; the same
      *  instance when no item is. Call it AFTER display:contents is resolved. */
     fun blockified(component: IRComponent): IRComponent {

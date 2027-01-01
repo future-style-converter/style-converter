@@ -33,6 +33,27 @@ final class TableOverflowTests: XCTestCase {
                        CGRect(x: 0, y: 25, width: 20, height: 20))
     }
 
+    /// Wave 63: `tbody { overflow: auto }`, the usual try at a scrolling body, left the table with one column.
+    func testATableWhoseRowsOrGroupsSayItKeepsItsColumns() throws {
+        let line = ["Top", "Right", "Bottom", "Left"].map { #"{"type":"Border\#($0)Width","data":{"px":1}},{"type":"Border\#($0)Style","data":"SOLID"}"# }.joined(separator: ",")
+        func box(_ id: String, _ tag: String, _ parent: String, _ properties: String = "", _ text: String = "") -> String {
+            #"{"id":"\#(id)","name":"\#(id)","properties":[\#(properties)],"slot":{"parent":"\#(parent)"},\#(text)"meta":{"sourceTag":"\#(tag)"}}"#
+        }
+        func cell(_ id: String, _ row: String) -> String { box(id, "td", row, line, #""text":"\#(id)","#) }
+        func cols(_ overflow: String, _ collapse: String) throws -> Int? {
+            let scroll = #"{"type":"OverflowX","data":"\#(overflow)"},{"type":"OverflowY","data":"\#(overflow)"}"#
+            let boxes = [box("g", "tbody", "t", scroll), box("r", "tr", "g", scroll), cell("a", "r"), cell("b", "r"), box("s", "tr", "g"), cell("c", "s"), cell("d", "s")]
+            let flat = #"[{"id":"t","name":"t","properties":[{"type":"BorderCollapse","data":"\#(collapse)"}],"meta":{"sourceTag":"table"}},\#(boxes.joined(separator: ","))]"#
+            let table = try XCTUnwrap(IRComposer.compose(try JSONDecoder().decode([IRComponent].self, from: Data(flat.utf8))).first)
+            return TableSpanGrid.of(CollapsedBorderConflict.resolve(table) ?? table)?.cols
+        }
+        for collapse in ["SEPARATE", "COLLAPSE"] {
+            XCTAssertEqual(try ["VISIBLE", "AUTO", "SCROLL"].map { try cols($0, collapse) }, [2, 2, 2], collapse)
+        }
+        // Browsers cut at a group with `hidden`, which the tracks do not.
+        XCTAssertNil(try cols("HIDDEN", "SEPARATE"))
+    }
+
     func testOnlyScrollingOnTablePartsIsDropped() throws {
         func kept(_ json: String) throws -> [String] {
             let c = try JSONDecoder().decode(IRComponent.self, from: Data(json.utf8))

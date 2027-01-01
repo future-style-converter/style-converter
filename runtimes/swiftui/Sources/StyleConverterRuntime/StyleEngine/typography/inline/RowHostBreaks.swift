@@ -36,7 +36,10 @@ enum RowHostBreaks {
         // The cheap refusals first: almost every inline host has no children.
         guard let children = component.children, !children.isEmpty else { return false }
         let breaksOnly = children.allSatisfy { $0.meta?.sourceTag == "br" }
-        guard breaksOnly || textFollowsAnElement(component.meta?.runs ?? []) else { return false }
+        // Wave 63: an inline-block is a block container (css-display-3 §2.4), so its text and the boxes after it make lines.
+        // The HStack gave the text all the width there was, and the box stood at the right edge.
+        let isBlockInside = ValueExtractors.normalize(ValueExtractors.extractKeyword(effective.last { $0.type == "Display" }?.data)) == "INLINE_BLOCK"
+        guard breaksOnly || isBlockInside || textFollowsAnElement(component.meta?.runs ?? []) else { return false }
         if InlineRunFlow.fold(runs: component.meta?.runs,
                               children: children,
                               totalChildCount: children.count,

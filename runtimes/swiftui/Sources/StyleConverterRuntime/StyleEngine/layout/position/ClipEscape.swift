@@ -47,12 +47,12 @@ enum ClipEscape {
         var painted: IRComponent?
         for box in chain.reversed() {
             painted = copy(box, id: box.id + "#clipped", children: painted.map { [$0] },
-                           properties: box.properties.filter { $0.type != "Opacity" })
+                           properties: box.properties.filter { $0.type != "Opacity" }).made
         }
         guard let painted else { return nil }
         var layerProperties = clip.properties.filter { clipTypes.contains($0.type) }
         layerProperties.append(IRProperty(type: "Position", data: .string("ABSOLUTE")))
-        let layer = copy(clip, id: clip.id + "#clip", children: [painted], properties: layerProperties)
+        let layer = copy(clip, id: clip.id + "#clip", children: [painted], properties: layerProperties).made
         let open = copy(group, id: group.id, children: [layer] + escaping,
                         properties: group.properties.filter { !$0.type.hasPrefix("Background") })
         return copy(clip, id: clip.id, children: [open],

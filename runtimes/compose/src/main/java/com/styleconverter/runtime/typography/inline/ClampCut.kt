@@ -163,7 +163,7 @@ internal class ClampCut private constructor(
         }
         if (depth == at.path.size) {
             // A marker without a word of its line must not go up to the line before.
-            if (at.alone) add(IRComponent(id = "${c.id}-clamp", name = "${c.name}-clamp", _tag = "br", role = "line-break"))
+            if (at.alone) add(IRComponent(id = "${c.id}-clamp", name = "${c.name}-clamp", _tag = "br", role = "line-break", isMade = true))
             add(marker)
         }
         val whole = texts.mapNotNull { it.text }.joinToString("")

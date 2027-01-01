@@ -48,10 +48,10 @@ object ClipEscape {
 
         var painted: IRComponent? = null
         for (box in chain.reversed()) {
-            painted = box.copy(id = box.id + "#clipped", children = painted?.let(::listOf),
+            painted = box.copy(id = box.id + "#clipped", isMade = true, children = painted?.let(::listOf),
                 properties = box.properties.filter { it.type != "Opacity" })
         }
-        val layer = IRComponent(id = clip.id + "#clip", name = clip.name, children = listOfNotNull(painted),
+        val layer = IRComponent(id = clip.id + "#clip", name = clip.name, isMade = true, children = listOfNotNull(painted),
             properties = clip.properties.filter { it.type in CLIP } + IRProperty("Position", JsonPrimitive("ABSOLUTE")))
         val open = group.copy(children = listOf(layer) + escaping,
             properties = group.properties.filterNot { it.type.startsWith("Background") })

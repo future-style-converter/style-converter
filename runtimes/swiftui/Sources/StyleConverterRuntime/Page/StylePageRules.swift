@@ -11,6 +11,8 @@ struct StylePageRules: ViewModifier {
     let layout: StylePageLayout
     /// The sheet's height once it is known, for a viewport that follows it.
     let measuredHeight: CGFloat
+    /// What a page that scrolls by itself scrolls in; nil for the layer that stays (StylePagePinnedLayer).
+    var window: String?
 
     func body(content: Content) -> some View {
         content
@@ -23,5 +25,6 @@ struct StylePageRules: ViewModifier {
             .environment(\.styleKeyframes, document.keyframes)
             .environment(\.wptCaptureMode, true)
             .environment(\.stylePageMetrics, layout.geometry.metrics)
+            .modifier(StylePageSticky(document: document, layout: layout, window: window))
     }
 }

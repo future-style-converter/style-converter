@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * - `position: relative` -> `Modifier.absoluteOffset()`
  * - `position: absolute` -> `Box` with `Modifier.absoluteOffset()` (needs container handling)
  * - `position: fixed` -> canvas-root overlay anchor ([CanvasRootHoist], wave 17)
- * - `position: sticky` -> Limited support (scroll-aware behavior)
+ * - `position: sticky` -> moved by the page that scrolls ([StickyPage], wave 63)
  *
  * ## Logical Properties
  * Logical properties (inset-block-*, inset-inline-*) are mapped to physical

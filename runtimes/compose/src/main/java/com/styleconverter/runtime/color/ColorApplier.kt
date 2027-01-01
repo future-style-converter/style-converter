@@ -121,9 +121,6 @@ object ColorApplier {
         radius: BorderRadiusConfig = BorderRadiusConfig.NONE,
         // Cuts the image layers at that area too; for a box that clips its overflow.
         cutImages: Boolean = false,
-        // Wave 59 (L4): chained right inside the opacity group, over all the element paints
-        // here — the picture a backdrop root keeps has no opacity of its own (BackdropRoot.mark).
-        insideOpacity: (Modifier) -> Modifier = { it },
     ): Modifier {
         var result = modifier
 
@@ -136,7 +133,6 @@ object ColorApplier {
         config.opacity?.let { alpha ->
             result = OpacityApplier.applyOpacity(result, alpha)
         }
-        result = insideOpacity(result)
         // compositing-1 §3.2: the layers of one background blend among themselves and with its colour, as one isolated
         // group; the lowest one never blends with the page behind the box.
         if (blends(config)) return blended(result, androidx.compose.ui.graphics.BlendMode.SrcOver) {

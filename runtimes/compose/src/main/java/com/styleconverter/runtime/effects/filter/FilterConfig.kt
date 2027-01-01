@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.dp
  */
 data class FilterConfig(
     val filters: List<FilterFunction> = emptyList(),
-    val backdropFilters: List<FilterFunction> = emptyList()
+    val backdropFilters: List<FilterFunction> = emptyList(),
+    /** Wave 63: an out-of-flow box in this one may stand outside of it and throws its part of a `drop-shadow()`. */
+    val reach: PlacedReach? = null,
 ) {
     /** True if there are any filters to apply to the element. */
     val hasFilters: Boolean get() = filters.isNotEmpty()

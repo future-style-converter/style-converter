@@ -63,6 +63,18 @@ internal object BlurLayerGeometry {
     fun inflation(sigmaPx: Float): Float = ceil(3f * sigmaPx.coerceAtLeast(0f))
 
     /**
+     * [clip] and the boxes [placed] that are out of the flow of the node (PlacedReach), in the node's space: inside of a layer
+     * the clip is the node itself, and a menu under it is seen all the same. No farther than a window of [windowWidth] x
+     * [windowHeight] can show together with the node: a box at `left: -9999px` asks for nothing.
+     */
+    fun withPlaced(width: Float, height: Float, windowWidth: Float, windowHeight: Float, clip: Rect?, placed: List<Rect>): Rect? {
+        val seen = Rect(min(0f, width - windowWidth), min(0f, height - windowHeight), max(width, windowWidth), max(height, windowHeight))
+        return placed.filter(seen::overlaps).map(seen::intersect).fold(clip) { all, it ->
+            if (all == null || all.isEmpty) it else Rect(min(all.left, it.left), min(all.top, it.top), max(all.right, it.right), max(all.bottom, it.bottom))
+        }
+    }
+
+    /**
      * Compute the layer bounds for a node of [nodeWidthPx]×[nodeHeightPx]
      * whose canvas currently clips to [clip] (node-local coordinates, as
      * `android.graphics.Canvas.getClipBounds` reports them; null when the

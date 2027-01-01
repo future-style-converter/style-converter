@@ -381,6 +381,8 @@ data class IRComponent(
     @kotlinx.serialization.Transient val handedDown: com.styleconverter.runtime.layout.position.HandedDown? = null,
     // Nor this (wave 62): the order its boxes are painted in, read before some of them left their wrappers.
     @kotlinx.serialization.Transient val paintOrder: List<com.styleconverter.runtime.layout.position.PaintedItem>? = null,
+    // Nor this (wave 63): the runtime made this box, round a line or a phrase; the document has none there. Ids are free text and say nothing about it.
+    @kotlinx.serialization.Transient val isMade: Boolean = false,
 )
 
 /**

@@ -336,7 +336,10 @@ public enum FixedHoist {
                 // space, no parent-anchored inset basis. Its own subtree
                 // is stripped too (a fixed box nested in a fixed box
                 // also anchors at the viewport).
-                hoisted.append(sub.kept)
+                // Wave 63: with the text style it inherits in the tree (css-cascade-4 §7.1), like the absolute ones below.
+                hoisted.append(replacingChildren(of: sub.kept, with: sub.kept.children,
+                                                 properties: childPage.properties(of: sub.kept),
+                                                 variables: childPage.variables(of: sub.kept)))
                 hoisted.append(contentsOf: sub.hoisted)
                 changed = true
             } else if MulticolSpannerContainingBlock.hoistsToInitialContainingBlock(
@@ -358,7 +361,8 @@ public enum FixedHoist {
                 // Wave 57 (L15 U7): the page is the containing block. Same
                 // mount and same order as the two branches above.
                 hoisted.append(replacingChildren(of: sub.kept, with: sub.kept.children,
-                                                 properties: childPage.properties(of: sub.kept)))
+                                                 properties: childPage.properties(of: sub.kept),
+                                                 variables: childPage.variables(of: sub.kept)))
                 hoisted.append(contentsOf: sub.hoisted)
                 changed = true
             } else {
@@ -388,12 +392,13 @@ public enum FixedHoist {
     /// constructor IRComposer uses to attach slot children).
     private static func replacingChildren(of c: IRComponent,
                                           with children: [IRComponent]?,
-                                          properties: [IRProperty]? = nil) -> IRComponent {
+                                          properties: [IRProperty]? = nil,
+                                          variables: [String: String]? = nil) -> IRComponent {
         IRComponent(id: c.id, name: c.name, properties: properties ?? c.properties,
                     selectors: c.selectors, media: c.media,
                     children: children, slot: c.slot,
                     text: c.text, pseudos: c.pseudos, meta: c.meta,
-                    variables: c.variables)
+                    variables: variables ?? c.variables)
     }
 }
 
@@ -479,13 +484,7 @@ public struct FixedHoistOverlay: View {
                         .environment(\.containingBlockHeight, geo.size.height)
                         // Wave 57 (L5 U6): vertical lines wrap at that height too.
                         .environment(\.verticalWrapLimit, nil)
-                    // Honest limitation (documented, not silent): hoisting
-                    // is a static tree transform, so a hoisted descendant
-                    // inherits text properties from the CANVAS scope, not
-                    // its original parent chain (css-cascade-4 would
-                    // inherit by tree). None of the wave-17 pins exercise
-                    // inherited text on fixed boxes; revisit if a corpus
-                    // test does.
+                    // A lifted box brings the text style of its parents along (`split`).
                 }
             }
         }

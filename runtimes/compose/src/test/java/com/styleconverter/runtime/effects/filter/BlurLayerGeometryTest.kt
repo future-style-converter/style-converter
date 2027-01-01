@@ -15,6 +15,7 @@ package com.styleconverter.runtime.effects.filter
 // `oversize clip`.
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -101,5 +102,32 @@ class BlurLayerGeometryTest {
         assertEquals(-3f, b.top, 0f)
         assertEquals(108, b.width)
         assertEquals(56, b.height)
+    }
+
+    /** A menu under a header with a drop-shadow: in the layer of the header the clip ends with the header. */
+    @Test
+    fun `the canvas reaches to the boxes out of the flow and not farther`() {
+        fun seen(clip: Rect?, vararg placed: Rect, width: Float = 390f, height: Float = 48f) =
+            BlurLayerGeometry.withPlaced(width, height, 390f, 800f, clip, placed.toList())
+        val header = Rect(0f, 0f, 390f, 48f)
+        val menu = Rect(240f, 48f, 380f, 128f)
+        assertEquals(Rect(0f, 0f, 390f, 128f), seen(header, menu))
+        assertEquals("nothing is placed", header, seen(header))
+        assertEquals("a header without a height shows no canvas", menu, seen(null, menu, height = 0f))
+        val card = Rect(-10f, -200f, 380f, 600f)
+        assertEquals("a badge in what is seen anyway", card, seen(card, Rect(140f, -8f, 162f, 14f), width = 150f, height = 60f))
+        assertEquals("a badge that leaves the cut of its parent", Rect(-10f, -14f, 162f, 80f),
+            seen(Rect(-10f, -10f, 150f, 80f), Rect(140f, -14f, 162f, 10f), width = 150f, height = 60f))
+        assertEquals("put away to the left", header, seen(header, Rect(-9999f, 0f, -9900f, 20f)))
+        assertEquals("no farther than the window", Rect(0f, 0f, 390f, 800f), seen(header, Rect(0f, 48f, 100f, 5000f)))
+    }
+
+    @Test
+    fun `the own shadows of a placed box count`() {
+        fun shadow(x: Int, y: Int, blur: Int, spread: Int, inset: Boolean = false) =
+            com.styleconverter.runtime.effects.shadow.ShadowData(x.dp, y.dp, blur.dp, spread.dp, inset = inset)
+        assertEquals(0.dp, PlacedReach.ink(emptyList()))
+        assertEquals(35.dp, PlacedReach.ink(listOf(shadow(0, 2, 4, 0), shadow(-3, 8, 24, 3))))
+        assertEquals("inside, or smaller than the box", 0.dp, PlacedReach.ink(listOf(shadow(9, 9, 9, 9, inset = true), shadow(0, 0, 0, -5))))
     }
 }

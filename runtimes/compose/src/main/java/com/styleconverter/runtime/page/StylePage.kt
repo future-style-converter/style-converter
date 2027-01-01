@@ -45,7 +45,9 @@ import com.styleconverter.runtime.layout.position.PagePlacement
  *  - **The text size of the phone's settings is not followed.** Letters would
  *    grow while lines and boxes would not. Offer another way to read a long text
  *    to people who need larger letters.
- *  - `position: sticky` stays at its normal place; `backdrop-filter` is not drawn.
+ *  - `position: sticky` sticks when the page scrolls itself. In a scroller of the app
+ *    ([StylePageScrolling.Host]) the box stays at its normal place, as it does in a few
+ *    layouts the log names. `backdrop-filter` is not drawn.
  *  - Form controls are drawn, they take no input. Links lead nowhere.
  *  - Only one page with fonts or pictures of its own can be on screen at a time.
  *  - Nothing sideways of the page or below its end can be reached.
@@ -94,10 +96,13 @@ private fun Sheet(document: StylePageDocument, width: Dp, height: Dp, pinsFixed:
         AsAPage(width, height, colorScheme) {
             // Of the tree that StylePageCanvas draws: a media block can fix a box to the screen, or free it.
             val dark = androidx.compose.foundation.isSystemInDarkTheme()
-            remember(document, pinsFixed, width, dark) {
+            remember(document, pinsFixed, width, height, dark) {
                 val geometry = if (pinsFixed) StylePageGeometry.page(width, height) else StylePageGeometry.host(width, height)
                 val surface = com.styleconverter.runtime.core.renderer.composedIcbExtentDp(geometry.width.value, geometry.frame.value)
-                StylePageRefusal.of(PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(document.roots, surface, dark)), pinsFixed)
+                // With the late lengths: without them an inset in em looks unreadable.
+                val drawn = PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(
+                    com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots), surface, dark), document.mayStick)
+                StylePageRefusal.of(drawn, pinsFixed, stickyPlan(document, drawn, geometry, dark))
                     .forEach { (key, line) -> document.logOnce(key, line) }
             }
             CompositionLocalProvider(LocalPageWindow provides window) {

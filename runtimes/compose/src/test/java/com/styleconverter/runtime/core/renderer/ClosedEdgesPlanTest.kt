@@ -14,10 +14,10 @@ import org.junit.Test
 
 class ClosedEdgesPlanTest {
 
-    private fun plan(rootProps: String, children: String, wpt: Boolean = true) =
+    private fun plan(rootProps: String, children: String, wpt: Boolean = true, isItem: Boolean = false, tag: String = "div") =
         ComponentRenderer.blockCollapsePlanFor(SlotComposer.compose(IRDocumentDecoder.decode(
             """{"irVersion":2,"minReaderVersion":2,"components":[
-                {"id":"r","name":"r","properties":[$rootProps]},$children]}"""))[0], wpt)
+                {"id":"r","name":"r","properties":[$rootProps],"meta":{"sourceTag":"$tag"}},$children]}"""))[0], wpt, isItem = isItem)
 
     private val em = """{"original":{"v":1,"u":"EM"}}"""
     private val margins = """{"type":"MarginTop","data":$em},{"type":"MarginBottom","data":$em}"""
@@ -56,5 +56,20 @@ class ClosedEdgesPlanTest {
         assertEquals(listOf(CollapsedMargin(16f, 16f)), plan.perChild)
         assertEquals(0f, plan.hoistTopPx, 0f)
         assertEquals(0f, plan.hoistBottomPx, 0f)
+    }
+
+    /** Wave 63: a flex or grid item and a table cell are formatting contexts by where they stand (css-flexbox-1 §4, css-grid-2 §6,
+     *  CSS 2.1 §9.4.1). `overflow: clip` is none, so the ground of such an item ended at the paragraph in it. */
+    @Test
+    fun `an item and a cell keep their children's margins inside, with overflow clip too`() {
+        val clip = """{"type":"OverflowX","data":"CLIP"},{"type":"OverflowY","data":"CLIP"}"""
+        fun edges(props: String, isItem: Boolean = false, tag: String = "div") = requireNotNull(plan(props, prose, isItem = isItem, tag = tag).plan)
+            .let { listOf(it.hoistTopPx, it.hoistBottomPx, it.perChild.first().topPx, it.perChild.last().bottomPx) }
+        val (inside, outside) = listOf(0f, 0f, 16f, 16f) to listOf(16f, 16f, 0f, 0f)
+        assertEquals(outside, edges(clip))
+        assertEquals(inside, edges(clip, isItem = true))
+        assertEquals(inside, edges("", isItem = true))
+        assertEquals(inside, edges(clip, tag = "td"))
+        assertEquals(inside, edges("""{"type":"Display","data":"TABLE_CELL"}"""))
     }
 }

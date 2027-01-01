@@ -29,6 +29,12 @@ class PageWindow(private val width: Float, private val height: Float, private va
 
     private var place: LayoutCoordinates? = null
 
+    /** What is visible at once, in px. */
+    internal val size: Size get() = Size(width, height)
+
+    /** How far the page is scrolled, in px. For the placement or the drawing: read there, the page is not composed again. */
+    internal fun scrolled(): Int = scroll?.value ?: 0
+
     /** Goes on the box that has the window's size, outside the scroller. */
     val here: Modifier = Modifier.onPlaced { place = it }
 

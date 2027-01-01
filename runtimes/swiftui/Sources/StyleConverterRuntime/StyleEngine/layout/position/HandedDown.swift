@@ -47,7 +47,7 @@ struct HandedDown: Equatable {
         let meta = tag == nil && written == nil ? nil : IRMeta(sourceTag: tag).with { $0.written = written }
         return IRComponent(id: wrapper.id + mark, name: wrapper.name + mark, properties: base,
                            selectors: states.isEmpty ? nil : states, media: media.isEmpty ? nil : media,
-                           children: nil, slot: nil, text: nil, pseudos: nil, meta: meta, variables: wrapper.variables)
+                           children: nil, slot: nil, text: nil, pseudos: nil, meta: meta, variables: wrapper.variables).made
     }
 
     /// The user-agent sheet gives these a font or a list style (HTML §15.3); any other tag would only start rules of its own box.

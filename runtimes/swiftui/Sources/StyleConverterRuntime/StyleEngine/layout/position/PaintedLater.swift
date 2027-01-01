@@ -17,6 +17,10 @@ struct PaintedLaterKey: PreferenceKey {
     struct Box {
         let place: Anchor<CGRect>
         let view: AnyView
+        /// Wave 63: the boxes a sticky box in it must know (StickyAround), and where they stand. They are around the unseen
+        /// copy only, and write themselves in on the way up to the host.
+        var rooms: Set<String> = []
+        var edges: [String: Anchor<CGRect>] = [:]
     }
 
     static let defaultValue: [String: Box] = [:]
@@ -54,8 +58,26 @@ struct PaintedLater: View {
     let component: IRComponent
     @Environment(\.paintedLater) private var ids
     @Environment(\.staticBelow) private var below
+    @Environment(\.stickyGhost) private var ghost
+    @Environment(\.styleViewport) private var viewport
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        if let ghost {
+            // Wave 63: of a block that is drawn twice each copy shows other boxes.
+            let force = PlacedInForce(surface: .init(surfaceWidthPx: viewport?.width ?? 390, prefersDark: scheme == .dark))
+            switch ghost.role(component, force) {
+            case .holds: whole.environment(\.stickyGhost, ghost.inside(force.of(component)))
+            case .seen: whole.environment(\.stickyGhost, nil)
+            case .unseen: whole.environment(\.stickyGhost, nil).environment(\.isOnlyMeasured, true).opacity(0).allowsHitTesting(false)
+            }
+        } else {
+            whole
+        }
+    }
+
+    @ViewBuilder
+    private var whole: some View {
         if ids.contains(component.id) {
             Handed(component: component).placing(below[component.id])
         } else {
@@ -78,7 +100,7 @@ struct PaintedLater: View {
                 .accessibilityHidden(true)
                 .anchorPreference(key: PaintedLaterKey.self, value: .bounds) { place in
                     // It stands below another view there, but reads what holds here.
-                    [component.id: .init(place: place, view: AnyView(box.environment(\.self, around)))]
+                    [component.id: .init(place: place, view: AnyView(box.environment(\.self, around)), rooms: around.stickyAround?.rooms ?? [])]
                 }
         }
     }
@@ -95,6 +117,7 @@ extension View {
                     box.view
                         .frame(width: place.width, height: place.height, alignment: .topLeading)
                         .offset(x: place.minX, y: place.minY)
+                        .stickyRooms(box.edges.mapValues { geo[$0] })
                 }
             }))
         }

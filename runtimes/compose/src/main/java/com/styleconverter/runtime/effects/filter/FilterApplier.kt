@@ -422,7 +422,7 @@ object FilterApplier {
         blurSigmaToSkiaRadius(sigmaPx).coerceAtLeast(0.1f)
 
     /** The shadow of the element's box: what [DropShadowLayerNode] falls back to below API 31. */
-    private fun DrawScope.drawBoxShadow(shadow: FilterFunction.DropShadow) {
+    internal fun DrawScope.drawBoxShadow(shadow: FilterFunction.DropShadow) {
         val offsetX = shadow.offsetX.toPx()
         val offsetY = shadow.offsetY.toPx()
         val blur = shadow.blurRadius.toPx()

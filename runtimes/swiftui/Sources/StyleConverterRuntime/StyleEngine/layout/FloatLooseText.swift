@@ -124,7 +124,7 @@ enum FloatLooseText {
         let suffix = "\(mark)\(index)"
         return IRComponent(id: box.id + suffix, name: box.name + suffix, properties: first ? [] : [none],
                            selectors: nil, media: nil, children: kids.isEmpty ? nil : kids, slot: nil,
-                           text: text, pseudos: nil, meta: meta)
+                           text: text, pseudos: nil, meta: meta).made
     }
 
     /// A block container of its own lines: no flex or grid box, no columns, no text cut off at its end.

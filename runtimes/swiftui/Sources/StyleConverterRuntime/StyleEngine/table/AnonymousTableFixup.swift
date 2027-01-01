@@ -43,7 +43,7 @@ enum AnonymousTableFixup {
         IRComponent(id: parent.id + suffix, name: parent.name + suffix,
                     properties: [IRProperty(type: "Display", data: .string(display))],
                     selectors: nil, media: nil, children: kids, slot: nil,
-                    text: nil, pseudos: nil, meta: nil)                          // meta nil: no tag, no role
+                    text: nil, pseudos: nil, meta: nil).made                          // meta nil: no tag, no role
     }
 
     /// Every run of consecutive cells wrapped in one anonymous row (§17.2.1 rule 2).

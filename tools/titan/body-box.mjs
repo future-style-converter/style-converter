@@ -11,7 +11,7 @@ import { borderedBodyBox } from './body-border-slot.mjs';
 const NOTHING = /^(?:none|transparent|initial|unset|inherit|rgba\([^)]*,\s*0\))$/i;
 
 /** Does this bag paint a background? */
-const paints = (bag) => Object.entries(bag ?? {}).some(([name, value]) => /^background(?:-color|-image)?$/.test(name) && !NOTHING.test(String(value).trim()));
+export const paints = (bag) => Object.entries(bag ?? {}).some(([name, value]) => /^background(?:-color|-image)?$/.test(name) && !NOTHING.test(String(value).trim()));
 
 const image = (bag) => /\(/.test(`${bag['background-image'] ?? ''}${String(bag.background ?? '').replace(/(?:rgb|hsl|lab|lch|color)[^(]*\(/gi, '')}`);
 

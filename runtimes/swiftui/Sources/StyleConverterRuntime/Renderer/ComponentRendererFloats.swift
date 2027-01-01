@@ -204,10 +204,13 @@ extension ComponentRenderer {
     @ViewBuilder
     func floatFlowView(_ solved: FloatFlowSolved, style: ComponentStyle) -> some View {
         let inherited = InheritedText.inheritable(from: resolvedProperties)
+        // Wave 63: only where a sticky box may move over its neighbours.
+        let levels = stickyLevels(solved.children.map(\.component))
         FloatFlowLayout(plan: solved.plan, start: solved.start, encloses: solved.encloses) {
-            ForEach(Array(solved.children.enumerated()), id: \.offset) { _, child in
+            ForEach(Array(solved.children.enumerated()), id: \.offset) { index, child in
+                let level = StickyPaint.level(levels?[index], overFloats: child.item.isFloat ? 1 : FloatMarker.isBareList(child.component) ? 2 : 0)
                 floatFlowChild(child, style: style, width: CGFloat(solved.start.width), inherited: inherited)
-                    .zIndex(child.item.isFloat ? 1 : FloatMarker.isBareList(child.component) ? 2 : 0)
+                    .paintLevel(level, of: levels == nil ? nil : child.component)
             }
         }
     }

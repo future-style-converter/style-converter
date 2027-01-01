@@ -161,6 +161,9 @@ enum SoftHyphenPolicy {
         if horizontal, IdeographBreaks.present(in: text, keepAll: keepAll) || HangingSpaces.present(in: text) { return true }
         // Wave 60: a zero-width space, or a word that may break between its letters.
         if horizontal, anywhere.mode != .none || text.unicodeScalars.contains("\u{200B}") { return true }
+        // Wave 63: `expialidocious-word` breaks after its hyphen (css-text-3 §5.1). TextKit did that by itself, and the box
+        // had room for one line.
+        if horizontal, !WordBreakOpportunities.analyze(text.filter { $0 != "\u{AD}" }).ops.isEmpty { return true }
         // No space, no dictionary, no soft hyphen: nothing to break — wave
         // 21's whole-run gate (`wptUnbreakableRun`) owns the run, as before.
         guard text.unicodeScalars.contains(softHyphenScalar) else { return false }

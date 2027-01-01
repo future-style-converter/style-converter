@@ -45,6 +45,7 @@ final class PageSheetTests: XCTestCase {
         XCTAssertEqual(spans.first?.style.leadPx, 28)
         XCTAssertTrue(FirstLineIndent.applies(px: 28, capture: true, line: 400, room: 300))
         XCTAssertFalse(FirstLineIndent.applies(px: 28, capture: true, line: 200, room: 300))
+        XCTAssertTrue(FirstLineIndent.applies(px: 28, capture: true, line: 200, room: 300, isCut: true), "a break makes two lines")
         XCTAssertFalse(FirstLineIndent.applies(px: -28, capture: true, line: 400, room: 300))
         // Wave 61: a hanging indent. The first line has more room, the others start further in.
         XCTAssertEqual(FirstLineIndent.hang(px: -28, capture: true), 28)

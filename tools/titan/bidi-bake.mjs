@@ -77,6 +77,8 @@
 //   - NO PSEUDO GEOMETRY, NO PROPAGATED DECORATIONS. `_pseudo` content and
 //     `text-decoration-line` propagate from boxes we are about to dissolve;
 //     both bail rather than silently drop.
+//   - NO STICKY BOX INSIDE. A root that holds one is left as written
+//     (bidi-sticky-block.mjs, wave 63).
 //   - ::MARKER GEOMETRY (wave-53 hunk M, re-landed as wave-54 L1 unit M′): a
 //     list item the bake turns into a BOX keeps its marker only as baked runs
 //     OWNED BY ITS ENCLOSING ROOT — bidi-marker-bake.mjs reads Chromium's
@@ -134,6 +136,8 @@ import {
 } from './post-load-extract.mjs';
 import { noteKeptPhrases } from './kept-phrases.mjs';
 import { nameSides } from './flow-side-names.mjs';
+// Wave 63: a block that holds a sticky box keeps its flow.
+import { leaveStickyBlocks } from './bidi-sticky-block.mjs';
 // The ONE canonical fixture-stem derivation — component ids are
 // `<stem>__N…`, so the bake must rebuild them from the same subdir-encoded
 // stem extractFixture seeded buildComponents with (wave-21 collision fix).
@@ -957,9 +961,12 @@ function groupRunsByOwner(elements) {
 export function planBidiBake(walk) {
   // Body-level bidi text: nothing to anchor absolute runs to (see walker).
   if (walk.bodyTextIsBidi) return { bail: 'bidi text directly under <body> (no anchor component)' };
-  const { roots: candidates, reason } = selectBakeRoots(walk.elements);
+  const { roots: chosen, reason } = selectBakeRoots(walk.elements);
   if (reason) return { bail: reason };
-  if (!candidates.length) return { bail: null, plan: null, note: 'no bidi-affected element' };
+  if (!chosen.length) return { bail: null, plan: null, note: 'no bidi-affected element' };
+  // Wave 63: a sticky box needs its flow around it. Said in the log line, never silent.
+  const { roots: candidates, left } = leaveStickyBlocks(chosen, walk.elements);
+  if (!candidates.length) return { bail: 'a sticky box inside every right-to-left block, left as written' };
 
   // Every element's own padding-box origin. Independent of the plan (it is a
   // function of the used rect and border widths alone), so it can be computed
@@ -1089,6 +1096,7 @@ export function planBidiBake(walk) {
   if (plan.runs.length > MAX_BIDI_RUNS) {
     return { bail: `run budget exceeded (${plan.runs.length} > ${MAX_BIDI_RUNS})` };
   }
+  if (left) plan.left = left;   // for the log line
   return { bail: null, plan };
 }
 
@@ -1323,7 +1331,7 @@ export async function bidiBakeFixture(fixture, testRel, rewritten = null) {
     // Only now — after every cross-check passed — is the fixture touched.
     const stem = fixtureStem(testRel);
     const touched = applyBidiBakePlan(fixture, stem, plan);
-    return { status: 'baked', trigger, roots: plan.roots.length, runs: plan.runs.length, touched };
+    return { status: 'baked', trigger, roots: plan.roots.length, runs: plan.runs.length, touched, ...(plan.left ? { left: plan.left } : {}) };
   } finally {
     await page.close(); // one page per test; the browser is shared
   }

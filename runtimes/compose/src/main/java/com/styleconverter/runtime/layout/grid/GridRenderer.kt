@@ -298,7 +298,7 @@ object GridRenderer {
                     // pre-measure by placeItems; a fully measure-time
                     // StyleGrid can consume it later, design §3.1).
                     modifier = (if (cellHeightDefinite) Modifier.fillMaxHeight() else Modifier)
-                        .itemPlacement(placement).then(com.styleconverter.runtime.layout.flexbox.ItemPaintOrder.of(child)),
+                        .itemPlacement(placement).then(com.styleconverter.runtime.layout.position.StickyPage.orderItem(child)),
                     contentAlignment = contentAlignment
                 ) {
                     // This cell already applied justify-self/align-self

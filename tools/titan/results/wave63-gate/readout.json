@@ -1,0 +1,9 @@
+{
+ "_": "Wave 63 read-out data for the shared readers (default tools table). No opening run: the code of wave62-final is the code this wave started from (_note.md).",
+ "gateDir": "tools/titan/results/wave63-gate",
+ "final": {
+  "cur": "wave63-final",
+  "band": "0.005",
+  "abThreshold": "0.002"
+ }
+}

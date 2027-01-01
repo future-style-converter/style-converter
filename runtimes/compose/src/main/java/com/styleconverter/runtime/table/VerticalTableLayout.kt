@@ -38,7 +38,7 @@ internal object VerticalTableLayout {
         // Collapsed borders are the lines' work; the inset ones only keep room.
         val box = if (lines == null) own
             else own.copy(properties = VerticalTableLines.withoutBorder(own.properties))
-        return Layers(cell.behind.map(::background) + box, TableSpanGrid.contentLayer(own, tracksKnowHeights = false))
+        return Layers(cell.behind.map(::background) + box, TableCellContent.contentLayer(own, tracksKnowHeights = false))
     }
 
     /** A row or column box paints a background only; its border is a matter of the lines, or of nobody (§17.6.1). */

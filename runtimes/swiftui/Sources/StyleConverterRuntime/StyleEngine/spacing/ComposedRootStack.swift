@@ -96,9 +96,9 @@ public extension UABlockMargin {
     /// margin — a measured +16px double-space on floats-clear-multicol-002
     /// and discard-multicol-001. Declared var()/calc()/relative sizes still
     /// bail (E4 kept, narrowed).
-    static func staticDeclaredEdges(_ properties: [IRProperty])
+    static func staticDeclaredEdges(_ properties: [IRProperty], width: CGFloat? = nil)
         -> (top: CGFloat, bottom: CGFloat)? {
-        StaticEmMargin.verticalEdges(properties)
+        StaticEmMargin.verticalEdges(properties, width: width)
     }
 
     /// Resolve one in-flow root's stack contribution — the Kotlin twin's
@@ -470,7 +470,7 @@ public extension UABlockMargin {
     ///     set stays open across it and its neighbours share ONE max() gap
     ///     (§8.3.1 collapse-through). A root that must render its own
     ///     margins (R4/R5 bail) stays opaque.
-    static func composedRootStackPlan(_ root: IRComponent) -> RootStackMargin {
+    static func composedRootStackPlan(_ root: IRComponent, width: CGFloat? = nil) -> RootStackMargin {
         // Shape 0 — no box at all: no margins, and the set stays open across it.
         // The LAST `Display` wins the cascade (the converter's bare enum string).
         if root.properties.last(where: { $0.type == "Display" })?.data.stringValue?.uppercased() == "NONE" {
@@ -495,7 +495,7 @@ public extension UABlockMargin {
             declaresTop: declaresTop,
             declaresBottom: declaresBottom,
             staticDeclaredEdges: ComponentRenderer.isOutOfFlow(root)
-                ? nil : staticDeclaredEdges(root.properties),
+                ? nil : staticDeclaredEdges(root.properties, width: width),
             ownFontSizePx: uaBasisPx)
         // wave-52 L2 T2-roots: collapse THROUGH an empty root whose block
         // margins all live in the fold — stripped (R2/R3) or never declared (R1).

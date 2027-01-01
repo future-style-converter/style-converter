@@ -451,13 +451,14 @@ object BlockMarginCollapse {
      * one source of truth for what counts as non-visible overflow).
      */
     private object OverflowExtractorBridge {
+        private val SCROLLS = setOf(com.styleconverter.runtime.scrolling.OverflowBehavior.HIDDEN,
+            com.styleconverter.runtime.scrolling.OverflowBehavior.SCROLL, com.styleconverter.runtime.scrolling.OverflowBehavior.AUTO)
+
         fun isScrollContainer(pairs: List<Pair<String, JsonElement?>>): Boolean {
-            // Reuse the scrolling extractor's full keyword table — hidden /
-            // scroll / auto / clip on either axis establishes a BFC.
-            val cfg = com.styleconverter.runtime.scrolling.OverflowExtractor
-                .extractOverflowConfig(pairs)
-            return cfg.overflowX != com.styleconverter.runtime.scrolling.OverflowBehavior.VISIBLE ||
-                cfg.overflowY != com.styleconverter.runtime.scrolling.OverflowBehavior.VISIBLE
+            // Hidden, scroll and auto make a new block formatting context; `clip` alone does not (css-overflow-3 §3.1),
+            // so margins go through such a box (CSS 2.1 §8.3.1). Used values: `clip` beside `hidden` is `hidden`.
+            val cfg = com.styleconverter.runtime.scrolling.OverflowExtractor.extractOverflowConfig(pairs)
+            return cfg.usedOverflowX in SCROLLS || cfg.usedOverflowY in SCROLLS
         }
     }
 }

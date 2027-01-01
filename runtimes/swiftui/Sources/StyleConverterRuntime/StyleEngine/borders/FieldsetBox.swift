@@ -110,7 +110,7 @@ enum FieldsetBox {
         }
         let frameBox = IRComponent(id: c.id + "#frame", name: c.name + "#frame", properties: frame,
                                    selectors: nil, media: nil, children: [legend, content], slot: nil,
-                                   text: nil, pseudos: nil, meta: IRMeta(role: frameRole))
+                                   text: nil, pseudos: nil, meta: IRMeta(role: frameRole)).made
         return IRComponent(id: c.id, name: c.name, properties: box, selectors: nil, media: nil,
                            children: [frameBox], slot: c.slot, text: nil, pseudos: nil,
                            meta: (c.meta ?? IRMeta()).with {

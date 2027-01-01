@@ -22,11 +22,11 @@ class InsideMarkerTextTest {
         SlotComposer.compose(IRDocumentDecoder.decode(DOC)).first().children!!.single().children!!.single()
 
     private fun join(item: IRComponent = this.item, position: ListStylePosition = ListStylePosition.INSIDE,
-                     listType: String? = null, listTag: String = "ol"): IRComponent? {
+                     listType: String? = null, listTag: String = "ol", sticks: Boolean = false): IRComponent? {
         val list = listOfNotNull(
             "ListStylePosition" to JsonPrimitive(position.name), listType?.let { "ListStyleType" to JsonPrimitive(it) })
         val config = ListStyleExtractor.resolveMarkerConfig(listTag, list, item.properties.map { it.type to it.data })
-        return InsideMarkerText.join(config, item, list)
+        return InsideMarkerText.join(config, item, list, sticks)
     }
 
     @Test
@@ -48,6 +48,31 @@ class InsideMarkerTextTest {
         assertEquals("一〇〇、一〇〇", join(item.copy(markerText = "一〇〇、", _text = "一〇〇"))?._text)
         assertEquals("", InsideMarkerText.separatorAfter("一〇〇、"))
         assertEquals(" ", InsideMarkerText.separatorAfter("Ժ."))
+    }
+
+    /** Wave 63: its number stands on the item's own ground, or the numbers it passes over are seen beside it. */
+    @Test
+    fun `a decimal number is in the text of an item that sticks`() {
+        val item = item.copy(markerText = "2.", _text = "First", properties = emptyList())
+        assertNull("else the row draws it, with digits of one width", join(item, listType = "decimal"))
+        assertEquals("2. First", join(item, listType = "decimal", sticks = true)?._text)
+        val word = IRComponent(id = "b", name = "b", _text = "First", _tag = "b")
+        val phrase = item.copy(_text = "item", children = listOf(word), runs = listOf(IRRun(child = "b"), IRRun(text = " item")))
+        assertNull(join(phrase, listType = "decimal"))
+        assertEquals(listOf(IRRun(text = "2. "), IRRun(child = "b"), IRRun(text = " item")), join(phrase, listType = "decimal", sticks = true)?.runs)
+        assertNull("a block is no phrase", join(phrase.copy(children = listOf(word.copy(_tag = "p"))), listType = "decimal", sticks = true))
+    }
+
+    /** `one<br>two`, and a box that stands on the line. */
+    @Test
+    fun `a break or a box on the line is a phrase too`() {
+        val item = item.copy(markerText = "2.", _text = null, properties = emptyList())
+        val lines = item.copy(children = listOf(IRComponent(id = "r", name = "r", _tag = "br")), runs = listOf(IRRun(text = "two"), IRRun(child = "r"), IRRun(text = "lines")))
+        assertEquals(listOf(IRRun(text = "2. two"), IRRun(child = "r"), IRRun(text = "lines")), join(lines, listType = "decimal", sticks = true)?.runs)
+        val icon = IRComponent(id = "i", name = "i", _tag = "span", properties = listOf(com.styleconverter.runtime.core.ir.IRProperty("Display", JsonPrimitive("INLINE_BLOCK"))))
+        val boxed = item.copy(children = listOf(icon), runs = listOf(IRRun(child = "i"), IRRun(text = " after")))
+        assertEquals(listOf(IRRun(text = "2. "), IRRun(child = "i"), IRRun(text = " after")), join(boxed, listType = "decimal", sticks = true)?.runs)
+        assertNull("at rest the row draws it", join(boxed, listType = "decimal"))
     }
 
     @Test
@@ -109,7 +134,7 @@ class InsideMarkerTextTest {
     @Test
     fun `the renderer asks before it draws the row`() {
         val source = File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").readText()
-        assertTrue(source.contains("inText.join(listConfig, child, parentListPairs)"))
+        assertTrue(source.contains("inText.join(listConfig, child, parentListPairs, sticks = "))
     }
 
     private companion object {

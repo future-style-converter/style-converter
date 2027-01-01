@@ -19,7 +19,7 @@ import androidx.compose.ui.zIndex
  * | relative     | `Modifier.absoluteOffset()` (CSS insets are physical) |
  * | absolute     | `Box` + `Modifier.absoluteOffset()` (container handling required) |
  * | fixed        | `Modifier.absoluteOffset()` from a [CanvasRootHoist] overlay anchor |
- * | sticky       | [StickyPositionWrapper] with scroll-aware behavior |
+ * | sticky       | a node of its own that the page moves ([StickyPage]) |
  *
  * ## Implementation Notes
  *
@@ -44,9 +44,10 @@ import androidx.compose.ui.zIndex
  *    composed canvas's GraphicsLayer record only the canvas's own window
  *    surface), so a Popup-fixed box is invisible to every capture pipeline.
  *
- * 3. **Sticky positioning**: CSS `position: sticky` is a hybrid that acts like
- *    relative until a scroll threshold, then acts like fixed. Implemented via
- *    [StickyPositionWrapper] which tracks scroll state and applies dynamic offset.
+ * 3. **Sticky positioning** (wave 63): the box keeps its normal place and is moved
+ *    by the page that scrolls ([StickyPage]). Its insets say how near it may come to an
+ *    edge and are no offsets (css-position-3 §3.4), so nothing here reads them: not for a
+ *    component outside of a page, nor when a media block or a state brings them.
  *
  * ## z-index
  *
@@ -129,9 +130,8 @@ object PositionApplier {
             }
 
             PositionType.STICKY -> {
-                // Sticky: hybrid behavior
-                // Limited support - treat as relative for basic offset
-                applyOffset(result, config)
+                // Its normal place; a page moves it (StickyPage).
+                result
             }
         }
 
@@ -182,11 +182,11 @@ object PositionApplier {
         // Gate 1 — mirrors applyPosition's own first line: no positioning
         // properties at all means no modifier was chained, so no offset.
         if (!config.hasPosition) return DpOffset.Zero
-        // Gate 2 — mirrors the STATIC branch of applyPosition's `when`: a
-        // static box ignores its insets entirely (css-position-3 §2), and is
-        // the only type that does NOT route through applyOffset.
-        if (config.type == PositionType.STATIC) return DpOffset.Zero
-        // Every other type (relative / absolute / fixed / sticky) calls
+        // Gate 2 — mirrors the STATIC and STICKY branches of applyPosition's
+        // `when`: a static box ignores its insets entirely (css-position-3 §2),
+        // a sticky one is not offset by them (§3.4).
+        if (config.type == PositionType.STATIC || config.type == PositionType.STICKY) return DpOffset.Zero
+        // Every other type (relative / absolute / fixed) calls
         // applyOffset, which reads exactly these two accessors.
         return DpOffset(config.offsetX, config.offsetY)
     }
@@ -284,14 +284,4 @@ object PositionApplier {
     // (dead code — no call sites; see the fixed-positioning note in the
     // header for why the Popup route must never come back). Fixed boxes now
     // ride CanvasRootHoist + the FIXED branch above.
-
-    /**
-     * Check if this config requires a StickyPositionWrapper.
-     *
-     * When true, the component should be wrapped with [StickyPositionWrapper]
-     * instead of using normal modifier-based positioning.
-     */
-    fun needsStickyWrapper(config: PositionConfig): Boolean {
-        return config.type == PositionType.STICKY
-    }
 }

@@ -148,7 +148,7 @@ public enum RootFloatForest {
     private static func block(_ kids: [IRComponent], _ suffix: String, _ role: String?) -> IRComponent {
         IRComponent(id: kids[0].id + suffix, name: kids[0].name + suffix, properties: [],
                     selectors: nil, media: nil, children: kids, slot: nil,
-                    text: nil, pseudos: nil, meta: role.map { IRMeta(role: $0) })
+                    text: nil, pseudos: nil, meta: role.map { IRMeta(role: $0) }).made
     }
 
     /// SHOUTY keyword of the LAST `type` wire (the cascade's winner), nil when absent.

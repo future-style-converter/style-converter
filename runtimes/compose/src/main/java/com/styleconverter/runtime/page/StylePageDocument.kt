@@ -60,6 +60,9 @@ class StylePageDocument private constructor(
         StylePageAssetOwner.took(this)
     }
 
+    /** False for nearly every page: then nobody looks for sticky boxes again. */
+    internal val mayStick: Boolean by lazy { roots.any(::mayStick) }
+
     /** Writes one line the first time this document meets the limit [refusal]. */
     internal fun logOnce(refusal: StylePageRefusal, message: String): Boolean =
         PropertyTracker.logOnce("${refusal.key}:$serial", "${refusal.key}: $message")

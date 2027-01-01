@@ -132,6 +132,16 @@ final class SoftHyphenPolicyTests: XCTestCase {
             lines, maxWidth: 6, measure: charWidth))
     }
 
+    /// Wave 63: `CHECK-` in a box that is narrower: its hyphen is behind the last letter, so nothing can break off
+    /// (css-text-3 §5.1), and the line runs out of the box whole. TextKit drew `CHECK`, `-`, `IN`.
+    func testALineThatEndsInItsHyphenRunsOutWhole() {
+        let lines = GreedyLineBreaker.lines(text: "check-in", maxWidth: 5, measure: charWidth)
+        XCTAssertEqual(lines, ["check-", "in"])
+        XCTAssertTrue(GreedyLineBreaker.hasUnbreakableOverflowingLine(lines, maxWidth: 5, measure: charWidth))
+        // One inside of the line is an opportunity still.
+        XCTAssertFalse(GreedyLineBreaker.hasUnbreakableOverflowingLine(["mother-in-"], maxWidth: 5, measure: charWidth))
+    }
+
     /// The VETO still exists for opportunity classes the fold does NOT
     /// model (en/em dashes, ZWSP, ideographs): such a line stays whole,
     /// overflows, and must not claim rule B — TextKit owns those breaks
@@ -215,6 +225,13 @@ final class SoftHyphenPolicyTests: XCTestCase {
     /// whole-run gate keeps it (hyphens-manual-010's overflowing word).
     func testASpacelessRunWithoutASoftHyphenIsStillRefused() {
         XCTAssertFalse(SoftHyphenPolicy.admitsPreBreak("Deoxyribonucleic", dictionary: false, horizontal: true))
+    }
+
+    /// Wave 63 (css-text-3 §5.1): a word breaks after a hyphen in it; a sign in front of it is none.
+    func testAWordWithAHyphenIsAdmitted() {
+        XCTAssertTrue(SoftHyphenPolicy.admitsPreBreak("expialidocious-word", dictionary: false, horizontal: true))
+        XCTAssertFalse(SoftHyphenPolicy.admitsPreBreak("expialidocious-word", dictionary: false, horizontal: false))
+        XCTAssertFalse(SoftHyphenPolicy.admitsPreBreak("-5", dictionary: false, horizontal: true))
     }
 
     /// The pre-wave-53 precondition, verbatim: a space, or a dictionary —

@@ -27,6 +27,12 @@ enum TableSharedColumns {
         return grid.cells.allSatisfy { TableCellExtents.measurable($0.component) }
     }
 
+    /// Wave 63: a part that sticks moves over the rows after it, and a sticky box in a cell goes as far as the row is high.
+    /// Only the tracks have both. TWIN of TableSharedColumns.sticks on Compose.
+    static func sticks(_ grid: TableSpanGrid.Grid, _ rows: [IRComponent]) -> Bool {
+        StickyLimit.reaches(rows) || grid.cells.contains { StickyLimit.reaches($0.component.children ?? []) && !hasPercentHeight($0.component) }
+    }
+
     private static func holdsText(_ c: IRComponent) -> Bool {
         let own = (c.text ?? "").contains { !$0.isWhitespace }
         return own || (c.children ?? []).contains(where: holdsText)

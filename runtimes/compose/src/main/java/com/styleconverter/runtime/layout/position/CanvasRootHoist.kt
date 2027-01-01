@@ -159,6 +159,10 @@ object CanvasRootHoist {
      */
     internal val LocalHasClippingAncestor = compositionLocalOf { false }
 
+    /** Wave 63: does the page draw the fixed boxes that come up here ([shouldHoistToCanvasRoot]), or a box round them? */
+    @Composable
+    internal fun takesFixed(): Boolean = LocalActive.current && !LocalHasTransformedAncestor.current && !LocalHasClippingAncestor.current
+
     /**
      * Wave 52 (lane L7, static-position T1) — the out-of-flow child whose
      * STATIC POSITION its parent layout already owns, or null.
@@ -509,14 +513,14 @@ object CanvasRootHoist {
             ancestorTransformed: Boolean,
             ancestorClipped: Boolean,
             positionedAtMulticol: Boolean?,
-            inherited: List<IRProperty>,
+            inherited: HoistedInheritance,
         ) {
             // Collect the node itself when the shared decision says hoist.
             if (shouldHoistToCanvasRoot(
                     node.properties, ancestorPositioned, ancestorTransformed, ancestorClipped,
                 )
             ) {
-                out += HoistedInheritance.carrying(node, inherited)
+                out += inherited.carrying(node)
             }
             // Children see a positioned ancestor if one already existed OR
             // this node is itself positioned (CSS 2.1 §10.1) — EXCEPT below a
@@ -547,8 +551,10 @@ object CanvasRootHoist {
                 .MulticolSpannerContainingBlock.childPositionedAtMulticol(
                     positionedAtMulticol, childPositioned, node.properties,
                 )
+            // Wave 63: nothing below a box that is not there (css-display-3 §2.5). One that a media block shows again stays.
+            if (HoistedInheritance.isGone(node)) return
             // Recurse in document order (children may be null on leaves).
-            val handed = HoistedInheritance.below(node, inherited)
+            val handed = inherited.below(node)
             node.children?.forEach {
                 walk(it, childPositioned, childTransformed, childClipped, childAtMulticol, handed)
             }
@@ -556,7 +562,7 @@ object CanvasRootHoist {
         // Roots start from the caller's ancestry context (canvas root: false)
         // and outside any multicol (null — the spanner rule cannot fire yet).
         roots.forEach {
-            walk(it, hasPositionedAncestor, hasTransformedAncestor, hasClippingAncestor, null, emptyList())
+            walk(it, hasPositionedAncestor, hasTransformedAncestor, hasClippingAncestor, null, HoistedInheritance())
         }
         return out
     }

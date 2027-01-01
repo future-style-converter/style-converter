@@ -1,0 +1,24 @@
+{
+ "L1-ios": {
+  "sticky:paint-and-lines": {
+   "android": [],
+   "ios": [
+    "wpt__css-color__currentcolor-003",
+    "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+    "wpt__css-view-transitions__inline-child-with-filter"
+   ],
+   "web": [],
+   "wire": []
+  }
+ },
+ "L2-android": {
+  "sticky:lines-and-margins": {
+   "android": [
+    "wpt__css-pseudo__before-preceding-whitespace-dynamic"
+   ],
+   "ios": [],
+   "web": [],
+   "wire": []
+  }
+ }
+}

@@ -10,7 +10,7 @@ const INITIAL = 16;
 const PX = { px: 1, pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6, rem: INITIAL };
 /** css-fonts-4 §2.5, with a default size of 16px. */
 const WORDS = { 'xx-small': 9, 'x-small': 10, small: 13, medium: 16, large: 18, 'x-large': 24, 'xx-large': 32, 'xxx-large': 48, initial: 16 };
-const FROM_ABOVE = { larger: 1.2, smaller: 1 / 1.2, inherit: 1, unset: 1, revert: 1 };
+const FROM_ABOVE = { larger: 1.2, smaller: 1 / 1.2, inherit: 1, unset: 1, revert: 1, 'revert-layer': 1 };
 
 const SIZE = /(?:^|\s)((?:\d+\.?\d*|\.\d+)(?:[a-z]+|%)|(?:xx?-)?small|medium|(?:xx?x?-)?large|larger|smaller)(?=[\s/]|$)/i;
 
@@ -21,7 +21,7 @@ export function rootFontPx(props, above = INITIAL) {
   const own = props['font-size'];
   // Of the longhand and the shorthand the later one counts (cascade-order.mjs wrote them in that order).
   const said = own !== undefined && names.indexOf('font-size') > names.indexOf('font') ? own
-    : props.font === undefined ? undefined : /\(/.test(props.font) ? props.font : SIZE.exec(props.font)?.[1] ?? 'medium';
+    : props.font === undefined ? undefined : /\(/.test(props.font) ? props.font : SIZE.exec(props.font)?.[1] ?? (/^(?:inherit|unset|revert|revert-layer)$/i.test(props.font.trim()) ? 'inherit' : 'medium');
   if (said === undefined) return above;
   const word = String(said).trim().toLowerCase();
   if (word in WORDS) return WORDS[word];

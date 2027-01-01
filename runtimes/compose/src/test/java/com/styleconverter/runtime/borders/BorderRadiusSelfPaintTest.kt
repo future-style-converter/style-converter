@@ -22,13 +22,16 @@ package com.styleconverter.runtime.borders
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.StyleApplier
 import com.styleconverter.runtime.borders.radius.BorderRadiusApplier
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.borders.sides.AllBordersConfig
 import com.styleconverter.runtime.borders.sides.BorderSideConfig
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -61,7 +64,7 @@ class BorderRadiusSelfPaintTest {
         assertTrue(
             BorderRadiusApplier.selfPaintsWithoutClip(
                 radius = navbarRadius, sides = uniformSolidBlue,
-                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false, hasPartialOpacity = false,
+                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false,
             )
         )
     }
@@ -73,7 +76,7 @@ class BorderRadiusSelfPaintTest {
         assertTrue(
             BorderRadiusApplier.selfPaintsWithoutClip(
                 radius = navbarRadius, sides = AllBordersConfig(),
-                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false, hasPartialOpacity = false,
+                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false,
             )
         )
     }
@@ -85,7 +88,7 @@ class BorderRadiusSelfPaintTest {
         assertFalse(
             BorderRadiusApplier.selfPaintsWithoutClip(
                 radius = BorderRadiusConfig.NONE, sides = uniformSolidBlue,
-                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false, hasPartialOpacity = false,
+                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false,
             )
         )
     }
@@ -97,7 +100,7 @@ class BorderRadiusSelfPaintTest {
         assertFalse(
             BorderRadiusApplier.selfPaintsWithoutClip(
                 radius = navbarRadius, sides = uniformSolidBlue,
-                overflowClips = true, hasBackgroundLayers = false, hasClipInsets = false, hasPartialOpacity = false,
+                overflowClips = true, hasBackgroundLayers = false, hasClipInsets = false,
             )
         )
     }
@@ -109,14 +112,14 @@ class BorderRadiusSelfPaintTest {
         assertFalse(
             BorderRadiusApplier.selfPaintsWithoutClip(
                 radius = navbarRadius, sides = AllBordersConfig(),
-                overflowClips = false, hasBackgroundLayers = true, hasClipInsets = false, hasPartialOpacity = false,
+                overflowClips = false, hasBackgroundLayers = true, hasClipInsets = false,
             )
         )
         // Same for background-clip padding/content-box insets.
         assertFalse(
             BorderRadiusApplier.selfPaintsWithoutClip(
                 radius = navbarRadius, sides = AllBordersConfig(),
-                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = true, hasPartialOpacity = false,
+                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = true,
             )
         )
     }
@@ -130,7 +133,7 @@ class BorderRadiusSelfPaintTest {
         assertFalse(
             BorderRadiusApplier.selfPaintsWithoutClip(
                 radius = navbarRadius, sides = sides,
-                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false, hasPartialOpacity = false,
+                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false,
             )
         )
         // Per-side width mismatch breaks uniformity the same way.
@@ -139,19 +142,14 @@ class BorderRadiusSelfPaintTest {
         assertFalse(BorderRadiusApplier.isUniformSolid(mixed))
     }
 
+    /** Wave 63: a round box that fades cut the child that leaves it (css-overflow-3 §3 cuts only for `overflow`). */
     @Test
-    fun `partial opacity keeps the legacy mode`() {
-        // opacity < 1: ColorApplier's alpha layer (its step 1) must wrap
-        // the background fill (its step 2). Self-paint hoists the fill
-        // OUTER of ColorApplier, so the gate must decline — otherwise a
-        // radius+bg+opacity element paints its fill at full strength.
-        assertFalse(
-            BorderRadiusApplier.selfPaintsWithoutClip(
-                radius = navbarRadius, sides = uniformSolidBlue,
-                overflowClips = false, hasBackgroundLayers = false, hasClipInsets = false,
-                hasPartialOpacity = true,
-            )
-        )
+    fun `a round box that fades does not cut its children`() {
+        fun chain(vararg more: Pair<String, String>) = StyleApplier.applyConfig(Modifier, StyleApplier.extractConfig((listOf(
+            "BorderTopLeftRadius" to """{"px":12}""", "BackgroundColor" to """{"srgb":{"r":0,"g":0.5,"b":0}}""") + more).map { it.first to Json.parseToJsonElement(it.second) }))
+        fun clips(m: Modifier) = m.foldIn(0) { n, e -> n + if (e.javaClass.simpleName == "GraphicsLayerElement") 1 else 0 }
+        assertEquals(0, clips(chain("Opacity" to "0.5")))
+        assertNotEquals(0, clips(chain("Opacity" to "0.5", "OverflowX" to "\"HIDDEN\"", "OverflowY" to "\"HIDDEN\"")))
     }
 
     // ── The installed chains ─────────────────────────────────────────────
@@ -236,9 +234,6 @@ class BorderRadiusSelfPaintTest {
                 overflowClips = overflow.shouldClip,
                 hasBackgroundLayers = colors.backgroundImages.isNotEmpty(),
                 hasClipInsets = colors.backgroundClipInsets != null,
-                // The navbar wire declares no Opacity — the same resolve
-                // StyleApplier's gate performs.
-                hasPartialOpacity = (colors.opacity ?: 1f) < 1f,
             )
         )
     }

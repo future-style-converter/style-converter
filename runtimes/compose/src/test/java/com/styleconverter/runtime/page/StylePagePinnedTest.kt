@@ -82,21 +82,27 @@ class StylePagePinnedTest {
 
     // ── the log lines ──
 
-    private fun refused(vararg boxes: String, pagePins: Boolean = true) =
-        StylePageRefusal.of(roots(*boxes), pagePins).keys.map { it.key }
+    private fun refused(vararg boxes: String, pagePins: Boolean = true): List<String> {
+        val document = StylePageDocument.parse("""{"irVersion":2,"minReaderVersion":2,"components":[${boxes.joinToString()}]}""")
+        val drawn = roots(*boxes)
+        val geometry = if (pagePins) StylePageGeometry.page(360.dp, 640.dp) else StylePageGeometry.host(360.dp, 640.dp)
+        return StylePageRefusal.of(drawn, pagePins, stickyPlan(document, drawn, geometry, dark = false)).keys.map { it.key }
+    }
 
     @Test
     fun testTheRefusalsAndTheirKeys() {
         assertEquals(listOf<String>(), refused(box("bar", fixed, top)))
         assertEquals(listOf("page.fixed-not-pinned"), refused(box("bar", fixed, top), pagePins = false))
-        assertEquals(listOf("page.sticky"), refused(box("head", p("Position", "\"STICKY\""), top)))
+        // Wave 63: it sticks where the page scrolls itself; the app's scroller tells nobody where it is.
+        assertEquals(listOf<String>(), refused(box("head", p("Position", "\"STICKY\""), top)))
+        assertEquals(listOf("page.sticky"), refused(box("head", p("Position", "\"STICKY\""), top), pagePins = false))
         assertEquals("a hidden box is none", listOf<String>(),
             refused(box("head", p("Position", "\"STICKY\""), p("Display", "\"NONE\""))))
         assertEquals(listOf("page.backdrop-filter"), refused(box("glass", p("BackdropFilter", """[{"fn":"blur","r":{"px":4}}]"""))))
         val body = { width: String -> box("body", p("MaxWidth", width)).replace("\"name\"", "\"meta\":{\"role\":\"body-root\"},\"name\"") }
         assertEquals(listOf("page.body-max-width"), refused(body("""{"type":"length","px":700}""")))
         assertEquals(listOf<String>(), refused(body("\"none\"")))
-        assertEquals(setOf("page.fixed-not-pinned", "page.sticky", "page.backdrop-filter", "page.body-max-width",
+        assertEquals(setOf("page.fixed-not-pinned", "page.sticky", "page.sticky-order", "page.backdrop-filter", "page.body-max-width",
             "page.assets-replaced", "page.no-size"), StylePageRefusal.values().map { it.key }.toSet())
     }
 

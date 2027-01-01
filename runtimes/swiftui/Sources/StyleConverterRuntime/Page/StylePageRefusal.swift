@@ -11,6 +11,7 @@ import CoreGraphics
 enum StylePageRefusal: String, CaseIterable {
     case fixedNotPinned = "page.fixed-not-pinned"
     case sticky = "page.sticky"
+    case stickyOrder = "page.sticky-order"
     case backdropFilter = "page.backdrop-filter"
     case bodyMaxWidth = "page.body-max-width"
     case assetsReplaced = "page.assets-replaced"
@@ -18,8 +19,9 @@ enum StylePageRefusal: String, CaseIterable {
     case noHeight = "page.no-height"
 
     /// What an app's page draws otherwise than the document says, with the line
-    /// for the log. `pinsFixed` is false for a page inside a scroller of the app.
-    static func found(in document: IRDocument, pinsFixed: Bool) -> [(refusal: StylePageRefusal, message: String)] {
+    /// for the log. `pinsFixed` is false for a page inside a scroller of the app; `surface` answers its media blocks.
+    static func found(in document: IRDocument, pinsFixed: Bool,
+                      _ surface: MediaQueryEvaluator.Environment = .init()) -> [(refusal: StylePageRefusal, message: String)] {
         var out: [(refusal: StylePageRefusal, message: String)] = []
         let boxes = shown(document.components)
 
@@ -33,9 +35,11 @@ enum StylePageRefusal: String, CaseIterable {
                 out.append((.fixedNotPinned, "\(left.count) fixed box(es) scroll with the page: \(why)"))
             }
         }
-        if boxes.contains(where: { LayoutExtractor.extract(from: $0.properties)?.position == .sticky }) {
-            out.append((.sticky, "position: sticky boxes stay at their normal place"))
+        if let message = StickyRefusal.message(StickyRefusal.found(in: document.components, surface, pageScrolls: pinsFixed)) {
+            out.append((.sticky, message))
         }
+        let covered = pinsFixed ? StickyPaint.covered(document.components, PlacedInForce(surface: surface)) : 0
+        if covered > 0 { out.append((.stickyOrder, "\(covered) positioned box(es) are drawn under a sticky box")) }
         if BackdropCapture.needsTwoPass(boxes.map(withoutChildren)) {
             out.append((.backdropFilter, "backdrop-filter needs a second drawing pass; the boxes are drawn without it"))
         }

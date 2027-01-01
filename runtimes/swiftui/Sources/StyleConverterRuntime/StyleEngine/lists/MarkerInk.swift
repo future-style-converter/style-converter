@@ -11,10 +11,12 @@
 
 import SwiftUI
 
-struct MarkerInk: ViewModifier {
+struct MarkerInk: ViewModifier, Equatable {
 
     var color: Color?
     var weight: Font.Weight?
+    /// In a second copy of the list (StickyGhost) the marker of an item that is not seen there.
+    var isUnseen = false
 
     /// What the marker of `item` is drawn with, in a list that hands down `inherited`.
     static func of(_ item: IRComponent, inherited: [IRProperty], enabled: Bool) -> MarkerInk {
@@ -29,6 +31,10 @@ struct MarkerInk: ViewModifier {
     }
 
     @ViewBuilder func body(content: Content) -> some View {
+        if isUnseen { inked(content).opacity(0) } else { inked(content) }
+    }
+
+    @ViewBuilder private func inked(_ content: Content) -> some View {
         switch (color, weight) {
         case (nil, nil): content
         case (let ink?, nil): content.foregroundColor(ink)

@@ -1,0 +1,20 @@
+record  wave62-final → wave63-final
+  prev  web 1396/1422  ios 1387/1411  android 1377/1411
+  cur   web 1396/1422  ios 1387/1411  android 1377/1411
+  gained 0  lost 0  newly-measured 0  unmeasured-now 0  movers 4244
+
+ok   R1  lost 0; pre-registered 0; outside the list 0
+ok   R2  unmeasured-now 0 (unexpected 0), newly measured 0 (unexpected 0)
+ok   R3  missing sections 0, short columns 0
+
+predictions (gating ones enforced):
+    L1-ios  css-color/currentcolor-003.html ios: predicted P 0.9963 → P, same verdict (LOW) — measured P 0.9963
+    L1-ios  css-pseudo/first-letter-exclude-block-child-marker.html ios: predicted P 0.9981 → P, same verdict (LOW) — measured P 0.9981
+    L1-ios  css-view-transitions/inline-child-with-filter.html ios: predicted P 0.9995 → P, same verdict (LOW) — measured P 0.9995
+    L2-android  css-pseudo/before-preceding-whitespace-dynamic.html android: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9976
+ok   R4  gating predictions 0, missed 0
+ok   R5  must-not-move cells 4237, moved 0
+
+gained 0: web 0  ios 0  android 0
+
+ADJUDICATION: R1–R5 hold

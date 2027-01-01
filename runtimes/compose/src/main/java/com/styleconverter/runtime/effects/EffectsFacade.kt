@@ -171,7 +171,11 @@ object EffectsFacade {
         var result = modifier
 
         // Apply blend mode first (affects layer compositing)
-        result = BlendModeApplier.applyBlendMode(result, config.blendMode, positionOffset)
+        result = BlendModeApplier.applyBlendMode(result, config.blendMode)
+
+        // Wave 63: a box with a drop-shadow() is one picture before anything is done to it, its box-shadow included.
+        val isWhole = com.styleconverter.runtime.effects.filter.ShadowOfWhole.holds(config.filters)
+        if (isWhole) result = com.styleconverter.runtime.color.OpacityApplier.applyOpacity(result, elementAlpha)
 
         // Apply clip path (determines visible region). The collapse
         // override rides along so the clip's reference box subtracts the
@@ -181,6 +185,14 @@ object EffectsFacade {
 
         // Apply mask (determines visible region based on image/gradient)
         result = MaskApplier.applyMask(result, config.mask)
+
+        if (isWhole) {
+            result = com.styleconverter.runtime.effects.filter.ShadowOfWhole.apply(result, config.filters) {
+                // Not faded by itself: the group around it does that.
+                ShadowApplier.applyShadow(it, config.shadows, radiusConfig, positionOffset, marginInsets = marginInsets) }
+            return if (!isBackdropRoot) result else com.styleconverter.runtime.effects.backdrop.BackdropRoot.mark(
+                result, com.styleconverter.runtime.effects.backdrop.BackdropPassCoordinator.current)
+        }
 
         // The element's own colour-matrix `filter` half — OUTERMOST of the
         // backdrop node, wave-41 correction of the wave-26 order.

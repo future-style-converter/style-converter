@@ -37,7 +37,7 @@ data class HandedDown(val wrappers: List<IRComponent>, val own: List<IRProperty>
             val states = wrapper.selectors.map { it.copy(properties = handed(it.properties, conditional = true)) }.filter { it.properties.isNotEmpty() }
             if (tag == null && base.isEmpty() && media.isEmpty() && states.isEmpty() && wrapper.variables.isNullOrEmpty()) return null
             return IRComponent(id = wrapper.id + SHELL, name = wrapper.name + SHELL, properties = base, media = media, selectors = states,
-                variables = wrapper.variables, written = wrapper.written, _tag = tag)
+                variables = wrapper.variables, written = wrapper.written, _tag = tag, isMade = true)
         }
 
         /** The user-agent sheet gives these a font or a list style (HTML §15.3); any other tag would only start rules of its own box. */

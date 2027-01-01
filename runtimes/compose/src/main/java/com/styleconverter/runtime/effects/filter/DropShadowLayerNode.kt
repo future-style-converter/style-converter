@@ -33,7 +33,8 @@ import kotlin.math.max
  */
 internal object DropShadowLayerNode {
 
-    fun apply(modifier: Modifier, shadow: FilterFunction.DropShadow, ofBox: DrawScope.() -> Unit): Modifier =
+    /** [reach]: the out-of-flow boxes in it, which may stand outside of what the canvas shows. */
+    fun apply(modifier: Modifier, shadow: FilterFunction.DropShadow, reach: PlacedReach? = null, ofBox: DrawScope.() -> Unit): Modifier =
         modifier.drawWithCache {
             val ink = obtainGraphicsLayer()
             val shade = obtainGraphicsLayer()
@@ -48,9 +49,13 @@ internal object DropShadowLayerNode {
                 // §6.1: the third length is the standard deviation itself, not box-shadow's radius.
                 val sigma = shadow.blurRadius.toPx()
                 val clipRect = ClipRect()
-                val clip = if (drawContext.canvas.nativeCanvas.getClipBounds(clipRect)) {
+                val cut = if (drawContext.canvas.nativeCanvas.getClipBounds(clipRect)) {
                     Rect(clipRect.left.toFloat(), clipRect.top.toFloat(), clipRect.right.toFloat(), clipRect.bottom.toFloat())
                 } else null
+                // Inside a layer (a sticky or a transformed box) the canvas is as large as the box, and what leaves it has no shadow.
+                val clip = if (reach == null) cut else android.content.res.Resources.getSystem().displayMetrics.let {
+                    BlurLayerGeometry.withPlaced(size.width, size.height, it.widthPixels.toFloat(), it.heightPixels.toFloat(), cut, reach.rects(density))
+                }
                 // Ink that is itself out of sight can still throw a shadow into view: reach as far as the offset too.
                 val bounds = BlurLayerGeometry.layerBounds(size.width, size.height, clip, sigma + max(abs(dx), abs(dy)) / 3f)
                 if (!bounds.coversClip) {

@@ -100,7 +100,7 @@ internal object GridPageCells {
             val down = when (align) { AlignSelf.CENTER -> 0f; AlignSelf.FLEX_END -> 1f; else -> -1f }
             val fillsRow = align == AlignSelf.STRETCH && !fixed && FlexAutoMargins.ends(child, horizontal = false).count == 0 &&
                 child.properties.none { it.type == "Height" || it.type == "BlockSize" || it.type == "AspectRatio" }
-            Box(com.styleconverter.runtime.layout.flexbox.ItemPaintOrder.of(child), contentAlignment = BiasAlignment(across, down)) {
+            Box(com.styleconverter.runtime.layout.position.StickyPage.orderItem(child), contentAlignment = BiasAlignment(across, down)) {
                 CompositionLocalProvider(ComponentRenderer.LocalSelfAlignmentHandled provides true, LocalWholeWords provides true,
                     LocalContainingBlock provides (blocks[i] ?: around)) {
                     ComponentRenderer.RenderComponent(child, itemModifier =

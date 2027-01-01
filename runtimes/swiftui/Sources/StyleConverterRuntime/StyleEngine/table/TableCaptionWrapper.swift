@@ -29,6 +29,10 @@ enum TableCaptionWrapper {
         "MarginBlockStart", "MarginBlockEnd", "MarginInlineStart", "MarginInlineEnd",
     ]
 
+    /// Is `box` the grid beside a caption? It is a box of CSS (§17.4), but not the containing block of what sticks in it.
+    static func isGrid(_ box: IRComponent) -> Bool { box.isMade && box.id.hasSuffix(gridMark) }
+    private static let gridMark = "#grid"
+
     /// Inherited, but read by the grid itself: these stay where the author put them.
     private static let gridInherited: Set<String> =
         ["BorderCollapse", "BorderSpacing", "CaptionSide", "EmptyCells"]
@@ -107,10 +111,10 @@ enum TableCaptionWrapper {
         if !(inner + outer).contains(where: { ["Width", "InlineSize", "MinWidth", "MaxWidth"].contains($0.type) }) {
             outer.append(IRProperty(type: "Width", data: .string("fit-content")))
         }
-        let grid = IRComponent(id: table.id + "#grid", name: table.name + "#grid", properties: inner,
+        let grid = IRComponent(id: table.id + gridMark, name: table.name + gridMark, properties: inner,
                                selectors: nil, media: nil, children: rest, slot: nil,
                                text: table.text, pseudos: table.pseudos, meta: table.meta,
-                               variables: table.variables)
+                               variables: table.variables).made
         // No rows and no declared box: the grid is 0 high and has no spacing band.
         let gridShows = !rest.isEmpty || inner.contains(where: { isGridBox($0.type) })
         let centred = captions.map(textCentred)

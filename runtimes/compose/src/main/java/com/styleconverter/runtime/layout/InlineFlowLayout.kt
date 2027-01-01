@@ -63,6 +63,8 @@ internal fun InlineFlowLayout(
     atoms: List<UAWidgetIntrinsics.AtomSpec>,
     // Per member: does source whitespace follow it (InlineAtomSpacing)?
     spaceAfter: List<Boolean> = emptyList(),
+    // `white-space: nowrap`: one row, what has no room leaves the box (css-text-3 §3).
+    unbroken: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Layout(
@@ -72,7 +74,7 @@ internal fun InlineFlowLayout(
         // below aligns to it — is unchanged.
         content = { CompositionLocalProvider(LocalInlineAtomRunMember provides true) { content() } },
         modifier = Modifier,
-        measurePolicy = rememberedSizes(atoms) { measurables, constraints ->
+        measurePolicy = rememberedSizes(atoms, unbroken) { measurables, constraints ->
         // P18 — per-atom measurement under the table's fixed axes. CSS
         // px == dp at the capture density (the FloatRowLayout precedent).
         val placeables = measurables.mapIndexed { i, m ->
@@ -108,7 +110,7 @@ internal fun InlineFlowLayout(
             // The container's content width drives the wrap (bounded on
             // the css-ui refs' 500px container; ∞ → single row).
             availableWidth =
-                if (constraints.hasBoundedWidth) constraints.maxWidth.toDouble()
+                if (constraints.hasBoundedWidth && !unbroken) constraints.maxWidth.toDouble()
                 else Double.POSITIVE_INFINITY,
             // The collapsed source white-space between inline siblings.
             gapPx = UAWidgetIntrinsics.ATOM_GAP_PX.dp.toPx().toDouble(),
@@ -138,8 +140,8 @@ internal fun InlineFlowLayout(
 }
 
 /** The row's [row] with its sizes kept for a pass: inline-blocks in each other doubled the questions on every level. */
-private fun rememberedSizes(atoms: List<UAWidgetIntrinsics.AtomSpec>, row: MeasurePolicy): MeasurePolicy =
-    RememberedSizes(AtomRowMeasurePolicy(atoms, row))
+private fun rememberedSizes(atoms: List<UAWidgetIntrinsics.AtomSpec>, unbroken: Boolean, row: MeasurePolicy): MeasurePolicy =
+    RememberedSizes(if (unbroken) row else AtomRowMeasurePolicy(atoms, row))
 
 /**
  * Wave 58 (L27): the row can break between any two atoms, so its min-content

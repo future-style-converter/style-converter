@@ -25,15 +25,22 @@ enum InsideMarkerText {
     ///   - type: the item's resolved counter style, as the row would draw it.
     ///   - listProperties: the list's merged properties, for the inherited
     ///     `list-style-type`.
+    ///   - sticks: the item sticks (wave 63): also `1.`, in the digits of the text, and also in front of phrases, boxes on
+    ///     the line and `<br>`. The row draws the number beside the item's ground, and the numbers it passes over would be
+    ///     seen there.
     static func join(position: ListMarkerPosition?, type: ListMarkerType, item: IRComponent,
-                     listProperties: [IRProperty]) -> IRComponent? {
+                     listProperties: [IRProperty], sticks: Bool = false) -> IRComponent? {
         guard position == .inside, let meta = item.meta,
               let marker = meta.markerText, !marker.allSatisfy(\.isWhitespace),
-              let text = item.text, !text.allSatisfy(\.isWhitespace),
               (meta.decorations ?? []).isEmpty else { return nil }
+        let children = item.children ?? [], runs = meta.runs ?? []
+        let phrases = sticks && !runs.isEmpty && !children.isEmpty
+            && children.allSatisfy { BlockMarginRun.isInline($0, MarginCollapse.rawDisplayKeyword($0)) }
+        let text = item.text ?? ""
+        guard phrases || !text.allSatisfy(\.isWhitespace) else { return nil }
         // Wave 59: empty boxes that only make the line taller stay behind the text.
         let struts = LineStrut.followsOneText(item)
-        guard struts || (item.children ?? []).isEmpty && (meta.runs ?? []).isEmpty else { return nil }
+        guard struts || phrases || children.isEmpty && runs.isEmpty else { return nil }
         switch item.pseudos {
         case .none, .some(.null): break
         case .some(.object(let bag)) where bag.isEmpty: break
@@ -48,7 +55,7 @@ enum InsideMarkerText {
         // cannot, and `١. ١` would change places.
         if (marker + text).unicodeScalars.contains(where: isRightToLeft) { return nil }
         // `::marker` digits have equal width (§2.2, ListMarkerDigits); text digits do not.
-        if marker.contains(where: { $0.isASCII && $0.isNumber }) {
+        if !sticks, marker.contains(where: { $0.isASCII && $0.isNumber }) {
             let declared = item.properties.last { $0.type == "ListStyleType" }
                 ?? listProperties.last { $0.type == "ListStyleType" }
             guard let keyword = declared.flatMap({ ValueExtractors.extractKeyword($0.data) }),
@@ -64,11 +71,15 @@ enum InsideMarkerText {
         let spent = TextRanges.moved(meta, behind: prefix)?.with {
             $0.sourceTag = nil
             $0.markerText = nil
-            if struts, let first = $0.runs?.first { $0.runs?[0] = IRRun(text: prefix + (first.text ?? "")) }
+            if phrases, runs[0].child != nil {
+                $0.runs = [IRRun(text: prefix)] + runs
+            } else if struts || phrases {
+                $0.runs = [IRRun(text: prefix + (runs[0].text ?? ""))] + runs.dropFirst()
+            }
         }
         return IRComponent(id: item.id, name: item.name, properties: own,
                            selectors: item.selectors, media: item.media,
-                           children: struts ? item.children : nil, slot: item.slot, text: prefix + text, pseudos: nil,
+                           children: struts || phrases ? item.children : nil, slot: item.slot, text: prefix + text, pseudos: nil,
                            meta: spent, variables: item.variables)
     }
 

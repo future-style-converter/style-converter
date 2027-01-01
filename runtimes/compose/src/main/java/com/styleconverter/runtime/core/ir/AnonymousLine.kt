@@ -141,7 +141,7 @@ internal object AnonymousLine {
     fun line(named: IRComponent, children: List<IRComponent>?, text: String?, runs: List<IRRun>?, lang: String?): IRComponent =
         IRComponent(id = named.id + "#line", name = named.name + "#line",
             properties = listOf(IRProperty("Display", JsonPrimitive("BLOCK"))),
-            children = children, _text = text, lang = lang, runs = runs)
+            children = children, _text = text, lang = lang, runs = runs, isMade = true)
 
     /** The children in order, a space where the source has one between two of them. */
     fun runs(children: List<IRComponent>): List<IRRun> = children.flatMapIndexed { i, child ->

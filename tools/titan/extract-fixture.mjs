@@ -94,6 +94,7 @@ import { adoptsUnclosedText, elementOfEndTag, endTagIsTheChilds, skipStrayEndTag
 import { attributesOf } from './tag-attributes.mjs';   // wave 60
 import { inLowerCase } from './declaration-case.mjs'; // wave 60
 import { remInAttributes, remInSheet, rootFontPx, settleBodyFont, settleTopFont } from './root-rem.mjs'; // wave 60
+import { settleRootScopes } from './root-scopes.mjs'; // wave 63
 import { browserSheetSays } from './browser-sheet-fonts.mjs';   // wave 60
 import { documentSheets } from './document-sheets.mjs';   // wave 60
 import { breakInNowrap } from './nowrap-breaks.mjs';   // wave 60
@@ -6980,9 +6981,10 @@ export function propsForElement(rules, tag, attrs, ancestors = null, pos = null,
   const bodySentinel = (ctx.bodyAttrs && Object.keys(ctx.bodyAttrs).length > 0)
     ? { ...BODY_SENTINEL_ANCESTOR, attrs: ctx.bodyAttrs }
     : BODY_SENTINEL_ANCESTOR;
-  // wave 60: the custom property pass hands in whole chains, its own root entries included.
+  // wave 60: the custom property pass hands in whole chains, its own root entries included. Wave 63: so does the pass
+  // over <html> and <body> themselves (asRoot), else `body *` would match the two of them.
   const htmlSentinel = ctx.htmlAttrs ? { ...ROOT_SENTINEL_ANCESTOR, attrs: ctx.htmlAttrs } : ROOT_SENTINEL_ANCESTOR;
-  const plain = ctx.customOnly || !ancestors ? ancestors : [htmlSentinel, bodySentinel, ...ancestors];
+  const plain = ctx.customOnly || ctx.asRoot || !ancestors ? ancestors : [htmlSentinel, bodySentinel, ...ancestors];
   const { chain, pos: place } = ctx.parsedAsHtml ? withImpliedBodies(tag, pos, plain) : { chain: plain, pos };   // wave 60
   // wave-37 lane W8: the matched bags are collected FIRST so the layered
   // path can see all of them at once. `buckets['']` is the host, the rest
@@ -7364,34 +7366,10 @@ export function propsForBodyRoot(rules) {
   // corpus tests link an external stylesheet, so the inline-`<style>` scan
   // sees every rule.
   //
-  // THE SECOND NAMED RESIDUAL — CROSS-SCOPE SHORTHAND vs LONGHAND (wave 50,
-  // fix lane F6, on skeptic S1's note). The loop below keys on the EXACT
-  // property name, so `html { margin: 40px 8px 8px }` and
-  // `body { margin-top: -15px }` — both of them in that same s-11-1-1b-005 —
-  // are never seen as a conflict at all: `margin` is no key of `scoped.body`,
-  // `margin-top` is no key of `scoped.html`, and the two survive side by side
-  // in the merged bag, decided by their positions in it. A family-aware rule
-  // would instead give the body scope the whole `margin` shorthand family.
-  // MEASURED over the same 1435 wave49-final tests (same inline-`<style>`
-  // scan as the census above, pairing every html-scope key with every
-  // body-scope key whose name extends it at a `-` boundary): exactly TWO
-  // documents carry the shape, and neither can cost a scored pixel today.
-  //   • css-display/display-flow-root-list-item-001 — `html,body { padding: 0 }`
-  //     then `body { padding-left: 100px }`. The body scope declares the
-  //     SHORTHAND itself, so a family-aware rule keeps the identical pair;
-  //     this one provably changes nothing.
-  //   • CSS2/css21-errata/s-11-1-1b-005 — `margin` vs `margin-top`. Here a
-  //     family-aware rule WOULD differ: the longhand is later in source order
-  //     and already wins the top side, but the other three sides keep the
-  //     shorthand's 8px where body scope alone would leave them 0. The
-  //     difference is unscored — this document's nine cells are the f 0.0001
-  //     black-canvas rows above, and they are that way for the background
-  //     conflict, not for a margin. That is a wave49-final statement, not a
-  //     permanent one: those nine cells get re-scored at this wave's gate now
-  //     that the background conflict is repaired, so if the repaired cells
-  //     land short, this margin residual is the first thing to check.
-  // Not folded in for that reason: a shorthand→longhand family map is a
-  // second closed table to maintain and would buy zero corpus bytes today.
+  // TWO NAMES FOR ONE LONGHAND (`html { font-size }` and `body { font }`,
+  // `margin` and `margin-top`) are no conflict for the loop below, which goes by
+  // the exact name. extractFixture settles them with each element's own cascade:
+  // settleRootScopes, root-scopes.mjs (wave 63).
   for (const key of Object.keys(scoped.body)) {
     if (scoped.html[key] === undefined) continue;         // no conflict
     props[key] = CANVAS_BACKGROUND_PROPS.has(key) || /^inherit$/i.test(scoped.body[key])   // wave 60: <body> asks <html>
@@ -10159,10 +10137,6 @@ const ALL_SHORTHAND_EXEMPT = new Set(['direction']);
 // WHAT IS REFUSED, LOUDLY AND ON PURPOSE (parseFontShorthand returns null,
 // and the bake then behaves exactly as it did before this lane — no
 // derivation, no marker, no drift):
-//   * <system-family-name> — `font: menu`, `caption`, `icon`, `message-box`,
-//     `small-caption`, `status-bar`. css-fonts-4 §2.7 resolves these from the
-//     PLATFORM's font database, so there is no size and no family to derive:
-//     any value we invented would be a guess about the capture host.
 //   * the CSS-wide keywords (`inherit`, `initial`, `unset`, `revert`,
 //     `revert-layer`). They set every longhand to a keyword whose meaning is
 //     "ask the cascade again", and the fixture wire has no cascade to ask.
@@ -10175,6 +10149,8 @@ const ALL_SHORTHAND_EXEMPT = new Set(['direction']);
 const FONT_SH_SYSTEM_FAMILIES = new Set([
   'caption', 'icon', 'menu', 'message-box', 'small-caption', 'status-bar',
 ]);
+/** wave 63: what headless Chrome answers for each of the six, the same values FontExpander.kt writes for the body itself. */
+const FONT_SH_SYSTEM = { 'font-style': 'normal', 'font-weight': 'normal', 'font-size': '16px', 'line-height': 'normal', 'font-family': 'Arial' };
 // css-cascade-5 §7 — the CSS-wide keywords, valid on every property.
 const FONT_SH_CSS_WIDE = new Set([
   'inherit', 'initial', 'unset', 'revert', 'revert-layer',
@@ -10314,10 +10290,10 @@ export function parseFontShorthand(value) {
   const trimmed = value.trim();
   if (!trimmed) return null;
   const lower = trimmed.toLowerCase();
-  // Refusal 1+2: system families and the CSS-wide keywords, whole-value forms.
-  if (FONT_SH_SYSTEM_FAMILIES.has(lower)) return null;
+  if (FONT_SH_SYSTEM_FAMILIES.has(lower)) return { ...FONT_SH_SYSTEM };
+  // Refusal 1: the CSS-wide keywords, whole-value forms.
   if (FONT_SH_CSS_WIDE.has(lower)) return null;
-  // Refusal 3: var() anywhere. A substitution we cannot perform makes every
+  // Refusal 2: var() anywhere. A substitution we cannot perform makes every
   // slot after it unknowable, including which token IS the size.
   if (/(^|[^\w-])var\s*\(/i.test(trimmed)) return null;
 
@@ -10374,7 +10350,7 @@ export function parseFontShorthand(value) {
     if (FONT_SH_STRETCH_KEYWORDS.has(t) && !seenStretch) {
       seenStretch = true; i += 1; continue;    // parsed, not emitted — as above
     }
-    // Refusal 4: a token before the size that is none of the above. We do not
+    // Refusal 3: a token before the size that is none of the above. We do not
     // know what it means, so we do not know where the size is either.
     return null;
   }
@@ -10413,14 +10389,11 @@ export function parseFontShorthand(value) {
  * `rootProps` as the bake should READ it: the author's own keys, plus any
  * longhands derivable from a `font` shorthand it declares.
  *
- * MERGE ORDER — the author's explicit longhand WINS over the derived one.
- * The flattened root bag has lost declaration order across rules
- * (rootScopeProps' `Object.assign` keeps a key's FIRST insertion position but
- * its LAST value), so "later declaration wins" is not recoverable here and
- * guessing it could silently flip an existing fixture's baked value. Letting
- * the explicit longhand win is the choice that cannot regress anything: every
- * root that already declared the longhand bakes exactly the byte it baked
- * before this lane, and the derivation only ever FILLS keys that were absent.
+ * MERGE ORDER — the later of the two counts. A bag has overlapping names in rising
+ * strength (cascade-order.mjs; root-scopes.mjs for the page's root), so a longhand
+ * behind `font` wins, and one in front of it was reset by it (css-fonts-4 §2.7).
+ * Until wave 63 the longhand always won: the `font-size: 16px` of <html> beat the
+ * `font: .875rem …` of <body>.
  *
  * Returns `rootProps` itself (not a copy) when there is nothing to derive, so
  * the overwhelmingly common no-`font` case allocates nothing.
@@ -10429,7 +10402,9 @@ export function rootPropsWithFontShorthand(rootProps) {
   if (!rootProps || rootProps.font === undefined) return rootProps;
   const derived = parseFontShorthand(rootProps.font);
   if (!derived) return rootProps;            // refused — identical behaviour
-  return { ...derived, ...rootProps };       // author longhands overwrite
+  const names = Object.keys(rootProps);
+  const later = (name) => names.indexOf(name) >= names.indexOf('font');
+  return { ...derived, ...Object.fromEntries(Object.entries(rootProps).filter(([name]) => later(name) || !overlap('font', name))) };
 }
 
 /**
@@ -10448,7 +10423,7 @@ export function rootPropsWithFontShorthand(rootProps) {
 export function brHostLineBoxPx(hostProps) {
   // No bag, or no line-height of its own: the inherited reading is not taken.
   if (!hostProps || (hostProps['line-height'] === undefined && hostProps.font === undefined)) return null;
-  // Longhands derived from `font` fill the gaps; author longhands win.
+  // The longhands of `font`, and those the author wrote behind it.
   const bag = rootPropsWithFontShorthand(hostProps);
   // The line-height token, normalised for matching.
   const lh = String(bag['line-height'] ?? '').trim().toLowerCase();
@@ -11268,8 +11243,15 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       [{ ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} }], BODY_SENTINEL_ANCESTOR.pos, effectiveCtx)),
   ruleSpecificity, compareSpecificity);
   const root = propsForBodyRoot(custom ? custom.settleRootRules(allRootRules) : allRootRules);
-  if (effectiveCtx.rootPx) settleBodyFont(root.props, propsForElement(rules, 'body', effectiveCtx.bodyAttrs ?? {}, // wave 60: root-rem.mjs
-    [{ ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} }], BODY_SENTINEL_ANCESTOR.pos, effectiveCtx).props, effectiveCtx.rootPx);
+  // wave 63: each of the two elements by its own cascade, then <body> over <html> (root-scopes.mjs).
+  const rootElement = { ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} };
+  const rootCtx = { ...effectiveCtx, asRoot: true };
+  const ownHtml = propsForElement(rules, 'html', rootElement.attrs, [], ROOT_SENTINEL_ANCESTOR.pos, rootCtx).props;
+  const ownBody = propsForElement(rules, 'body', effectiveCtx.bodyAttrs ?? {}, [rootElement], BODY_SENTINEL_ANCESTOR.pos, rootCtx).props;
+  settleRootScopes(root, { html: ownHtml, body: ownBody }, (font) => parseFontShorthand(font) !== null,
+    (props) => shouldSlotBodyChildren(props) || bodyDeclaresVisibleBorder(props));
+  // wave 60: root-rem.mjs. The bag of <body> alone too, for a page on which <body> is a box of its own.
+  if (effectiveCtx.rootPx) for (const bag of [root.props, root.scopes.body]) settleBodyFont(bag, ownBody, effectiveCtx.rootPx);
 
   // wave-39 lane A5 — THE dir-ATTRIBUTE BODY ROOT. `<body dir=rtl>` /
   // `<html dir=rtl>` is HTML §15.3.4's presentational hint for `direction`,
@@ -12589,7 +12571,7 @@ async function main() {
           if (outcome.status !== 'skipped') {
             bidiNote = ` [bidi-bake: ${outcome.status}` +
               (outcome.status === 'baked'
-                ? ` — ${outcome.roots} roots, ${outcome.runs} runs`
+                ? ` — ${outcome.roots} roots, ${outcome.runs} runs${outcome.left ? `, ${outcome.left} left as written (sticky inside)` : ''}`
                 : ` — ${outcome.reason}`) + ']';
           }
           // wave-34 lane R: the bake DISSOLVES inline flow (see

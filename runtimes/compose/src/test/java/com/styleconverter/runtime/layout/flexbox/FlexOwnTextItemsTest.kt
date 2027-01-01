@@ -80,4 +80,15 @@ class FlexOwnTextItemsTest {
         val childless = box("k", listOf(flex), text = "PA")
         assertSame(childless, FlexOwnTextItems.withTextItems(childless))
     }
+
+    /** `text-align: left` in a right-to-left row: the item stands at the start, the right side. */
+    @Test
+    fun `words alone in a row have no room to align in`() {
+        assertTrue(FlexOwnTextItems.hugsWords(listOf(flex)))
+        assertTrue(FlexOwnTextItems.hugsWords(listOf(p("Display", "\"INLINE_FLEX\""), p("FlexDirection", "\"ROW_REVERSE\""))))
+        // Stretched items: a column and a grid give the words the whole width.
+        assertEquals(false, FlexOwnTextItems.hugsWords(listOf(flex, p("FlexDirection", "\"COLUMN\""))))
+        assertEquals(false, FlexOwnTextItems.hugsWords(listOf(p("Display", "\"GRID\""))))
+        assertEquals(false, FlexOwnTextItems.hugsWords(emptyList()))
+    }
 }
