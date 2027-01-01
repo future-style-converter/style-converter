@@ -3494,17 +3494,57 @@ The fixture net exits 0 on all ten fixtures at the first pass, no baseline was r
 Gate record: `tools/titan/results/wave62-gate/`; plan:
 `tools/titan/results/wave62-plan/`; open items: `docs/BACKLOG.md`.
 
+**Wave 63 (2027-01-01): `position: sticky` on both phones.**
+corpus-v6.29 (`tools/titan/results/corpus-v6-29.json`): web 1396/1422 98.2%, iOS
+1387/1411 98.3%, Android 1377/1411 97.6%, as in corpus-v6.28; **0 cells gained, 0 lost,
+0 newly measured, 0 no longer measured** against `wave62-final`. No opening run: the
+drawing files differed in comments only. Run of record `wave63-final`, code tree 82d5b9eec:
+30/30 sections on the first attempt, css-cascade 43/43/43 and every other section 48/48/48.
+Of 4305 pictures two changed, both named before the run and hardly visible.
+**What changed.** A page header, a table head or
+a side list with `position: sticky` scrolled away with the page on the iPhone and on
+Android. In `StylePage` such a box now stops at the edge that its insets name and stays there
+until its containing block ends, at every scroll position, in both directions, also inside
+another sticky box, a table, a flex or grid box, a transformed box or an absolute panel
+(`StickyShift`, both twins). The drawn box is moved by its layer and the page is not laid
+out again. What covers what follows the page. Repaired on the way: a `drop-shadow()` is cast
+by the whole box, cells with an effect are one box, numbers of lists with
+`list-style-position: inside`, margins at the top of a page, and the values of `html` and
+`body` in the page reader. Right-to-left blocks that hold a sticky box are no longer baked
+to fixed places. The converter does not change.
+**How it was measured.** The scored tests are photographed at rest and say little about
+sticky. The tools can now scroll a page before the picture, on all platforms. Of 120 samples
+written by a model that did not know the code, drawn at several scroll positions, right
+beside Chrome before the wave and at the first look after the planned work: iPhone 8 and
+115, Android 8 and 114. A second set of 60 samples for other kinds of pages, written after
+the repairs from the first: iPhone 0 and 51, Android 0 and 50
+(`tools/titan/results/wave63-unseen/`; two readers who did not know which version was new).
+Later repairs used the same samples; of the 180, 176 are right on the iPhone and 177 on
+Android in the pictures of the last code. None of the older property samples got worse. Of the
+30 ordinary pages none changed visibly (on two, the columns of a table moved by a pixel); on
+average 3.54 % clearly different pixels on the iPhone and 9.58 % on Android.
+**What is left.** Items 63.1 to 63.10 in `docs/BACKLOG.md`: sticky boxes in columns and
+under vertical writing, absolute boxes in a sticky table row, scroll areas inside a page
+(they do not scroll on the phones), and boxes side by side at the top of a page. Nobody has
+tried it on a real phone. iOS 16 and 17 were not run.
+**How the wave ran.** Opus built, Fable checked each round and judged the unseen samples. The
+first launch of the closing run was stopped after two sections because the iPhone simulator
+was not booted; the second ran through.
+The fixture net exits 0 on all ten fixtures at the first pass, no baseline was refreshed.
+Gate record: `tools/titan/results/wave63-gate/`; plan:
+`tools/titan/results/wave63-plan/`; open items: `docs/BACKLOG.md`.
+
 ## Test suites
 
 | suite | command | tests |
 |---|---|---:|
 | converter (Kotlin) | `./gradlew :converter:test` | 712 |
 | web runtime (vitest) | `npm -w runtimes/web run test` | 1630 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5310 |
-| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 55 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3732 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5404 |
+| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 56 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3836 |
 | web-harness (vitest) | `npm -w apps/web-harness run test` | 380 |
-| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3641 |
+| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3659 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 12 |
 | IR conformance | `node schema/conformance/run.mjs --emit` | 52 goldens (12 v1 + 40 v2) × 4 codebases |
 

@@ -1,0 +1,778 @@
+[
+ {
+  "id": "u001",
+  "title": "Glass header over sunset hero",
+  "category": "app-header",
+  "css": "body{margin:0;font:15px/20px Arial;background:#fff}.app{position:sticky;top:0;z-index:20;box-sizing:border-box;height:56px;padding:18px 16px;background:rgba(255,255,255,.72);border-bottom:1px solid rgba(0,0,0,.2);font-weight:bold}.hero{height:280px;margin-top:-56px;background:linear-gradient(160deg,#ff7043,#8e24aa 60%,#283593)}.post{margin:16px;height:120px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.35)}",
+  "html": "<header class=\"app\">Trailbook</header><div class=\"hero\"></div><div class=\"post\" style=\"background:#ffe0b2\"></div><div class=\"post\" style=\"background:#c8e6c9\"></div><div class=\"post\" style=\"background:#bbdefb\"></div><div class=\"post\" style=\"background:#f8bbd0\"></div><div class=\"post\" style=\"background:#d1c4e9\"></div><div class=\"post\" style=\"background:#fff59d\"></div><div class=\"post\" style=\"background:#b2dfdb\"></div><div class=\"post\" style=\"background:#ffccbc\"></div>",
+  "scrolls": [
+   0,
+   180,
+   520
+  ],
+  "shows": "The see-through header lies over the gradient hero from the start; it is at the window top at 0, 180 and 520, with cards shining through at 520."
+ },
+ {
+  "id": "u002",
+  "title": "Search row stays when logo leaves",
+  "category": "shop-header",
+  "css": ":root{--brand:#00695c}*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#fafafa}.logo{height:64px;padding:20px 16px;background:var(--brand);color:#fff;font:bold 20px/24px Arial}.search{position:sticky;top:0;z-index:5;height:60px;padding:10px 16px;background:var(--brand)}.field{height:40px;border-radius:20px;background:#fff;padding:10px 18px;color:#777}.promo{height:200px;background:linear-gradient(90deg,#fdd835,#f4511e)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}.item{height:170px;background:#fff;border:1px solid #ccc;border-radius:6px}.item i{display:block;height:110px;background:#b0bec5;border-radius:5px 5px 0 0}",
+  "html": "<div class=\"logo\">greenleaf</div><div class=\"search\"><div class=\"field\">Search plants</div></div><div class=\"promo\"></div><div class=\"grid\"><div class=\"item\"><i style=\"background:#ffe0b2\"></i></div><div class=\"item\"><i style=\"background:#c8e6c9\"></i></div><div class=\"item\"><i style=\"background:#bbdefb\"></i></div><div class=\"item\"><i style=\"background:#f8bbd0\"></i></div><div class=\"item\"><i style=\"background:#d1c4e9\"></i></div><div class=\"item\"><i style=\"background:#fff59d\"></i></div><div class=\"item\"><i style=\"background:#b2dfdb\"></i></div><div class=\"item\"><i style=\"background:#ffccbc\"></i></div><div class=\"item\"><i style=\"background:#ffe0b2\"></i></div><div class=\"item\"><i style=\"background:#c8e6c9\"></i></div></div>",
+  "scrolls": [
+   0,
+   64,
+   400
+  ],
+  "shows": "The search row is 64px down at 0 and at the window top at 64 and 400, after the logo row has scrolled away."
+ },
+ {
+  "id": "u003",
+  "title": "Two line header keeps lower line",
+  "category": "app-header",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}.head{--hide:4.5rem;position:sticky;top:calc(var(--hide) * -1);z-index:3;height:calc(var(--hide) + 44px);background:linear-gradient(#0d47a1,#42a5f5);color:#fff}.head h1{margin:0;height:var(--hide);font:bold 28px/72px Arial;padding-left:20px}.head p{margin:0;height:44px;line-height:44px;padding-left:20px;background:#0d47a1}.line{height:79px;border-bottom:1px solid #90a4ae;background:#eceff1}.line:nth-child(odd){background:#fff}",
+  "html": "<div class=\"head\"><h1>My library</h1><p>All - Books - Films</p></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div><div class=\"line\"></div>",
+  "scrolls": [
+   0,
+   40,
+   300
+  ],
+  "shows": "The header scrolls its title away and then only the dark lower line stays: the top of the header is at 0 at 0, -40 at 40 and -72 at 300, so the lower line is at 0."
+ },
+ {
+  "id": "u004",
+  "title": "Category nav tucks under main header",
+  "category": "shop-header",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:13px/18px Arial;--h:52px}.top{position:sticky;top:0;z-index:9;height:var(--h);background:#212121;color:#fff;padding:17px 14px}.cover{height:22vh;background:radial-gradient(circle at 30% 40%,#ffeb3b,#e65100)}.cats{position:sticky;top:var(--h);z-index:8;height:38px;display:flex;gap:8px;padding:6px 14px;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.4)}.cats span{width:80px;height:26px;border-radius:13px;background:#cfd8dc;text-align:center;line-height:26px}main{height:900px;background:repeating-linear-gradient(#e3f2fd 0 60px,#90caf9 60px 120px)}",
+  "html": "<header class=\"top\">Kitchen &amp; Co</header><div class=\"cover\"></div><nav class=\"cats\"><span>Pans</span><span>Knives</span><span>Bowls</span></nav><main></main>",
+  "scrolls": [
+   0,
+   100,
+   480
+  ],
+  "shows": "The black header is at the window top at all positions; the pill row is 184px down at 0, 84 at 100 and just below the header at 52 at 480."
+ },
+ {
+  "id": "u005",
+  "title": "Floating pill menu in wrapper",
+  "category": "app-header",
+  "css": "html{font-size:16px}body{margin:0;background:#ede7f6;font:14px/20px Arial}.wrap{width:358px;margin:0 auto;padding:1.5rem 0}.pill{position:sticky;top:.75rem;z-index:2;height:44px;border-radius:22px;background:#4527a0;color:#fff;line-height:44px;text-align:center;box-shadow:0 4px 12px rgba(69,39,160,.5)}.panel{height:210px;margin-top:20px;background:#fff;border:2px solid #b39ddb;border-radius:16px}",
+  "html": "<div class=\"wrap\"><nav class=\"pill\">Home - Work - About</nav><section class=\"panel\"></section><section class=\"panel\"></section><section class=\"panel\"></section><section class=\"panel\"></section><section class=\"panel\"></section></div>",
+  "scrolls": [
+   0,
+   12,
+   500
+  ],
+  "shows": "The violet pill is 24px down at 0 and 12px below the window top at 12 and at 500, always 16px from the left."
+ },
+ {
+  "id": "u006",
+  "title": "Breadcrumb line after tall cover",
+  "category": "app-header",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}.cover{height:45vh;background:linear-gradient(45deg,#1b5e20,#aed581)}.crumbs{position:sticky;top:-1px;height:35px;line-height:35px;padding:0 5%;border-top:1px solid #000;border-bottom:1px solid #000;background:#fffde7}.text{padding:20px 5%}.text p{margin:0 0 20px;height:100px;background:#cfd8dc}",
+  "html": "<div class=\"cover\"></div><div class=\"crumbs\">Garden / Trees / Apple</div><div class=\"text\"><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p></div>",
+  "scrolls": [
+   0,
+   271,
+   700
+  ],
+  "shows": "The yellow line is 270px down at 0 and stays at -1 from 271 on, so its upper border is cut off at 271 and 700."
+ },
+ {
+  "id": "u007",
+  "title": "Rounded tabs overlap the hero",
+  "category": "tabs",
+  "css": "*{box-sizing:border-box}body{margin:0;font:bold 13px/18px Arial;background:#fff}.hero{height:210px;background:linear-gradient(#006064,#4dd0e1)}.tabs{position:sticky;top:0;z-index:1;display:flex;height:48px;margin-top:-24px;background:#fff;border-radius:24px 24px 0 0;border-bottom:2px solid #006064;overflow:hidden}.tabs a{flex:1;text-align:center;line-height:46px}.tabs a.on{background:#b2ebf2}.photo{height:130px;margin:10px;background:#80cbc4}.photo:nth-of-type(even){background:#ffab91}",
+  "html": "<div class=\"hero\"></div><nav class=\"tabs\"><a class=\"on\">Photos</a><a>Likes</a><a>Info</a></nav><div class=\"photo\"></div><div class=\"photo\"></div><div class=\"photo\"></div><div class=\"photo\"></div><div class=\"photo\"></div><div class=\"photo\"></div><div class=\"photo\"></div><div class=\"photo\"></div><div class=\"photo\"></div>",
+  "scrolls": [
+   0,
+   186,
+   600
+  ],
+  "shows": "The tab bar covers the lower 24px of the hero and is 186px down at 0; at 186 and 600 it is at the window top, and at 600 cards show in its rounded corners."
+ },
+ {
+  "id": "u008",
+  "title": "Segment switch in padded section",
+  "category": "tabs",
+  "css": "*{box-sizing:border-box}body{margin:0;font:13px/18px Arial;background:#fff}section{margin:30px 0;padding:24px 20px;background:#f3e5f5;border:4px solid #ba68c8}.seg{position:sticky;top:8px;z-index:1;display:flex;height:36px;padding:3px;border:1px solid #6a1b9a;border-radius:10px;background:#fff}.seg b{flex:1;border-radius:7px;text-align:center;line-height:28px}.seg b:first-child{background:#6a1b9a;color:#fff}.bar{height:56px;margin-top:14px;background:#ce93d8;border-radius:4px}",
+  "html": "<section><div class=\"seg\"><b>Day</b><b>Week</b><b>Month</b></div><div class=\"bar\"></div><div class=\"bar\"></div><div class=\"bar\"></div><div class=\"bar\"></div><div class=\"bar\"></div><div class=\"bar\"></div><div class=\"bar\"></div><div class=\"bar\"></div></section><div style=\"height:700px;background:#eeeeee\"></div>",
+  "scrolls": [
+   0,
+   200,
+   620
+  ],
+  "shows": "The switch is 58px down at 0, 8px below the window top at 200, and at 620 the padding end of the bordered section has pushed it to -2."
+ },
+ {
+  "id": "u009",
+  "title": "Cut off chip row under title",
+  "category": "tabs",
+  "css": "body{margin:0;background:#fff;font:13px/30px Arial}h1{margin:0;padding:24px 16px;font:bold 26px/32px Arial;background:#fce4ec}.chips{position:sticky;top:0;overflow:hidden;white-space:nowrap;height:50px;background:#880e4f}.chips span{display:inline-block;width:96px;height:30px;margin:10px 0 10px 10px;border-radius:15px;background:#f48fb1;text-align:center;vertical-align:top}.tile{height:88px;border-bottom:12px solid #fff;background:linear-gradient(90deg,#f8bbd0,#ad1457)}",
+  "html": "<h1>Recipes</h1><div class=\"chips\"><span>Soups</span><span>Salads</span><span>Pasta</span><span>Cakes</span><span>Drinks</span></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div><div class=\"tile\"></div>",
+  "scrolls": [
+   0,
+   350
+  ],
+  "shows": "The dark row is 80px down at 0 and at the window top at 350; its fourth chip is cut at the right edge and the fifth cannot be seen."
+ },
+ {
+  "id": "u010",
+  "title": "Letter sticks beside its names",
+  "category": "contact-list",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:15px/20px Arial}.bar{height:70px;background:#3949ab}.group{display:flex;align-items:flex-start;border-bottom:1px solid #9e9e9e}.letter{position:sticky;top:6px;flex:0 0 40px;height:40px;margin:8px 12px;border-radius:50%;background:#ff7043;color:#fff;font:bold 18px/40px Arial;text-align:center}ul{flex:1;margin:0;padding:0;list-style:none}li{height:56px;padding:18px 0;border-bottom:1px solid #e0e0e0}",
+  "html": "<div class=\"bar\"></div><div class=\"group\"><div class=\"letter\">A</div><ul><li>Ada</li><li>Alan</li><li>Amir</li><li>Anna</li><li>Aya</li></ul></div><div class=\"group\"><div class=\"letter\">B</div><ul><li>Bea</li><li>Ben</li><li>Bo</li></ul></div><div class=\"group\"><div class=\"letter\">C</div><ul><li>Cara</li><li>Chen</li><li>Cleo</li><li>Cruz</li><li>Cy</li><li>Cyd</li></ul></div><div class=\"group\"><div class=\"letter\">D</div><ul><li>Dan</li><li>Dee</li><li>Dov</li><li>Duc</li></ul></div><div style=\"height:300px;background:#c5cae9\"></div>",
+  "scrolls": [
+   0,
+   180,
+   320
+  ],
+  "shows": "The round A is at 78 at 0 and at 6 at 180; at 320 the end of its group has pushed it to -18 while the round B is still at 39."
+ },
+ {
+  "id": "u011",
+  "title": "Alphabet strip at right edge",
+  "category": "contact-list",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}.title{height:90px;background:#004d40}.book{display:flex;align-items:flex-start}.people{flex:1}.people div{height:59px;border-bottom:1px solid #80cbc4;line-height:59px;padding-left:20px}.strip{position:sticky;top:10%;width:28px;height:70vh;background:#b2dfdb;border-radius:14px 0 0 14px;font:bold 11px/42px Arial;text-align:center}",
+  "html": "<div class=\"title\"></div><div class=\"book\"><div class=\"people\"><div>Abe</div><div>Bao</div><div>Cem</div><div>Dora</div><div>Eli</div><div>Fay</div><div>Gil</div><div>Hana</div><div>Ivo</div><div>Jo</div><div>Kim</div><div>Lou</div><div>Mia</div><div>Ned</div><div>Ola</div><div>Pam</div><div>Quin</div><div>Rosa</div></div><div class=\"strip\"><div>A</div><div>C</div><div>E</div><div>G</div><div>I</div><div>K</div><div>M</div><div>O</div><div>Q</div><div>S</div></div></div><div style=\"height:260px;background:#e0f2f1\"></div>",
+  "scrolls": [
+   0,
+   300,
+   780
+  ],
+  "shows": "The letter strip is at 90 at 0, a tenth of the window down (60) at 300, and at 780 the end of the list has pushed it up to -30."
+ },
+ {
+  "id": "u012",
+  "title": "Team groups below search field",
+  "category": "contact-list",
+  "css": "*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#f5f5f5}.find{position:sticky;top:0;z-index:2;height:4em;padding:.75em 1em;background:#263238}.find div{height:2.5em;border-radius:4px;background:#eceff1}h2{position:sticky;top:56px;z-index:1;margin:0;height:28px;padding:4px 16px;font:bold 12px/20px Arial;background:#ffca28}.p{display:flex;align-items:center;height:60px;margin:0 16px;border-bottom:1px solid #bdbdbd}.p i{width:36px;height:36px;border-radius:50%;margin-right:12px;background:#78909c}.p i.off{opacity:.3}",
+  "html": "<div class=\"find\"><div></div></div><section><h2>Design</h2><div class=\"p\"><i></i>Person 1</div><div class=\"p\"><i class=\"off\"></i>Person 2</div><div class=\"p\"><i></i>Person 3</div><div class=\"p\"><i class=\"off\"></i>Person 4</div><div class=\"p\"><i></i>Person 5</div></section><section><h2>Sales</h2><div class=\"p\"><i class=\"off\"></i>Person 6</div><div class=\"p\"><i></i>Person 7</div><div class=\"p\"><i class=\"off\"></i>Person 8</div><div class=\"p\"><i></i>Person 9</div><div class=\"p\"><i class=\"off\"></i>Person 10</div></section><section><h2>Support</h2><div class=\"p\"><i></i>Person 11</div><div class=\"p\"><i class=\"off\"></i>Person 12</div><div class=\"p\"><i></i>Person 13</div><div class=\"p\"><i class=\"off\"></i>Person 14</div><div class=\"p\"><i></i>Person 15</div></section><div style=\"height:360px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   140,
+   310
+  ],
+  "shows": "The search field stays at the window top; the Design heading is right below it at 56 at 140, and at 310 it is pushed to 46, partly under the search field, by the Sales heading at 74."
+ },
+ {
+  "id": "u013",
+  "title": "Day pills between message bubbles",
+  "category": "chat",
+  "css": "*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#e5ddd5}.day{padding:10px 12px 1px}.pill{position:sticky;top:8px;z-index:1;width:110px;height:26px;margin:0 auto 10px;border-radius:13px;background:#e1f5fe;box-shadow:0 1px 2px rgba(0,0,0,.4);font:bold 12px/26px Arial;text-align:center}.m{width:230px;height:64px;margin-bottom:10px;border-radius:0 10px 10px 10px;background:#fff}.m.me{margin-left:auto;border-radius:10px 0 10px 10px;background:#dcf8c6}",
+  "html": "<div class=\"day\"><div class=\"pill\">Monday</div><div class=\"m\"></div><div class=\"m me\"></div><div class=\"m\"></div><div class=\"m\"></div><div class=\"m me\"></div><div class=\"m\"></div></div><div class=\"day\"><div class=\"pill\">Tuesday</div><div class=\"m\"></div><div class=\"m me\"></div><div class=\"m\"></div><div class=\"m\"></div><div class=\"m me\"></div><div class=\"m\"></div></div><div class=\"day\"><div class=\"pill\">Today</div><div class=\"m\"></div><div class=\"m me\"></div><div class=\"m\"></div><div class=\"m\"></div><div class=\"m me\"></div><div class=\"m\"></div></div>",
+  "scrolls": [
+   0,
+   200,
+   470
+  ],
+  "shows": "The Monday pill is at 10 at 0 and 8px below the window top at 200 (8); at 470 it has been pushed out to -16 and the Tuesday pill is at 31."
+ },
+ {
+  "id": "u014",
+  "title": "Message composer over the talk",
+  "category": "chat",
+  "css": "*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#fff}.talk{padding:12px 12px 0;background:#eceff1}.b{width:62%;height:72px;margin-bottom:12px;border-radius:14px;background:#b0bec5}.b:nth-child(3n){margin-left:38%;background:#1e88e5}.write{position:sticky;bottom:0;display:flex;gap:8px;height:60px;margin:0 -12px;padding:10px 12px;background:#fff;border-top:1px solid #90a4ae}.write div{flex:1;border-radius:20px;background:#eceff1;line-height:40px;padding-left:16px;color:#607d8b}.write i{width:40px;height:40px;border-radius:50%;background:#1e88e5}.info{height:320px;background:#ffe082}",
+  "html": "<div class=\"talk\"><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"b\"></div><div class=\"write\"><div>Message</div><i></i></div></div><div class=\"info\"></div>",
+  "scrolls": [
+   0,
+   300,
+   620
+  ],
+  "shows": "The composer is at the bottom of the window at 0 and 300 (top at 540 and 540); at 620 it is back in its own place at the end of the talk, 316px down, above the yellow box."
+ },
+ {
+  "id": "u015",
+  "title": "Inbox groups in right to left",
+  "category": "chat",
+  "css": "*{box-sizing:border-box}html{direction:rtl}body{margin:0;background:#fff;font:14px/20px Arial}.bar{height:50px;background:#4e342e}h3{position:sticky;top:0;margin:0;height:30px;padding:5px 14px;background:#d7ccc8;border-right:6px solid #ff5722;font:bold 13px/20px Arial}.mail{height:70px;padding:14px;border-bottom:1px solid #bcaaa4}.mail b{display:block;width:120px;height:12px;background:#6d4c41}.mail i{display:block;width:240px;height:10px;margin-top:10px;background:#bcaaa4}",
+  "html": "<div class=\"bar\"></div><div><h3>Today</h3><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div></div><div><h3>Last week</h3><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div></div><div><h3>Older</h3><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div><div class=\"mail\"><b></b><i></i></div></div>",
+  "scrolls": [
+   0,
+   120,
+   415
+  ],
+  "shows": "The first heading, with its orange edge at the right, is at 50 at 0 and at the window top at 120; at 415 it is pushed to -15 by the second heading at 15."
+ },
+ {
+  "id": "u016",
+  "title": "Scrolling price sheet with pinned total",
+  "category": "price-table",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:13px/18px Arial}h2{margin:16px;font:bold 18px/24px Arial}.sheet{height:360px;margin:0 16px;overflow:auto;border:2px solid #455a64}table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:560px}th,td{height:40px;padding:0 8px;border-bottom:1px solid #cfd8dc;text-align:left;background:#fff}thead th{position:sticky;top:0;z-index:2;background:#455a64;color:#fff}td:last-child{position:sticky;right:0;z-index:1;background:#ffe0b2}thead th:last-child{right:0;z-index:3;background:#e65100}.more{height:600px;margin-top:16px;background:#eceff1}",
+  "html": "<h2>Phones</h2><div class=\"sheet\"><table><thead><tr><th>Name</th><th>May</th><th>June</th><th>July</th><th>Sum</th></tr></thead><tbody><tr><td>Model 1</td><td>3</td><td>5</td><td>7</td><td>15</td></tr><tr><td>Model 2</td><td>4</td><td>6</td><td>8</td><td>18</td></tr><tr><td>Model 3</td><td>5</td><td>7</td><td>9</td><td>21</td></tr><tr><td>Model 4</td><td>6</td><td>8</td><td>10</td><td>24</td></tr><tr><td>Model 5</td><td>7</td><td>9</td><td>11</td><td>27</td></tr><tr><td>Model 6</td><td>8</td><td>10</td><td>12</td><td>30</td></tr><tr><td>Model 7</td><td>9</td><td>11</td><td>13</td><td>33</td></tr><tr><td>Model 8</td><td>10</td><td>12</td><td>14</td><td>36</td></tr><tr><td>Model 9</td><td>11</td><td>13</td><td>15</td><td>39</td></tr><tr><td>Model 10</td><td>12</td><td>14</td><td>16</td><td>42</td></tr><tr><td>Model 11</td><td>13</td><td>15</td><td>17</td><td>45</td></tr><tr><td>Model 12</td><td>14</td><td>16</td><td>18</td><td>48</td></tr></tbody></table></div><div class=\"more\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The orange Sum column is pinned to the right edge of the scrolling box (left edge at 260) over the wider table although nothing in the box is scrolled; at 200 the whole box has moved up with its header at -142."
+ },
+ {
+  "id": "u017",
+  "title": "Plan names stay over features",
+  "category": "price-table",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:13px/18px Arial;text-align:center}.lead{height:130px;background:linear-gradient(120deg,#7b1fa2,#e91e63)}.plans{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;padding:0 10px;margin-top:14px}.n{position:sticky;top:0;height:64px;padding-top:12px;background:#fff;border-bottom:3px solid #7b1fa2;font-weight:bold}.n.best{background:#7b1fa2;color:#fff;border-radius:10px 10px 0 0}.c{height:52px;line-height:52px;border-bottom:1px solid #ddd}.c.best{background:#f3e5f5}.c.l{text-align:left}",
+  "html": "<div class=\"lead\"></div><div class=\"plans\"><div class=\"n\"></div><div class=\"n\">Free<br>0</div><div class=\"n best\">Plus<br>9</div><div class=\"n\">Team<br>29</div><div class=\"c l\">Users</div><div class=\"c\">yes</div><div class=\"c best\">yes</div><div class=\"c\">yes</div><div class=\"c l\">Pages</div><div class=\"c\">yes</div><div class=\"c best\">yes</div><div class=\"c\">yes</div><div class=\"c l\">Disk</div><div class=\"c\">yes</div><div class=\"c best\">yes</div><div class=\"c\">yes</div><div class=\"c l\">Backup</div><div class=\"c\">-</div><div class=\"c best\">yes</div><div class=\"c\">yes</div><div class=\"c l\">Mail</div><div class=\"c\">-</div><div class=\"c best\">yes</div><div class=\"c\">yes</div><div class=\"c l\">Chat</div><div class=\"c\">-</div><div class=\"c best\">yes</div><div class=\"c\">yes</div><div class=\"c l\">Phone</div><div class=\"c\">-</div><div class=\"c best\">yes</div><div class=\"c\">yes</div><div class=\"c l\">Export</div><div class=\"c\">-</div><div class=\"c best\">-</div><div class=\"c\">yes</div><div class=\"c l\">Themes</div><div class=\"c\">-</div><div class=\"c best\">-</div><div class=\"c\">yes</div><div class=\"c l\">Logs</div><div class=\"c\">-</div><div class=\"c best\">-</div><div class=\"c\">yes</div></div><div style=\"height:640px;margin-top:14px;background:#fce4ec\"></div>",
+  "scrolls": [
+   0,
+   300,
+   690
+  ],
+  "shows": "The row of plan names is 144px down at 0, at the window top at 300, and at 690 the end of the grid has pushed it to -26."
+ },
+ {
+  "id": "u018",
+  "title": "Head cells below shop header",
+  "category": "price-table",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}.shop{position:sticky;top:0;z-index:3;height:3rem;background:#bf360c}table{width:366px;margin:12px;border-collapse:separate;border-spacing:0;border:1px solid #000}th,td{box-sizing:border-box;height:44px;padding:0 10px;text-align:right;border-bottom:1px solid #000}thead th{position:sticky;top:3rem;z-index:2;background:#ffab91}th:first-child,td:first-child{position:sticky;left:20px;z-index:1;width:130px;text-align:left;background:#fbe9e7}thead th:first-child{z-index:2;background:#ff7043}",
+  "html": "<div class=\"shop\"></div><table><thead><tr><th>Item</th><th>Small</th><th>Big</th></tr></thead><tbody><tr><td>Tea</td><td>2.10</td><td>3.40</td></tr><tr><td>Coffee</td><td>3.10</td><td>4.40</td></tr><tr><td>Cocoa</td><td>4.10</td><td>5.40</td></tr><tr><td>Milk</td><td>5.10</td><td>6.40</td></tr><tr><td>Juice</td><td>6.10</td><td>7.40</td></tr><tr><td>Water</td><td>7.10</td><td>8.40</td></tr><tr><td>Cola</td><td>8.10</td><td>9.40</td></tr><tr><td>Soup</td><td>9.10</td><td>10.40</td></tr><tr><td>Bread</td><td>10.10</td><td>11.40</td></tr><tr><td>Rolls</td><td>11.10</td><td>12.40</td></tr><tr><td>Cake</td><td>12.10</td><td>13.40</td></tr><tr><td>Pie</td><td>13.10</td><td>14.40</td></tr><tr><td>Fruit</td><td>14.10</td><td>15.40</td></tr><tr><td>Nuts</td><td>15.10</td><td>16.40</td></tr></tbody></table><div style=\"height:640px;background:#ffccbc\"></div>",
+  "scrolls": [
+   0,
+   250,
+   655
+  ],
+  "shows": "The table head is at 61 at 0 and right below the red header at 48 at 250; at 655 the end of the table has pushed it to 22, partly under the red header. The first column is held 20px from the left edge (20)."
+ },
+ {
+  "id": "u019",
+  "title": "Line name slides in spanned cell",
+  "category": "timetable",
+  "css": "body{margin:0;background:#fff;font:13px/18px Arial}.top{height:80px;background:#01579b}table{width:390px;border-collapse:separate;border-spacing:0;table-layout:fixed}td,th{box-sizing:border-box;height:36px;padding:0 8px;border-bottom:1px solid #b3e5fc;text-align:left}th{width:110px;vertical-align:top;padding:8px;background:#e1f5fe;border-bottom:3px solid #01579b}th span{position:sticky;top:8px;display:block;height:32px;border-radius:6px;background:#0288d1;color:#fff;line-height:32px;text-align:center}tr.last td{border-bottom:3px solid #01579b}",
+  "html": "<div class=\"top\"></div><table><tr><th rowspan=\"9\"><span>Line 4</span></th><td>6:15</td><td>6:38</td></tr><tr><td>7:15</td><td>7:38</td></tr><tr><td>8:15</td><td>8:38</td></tr><tr><td>9:15</td><td>9:38</td></tr><tr><td>10:15</td><td>10:38</td></tr><tr><td>11:15</td><td>11:38</td></tr><tr><td>12:15</td><td>12:38</td></tr><tr><td>13:15</td><td>13:38</td></tr><tr class=\"last\"><td>14:15</td><td>14:38</td></tr><tr><th rowspan=\"9\"><span>Line 7</span></th><td>6:25</td><td>6:48</td></tr><tr><td>7:25</td><td>7:48</td></tr><tr><td>8:25</td><td>8:48</td></tr><tr><td>9:25</td><td>9:48</td></tr><tr><td>10:25</td><td>10:48</td></tr><tr><td>11:25</td><td>11:48</td></tr><tr><td>12:25</td><td>12:48</td></tr><tr><td>13:25</td><td>13:48</td></tr><tr class=\"last\"><td>14:25</td><td>14:48</td></tr><tr><th rowspan=\"9\"><span>Line 9</span></th><td>6:35</td><td>6:58</td></tr><tr><td>7:35</td><td>7:58</td></tr><tr><td>8:35</td><td>8:58</td></tr><tr><td>9:35</td><td>9:58</td></tr><tr><td>10:35</td><td>10:58</td></tr><tr><td>11:35</td><td>11:58</td></tr><tr><td>12:35</td><td>12:58</td></tr><tr><td>13:35</td><td>13:58</td></tr><tr class=\"last\"><td>14:35</td><td>14:58</td></tr></table>",
+  "scrolls": [
+   0,
+   220,
+   385
+  ],
+  "shows": "The blue Line 4 label is at 88 at 0 and 8px below the window top at 220, inside its cell over nine rows; at 385 the end of the cell pushes it to -24 and Line 7 is at 27."
+ },
+ {
+  "id": "u020",
+  "title": "Invoice with two total rows below",
+  "category": "price-table",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}h1{margin:0;padding:20px;font:bold 22px/30px Arial;background:#e8f5e9}table{width:100%;border-collapse:separate;border-spacing:0}td{height:46px;padding:0 20px;border-bottom:1px dashed #81c784}td+td{text-align:right}tfoot td{position:sticky;height:34px;border:0}tfoot .tax td{bottom:40px;background:#c8e6c9}tfoot .sum td{bottom:0;height:40px;background:#2e7d32;color:#fff;font-weight:bold}",
+  "html": "<h1>Invoice 1042</h1><table><tbody><tr><td>Part 1</td><td>12.00</td></tr><tr><td>Part 2</td><td>24.00</td></tr><tr><td>Part 3</td><td>36.00</td></tr><tr><td>Part 4</td><td>48.00</td></tr><tr><td>Part 5</td><td>60.00</td></tr><tr><td>Part 6</td><td>72.00</td></tr><tr><td>Part 7</td><td>84.00</td></tr><tr><td>Part 8</td><td>96.00</td></tr><tr><td>Part 9</td><td>108.00</td></tr><tr><td>Part 10</td><td>120.00</td></tr><tr><td>Part 11</td><td>132.00</td></tr><tr><td>Part 12</td><td>144.00</td></tr><tr><td>Part 13</td><td>156.00</td></tr><tr><td>Part 14</td><td>168.00</td></tr><tr><td>Part 15</td><td>180.00</td></tr><tr><td>Part 16</td><td>192.00</td></tr></tbody><tfoot><tr class=\"tax\"><td>Tax</td><td>163.20</td></tr><tr class=\"sum\"><td>Total</td><td>1795.20</td></tr></tfoot></table><div style=\"height:420px;background:#f1f8e9\"></div>",
+  "scrolls": [
+   0,
+   150,
+   460
+  ],
+  "shows": "The tax and total rows are stacked at the window bottom at 0 and 150 (tops at 526 and 560); at 460 they are at the end of the table at 346 and 380."
+ },
+ {
+  "id": "u021",
+  "title": "Day number beside its events",
+  "category": "calendar",
+  "css": "*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#fff}.d{display:grid;grid-template-columns:72px 1fr;padding:12px 12px 12px 0;border-bottom:2px solid #eceff1}.num{position:sticky;top:12px;align-self:start;height:48px;font:bold 30px/48px Arial;text-align:center;color:#c62828}.e{height:74px;margin-bottom:8px;padding:10px;border-left:5px solid #c62828;border-radius:4px;background:#ffebee}.e.b{border-color:#1565c0;background:#e3f2fd}",
+  "html": "<div class=\"d\"><div class=\"num\">12</div><div><div class=\"e\">Event 1</div><div class=\"e b\">Event 2</div><div class=\"e\">Event 3</div><div class=\"e b\">Event 4</div></div></div><div class=\"d\"><div class=\"num\">13</div><div><div class=\"e\">Event 1</div><div class=\"e b\">Event 2</div></div></div><div class=\"d\"><div class=\"num\">14</div><div><div class=\"e\">Event 1</div><div class=\"e b\">Event 2</div><div class=\"e\">Event 3</div><div class=\"e b\">Event 4</div><div class=\"e\">Event 5</div></div></div><div class=\"d\"><div class=\"num\">15</div><div><div class=\"e\">Event 1</div><div class=\"e b\">Event 2</div><div class=\"e\">Event 3</div><div class=\"e b\">Event 4</div></div></div>",
+  "scrolls": [
+   0,
+   150,
+   300
+  ],
+  "shows": "The number 12 stays 12px below the window top at 0 and 150 while its events pass; at 300 its day ends and pushes it to -8, with 13 at 66."
+ },
+ {
+  "id": "u022",
+  "title": "Weekday line over month squares",
+  "category": "calendar",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:12px/16px Arial}.year{height:96px;background:linear-gradient(90deg,#1a237e,#5c6bc0)}.week{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:repeat(7,1fr);height:32px;background:#fff;box-shadow:0 1px 0 #1a237e;text-align:center;line-height:32px;font-weight:bold}.month{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:2px}.month b{grid-column:1/-1;height:40px;font:bold 18px/40px Arial;padding-left:8px}.month i{height:52px;background:#e8eaf6;font-style:normal;padding:4px}.month i:nth-child(7n){background:#c5cae9}",
+  "html": "<div class=\"year\"></div><div class=\"week\"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div><div class=\"month\"><b>March</b><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i></div><div class=\"month\"><b>April</b><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i></div><div class=\"month\"><b>May</b><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i></div><div class=\"month\"><b>June</b><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i></div>",
+  "scrolls": [
+   0,
+   96,
+   420
+  ],
+  "shows": "The line of weekday letters is 96px down at 0 and at the window top at 96 and 420, with the day squares passing under it."
+ },
+ {
+  "id": "u023",
+  "title": "All day row above hour lines",
+  "category": "calendar",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:12px/16px Arial}.date{height:72px;background:#ef6c00}.plan{position:relative;padding-bottom:30px}.all{position:sticky;top:0;z-index:5;height:44px;padding:8px 8px 8px 56px;background:#fff3e0;border-bottom:2px solid #ef6c00}.all div{height:26px;border-radius:5px;background:#ef6c00;color:#fff;line-height:26px;padding-left:8px}.h{height:60px;border-bottom:1px solid #ccc;padding:4px}.ev{position:absolute;left:56px;right:12px;border-radius:6px;background:#29b6f6;opacity:.8;z-index:2}",
+  "html": "<div class=\"date\"></div><div class=\"plan\"><div class=\"all\"><div>Holiday</div></div><div class=\"h\">7:00</div><div class=\"h\">8:00</div><div class=\"h\">9:00</div><div class=\"h\">10:00</div><div class=\"h\">11:00</div><div class=\"h\">12:00</div><div class=\"h\">13:00</div><div class=\"h\">14:00</div><div class=\"h\">15:00</div><div class=\"h\">16:00</div><div class=\"h\">17:00</div><div class=\"h\">18:00</div><div class=\"h\">19:00</div><div class=\"h\">20:00</div><div class=\"h\">21:00</div><div class=\"ev\" style=\"top:120px;height:150px\"></div><div class=\"ev\" style=\"top:420px;height:90px;background:#ab47bc\"></div></div><div style=\"height:240px;background:#ffe0b2\"></div>",
+  "scrolls": [
+   0,
+   280,
+   560
+  ],
+  "shows": "The all-day row is 72px down at 0 and at the window top at 280 and 560; at 280 the half faded blue event goes under it."
+ },
+ {
+  "id": "u024",
+  "title": "Month name and weekdays stacked",
+  "category": "calendar",
+  "css": "body{margin:0;background:#fff;font:12px/16px Arial;--m:38px}.mo{padding-bottom:18px;background:#fff}.mo h2{position:sticky;top:0;z-index:2;margin:0;height:var(--m);font:bold 17px/38px Arial;background:#00838f;color:#fff;text-align:center}.wd{position:sticky;top:var(--m);z-index:1;height:24px;background:#b2ebf2;word-spacing:32px;line-height:24px;text-align:center}.wk{height:49px;border-bottom:1px solid #80deea}.wk:nth-child(even){background:#e0f7fa}",
+  "html": "<div class=\"mo\"><h2>June</h2><div class=\"wd\">M T W T F S S</div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div></div><div class=\"mo\"><h2>July</h2><div class=\"wd\">M T W T F S S</div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div></div><div class=\"mo\"><h2>August</h2><div class=\"wd\">M T W T F S S</div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div></div><div class=\"mo\"><h2>September</h2><div class=\"wd\">M T W T F S S</div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div><div class=\"wk\"></div></div>",
+  "scrolls": [
+   0,
+   120,
+   300
+  ],
+  "shows": "At 120 the June bar is at the window top and its weekday line right below it at 38; at 300 the end of June has pushed the bar to -26 and the line to -12, and July is at 30."
+ },
+ {
+  "id": "u025",
+  "title": "Year badges on a side line",
+  "category": "timeline",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}.intro{height:100px;background:#33691e}.tl{margin:20px 16px 20px 40px;border-left:4px solid #8bc34a;padding-left:26px}.yr{position:sticky;top:10px;width:56px;height:28px;margin-left:-56px;border-radius:14px;background:#33691e;color:#fff;font:bold 13px/28px Arial;text-align:center}.ev{height:80px;margin:14px 0;border:1px solid #aed581;border-radius:8px;background:#f1f8e9}",
+  "html": "<div class=\"intro\"></div><div class=\"tl\"><div><div class=\"yr\">2019</div><div class=\"ev\"></div><div class=\"ev\"></div><div class=\"ev\"></div></div><div><div class=\"yr\">2021</div><div class=\"ev\"></div><div class=\"ev\"></div><div class=\"ev\"></div><div class=\"ev\"></div></div><div><div class=\"yr\">2024</div><div class=\"ev\"></div><div class=\"ev\"></div><div class=\"ev\"></div><div class=\"ev\"></div><div class=\"ev\"></div></div></div><div style=\"height:380px;background:#dcedc8\"></div>",
+  "scrolls": [
+   0,
+   220,
+   410
+  ],
+  "shows": "The 2019 badge sits on the green line at 120 at 0 and is held at 10 at 220; at 410 its part has ended (-2) and the 2021 badge is at 40."
+ },
+ {
+  "id": "u026",
+  "title": "Step circles beside long steps",
+  "category": "timeline",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.how{height:60px;background:#5d4037}.step{display:flex;padding:0 16px}.side{width:44px;background:linear-gradient(90deg,transparent 20px,#a1887f 20px 24px,transparent 24px)}.o{position:sticky;top:16px;width:44px;height:44px;border-radius:22px;border:4px solid #fff;background:#d84315;color:#fff;font:bold 16px/36px Arial;text-align:center}.txt{flex:1;height:230px;margin:0 0 20px 14px;background:#efebe9;border-radius:0 12px 12px 12px}",
+  "html": "<div class=\"how\"></div><div class=\"step\"><div class=\"side\"><div class=\"o\">1</div></div><div class=\"txt\"></div></div><div class=\"step\"><div class=\"side\"><div class=\"o\">2</div></div><div class=\"txt\"></div></div><div class=\"step\"><div class=\"side\"><div class=\"o\">3</div></div><div class=\"txt\"></div></div><div class=\"step\"><div class=\"side\"><div class=\"o\">4</div></div><div class=\"txt\"></div></div><div class=\"step\"><div class=\"side\"><div class=\"o\">5</div></div><div class=\"txt\"></div></div>",
+  "scrolls": [
+   0,
+   150,
+   290
+  ],
+  "shows": "Circle 1 is at 60 at 0 and 16px below the window top at 150, running down the brown line; at 290 its step has ended and it is at -24, with circle 2 at 20."
+ },
+ {
+  "id": "u027",
+  "title": "Centre year between two sides",
+  "category": "timeline",
+  "css": "*{box-sizing:border-box}body{margin:0;font:13px/18px Arial;background:#fffde7}.era{position:relative;padding:20px 0;background:linear-gradient(90deg,transparent 193px,#f9a825 193px 197px,transparent 197px)}.mark{position:sticky;top:2em;z-index:3;width:5em;height:2.4em;margin:0 auto 10px;border:2px solid #f9a825;background:#fff;text-align:center;line-height:27px;font-weight:bold}.l,.r{width:170px;height:96px;margin:0 0 12px 10px;background:#fff176;box-shadow:2px 2px 0 #f9a825}.r{margin-left:210px;background:#ffe082}",
+  "html": "<div class=\"era\"><div class=\"mark\">1900</div><div class=\"l\"></div><div class=\"r\"></div><div class=\"l\"></div><div class=\"r\"></div></div><div class=\"era\"><div class=\"mark\">1950</div><div class=\"l\"></div><div class=\"r\"></div><div class=\"l\"></div><div class=\"r\"></div></div><div class=\"era\"><div class=\"mark\">2000</div><div class=\"l\"></div><div class=\"r\"></div><div class=\"l\"></div><div class=\"r\"></div></div>",
+  "scrolls": [
+   0,
+   250,
+   470
+  ],
+  "shows": "The framed 1900 is on the centre line at 26 at 0 and held two ems down (26) at 250; at 470 it is pushed to -18 and 1950 is at 63."
+ },
+ {
+  "id": "u028",
+  "title": "Cookie bar released by footer",
+  "category": "bottom-bar",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.hero{height:260px;background:linear-gradient(#bbdefb,#1976d2)}.para{height:150px;margin:20px;background:#e3f2fd}.cookie{position:sticky;bottom:0;height:104px;padding:14px 16px;background:#263238;color:#fff;border-top:4px solid #ffb300}.cookie p{margin:0 0 12px}.cookie span{display:inline-block;width:110px;height:36px;margin-right:12px;border-radius:4px;background:#ffb300;color:#000;line-height:36px;text-align:center}.cookie .no{background:#546e7a;color:#fff}footer{height:240px;background:#90a4ae}",
+  "html": "<main><div class=\"hero\"></div><div class=\"para\"></div><div class=\"para\"></div><div class=\"para\"></div><div class=\"para\"></div><div class=\"cookie\"><p>This site keeps cookies.</p><span>Fine</span><span class=\"no\">No</span></div></main><footer></footer>",
+  "scrolls": [
+   0,
+   350,
+   680
+  ],
+  "shows": "The dark cookie bar is at the window bottom at 0 and 350 (top at 496); at 680 it has come to the end of the main part and is 280px down, on top of the grey footer."
+ },
+ {
+  "id": "u029",
+  "title": "Buy bar with price and button",
+  "category": "bottom-bar",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial;--safe:14px}.pic{height:320px;background:radial-gradient(#fff,#f06292)}.info{margin:16px;height:130px;border-radius:10px;border:1px solid #f48fb1;background:#fff0f5}.buy{position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;height:calc(64px + var(--safe));padding:10px 16px var(--safe);background:#fff;box-shadow:0 -4px 14px rgba(0,0,0,.35)}.buy strong{font:bold 22px/44px Arial}.buy a{width:150px;height:44px;border-radius:22px;background:#c2185b;color:#fff;line-height:44px;text-align:center}.also{height:360px;background:#f8bbd0}",
+  "html": "<article><div class=\"pic\"></div><div class=\"info\"></div><div class=\"info\"></div><div class=\"info\"></div><div class=\"info\"></div><div class=\"buy\"><strong>49.90</strong><a>Add to bag</a></div></article><div class=\"also\"></div>",
+  "scrolls": [
+   0,
+   200,
+   640
+  ],
+  "shows": "The buy bar lies at the window bottom with its shadow upwards at 0 and 200 (top at 522 and 522); at 640 it is in its own place at 280 above the pink box."
+ },
+ {
+  "id": "u030",
+  "title": "Reply bar in every thread",
+  "category": "bottom-bar",
+  "css": "*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#cfd8dc}.th{margin:14px;background:#fff;border:1px solid #607d8b}.th h3{margin:0;padding:12px;font:bold 16px/20px Arial}.an{height:90px;margin:0 12px 12px;background:#eceff1}.rep{position:sticky;bottom:10px;height:42px;background:#00796b;color:#fff;line-height:42px;padding-left:14px}",
+  "html": "<div class=\"th\"><h3>Question 1</h3><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"rep\">Reply to 1</div></div><div class=\"th\"><h3>Question 2</h3><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"rep\">Reply to 2</div></div><div class=\"th\"><h3>Question 3</h3><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"an\"></div><div class=\"rep\">Reply to 3</div></div>",
+  "scrolls": [
+   0,
+   130,
+   330
+  ],
+  "shows": "At 0 the first green reply bar is held 10px above the window bottom (top at 548); at 130 it is in place at the end of its thread (439); at 330 the second bar is held at 548 inside the second thread."
+ },
+ {
+  "id": "u031",
+  "title": "Help bubble at lower right",
+  "category": "bottom-bar",
+  "css": "body{margin:0;background:#fff;font:16px/24px Arial}.page{padding:0 1rem;background:#f9fbe7}.k{height:140px;border-bottom:1rem solid #f9fbe7;background:#dce775}.help{position:sticky;bottom:calc(1rem + 4px);width:3.5rem;height:3.5rem;margin:0 0 0 auto;border-radius:50%;background:#827717;color:#fff;font:bold 24px/56px Arial;text-align:center;transform:rotate(-12deg)}.end{height:300px;background:#afb42b}",
+  "html": "<div class=\"page\"><div class=\"k\"></div><div class=\"k\"></div><div class=\"k\"></div><div class=\"k\"></div><div class=\"k\"></div><div class=\"k\"></div><div class=\"k\"></div><div class=\"help\">?</div></div><div class=\"end\"></div>",
+  "scrolls": [
+   0,
+   400,
+   720
+  ],
+  "shows": "The tilted round question mark is held near the lower right corner at 0 and 400 (its box starts at 519); at 720 it is at the end of the light page part at 367."
+ },
+ {
+  "id": "u032",
+  "title": "Filters beside two card columns",
+  "category": "filter-list",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:13px/20px Arial}.banner{height:120px;background:linear-gradient(90deg,#263238,#ff6f00)}.shop{display:flex;gap:12px;padding:12px}.filter{position:sticky;top:12px;align-self:flex-start;flex:none;width:110px;height:230px;padding:10px;border:1px solid #ff6f00;border-radius:8px;background:#fff8e1}.cards{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.cards div{height:150px;border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.4)}",
+  "html": "<div class=\"banner\"></div><div class=\"shop\"><aside class=\"filter\"><b>Filter</b><br>Red<br>Blue<br>Green<br>New<br>Sale</aside><div class=\"cards\"><div style=\"background:#ffe0b2\"></div><div style=\"background:#c8e6c9\"></div><div style=\"background:#bbdefb\"></div><div style=\"background:#f8bbd0\"></div><div style=\"background:#d1c4e9\"></div><div style=\"background:#fff59d\"></div><div style=\"background:#b2dfdb\"></div><div style=\"background:#ffccbc\"></div><div style=\"background:#ffe0b2\"></div><div style=\"background:#c8e6c9\"></div><div style=\"background:#bbdefb\"></div><div style=\"background:#f8bbd0\"></div></div></div><div style=\"height:480px;background:#ffecb3\"></div>",
+  "scrolls": [
+   0,
+   350,
+   900
+  ],
+  "shows": "The filter box is at 132 at 0 and 12px below the window top at 350; at 900 the end of the card area has moved it to -38."
+ },
+ {
+  "id": "u033",
+  "title": "Filter box limited to window height",
+  "category": "filter-list",
+  "css": "*{box-sizing:border-box}body{margin:0;font:13px/20px Arial;background:#fff}.t{height:80px;background:#311b92}.g{display:grid;grid-template-columns:130px 1fr;column-gap:14px;align-items:start;padding:16px}.f{position:sticky;top:16px;max-height:calc(100vh - 220px);overflow:hidden;padding:8px;border:3px double #311b92;background:#ede7f6}.f p{margin:0 0 8px;height:32px;line-height:32px;padding-left:8px;background:#b39ddb}.w{height:180px;margin-bottom:14px;background:#d1c4e9;border-radius:4px}",
+  "html": "<div class=\"t\"></div><div class=\"g\"><div class=\"f\"><p>Size 30</p><p>Size 31</p><p>Size 32</p><p>Size 33</p><p>Size 34</p><p>Size 35</p><p>Size 36</p><p>Size 37</p><p>Size 38</p><p>Size 39</p><p>Size 40</p><p>Size 41</p><p>Size 42</p><p>Size 43</p></div><div><div class=\"w\"></div><div class=\"w\"></div><div class=\"w\"></div><div class=\"w\"></div><div class=\"w\"></div><div class=\"w\"></div></div></div><div style=\"height:420px;background:#9575cd\"></div>",
+  "scrolls": [
+   0,
+   400,
+   920
+  ],
+  "shows": "The framed size list is cut to 380px height; its top is at 96 at 0 and 16 at 400, and at 920 the end of the grid has pushed it to -40."
+ },
+ {
+  "id": "u034",
+  "title": "Filters on right in Arabic shop",
+  "category": "filter-list",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/22px Arial}.top{height:64px;background:#00695c}.row{display:flex;gap:10px;padding:10px}.side{position:sticky;top:10px;align-self:flex-start;width:104px;height:180px;padding:8px;border-right:5px solid #ffb300;background:#e0f2f1}.list{flex:1}.list div{height:110px;margin-bottom:10px;background:#80cbc4;border-radius:0 16px 16px 0}",
+  "html": "<div dir=\"rtl\"><div class=\"top\"></div><div class=\"row\"><div class=\"side\">A<br>B<br>C</div><div class=\"list\"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div></div><div style=\"height:250px;background:#b2dfdb\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "Right to left: the filter box is at the right side (276px from the left), 74px down at 0 and 10px below the window top at 300."
+ },
+ {
+  "id": "u035",
+  "title": "Order summary beside cart lines",
+  "category": "filter-list",
+  "css": "*{box-sizing:border-box}body{margin:0;font:13px/20px Arial;background:#fafafa}h1{margin:20px 12px;font:bold 22px/28px Arial}.cart{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px;padding:0 12px}.ln{height:92px;margin-bottom:10px;background:#fff;border:1px solid #bbb;border-radius:6px}.sumbox{position:sticky;top:24px;align-self:start;height:160px;padding:14px;border-radius:12px;background:#1b5e20;color:#fff;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}footer{height:540px;margin-top:20px;background:#a5d6a7}",
+  "html": "<h1>Your cart</h1><div class=\"cart\"><div><div class=\"ln\"></div><div class=\"ln\"></div><div class=\"ln\"></div><div class=\"ln\"></div><div class=\"ln\"></div><div class=\"ln\"></div><div class=\"ln\"></div></div><div class=\"sumbox\">Sum 84.00<br>Post 4.00<br><b>All 88.00</b></div></div><footer></footer>",
+  "scrolls": [
+   0,
+   250,
+   650
+  ],
+  "shows": "The green summary is at 68 at 0 and 24px below the window top at 250; at 650 the end of the cart lines has pushed it to -28."
+ },
+ {
+  "id": "u036",
+  "title": "Chapter list inside padded panel",
+  "category": "side-list",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:12px/24px Arial}.docs{display:grid;grid-template:\"h h\" 90px \"n t\" auto / 32% 1fr}.docs header{grid-area:h;background:#455a64}.panel{grid-area:n;padding:1rem .5rem;background:#cfd8dc;border-right:2px solid #455a64}.panel nav{position:sticky;top:1rem;height:144px;background:#fff}.panel a{display:block;padding-left:8px}.panel a+a{border-top:1px solid #cfd8dc;height:24px}.t{grid-area:t;padding:1rem}.t p{margin:0 0 1rem;height:120px;background:#b0bec5}",
+  "html": "<div class=\"docs\"><header></header><div class=\"panel\"><nav><a>Start</a><a>Install</a><a>First run</a><a>Options</a><a>Themes</a><a>Help</a></nav></div><div class=\"t\"><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p></div></div><div style=\"height:520px;background:#eceff1\"></div>",
+  "scrolls": [
+   0,
+   360,
+   1080
+  ],
+  "shows": "The white list inside the grey stretched panel is at 106 at 0 and one rem down (16) at 360; at 1080 the end of the panel has pushed it to -30."
+ },
+ {
+  "id": "u037",
+  "title": "Sale badges go under header",
+  "category": "cards",
+  "css": "*{box-sizing:border-box}body{margin:0;font:bold 13px/20px Arial;background:#f5f5f5}.hd{position:sticky;top:0;z-index:10;height:54px;background:#fff;border-bottom:1px solid #999;padding:17px 16px}.big{height:150px;background:conic-gradient(#ffca28,#ef5350,#ab47bc,#ffca28)}.card{position:relative;height:130px;margin:24px 16px 0;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}.badge{position:absolute;z-index:2;top:-10px;right:14px;width:56px;height:24px;border-radius:12px;background:#d50000;color:#fff;line-height:24px;text-align:center}",
+  "html": "<div class=\"hd\">Deals</div><div class=\"big\"></div><div class=\"card\"><div class=\"badge\">-5%</div></div><div class=\"card\"><div class=\"badge\">-10%</div></div><div class=\"card\"><div class=\"badge\">-15%</div></div><div class=\"card\"><div class=\"badge\">-20%</div></div><div class=\"card\"><div class=\"badge\">-25%</div></div><div class=\"card\"><div class=\"badge\">-30%</div></div><div class=\"card\"><div class=\"badge\">-35%</div></div>",
+  "scrolls": [
+   0,
+   175,
+   330
+  ],
+  "shows": "The white header stays at the window top; at 175 the first red badge is partly under its lower edge (54), going from 43 to 67, and at 330 the second badge is, from 42 to 66."
+ },
+ {
+  "id": "u038",
+  "title": "High badges cross over the header",
+  "category": "cards",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:13px/20px Arial}.lead{height:90px;background:#b2dfdb}.hd{position:sticky;top:0;z-index:2;height:60px;background:#004d40}.c{height:150px;margin:20px 16px;padding-top:15px;background:#e0f2f1;border:1px solid #004d40}.star{position:relative;z-index:3;width:70px;height:40px;margin-left:15px;background:#ffd600;border-radius:0 0 12px 12px}",
+  "html": "<div class=\"lead\"></div><div class=\"hd\"></div><div class=\"c\"><div class=\"star\"></div></div><div class=\"c\"><div class=\"star\"></div></div><div class=\"c\"><div class=\"star\"></div></div><div class=\"c\"><div class=\"star\"></div></div><div class=\"c\"><div class=\"star\"></div></div><div class=\"c\"><div class=\"star\"></div></div><div class=\"c\"><div class=\"star\"></div></div>",
+  "scrolls": [
+   0,
+   170,
+   340
+  ],
+  "shows": "The dark header is at 90 at 0 and at the window top at 170 and 340; the cards go under it, but the yellow flags have a higher order and are painted over it, for example at 16 at 170."
+ },
+ {
+  "id": "u039",
+  "title": "Clipped round card keeps its title",
+  "category": "cards",
+  "css": "*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#eceff1}.card{margin:40px 16px;border-radius:20px;overflow:clip;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}.card h2{position:sticky;top:0;margin:0;height:50px;padding:0 18px;font:bold 17px/50px Arial;background:#5e35b1;color:#fff}.card p{height:80px;margin:16px 18px;background:#d1c4e9}",
+  "html": "<div class=\"card\"><h2>Lesson 1</h2><p></p><p></p><p></p><p></p><p></p></div><div class=\"card\"><h2>Lesson 2</h2><p></p><p></p><p></p><p></p><p></p></div><div class=\"card\"><h2>Lesson 3</h2><p></p><p></p><p></p><p></p><p></p></div>",
+  "scrolls": [
+   0,
+   200,
+   555
+  ],
+  "shows": "The violet title is at 40 with round upper corners at 0 and at the window top at 200, because clipping does not stop it; at 555 it is pushed to -35 and cut by the round lower corners."
+ },
+ {
+  "id": "u040",
+  "title": "Tilted photos pass above header",
+  "category": "cards",
+  "css": "*{box-sizing:border-box}body{margin:0;font:14px/20px Arial;background:#efebe9}.space{height:70px}.hd{position:sticky;top:0;height:58px;background:#3e2723;color:#fff;padding:19px 16px}.ph{width:200px;height:140px;margin:30px 0 0 95px;border:8px solid #fff;background:linear-gradient(#81d4fa,#66bb6a);box-shadow:0 2px 6px rgba(0,0,0,.5)}.ph.t{transform:rotate(6deg)}.ph.s{transform:scale(1.1)}",
+  "html": "<div class=\"space\"></div><div class=\"hd\">Album</div><div class=\"ph\"></div><div class=\"ph t\"></div><div class=\"ph s\"></div><div class=\"ph\"></div><div class=\"ph t\"></div><div class=\"ph s\"></div><div class=\"ph\"></div><div class=\"ph t\"></div>",
+  "scrolls": [
+   0,
+   150,
+   320
+  ],
+  "shows": "The brown header has no order of its own and is held at the window top at 150 and 320. At 150 the first, plain photo goes under it; at 320 the second, tilted photo (starting at -2) is painted over it."
+ },
+ {
+  "id": "u041",
+  "title": "Deck of cards piles up",
+  "category": "cards",
+  "css": "body{margin:0;font:bold 16px/20px Arial;background:#fff}.say{height:120px;background:#eeeeee}.deck{padding:0 20px 40px}.k{--i:0;position:sticky;top:calc(20px + var(--i) * 30px);box-sizing:border-box;height:220px;margin-bottom:30px;padding:6px 16px;border-radius:18px;border:2px solid #fff;color:#fff}",
+  "html": "<div class=\"say\"></div><div class=\"deck\"><div class=\"k\" style=\"--i:0;background:#d32f2f\">Card 1</div><div class=\"k\" style=\"--i:1;background:#7b1fa2\">Card 2</div><div class=\"k\" style=\"--i:2;background:#1976d2\">Card 3</div><div class=\"k\" style=\"--i:3;background:#388e3c\">Card 4</div></div><div style=\"height:640px;background:#eeeeee\"></div>",
+  "scrolls": [
+   0,
+   420,
+   900
+  ],
+  "shows": "At 0 the cards are below each other from 120; at 420 the first two are held at 20 and 50 and the third covers them at 200; at 900 the end of the deck has moved all four to -30, so that only the last one can be seen."
+ },
+ {
+  "id": "u042",
+  "title": "Part, chapter and paragraph titles",
+  "category": "nested-headings",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}h2,h3,h4{position:sticky;margin:0;padding-left:16px}h2{top:0;z-index:3;height:40px;font:bold 20px/40px Arial;background:#1a237e;color:#fff}h3{top:40px;z-index:2;height:32px;font:bold 16px/32px Arial;background:#7986cb}h4{top:72px;z-index:1;height:26px;font:italic 14px/26px Arial;background:#c5cae9}p{margin:0;height:110px;border-left:6px solid #e8eaf6}",
+  "html": "<section><h2>Part 1</h2><div><h3>Chapter 1.1</h3><div><h4>Paragraph a</h4><p></p></div><div><h4>Paragraph b</h4><p></p></div></div><div><h3>Chapter 1.2</h3><div><h4>Paragraph a</h4><p></p></div><div><h4>Paragraph b</h4><p></p></div></div></section><section><h2>Part 2</h2><div><h3>Chapter 2.1</h3><div><h4>Paragraph a</h4><p></p></div><div><h4>Paragraph b</h4><p></p></div></div><div><h3>Chapter 2.2</h3><div><h4>Paragraph a</h4><p></p></div><div><h4>Paragraph b</h4><p></p></div></div></section><div style=\"height:200px;background:#9fa8da\"></div>",
+  "scrolls": [
+   0,
+   100,
+   290
+  ],
+  "shows": "At 100 the three titles are stacked at 0, 40 and 72; at 290 Part 1 is still at the top while its first chapter title has been pushed to 22 and the second one is at 54."
+ },
+ {
+  "id": "u043",
+  "title": "Open questions keep their line",
+  "category": "nested-headings",
+  "css": "body{margin:0;font:14px/20px Arial;background:#fff}h1{margin:0;height:80px;font:bold 24px/80px Arial;padding-left:16px;background:#fff3e0}details{margin:0 16px 16px;border:1px solid #fb8c00}summary{position:sticky;top:0;height:44px;padding-left:12px;list-style:none;background:#ffe0b2;font:bold 14px/44px Arial;border-bottom:1px solid #fb8c00}details div{height:260px;margin:12px;background:#fff8e1}",
+  "html": "<h1>Questions</h1><details open><summary>Question 1</summary><div></div></details><details><summary>Question 2</summary><div></div></details><details open><summary>Question 3</summary><div></div></details><details open><summary>Question 4</summary><div></div></details><div style=\"height:300px;background:#ffcc80\"></div>",
+  "scrolls": [
+   0,
+   200,
+   390
+  ],
+  "shows": "The line of question 1 is at 81 at 0 and at the window top at 200; at 390 its answer has ended and it is at -25, while the closed question 2 (at 38) goes past without sticking."
+ },
+ {
+  "id": "u044",
+  "title": "Counted headings with side border",
+  "category": "nested-headings",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial;counter-reset:s}article{width:84%;margin:0 auto;padding-top:2em}h2{counter-increment:s;position:sticky;top:.5em;height:2em;margin:0;padding-left:.6em;border-left:.3em solid #e53935;font:bold 18px/36px Arial;background:#ffebee}h2::before{content:counter(s) \". \"}.x{height:9em;margin:1em 0;background:repeating-linear-gradient(#ef9a9a 0 8px,#fff 8px 20px)}",
+  "html": "<article><section><h2>Pack</h2><div class=\"x\"></div><div class=\"x\"></div></section><section><h2>Travel</h2><div class=\"x\"></div><div class=\"x\"></div></section><section><h2>Arrive</h2><div class=\"x\"></div><div class=\"x\"></div></section><section><h2>Return</h2><div class=\"x\"></div><div class=\"x\"></div></section></article><div style=\"height:320px;background:#ffcdd2\"></div>",
+  "scrolls": [
+   0,
+   160,
+   335
+  ],
+  "shows": "The heading \"1. Pack\" is at 28 at 0 and half an em (9px) below the window top at 160; at 335 it is at -27, pushed by \"2. Travel\" at 23."
+ },
+ {
+  "id": "u045",
+  "title": "Error note above and save below",
+  "category": "form",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.h{height:66px;background:#eceff1}form{display:block;padding:0 16px;border-bottom:8px solid #37474f}.err{position:sticky;top:0;z-index:1;height:44px;margin:0 -16px;padding:12px 16px;background:#c62828;color:#fff}.in{height:48px;margin:20px 0;border:1px solid #78909c;border-radius:4px;position:relative}.in.bad{border:2px solid #c62828;background:#ffebee}.save{position:sticky;bottom:0;z-index:1;height:64px;margin:0 -16px;padding:10px 16px;background:#fff;border-top:1px solid #78909c}.save div{height:44px;border-radius:4px;background:#37474f;color:#fff;line-height:44px;text-align:center}",
+  "html": "<div class=\"h\"></div><form><div class=\"err\">2 fields are wrong</div><div class=\"in\"></div><div class=\"in bad\"></div><div class=\"in\"></div><div class=\"in\"></div><div class=\"in\"></div><div class=\"in\"></div><div class=\"in bad\"></div><div class=\"in\"></div><div class=\"in\"></div><div class=\"in\"></div><div class=\"in\"></div><div class=\"in bad\"></div><div class=\"in\"></div><div class=\"save\"><div>Save</div></div></form><div style=\"height:480px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   280,
+   610
+  ],
+  "shows": "At 0 the red note is at 66 and the save bar at the window bottom (536); at 280 the note is at the top and the bar still at the bottom; at 610 the bar is in its own place at 404 with the note still at 0."
+ },
+ {
+  "id": "u046",
+  "title": "Labels stay beside tall fields",
+  "category": "form",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.q{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:16px;border-bottom:1px solid #ce93d8}.q label{position:sticky;top:16px;align-self:start;height:36px;padding:8px;background:#6a1b9a;color:#fff;border-radius:6px}.area{height:240px;border:2px solid #ab47bc;border-radius:6px;background:#f3e5f5}.area.small{height:36px}",
+  "html": "<div class=\"q\"><label>Story</label><div class=\"area\"></div></div><div class=\"q\"><label>Name</label><div class=\"area small\"></div></div><div class=\"q\"><label>Plan</label><div class=\"area\"></div></div><div class=\"q\"><label>Budget</label><div class=\"area\"></div></div><div class=\"q\"><label>Other</label><div class=\"area\"></div></div><div style=\"height:260px;background:#e1bee7\"></div>",
+  "scrolls": [
+   0,
+   120,
+   460
+  ],
+  "shows": "The Story label stays 16px below the window top at 0 and 120 while its tall field moves up; at 460 the Plan label is held at 16 and the Name label, whose field is not taller, has gone."
+ },
+ {
+  "id": "u047",
+  "title": "Setting groups with switches",
+  "category": "form",
+  "css": "*{box-sizing:border-box}html{font-size:16px}body{margin:0;font:.875rem/1.25rem Arial;background:#eceff1}.bar{position:sticky;top:0;z-index:2;height:3rem;background:#fff;box-shadow:0 .125rem .25rem rgba(0,0,0,.4)}fieldset{margin:1.25rem 1rem;padding:0;border:0}.lg{position:sticky;top:3.5rem;z-index:1;height:2rem;padding:.375rem .75rem;border-radius:.5rem;background:#0277bd;color:#fff;font-weight:bold}.o{display:flex;justify-content:space-between;align-items:center;height:3.5rem;padding:0 .75rem;background:#fff;border-bottom:1px solid #b0bec5}.o i{width:2.5rem;height:1.5rem;border-radius:.75rem;background:#4fc3f7}.o:nth-child(odd) i{background:#cfd8dc}",
+  "html": "<div class=\"bar\"></div><fieldset><div class=\"lg\">Sound</div><div class=\"o\">Option 1<i></i></div><div class=\"o\">Option 2<i></i></div><div class=\"o\">Option 3<i></i></div><div class=\"o\">Option 4<i></i></div><div class=\"o\">Option 5<i></i></div><div class=\"o\">Option 6<i></i></div></fieldset><fieldset><div class=\"lg\">Display</div><div class=\"o\">Option 1<i></i></div><div class=\"o\">Option 2<i></i></div><div class=\"o\">Option 3<i></i></div><div class=\"o\">Option 4<i></i></div><div class=\"o\">Option 5<i></i></div><div class=\"o\">Option 6<i></i></div></fieldset><fieldset><div class=\"lg\">Privacy</div><div class=\"o\">Option 1<i></i></div><div class=\"o\">Option 2<i></i></div><div class=\"o\">Option 3<i></i></div><div class=\"o\">Option 4<i></i></div><div class=\"o\">Option 5<i></i></div><div class=\"o\">Option 6<i></i></div></fieldset>",
+  "scrolls": [
+   0,
+   200,
+   390
+  ],
+  "shows": "The Sound label is at 68 at 0 and held at 56 below the white bar at 200; at 390 the end of its group pushes it to 14, behind the bar, and Display is at 66."
+ },
+ {
+  "id": "u048",
+  "title": "Footer uncovered by leaving page",
+  "category": "footer",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}main{position:relative;z-index:1;height:900px;background:linear-gradient(#fff,#ffb74d);box-shadow:0 4px 12px rgba(0,0,0,.6)}footer{position:sticky;bottom:0;z-index:0;height:280px;background:repeating-linear-gradient(#1b5e20 0 40px,#66bb6a 40px 80px);color:#fff}footer b{display:block;padding:10px 20px}",
+  "html": "<main></main><footer><b>Imprint</b></footer>",
+  "scrolls": [
+   0,
+   420,
+   580
+  ],
+  "shows": "The green footer is held at the window bottom (top at 320) all the time, hidden behind the page at 0; at 420 only its lower part below 480 can be seen, and at 580 all of it."
+ },
+ {
+  "id": "u049",
+  "title": "Footer column titles in dark area",
+  "category": "footer",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:13px/36px Arial}.above{height:460px;background:linear-gradient(135deg,#fff176,#4db6ac)}.foot{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px;padding:24px 12px;background:#212121;color:#eee}.foot b{position:sticky;top:0;display:block;height:36px;background:#616161;padding-left:8px}.foot a{display:block;height:36px;padding-left:8px}",
+  "html": "<div class=\"above\"></div><div class=\"foot\"><div><b>Shop</b><a>Link 1</a><a>Link 2</a><a>Link 3</a><a>Link 4</a><a>Link 5</a><a>Link 6</a><a>Link 7</a><a>Link 8</a><a>Link 9</a><a>Link 10</a><a>Link 11</a><a>Link 12</a><a>Link 13</a><a>Link 14</a><a>Link 15</a><a>Link 16</a><a>Link 17</a><a>Link 18</a></div><div><b>Help</b><a>Link 1</a><a>Link 2</a><a>Link 3</a><a>Link 4</a><a>Link 5</a><a>Link 6</a><a>Link 7</a></div><div><b>About</b><a>Link 1</a><a>Link 2</a><a>Link 3</a><a>Link 4</a><a>Link 5</a><a>Link 6</a><a>Link 7</a><a>Link 8</a><a>Link 9</a><a>Link 10</a><a>Link 11</a><a>Link 12</a><a>Link 13</a></div></div><div style=\"height:260px;background:#424242\"></div>",
+  "scrolls": [
+   0,
+   520,
+   800
+  ],
+  "shows": "The three grey titles are at 484 at 0 and at the window top at 520; at 800 all three are still there, because the grid makes the short columns as high as the longest one."
+ },
+ {
+  "id": "u050",
+  "title": "Hero stays while content covers it",
+  "category": "footer",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}.pin{position:sticky;top:0;z-index:0;height:50vh;background:linear-gradient(20deg,#0d47a1,#e1f5fe)}.pin h1{margin:0;padding:60px 24px;font:bold 34px/40px Arial;color:#fff}.over{position:relative;z-index:1;margin:0 10px;padding:20px;border-radius:24px 24px 0 0;background:#fff;border:1px solid #90caf9}.over div{height:150px;margin-bottom:20px;background:#bbdefb}",
+  "html": "<div class=\"pin\"><h1>North Sea</h1></div><div class=\"over\"><div></div><div></div><div></div><div></div><div></div><div></div></div>",
+  "scrolls": [
+   0,
+   150,
+   450
+  ],
+  "shows": "The hero stays at the window top at all positions; the white sheet with round corners slides over it, starting at 300 at 0, 150 at 150 and -150 at 450, and the hero can still be seen at both sides."
+ },
+ {
+  "id": "u051",
+  "title": "Terms in left column",
+  "category": "definition-list",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.b{height:50px;background:#827717}dl{display:grid;grid-template-columns:30% 70%;margin:0;padding:0 12px}dt{position:sticky;top:0;align-self:start;height:42px;padding:11px 6px;font-weight:bold;background:#f0f4c3}dd{margin:0;padding:11px 0 11px 12px;border-bottom:1px solid #c0ca33}dd i{display:block;height:14px;margin-bottom:14px;background:#dce775}",
+  "html": "<div class=\"b\"></div><dl><dt>Alloy</dt><dd><i></i><i></i><i></i><i></i><i></i><i></i><i></i></dd><dt>Bolt</dt><dd><i></i><i></i><i></i><i></i></dd><dt>Clamp</dt><dd><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></dd><dt>Drill</dt><dd><i></i><i></i><i></i><i></i><i></i><i></i></dd><dt>Epoxy</dt><dd><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></dd></dl><div style=\"height:240px;background:#e6ee9c\"></div>",
+  "scrolls": [
+   0,
+   140,
+   245
+  ],
+  "shows": "The term Alloy is at 50 at 0 and at the window top at 140 beside its long text; at 245 it is still at 0, although its row ends, and Bolt comes over it at 24."
+ },
+ {
+  "id": "u052",
+  "title": "Glossary cards with offset terms",
+  "category": "definition-list",
+  "css": "body{margin:0;font:15px/20px Arial;background:#fbe9e7}dl{margin:0;padding:1em}.w{margin-bottom:1em;padding:.8em;border:2px solid #ff8a65;background:#fff}dt{position:sticky;top:calc(1em - 2px);height:1.6em;line-height:1.6em;font-weight:bold;background:#ff8a65;padding-left:.5em}dd{margin:.8em 0 0 1.5em;height:9em;background:#ffccbc}",
+  "html": "<dl><div class=\"w\"><dt>Basil</dt><dd></dd></div><div class=\"w\"><dt>Cumin</dt><dd></dd></div><div class=\"w\"><dt>Dill</dt><dd></dd></div><div class=\"w\"><dt>Fennel</dt><dd></dd></div><div class=\"w\"><dt>Mint</dt><dd></dd></div><div class=\"w\"><dt>Sage</dt><dd></dd></div></dl><div style=\"height:200px;background:#ffab91\"></div>",
+  "scrolls": [
+   0,
+   90,
+   250
+  ],
+  "shows": "At 0 the term Basil is at 29 in its framed card; at 90 it is held at 13 over its text; at 250 the second term is held at 13."
+ },
+ {
+  "id": "u053",
+  "title": "Caption rides on tall picture",
+  "category": "figure",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}p{height:60px;margin:16px;background:#e0e0e0}figure{margin:0 24px;border:6px solid #000;background:linear-gradient(#ffeb3b,#ff5722 40%,#311b92)}figure div{height:760px}figcaption{position:sticky;bottom:0;height:44px;padding:0 14px;background:rgba(0,0,0,.7);color:#fff;line-height:44px}",
+  "html": "<p></p><figure><div></div><figcaption>Evening over the bay</figcaption></figure><p></p><p></p><p></p><p></p><p></p><p></p>",
+  "scrolls": [
+   0,
+   180,
+   420
+  ],
+  "shows": "The dark caption is held at the window bottom at 0 and 180 (top at 556), lying over the picture; at 420 the whole picture has come in and the caption is below it at 438."
+ },
+ {
+  "id": "u054",
+  "title": "Picture waits beside story steps",
+  "category": "figure",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.pre{height:140px;background:#f5f5f5}.story{display:flex;gap:16px;padding:16px;background:#e8eaf6}figure{position:sticky;top:calc(50vh - 110px);align-self:flex-start;width:170px;height:220px;margin:0;border-radius:12px;background:radial-gradient(circle at 50% 35%,#ffee58 0 40px,#3f51b5 41px)}.steps{flex:1}.steps div{height:200px;margin-bottom:40px;padding:12px;border-top:4px solid #3f51b5;background:#fff}",
+  "html": "<div class=\"pre\"></div><div class=\"story\"><figure></figure><div class=\"steps\"><div>Step 1</div><div>Step 2</div><div>Step 3</div><div>Step 4</div><div>Step 5</div></div></div><div style=\"height:400px;background:#c5cae9\"></div>",
+  "scrolls": [
+   0,
+   400,
+   980
+  ],
+  "shows": "The picture is held in the middle of the window (190 to 410) already at 0, still at 400, and at 980 the end of the story has moved it to 156."
+ },
+ {
+  "id": "u055",
+  "title": "Author line under long quote",
+  "category": "quote",
+  "css": "body{margin:0;background:#fff;font:16px/24px Arial}.a{height:110px;background:#efebe9}blockquote{margin:24px;padding:16px 20px 0;border-left:8px solid #6d4c41;background:#fff8e1}blockquote .t{height:640px;background:repeating-linear-gradient(#d7ccc8 0 10px,transparent 10px 24px)}cite{position:sticky;bottom:0;display:block;height:40px;margin:16px -20px 0;padding-left:20px;background:#6d4c41;color:#fff;font:italic 14px/40px Arial}.z{height:420px;background:#bcaaa4}",
+  "html": "<div class=\"a\"></div><blockquote><div class=\"t\"></div><cite>An old gardener</cite></blockquote><div class=\"z\"></div>",
+  "scrolls": [
+   0,
+   160,
+   380
+  ],
+  "shows": "The brown author line is held at the window bottom at 0 and 160 (top at 560) over the quote; at 380 it is in its own place under the quote at 426."
+ },
+ {
+  "id": "u056",
+  "title": "Big quotation mark follows text",
+  "category": "quote",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.n{height:60px;background:#e0f7fa}blockquote{position:relative;display:flex;margin:16px;padding:20px;border:1px solid #00acc1;border-radius:16px;background:#fff}.mk{position:sticky;top:20px;align-self:flex-start;width:52px;height:52px;margin-right:16px;border-radius:12px;background:#00acc1;color:#fff;font:bold 40px/64px Arial;text-align:center;opacity:.6}.ln{flex:1;height:420px;background:repeating-linear-gradient(#b2ebf2 0 10px,#fff 10px 20px)}.ln.k{height:52px}",
+  "html": "<div class=\"n\"></div><blockquote><div class=\"mk\">\"</div><div class=\"ln \"></div></blockquote><blockquote><div class=\"mk\">\"</div><div class=\"ln k\"></div></blockquote><blockquote><div class=\"mk\">\"</div><div class=\"ln \"></div></blockquote><blockquote><div class=\"mk\">\"</div><div class=\"ln k\"></div></blockquote><blockquote><div class=\"mk\">\"</div><div class=\"ln \"></div></blockquote>",
+  "scrolls": [
+   0,
+   260,
+   470
+  ],
+  "shows": "The faded mark is at 97 at 0 and 20px below the window top at 260; at 470 the end of the first quote has moved it to -5; the mark of the short second quote (105) has no room to move."
+ },
+ {
+  "id": "u057",
+  "title": "Dialog with its own buttons",
+  "category": "scroll-panel",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.bg{height:1100px;background:repeating-linear-gradient(45deg,#eceff1 0 30px,#b0bec5 30px 60px)}.dlg{position:absolute;left:25px;top:90px;width:340px;height:400px;overflow:auto;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.6)}.dlg h2{position:sticky;top:0;margin:0;height:52px;padding:16px 20px;font:bold 17px/20px Arial;background:#fff;border-bottom:1px solid #90a4ae}.dlg p{height:100px;margin:16px 20px;background:#cfd8dc}.ok{position:sticky;bottom:0;display:flex;justify-content:flex-end;height:60px;padding:12px 20px;background:#fff;border-top:1px solid #90a4ae}.ok b{width:90px;height:36px;border-radius:4px;background:#1565c0;color:#fff;line-height:36px;text-align:center}",
+  "html": "<div class=\"bg\"></div><div class=\"dlg\"><h2>Terms</h2><p></p><p></p><p></p><p></p><p></p><p></p><div class=\"ok\"><b>Agree</b></div></div>",
+  "scrolls": [
+   0,
+   150
+  ],
+  "shows": "The button row is held at the lower edge of the dialog (430 to 490 at 0) although the dialog holds more text than fits; at 150 the whole dialog has moved up and the row is at 280."
+ },
+ {
+  "id": "u058",
+  "title": "Hidden card beside open card",
+  "category": "scroll-panel",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.pre{height:80px;background:#fafafa}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.card{height:640px;border:2px solid #ad1457;border-radius:14px;background:#fce4ec}.card.cut{overflow:hidden}.card h3{position:sticky;top:10px;margin:0;height:44px;background:#ad1457;color:#fff;font:bold 14px/44px Arial;text-align:center}.card i{display:block;height:70px;margin:14px;background:#f48fb1}",
+  "html": "<div class=\"pre\"></div><div class=\"two\"><div class=\"card cut\"><h3>Cut</h3><i></i><i></i><i></i><i></i><i></i></div><div class=\"card\"><h3>Open</h3><i></i><i></i><i></i><i></i><i></i></div></div><div style=\"height:500px;background:#f8bbd0\"></div>",
+  "scrolls": [
+   0,
+   60,
+   300
+  ],
+  "shows": "At 0 the title of the card with hidden overflow sits 10px lower (102) than that of the open card (92), being stuck to its own card; at 300 the title of the open card is held at 10, while the other one has gone up with its card to -198."
+ },
+ {
+  "id": "u059",
+  "title": "Wide ribbon in clipped page",
+  "category": "scroll-panel",
+  "css": "body{margin:0;background:#fff;font:14px/20px Arial}.pg{overflow-x:clip;background:#e8f5e9}.rib{width:600px;height:90px;margin-left:-60px;background:linear-gradient(90deg,#ff5252,#ffd740,#69f0ae,#40c4ff);transform:rotate(-4deg)}.bar{position:sticky;top:0;z-index:1;height:46px;margin:30px 0 0;background:#2e7d32;color:#fff;line-height:46px;padding-left:16px}.r{height:120px;margin:16px;background:#a5d6a7}",
+  "html": "<div class=\"pg\"><div class=\"rib\"></div><div class=\"bar\">Festival plan</div><div class=\"r\"></div><div class=\"r\"></div><div class=\"r\"></div><div class=\"r\"></div><div class=\"rib\"></div><div class=\"r\"></div><div class=\"r\"></div><div class=\"r\"></div></div><div style=\"height:300px;background:#c8e6c9\"></div>",
+  "scrolls": [
+   0,
+   300,
+   700
+  ],
+  "shows": "The green bar is 120px down at 0 and at the window top at 300 and 700, although the page part cuts what is wider than it; at 700 the tilted ribbon passes under the bar."
+ },
+ {
+  "id": "u060",
+  "title": "Grey cards under lifted header",
+  "category": "effects",
+  "css": "*{box-sizing:border-box}body{margin:0;background:#fff;font:14px/20px Arial}.sp{height:100px;background:#fff9c4}.hd{position:sticky;top:0;z-index:1;height:50px;margin:0 8px;background:#f57f17;color:#fff;padding:15px;border-radius:8px;transform:translateY(6px);filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.c{height:120px;margin:22px 16px;background:linear-gradient(90deg,#e53935,#1e88e5)}.c.g{filter:grayscale(1)}.c.o{opacity:.4}",
+  "html": "<div class=\"sp\"></div><div class=\"hd\">Gallery</div><div class=\"c\"></div><div class=\"c g\"></div><div class=\"c o\"></div><div class=\"c\"></div><div class=\"c g\"></div><div class=\"c o\"></div><div class=\"c\"></div><div class=\"c g\"></div><div class=\"c o\"></div>",
+  "scrolls": [
+   0,
+   200,
+   520
+  ],
+  "shows": "The orange header is drawn 6px lower than its place: at 106 at 0 and 6 at 200 and 520, with colour, grey and faded cards going under it."
+ }
+]

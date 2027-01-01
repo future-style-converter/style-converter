@@ -35,9 +35,11 @@ enum FirstLineIndent {
         return [InlineRunFlow.Span(start: 0, end: 1, style: strip, statedLossTypes: [])] + out
     }
 
-    /// Does the indent of this text need a strip?
-    static func applies(px: CGFloat?, capture: Bool, line: @autoclosure () -> Double, room: CGFloat?) -> Bool {
-        guard capture, let px, px > 0, let room, line() > Double(room) + 0.02 else { return false }
+    /// Does the indent of this text need a strip? `isCut` (wave 63): a `<br>` gives it a second line however short it is.
+    static func applies(px: CGFloat?, capture: Bool, line: @autoclosure () -> Double, room: CGFloat?, isCut: Bool = false) -> Bool {
+        guard capture, let px, px > 0 else { return false }
+        if isCut { return true }
+        guard let room, line() > Double(room) + 0.02 else { return false }
         return true
     }
 
@@ -57,9 +59,15 @@ enum FirstLineIndent {
         Dictionary(uniqueKeysWithValues: leads(text, hang: hang).map { ($0.key + 1, $0.value) })
     }
 
-    /// The text of a label that does not begin its block.
+    /// Does `child`, drawn before the text, leave the first line to it (css-text-3 §8.1)? A float stands beside the line,
+    /// `display: none` makes no box, and an empty phrase no line (CSS 2.1 §9.4.2).
+    static func leavesLine(_ child: IRComponent) -> Bool {
+        MarginCollapse.childIsFloated(child) || LineClampChildMetrics.isDisplayNone(child.properties) || InertMemberSubtree.isInert(child)
+    }
+
+    /// The text of a label that does not begin its block: no first line, so no indent (wave 63: a positive one neither).
     static func behindFirstLine(_ config: TextConfig, capture: Bool) -> TextConfig {
-        guard hang(px: config.textIndentPx, capture: capture) > 0 else { return config }
+        guard capture else { return config }
         var out = config
         out.textIndentPx = nil
         return out

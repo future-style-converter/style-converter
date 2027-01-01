@@ -18,9 +18,8 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.effects.backdrop.BackdropChain
 import com.styleconverter.runtime.core.types.LengthValue
-import com.styleconverter.runtime.core.types.ValueExtractors
-import com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
 import com.styleconverter.runtime.spacing.PaddingExtractor
+import com.styleconverter.runtime.transforms.InlineNotTransformable
 import com.styleconverter.runtime.typography.HalfLeadingBaseline
 import kotlin.math.floor
 
@@ -85,15 +84,16 @@ class InlineBoxFragments internal constructor(
          * The pieces of [component], or null when it
          * is painted as one box: not a text-only inline box, no radius, or a
          * paint not covered here. [enabled]: WPT capture, where the text's face
-         * is the bundled one whose ascent is known.
+         * is the bundled one whose ascent is known. [properties]: the list WITH
+         * what is inherited. The box gives its paint away and the text takes it,
+         * so both have to ask with the same list: with an inherited
+         * `font-family` only the text refused, and the ground was lost.
          */
-        fun of(component: IRComponent, enabled: Boolean): InlineBoxFragments? {
-            val properties = component.properties
+        fun of(component: IRComponent, enabled: Boolean, properties: List<IRProperty> = component.properties): InlineBoxFragments? {
             if (!enabled || component._text.isNullOrEmpty() || !component.children.isNullOrEmpty()) return null
-            if (!InlineTagShrinkToFit.isInlineLevel(component)) return null
-            // Wave 60 (android-absolute-badge-without-circle): an absolute `<span>` is a block (CSS 2.1 §9.7).
-            if (ValueExtractors.extractKeyword(properties.lastOrNull { it.type == "Position" }?.data)
-                    ?.uppercase() in setOf("ABSOLUTE", "FIXED")) return null
+            // An absolute or floating `<span>` is a block (CSS 2.1 §9.7); an item of a flex or grid box
+            // says so itself by now (InlineNotTransformable.blockifiedItem).
+            if (!InlineNotTransformable.isNonReplacedInline(component, properties)) return null
             if (properties.any { it.type in OTHER_PAINT }) return null
             val pairs = properties.map { it.type to it.data }
             val radius = BorderRadiusExtractor.extractRadiusConfig(pairs).takeIf { it.hasRadius } ?: return null

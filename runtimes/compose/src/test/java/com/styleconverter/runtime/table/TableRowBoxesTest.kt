@@ -86,6 +86,6 @@ class TableRowBoxesTest {
         val body = File(requireNotNull(dir) { "repo root not found" }, path).readText()
             .substringAfter("private fun RenderTableContent(").substringBefore("private fun RenderContent(")
         assertTrue(body.contains("TableRowBoxes.boxed(rows).forEach { rowComponent ->"))
-        assertTrue(body.contains("modifier = com.styleconverter.runtime.table.TableRowBoxes.paint(rowComponent)"))
+        assertTrue(body.contains(".then(com.styleconverter.runtime.table.TableRowBoxes.paint(rowComponent))"))
     }
 }

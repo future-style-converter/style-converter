@@ -13,7 +13,7 @@ iOS 16+, Swift 5 language mode.
 # from the repo root — needs Xcode 26 (Swift 6.3 toolchain) or newer:
 # Package.swift declares `// swift-tools-version:6.3`
 xcodebuild test -scheme StyleConverterRuntime \
-  -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'   # XCTest suite (3732 tests)
+  -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'   # XCTest suite (3836 tests)
 ```
 
 ## Show a whole page
@@ -73,8 +73,12 @@ struct TermsScreen: View {
 - **Another document** in the same view starts at its top.
 - **Dark theme:** `colorScheme` is what `prefers-color-scheme` answers; the default is
   that of the view around the page.
-- **Limits, each named in the log (`page.…`):** `position: sticky` and `backdrop-filter`
-  are not drawn as such; two pages with files of their own at a time. Form controls are
+- **`position: sticky`** boxes stay in view while the page scrolls. They need the page to
+  scroll itself: in a scroller of the app (`.host`) they stay at their normal place.
+- **Limits, each named in the log (`page.…`):** a sticky box in columns, in vertical
+  writing, in a line of text, under a zoom or in 3D stays at its normal place; what scrolls by
+  itself inside a page is drawn at its start, and does not move; `backdrop-filter` is not
+  drawn as such; two pages with files of their own at a time. Form controls are
   drawn but take no input, and links lead nowhere; what hangs below the end of the page
   is cut.
 - **The text size of the phone's settings is not followed.** Give people who need larger

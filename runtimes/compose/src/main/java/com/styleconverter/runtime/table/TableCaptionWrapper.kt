@@ -25,6 +25,9 @@ import kotlinx.serialization.json.JsonPrimitive
 
 object TableCaptionWrapper {
 
+    /** What the id of the box with the rows has behind that of the table. */
+    const val GRID = "#grid"
+
     /** §17.4: what the author writes on the table but the WRAPPER uses. */
     private val WRAPPER_TYPES = setOf(
         "Position", "Float", "Clear", "Top", "Right", "Bottom", "Left", "ZIndex",
@@ -80,11 +83,11 @@ object TableCaptionWrapper {
         val isShare = TableSpanGrid.percentage(width) != null
         if (width != null && table._tag?.lowercase() == "table" && (isShare || ValueExtractors.extractDp(width.data) != null)) {
             outer = outer + width + IRProperty("BoxSizing", JsonPrimitive("BORDER_BOX"))
-            if (isShare) inner = inner.map { if (it.type == "Width") IRProperty("Width", TableSpanGrid.FULL) else it }
+            if (isShare) inner = inner.map { if (it.type == "Width") IRProperty("Width", TableCellContent.FULL) else it }
         }
         // Without a width it is the grid that says it; the caption breaks its text inside (CaptionWidth).
         else if (width == null) outer = outer + IRProperty("Width", JsonPrimitive("max-content"))
-        val grid = table.copy(id = table.id + "#grid", name = table.name + "#grid",
+        val grid = table.copy(id = table.id + GRID, name = table.name + GRID,
             properties = inner, children = rest)
         // No rows and no declared box: the grid is 0 high and has no spacing band.
         val gridShows = rest.isNotEmpty() || inner.any { GRID_BOX.matches(it.type) }

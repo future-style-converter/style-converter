@@ -12,7 +12,7 @@ includes it as `:runtime` via an out-of-tree `projectDir`.
 ```bash
 # from the repo root — needs JDK 21 + Android SDK
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)   # JUnit suite (5310 tests)
+(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)   # JUnit suite (5404 tests)
 ```
 
 Rendered and screenshot-tested by [`apps/android-harness/`](../../apps/android-harness/)
@@ -71,8 +71,9 @@ fun Terms(model: TermsModel) {
   this, a page in a scroller throws: it needs a bounded height.
 - **Dark theme:** `colorScheme` is what `prefers-color-scheme` answers; the default is the system's.
 - **Rotation:** let your activity keep the page over it (`android:configChanges`), it lays itself out anew.
-- **Not supported**, each said once in the log (`page.*`): `position: sticky`, `backdrop-filter`,
-  fixed boxes under others, two pages with files of their own at a time. Form controls are
+- **`position: sticky`** sticks in a page that scrolls itself, not in a scroller of your own, nor in a few
+  layouts the log names (`page.sticky`).
+- **Not supported**, each said once in the log (`page.*`): `backdrop-filter`, fixed boxes under others, two pages with files of their own at a time. Form controls are
   drawn but take no input, and links lead nowhere.
 - **The text size of the phone's settings is not followed.** Give people who need larger letters another way to read a long text.
 

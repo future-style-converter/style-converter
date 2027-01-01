@@ -50,7 +50,7 @@ internal object ColumnListItems {
         val all = list.children.orEmpty()
         val numbers = ListOrdinal.ordinals(list.attrs?.start, list.attrs?.reversed == true, all)
         fun ends(i: Int, p: IRProperty) = !(i > 0 && p.type in TOPS || i < all.lastIndex && p.type in BOTTOMS)
-        return all.mapIndexed { i, item -> list.copy(id = "${list.id}#item$i", name = "${list.name}#item$i", children = listOf(item),
+        return all.mapIndexed { i, item -> list.copy(id = "${list.id}#item$i", name = "${list.name}#item$i", children = listOf(item), isMade = true,
             attrs = (list.attrs ?: IRAttrs()).copy(start = numbers[i].toString()),
             // The browser's own margins of a list stand where none are declared.
             properties = list.properties.filter { ends(i, it) } + listOfNotNull(

@@ -1,0 +1,18 @@
+{
+ "run": "wave63-final",
+ "against": "wave62-final",
+ "_": "No cell went from f to P and none from P to f. Two pictures changed, both named in the plan. Looked at by Opus 5.6 beside wave62-final and the web picture.",
+ "gained": {},
+ "otherChanged": {
+  "css-color/css/css-color/currentcolor-003.html ios": {
+   "label": "FAITHFUL",
+   "change": "SAME",
+   "what": "2127 pixels differ by at most 2 of 255. Not visible."
+  },
+  "css-pseudo/css/css-pseudo/before-preceding-whitespace-dynamic.html android": {
+   "label": "FAITHFUL",
+   "change": "BETTER",
+   "what": "226 pixels at the edges of one word differ, score 0.9974 to 0.9976."
+  }
+ }
+}

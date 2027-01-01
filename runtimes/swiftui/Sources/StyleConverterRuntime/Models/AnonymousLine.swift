@@ -105,7 +105,7 @@ enum AnonymousLine {
         IRComponent(id: named.id + "#line", name: named.name + "#line",
                     properties: [IRProperty(type: "Display", data: .string("BLOCK"))],
                     selectors: nil, media: nil, children: children, slot: nil, text: text, pseudos: nil,
-                    meta: IRMeta(lang: lang, runs: runs))
+                    meta: IRMeta(lang: lang, runs: runs)).made
     }
 
     /// The children in order, a space where the source has one between two of them.

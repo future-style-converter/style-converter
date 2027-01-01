@@ -20,11 +20,12 @@ internal object TableFixedColumns {
             TableSpanGrid.percentage(last("Width") ?: last("InlineSize")) != null
     }
 
-    /** The outer widths of the columns in [room], the width of the table without its gaps ([spacing] between two columns). */
-    fun widths(grid: TableSpanGrid.Grid, room: Double, spacing: Double, density: Float = 1f): List<Double> {
+    /** The outer widths of the columns in [room], the width of the table without its gaps ([spacing] between two columns).
+     *  [lines]: what the cells hold of the lines beside their columns (CollapsedLineShare). */
+    fun widths(grid: TableSpanGrid.Grid, room: Double, spacing: Double, density: Float = 1f, lines: List<Double> = emptyList()): List<Double> {
         val own = arrayOfNulls<Double>(grid.cols)
         for (cell in grid.cells) if (cell.row == 0) {
-            val whole = cell.percent?.let { room * it / 100 } ?: outer(cell.component)?.let { it * density } ?: continue
+            val whole = cell.percent?.let { room * it / 100 } ?: outer(cell.component)?.let { it * density - lines.drop(cell.col).take(cell.colSpan).sum() } ?: continue
             val each = (whole - spacing * (cell.colSpan - 1)).coerceAtLeast(0.0) / cell.colSpan
             for (c in cell.col until cell.col + cell.colSpan) own[c] = each
         }

@@ -48,6 +48,15 @@ class PositionResolvedOffsetTest {
         assertEquals(0f, offset.y.value, 0f)
     }
 
+    /** css-position-3 §3.4: its insets are no offsets, also outside of a page. */
+    @Test
+    fun `a sticky element is not moved by its insets`() {
+        val cfg = PositionConfig(type = PositionType.STICKY, top = 20.dp, start = 25.dp)
+        assertEquals(androidx.compose.ui.unit.DpOffset.Zero, PositionApplier.resolvedOffset(cfg))
+        val base = androidx.compose.ui.Modifier
+        org.junit.Assert.assertSame(base, PositionApplier.applyPosition(base, cfg))
+    }
+
     @Test
     fun `a positioned element with no insets resolves to zero`() {
         // `position: absolute` with auto insets: applyOffset's own

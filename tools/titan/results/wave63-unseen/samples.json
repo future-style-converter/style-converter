@@ -1,0 +1,1479 @@
+[
+ {
+  "id": "s001",
+  "title": "Plain header sticks after banner",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.bar1{position:sticky;top:0;height:50px;background:#1565c0;color:#fff}",
+  "html": "<div style=\"height:120px;background:#ffcc80\"></div><div class=\"bar1\">Shop</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 0 the blue bar is 120px down; at 300 it is at the window top."
+ },
+ {
+  "id": "s002",
+  "title": "Header with z-index over cards",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.bar2{position:sticky;top:0;z-index:10;height:48px;background:#2e7d32;color:#fff}.card2{position:relative;height:90px;margin:10px;background:#ffab91}",
+  "html": "<div class=\"bar2\">News</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div><div class=\"card2\">Story</div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "The green bar stays at the window top above the orange cards at both positions."
+ },
+ {
+  "id": "s003",
+  "title": "Header without z-index under positioned",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.bar3{position:sticky;top:0;height:60px;background:#6a1b9a;color:#fff}.tag3{position:relative;height:40px;width:150px;margin:60px 0;background:#fdd835}",
+  "html": "<div class=\"bar3\">Menu</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div><div class=\"tag3\">Sale</div>",
+  "scrolls": [
+   0,
+   80
+  ],
+  "shows": "At both positions the purple bar is at the top; at 80 the later positioned yellow tag paints over the bar."
+ },
+ {
+  "id": "s004",
+  "title": "Header with drop shadow",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.bar4{position:sticky;top:0;z-index:1;height:56px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.5)}",
+  "html": "<div style=\"height:40px;background:#90caf9\"></div><div class=\"bar4\">Inbox</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the white bar is at the window top with its shadow falling on the content below."
+ },
+ {
+  "id": "s005",
+  "title": "Translucent header shows content",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.bar5{position:sticky;top:0;z-index:2;height:60px;background:rgba(211,47,47,.6);color:#000}",
+  "html": "<div class=\"bar5\">Gallery</div><div style=\"height:100px;background:#1e88e5\"></div><div style=\"height:100px;background:#43a047\"></div><div style=\"height:100px;background:#fdd835\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   130
+  ],
+  "shows": "At 130 the half transparent red bar is at the top with blue and green blocks showing through."
+ },
+ {
+  "id": "s006",
+  "title": "Toolbar under scrolling title",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.title6{height:64px;background:#263238;color:#fff}.tools6{position:sticky;top:0;display:flex;gap:8px;padding:8px;background:#ffe082}.tools6 span{width:60px;height:28px;background:#5d4037;color:#fff}",
+  "html": "<div class=\"title6\">Editor</div><div class=\"tools6\"><span>Bold</span><span>Link</span><span>List</span></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   64,
+   300
+  ],
+  "shows": "The yellow toolbar is at 64px at scroll 0 and at the window top at 64 and 300."
+ },
+ {
+  "id": "s007",
+  "title": "Header inside main wrapper",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.main7{background:#eee}.bar7{position:sticky;top:0;height:44px;background:#00695c;color:#fff}",
+  "html": "<div class=\"main7\"><div style=\"height:30px;background:#b2dfdb\"></div><div class=\"bar7\">Docs</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div style=\"height:600px;background:#ffccbc\"></div>",
+  "scrolls": [
+   0,
+   200,
+   540
+  ],
+  "shows": "The teal bar is at 30px, then at the top at 200, and at 540 it is pushed up to -10px by the end of its wrapper."
+ },
+ {
+  "id": "s008",
+  "title": "Tabs row sticks below margin",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.hero8{height:150px;background:#7986cb}.tabs8{position:sticky;top:0;display:flex;background:#fff;border-bottom:4px solid #000}.tabs8 b{flex:1;height:40px;background:#f06292}.tabs8 b+b{background:#4db6ac}",
+  "html": "<div class=\"hero8\"></div><div class=\"tabs8\"><b>One</b><b>Two</b></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   150,
+   400
+  ],
+  "shows": "The tab row is 150px down at scroll 0 and at the window top at 150 and 400."
+ },
+ {
+  "id": "s009",
+  "title": "Header gap from top",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.bar9{position:sticky;top:12px;margin:0 12px;height:46px;border-radius:23px;background:#37474f;color:#fff;text-align:center}",
+  "html": "<div style=\"height:80px;background:#ffe0b2\"></div><div class=\"bar9\">Floating nav</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The rounded dark bar is 80px down at 0 and 12px below the window top at 200."
+ },
+ {
+  "id": "s010",
+  "title": "Header after two banners",
+  "category": "page-header",
+  "css": "body{margin:0;font:14px/20px Arial}.ad10{height:70px;background:#ef9a9a}.promo10{height:30px;background:#fff59d}.bar10{position:sticky;top:0;height:50px;background:#311b92;color:#fff}",
+  "html": "<div class=\"ad10\">Ad</div><div class=\"promo10\">Promo</div><div class=\"bar10\">Store</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   60,
+   180
+  ],
+  "shows": "The bar is at 100px at 0, at 40px at 60, and at the window top at 180."
+ },
+ {
+  "id": "s011",
+  "title": "Alphabet contacts list",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.hd11{position:sticky;top:0;margin:0;height:30px;font-size:16px;line-height:30px;background:#455a64;color:#fff}.row11{height:40px;background:#eceff1;border-bottom:1px solid #90a4ae;box-sizing:border-box}",
+  "html": "<section><h2 class=\"hd11\">A</h2><div class=\"row11\">A name</div><div class=\"row11\">A name</div><div class=\"row11\">A name</div><div class=\"row11\">A name</div><div class=\"row11\">A name</div></section><section><h2 class=\"hd11\">B</h2><div class=\"row11\">B name</div><div class=\"row11\">B name</div><div class=\"row11\">B name</div><div class=\"row11\">B name</div><div class=\"row11\">B name</div></section><section><h2 class=\"hd11\">C</h2><div class=\"row11\">C name</div><div class=\"row11\">C name</div><div class=\"row11\">C name</div><div class=\"row11\">C name</div><div class=\"row11\">C name</div></section><section><h2 class=\"hd11\">D</h2><div class=\"row11\">D name</div><div class=\"row11\">D name</div><div class=\"row11\">D name</div><div class=\"row11\">D name</div><div class=\"row11\">D name</div></section><section><h2 class=\"hd11\">E</h2><div class=\"row11\">E name</div><div class=\"row11\">E name</div><div class=\"row11\">E name</div><div class=\"row11\">E name</div><div class=\"row11\">E name</div></section><section><h2 class=\"hd11\">F</h2><div class=\"row11\">F name</div><div class=\"row11\">F name</div><div class=\"row11\">F name</div><div class=\"row11\">F name</div><div class=\"row11\">F name</div></section>",
+  "scrolls": [
+   0,
+   100,
+   215
+  ],
+  "shows": "Heading A is at the top at 0 and 100; at 215 A is at -15px, pushed by heading B which is 15px down."
+ },
+ {
+  "id": "s012",
+  "title": "Heading handover exactly complete",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.hd12{position:sticky;top:0;margin:0;height:30px;font-size:16px;line-height:30px;background:#455a64;color:#fff}.row12{height:40px;background:#eceff1;border-bottom:1px solid #90a4ae;box-sizing:border-box}",
+  "html": "<section><h2 class=\"hd12\">A</h2><div class=\"row12\">A name</div><div class=\"row12\">A name</div><div class=\"row12\">A name</div><div class=\"row12\">A name</div><div class=\"row12\">A name</div><div class=\"row12\">A name</div></section><section><h2 class=\"hd12\">B</h2><div class=\"row12\">B name</div><div class=\"row12\">B name</div><div class=\"row12\">B name</div><div class=\"row12\">B name</div><div class=\"row12\">B name</div><div class=\"row12\">B name</div></section><section><h2 class=\"hd12\">C</h2><div class=\"row12\">C name</div><div class=\"row12\">C name</div><div class=\"row12\">C name</div><div class=\"row12\">C name</div><div class=\"row12\">C name</div><div class=\"row12\">C name</div></section><section><h2 class=\"hd12\">D</h2><div class=\"row12\">D name</div><div class=\"row12\">D name</div><div class=\"row12\">D name</div><div class=\"row12\">D name</div><div class=\"row12\">D name</div><div class=\"row12\">D name</div></section><section><h2 class=\"hd12\">E</h2><div class=\"row12\">E name</div><div class=\"row12\">E name</div><div class=\"row12\">E name</div><div class=\"row12\">E name</div><div class=\"row12\">E name</div><div class=\"row12\">E name</div></section>",
+  "scrolls": [
+   270,
+   285
+  ],
+  "shows": "At 270 heading B is at the window top; at 285 B stays at the top."
+ },
+ {
+  "id": "s013",
+  "title": "Coloured headings replace each other",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.g13{height:300px}.t13{position:sticky;top:0;height:40px;color:#fff}",
+  "html": "<div class=\"g13\" style=\"background:#ffcdd2\"><div class=\"t13\" style=\"background:#c62828\">Red</div></div><div class=\"g13\" style=\"background:#c8e6c9\"><div class=\"t13\" style=\"background:#2e7d32\">Green</div></div><div class=\"g13\" style=\"background:#bbdefb\"><div class=\"t13\" style=\"background:#1565c0\">Blue</div></div><div class=\"g13\" style=\"background:#eee\"><div class=\"t13\" style=\"background:#424242\">Grey</div></div>",
+  "scrolls": [
+   0,
+   280,
+   450
+  ],
+  "shows": "At 0 red bar at top; at 280 red is at -20px with green 20px down; at 450 green is at the top."
+ },
+ {
+  "id": "s014",
+  "title": "Siblings headings stack without sections",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.h14{position:sticky;top:0;height:32px;color:#fff}.p14{height:200px;background:#f5f5f5}",
+  "html": "<div class=\"h14\" style=\"background:#d84315\">First</div><div class=\"p14\"></div><div class=\"h14\" style=\"background:#00838f\">Second</div><div class=\"p14\"></div><div class=\"h14\" style=\"background:#558b2f\">Third</div><div class=\"p14\"></div><div style=\"height:500px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   260,
+   520
+  ],
+  "shows": "Headings share one parent so later ones cover earlier ones: at 260 teal is at the top, at 520 olive is at the top."
+ },
+ {
+  "id": "s015",
+  "title": "Date groups with padding",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.day15{padding:20px 0;background:#fff3e0;border-top:6px solid #e65100}.d15{position:sticky;top:0;height:28px;background:#ffb74d}.m15{height:60px;margin:4px 10px;background:#90caf9}",
+  "html": "<div class=\"day15\"><div class=\"d15\">Monday</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div></div><div class=\"day15\"><div class=\"d15\">Monday</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div></div><div class=\"day15\"><div class=\"d15\">Monday</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div><div class=\"m15\">msg</div></div>",
+  "scrolls": [
+   0,
+   150,
+   320
+  ],
+  "shows": "At 150 the first orange heading is at the window top; at 320 it is at -34px and the second is 40px below the window top."
+ },
+ {
+  "id": "s016",
+  "title": "Description list sticky terms",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}dl{margin:0}dt{position:sticky;top:0;height:30px;background:#4a148c;color:#fff}dd{margin:0;height:70px;background:#e1bee7;border-bottom:2px solid #fff}",
+  "html": "<dl><div><dt>Term 1</dt><dd>one</dd><dd>two</dd></div><div><dt>Term 2</dt><dd>one</dd><dd>two</dd></div><div><dt>Term 3</dt><dd>one</dd><dd>two</dd></div><div><dt>Term 4</dt><dd>one</dd><dd>two</dd></div><div><dt>Term 5</dt><dd>one</dd><dd>two</dd></div></dl><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   190
+  ],
+  "shows": "At 190 the first term has scrolled off and the second term is at the window top."
+ },
+ {
+  "id": "s017",
+  "title": "Headings below sticky site bar",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.site17{position:sticky;top:0;z-index:2;height:44px;background:#212121;color:#fff}.s17{position:sticky;top:44px;height:30px;background:#ffca28}.b17{height:260px;background:#e0f7fa;border-bottom:4px solid #006064}",
+  "html": "<div class=\"site17\">Site</div><section><div class=\"s17\">Part 1</div><div class=\"b17\"></div></section><section><div class=\"s17\">Part 2</div><div class=\"b17\"></div></section><section><div class=\"s17\">Part 3</div><div class=\"b17\"></div></section><section><div class=\"s17\">Part 4</div><div class=\"b17\"></div></section>",
+  "scrolls": [
+   0,
+   100,
+   280
+  ],
+  "shows": "The black bar stays at the top; the yellow heading sits at 44px, and at 280 the first one is at 28px, partly under the black bar, with the second following at 58px."
+ },
+ {
+  "id": "s018",
+  "title": "Gapped sections heading travel",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.sec18{margin-bottom:80px;background:#dcedc8;height:240px}.cap18{position:sticky;top:0;height:36px;background:#33691e;color:#fff}",
+  "html": "<div class=\"sec18\"><div class=\"cap18\">Chapter 1</div></div><div class=\"sec18\"><div class=\"cap18\">Chapter 2</div></div><div class=\"sec18\"><div class=\"cap18\">Chapter 3</div></div><div class=\"sec18\"><div class=\"cap18\">Chapter 4</div></div>",
+  "scrolls": [
+   100,
+   230,
+   330
+  ],
+  "shows": "At 100 chapter 1 cap is at the top; at 230 it is at -26px; at 330 chapter 2 cap is at the top."
+ },
+ {
+  "id": "s019",
+  "title": "Indented headings in glossary",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.gl19{padding:0 40px;background:#fafafa}.k19{position:sticky;top:0;width:60px;height:60px;border-radius:50%;background:#ad1457;color:#fff;text-align:center;line-height:60px}.e19{height:80px;margin-left:80px;background:#f8bbd0;margin-bottom:6px}",
+  "html": "<div class=\"gl19\"><div><div class=\"k19\">K</div><div class=\"e19\">word</div><div class=\"e19\">word</div><div class=\"e19\">word</div></div><div><div class=\"k19\">L</div><div class=\"e19\">word</div><div class=\"e19\">word</div><div class=\"e19\">word</div></div><div><div class=\"k19\">M</div><div class=\"e19\">word</div><div class=\"e19\">word</div><div class=\"e19\">word</div></div><div><div class=\"k19\">N</div><div class=\"e19\">word</div><div class=\"e19\">word</div><div class=\"e19\">word</div></div></div>",
+  "scrolls": [
+   0,
+   150,
+   300
+  ],
+  "shows": "A pink circle is at the window top at 150; at 300 the first circle is pushed up and the second is near the top."
+ },
+ {
+  "id": "s020",
+  "title": "Two level headings offset",
+  "category": "section-headings",
+  "css": "body{margin:0;font:14px/20px Arial}.g120{position:sticky;top:0;height:34px;background:#1a237e;color:#fff}.g220{position:sticky;top:34px;height:26px;background:#9fa8da}.it20{height:50px;background:#eee;border-bottom:1px solid #999}",
+  "html": "<div><div class=\"g120\">Europe</div><div><div class=\"g220\">France</div><div class=\"it20\">city</div><div class=\"it20\">city</div><div class=\"it20\">city</div><div class=\"it20\">city</div></div><div><div class=\"g220\">Spain</div><div class=\"it20\">city</div><div class=\"it20\">city</div><div class=\"it20\">city</div><div class=\"it20\">city</div></div><div><div class=\"g220\">Italy</div><div class=\"it20\">city</div><div class=\"it20\">city</div><div class=\"it20\">city</div><div class=\"it20\">city</div></div></div><div style=\"height:500px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   120,
+   260
+  ],
+  "shows": "Navy heading stays at the top; the pale country heading sits under it at 34px and at 260 the second country has replaced the first."
+ },
+ {
+  "id": "s021",
+  "title": "Flex sidebar stays beside article",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.w21{display:flex;align-items:flex-start}.nav21{position:sticky;top:0;width:100px;height:200px;background:#5c6bc0;color:#fff}.art21{flex:1}",
+  "html": "<div style=\"height:60px;background:#ffab91\"></div><div class=\"w21\"><div class=\"nav21\">Contents</div><div class=\"art21\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "The blue list is 60px down at 0 and at the window top left at 400."
+ },
+ {
+  "id": "s022",
+  "title": "Grid column table of contents",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.g22{display:grid;grid-template-columns:120px 1fr;gap:10px}.toc22{position:sticky;top:10px;align-self:start;background:#00796b;color:#fff;height:180px}",
+  "html": "<div class=\"g22\"><div class=\"toc22\">Intro<br>Setup<br>Usage</div><div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The green contents box is 10px below the window top at both 0 and 300."
+ },
+ {
+  "id": "s023",
+  "title": "Stretched flex sidebar cannot move",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.w23{display:flex}.side23{position:sticky;top:0;width:110px;background:#ffcc80}.main23{flex:1}",
+  "html": "<div class=\"w23\"><div class=\"side23\">Filters</div><div class=\"main23\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div></div><div style=\"height:400px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "The stretched orange column fills the row, so it scrolls with the page and its label is above the window at 250."
+ },
+ {
+  "id": "s024",
+  "title": "Stretched grid cell cannot move",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.g24{display:grid;grid-template-columns:1fr 100px}.side24{position:sticky;top:0;background:#b39ddb;border-top:20px solid #4527a0}",
+  "html": "<div class=\"g24\"><div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div class=\"side24\">Ads</div></div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The purple column is as tall as the grid and scrolls away; its dark top border is off screen at 200."
+ },
+ {
+  "id": "s025",
+  "title": "Right sidebar with align self",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.w25{display:flex;gap:12px}.main25{width:250px}.side25{position:sticky;top:20px;align-self:flex-start;width:128px;height:150px;background:#c2185b;color:#fff}",
+  "html": "<div class=\"w25\"><div class=\"main25\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div class=\"side25\">Related</div></div><div style=\"height:600px;background:#a5d6a7\"></div>",
+  "scrolls": [
+   0,
+   200,
+   420
+  ],
+  "shows": "The pink box is 20px down at 0 and 200, and at 420 it is carried up to -70px by the end of the row."
+ },
+ {
+  "id": "s026",
+  "title": "Both columns different sticky offsets",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.w26{display:flex;align-items:flex-start;justify-content:space-between}.l26,.r26{position:sticky;width:80px;height:100px}.l26{top:0;background:#e53935}.r26{top:100px;background:#1e88e5}.m26{width:200px}",
+  "html": "<div class=\"w26\"><div class=\"l26\">L</div><div class=\"m26\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div><div class=\"r26\">R</div></div>",
+  "scrolls": [
+   0,
+   350
+  ],
+  "shows": "At 350 the red box is at the top left and the blue box is 100px down on the right."
+ },
+ {
+  "id": "s027",
+  "title": "Grid sidebar in named areas",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.g27{display:grid;grid-template-areas:'h h' 'n c';grid-template-columns:90px 1fr}.hh27{grid-area:h;height:100px;background:#80deea}.n27{grid-area:n;position:sticky;top:0;align-self:start;height:240px;background:#3e2723;color:#fff}.c27{grid-area:c}",
+  "html": "<div class=\"g27\"><div class=\"hh27\">Header</div><div class=\"n27\">Nav</div><div class=\"c27\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div></div>",
+  "scrolls": [
+   0,
+   100,
+   450
+  ],
+  "shows": "The brown nav is 100px down at 0 and at the window top at 100 and 450."
+ },
+ {
+  "id": "s028",
+  "title": "Floated sidebar sticks in article",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.art28{display:flow-root}.fl28{float:left;position:sticky;top:0;width:120px;height:160px;margin-right:10px;background:#f9a825}.tx28{height:90px;background:#e0e0e0;margin-bottom:10px}",
+  "html": "<div class=\"art28\"><div class=\"fl28\">Aside</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div><div class=\"tx28\">Text</div></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The floated yellow aside is at the window top at both positions."
+ },
+ {
+  "id": "s029",
+  "title": "Short sidebar released by footer",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.w29{display:flex;align-items:flex-start;height:600px;background:#eee}.s29{position:sticky;top:0;width:140px;height:300px;background:#283593;color:#fff}",
+  "html": "<div class=\"w29\"><div class=\"s29\">Menu</div></div><div style=\"height:700px;background:#8d6e63\"></div>",
+  "scrolls": [
+   200,
+   450
+  ],
+  "shows": "At 200 the blue menu is at the window top; at 450 the row ends and the menu is at -150px."
+ },
+ {
+  "id": "s030",
+  "title": "Sidebar with inner list links",
+  "category": "side-list",
+  "css": "body{margin:0;font:14px/20px Arial}.w30{display:grid;grid-template-columns:100px auto}.box30{background:#e8eaf6}.in30{position:sticky;top:8px;margin:0;padding:0;list-style:none}.in30 li{height:32px;margin-bottom:4px;background:#3949ab;color:#fff}",
+  "html": "<div style=\"height:50px;background:#ffcdd2\"></div><div class=\"w30\"><div class=\"box30\"><ul class=\"in30\"><li>One</li><li>Two</li><li>Three</li></ul></div><div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div></div>",
+  "scrolls": [
+   0,
+   350
+  ],
+  "shows": "The link list starts 50px down and at 350 sits 8px below the window top inside the pale column."
+ },
+ {
+  "id": "s031",
+  "title": "Sticky header cells",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}th{position:sticky;top:0;background:#004d40;color:#fff}",
+  "html": "<div style=\"height:50px;background:#ffe082\"></div><table><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr><tr><td>r23c0</td><td>r23c1</td><td>r23c2</td></tr><tr><td>r24c0</td><td>r24c1</td><td>r24c2</td></tr><tr><td>r25c0</td><td>r25c1</td><td>r25c2</td></tr><tr><td>r26c0</td><td>r26c1</td><td>r26c2</td></tr><tr><td>r27c0</td><td>r27c1</td><td>r27c2</td></tr><tr><td>r28c0</td><td>r28c1</td><td>r28c2</td></tr><tr><td>r29c0</td><td>r29c1</td><td>r29c2</td></tr><tr><td>r30c0</td><td>r30c1</td><td>r30c2</td></tr></tbody></table>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The dark header row is 50px down at 0 and at the window top at 300."
+ },
+ {
+  "id": "s032",
+  "title": "Sticky thead element",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}thead{position:sticky;top:0;background:#bf360c;color:#fff}",
+  "html": "<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr><tr><td>r23c0</td><td>r23c1</td><td>r23c2</td></tr><tr><td>r24c0</td><td>r24c1</td><td>r24c2</td></tr><tr><td>r25c0</td><td>r25c1</td><td>r25c2</td></tr><tr><td>r26c0</td><td>r26c1</td><td>r26c2</td></tr><tr><td>r27c0</td><td>r27c1</td><td>r27c2</td></tr><tr><td>r28c0</td><td>r28c1</td><td>r28c2</td></tr><tr><td>r29c0</td><td>r29c1</td><td>r29c2</td></tr><tr><td>r30c0</td><td>r30c1</td><td>r30c2</td></tr><tr><td>r31c0</td><td>r31c1</td><td>r31c2</td></tr><tr><td>r32c0</td><td>r32c1</td><td>r32c2</td></tr><tr><td>r33c0</td><td>r33c1</td><td>r33c2</td></tr><tr><td>r34c0</td><td>r34c1</td><td>r34c2</td></tr></tbody></table>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "The rust header is at the window top at both positions."
+ },
+ {
+  "id": "s033",
+  "title": "Two row header both stick",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}.a33 th{position:sticky;top:0;height:30px;background:#1b5e20;color:#fff}.b33 th{position:sticky;top:30px;height:30px;background:#a5d6a7}",
+  "html": "<div style=\"height:80px;background:#e8e8e8\"></div><table><thead><tr class=\"a33\"><th colspan=\"3\">Totals</th></tr><tr class=\"b33\"><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr><tr><td>r23c0</td><td>r23c1</td><td>r23c2</td></tr><tr><td>r24c0</td><td>r24c1</td><td>r24c2</td></tr><tr><td>r25c0</td><td>r25c1</td><td>r25c2</td></tr><tr><td>r26c0</td><td>r26c1</td><td>r26c2</td></tr><tr><td>r27c0</td><td>r27c1</td><td>r27c2</td></tr><tr><td>r28c0</td><td>r28c1</td><td>r28c2</td></tr><tr><td>r29c0</td><td>r29c1</td><td>r29c2</td></tr><tr><td>r30c0</td><td>r30c1</td><td>r30c2</td></tr></tbody></table>",
+  "scrolls": [
+   0,
+   350
+  ],
+  "shows": "At 350 the dark row is at the top and the light row is 30px down."
+ },
+ {
+  "id": "s034",
+  "title": "Table ends and header leaves",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}th{position:sticky;top:0;background:#4527a0;color:#fff}",
+  "html": "<table><tr><th>K</th><th>V</th><th>U</th></tr><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr></table><div style=\"height:700px;background:#ffccbc\"></div>",
+  "scrolls": [
+   150,
+   345,
+   450
+  ],
+  "shows": "At 150 the header is at the top; at 345 the table bottom is pushing it up; at 450 it is gone."
+ },
+ {
+  "id": "s035",
+  "title": "First column row headers in scroller",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}.sc35{overflow-x:auto}table{width:700px}th{position:sticky;left:0;top:0;width:90px;background:#ffd54f}",
+  "html": "<div class=\"sc35\"><table><tr><th>Row 1</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 2</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 3</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 4</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 5</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 6</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 7</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 8</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 9</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 10</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 11</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 12</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 13</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 14</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 15</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 16</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 17</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 18</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 19</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 20</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 21</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 22</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 23</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 24</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr><tr><th>Row 25</th><td>val</td><td>val</td><td>val</td><td>val</td><td>val</td></tr></table></div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The yellow first column is at the left edge and scrolls up with the page because its scroller does not scroll vertically."
+ },
+ {
+  "id": "s036",
+  "title": "Corner cell and header row",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}thead th{position:sticky;top:0;background:#37474f;color:#fff}tbody th{position:sticky;left:0;background:#b0bec5}thead th:first-child{left:0;z-index:2;background:#d50000}",
+  "html": "<table><thead><tr><th>ID</th><th>Name</th><th>Score</th></tr></thead><tbody><tr><th>1</th><td>user</td><td>3</td></tr><tr><th>2</th><td>user</td><td>6</td></tr><tr><th>3</th><td>user</td><td>9</td></tr><tr><th>4</th><td>user</td><td>12</td></tr><tr><th>5</th><td>user</td><td>15</td></tr><tr><th>6</th><td>user</td><td>18</td></tr><tr><th>7</th><td>user</td><td>21</td></tr><tr><th>8</th><td>user</td><td>24</td></tr><tr><th>9</th><td>user</td><td>27</td></tr><tr><th>10</th><td>user</td><td>30</td></tr><tr><th>11</th><td>user</td><td>33</td></tr><tr><th>12</th><td>user</td><td>36</td></tr><tr><th>13</th><td>user</td><td>39</td></tr><tr><th>14</th><td>user</td><td>42</td></tr><tr><th>15</th><td>user</td><td>45</td></tr><tr><th>16</th><td>user</td><td>48</td></tr><tr><th>17</th><td>user</td><td>51</td></tr><tr><th>18</th><td>user</td><td>54</td></tr><tr><th>19</th><td>user</td><td>57</td></tr><tr><th>20</th><td>user</td><td>60</td></tr><tr><th>21</th><td>user</td><td>63</td></tr><tr><th>22</th><td>user</td><td>66</td></tr><tr><th>23</th><td>user</td><td>69</td></tr><tr><th>24</th><td>user</td><td>72</td></tr><tr><th>25</th><td>user</td><td>75</td></tr><tr><th>26</th><td>user</td><td>78</td></tr><tr><th>27</th><td>user</td><td>81</td></tr><tr><th>28</th><td>user</td><td>84</td></tr><tr><th>29</th><td>user</td><td>87</td></tr><tr><th>30</th><td>user</td><td>90</td></tr></tbody></table>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the header row with its red corner cell is at the window top and row headers stay left."
+ },
+ {
+  "id": "s037",
+  "title": "Group rows inside long table",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}tbody th{position:sticky;top:0;background:#6d4c41;color:#fff}",
+  "html": "<table><tbody><tr><th colspan=\"3\">Group A</th></tr><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr></tbody><tbody><tr><th colspan=\"3\">Group B</th></tr><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr></tbody><tbody><tr><th colspan=\"3\">Group C</th></tr><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr></tbody><tbody><tr><th colspan=\"3\">Group D</th></tr><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr></tbody></table><div style=\"height:200px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   100,
+   280,
+   400
+  ],
+  "shows": "At 100 the group A header is at the window top; at 280 and 400 the group B header is at the top, drawn over the group A header."
+ },
+ {
+  "id": "s038",
+  "title": "Sticky caption row below toolbar",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}.tb38{position:sticky;top:0;height:40px;background:#212121;color:#fff}th{position:sticky;top:40px;background:#81d4fa}",
+  "html": "<div class=\"tb38\">Report</div><div style=\"height:60px;background:#fce4ec\"></div><table><tr><th>Day</th><th>In</th><th>Out</th></tr><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr><tr><td>r23c0</td><td>r23c1</td><td>r23c2</td></tr><tr><td>r24c0</td><td>r24c1</td><td>r24c2</td></tr><tr><td>r25c0</td><td>r25c1</td><td>r25c2</td></tr><tr><td>r26c0</td><td>r26c1</td><td>r26c2</td></tr><tr><td>r27c0</td><td>r27c1</td><td>r27c2</td></tr><tr><td>r28c0</td><td>r28c1</td><td>r28c2</td></tr></table>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the dark toolbar is at the top and the light blue header sits directly below at 40px."
+ },
+ {
+  "id": "s039",
+  "title": "Sticky table footer cells",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-spacing:0}td,th{height:32px;padding:0;text-align:left}td{border-bottom:1px solid #999}tfoot td{position:sticky;bottom:0;background:#f57f17;color:#000}",
+  "html": "<table><tbody><tr><td>r1c0</td><td>r1c1</td><td>r1c2</td></tr><tr><td>r2c0</td><td>r2c1</td><td>r2c2</td></tr><tr><td>r3c0</td><td>r3c1</td><td>r3c2</td></tr><tr><td>r4c0</td><td>r4c1</td><td>r4c2</td></tr><tr><td>r5c0</td><td>r5c1</td><td>r5c2</td></tr><tr><td>r6c0</td><td>r6c1</td><td>r6c2</td></tr><tr><td>r7c0</td><td>r7c1</td><td>r7c2</td></tr><tr><td>r8c0</td><td>r8c1</td><td>r8c2</td></tr><tr><td>r9c0</td><td>r9c1</td><td>r9c2</td></tr><tr><td>r10c0</td><td>r10c1</td><td>r10c2</td></tr><tr><td>r11c0</td><td>r11c1</td><td>r11c2</td></tr><tr><td>r12c0</td><td>r12c1</td><td>r12c2</td></tr><tr><td>r13c0</td><td>r13c1</td><td>r13c2</td></tr><tr><td>r14c0</td><td>r14c1</td><td>r14c2</td></tr><tr><td>r15c0</td><td>r15c1</td><td>r15c2</td></tr><tr><td>r16c0</td><td>r16c1</td><td>r16c2</td></tr><tr><td>r17c0</td><td>r17c1</td><td>r17c2</td></tr><tr><td>r18c0</td><td>r18c1</td><td>r18c2</td></tr><tr><td>r19c0</td><td>r19c1</td><td>r19c2</td></tr><tr><td>r20c0</td><td>r20c1</td><td>r20c2</td></tr><tr><td>r21c0</td><td>r21c1</td><td>r21c2</td></tr><tr><td>r22c0</td><td>r22c1</td><td>r22c2</td></tr><tr><td>r23c0</td><td>r23c1</td><td>r23c2</td></tr><tr><td>r24c0</td><td>r24c1</td><td>r24c2</td></tr><tr><td>r25c0</td><td>r25c1</td><td>r25c2</td></tr><tr><td>r26c0</td><td>r26c1</td><td>r26c2</td></tr><tr><td>r27c0</td><td>r27c1</td><td>r27c2</td></tr><tr><td>r28c0</td><td>r28c1</td><td>r28c2</td></tr><tr><td>r29c0</td><td>r29c1</td><td>r29c2</td></tr><tr><td>r30c0</td><td>r30c1</td><td>r30c2</td></tr></tbody><tfoot><tr><td>Total</td><td>30</td><td>990</td></tr></tfoot></table>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The orange footer row is stuck to the window bottom at both positions."
+ },
+ {
+  "id": "s040",
+  "title": "Collapsed borders sticky head",
+  "category": "table-head",
+  "css": "body{margin:0;font:14px/20px Arial}table{width:100%;border-collapse:collapse}td,th{border:2px solid #000;height:30px;padding:0}th{position:sticky;top:0;background:#c5e1a5}",
+  "html": "<div style=\"height:40px;background:#e8e8e8\"></div><table><tr><th>X</th><th>Y</th></tr><tr><td>r1c0</td><td>r1c1</td></tr><tr><td>r2c0</td><td>r2c1</td></tr><tr><td>r3c0</td><td>r3c1</td></tr><tr><td>r4c0</td><td>r4c1</td></tr><tr><td>r5c0</td><td>r5c1</td></tr><tr><td>r6c0</td><td>r6c1</td></tr><tr><td>r7c0</td><td>r7c1</td></tr><tr><td>r8c0</td><td>r8c1</td></tr><tr><td>r9c0</td><td>r9c1</td></tr><tr><td>r10c0</td><td>r10c1</td></tr><tr><td>r11c0</td><td>r11c1</td></tr><tr><td>r12c0</td><td>r12c1</td></tr><tr><td>r13c0</td><td>r13c1</td></tr><tr><td>r14c0</td><td>r14c1</td></tr><tr><td>r15c0</td><td>r15c1</td></tr><tr><td>r16c0</td><td>r16c1</td></tr><tr><td>r17c0</td><td>r17c1</td></tr><tr><td>r18c0</td><td>r18c1</td></tr><tr><td>r19c0</td><td>r19c1</td></tr><tr><td>r20c0</td><td>r20c1</td></tr><tr><td>r21c0</td><td>r21c1</td></tr><tr><td>r22c0</td><td>r22c1</td></tr><tr><td>r23c0</td><td>r23c1</td></tr><tr><td>r24c0</td><td>r24c1</td></tr><tr><td>r25c0</td><td>r25c1</td></tr><tr><td>r26c0</td><td>r26c1</td></tr></table>",
+  "scrolls": [
+   0,
+   240
+  ],
+  "shows": "The green header cells are 41px down at 0 and at the window top at 240."
+ },
+ {
+  "id": "s041",
+  "title": "Checkout bar stays at bottom",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.pay41{position:sticky;bottom:0;height:60px;background:#2e7d32;color:#fff}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div class=\"pay41\">Checkout</div><div style=\"height:200px;background:#ffcc80\"></div>",
+  "scrolls": [
+   0,
+   250,
+   500
+  ],
+  "shows": "The green bar is at the window bottom at 0 and 250, and at 500 it rests in place at 400px."
+ },
+ {
+  "id": "s042",
+  "title": "Floating round action button",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.fab42{position:sticky;bottom:20px;margin-left:310px;width:60px;height:60px;border-radius:30px;background:#e91e63}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"fab42\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The pink circle is 20px above the window bottom at both positions."
+ },
+ {
+  "id": "s043",
+  "title": "Cookie notice inside article",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.art43{background:#eee}.ck43{position:sticky;bottom:0;padding:10px;background:#263238;color:#fff}",
+  "html": "<div style=\"height:300px;background:#bbdefb\"></div><div class=\"art43\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"ck43\">We use cookies</div></div><div style=\"height:500px;background:#ffe0b2\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 0 the dark notice is at the window bottom (560px); at 250 it stays at the bottom."
+ },
+ {
+  "id": "s044",
+  "title": "Bottom bar limited by parent top",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.sec44{background:#f3e5f5}.act44{position:sticky;bottom:0;height:50px;background:#7b1fa2;color:#fff}",
+  "html": "<div style=\"height:580px;background:#c8e6c9\"></div><div class=\"sec44\"><div style=\"height:400px;background:#f3e5f5\"></div><div class=\"act44\">Apply</div></div><div style=\"height:400px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   100
+  ],
+  "shows": "At 0 the purple button cannot rise above its section, so it sits at 580px, mostly off screen; at 100 it is at the window bottom."
+ },
+ {
+  "id": "s045",
+  "title": "Mobile bottom navigation tabs",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.nv45{position:sticky;bottom:0;display:flex;height:56px;background:#fff;border-top:3px solid #000}.nv45 i{flex:1;background:#0288d1}.nv45 i:nth-child(2){background:#fbc02d}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div class=\"nv45\"><i></i><i></i><i></i></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "The three colour tab bar is flush with the window bottom at both positions."
+ },
+ {
+  "id": "s046",
+  "title": "Raised bar with bottom gap",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.b46{position:sticky;bottom:16px;margin:0 16px;height:48px;border-radius:8px;background:#d32f2f;color:#fff;box-shadow:0 2px 10px #000}",
+  "html": "<div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"b46\">Undo delete</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div>",
+  "scrolls": [
+   0,
+   300,
+   600
+  ],
+  "shows": "The red toast is 16px above the window bottom at 0 and 300, and in its flow place at 400px when scrolled to 600."
+ },
+ {
+  "id": "s047",
+  "title": "Form submit row sticks",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.fm47{margin:0 10px;border:2px solid #555}.in47{height:36px;margin:10px;border:1px solid #999;background:#fff}.sub47{position:sticky;bottom:0;padding:8px;background:#ffecb3}.sub47 b{display:block;height:36px;background:#e65100}",
+  "html": "<form class=\"fm47\"><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"in47\">field</div><div class=\"sub47\"><b>Send</b></div></form><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The submit strip is pinned to the window bottom at both positions."
+ },
+ {
+  "id": "s048",
+  "title": "Total row in cart list",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.li48{height:70px;margin:6px;background:#b2ebf2}.tot48{position:sticky;bottom:0;height:44px;background:#000;color:#0f0}",
+  "html": "<div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"li48\">Item</div><div class=\"tot48\">Total 84</div></div><div style=\"height:400px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   150,
+   500
+  ],
+  "shows": "The black total row is at the window bottom at 0 and 150, and at 500 it sits in flow at 418px."
+ },
+ {
+  "id": "s049",
+  "title": "Player bar between content",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.pl49{position:sticky;bottom:0;height:64px;background:#311b92;color:#fff}",
+  "html": "<div style=\"height:200px;background:#ffcdd2\"></div><div class=\"pl49\">Now playing</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "Bottom stickiness does not hold it after it scrolls up: at 0 it is at 200px, at 300 it is above the window."
+ },
+ {
+  "id": "s050",
+  "title": "Two stacked bottom bars",
+  "category": "bottom-bar",
+  "css": "body{margin:0;font:14px/20px Arial}.x50{position:sticky;height:40px}.u50{bottom:40px;background:#00897b}.d50{bottom:0;background:#f4511e}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div class=\"x50 u50\">Coupon</div><div class=\"x50 d50\">Pay</div><div style=\"height:100px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The teal bar sits directly above the orange bar at the window bottom at both positions."
+ },
+ {
+  "id": "s051",
+  "title": "Item pinned both ways",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.it51{position:sticky;top:0;bottom:0;height:50px;background:#d81b60;color:#fff}",
+  "html": "<div style=\"height:800px;background:#e0f2f1\"></div><div class=\"it51\">Selected</div><div style=\"height:800px;background:#fff9c4\"></div>",
+  "scrolls": [
+   0,
+   800,
+   1000
+  ],
+  "shows": "The pink row is at the window bottom at 0, at the top at 800 and still at the top at 1000."
+ },
+ {
+  "id": "s052",
+  "title": "Highlighted row in long list",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.r52{height:50px;border-bottom:1px solid #777}.me52{position:sticky;top:0;bottom:0;background:#ffeb3b;z-index:1}",
+  "html": "<div class=\"r52\">Rank 1</div><div class=\"r52\">Rank 2</div><div class=\"r52\">Rank 3</div><div class=\"r52\">Rank 4</div><div class=\"r52\">Rank 5</div><div class=\"r52\">Rank 6</div><div class=\"r52\">Rank 7</div><div class=\"r52\">Rank 8</div><div class=\"r52\">Rank 9</div><div class=\"r52\">Rank 10</div><div class=\"r52\">Rank 11</div><div class=\"r52\">Rank 12</div><div class=\"r52\">Rank 13</div><div class=\"r52\">Rank 14</div><div class=\"r52 me52\">Rank 15</div><div class=\"r52\">Rank 16</div><div class=\"r52\">Rank 17</div><div class=\"r52\">Rank 18</div><div class=\"r52\">Rank 19</div><div class=\"r52\">Rank 20</div><div class=\"r52\">Rank 21</div><div class=\"r52\">Rank 22</div><div class=\"r52\">Rank 23</div><div class=\"r52\">Rank 24</div><div class=\"r52\">Rank 25</div><div class=\"r52\">Rank 26</div><div class=\"r52\">Rank 27</div><div class=\"r52\">Rank 28</div><div class=\"r52\">Rank 29</div><div class=\"r52\">Rank 30</div>",
+  "scrolls": [
+   0,
+   450,
+   900
+  ],
+  "shows": "The yellow rank 15 is at the bottom at 0, mid window at 450, and at the top at 900."
+ },
+ {
+  "id": "s053",
+  "title": "Header and footer bars together",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.h53{position:sticky;top:0;height:45px;background:#1565c0}.ft53{position:sticky;bottom:0;height:45px;background:#c62828}",
+  "html": "<div class=\"h53\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"ft53\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "Blue bar at the window top and red bar at the window bottom at both positions."
+ },
+ {
+  "id": "s054",
+  "title": "Top and bottom inside card",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.card54{margin:100px 20px;border:4px solid #000;background:#eee}.m54{position:sticky;top:30px;bottom:30px;height:40px;background:#43a047}",
+  "html": "<div class=\"card54\"><div style=\"height:500px;background:#dcedc8\"></div><div class=\"m54\">mid</div><div style=\"height:500px;background:#b3e5fc\"></div></div><div style=\"height:400px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   300,
+   800
+  ],
+  "shows": "The green strip is 30px above the window bottom at 0, in flow at 304px at 300, and 30px below the top at 800."
+ },
+ {
+  "id": "s055",
+  "title": "Offsets leave middle band",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.v55{position:sticky;top:150px;bottom:150px;height:60px;background:#8e24aa;color:#fff}",
+  "html": "<div style=\"height:700px;background:#e8e8e8\"></div><div class=\"v55\">Band</div><div style=\"height:900px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   400,
+   800
+  ],
+  "shows": "The purple box is 390px down at 0, 300px down at 400 and 150px down at 800."
+ },
+ {
+  "id": "s056",
+  "title": "Taller than band prefers top",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.t56{position:sticky;top:200px;bottom:200px;height:300px;background:#ff7043}",
+  "html": "<div style=\"height:400px;background:#e8e8e8\"></div><div class=\"t56\">Tall</div><div style=\"height:1200px;background:#d1c4e9\"></div>",
+  "scrolls": [
+   0,
+   100,
+   600
+  ],
+  "shows": "The orange box is 200px down at all three positions, the top inset winning over the bottom one."
+ },
+ {
+  "id": "s057",
+  "title": "Sticky columns header and totals",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.box57{background:#f1f8e9}.hh57,.tt57{position:sticky;height:36px;color:#fff}.hh57{top:0;background:#33691e}.tt57{bottom:0;background:#827717}",
+  "html": "<div style=\"height:200px;background:#ffab91\"></div><div class=\"box57\"><div class=\"hh57\">Head</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"tt57\">Sum</div></div><div style=\"height:700px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   300,
+   650
+  ],
+  "shows": "At 0 the head is at 200px and the sum at the window bottom; at 300 head and sum are pinned top and bottom; at 650 the head is at the top and the sum at 386px."
+ },
+ {
+  "id": "s058",
+  "title": "Chips pinned either edge",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.c58{position:sticky;top:10px;bottom:10px;width:120px;height:32px;margin-left:20px;border-radius:16px;background:#00bcd4}",
+  "html": "<div style=\"height:300px;background:#fafafa\"></div><div class=\"c58\">Chip</div><div style=\"height:1200px;background:#eeeeee\"></div>",
+  "scrolls": [
+   0,
+   500
+  ],
+  "shows": "The cyan chip is in flow at 300px at 0 and 10px below the top at 500."
+ },
+ {
+  "id": "s059",
+  "title": "Two pinned rows shared list",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.r59{height:60px;background:#eee;border-bottom:2px solid #fff}.p59{position:sticky;top:0;bottom:0;background:#ffb300}.q59{position:sticky;top:60px;bottom:60px;background:#5e35b1}",
+  "html": "<div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59 p59\">P</div><div class=\"r59 q59\">Q</div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div><div class=\"r59\"></div>",
+  "scrolls": [
+   0,
+   500,
+   900
+  ],
+  "shows": "Amber and violet rows are at 538px and 478px at 0, in flow at 120px and 182px at 500, and at the top and 60px at 900."
+ },
+ {
+  "id": "s060",
+  "title": "Full height side rail",
+  "category": "top-and-bottom",
+  "css": "body{margin:0;font:14px/20px Arial}.w60{display:flex;align-items:flex-start}.rl60{position:sticky;top:0;bottom:0;width:60px;height:600px;background:linear-gradient(#e53935,#1e88e5)}.m60{flex:1}",
+  "html": "<div style=\"height:100px;background:#fff59d\"></div><div class=\"w60\"><div class=\"rl60\"></div><div class=\"m60\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div></div>",
+  "scrolls": [
+   0,
+   100,
+   500
+  ],
+  "shows": "The gradient rail is 100px down at 0 and exactly fills the window height at 100 and 500."
+ },
+ {
+  "id": "s061",
+  "title": "Top offset in em",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.e61{font-size:20px;position:sticky;top:2em;height:40px;background:#1e88e5}",
+  "html": "<div style=\"height:100px;background:#ffe082\"></div><div class=\"e61\">em</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the blue box is 40px below the window top."
+ },
+ {
+  "id": "s062",
+  "title": "Top offset in rem",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}html{font-size:18px}.r62{font-size:10px;position:sticky;top:3rem;height:40px;background:#8e24aa;color:#fff}",
+  "html": "<div style=\"height:100px;background:#ffe082\"></div><div class=\"r62\">rem</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the purple box is 54px below the window top."
+ },
+ {
+  "id": "s063",
+  "title": "Top offset in percent",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.p63{position:sticky;top:25%;height:40px;background:#e53935}",
+  "html": "<div style=\"height:100px;background:#ffe082\"></div><div class=\"p63\">pct</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The red box stays 150px below the window top at 0 and 300, shifted down from its 100px place at scroll 0."
+ },
+ {
+  "id": "s064",
+  "title": "Top offset with calc",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.k64{position:sticky;top:calc(10% + 15px);height:40px;background:#43a047}",
+  "html": "<div style=\"height:100px;background:#ffe082\"></div><div class=\"k64\">calc</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the green box is 75px below the window top."
+ },
+ {
+  "id": "s065",
+  "title": "Negative top hides half",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.n65{position:sticky;top:-30px;height:60px;background:linear-gradient(#000 50%,#ff9800 50%)}",
+  "html": "<div style=\"height:100px;background:#ffe082\"></div><div class=\"n65\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 only the orange lower half shows at the window top."
+ },
+ {
+  "id": "s066",
+  "title": "Negative bottom peeks out",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.s66{position:sticky;bottom:-40px;height:80px;background:linear-gradient(#00acc1 50%,#000 50%)}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"s66\"></div><div style=\"height:100px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "Only the cyan top half of the sheet shows at the window bottom at 0 and 200."
+ },
+ {
+  "id": "s067",
+  "title": "Bottom offset in percent",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.bp67{position:sticky;bottom:10%;height:50px;background:#6d4c41;color:#fff}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"bp67\">pct</div><div style=\"height:200px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "The brown bar ends 60px above the window bottom at both positions."
+ },
+ {
+  "id": "s068",
+  "title": "Calc using viewport height",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.vh68{position:sticky;top:calc(50vh - 25px);height:50px;background:#ad1457;color:#fff}",
+  "html": "<div style=\"height:500px;background:#e8e8e8\"></div><div class=\"vh68\">middle</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 0 the bar is at 500px; at 400 it is centred, 275px below the top."
+ },
+ {
+  "id": "s069",
+  "title": "Percent offset inside short parent",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.wr69{height:700px;background:#e8f5e9}.pc69{position:sticky;top:50%;height:40px;background:#ff5722}",
+  "html": "<div class=\"wr69\"><div class=\"pc69\">half</div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   100,
+   600
+  ],
+  "shows": "The box is 300px down at 0 and 100 (half the window), and at 600 the wrapper end holds it at 60px."
+ },
+ {
+  "id": "s070",
+  "title": "Em offset with margin units",
+  "category": "inset-units",
+  "css": "body{margin:0;font:14px/20px Arial}.z70{font-size:24px;position:sticky;top:-0.5em;margin:1em 0;padding:.5em;background:#3f51b5;color:#fff}",
+  "html": "<div style=\"height:100px;background:#ffe082\"></div><div class=\"z70\">Big</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the blue box top is 12px above the window top."
+ },
+ {
+  "id": "s071",
+  "title": "Margin around sticky box",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.b71{position:sticky;top:0;margin:30px 20px;height:50px;background:#f4511e}",
+  "html": "<div style=\"height:60px;background:#e8e8e8\"></div><div class=\"b71\">margin</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The box is 90px down at 0 and flush with the window top at 200, since top ignores its margin."
+ },
+ {
+  "id": "s072",
+  "title": "Margin bottom stops at parent end",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.w72{background:#c5cae9;height:400px}.b72{position:sticky;top:0;margin-bottom:60px;height:50px;background:#1a237e}",
+  "html": "<div class=\"w72\"><div class=\"b72\"></div></div><div style=\"height:700px;background:#ffe0b2\"></div>",
+  "scrolls": [
+   200,
+   320
+  ],
+  "shows": "At 200 the navy box is at the top; at 320 it is at -30px because its bottom margin must stay inside the parent."
+ },
+ {
+  "id": "s073",
+  "title": "Parent padding limits travel",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.w73{padding:40px 30px;background:#ffcdd2;height:300px}.b73{position:sticky;top:0;height:50px;background:#b71c1c}",
+  "html": "<div class=\"w73\"><div class=\"b73\"></div></div><div style=\"height:700px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   100,
+   320
+  ],
+  "shows": "At 100 the red box is at the top; at 320 it is at -30px, stopping 40px above the parent's end."
+ },
+ {
+  "id": "s074",
+  "title": "Thick parent border",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.w74{border:25px solid #000;height:350px;background:#fff9c4}.b74{position:sticky;top:0;height:60px;background:#fbc02d}",
+  "html": "<div class=\"w74\"><div class=\"b74\">in</div></div><div style=\"height:700px;background:#b2dfdb\"></div>",
+  "scrolls": [
+   0,
+   150,
+   340
+  ],
+  "shows": "The yellow box is at 25px, then at the top at 150, and at 340 is at -25px, held above the bottom border."
+ },
+ {
+  "id": "s075",
+  "title": "Padded sticky box",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.b75{position:sticky;top:0;padding:24px 16px;border:6px solid #004d40;background:#80cbc4}",
+  "html": "<div style=\"height:90px;background:#e8e8e8\"></div><div class=\"b75\">padded</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the whole padded box including its border starts at the window top."
+ },
+ {
+  "id": "s076",
+  "title": "Negative margin full bleed",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.w76{padding:0 30px;background:#ede7f6}.b76{position:sticky;top:0;margin:0 -30px;height:44px;background:#512da8;color:#fff}",
+  "html": "<div class=\"w76\"><div style=\"height:70px;background:#d1c4e9\"></div><div class=\"b76\">full width</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the violet bar spans the whole 390px width at the window top."
+ },
+ {
+  "id": "s077",
+  "title": "Negative top margin overlap",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.hr77{height:200px;background:#0277bd}.b77{position:sticky;top:0;margin:-30px 20px 0;height:60px;background:#fff;border:2px solid #000}",
+  "html": "<div class=\"hr77\"></div><div class=\"b77\">Search</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   170,
+   300
+  ],
+  "shows": "The white box overlaps the blue hero at 170px at 0, and is at the window top at 170 and 300."
+ },
+ {
+  "id": "s078",
+  "title": "Bottom border ends stickiness",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.w78{border-bottom:60px solid #795548;background:#efebe9}.b78{position:sticky;top:0;height:40px;background:#ff6f00}",
+  "html": "<div class=\"w78\"><div class=\"b78\"></div><div style=\"height:260px;background:#efebe9\"></div></div><div style=\"height:700px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   150,
+   290
+  ],
+  "shows": "At 150 the orange box is at the top; at 290 it is at -30px, pushed by the end of the content above the border."
+ },
+ {
+  "id": "s079",
+  "title": "Body padding sticky top",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}body{padding:20px;background:#eceff1}.b79{position:sticky;top:0;height:40px;background:#c2185b}",
+  "html": "<div class=\"b79\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The pink bar starts 20px down and at 200 is at the window top, inset 20px at each side."
+ },
+ {
+  "id": "s080",
+  "title": "Margin and offset together",
+  "category": "spacing-borders",
+  "css": "body{margin:0;font:14px/20px Arial}.b80{position:sticky;top:20px;margin:15px 40px 25px;height:50px;background:#00838f}.w80{background:#e0f7fa;padding:10px 0;height:420px}",
+  "html": "<div class=\"w80\"><div class=\"b80\"></div></div><div style=\"height:700px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   150,
+   380
+  ],
+  "shows": "The box is 25px down at 0, 20px down at 150, and at 380 it is at -25px, stopped by margin and padding."
+ },
+ {
+  "id": "s081",
+  "title": "Taller than window box",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.t81{position:sticky;top:0;height:800px;background:linear-gradient(#e91e63,#3f51b5)}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div class=\"t81\">tall</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 400 the gradient box is pinned at the window top with its lower 200px hidden."
+ },
+ {
+  "id": "s082",
+  "title": "Tall box stuck by bottom",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.t82{position:sticky;bottom:0;height:750px;background:linear-gradient(#009688,#ffeb3b)}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"t82\"></div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   300,
+   500
+  ],
+  "shows": "At 300 the tall box's bottom is at the window bottom and its top is above the window."
+ },
+ {
+  "id": "s083",
+  "title": "Wrapper same height as box",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.w83{background:#000}.b83{position:sticky;top:0;height:80px;background:#ff5252}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div class=\"w83\"><div class=\"b83\">stuck?</div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The red box cannot move and is above the window at 200."
+ },
+ {
+  "id": "s084",
+  "title": "Wrapper barely taller",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.w84{height:110px;background:#90a4ae}.b84{position:sticky;top:0;height:80px;background:#ff8f00}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div class=\"w84\"><div class=\"b84\"></div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   120,
+   160
+  ],
+  "shows": "The orange box moves at most 30px: at 120 it is at the top, at 160 it is at -30px."
+ },
+ {
+  "id": "s085",
+  "title": "Inside overflow hidden ancestor",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.a85{overflow:hidden;background:#eee;border:3px solid #333}.b85{position:sticky;top:0;height:40px;background:#d500f9}",
+  "html": "<div style=\"height:60px;background:#e8e8e8\"></div><div class=\"a85\"><div style=\"height:40px;background:#b2ff59\"></div><div class=\"b85\">bar</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The magenta bar scrolls away with its hidden ancestor and is not visible at 300."
+ },
+ {
+  "id": "s086",
+  "title": "Inside overflow auto ancestor",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.a86{overflow:auto;background:#eee;border:3px solid #333}.b86{position:sticky;top:0;height:40px;background:#d500f9}",
+  "html": "<div style=\"height:60px;background:#e8e8e8\"></div><div class=\"a86\"><div style=\"height:40px;background:#b2ff59\"></div><div class=\"b86\">bar</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The auto ancestor never scrolls, so the magenta bar is above the window at 300."
+ },
+ {
+  "id": "s087",
+  "title": "Inside overflow clip ancestor",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.a87{overflow:clip;background:#eee;border:3px solid #333}.b87{position:sticky;top:0;height:40px;background:#d500f9}",
+  "html": "<div style=\"height:60px;background:#e8e8e8\"></div><div class=\"a87\"><div style=\"height:40px;background:#b2ff59\"></div><div class=\"b87\">bar</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "Clip makes no scroll box, so the magenta bar is at the window top at 300."
+ },
+ {
+  "id": "s088",
+  "title": "Scroll box holds bottom bar",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.sc88{height:400px;overflow:auto;border:4px solid #000;margin-top:100px}.b88{position:sticky;bottom:0;height:40px;background:#00e676}",
+  "html": "<div class=\"sc88\"><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div class=\"b88\">inner footer</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div style=\"height:800px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The green bar sits at the bottom inside the scroll box, at 404px at 0 and 204px at 200."
+ },
+ {
+  "id": "s089",
+  "title": "Scroll box holds offset header",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.sc89{height:300px;overflow:hidden;background:#fff3e0;margin-top:80px}.b89{position:sticky;top:50px;height:40px;background:#6200ea}",
+  "html": "<div class=\"sc89\"><div class=\"b89\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div><div style=\"height:900px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The violet box is pushed 50px down inside the clipped box, at 130px at 0 and -70px at 200."
+ },
+ {
+  "id": "s090",
+  "title": "Horizontal hidden wrapper clip x",
+  "category": "limits-overflow",
+  "css": "body{margin:0;font:14px/20px Arial}.a90{overflow-x:clip;width:300px;background:#e1f5fe}.b90{position:sticky;top:0;width:500px;height:50px;background:#ff1744}",
+  "html": "<div class=\"a90\"><div style=\"height:80px;background:#b3e5fc\"></div><div class=\"b90\">wide</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the red bar is at the window top and cut off at 300px width."
+ },
+ {
+  "id": "s091",
+  "title": "Nested sticky inside sticky",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.o91{position:sticky;top:0;height:300px;background:#bbdefb}.i91{position:sticky;top:20px;height:50px;background:#0d47a1}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div class=\"o91\"><div style=\"height:80px;background:#90caf9\"></div><div class=\"i91\"></div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the pale outer box is at the top and the dark inner box is still 80px inside it."
+ },
+ {
+  "id": "s092",
+  "title": "Sticky heading in sticky panel",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.p92{position:sticky;top:30px;background:#ffe0b2;padding:10px;height:200px}.q92{position:sticky;top:60px;height:30px;background:#e65100}",
+  "html": "<div><div style=\"height:120px;background:#e8e8e8\"></div><div class=\"p92\"><div class=\"q92\"></div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the panel is 30px down and the inner orange strip is 60px below the window top."
+ },
+ {
+  "id": "s093",
+  "title": "Sticky bar with badge",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.bar93{position:sticky;top:0;height:50px;background:#424242}.bd93{position:absolute;right:20px;bottom:-15px;width:30px;height:30px;border-radius:15px;background:#ff1744}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div class=\"bar93\"><span class=\"bd93\"></span></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the grey bar is at the top and the red badge hangs 15px below it over the content."
+ },
+ {
+  "id": "s094",
+  "title": "Sticky nav with open menu",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.nv94{position:sticky;top:0;z-index:5;height:44px;background:#1b5e20}.mn94{position:absolute;top:44px;left:10px;width:140px;height:120px;background:#fff;border:2px solid #000}.c94{position:relative;z-index:1;height:100px;margin:8px;background:#ffcc80}",
+  "html": "<div style=\"height:60px;background:#e8e8e8\"></div><div class=\"nv94\"><div class=\"mn94\">Profile<br>Logout</div></div><div class=\"c94\"></div><div class=\"c94\"></div><div class=\"c94\"></div><div class=\"c94\"></div><div class=\"c94\"></div><div class=\"c94\"></div><div class=\"c94\"></div><div class=\"c94\"></div><div class=\"c94\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "At 200 the green bar is at the top with the white menu below it above the orange cards."
+ },
+ {
+  "id": "s095",
+  "title": "Inside relative offset parent",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.rp95{position:relative;top:50px;height:500px;background:#f8bbd0}.b95{position:sticky;top:0;height:40px;background:#880e4f}",
+  "html": "<div class=\"rp95\"><div class=\"b95\"></div></div><div style=\"height:800px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200,
+   520
+  ],
+  "shows": "The dark box is 50px down at 0, at the top at 200, and at 520 it is at -10px with the shifted parent."
+ },
+ {
+  "id": "s096",
+  "title": "Inside absolute panel",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.ab96{position:absolute;top:80px;left:40px;width:250px;height:900px;background:#dcedc8}.b96{position:sticky;top:0;height:40px;background:#33691e}",
+  "html": "<div class=\"ab96\"><div style=\"height:60px;background:#aed581\"></div><div class=\"b96\"></div></div><div style=\"height:1400px;background:#fafafa\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The green bar is 140px down at 0 and at the window top at 300, 40px from the left."
+ },
+ {
+  "id": "s097",
+  "title": "Absolute sticky parent short",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.ab97{position:absolute;top:0;right:0;width:150px;height:250px;border:2px solid #000}.b97{position:sticky;top:0;height:60px;background:#ffab00}",
+  "html": "<div class=\"ab97\"><div class=\"b97\"></div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   100,
+   220
+  ],
+  "shows": "At 100 the amber box is at the top right; at 220 the panel end has carried it to -28px."
+ },
+ {
+  "id": "s098",
+  "title": "Sticky with absolute caption",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.b98{position:sticky;top:100px;height:80px;width:200px;background:#0091ea}.cp98{position:absolute;left:210px;top:20px;width:150px;height:40px;background:#000;color:#fff}",
+  "html": "<div style=\"height:200px;background:#e8e8e8\"></div><div class=\"b98\"><div class=\"cp98\">caption</div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the blue box is 100px down with the black caption beside it at 120px."
+ },
+ {
+  "id": "s099",
+  "title": "Deeply wrapped short parent",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.l199{background:#eee;padding-bottom:200px}.l299{background:#ddd}.b99{position:sticky;top:0;height:40px;background:#d50000}",
+  "html": "<div class=\"l199\"><div class=\"l299\"><div class=\"b99\"></div><div style=\"height:100px;background:#bbb\"></div></div></div><div style=\"height:700px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   60,
+   200
+  ],
+  "shows": "Only the inner wrapper counts: at 60 the red box is at the top, at 200 it is at -100px."
+ },
+ {
+  "id": "s100",
+  "title": "Three nested stacked levels",
+  "category": "nested-children",
+  "css": "body{margin:0;font:14px/20px Arial}.a100{position:sticky;top:0;height:30px;background:#000}.bb100{position:sticky;top:30px;height:30px;background:#e53935}.c100{position:sticky;top:60px;height:30px;background:#fdd835}",
+  "html": "<div><div class=\"a100\"></div><div><div class=\"bb100\"></div><div><div class=\"c100\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div><div style=\"height:600px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   250,
+   450
+  ],
+  "shows": "Black, red and yellow stack at 0, 30 and 60px at 0 and 250; at 450 yellow has left above the window while red stays at 30px and black at 0."
+ },
+ {
+  "id": "s101",
+  "title": "Translated sticky header",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.b101{position:sticky;top:0;transform:translate(30px,10px);height:50px;width:300px;background:#7c4dff}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div class=\"b101\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the box is 10px below the top and 30px from the left."
+ },
+ {
+  "id": "s102",
+  "title": "Scaled sticky box",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.b102{position:sticky;top:40px;transform:scale(.6);height:100px;background:#ff6d00}",
+  "html": "<div style=\"height:60px;background:#e8e8e8\"></div><div class=\"b102\">small</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "At 250 the scaled box appears 60px tall starting 60px below the window top."
+ },
+ {
+  "id": "s103",
+  "title": "Rotated sticky badge",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.b103{position:sticky;top:30px;margin-left:150px;width:80px;height:80px;transform:rotate(45deg);background:#c51162}",
+  "html": "<div style=\"height:150px;background:#e8e8e8\"></div><div class=\"b103\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "At 400 the pink diamond is centred 70px below the window top."
+ },
+ {
+  "id": "s104",
+  "title": "Faded sticky bar",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.b104{position:sticky;top:0;opacity:.5;height:60px;background:#000}",
+  "html": "<div style=\"height:80px;background:#ffff00\"></div><div class=\"b104\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:200px;background:#ff5252\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   450
+  ],
+  "shows": "At 450 the half transparent black bar is at the top over the red block."
+ },
+ {
+  "id": "s105",
+  "title": "Inline block sticky label",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.t105{height:600px;background:#e3f2fd}.lb105{display:inline-block;position:sticky;top:10px;vertical-align:top;width:90px;height:40px;background:#2962ff;color:#fff}.tx105{display:inline-block;width:250px;height:500px;background:#bbb}",
+  "html": "<div class=\"t105\"><span class=\"lb105\">Label</span><span class=\"tx105\"></span></div><div style=\"height:600px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200,
+   570
+  ],
+  "shows": "The blue label is 10px below the window top at 0 and 200, and at 570 the parent end has carried it to -10px."
+ },
+ {
+  "id": "s106",
+  "title": "Column flex sticky child",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.fx106{display:flex;flex-direction:column;gap:10px}.fx106 div{height:100px;flex:none;background:#cfd8dc}.fx106 .b106{position:sticky;top:0;height:40px;background:#00c853;z-index:1}",
+  "html": "<div class=\"fx106\"><div></div><div class=\"b106\"></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The green bar is 110px down at 0 and at the window top at 300."
+ },
+ {
+  "id": "s107",
+  "title": "Sticky list item",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.u107{list-style:none;margin:0;padding:0}.u107 li{height:60px;border-bottom:1px solid #000}.u107 .k107{position:sticky;top:0;background:#ffd600}",
+  "html": "<ul class=\"u107\"><li>row</li><li>row</li><li>row</li><li class=\"k107\">Pinned</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li><li>row</li></ul>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "The yellow item is 183px down at 0 and at the window top at 400."
+ },
+ {
+  "id": "s108",
+  "title": "Numbered list sticky markers",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}ol{margin:0;padding:0 0 0 30px}li{height:250px;background:#f3e5f5;margin-bottom:10px}.h108{position:sticky;top:0;height:30px;background:#aa00ff;color:#fff}",
+  "html": "<ol><li><div class=\"h108\">Step 1</div></li><li><div class=\"h108\">Step 2</div></li><li><div class=\"h108\">Step 3</div></li><li><div class=\"h108\">Step 4</div></li></ol>",
+  "scrolls": [
+   0,
+   130,
+   300
+  ],
+  "shows": "At 130 step 1 bar is at the top; at 300 step 2 bar is at the top."
+ },
+ {
+  "id": "s109",
+  "title": "Column flex bottom button",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.pg109{display:flex;flex-direction:column;min-height:1400px}.bd109{flex:1;background:#e0f2f1}.cta109{position:sticky;bottom:12px;align-self:center;width:200px;height:44px;background:#00695c;color:#fff}",
+  "html": "<div class=\"pg109\"><div class=\"bd109\">Content</div><div class=\"cta109\">Buy</div></div><div style=\"height:400px;background:#ffe0b2\"></div>",
+  "scrolls": [
+   0,
+   500,
+   1000
+  ],
+  "shows": "The centred button is 12px above the window bottom at 0 and 500, and at 1000 it is in flow at 356px."
+ },
+ {
+  "id": "s110",
+  "title": "Filtered sticky with outline",
+  "category": "effects-display",
+  "css": "body{margin:0;font:14px/20px Arial}.b110{position:sticky;top:20px;margin:0 30px;height:50px;filter:drop-shadow(8px 8px 0 #000);outline:4px solid #f50057;background:#80d8ff}",
+  "html": "<div style=\"height:120px;background:#e8e8e8\"></div><div class=\"b110\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the blue box is 20px down with pink outline and black shadow."
+ },
+ {
+  "id": "s111",
+  "title": "Under a fixed top bar",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.fx111{position:fixed;top:0;left:0;right:0;height:50px;background:#000;z-index:3}.b111{position:sticky;top:50px;height:40px;background:#ff9100}",
+  "html": "<div class=\"fx111\"></div><div style=\"height:150px;background:#e8e8e8\"></div><div class=\"b111\">filters</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the orange bar sits directly under the black fixed bar at 50px."
+ },
+ {
+  "id": "s112",
+  "title": "Two bars at different heights",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.a112{position:sticky;top:0;height:50px;background:#304ffe}.b112{position:sticky;top:50px;height:36px;background:#00bfa5}",
+  "html": "<div class=\"a112\"></div><div style=\"height:200px;background:#e8e8e8\"></div><div class=\"b112\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   100,
+   350
+  ],
+  "shows": "The teal bar is at 250px, then 150px, then stuck at 50px under the blue bar at 350."
+ },
+ {
+  "id": "s113",
+  "title": "Sticky after floated boxes",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.fl113{float:left;width:150px;height:120px;background:#ff8a80}.b113{position:sticky;top:0;clear:both;height:40px;background:#6200ea}",
+  "html": "<div class=\"fl113\"></div><div class=\"fl113\" style=\"float:right\"></div><div class=\"b113\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   250
+  ],
+  "shows": "The violet bar starts below the floats at 120px and is at the window top at 250."
+ },
+ {
+  "id": "s114",
+  "title": "Border box sticky sizing",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.b114{box-sizing:border-box;position:sticky;bottom:0;width:100%;height:80px;padding:20px;border:10px solid #3e2723;background:#bcaaa4}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div class=\"b114\">80 tall</div><div style=\"height:200px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The 80px bordered box ends exactly at the window bottom at both positions."
+ },
+ {
+  "id": "s115",
+  "title": "Right to left toolbar",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.rt115{direction:rtl}.b115{position:sticky;top:0;height:44px;background:#00b8d4}.b115 span{display:inline-block;width:60px;height:30px;background:#d50000}.pn115{position:sticky;top:60px;width:100px;height:80px;background:#ffc400}",
+  "html": "<div class=\"rt115\"><div style=\"height:50px;background:#e8e8e8\"></div><div class=\"b115\"><span>אחד</span></div><div class=\"pn115\">לוח</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the cyan bar is at the top with its red chip at the right, and the amber panel is at the right 60px down."
+ },
+ {
+  "id": "s116",
+  "title": "No inset never sticks",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.n116{position:sticky;height:50px;background:#f50057}.y116{position:sticky;top:0;height:30px;background:#00e676}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div class=\"n116\">none</div><div style=\"height:100px;background:#e8e8e8\"></div><div class=\"y116\">top</div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "At 300 the pink box without inset has scrolled away while the green one is at the top."
+ },
+ {
+  "id": "s117",
+  "title": "Sticky only in wide query",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.b117{height:50px;background:#aa00ff}@media (max-width:500px){.b117{position:sticky;top:0}}@media (min-width:600px){.b117{position:static;background:#999}}",
+  "html": "<div style=\"height:120px;background:#e8e8e8\"></div><div class=\"b117\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div>",
+  "scrolls": [
+   0,
+   300
+  ],
+  "shows": "The narrow window matches the first query, so the purple bar is at the top at 300."
+ },
+ {
+  "id": "s118",
+  "title": "Query changes sticky edge",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.b118{position:sticky;top:0;height:50px;background:#2979ff}@media (max-width:420px){.b118{top:auto;bottom:0}}",
+  "html": "<div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div class=\"b118\">mobile dock</div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "In this 390px window the blue bar is stuck to the bottom at both positions."
+ },
+ {
+  "id": "s119",
+  "title": "Display contents parent travel",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.dc119{display:contents}.b119{position:sticky;top:0;height:40px;background:#ff3d00}",
+  "html": "<div><div class=\"dc119\"><div class=\"b119\"></div><div style=\"height:80px;background:#90caf9\"></div></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div><div style=\"height:300px;background:#e8e8e8\"></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "The contents wrapper has no box, so the red bar stays at the top at 400."
+ },
+ {
+  "id": "s120",
+  "title": "Contents wrappers inside grid",
+  "category": "page-context",
+  "css": "body{margin:0;font:14px/20px Arial}.g120{display:grid;grid-template-columns:100px 1fr}.dc120{display:contents}.s120{position:sticky;top:0;align-self:start;height:120px;background:#64dd17}",
+  "html": "<div style=\"height:80px;background:#e8e8e8\"></div><div class=\"g120\"><div class=\"dc120\"><div class=\"s120\">Side</div><div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div><div style=\"height:100px;background:#cfd8dc\"></div><div style=\"height:100px;background:#e8e8e8\"></div></div></div></div>",
+  "scrolls": [
+   0,
+   400
+  ],
+  "shows": "The green side box is 80px down at 0 and at the window top at 400."
+ }
+]

@@ -55,8 +55,6 @@ public struct StylePage: View {
     }
 
     public var body: some View {
-        // Before the first text is measured, and once per document.
-        let _ = session.show(document, pinsFixed: scrolling == .page)
         Group {
             switch scrolling {
             case .page:
@@ -93,7 +91,16 @@ public struct StylePage: View {
         if !geometry.canBeDrawn {
             let _ = document.logOnce(.noSize, "no width to draw in, or no height a screen can have; nothing is drawn")
             Color.clear.frame(width: 0, height: 0)
-        } else if geometry.pinsFixed {
+        } else {
+            // Before the first text is measured, and once per document.
+            let _ = session.show(document, geometry, prefersDark: used == .dark)
+            shown(geometry)
+        }
+    }
+
+    @ViewBuilder
+    private func shown(_ geometry: StylePageGeometry) -> some View {
+        if geometry.pinsFixed {
             ScrollView(.vertical) { canvas(geometry).environment(\.fixedPictureSpace, StylePageSpace.window) }
                 .coordinateSpace(name: StylePageSpace.window)
                 .overlay(alignment: .topLeading) {
@@ -121,13 +128,14 @@ final class StylePageSession: ObservableObject {
     private var shown: Int?
 
     /// Before the page is drawn: its faces, its files, and what it cannot do.
-    func show(_ document: StylePageDocument, pinsFixed: Bool) {
+    func show(_ document: StylePageDocument, _ geometry: StylePageGeometry, prefersDark: Bool) {
         guard shown != document.serial else { return }
         let before = shown
         shown = document.serial
         BundledInter.register()
         StylePageAssetOwner.install(document, before: before)
-        for (refusal, message) in StylePageRefusal.found(in: document.ir, pinsFixed: pinsFixed) {
+        let surface = MediaQueryEvaluator.Environment(surfaceWidthPx: Double(geometry.width), prefersDark: prefersDark)
+        for (refusal, message) in StylePageRefusal.found(in: document.ir, pinsFixed: geometry.pinsFixed, surface) {
             document.logOnce(refusal, message)
         }
     }

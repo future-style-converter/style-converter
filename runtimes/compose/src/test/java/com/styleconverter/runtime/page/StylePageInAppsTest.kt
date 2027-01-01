@@ -19,7 +19,7 @@ class StylePageInAppsTest {
         val page = StylePageDocument.parse("""{"irVersion":2,"minReaderVersion":2,"components":[]}""")
         assertTrue(page.roots.isEmpty())
         assertEquals(Color.White, page.canvasColor)
-        assertTrue(StylePageRefusal.of(PagePlacement.rewrite(page.roots), true).isEmpty())
+        assertTrue(StylePageRefusal.of(PagePlacement.rewrite(page.roots), true, null).isEmpty())
         val walk = RootWalk.of(page.roots, emptyList(), collapsedRootStackGapsPx(emptyList()))
         assertEquals(listOf(0f), walk.pulls.gapsPx)
         assertEquals(0f, walk.pulls.totalPx, 0f)

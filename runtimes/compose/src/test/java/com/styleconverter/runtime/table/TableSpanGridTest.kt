@@ -132,6 +132,53 @@ class TableSpanGridTest {
         assertEquals(listOf(0.0, 24.0), TableSpanGrid.rowHeights(g, listOf(24.0, 4.0), 0.0))
     }
 
+    /**
+     * CSS 2.1 §17.5.3: a cell over two rows only asks for what their own heights leave open. The first row has no cell that
+     * says its height, so the row says it itself. Twin: testACellOverTwoRowsWithHeights.
+     */
+    @Test
+    fun `a cell over two rows with heights`() {
+        fun row(id: String, height: Int?, vararg cells: String) = """{"id":"$id","name":"$id","properties":[${height?.let { """{"type":"Height","data":{"type":"length","px":$it}}""" } ?: ""}],"slot":{"parent":"t"},"meta":{"sourceTag":"tr"}},""" + cells.joinToString(",")
+        fun cell(id: String, row: String, span: Int = 1) = """{"id":"$id","name":"$id","properties":[],"slot":{"parent":"$row"},"meta":{"sourceTag":"td","attrs":{"rowspan":"$span"}}}"""
+        val table = PageTableSizes.applied(root(listOf("""{"id":"t","name":"t","properties":[{"type":"BorderSpacing","data":{"type":"single","px":0}}],"meta":{"sourceTag":"table"}}""",
+            row("r1", 60, cell("high", "r1", span = 2)), row("r2", 40, cell("c", "r2")), row("r3", null, cell("d", "r3"), cell("e", "r3"))).joinToString(",")))
+        val g = grid(table)
+        assertEquals(listOf(60.0, 40.0, 0.0), TableSpanGrid.floors(g))
+        // Chrome 155 too. The cell of 100 has its room in them.
+        assertEquals(listOf(60.0, 40.0, 20.0), TableSpanGrid.rowHeights(g, listOf(100.0, 40.0, 20.0, 20.0), 0.0))
+        // A row without a cell has a height too, and the table keeps its columns.
+        val empty = PageTableSizes.applied(root(listOf("""{"id":"t","name":"t","properties":[{"type":"BorderSpacing","data":{"type":"single","px":0}}],"meta":{"sourceTag":"table"}}""",
+            row("r1", 60, cell("high", "r1", span = 2), cell("high2", "r1", span = 2)), row("r2", 40).removeSuffix(","), row("r3", null, cell("d", "r3"), cell("e", "r3"))).joinToString(",")))
+        assertEquals(listOf(60.0, 40.0, 0.0), TableSpanGrid.floors(grid(empty)))
+    }
+
+    /** §17.6.2: the room is shared out between the columns, which end in the middle of their lines. Twin: CollapsedLineShare.swift. */
+    @Test
+    fun `the columns of a collapsed table end in the middle of its lines`() {
+        fun side(s: String) = """{"type":"Border${s}Width","data":{"px":2}},{"type":"Border${s}Style","data":"SOLID"}"""
+        fun cell(id: String) = """{"id":"$id","name":"$id","properties":[${listOf("Top", "Right", "Bottom", "Left").joinToString(",", transform = ::side)}],"slot":{"parent":"r"},"text":"x","meta":{"sourceTag":"td"}}"""
+        val g = grid(CollapsedBorderConflict.resolve(root(listOf("""{"id":"t","name":"t","properties":[{"type":"BorderCollapse","data":"COLLAPSE"}],"meta":{"sourceTag":"table"}}""",
+            """{"id":"r","name":"r","properties":[],"slot":{"parent":"t"},"meta":{"sourceTag":"tr"}}""", cell("a"), cell("b")).joinToString(","))))
+        // The first track holds both its lines, the second one its last line only.
+        assertEquals(listOf(2.0, 0.0), CollapsedLineShare.of(g))
+        val lines = CollapsedLineShare.of(g)
+        val wants = TableFittedColumns.columns(g, listOf(14.0, 12.0), listOf(14.0, 12.0), 0.0).mapIndexed { c, w -> CollapsedLineShare.less(w, lines[c]) }
+        // Two equal columns of a table 390 wide: Chrome's line stands at 194.
+        assertEquals(listOf(196.0, 194.0), TableFittedColumns.widths(wants, 388.0, 388.0).mapIndexed { c, w -> w + lines[c] })
+        assertEquals("a table with spaces has no such lines", listOf(0.0, 0.0), CollapsedLineShare.of(g.copy(resolved = false)))
+    }
+
+    /** Wave 63: a sticky box goes as far as its row is high, so its cell must be as high as that. */
+    @Test
+    fun `a table with a sticky box in a cell is placed on tracks`() {
+        fun table(position: String) = root(listOf("""{"id":"t","name":"t","properties":[{"type":"BorderSpacing","data":{"type":"single","px":0}}],"meta":{"sourceTag":"table"}}""",
+            """{"id":"r","name":"r","properties":[],"slot":{"parent":"t"},"meta":{"sourceTag":"tr"}}""",
+            """{"id":"c","name":"c","properties":[{"type":"Width","data":{"type":"length","px":120}}],"slot":{"parent":"r"},"meta":{"sourceTag":"td"}}""",
+            """{"id":"h","name":"h","properties":[{"type":"Position","data":"$position"}],"slot":{"parent":"c"}}""").joinToString(","))
+        assertNull(TableSpanGrid.of(table("RELATIVE")))
+        assertEquals(1, TableSpanGrid.of(table("STICKY"))!!.cells.size)
+    }
+
     @Test
     fun `the order of CSS 2_1 17_6_2_1`() {
         fun e(px: Double, style: String) = Edge(px, style, null)

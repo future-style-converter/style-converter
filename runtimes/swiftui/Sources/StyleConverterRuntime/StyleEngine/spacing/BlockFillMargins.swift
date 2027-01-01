@@ -29,7 +29,7 @@ enum BlockFillMargins {
     }
 
     /// One margin's used value in the auto-width case.
-    private static func usedPx(_ v: LengthValue, containingWidth: CGFloat,
+    static func usedPx(_ v: LengthValue, containingWidth: CGFloat,
                                context: SpacingContext) -> CGFloat {
         // The SAME resolver MarginApplier spends the margin with, so the width
         // and the drawn margin cannot disagree.

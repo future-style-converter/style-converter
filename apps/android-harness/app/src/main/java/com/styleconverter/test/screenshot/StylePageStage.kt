@@ -2,6 +2,7 @@
 
 package com.styleconverter.test.screenshot
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -22,8 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -35,6 +38,7 @@ import com.styleconverter.runtime.page.StylePage
 import com.styleconverter.runtime.page.StylePageCaptureApi
 import com.styleconverter.runtime.page.StylePageDocument
 import com.styleconverter.runtime.page.StylePageScrolling
+import java.io.File
 import kotlinx.coroutines.delay
 
 /**
@@ -48,6 +52,7 @@ import kotlinx.coroutines.delay
  *   --es pageLeaks true        a dark theme round it, right to left, letters twice as big: none of it may show
  *   --es pageStays true        the document stays on the screen after its picture
  *   --es pageChanges document,width,scheme   the page is another one first (StylePageChange)
+ *   --es pageScroll 400|name   page: scrolled by so many css px first; name: as the document's name says (PageScroller)
  */
 data class StylePageStage(
     val scrolls: Boolean,
@@ -57,6 +62,7 @@ data class StylePageStage(
     val leaks: Boolean = false,
     val stays: Boolean = false,
     val changes: StylePageChange? = null,
+    val scroll: String? = null,
 ) {
     companion object {
         /** Null without the option, or with one that is neither `page` nor `host`. */
@@ -67,6 +73,7 @@ data class StylePageStage(
                 scrolls, size("pageWidth", 390), size("pageHeight", 844),
                 when (extra("pageScheme")) { "dark" -> StyleColorScheme.Dark; "light" -> StyleColorScheme.Light; else -> StyleColorScheme.System },
                 leaks = extra("pageLeaks") == "true", stays = extra("pageStays") == "true", changes = StylePageChange.of(extra("pageChanges")),
+                scroll = extra("pageScroll"),
             )
         }
     }
@@ -76,13 +83,22 @@ data class StylePageStage(
 @Composable
 internal fun StylePageStageView(
     document: StylePageDocument, stage: StylePageStage, graphicsLayer: GraphicsLayer,
-    onSize: (IntSize) -> Unit, onRendered: () -> Unit, before: StylePageDocument? = null,
+    onSize: (IntSize) -> Unit, onRendered: () -> Unit, before: StylePageDocument? = null, name: String? = null,
 ) {
     val changes = stage.changes
+    val view = LocalView.current
+    val context = LocalContext.current
+    val density = LocalDensity.current.density
     var changed by remember(document) { mutableStateOf(changes == null) }
     LaunchedEffect(document) {
         if (changes != null) { delay(400); changed = true }
         delay(250)
+        // After the layout: only then the page knows how far it can go.
+        PageScroller.wanted(stage.scroll, name)?.let { asked ->
+            val place = if (stage.scrolls) PageScroller.scrollTo(view, asked * density) else null
+            Log.i("StylePageStage", "pageScroll $name: asked $asked css px, reached $place")
+            PageScroller.note(File(context.getExternalFilesDir(null), "scrolled/$name.json"), asked, place, density)
+        }
         onRendered()
     }
     val shown = if (changed || before == null) document else before

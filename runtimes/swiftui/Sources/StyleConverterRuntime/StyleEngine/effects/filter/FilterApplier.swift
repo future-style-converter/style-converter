@@ -266,7 +266,9 @@ struct FilterApplier: ViewModifier {
         case .saturate(let pct):
             v.saturation(pct / 100)
         case .opacity(let pct):
-            v.opacity(pct / 100)
+            // Wave 63: beside a drop-shadow() the box fades as one picture, or its
+            // shadow is seen through it and its text through its shadow.
+            if config?.castsShadow == true { v.compositingGroup().opacity(pct / 100) } else { v.opacity(pct / 100) }
         case .hueRotate(let deg):
             v.hueRotation(.degrees(deg))
         case .dropShadow(let x, let y, let blur, let color):
@@ -281,7 +283,10 @@ struct FilterApplier: ViewModifier {
             // "different to box-shadow's blur radius"), so σ is the length
             // itself, which is what `.shadow(radius:)` takes too (same
             // estimator as the blur() note above). Halved until wave 59.
-            v.shadow(color: FilterApplier.dropShadowColor(declared: color,
+            // Wave 63: of the whole box. Without a group every view in it casts a
+            // shadow of its own, over the views below that one: an outline or a
+            // text over the background of the same box.
+            v.compositingGroup().shadow(color: FilterApplier.dropShadowColor(declared: color,
                                                           currentColor: currentColor,
                                                           wptCaptureMode: wptCaptureMode),
                      radius: blur, x: x, y: y)
@@ -291,24 +296,5 @@ struct FilterApplier: ViewModifier {
             let _ = id
             v
         }
-    }
-}
-
-extension View {
-    // Chain helper; identity on nil. `radius` is the element's border
-    // radius — used ONLY to clip the lane BF-I backdrop backplate to the
-    // rounded border box; it does not affect the foreground filter chain,
-    // and defaults to nil (square) for callers that have no radius in hand.
-    // `currentColor` is the element's resolved `color` for the
-    // drop-shadow() colour default (filter-effects-1 §6.1) — StyleBuilder
-    // threads `style.text.color` like it does for border sides (retro
-    // A7#1); nil bottoms out on the shared capture-mode ink chain.
-    func engineFilter(_ config: FilterConfig?,
-                      radius: BorderRadiusConfig? = nil,
-                      elementOpacity: Double = 1,
-                      currentColor: Color? = nil) -> some View {
-        modifier(FilterApplier(config: config, radius: radius,
-                               elementOpacity: elementOpacity,
-                               currentColor: currentColor))
     }
 }

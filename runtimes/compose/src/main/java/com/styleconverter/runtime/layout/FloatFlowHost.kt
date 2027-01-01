@@ -142,7 +142,7 @@ internal object FloatFlowHost {
         val flow = claim(box.copy(children = box.children.orEmpty() - placed.toSet(),
             runs = box.runs?.filter { it.child == null || it.child !in names }), merged)
         if (flow !is Answer.Claimed) return flow
-        val inner = IRComponent(id = box.id + FLOW, name = box.name + FLOW, children = flow.host.children, lang = box.lang, flowsAroundFloats = true, holdsFloats = flow.host.holdsFloats)
+        val inner = IRComponent(id = box.id + FLOW, name = box.name + FLOW, children = flow.host.children, lang = box.lang, flowsAroundFloats = true, holdsFloats = flow.host.holdsFloats, isMade = true)
         return Answer.Claimed(box.copy(children = listOf(inner) + placed, _text = null, runs = null, textStyles = null,
             pseudos = FloatClearfix.dropped(box.pseudos), holdsFloats = flow.host.holdsFloats))
     }

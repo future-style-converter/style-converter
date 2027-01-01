@@ -4764,11 +4764,12 @@ test('wave35 FX: the `/` delimiter binds through any whitespace (syntax-3 §5)',
 });
 
 test('wave35 FX: the REFUSALS are honest — no half-derived font', () => {
-  // <system-family-name> (css-fonts-4 §2.7): resolved from the PLATFORM font
-  // database, so there is no size and no family in the document to derive.
+  // <system-family-name> (css-fonts-4 §2.7) is no refusal since wave 63: it is what
+  // Chrome answers and FontExpander.kt writes for the body itself.
   for (const kw of ['caption', 'icon', 'menu', 'message-box', 'small-caption',
     'status-bar', 'MENU']) {
-    assert.equal(parseFontShorthand(kw), null, kw);
+    assert.deepEqual(parseFontShorthand(kw), { 'font-style': 'normal', 'font-weight': 'normal',
+      'font-size': '16px', 'line-height': 'normal', 'font-family': 'Arial' }, kw);
   }
   // The CSS-wide keywords set every longhand to "ask the cascade again", and
   // the fixture wire has no cascade to ask.
@@ -4800,14 +4801,13 @@ test('wave35 FX: derived longhands agree with the converter\'s FontExpander', ()
   assert.equal(parseFontShorthand('36px test')['line-height'], 'normal');
   //   2. an explicit `/<line-height>` wins over that reset.
   assert.equal(parseFontShorthand('36px/2 test')['line-height'], '2');
-  //   3. the system-font path emits NO size and NO line-height on either side.
-  assert.equal(parseFontShorthand('menu'), null);
+  //   3. a system font name is 16px Arial on either side (wave 63; the expander wrote it since wave 60).
+  assert.equal(parseFontShorthand('menu')['font-size'], '16px');
 });
 
 test('wave35 FX: a root `font` shorthand fires the trigger and BAKES', () => {
   assert.equal(bodyDeclaresInheritedProperty({ font: '36px test' }), true);
   // …but a refused form does not — the bake stays exactly as it was.
-  assert.equal(bodyDeclaresInheritedProperty({ font: 'menu' }), false);
   assert.equal(bodyDeclaresInheritedProperty({ font: 'inherit' }), false);
   assert.deepEqual(rootInheritedBakeProps({ font: '36px test' }, {}),
     { 'font-size': '36px', 'font-family': 'test', 'line-height': 'normal' });
@@ -4828,21 +4828,21 @@ test('wave35 FX: every existing guard still beats a DERIVED longhand', () => {
     rootInheritedBakeProps({ font: '36px test' }, { all: 'unset' }), null);
 });
 
-test('wave35 FX: the author\'s explicit longhand beats the derived one', () => {
-  // Declaration order is not recoverable from the flattened root bag, so the
-  // explicit longhand wins — the only merge order that cannot change a byte
-  // any pre-FX fixture already baked.
+test('wave35 FX: the author\'s explicit longhand behind `font` beats the derived one', () => {
   const merged = rootPropsWithFontShorthand(
     { font: '36px test', 'font-family': 'sans-serif' });
   assert.equal(merged['font-family'], 'sans-serif');
   assert.equal(merged['font-size'], '36px');       // still filled from the shorthand
   assert.equal(merged.font, '36px test');          // the shorthand itself is kept
+  // wave 63: in front of the shorthand it was reset by it (css-fonts-4 §2.7).
+  assert.deepEqual(rootPropsWithFontShorthand({ 'font-size': '16px', 'font-weight': 'bold', color: 'red', font: '14px Arial' }),
+    { 'font-size': '14px', 'line-height': 'normal', 'font-family': 'Arial', color: 'red', font: '14px Arial' });
   // No `font` key, or a refused one → the SAME OBJECT back, no allocation and
   // provably no behaviour change.
   const plain = { color: 'red' };
   assert.equal(rootPropsWithFontShorthand(plain), plain);
-  const sys = { font: 'menu' };
-  assert.equal(rootPropsWithFontShorthand(sys), sys);
+  const refused = { font: 'inherit' };
+  assert.equal(rootPropsWithFontShorthand(refused), refused);
 });
 
 test('wave35 FX: end-to-end — boundary-shaping\'s text gets the @font-face family', () => {

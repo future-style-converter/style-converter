@@ -234,6 +234,13 @@ enum ListMarkerRow {
         position == .outside
     }
 
+    /// Wave 63: the first line that InsideMarkerFirstLine cut out, in a list whose lines do not start at the start: the row
+    /// would leave marker and words there, as one text they go where `text-align` says.
+    static func isAlignedLine(_ item: IRComponent, _ listProperties: [IRProperty]) -> Bool {
+        guard item.isMade, let align = listProperties.last(where: { $0.type == "TextAlign" }) else { return false }
+        return !["", "START", "LEFT", "JUSTIFY"].contains(ValueExtractors.normalize(ValueExtractors.extractKeyword(align.data)))
+    }
+
     /// Wave 59 — does the marker stand BESIDE the item in the row and take width
     /// from it? Then the item cannot be filled to the list's content width. In every
     /// other placement (hanging in the margin, painted over the item, on a line of
@@ -242,15 +249,19 @@ enum ListMarkerRow {
     /// (CSS 2.1 §10.3.3): css-cascade/scope-pseudo-element's third item, whose
     /// background was as narrow as its text.
     static func takesWidth(position: ListMarkerPosition?, type: ListMarkerType, marker: String,
-                           item: IRComponent, listProperties: [IRProperty]) -> Bool {
+                           item: IRComponent, listProperties: [IRProperty], mayStick: Bool = false) -> Bool {
         guard position == .inside else { return !hangsOutside(position: position) }
         if ListMarkerLinePlacement.ownsFirstLine(position: position, item: item)
+            || mayStick && ListMarkerLinePlacement.startsWithBlock(position: position, item: item)
             || ListMarkerEmptyItem.rendersInsideOverlay(position: position, item: item) { return false }
         return InsideMarkerFirstLine.split(
             position: position, item: item, marker: marker, listProperties: listProperties) == nil
             && InsideMarkerText.join(
-                position: position, type: type, item: item, listProperties: listProperties) == nil
+                position: position, type: type, item: item, listProperties: listProperties,
+                sticks: mayStick || isAlignedLine(item, listProperties)) == nil
             && InsideSymbolMarker.plan(position: position, type: type, marker: marker, item: item,
-                                       listProperties: listProperties, fontSize: 16) == nil
+                                       listProperties: listProperties, fontSize: 16, sticks: mayStick) == nil
+            && !(mayStick && InsideMarkerFirstLine.within(
+                position: position, item: item, marker: marker, listProperties: listProperties) != nil)
     }
 }

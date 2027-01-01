@@ -76,7 +76,8 @@ class PreBreakPipelineClampHyphenTest {
     @Test fun `a broken run fills its box only when it is aligned away from the left`() {
         // The second box of block-ellipsis-032 is `text-align: right`.
         val align = androidx.compose.ui.text.style.TextAlign.Companion
-        assertEquals(listOf(true, true, true), listOf(align.Right, align.End, align.Center).map(PreBreakPipeline::alignsAwayFromStart))
-        assertEquals(listOf(false, false, false), listOf(align.Left, align.Start, align.Justify).map(PreBreakPipeline::alignsAwayFromStart))
+        assertEquals(listOf(true, true, true), listOf(align.Right, align.End, align.Center).map { PreBreakPipeline.alignsAwayFromStart(it) })
+        assertEquals(listOf(false, false, false), listOf(align.Left, align.Start, align.Justify).map { PreBreakPipeline.alignsAwayFromStart(it) })
+        assertEquals("right to left, the left side is the far one", listOf(true, false), listOf(align.Left, align.Start).map { PreBreakPipeline.alignsAwayFromStart(it, rtl = true) })
     }
 }

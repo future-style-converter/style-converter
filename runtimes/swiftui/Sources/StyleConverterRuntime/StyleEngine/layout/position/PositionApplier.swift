@@ -19,7 +19,7 @@
 //                                 viewport containing block,
 //                                 css-position-3 §3.1). Un-hoisted hosts
 //                                 keep the legacy parent anchor verbatim.
-//    • .sticky                 → identity + TODO (no SwiftUI equivalent).
+//    • .sticky                 → identity: StickyShiftModifier moves it.
 //    • zIndex                  → .zIndex(Double(value)).
 //
 //  Caveats: SwiftUI's .position(x:y:) is coordinate-absolute (centre of
@@ -151,10 +151,7 @@ enum PositionApplier {
             out = anchoredInsetOffset(out, rect: rect, rtlOrigin: rtlOrigin)
 
         case .sticky:
-            // SwiftUI has no sticky modifier; the closest thing is a
-            // ScrollView with a pinned header. Log a TODO and render
-            // identity so the rest of the test suite still passes.
-            // TODO: integrate with the sticky-header TOC PR once it lands.
+            // Moved inside its margin, on a page only (StickyShiftModifier); its slot is an in-flow box's.
             break
         }
 

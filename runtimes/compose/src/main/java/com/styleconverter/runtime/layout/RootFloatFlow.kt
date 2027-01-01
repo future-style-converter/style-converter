@@ -44,7 +44,7 @@ object RootFloatFlow {
         }
         // Words of the body between its blocks belong to a line that is not on the wire.
         if (blocks.any(LinePieces::isInline)) return refused("inline-root")
-        val block = IRComponent(id = blocks[0].id + SUFFIX, name = blocks[0].name + SUFFIX, children = blocks)
+        val block = IRComponent(id = blocks[0].id + SUFFIX, name = blocks[0].name + SUFFIX, children = blocks, isMade = true)
         val modes = body?.properties.orEmpty().filter { it.type == "WritingMode" || it.type == "Direction" }
         return when (val answer = FloatFlowHost.claim(block, modes)) {
             is FloatFlowHost.Answer.Refused -> refused(answer.reason)

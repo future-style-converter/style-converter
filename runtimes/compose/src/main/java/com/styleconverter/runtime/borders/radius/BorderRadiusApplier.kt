@@ -133,14 +133,7 @@ object BorderRadiusApplier {
      *    [applySelfPaint] can draw exactly (behindContentBorder follows
      *    the Shape). Mixed per-side widths/styles keep the legacy clip whose
      *    straight strokes + corner cut are today's committed rendering;
-     *  - the element carries NO partial opacity — ColorApplier applies
-     *    `opacity` as its OUTERMOST link (`Modifier.alpha`, its step 1),
-     *    so the legacy chain attenuates the background it paints at its
-     *    step 2, INSIDE the alpha layer. Self-paint moves the fill into
-     *    THIS applier, chained OUTER of ColorApplier — under opacity < 1
-     *    the rounded fill would escape the alpha layer and paint at full
-     *    strength (css-color-4 §3.3 groups the element's whole paint).
-     *    Kept legacy: the child cut is the smaller committed error there.
+     *  (`opacity` is no reason any more: StyleApplier fades the box around both modes, wave 63.)
      */
     fun selfPaintsWithoutClip(
         radius: BorderRadiusConfig,
@@ -148,7 +141,6 @@ object BorderRadiusApplier {
         overflowClips: Boolean,
         hasBackgroundLayers: Boolean,
         hasClipInsets: Boolean,
-        hasPartialOpacity: Boolean,
     ): Boolean {
         // No radius → nothing for either mode to do.
         if (!radius.hasRadius) return false
@@ -156,9 +148,6 @@ object BorderRadiusApplier {
         if (overflowClips) return false
         // Rectangular background layers would lose their rounding.
         if (hasBackgroundLayers || hasClipInsets) return false
-        // Partial opacity → the fill must stay INSIDE ColorApplier's alpha
-        // layer (see the truth-table bullet above); legacy owns that order.
-        if (hasPartialOpacity) return false
         // Border must be self-paintable: none, or the uniform-solid band.
         // Any border the ring painter draws follows the radii too (wave 58, L28).
         return !sides.hasBorders || isUniformSolid(sides) || BorderRingPlan.handles(sides, rounded = true)

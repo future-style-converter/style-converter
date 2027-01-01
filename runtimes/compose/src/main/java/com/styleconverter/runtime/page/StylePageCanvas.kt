@@ -68,6 +68,11 @@ import com.styleconverter.runtime.layout.position.PagePlacement
  * per-component canvas's standalone out-of-flow trick (wave 1) is unrelated
  * and untouched.
  *
+ * Sticky boxes (wave 63) stick only in an app's page that scrolls itself
+ * (`pinsFixed`, StickyPage). In a test picture they stand at their normal place
+ * with a shift of 0: right for `top`, as nothing is scrolled there; a future
+ * test picture with `bottom: 0` would not be lifted into view.
+ *
  * @param document the page.
  * @param geometry the sheet's numbers: a test picture's or an app's.
  * @param recording the test app's drawing recorder, see its place in the chain.
@@ -94,13 +99,15 @@ fun StylePageCanvas(
         LocalWptComposedMode provides true,
         LocalStylePageMetrics provides geometry.metrics,
     ) {
+        // wave-58 L1: what only the tree can say about a lifted box (PagePlacement).
+        // Wave 61: the units of its font files, which are registered by now (LateLengths).
+        // Wave 62: and where the media blocks of this screen put its boxes, before anybody asks which ones are lifted.
+        val roots = remember(document, surface, dark) {
+            PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(
+                com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots), surface, dark), document.mayStick) }
         StylePageSheet(
-            // wave-58 L1: what only the tree can say about a lifted box (PagePlacement).
-            // Wave 61: the units of its font files, which are registered by now (LateLengths).
-            // Wave 62: and where the media blocks of this screen put its boxes, before anybody asks which ones are lifted.
-            roots = remember(document, surface, dark) {
-                PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(
-                    com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots), surface, dark)) },
+            roots = roots,
+            sticky = rememberStickyPage(document, roots, geometry, dark),
             geometry = geometry,
             keyframes = document.keyframes,
             recording = recording,
@@ -114,6 +121,7 @@ fun StylePageCanvas(
 @Composable
 private fun StylePageSheet(
     roots: List<IRComponent>,
+    sticky: com.styleconverter.runtime.layout.position.StickyPage?,
     geometry: StylePageGeometry,
     keyframes: Map<String, List<IRKeyframeStop>>,
     recording: Modifier,
@@ -220,6 +228,8 @@ private fun StylePageSheet(
         composedCanvasRoots(
             withCanvasOwnedBodyMargin(roots, canvasMargin).map(::withUaBlockMarginOnHoistedRoot), rootImagePlan)
             .let(layout.page::withCanvasOwnedBodyBox)
+            // Wave 63: what a margin in per cent inside of them comes to (identity without one).
+            .let { MarginShares.resolved(it, layout.flowWidth.value) }
     }
 
     // Wave 60: in an app's page the `fixed` boxes stay on screen, see below.
@@ -230,6 +240,7 @@ private fun StylePageSheet(
     // ref's outer canvas — same ordering rationale as CaptureCanvas.
     Box(
         modifier = scroller
+            .then(sticky?.onSheet ?: Modifier)
             .width(geometry.width)
             .heightIn(min = geometry.minHeight)
             // What the test app records the picture with. Its place matters: it
@@ -354,7 +365,7 @@ private fun StylePageSheet(
             // CAL-RC1 moved the ref's frame into image space, so it is now
             // the frame itself — see CanvasRootHoist.Host's canvasFrame doc.)
     ) {
-        StylePageValues(layout, roots, keyframes, composedIcbHeight) {
+        StylePageValues(layout, roots, keyframes, composedIcbHeight, sticky) {
             // Wave-17 canvas-root host: collects every out-of-flow
             // descendant (fixed anywhere; absolute with no positioned
             // ancestor) and renders it in an overlay anchored HERE — the
@@ -404,15 +415,15 @@ private fun StylePageSheet(
                 canvasFrame = geometry.frame,
                 shows = if (pins) { box -> !StylePagePins.isPinned(box) } else null,
             ) {
-                StylePageFlow(roots, canvasPadding, canvasMargin, canvasBodyWidthPx, layout.flowMinHeight)
+                StylePageFlow(roots, canvasPadding, canvasMargin, canvasBodyWidthPx, layout.flowMinHeight, layout.flowWidth)
             }
         }
     }
     // The pinned boxes, over the sheet and outside its scroller: the visible
     // area is their containing block (css-position-3 §2.1). No pointer input
     // here, so a finger that meets nothing in the layer reaches the page.
-    if (pins) Box(Modifier.fillMaxSize()) {
-        StylePageValues(layout, roots, keyframes, composedIcbHeight) {
+    if (pins) Box(Modifier.fillMaxSize().then(sticky?.onLayer ?: Modifier)) {
+        StylePageValues(layout, roots, keyframes, composedIcbHeight, sticky) {
             com.styleconverter.runtime.layout.position.CanvasRootHoist.Layer(
                 roots, composedIcbWidth, composedIcbHeight, geometry.frame, StylePagePins::isPinned)
         }

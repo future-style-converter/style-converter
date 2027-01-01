@@ -1,10 +1,16 @@
 package com.styleconverter.runtime.layout.position
 
+import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRMedia
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.SlotComposer
+import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.core.variables.DynamicValueResolver
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -29,9 +35,45 @@ class HoistedInheritanceTest {
     @Test
     fun `direction stays behind and an own declaration wins`() {
         val box = roots.single().children!!.single().children!!.last()
-        assertSame(box, HoistedInheritance.carrying(box, listOf(IRProperty("Direction", JsonPrimitive("RTL")))))
+        assertSame(box, HoistedInheritance(listOf(IRProperty("Direction", JsonPrimitive("RTL")))).carrying(box))
         val own = box.copy(properties = box.properties + IRProperty("WritingMode", JsonPrimitive("HORIZONTAL_TB")))
-        assertEquals(own.properties, HoistedInheritance.carrying(own, listOf(writingMode)).properties)
+        assertEquals(own.properties, HoistedInheritance(listOf(writingMode)).carrying(own).properties)
+    }
+
+    /** Wave 63: a size in `em` counts from the size around it (css-fonts-4 §2.5), which the page does not know; the bold and
+     *  the slant of a tag inherit like a declared one. Same numbers as AbsposPageHoistTests.swift. */
+    @Test
+    fun `the lifted box keeps sizes in em and the style of tags`() {
+        fun p(type: String, json: String) = IRProperty(type, Json.parseToJsonElement(json))
+        fun em(v: Double) = p("FontSize", """{"original":{"type":"length","original":{"v":$v,"u":"EM"}}}""")
+        val twenty = p("FontSize", """{"px":20}""")
+        fun box(id: String, tag: String, own: List<IRProperty>, inside: IRComponent? = null) =
+            IRComponent(id = id, name = id, properties = own, children = listOfNotNull(inside), _tag = tag)
+        fun lifted(root: IRProperty?, wrapper: IRProperty?, own: IRProperty? = null, tags: List<String> = listOf("div", "div", "div")) =
+            CanvasRootHoist.collectCanvasHoisted(listOf(box("r", tags[0], listOfNotNull(root), box("w", tags[1], listOfNotNull(wrapper),
+                box("f", tags[2], listOfNotNull(p("Position", "\"FIXED\""), p("Top", """{"px":1}"""), own)))))).single().properties
+        fun size(all: List<IRProperty>) = DynamicValueResolver.fontSizePxOf(all)
+        assertEquals(16f, size(lifted(twenty, em(0.8))))
+        assertEquals(10f, size(lifted(twenty, null, em(0.5))))
+        assertEquals(5f, size(lifted(twenty, em(0.5), em(0.5))))
+        assertEquals(30f, size(lifted(twenty, null, tags = listOf("div", "h2", "span"))))
+        assertEquals(30f, size(lifted(twenty, null, tags = listOf("div", "div", "h2"))))
+        assertNull("nothing above says a size: the renderer knows the tag of the box", size(lifted(null, null, tags = listOf("div", "div", "h2"))))
+        val bold = lifted(null, null, tags = listOf("b", "i", "span"))
+        fun weight(all: List<IRProperty>) = ValueExtractors.extractFontWeight(all.last { it.type == "FontWeight" }.data)
+        assertEquals(700, weight(bold))
+        assertEquals("italic", ValueExtractors.extractKeyword(bold.last { it.type == "FontStyle" }.data)?.lowercase())
+        assertEquals(400, weight(lifted(null, null, p("FontWeight", """{"weight":400}"""), listOf("h1", "div", "span"))))
+    }
+
+    @Test
+    fun `nothing is lifted out of a box that is not there`() {
+        fun p(type: String, word: String) = IRProperty(type, JsonPrimitive(word))
+        val fixed = IRComponent(id = "f", name = "f", properties = listOf(p("Position", "FIXED"), IRProperty("Top", JsonPrimitive(0))))
+        val none = IRComponent(id = "r", name = "r", properties = listOf(p("Display", "NONE")), children = listOf(fixed))
+        assertEquals(emptyList<String>(), CanvasRootHoist.collectCanvasHoisted(listOf(none)).map { it.id })
+        val shown = none.copy(media = listOf(IRMedia(query = "(min-width: 1px)", properties = listOf(p("Display", "BLOCK")))))
+        assertEquals(listOf("f"), CanvasRootHoist.collectCanvasHoisted(listOf(shown)).map { it.id })
     }
 
     private companion object {

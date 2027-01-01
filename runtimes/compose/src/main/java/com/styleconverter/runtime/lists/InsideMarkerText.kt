@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.layout.Layout
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.ir.IRRun
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.spacing.InlineLevel
 import com.styleconverter.runtime.typography.inline.LineStrut
 import com.styleconverter.runtime.typography.inline.TextRanges
 import kotlin.math.abs
@@ -30,12 +32,15 @@ object InsideMarkerText {
      *
      * @param config the item's resolved marker state, as the row would draw it.
      * @param listProperties the list's merged properties, for the inherited `list-style-type`.
+     * @param sticks the item sticks (wave 63): also `1.`, in the digits of the text, and also in front of phrases, boxes on the line and `<br>`. The row
+     *   draws the number beside the item's ground, and the numbers it passes over would be seen there.
      */
     fun join(
-        config: ListStyleConfig?, item: IRComponent, listProperties: List<Pair<String, JsonElement?>>,
+        config: ListStyleConfig?, item: IRComponent, listProperties: List<Pair<String, JsonElement?>>, sticks: Boolean = false,
     ): IRComponent? {
         val marker = item.markerText?.takeIf { it.isNotBlank() } ?: return null
-        val text = item._text?.takeIf { it.isNotBlank() } ?: return null
+        val phrases = sticks && !item.runs.isNullOrEmpty() && item.children.orEmpty().let { it.isNotEmpty() && it.all(InlineLevel::holds) }
+        val text = item._text?.takeIf { it.isNotBlank() } ?: if (phrases) item._text.orEmpty() else return null
         if (config?.listStylePosition != ListStylePosition.INSIDE) return null
         // The row paints a disc, circle or square as a shape in a box of its own width;
         // InsideMarkerFirstLine hands its bullet on as a baked marker.
@@ -44,7 +49,7 @@ object InsideMarkerText {
         if (config.listStyleType == ListStyleType.CUSTOM) return null
         // Wave 59: empty boxes that only make the line taller stay behind the text.
         val struts = LineStrut.followsOneText(item)
-        if (!struts && (!item.children.isNullOrEmpty() || !item.runs.isNullOrEmpty()) ||
+        if (!struts && !phrases && (!item.children.isNullOrEmpty() || !item.runs.isNullOrEmpty()) ||
             !item.pseudos.isNullOrEmpty() || !item.decorations.isNullOrEmpty()) return null
         // The marker is a box that isolates its direction (css-lists-3 §3.1.1); one string
         // cannot, and `١. ١` would change places.
@@ -52,13 +57,14 @@ object InsideMarkerText {
         // `::marker` digits have equal width (§2.2, ListMarkerTextStyle); text digits do not.
         val type = item.properties.lastOrNull { it.type == TYPE }?.data
             ?: listProperties.lastOrNull { it.first == TYPE }?.second
-        if (marker.any { it in '0'..'9' } &&
+        if (!sticks && marker.any { it in '0'..'9' } &&
             type?.let { ValueExtractors.extractKeyword(it) }?.lowercase()?.replace('_', '-') in DECIMAL) return null
         val prefix = marker + separatorAfter(marker)
         // The bold and slanted words stand behind the marker now.
         return TextRanges.moved(item, prefix.length).copy(
             _text = prefix + text, _tag = null, markerText = null,
-            runs = if (struts) item.runs.orEmpty().mapIndexed { i, run ->
+            runs = if (phrases && item.runs!!.first().child != null) listOf(IRRun(text = prefix)) + item.runs
+            else if (struts || phrases) item.runs.orEmpty().mapIndexed { i, run ->
                 if (i == 0) run.copy(text = prefix + run.text.orEmpty()) else run
             } else item.runs,
             // The marker is spent: `display: list-item` may not make another.

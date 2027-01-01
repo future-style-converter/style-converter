@@ -311,4 +311,18 @@ class StaticEmMarginsTest {
             assertEquals(narrow, StaticEmMargin.verticalEdges(p))
         }
     }
+
+    /** CSS 2.1 §8.3.1: a margin in per cent meets the one above like any other: 5% of 360 is 18, and the larger one stays. */
+    @Test
+    fun aShareCountsFromTheWidthOfTheBody() {
+        val share = listOf(prop("MarginTop", "5"), prop("MarginBottom", "-10"))
+        assertEquals(18f to -36f, StaticEmMargin.verticalEdges(share, width = 360f))
+        assertNull("nobody knows the width", StaticEmMargin.verticalEdges(share))
+        fun root(id: String, vararg p: IRProperty) =
+            com.styleconverter.runtime.core.ir.IRComponent(id = id, name = id, properties = listOf(prop("Height", """{"px":40}""")) + p)
+        fun gaps(vararg roots: com.styleconverter.runtime.core.ir.IRComponent) =
+            collapsedRootStackGapsPx(roots.map { composedRootStackPlan(it, hostActive = false, width = 360f) })
+        assertEquals(listOf(0f, 18f, 0f), gaps(root("h", prop("MarginBottom", """{"px":6}""")), root("b", prop("MarginTop", "5"))).toList())
+        assertEquals(listOf(0f, 20f, 0f), gaps(root("h", prop("MarginBottom", """{"px":20}""")), root("b", prop("MarginTop", "5"))).toList())
+    }
 }

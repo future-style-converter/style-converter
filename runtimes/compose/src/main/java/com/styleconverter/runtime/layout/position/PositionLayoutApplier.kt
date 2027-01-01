@@ -29,9 +29,8 @@ object PositionLayoutApplier {
      *   2. offset/absoluteOffset — physical displacement from the
      *      parent's position.
      *
-     * Sticky is intentionally a no-op: Compose has stickyHeader only for
-     * LazyColumn, and cross-cutting sticky requires a custom Layout that's
-     * out of scope here.
+     * Sticky is a no-op here: the page that scrolls moves such a box
+     * ([StickyPage], wave 63), its insets are no offsets.
      */
     fun childModifier(config: LayoutConfig): Modifier {
         var m: Modifier = Modifier
@@ -83,9 +82,7 @@ object PositionLayoutApplier {
                 // Tracked in absolute-positioned-children fixture.
             }
             PositionKind.Sticky -> {
-                // TODO(phase7b): Compose has no cross-container sticky.
-                // stickyHeader only exists inside LazyColumn. Leaving as
-                // no-op + legacy fall-through for now.
+                // StickyPage moves it.
             }
         }
 

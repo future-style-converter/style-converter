@@ -69,7 +69,7 @@ public enum RootControlLine {
     private static func block(_ kids: [IRComponent]) -> IRComponent {
         IRComponent(id: kids[0].id + "#line", name: kids[0].name + "#line", properties: [],
                     selectors: nil, media: nil, children: kids, slot: nil,
-                    text: nil, pseudos: nil, meta: nil)
+                    text: nil, pseudos: nil, meta: nil).made
     }
 
     /// SHOUTY keyword of the LAST `type` wire (the cascade's winner), nil when absent.

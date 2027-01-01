@@ -61,6 +61,8 @@ tasks.withType<Test>().configureEach {
     inputs.dir(projectDir.resolve("../../fixtures").normalize())
     // The page examples shared with the SwiftUI tests (page/StylePageExample).
     inputs.dir(projectDir.resolve("../../tools/titan/fixtures/page-view").normalize())
+    // The rows of the sticky arithmetic, shared the same way (layout/position/StickyShiftTest).
+    inputs.dir(projectDir.resolve("../../tools/titan/fixtures/sticky-shift").normalize())
     // The corpus tests read the gate run this pointer names (CorpusRun.kt).
     // Without it a moved pointer left the suite up to date, so the census
     // kept reporting the old run's green. runs/ itself stays undeclared

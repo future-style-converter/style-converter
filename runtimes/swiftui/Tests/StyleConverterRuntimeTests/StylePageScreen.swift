@@ -42,6 +42,15 @@ final class StylePageScreen {
         settle()
     }
 
+    /// Scrolls and draws once: what a wrong or a late place needs a second frame for is seen here.
+    func scrollInOneFrame(to y: CGFloat) {
+        scroller?.contentOffset.y = y
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        time += 0.1
+        view._renderForTest(interval: time)
+    }
+
     private func settle() {
         for _ in 0..<4 {
             view.setNeedsLayout()

@@ -6,6 +6,7 @@ package com.styleconverter.runtime.page
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.layout.flexbox.FlexFlowContainer
 import com.styleconverter.runtime.layout.flexbox.FlexFlowItem
+import com.styleconverter.runtime.table.TableCellContent
 import com.styleconverter.runtime.table.TableSpanGrid
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -33,14 +34,30 @@ class PageRowsAndColumnsTest {
     /** The table whose lines run down has no such rows, so the height stays with the content of its cells. */
     @Test fun theContentOfATurnedCellKeepsItsHeight() {
         val cell = tagged(CheckerRows.rowHeights, "td").first()
-        assertEquals(30.0, PageExcerpts.px(TableSpanGrid.contentLayer(cell, tracksKnowHeights = false), "Height")!!, 0.0)
-        assertNull(PageExcerpts.px(TableSpanGrid.contentLayer(cell), "Height"))
+        assertEquals(30.0, PageExcerpts.px(TableCellContent.contentLayer(cell, tracksKnowHeights = false), "Height")!!, 0.0)
+        assertNull(PageExcerpts.px(TableCellContent.contentLayer(cell), "Height"))
     }
 
     /** CSS 2.1 §17.5.2.2: `<col>` gives its cells their width. */
     @Test fun colWidthsReachTheCells() {
         val first = tagged(CheckerRows.colWidths, "tr").first().children!!
         assertTrue(first.any { PageExcerpts.px(it, "Width") != null })
+    }
+
+    /** The width of a column is an outer one, so the cell becomes a border box, and its height has to grow by its edges. */
+    @Test fun aFixedWidthLeavesTheHeightOfTheCell() {
+        fun px(type: String, n: Int) = """{"type":"$type","data":{"px":$n}}"""
+        fun solid(side: String) = """{"type":"Border${side}Style","data":"SOLID"},${px("Border${side}Width", 6)}"""
+        fun box(id: String, tag: String, up: String?, p: String) = """{"id":"$id","name":"$id","meta":{"sourceTag":"$tag"},"properties":[$p]${up?.let { ",\"slot\":{\"parent\":\"$it\"}" }.orEmpty()}}"""
+        val cell = "${px("Height", 30)},${px("PaddingTop", 2)},${solid("Top")},${solid("Bottom")}"
+        fun heights(model: String): List<Double?> {
+            val doc = """{"irVersion":2,"minReaderVersion":2,"components":[""" + listOf(
+                box("t", "table", null, """{"type":"TableLayout","data":"FIXED"},{"type":"BorderCollapse","data":"$model"},${px("Width", 240)}"""),
+                box("r", "tr", "t", ""), box("a", "td", "r", cell), box("s", "tr", "t", ""), box("b", "td", "s", cell)).joinToString() + "]}"
+            return tagged(doc, "td").map { PageExcerpts.px(it, "Height") }
+        }
+        assertEquals(listOf(44.0, 44.0), heights("SEPARATE"))
+        assertEquals("the line between two rows is the upper one's", listOf(44.0, 38.0), heights("COLLAPSE"))
     }
 
     /** css-flexbox-1 §9.7: `flex: 1` in a column takes the rest of a height in px. */

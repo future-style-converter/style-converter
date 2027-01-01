@@ -174,6 +174,20 @@ object ContentsUnboxing {
     }
 
     /**
+     * Wave 63: the [roots] of a page with the boxes inside a plain `display: contents` in its place, for a page with a sticky
+     * box: that box and what stands beside the wrapper are ordered with each other (StickyPaint), and Compose orders the
+     * children of one parent only. With one wrapper round them the next block covered a header that had left the wrapper.
+     * One that holds words or phrases keeps its box: they stand on lines together.
+     */
+    internal fun unboxRoots(roots: List<IRComponent>): List<IRComponent> = if (roots.none(::holdsBlocksOnly)) roots else
+        // They are roots now, and no part of another box.
+        roots.flatMap { if (holdsBlocksOnly(it)) unboxRoots(splice(it).map { block -> block.copy(slot = null) }) else listOf(it) }
+
+    private fun holdsBlocksOnly(c: IRComponent): Boolean = isUnboxable(c) && c.role == null && c._text.isNullOrBlank() &&
+        c.runs.orEmpty().all { it.text.isNullOrBlank() } && !c.children.isNullOrEmpty() &&
+        c.children.all { if (isDisplayContents(it.properties)) holdsBlocksOnly(it) else !com.styleconverter.runtime.spacing.InlineLevel.holds(it) }
+
+    /**
      * The renderer entry (pin C4): resolve a component about to render.
      *  - An unboxable component ITSELF (a document ROOT — the parent-side
      *    splice never sees roots) strips to its inheritable declarations +

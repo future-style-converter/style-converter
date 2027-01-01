@@ -6,7 +6,10 @@
 //  own tests. The other variables are those of MacReplayTests.swift.
 //
 //  MAC_REPLAY_VIEW   <mode>,width=W,height=H[,scale=S][,scheme=dark][,offset=Y]
-//                    page     StylePage as a screen of W x H shows it, scrolled by Y
+//                    page     StylePage as a screen of W x H shows it, scrolled by Y;
+//                             offset=name: each by what its name ends with (…__at-400).
+//                             Where it came to stand: <stage>/scrolled/<stem>.json
+//                             photo=compositor: drawn by CompositorPhoto (scale 1)
 //                    host     StylePage at its whole height, H being the visible height;
 //                             pad=16 puts the white frame of the test pictures round it
 //                    capture  the canvas of the test pictures, W wide with its frame
@@ -42,8 +45,10 @@ final class PageViewReplayTests: XCTestCase {
                 switch parts[0] {
                 case "page":
                     let screen = StylePageScreen(StylePage(page, colorScheme: dark ? .dark : .light), size: CGSize(width: width, height: height))
-                    screen.scroll(to: number("offset", 0))
-                    image = screen.picture(scale: scale)
+                    let asked = value("offset") == "name" ? Self.place(inName: stem) : number("offset", 0)
+                    let reached = Self.scroll(screen, to: asked, pageHeight: Self.height(of: page, width, height))
+                    try Self.note(asked, reached, stage.appendingPathComponent("scrolled"), stem)
+                    image = value("photo") == "compositor" ? CompositorPhoto.picture(of: screen.view) : screen.picture(scale: scale)
                 case "host":
                     image = picture(StylePage(page, scrolling: .host(width: width, viewportHeight: height), colorScheme: dark ? .dark : .light)
                         .padding(number("pad", 0)).background(page.canvasColor), scale)
@@ -59,6 +64,37 @@ final class PageViewReplayTests: XCTestCase {
                 try data.write(to: out.appendingPathComponent(stem + ".png"), options: .atomic)
             }
         }
+    }
+
+    /// 400 for `…__at-400`, else 0.
+    private static func place(inName stem: String) -> CGFloat {
+        guard let mark = stem.range(of: "__at-", options: .backwards), let y = Double(stem[mark.upperBound...]) else { return 0 }
+        return CGFloat(y)
+    }
+
+    /// Moves the page's own scroller in a few steps, as a finger would, and never past its end.
+    @MainActor
+    private static func scroll(_ screen: StylePageScreen, to asked: CGFloat, pageHeight: CGFloat) -> (at: CGFloat, end: CGFloat)? {
+        guard let scroller = screen.scroller else { return nil }
+        // SwiftUI follows the offset here, but gives the scroller its content's size only in a window.
+        scroller.contentSize = CGSize(width: scroller.bounds.width, height: max(pageHeight, scroller.bounds.height))
+        let end = scroller.contentSize.height - scroller.bounds.height
+        let goal = min(max(0, asked), end)
+        if goal > 0 { for part in [0.3, 0.7, 1.0] { screen.scroll(to: part == 1 ? goal : (goal * part).rounded()) } }
+        return (scroller.contentOffset.y, end)
+    }
+
+    /// The page at its whole height: the same document, laid out for the same screen, without a scroller.
+    @MainActor
+    private static func height(of page: StylePageDocument, _ width: CGFloat, _ screen: CGFloat) -> CGFloat {
+        UIHostingController(rootView: StylePage(page, scrolling: .host(width: width, viewportHeight: screen)))
+            .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
+    }
+
+    private static func note(_ asked: CGFloat, _ reached: (at: CGFloat, end: CGFloat)?, _ folder: URL, _ stem: String) throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let place = reached.map { "\"at\":\($0.at),\"end\":\($0.end)" } ?? "\"at\":null,\"end\":null"
+        try "{\"asked\":\(asked),\(place)}".write(to: folder.appendingPathComponent(stem + ".json"), atomically: true, encoding: .utf8)
     }
 
     @MainActor

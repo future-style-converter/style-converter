@@ -66,12 +66,18 @@ object ListMarkerLinePlacement {
     }
 
     /** Rule 2: does [item]'s `inside` marker stand on a line above its content? */
-    fun ownsFirstLine(position: ListStylePosition?, item: IRComponent): Boolean {
+    fun ownsFirstLine(position: ListStylePosition?, item: IRComponent): Boolean =
+        keyword(firstBox(position, item) ?: return false, "Display") in BLOCK_LEVEL
+
+    /** Wave 63, for an item that sticks: also above a `<p>` that says no `display`. Its marker stands beside the ground of the item else. */
+    fun startsWithBlock(position: ListStylePosition?, item: IRComponent): Boolean =
+        firstBox(position, item)?.let(InsideMarkerFirstLine::isBlock) ?: false
+
+    private fun firstBox(position: ListStylePosition?, item: IRComponent): IRComponent? {
         // An `outside` marker is not part of the item's lines at all.
-        if (position != ListStylePosition.INSIDE) return false
+        if (position != ListStylePosition.INSIDE) return null
         // Generated content may put an inline box right after the marker.
-        if (!item.pseudos.isNullOrEmpty()) return false
-        return keyword(firstContent(item) ?: return false, "Display") in BLOCK_LEVEL
+        return if (item.pseudos.isNullOrEmpty()) firstContent(item) else null
     }
 
     /**

@@ -77,7 +77,8 @@ struct StylePageRoots {
     /// Wave 17: computed over the IN-FLOW roots only — hoisted boxes
     /// occupy no flow space, so they contribute no stack margins (and the
     /// per-index arrays must match the flow ForEach exactly).
-    func rootPlans(for flowRoots: [IRComponent]) -> [UABlockMargin.RootStackMargin] {
+    /// Wave 63: `width` is that of the body's content box, what a margin in per cent counts from.
+    func rootPlans(for flowRoots: [IRComponent], width: CGFloat) -> [UABlockMargin.RootStackMargin] {
         // wave-52 lane L2: the per-root plan is the runtime's PURE
         // `UABlockMargin.composedRootStackPlan` (Catalyst-pinned on the
         // verbatim per-test IR, ComposedRootStackTests U1–U6; Kotlin twin
@@ -90,6 +91,6 @@ struct StylePageRoots {
         // root whose block margins are all in the fold collapses THROUGH
         // (text-decoration-propagation-shadow's `height: 0` `<p>`s emitted
         // 16 + 16 for Chrome's one 16).
-        flowRoots.map { UABlockMargin.composedRootStackPlan($0) }
+        flowRoots.map { UABlockMargin.composedRootStackPlan($0, width: width) }
     }
 }

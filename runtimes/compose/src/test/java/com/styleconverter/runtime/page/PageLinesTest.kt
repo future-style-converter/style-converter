@@ -154,6 +154,15 @@ class PageLinesTest {
         assertEquals(40f, placed.height)
     }
 
+    /** `white-space: nowrap`, its own or inherited: boxes that have no room leave the line at the end, none goes below (css-text-3 §3). */
+    @Test fun aLineThatStaysWhole() {
+        val nowrap = listOf(p("WhiteSpace", "\"NOWRAP\"")); val normal = listOf(p("WhiteSpace", "\"NORMAL\""))
+        assertTrue(BoxLine.staysWhole(nowrap, emptyList())); assertTrue(BoxLine.staysWhole(emptyList(), nowrap))
+        assertFalse(BoxLine.staysWhole(normal, nowrap)); assertFalse(BoxLine.staysWhole(emptyList(), emptyList()))
+        val placed = BoxLine.place(List(3) { BoxLine.Box(width = 40f, height = 10f, baseline = 10f, glued = it > 0) }, 100f, strut, 0f)
+        assertEquals(listOf(0f, 40f, 80f), placed.x)
+    }
+
     /** What has no box in its line keeps its place; a block in a span is as wide as the container (block-in-inline-014). */
     @Test fun linesWithoutABoxStayAsTheyWere() {
         assertNull(BoxLine.groups(listOf(box("div"), box("br"))))

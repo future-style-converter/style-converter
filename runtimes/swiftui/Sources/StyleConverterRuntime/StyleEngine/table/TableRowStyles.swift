@@ -33,7 +33,7 @@ enum TableRowStyles {
                 guard let one = row(box, above: []) else { return table }
                 out.append(one)
             case .rowGroup:
-                let rows = (box.children ?? []).compactMap { row($0, above: moving(box)) }
+                let rows = (box.children ?? []).compactMap { row($0, above: moving(box), group: box.id) }
                 guard rows.count == box.children?.count ?? 0 else { return table }
                 out.append(box.with(properties: stripped(box), children: rows))
             default:
@@ -65,17 +65,27 @@ enum TableRowStyles {
     }
 
     /// The row with its own declarations and those of its group on its cells, or nil: two paints lie on each other.
-    private static func row(_ row: IRComponent, above: [IRProperty]) -> IRComponent? {
+    /// `group` is the box around the row.
+    private static func row(_ row: IRComponent, above: [IRProperty], group: String? = nil) -> IRComponent? {
         guard let given = over(moving(row), above) else { return nil }
+        // Wave 63: a colour does not follow a cell that sticks alone (StickyTableParts).
+        let sticks = StickyLimit.reaches([row])
         var cells: [IRComponent] = []
         for cell in row.children ?? [] {
             // The browser's sheet makes a header cell bold whatever its row says.
             let header = cell.meta?.sourceTag?.lowercased() == "th"
             let handed = given.filter { !header || $0.type != "FontWeight" }
             guard let own = over(cell.properties, handed) else { return nil }
-            cells.append(cell.with(properties: own, children: cell.children))
+            let used = cell.with(properties: own, children: cell.children)
+            cells.append(sticks && takesPaint(cell, handed) ? used.withMeta { $0.groundOf = paints(row) ? row.id : group } : used)
         }
         return row.with(properties: stripped(row), children: cells)
+    }
+
+    private static func paints(_ c: IRComponent) -> Bool { c.properties.last { $0.type == paint }.map(alpha) ?? 0 > 0 }
+
+    private static func takesPaint(_ cell: IRComponent, _ handed: [IRProperty]) -> Bool {
+        !paints(cell) && handed.contains { $0.type == paint }
     }
 
     /// `own` and what it leaves of `under`; nil when a translucent `own` background lies on another.

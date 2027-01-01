@@ -26,7 +26,7 @@ package com.styleconverter.runtime.page
 // FontSize rides the SAME property list this classifier already reads, so
 // the base needs no layout pass and no inheritance channel.
 //   - `%` needs the containing block's inline size (css-box-4 §3) — not on
-//     the property list. Still bails.
+//     the property list. Bails unless the caller gives the width (wave 63).
 //   - `vw`/`vh`/`cq*`/`calc()`/`rem`/`ex`/`ch` need the viewport, container
 //     query, root element or font metrics. All still bail.
 //   - An em margin on a component with NO own FontSize (wave 45, H0):
@@ -136,8 +136,9 @@ internal object StaticEmMargin {
      *     DECLARED-but-relative/`var()`/`calc()` size (F2), where the base
      *     is genuinely unknowable without the inheritance channel.
      *  E5 anything else (auto, %, vw, calc, unknown) → null.
+     *     Wave 63: a share counts from [width], that of the containing block (CSS 2.1 §8.3), when it is given.
      */
-    fun edgePx(v: MarginValue?, emBasePx: Float?): Float? = when (v) {
+    fun edgePx(v: MarginValue?, emBasePx: Float?, width: Float? = null): Float? = when (v) {
         // Unset side — the CSS initial value 0 (a zero adjoining margin),
         // exactly as BlockMarginCollapse.plainPxOrNull treats it.
         null -> 0f
@@ -150,7 +151,9 @@ internal object StaticEmMargin {
             is LengthValue.Relative -> {
                 // E5 (part) — only `em` continues; %/vw/cq*/rem/ex/ch need a
                 // context this pure classifier cannot see (file header).
-                if (len.unit != LengthUnit.EM) {
+                if (len.unit == LengthUnit.PERCENT && width != null) {
+                    (width * len.value / 100).toFloat()
+                } else if (len.unit != LengthUnit.EM) {
                     null
                 } else {
                     // E2 — a converter-resolved px wins (css-values-4 §6.1.1
@@ -178,7 +181,7 @@ internal object StaticEmMargin {
      * horizontal writing mode (§8.3.1), so dotted-001's `margin-left: .5em`
      * keeps rendering through MarginApplier untouched.
      */
-    fun verticalEdges(properties: List<IRProperty>): Pair<Float, Float>? {
+    fun verticalEdges(properties: List<IRProperty>, width: Float? = null): Pair<Float, Float>? {
         // Resolve logical→physical through the SAME extractor the renderer
         // paints with (margin-block-start feeds top in horizontal-tb;
         // isRtl only affects the inline axis this fold never touches).
@@ -190,8 +193,8 @@ internal object StaticEmMargin {
         val base = ownFontSizePx(properties)
         // Each vertical edge must classify; one out-of-scope edge bails both
         // (collapsing only one side would produce geometry no engine renders).
-        val top = edgePx(resolved.top, base) ?: return null
-        val bottom = edgePx(resolved.bottom, base) ?: return null
+        val top = edgePx(resolved.top, base, width) ?: return null
+        val bottom = edgePx(resolved.bottom, base, width) ?: return null
         return top to bottom
     }
 }

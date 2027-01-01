@@ -76,7 +76,13 @@ struct PageDrawing {
 
     /// How many pixels are dark: bold letters have more.
     var darkPixels: Int {
-        stride(from: 0, to: bytes.count, by: 4).filter { Int(bytes[$0]) + Int(bytes[$0 + 1]) + Int(bytes[$0 + 2]) < 300 }.count
+        // A plain loop: the compiler of GitHub's Mac gives up on the same sum inside a closure.
+        var found = 0
+        for i in stride(from: 0, to: bytes.count, by: 4) {
+            let (r, g, b) = (Int(bytes[i]), Int(bytes[i + 1]), Int(bytes[i + 2]))
+            if r + g + b < 300 { found += 1 }
+        }
+        return found
     }
 
     /// The commonest colours, for a failure's message.

@@ -49,7 +49,7 @@ enum WrittenRuby {
         }
         guard parts.contains(where: { isDisplay($0, "RUBY_TEXT") }) else { return nil }
         let ruby = IRComponent(id: box.id + "#ruby", name: box.name + "#ruby", properties: [shown("RUBY")], selectors: nil, media: nil,
-                               children: parts, slot: nil, text: nil, pseudos: nil, meta: IRMeta(lang: box.meta?.lang))
+                               children: parts, slot: nil, text: nil, pseudos: nil, meta: IRMeta(lang: box.meta?.lang)).made
         return box.withContent(text: nil, children: [ruby], runs: nil).withProperties(box.properties + [shown(display)])
     }
 

@@ -2,6 +2,7 @@ package com.styleconverter.runtime.lists
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.SlotComposer
 import java.io.File
 import kotlinx.serialization.json.JsonPrimitive
@@ -40,6 +41,28 @@ class InsideMarkerFirstLineTest {
         val line = list.children!!.single()
         assertEquals(listOf("li", "\u2022", "inline"), listOf(line._tag, line.markerText, line._text))
         assertEquals(item().children!!.single(), block)
+    }
+
+    /** Wave 63. `<b>word</b> text <ul>`: AnonymousLine has cut the line out before the list draws its rows. */
+    @Test
+    fun `a line that is a box already takes the marker`() {
+        val line = IRComponent(id = "b#line", name = "b#line", _text = "word text", properties = listOf(IRProperty("Display", JsonPrimitive("BLOCK"))))
+        val block = item().children!!.single()
+        val (list, after) = split(item().copy(_text = null, runs = null, children = listOf(line, block)))!!.children!!
+        assertEquals(listOf("li", "\u2022", "word text"), list.children!!.single().let { listOf(it._tag, it.markerText, it._text) })
+        assertEquals(block, after)
+    }
+
+    /** Wave 63: the marker row of an item that sticks is on the ground of the item, or the numbers it passes over are seen beside it. */
+    @Test
+    fun `the whole row goes into the box of the item`() {
+        val item = item(); val box = InsideMarkerFirstLine.within(ListStylePosition.INSIDE, item, "\u2022", emptyList())!!
+        assertNull(box._tag); assertNull(box.markerText); assertNull(box.runs)
+        assertEquals(item.properties.map { it.type }, box.properties.map { it.type })
+        val row = box.children!!.single().children!!.single()
+        assertEquals(listOf("li", "\u2022", item.runs, item.children), listOf(row._tag, row.markerText, row.runs, row.children))
+        assertEquals("the ground stays on the item", listOf("ListStylePosition"), row.properties.map { it.type })
+        assertNull("beside its item, not in it", InsideMarkerFirstLine.within(ListStylePosition.OUTSIDE, item, "\u2022", emptyList()))
     }
 
     @Test

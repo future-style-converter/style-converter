@@ -113,6 +113,7 @@ class PseudoTextFoldTest {
     fun `the after run appends to the host's own text in CSS 2_1 section 12_1 order`() {
         // counter-list-item: marker "1." + ::before "1 " + text "a" +
         // ::after " 1" — iOS paints "1. 1 a 1", Android painted "1. 1 a".
+        // The ::before stays with the wrapper: this item is no box (BeforeAsOwnText).
         val folded = PseudoTextFold.resolve(host(listItemAfter, text = "a"))
         assertTrue(folded.afterFolded)
         assertEquals("a 1", folded.component._text)

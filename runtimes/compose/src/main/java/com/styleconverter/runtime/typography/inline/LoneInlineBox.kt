@@ -117,7 +117,7 @@ internal object LoneInlineBox {
         if (c.properties.none { it.type.startsWith("Padding") || it.type.startsWith("Border") && it.type.endsWith("Style") }) return null
         val block = IRComponent(
             id = c.id + "-line", name = c.name + "-line", slot = c.slot, lang = c.lang, children = listOf(c.copy(slot = null)),
-            runs = listOf(IRRun(child = c.name)), properties = listOf(IRProperty("Display", JsonPrimitive("BLOCK"))),
+            runs = listOf(IRRun(child = c.name)), properties = listOf(IRProperty("Display", JsonPrimitive("BLOCK"))), isMade = true,
         )
         val folded = InlineRunFold.fold(listOf(InlineRunPlan.Entry.Child(0)), block.children!!, merged(inherited, block.properties), c.lang)
         return block.takeIf { (folded as? InlineRunFold.Outcome.Folded)?.boxes?.isNotEmpty() == true }

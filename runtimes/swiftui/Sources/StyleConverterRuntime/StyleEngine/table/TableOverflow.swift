@@ -37,6 +37,9 @@ enum TableOverflow {
         return component.with(properties: component.properties.filter { !scrolls($0) }, children: component.children)
     }
 
+    /// Wave 63: is `p` an `overflow` that leaves a row, a group of rows or a column as it is?
+    static func doesNothing(_ p: IRProperty) -> Bool { scrolls(p) || overflows.contains(p.type) && keyword(p) == "VISIBLE" }
+
     private static func scrolls(_ p: IRProperty) -> Bool {
         overflows.contains(p.type) && ["AUTO", "SCROLL"].contains(keyword(p) ?? "")
     }

@@ -31,12 +31,41 @@ final class HangingIndentTests: XCTestCase {
         XCTAssertEqual(gaps, [2: 7, 5: 7, 11: 20])
     }
 
-    /// The text behind a `<br>` is a label of its own, and no first line. A positive indent stays as it was.
-    func testOnlyTheLabelThatBeginsTheBlockHangs() {
+    /// Wave 63: `<span hidden>x</span>HHH…<div>a block</div>`: what puts nothing on the line leaves the text its first line,
+    /// and only that is indented (css-text-3 §8.1).
+    @MainActor
+    func testTheTextBehindAHiddenBoxBeginsTheBlock() throws {
+        VerticalDocRaster.inter(true)
+        defer { VerticalDocRaster.inter(false) }
+        /// Where the letters of the first and of the second line start.
+        func starts(_ first: String, tag: String = "span", block: Bool = true, space: String = "") throws -> [Int?] {
+            let words = Array(repeating: "HHHH", count: 12).joined(separator: " ")
+            let run = block ? #",{"child":"d"}"# : ""
+            let end = block ? #",{"id":"d","name":"d","slot":{"parent":"p"},"properties":[{"type":"Height","data":{"type":"length","px":5}}]}"# : ""
+            let json = #"""
+            {"id":"p","name":"p","text":"\#(words)","meta":{"runs":[{"child":"s"},{"text":"\#(space)\#(words)"}\#(run)]},"properties":[{"type":"TextIndent","data":{"type":"length","px":40}},
+              {"type":"FontSize","data":{"px":20}},{"type":"LineHeight","data":{"original":{"type":"length","px":30}}}]},
+            {"id":"s","name":"s","slot":{"parent":"p"},"meta":{"sourceTag":"\#(tag)"},"properties":[\#(first)]}\#(end)
+            """#
+            return try [15, 45].map { try VerticalDocRaster.runs(json, y: $0, VerticalDocRaster.isBlack).first?.lowerBound }
+        }
+        let none = #"{"type":"Display","data":"NONE"}"#
+        for (name, got) in try [("hidden", starts(none)), ("hidden, no block", starts(none, block: false)), ("an empty phrase", starts("")), ("hidden, a space", starts(none, space: " ")),
+                                ("a hidden block", starts(none, tag: "div"))] {
+            XCTAssertEqual(try XCTUnwrap(got[0], name), 41, accuracy: 3, name)
+            XCTAssertEqual(try XCTUnwrap(got[1], name), 1, accuracy: 3, name)
+        }
+        // A block has the first line for itself, however low it is.
+        XCTAssertEqual(try XCTUnwrap(starts(#"{"type":"Height","data":{"type":"length","px":1}}"#, tag: "div")[0]), 1, accuracy: 3)
+    }
+
+    /// The text behind a `<br>` is a label of its own, and no first line, whatever the sign (wave 63).
+    func testOnlyTheLabelThatBeginsTheBlockIsIndented() {
         var text = TextConfig()
         text.textIndentPx = -24
         XCTAssertNil(FirstLineIndent.behindFirstLine(text, capture: true).textIndentPx)
         text.textIndentPx = 24
-        XCTAssertEqual(FirstLineIndent.behindFirstLine(text, capture: true).textIndentPx, 24)
+        XCTAssertNil(FirstLineIndent.behindFirstLine(text, capture: true).textIndentPx)
+        XCTAssertEqual(FirstLineIndent.behindFirstLine(text, capture: false).textIndentPx, 24)
     }
 }

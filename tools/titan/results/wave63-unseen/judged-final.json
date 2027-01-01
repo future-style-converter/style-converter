@@ -1,0 +1,1181 @@
+{
+ "_": "Pictures of the last code (82d5b9eec), not blind: all 230 samples read by one reader (Fable 5.2), every sample called wrong or with a high pixel count read again by a second (Opus 5.6). Wrong when either says so.",
+ "samples": {
+  "k001": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k002": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k003": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k004": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k005": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k006": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k007": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k008": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k009": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k010": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k011": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k012": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k013": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k014": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k015": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k016": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k017": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k018": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k019": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k020": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k021": {
+   "web": "right",
+   "iphone": "wrong",
+   "android": "right",
+   "why": [
+    "iPhone, at scroll 0 and 250: a thin lighter vertical line runs through the blue header row at x=262 (between the Qty and Price cells, full 41 px height of the header); Chrome's header is one unbroken blue bar. It is 1 px wide and faint (colour 86,112,195 on 30,64,175) but visible at full size. Everything else matches. Android: second column text sits 2 px left of Chrome (inside tolerance), so right.",
+    "iPhone, scroll 0 and 250: an extra 1 px wide lighter vertical line at x=262 runs the full height of the blue header, between Qty and Price (colour 86,112,195 on 30,64,175). Chrome's header is one unbroken blue bar. The line is faint but visible at full size. The same seam leaves a 1 px lighter notch in the grey row lines at x=262, and the last pixel (x=389) of those lines is lighter too. Boxes and words are otherwise in place. Android: the only offset is the second column text, 2 px further left than Chrome (Qty starts at x=141, Chrome 143; r1c1 at 142, Chrome 144). That is exactly at the 2 px tolerance, so right. Web is pixel-identical to Chrome."
+   ]
+  },
+  "k022": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k023": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k024": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k025": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k026": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k027": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k028": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k029": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k030": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k031": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k032": {
+   "web": "right",
+   "iphone": "wrong",
+   "android": "wrong",
+   "why": [
+    "iPhone and Android, scroll 0: the blue floated picture starts 14 px too low (top at y=14 and bottom at y=214, Chrome has it from y=0 to y=200), so a white strip shows above it and it reaches 14 px further down. Caption and brown bar are in the right place. At scroll 300 both match Chrome.",
+    "iPhone and Android, scroll 0: the blue floated box is 14 px too low. It runs from y=14 to y=214, while Chrome has it from y=0 to y=200. A 14 px white strip shows above it, and its bottom covers 14 px more of the second grey block. Caption, brown bar and grey blocks are in the right place. Scroll 300 matches Chrome on both phones. Web is pixel-identical to Chrome."
+   ]
+  },
+  "k033": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k034": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k035": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k036": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k037": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k038": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k039": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k040": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k041": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k042": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k043": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k044": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k045": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k046": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k047": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k048": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k049": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "k050": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s001": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s002": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s003": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s004": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s005": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s006": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s007": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s008": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s009": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s010": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s011": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s012": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s013": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s014": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s015": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s016": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s017": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s018": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s019": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s020": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s021": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s022": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s023": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s024": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s025": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s026": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s027": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s028": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s029": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s030": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s031": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s032": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s033": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s034": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s035": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s036": {
+   "web": "right",
+   "iphone": "right",
+   "android": "wrong",
+   "why": [
+    "Android, at scroll 0 and 250 (whole picture): the sticky first column (red ID corner cell and grey row-header cells) is 72 px wide where Chrome has 66 px, so the column edge and the Name/user and Score/number text sit 6-7 px further right than in Chrome. iPhone differs only by a sub-pixel edge at x=65.",
+    "Android, at both scroll 0 and 250: the first column (red corner cell and blue-grey row headers) is 72 px wide where Chrome's is 66 px, so 6 px too wide. 'Name' and 'user' therefore start about 7 px too far right (ink at x=73 instead of 66), and so do 'Score' and its numbers (x=234 instead of 227). This is over the 2 px tolerance. It is a shifted column edge, not a letter-shape difference. Row heights, colours, words and the stuck header are the same as Chrome. iPhone: only a blended 1 px seam at the column edge (x=65), which is edge smoothing, so right."
+   ]
+  },
+  "s037": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s038": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s039": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s040": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s041": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s042": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s043": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s044": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s045": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s046": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s047": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s048": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s049": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s050": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s051": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s052": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s053": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s054": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s055": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s056": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s057": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s058": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s059": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s060": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s061": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s062": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s063": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s064": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s065": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s066": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s067": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s068": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s069": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s070": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s071": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s072": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s073": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s074": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s075": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s076": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s077": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s078": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s079": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s080": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s081": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s082": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s083": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s084": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s085": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s086": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s087": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s088": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s089": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s090": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s091": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s092": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s093": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s094": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s095": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s096": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s097": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s098": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s099": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s100": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s101": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s102": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s103": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s104": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s105": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s106": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s107": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s108": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s109": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s110": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s111": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s112": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s113": {
+   "web": "right",
+   "iphone": "wrong",
+   "android": "wrong",
+   "why": [
+    "The claim is confirmed. iPhone and Android show the same fault. Scroll 0: Chrome has the two pink 150x120 boxes side by side at 0-120 px, with the violet bar at 120-160 px. On both phones the right-hand pink box is 120 px too low (120-240 px), so the violet bar is at 240-280 px and every grey stripe is 120 px too low. Scroll 250: the violet bar is at the window top as in Chrome, but the stripes below are 120 px too low. The first stripe under the bar is light grey down to 130 px, where Chrome has blue-grey down to 110 px. Web is pixel-identical to Chrome.",
+    "iPhone and Android, same fault. Scroll 0: Chrome puts the two pink floated boxes side by side at the top (left and right, 0-120 px) and the violet bar at 120 px; iPhone and Android put the right-floated box one row lower (120-240 px) instead of beside the left one, so the violet bar sits at 240 px and all grey stripes below are 120 px too low. Scroll 250: the violet bar is at the window top on all, but the grey stripes under it are 120 px too low (light and dark stripes swapped against Chrome; the sheet numbers show 0 there because the two greys are close)."
+   ]
+  },
+  "s114": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s115": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s116": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s117": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s118": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s119": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "s120": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u001": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u002": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u003": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u004": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u005": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u006": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u007": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u008": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u009": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u010": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u011": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u012": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u013": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u014": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u015": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u016": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u017": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u018": {
+   "web": "right",
+   "iphone": "wrong",
+   "android": "right",
+   "why": [
+    "iPhone, scroll 0 and 250: the sticky table header shows an extra thin lighter vertical line between the 'Small' and 'Big' cells (x=262, about 44 px tall, one pixel wide, colour 255,192,173 on 255,171,145). Chrome, web and Android have no line there. It is faint but visible at full size. Scroll 655 is the same as Chrome.",
+    "Claim confirmed. iPhone, all three scroll positions: an extra thin lighter vertical line between the 'Small' and 'Big' header cells at x=262, 1 px wide, colour 255,192,173 on 255,171,145. It is 43 px tall at scroll 0 (y 61) and at scroll 250 (y 48), and it also cuts a lighter dot in the black line under the header. The claim says scroll 655 is the same as Chrome; that is not so: the line is there too, about 18 px tall (y 48 to 65). Chrome, web and Android have a flat colour there."
+   ]
+  },
+  "u019": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u020": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u021": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u022": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u023": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u024": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u025": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u026": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u027": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u028": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u029": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u030": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u031": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u032": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u033": {
+   "web": "right",
+   "iphone": "wrong",
+   "android": "right",
+   "why": [
+    "iPhone, all three scroll positions: at the bottom of the framed size list the cut-off last row paints over the frame. The light gap between the two dark lines of the double border is missing for 108 px of its width (x 27 to 134) and is filled with the row's purple (179,157,219 instead of 237,231,246). It is one pixel high, at y=474 at scroll 0, 394 at 400 and 338 at 920. Chrome, web and Android keep the light gap. Small, but stronger in colour than the line in u018 and visible at full size. All other boxes and words match."
+   ]
+  },
+  "u034": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u035": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u036": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u037": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u038": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u039": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u040": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u041": {
+   "web": "right",
+   "iphone": "wrong",
+   "android": "wrong",
+   "why": [
+    "iPhone and Android, all three scroll positions: the cards have a white border on a white page, so Chrome shows nothing outside the coloured area. Both phones show an extra thin curved line around the rounded corners, 2 px outside the coloured area, 1 px wide, each about 18 by 18 px. At 0 and 420 it is faint (for example 244,203,203 on white); at 900 it is clearer around the two bottom corners of Card 4 (181,203,199 on white), because four cards lie on each other. Borderline: it comes from the card colour showing through the smoothed outer edge of the border. If that is counted as edge smoothing, both phones are right. Boxes, covering order and words match."
+   ]
+  },
+  "u042": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u043": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u044": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u045": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u046": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u047": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u048": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u049": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u050": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u051": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u052": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u053": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u054": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u055": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u056": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u057": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u058": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u059": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  },
+  "u060": {
+   "web": "right",
+   "iphone": "right",
+   "android": "right"
+  }
+ }
+}

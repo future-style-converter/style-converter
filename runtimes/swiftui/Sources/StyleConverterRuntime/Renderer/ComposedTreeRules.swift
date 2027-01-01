@@ -95,7 +95,7 @@ enum ComposedTreeRules {
         let row = IRComponent(id: table.id + "#row", name: table.name + "#row",
                               properties: [IRProperty(type: "Display", data: .string("TABLE_ROW"))],
                               selectors: nil, media: nil, children: flow, slot: nil,
-                              text: nil, pseudos: nil, meta: nil)
+                              text: nil, pseudos: nil, meta: nil).made
         return table.withChildren([row] + boxes.filter(isLoose))
     }
 

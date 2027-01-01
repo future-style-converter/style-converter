@@ -27,7 +27,7 @@ class OneAxisRadiusClipTest {
         assertTrue(BorderRadiusApplier.selfPaintsWithoutClip(
             radius = BorderRadiusExtractor.extractRadiusConfig(circle, null, null), sides = AllBordersConfig(),
             overflowClips = overflow.clipsBothAxes, hasBackgroundLayers = false,
-            hasClipInsets = false, hasPartialOpacity = false))
+            hasClipInsets = false))
     }
 
     @Test

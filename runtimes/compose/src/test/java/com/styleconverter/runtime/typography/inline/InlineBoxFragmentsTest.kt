@@ -1,10 +1,13 @@
 package com.styleconverter.runtime.typography.inline
 
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.renderer.SlotComposer
 import com.styleconverter.runtime.typography.inline.InlineBoxFragments.Companion.contentHeight
 import com.styleconverter.runtime.typography.inline.InlineBoxFragments.Companion.pieces
 import com.styleconverter.runtime.typography.inline.InlineBoxFragments.Companion.withoutOwnPaint
 import java.io.File
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -52,11 +55,33 @@ class InlineBoxFragmentsTest {
             .replace(""""BorderLeftWidth","data":{"px":0}""", """"BorderLeftWidth","data":{"px":3}""")))
     }
 
+    @Test
+    fun `the box and its text ask with the same list`() {
+        // `body { font-family: Arial }` reaches the text, not the box's own list: then the box keeps its paint.
+        val span = component(SPAN)
+        val font = IRProperty("FontFamily", Json.parseToJsonElement("""["Arial"]"""))
+        assertNull(InlineBoxFragments.of(span, true, span.properties + font))
+        assertNull(InlineBoxFragments.of(span.copy(properties = span.properties + font), true))
+    }
+
+    @Test
+    fun `an item and a floating box are painted as one box`() {
+        val pill = """{"id":"s","name":"s","slot":{"parent":"r"},"properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":1}}},""" +
+            """{"type":"BorderTopLeftRadius","data":{"px":13}}],"text":"Pans","meta":{"sourceTag":"span"}}"""
+        fun inside(display: String) = SlotComposer.compose(IRDocumentDecoder.decode("""{"irVersion":2,"minReaderVersion":2,"components":[""" +
+            """{"id":"r","name":"r","properties":[{"type":"Display","data":"$display"}]},$pill]}""")).first().children!!.first()
+        assertNotNull(InlineBoxFragments.of(inside("BLOCK"), true))
+        for (d in listOf("FLEX", "INLINE_FLEX", "GRID", "INLINE_GRID")) assertNull(d, InlineBoxFragments.of(inside(d), true))
+        assertNull(of(SPAN.replace("\"STATIC\"", "\"ABSOLUTE\"")))
+        assertNull(of(SPAN.replace("""{"type":"Position","data":"STATIC"}""", """{"type":"Float","data":"LEFT"}""")))
+    }
+
     /** The renderer needs a device to run; pin that both halves are wired. */
     @Test
     fun `the renderer drops the box's paint and hands it to the text`() {
         val source = File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").readText()
         assertTrue("InlineBoxFragments.withoutOwnPaint(transformable)" in source)
+        assertTrue("InlineBoxFragments.of(component, LocalWptCaptureMode.current, effectiveProperties)" in source)
         assertTrue("fragments = InlineBoxFragments.of(component" in source)
         assertTrue("fragments?.behind(layoutResult)" in source)
     }

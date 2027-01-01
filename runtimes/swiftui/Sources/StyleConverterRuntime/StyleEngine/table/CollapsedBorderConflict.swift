@@ -15,7 +15,7 @@
 //  Twin of the Compose CollapsedBorderConflict.kt.
 //
 
-import Foundation
+import SwiftUI
 
 enum CollapsedBorderConflict {
 
@@ -104,7 +104,7 @@ enum CollapsedBorderConflict {
             case "Width", "Height": return sized || TableTrackSizes.isTrackSize(p, of: c)
                                                                           // else                          // a baked copy of what the cells say
             case "Position": return word == "STATIC" || TrackPaintsNothing.holds(p, on: c)
-            case "OverflowX", "OverflowY": return word == "VISIBLE"
+            case "OverflowX", "OverflowY": return TableOverflow.doesNothing(p)
             case "BackgroundColor":
                 if case .srgb(_, _, _, let alpha) = extractColor(p.data) { return alpha == 0 }
                 return false                                              // not surely transparent
@@ -127,8 +127,8 @@ enum CollapsedBorderConflict {
         // One border everywhere and no span: the overlap draws that already, unless the
         // columns have to be found (wave 59).
         let spans = grid.cells.contains { $0.rowSpan > 1 || $0.colSpan > 1 }
-        // The overlap knows no mirrored columns.
-        if !spans, !TableSpanGrid.isMirrored(table), !TableSharedColumns.fromText(table, grid), CollapsedTableGeometry.overlap(properties: table.properties, sourceTag: table.meta?.sourceTag,
+        // The overlap knows no mirrored columns, and (wave 63) no lines that stay when a cell sticks.
+        if !spans, !TableSharedColumns.sticks(grid, table.children ?? []), !TableSpanGrid.isMirrored(table), !TableSharedColumns.fromText(table, grid), CollapsedTableGeometry.overlap(properties: table.properties, sourceTag: table.meta?.sourceTag,
                                                   children: table.children) != nil { return nil }
         // A baked `0px none` is no frame.
         let framed = Side.allCases.contains { side in edge(table, side).map { $0.px > 0 && $0.style != "NONE" } ?? false }
@@ -151,10 +151,9 @@ enum CollapsedBorderConflict {
         }
         // No line at all: nothing collapses, and the table keeps its ordinary path.
         guard spans || resolved.values.contains(where: { $0.values.contains { $0.px > 0 } }) else { return nil }
-        // Cells stand on one left and one upper line: unequal outer borders would shift them.
-        let lefts = Set(grid.cells.filter { $0.col == 0 }.compactMap { resolved[$0.component.id]?[.left]?.px })
+        // Cells stand on one upper line: unequal ones would shift them. (Lines at the sides: TableSpanGrid.Grid.outerGaps.)
         let tops = Set(grid.cells.filter { $0.row == 0 }.compactMap { resolved[$0.component.id]?[.top]?.px })
-        guard lefts.count <= 1, tops.count <= 1 else { return nil }
+        guard tops.count <= 1 else { return nil }
         // Wave 60: in a right-to-left table the first column is the right one (CSS 2.1 §17.5), and what the grid calls
         // the left line of a cell is drawn on its right side.
         if TableSpanGrid.isMirrored(table) {
@@ -221,7 +220,7 @@ enum CollapsedBorderConflict {
                                     align: IRProperty?) -> IRComponent {
         let own = box.properties.last(where: { $0.type == "VerticalAlign" }) ?? align
         guard let edges = resolved[box.id] else {
-            return box.with(properties: box.properties.filter { $0.type == "Display" || TableTrackSizes.isTrackSize($0, of: box) },
+            return box.with(properties: box.properties.filter { $0.type == "Display" || TableTrackSizes.isTrackSize($0, of: box) || TrackPaintsNothing.isSticky($0, on: box) },
                             children: box.children?.map { withBorders($0, resolved, align: own) })
         }
         var props = box.properties.filter { !borderTypes.contains($0.type) && $0.type != "VerticalAlign" }

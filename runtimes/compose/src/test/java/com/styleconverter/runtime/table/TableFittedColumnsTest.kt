@@ -109,15 +109,15 @@ class TableFittedColumnsTest {
     fun `the text of a cell gets the width of its column`() {
         val th = SlotComposer.compose(IRDocumentDecoder.decode(
             """{"irVersion":2,"minReaderVersion":2,"components":[${part("h", null, "th", """{"type":"TextAlign","data":"CENTER"}""", "#")}]}""")).single()
-        assertTrue(ComponentRenderer.placeholderFillsParentWidth(TableSpanGrid.contentLayer(th).properties))
+        assertTrue(ComponentRenderer.placeholderFillsParentWidth(TableCellContent.contentLayer(th).properties))
         // A declared size stays (the width added is a border box), and a box without its own text needs none.
         val sized = th.copy(properties = listOf(IRProperty("Width", Json.parseToJsonElement("""{"type":"length","px":50}"""))))
-        assertEquals(sized.properties, TableSpanGrid.contentLayer(sized).properties)
+        assertEquals(sized.properties, TableCellContent.contentLayer(sized).properties)
         // Wave 60: a height is a least height of the row (CSS 2.1 §17.5.3), the content gives it away.
         val high = th.copy(properties = listOf(IRProperty("Height", Json.parseToJsonElement("""{"type":"length","px":50}"""))))
         assertEquals(50.0, TableSpanGrid.leastHeight(high)!!, 0.0)
-        assertTrue(TableSpanGrid.contentLayer(high).properties.none { it.type == "Height" })
-        assertEquals(th.properties, TableSpanGrid.contentLayer(th.copy(_text = null)).properties)
+        assertTrue(TableCellContent.contentLayer(high).properties.none { it.type == "Height" })
+        assertEquals(th.properties, TableCellContent.contentLayer(th.copy(_text = null)).properties)
     }
 
     private companion object {

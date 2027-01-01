@@ -82,19 +82,20 @@ extension StylePageCanvas {
         .composedRootHoistBandSuppressed(root.id)
     }
 
-    /// The in-flow roots under each other, with their collapsed margins, and the
-    /// rows of inline blocks among them.
-    func flowStack(_ flow: [IRComponent],
-                   plans: [UABlockMargin.RootStackMargin],
-                   aboveFlow: [Bool],
-                   flowWidth: CGFloat) -> some View {
+    /// The gaps between the in-flow roots, and which of them stand in one row.
+    struct RootSpacing {
+        let boxes: [InlineBlockAtom.RootBox?]
+        let segments: [InlineBlockAtom.RootSegment]?
+        let gaps: (leading: [CGFloat], shift: [CGFloat], trailing: CGFloat, total: CGFloat)
+    }
+
+    func rootSpacing(_ flow: [IRComponent], plans: [UABlockMargin.RootStackMargin]) -> RootSpacing {
         // Wave-19 follow-up: the transparency-aware fold — a margin-
         // transparent (zero-flow) root keeps the §8.3.1 adjoining set open,
         // so {prev bottom, transparent margins, next top} emit ONE max() gap
         // instead of one gap per opaque neighbor (the full plan rides in,
         // not just the (top, bottom) projection).
         let spacing = UABlockMargin.stackedSpacing(plans: plans)
-        let lastIndex = flow.count - 1
         // wave-34 lane H (H1) — the per-root inline-block boxes and the ROOT
         // segment plan. `rootSegments` is nil for every document with no ≥2
         // run of declared inline-block roots, which is all but two tests in
@@ -129,7 +130,22 @@ extension StylePageCanvas {
                 })
         // Wave 58: a negative pad moves every later root up and shortens the
         // stack (UABlockMargin.splitPulls); all zero for every other document.
-        let flowSpacing = UABlockMargin.splitPulls(walkedSpacing)
+        return RootSpacing(boxes: rootBoxes, segments: rootSegments, gaps: UABlockMargin.splitPulls(walkedSpacing))
+    }
+
+    /// The in-flow roots under each other, with their collapsed margins, and the
+    /// rows of inline blocks among them.
+    func flowStack(_ flow: [IRComponent],
+                   plans: [UABlockMargin.RootStackMargin],
+                   aboveFlow: [Bool],
+                   flowWidth: CGFloat,
+                   spacing: RootSpacing) -> some View {
+        let lastIndex = flow.count - 1
+        let rootBoxes = spacing.boxes, rootSegments = spacing.segments, flowSpacing = spacing.gaps
+        // Wave 63: only where a sticky root may move over the others.
+        let levels = geometry.pinsFixed ? StickyPaint.levels(flow, mediaForce) : nil
+        if levels != nil { StickyStyle.countOne() }
+        let copies = levels == nil ? nil : StickyGhost.levels(flow, mediaForce)
         return VStack(alignment: .leading, spacing: 0) {
             if let segments = rootSegments {
                 // wave-34 H1 — the segment walk. A RUN of consecutive
@@ -167,6 +183,7 @@ extension StylePageCanvas {
                         .padding(.top, flowSpacing.leading[seg.indices[0]])
                         .padding(.bottom,
                                  seg.indices.contains(lastIndex) ? flowSpacing.trailing : 0)
+                        .modifier(StickyLevel(level: levels.flatMap { all in seg.indices.map { all[$0] }.max() }))
                     } else {
                         // A run whose boxes went missing between the plan and
                         // here is a harness bug, not layout state: stack its
@@ -177,6 +194,7 @@ extension StylePageCanvas {
                                 .offset(y: flowSpacing.shift[i])
                                 .padding(.top, flowSpacing.leading[i])
                                 .padding(.bottom, i == lastIndex ? flowSpacing.trailing : 0)
+                                .modifier(StickyLevel(level: levels?[i], of: flow[i], copies: copies?[i] ?? []))
                         }
                     }
                 }
@@ -200,6 +218,7 @@ extension StylePageCanvas {
                         // (again uncollapsed — the padded bottom edge). Interior
                         // bottoms are folded into the next root's leading gap.
                         .padding(.bottom, idx == lastIndex ? flowSpacing.trailing : 0)
+                        .modifier(StickyLevel(level: levels?[idx], of: root, copies: copies?[idx] ?? []))
                 }
             }
         }

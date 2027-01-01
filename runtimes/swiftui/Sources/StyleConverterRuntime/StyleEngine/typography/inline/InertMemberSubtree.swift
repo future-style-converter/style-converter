@@ -34,7 +34,7 @@ enum InertMemberSubtree {
     }
 
     /// One nested node plus everything below it.
-    private static func isInert(_ node: IRComponent) -> Bool {
+    static func isInert(_ node: IRComponent) -> Bool {
         // `<br>` breaks the line, `<img>`/`<input>` paint a box, and an
         // untagged node is a `<div>`: none of them is in the tag set.
         let tag = (node.meta?.sourceTag ?? "").lowercased()

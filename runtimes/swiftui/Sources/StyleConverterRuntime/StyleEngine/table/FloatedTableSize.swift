@@ -26,7 +26,7 @@ enum FloatedTableSize {
               let resolved = CollapsedBorderConflict.resolve(table), let grid = TableSpanGrid.of(resolved) else { return nil }
         let sizes = grid.cells.map { emptySize($0.component) }
         guard sizes.allSatisfy({ $0 != nil }) else { return nil }
-        let widths = TableSpanGrid.columnWidths(grid, natural: sizes.map { $0?.width ?? 0 }, spacing: 0)
+        let widths = TableSpanGrid.columnWidths(grid, natural: zip(sizes, grid.outerGaps).map { ($0?.width ?? 0) + $1.start + $1.end }, spacing: 0)
         let heights = TableSpanGrid.rowHeights(grid, natural: sizes.map { $0?.height ?? 0 }, spacing: 0)
         let size = { (type: String, px: [Double]) in
             IRProperty(type: type, data: .object(["type": .string("length"), "px": .double(px.reduce(0, +))]))

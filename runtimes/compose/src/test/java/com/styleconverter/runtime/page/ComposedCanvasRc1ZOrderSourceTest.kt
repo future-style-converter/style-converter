@@ -86,7 +86,7 @@ class ComposedCanvasRc1ZOrderSourceTest {
         // both read the Host's own activation (CanvasRootHoist.hostActivates).
         assertTrue(composedCode.contains("CanvasRootHoist.hostActivates(roots)"))
         assertTrue(composedCode.contains("composedRootsPaintingAboveFlow(roots, hostActive)"))
-        assertTrue(composedCode.contains("roots.map { root -> composedRootStackPlan(root, hostActive) }"))
+        assertTrue(composedCode.contains("roots.map { root -> composedRootStackPlan(root, hostActive, flowWidth.value, areItems) }"))
     }
 
     @Test

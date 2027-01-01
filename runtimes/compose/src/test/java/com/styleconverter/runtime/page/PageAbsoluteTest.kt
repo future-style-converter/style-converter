@@ -5,6 +5,7 @@ package com.styleconverter.runtime.page
 import com.styleconverter.runtime.content.PseudoBoxStyle
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.ir.IRRun
 import com.styleconverter.runtime.layout.position.AbsoluteLayer
 import com.styleconverter.runtime.layout.position.AbsoluteMount
 import com.styleconverter.runtime.typography.inline.InlineBoxFragments
@@ -80,6 +81,29 @@ class PageAbsoluteTest {
         assertNull(split("BLOCK", p("Top", """{"original":{"v":1,"u":"EM"}}""")))
         // anchor-position-grid-002: the insets count from the named area.
         assertNull(split("GRID", px("Top", 0), px("Left", 0), p("GridRowStart", """{"type":"number","number":2}""")))
+    }
+
+    /** Wave 63: a fixed child that the page draws is none of the layer, and does not take it away from the others. */
+    @Test fun aFixedChildOfThePage() {
+        val fixed = box("f", p("Position", "\"FIXED\""), px("Bottom", 0), px("Right", 0))
+        val below = box("a", absolute, px("Top", 40), px("Right", 0))
+        fun split(pageTakesFixed: Boolean, vararg look: IRProperty) = AbsoluteLayer.split(box("h", p("Position", "\"STICKY\""), *look).copy(children = listOf(fixed, below)), pageTakesFixed)
+        val split = split(true)!!
+        assertEquals(listOf("a"), split.above.map { it.child.id })
+        assertNull(split.flow.children)
+        assertNull("nobody else draws it", split(false))
+        assertNull("it stands in the box then (css-transforms-1 §3)", split(true, p("Transform", """{"type":"functions","list":[{"fn":"translateY","y":{"px":5}}]}""")))
+    }
+
+    /** Wave 63: where the layer refuses, a sticky box holds its absolute children like a relative one. */
+    @Test fun aStickyBoxWithoutTheLayer() {
+        fun holds(position: String, vararg child: IRProperty) = com.styleconverter.runtime.core.renderer.ComponentRenderer.holdsPlacedBoxes(box("h", p("Position", "\"$position\"")).copy(children = listOf(box("a", *child))))
+        assertTrue(holds("STICKY", absolute, px("Top", 0)))
+        assertTrue(holds("RELATIVE"))
+        assertEquals("a plain flow", false, holds("STICKY"))
+        assertEquals(false, holds("STATIC", absolute))
+        val words = box("h", p("Position", "\"STICKY\"")).copy(children = listOf(box("b"), box("p"), box("a", absolute)))
+        assertEquals("they would all stand on one spot", false, com.styleconverter.runtime.core.renderer.ComponentRenderer.holdsPlacedBoxes(words.copy(runs = listOf(IRRun(child = "b"), IRRun(text = " title"), IRRun(child = "p"), IRRun(child = "a")))))
     }
 
     /** What the insets alone do not answer stays with the older branch (css-position corpus). */

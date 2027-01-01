@@ -19,8 +19,10 @@ import kotlinx.serialization.json.JsonPrimitive
 
 object TableCellLayers {
 
-    /** What one view of the table is. BOX: background and inset shadow, in a separated table the borders too. */
-    enum class Part { BOX, LINES, CONTENT }
+    /** What one view of the table is. BOX: background and inset shadow, in a separated table the borders too.
+     *  Only in a table with sticky parts (StickyCells): GROUND, a row's colour behind a cell that leaves it, AREA,
+     *  which draws nothing and says how high a cell is, and WHOLE, box and content in one (CellAsOneBox). */
+    enum class Part { BOX, LINES, CONTENT, GROUND, AREA, WHOLE }
 
     /** One view of the table; [cell] is an index into the grid's cells. */
     data class Layer(val part: Part, val cell: Int)
@@ -89,7 +91,7 @@ object TableCellLayers {
      * style sheet (§15.3.8), a CSS table cell stands on the baseline, which is the top
      * here (cells of one row share their first line in this corpus).
      */
-    private fun share(c: IRComponent): Double {
+    internal fun share(c: IRComponent): Double {
         val data = c.properties.lastOrNull { it.type == "VerticalAlign" }?.data
         val word = ((data as? JsonObject)?.get("value") as? JsonPrimitive)?.content ?: ValueExtractors.extractKeyword(data)
         return when (word?.uppercase()) {

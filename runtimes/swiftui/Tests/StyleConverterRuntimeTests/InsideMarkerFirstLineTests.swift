@@ -51,6 +51,35 @@ final class InsideMarkerFirstLineTests: XCTestCase {
                                            listProperties: kids[0].properties))
     }
 
+    /// Wave 63. `<b>word</b> text <ul>`: AnonymousLine has cut the line out before the list draws its rows.
+    func testALineThatIsABoxAlreadyTakesTheMarker() throws {
+        let item = try XCTUnwrap(root(Self.positionDoc).children?.first), block = try XCTUnwrap(item.children?.first)
+        let line = AnonymousLine.line(block, children: nil, text: "word text", runs: nil, lang: nil)
+        func split(_ first: IRComponent) -> IRComponent? {
+            InsideMarkerFirstLine.split(position: .inside, item: item.withContent(text: nil, children: [first, block], runs: nil), marker: "\u{2022}", listProperties: [])
+        }
+        let kids = try XCTUnwrap(split(line)?.children)
+        let row = try XCTUnwrap(kids.first?.children?.first)
+        XCTAssertEqual([row.meta?.sourceTag, row.meta?.markerText, row.text, kids.last?.id], ["li", "\u{2022}", "word text", block.id])
+        // An id that only looks like it is a box of the document.
+        XCTAssertNil(split(line.withMeta { $0.isMade = false }))
+    }
+
+    /// Wave 63: the marker row of an item that sticks is on the ground of the item, or the numbers it passes over are seen
+    /// beside it.
+    func testTheWholeRowGoesIntoTheBoxOfTheItem() throws {
+        let item = try XCTUnwrap(root(Self.positionDoc).children?.first)
+        let box = try XCTUnwrap(InsideMarkerFirstLine.within(position: .inside, item: item, marker: "\u{2022}", listProperties: []))
+        XCTAssertNil(box.meta?.sourceTag)
+        XCTAssertNil(box.meta?.runs)
+        XCTAssertEqual(box.properties.map(\.type), item.properties.map(\.type))
+        let row = try XCTUnwrap(box.children?.first?.children?.first)
+        XCTAssertEqual([row.meta?.sourceTag, row.meta?.markerText, row.children?.first?.name], ["li", "\u{2022}", "div"])
+        XCTAssertEqual(row.meta?.runs, item.meta?.runs)
+        XCTAssertEqual(row.properties.map(\.type), ["ListStylePosition"], "the ground stays on the item")
+        XCTAssertNil(InsideMarkerFirstLine.within(position: .outside, item: item, marker: "\u{2022}", listProperties: []), "beside its item, not in it")
+    }
+
     func testEveryOtherItemKeepsItsMarkerRow() throws {
         XCTAssertNil(try split(Self.positionDoc, .outside))
         XCTAssertNil(try split(Self.positionDoc, nil))

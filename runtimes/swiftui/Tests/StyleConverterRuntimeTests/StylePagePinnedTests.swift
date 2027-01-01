@@ -66,7 +66,9 @@ final class StylePagePinnedTests: XCTestCase {
     }
 
     func testTheOtherRefusals() throws {
-        XCTAssertEqual(refusals(try page(#"{"type":"Position","data":"STICKY"}"# + top)), ["page.sticky"])
+        let sticky = try page(#"{"type":"Position","data":"STICKY"}"# + top)
+        XCTAssertEqual(refusals(sticky), [], "it sticks (wave 63)")
+        XCTAssertEqual(refusals(sticky, pinsFixed: false), ["page.sticky"], "the app scrolls")
         XCTAssertEqual(refusals(try page(#"{"type":"BackdropFilter","data":[{"fn":"blur","r":{"px":4}}]}"#)), ["page.backdrop-filter"])
         XCTAssertEqual(refusals(try page("", body: #"{"type":"MaxWidth","data":{"type":"length","px":300}}"#)), ["page.body-max-width"])
         XCTAssertEqual(refusals(try page(fixed + #",{"type":"Display","data":"NONE"}"#)), [], "a box that is not there")

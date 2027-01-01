@@ -1,0 +1,92 @@
+[
+ {
+  "id": "h01",
+  "title": "A sort arrow in a sticky table head",
+  "category": "hard",
+  "shows": "A sort arrow in a sticky table head",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}table{width:100%;border-collapse:collapse}thead{position:sticky;top:0;background:#1d4ed8;color:#fff}th,td{text-align:left;padding:8px 20px 8px 10px;border-bottom:1px solid #ccc}i{position:absolute;right:10px;top:8px;font-style:normal}",
+  "html": "<table><thead><tr><th>Name</th><th>Price<i>v</i></th></tr></thead><tbody><tr><td>Item 1</td><td>10</td></tr><tr><td>Item 2</td><td>17</td></tr><tr><td>Item 3</td><td>24</td></tr><tr><td>Item 4</td><td>31</td></tr><tr><td>Item 5</td><td>38</td></tr><tr><td>Item 6</td><td>45</td></tr><tr><td>Item 7</td><td>52</td></tr><tr><td>Item 8</td><td>9</td></tr><tr><td>Item 9</td><td>16</td></tr><tr><td>Item 10</td><td>23</td></tr><tr><td>Item 11</td><td>30</td></tr><tr><td>Item 12</td><td>37</td></tr><tr><td>Item 13</td><td>44</td></tr><tr><td>Item 14</td><td>51</td></tr><tr><td>Item 15</td><td>8</td></tr><tr><td>Item 16</td><td>15</td></tr><tr><td>Item 17</td><td>22</td></tr><tr><td>Item 18</td><td>29</td></tr><tr><td>Item 19</td><td>36</td></tr><tr><td>Item 20</td><td>43</td></tr><tr><td>Item 21</td><td>50</td></tr><tr><td>Item 22</td><td>7</td></tr><tr><td>Item 23</td><td>14</td></tr><tr><td>Item 24</td><td>21</td></tr><tr><td>Item 25</td><td>28</td></tr><tr><td>Item 26</td><td>35</td></tr><tr><td>Item 27</td><td>42</td></tr><tr><td>Item 28</td><td>49</td></tr><tr><td>Item 29</td><td>6</td></tr><tr><td>Item 30</td><td>13</td></tr></tbody></table>",
+  "scrolls": [
+   0,
+   200
+  ]
+ },
+ {
+  "id": "h02",
+  "title": "A sticky title in text columns",
+  "category": "hard",
+  "shows": "A sticky title in text columns",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}div{columns:2;column-gap:16px;padding:0 10px}h2{position:sticky;top:0;margin:0;background:#fde68a;font-size:18px;line-height:32px}p{margin:0 0 10px}",
+  "html": "<div><h2>News</h2><p>Line 1 of the text on this page.</p><p>Line 2 of the text on this page.</p><p>Line 3 of the text on this page.</p><p>Line 4 of the text on this page.</p><p>Line 5 of the text on this page.</p><p>Line 6 of the text on this page.</p><p>Line 7 of the text on this page.</p><p>Line 8 of the text on this page.</p><p>Line 9 of the text on this page.</p><p>Line 10 of the text on this page.</p><p>Line 11 of the text on this page.</p><p>Line 12 of the text on this page.</p><p>Line 13 of the text on this page.</p><p>Line 14 of the text on this page.</p><p>Line 15 of the text on this page.</p><p>Line 16 of the text on this page.</p><p>Line 17 of the text on this page.</p><p>Line 18 of the text on this page.</p><p>Line 19 of the text on this page.</p><p>Line 20 of the text on this page.</p><p>Line 21 of the text on this page.</p><p>Line 22 of the text on this page.</p><p>Line 23 of the text on this page.</p><p>Line 24 of the text on this page.</p><p>Line 25 of the text on this page.</p><p>Line 26 of the text on this page.</p><p>Line 27 of the text on this page.</p><p>Line 28 of the text on this page.</p><p>Line 29 of the text on this page.</p><p>Line 30 of the text on this page.</p></div>",
+  "scrolls": [
+   0,
+   150
+  ]
+ },
+ {
+  "id": "h03",
+  "title": "Two buttons side by side at the top of the page",
+  "category": "hard",
+  "shows": "Two buttons side by side at the top of the page",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}a{display:inline-block;padding:10px 18px;background:#0f766e;color:#fff;border-radius:6px}",
+  "html": "<a>Save</a> <a>Cancel</a><p>Line 1 of the text on this page.</p><p>Line 2 of the text on this page.</p><p>Line 3 of the text on this page.</p><p>Line 4 of the text on this page.</p><p>Line 5 of the text on this page.</p><p>Line 6 of the text on this page.</p><p>Line 7 of the text on this page.</p><p>Line 8 of the text on this page.</p><p>Line 9 of the text on this page.</p><p>Line 10 of the text on this page.</p><p>Line 11 of the text on this page.</p><p>Line 12 of the text on this page.</p><p>Line 13 of the text on this page.</p><p>Line 14 of the text on this page.</p><p>Line 15 of the text on this page.</p><p>Line 16 of the text on this page.</p><p>Line 17 of the text on this page.</p><p>Line 18 of the text on this page.</p><p>Line 19 of the text on this page.</p><p>Line 20 of the text on this page.</p><p>Line 21 of the text on this page.</p><p>Line 22 of the text on this page.</p><p>Line 23 of the text on this page.</p><p>Line 24 of the text on this page.</p><p>Line 25 of the text on this page.</p><p>Line 26 of the text on this page.</p><p>Line 27 of the text on this page.</p><p>Line 28 of the text on this page.</p><p>Line 29 of the text on this page.</p><p>Line 30 of the text on this page.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h04",
+  "title": "Two floated pictures at the top of the page",
+  "category": "hard",
+  "shows": "Two floated pictures at the top of the page",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}.a,.b{float:left;width:120px;height:90px;margin:10px}.a{background:#f59e0b}.b{background:#7c3aed}p{clear:both;margin:0 10px 10px}",
+  "html": "<div class=\"a\"></div><div class=\"b\"></div><p>Line 1 of the text on this page.</p><p>Line 2 of the text on this page.</p><p>Line 3 of the text on this page.</p><p>Line 4 of the text on this page.</p><p>Line 5 of the text on this page.</p><p>Line 6 of the text on this page.</p><p>Line 7 of the text on this page.</p><p>Line 8 of the text on this page.</p><p>Line 9 of the text on this page.</p><p>Line 10 of the text on this page.</p><p>Line 11 of the text on this page.</p><p>Line 12 of the text on this page.</p><p>Line 13 of the text on this page.</p><p>Line 14 of the text on this page.</p><p>Line 15 of the text on this page.</p><p>Line 16 of the text on this page.</p><p>Line 17 of the text on this page.</p><p>Line 18 of the text on this page.</p><p>Line 19 of the text on this page.</p><p>Line 20 of the text on this page.</p><p>Line 21 of the text on this page.</p><p>Line 22 of the text on this page.</p><p>Line 23 of the text on this page.</p><p>Line 24 of the text on this page.</p><p>Line 25 of the text on this page.</p><p>Line 26 of the text on this page.</p><p>Line 27 of the text on this page.</p><p>Line 28 of the text on this page.</p><p>Line 29 of the text on this page.</p><p>Line 30 of the text on this page.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h05",
+  "title": "A page that is a flex row",
+  "category": "hard",
+  "shows": "A page that is a flex row",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}body{display:flex}nav{width:110px;height:700px;background:#1e293b;color:#fff}main{flex:1;padding:0 12px}",
+  "html": "<nav>Menu</nav><main><p>Line 1 of the text on this page.</p><p>Line 2 of the text on this page.</p><p>Line 3 of the text on this page.</p><p>Line 4 of the text on this page.</p><p>Line 5 of the text on this page.</p><p>Line 6 of the text on this page.</p><p>Line 7 of the text on this page.</p><p>Line 8 of the text on this page.</p><p>Line 9 of the text on this page.</p><p>Line 10 of the text on this page.</p><p>Line 11 of the text on this page.</p><p>Line 12 of the text on this page.</p><p>Line 13 of the text on this page.</p><p>Line 14 of the text on this page.</p><p>Line 15 of the text on this page.</p><p>Line 16 of the text on this page.</p><p>Line 17 of the text on this page.</p><p>Line 18 of the text on this page.</p><p>Line 19 of the text on this page.</p><p>Line 20 of the text on this page.</p><p>Line 21 of the text on this page.</p><p>Line 22 of the text on this page.</p><p>Line 23 of the text on this page.</p><p>Line 24 of the text on this page.</p><p>Line 25 of the text on this page.</p><p>Line 26 of the text on this page.</p><p>Line 27 of the text on this page.</p><p>Line 28 of the text on this page.</p><p>Line 29 of the text on this page.</p><p>Line 30 of the text on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h06",
+  "title": "A table row that hides what sticks out",
+  "category": "hard",
+  "shows": "A table row that hides what sticks out",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}table{width:100%}tr{overflow:hidden}td{padding:8px;background:#e0f2fe}",
+  "html": "<table><tr><td>Item 1</td><td>10</td></tr><tr><td>Item 2</td><td>17</td></tr><tr><td>Item 3</td><td>24</td></tr><tr><td>Item 4</td><td>31</td></tr><tr><td>Item 5</td><td>38</td></tr><tr><td>Item 6</td><td>45</td></tr><tr><td>Item 7</td><td>52</td></tr><tr><td>Item 8</td><td>9</td></tr><tr><td>Item 9</td><td>16</td></tr><tr><td>Item 10</td><td>23</td></tr><tr><td>Item 11</td><td>30</td></tr><tr><td>Item 12</td><td>37</td></tr><tr><td>Item 13</td><td>44</td></tr><tr><td>Item 14</td><td>51</td></tr><tr><td>Item 15</td><td>8</td></tr><tr><td>Item 16</td><td>15</td></tr><tr><td>Item 17</td><td>22</td></tr><tr><td>Item 18</td><td>29</td></tr><tr><td>Item 19</td><td>36</td></tr><tr><td>Item 20</td><td>43</td></tr><tr><td>Item 21</td><td>50</td></tr><tr><td>Item 22</td><td>7</td></tr><tr><td>Item 23</td><td>14</td></tr><tr><td>Item 24</td><td>21</td></tr><tr><td>Item 25</td><td>28</td></tr><tr><td>Item 26</td><td>35</td></tr><tr><td>Item 27</td><td>42</td></tr><tr><td>Item 28</td><td>49</td></tr><tr><td>Item 29</td><td>6</td></tr><tr><td>Item 30</td><td>13</td></tr></table>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h07",
+  "title": "A turned card that comes after a fixed bar",
+  "category": "hard",
+  "shows": "A turned card that comes after a fixed bar",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}header{position:fixed;top:0;left:0;right:0;height:50px;background:#be123c;color:#fff}.c{margin:30px 20px;height:120px;background:#fde68a;transform:rotate(3deg)}",
+  "html": "<header>Fixed bar</header><div class=\"c\">Card</div><p>Line 1 of the text on this page.</p><p>Line 2 of the text on this page.</p><p>Line 3 of the text on this page.</p><p>Line 4 of the text on this page.</p><p>Line 5 of the text on this page.</p><p>Line 6 of the text on this page.</p><p>Line 7 of the text on this page.</p><p>Line 8 of the text on this page.</p><p>Line 9 of the text on this page.</p><p>Line 10 of the text on this page.</p><p>Line 11 of the text on this page.</p><p>Line 12 of the text on this page.</p><p>Line 13 of the text on this page.</p><p>Line 14 of the text on this page.</p><p>Line 15 of the text on this page.</p><p>Line 16 of the text on this page.</p><p>Line 17 of the text on this page.</p><p>Line 18 of the text on this page.</p><p>Line 19 of the text on this page.</p><p>Line 20 of the text on this page.</p><p>Line 21 of the text on this page.</p><p>Line 22 of the text on this page.</p><p>Line 23 of the text on this page.</p><p>Line 24 of the text on this page.</p><p>Line 25 of the text on this page.</p><p>Line 26 of the text on this page.</p><p>Line 27 of the text on this page.</p><p>Line 28 of the text on this page.</p><p>Line 29 of the text on this page.</p><p>Line 30 of the text on this page.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h08",
+  "title": "A page of fixed width in the middle",
+  "category": "hard",
+  "shows": "A page of fixed width in the middle",
+  "css": "body{margin:0;font:16px/24px Arial,sans-serif;color:#222}body{max-width:280px;margin:0 auto;background:#fef3c7}",
+  "html": "<p>Line 1 of the text on this page.</p><p>Line 2 of the text on this page.</p><p>Line 3 of the text on this page.</p><p>Line 4 of the text on this page.</p><p>Line 5 of the text on this page.</p><p>Line 6 of the text on this page.</p><p>Line 7 of the text on this page.</p><p>Line 8 of the text on this page.</p><p>Line 9 of the text on this page.</p><p>Line 10 of the text on this page.</p><p>Line 11 of the text on this page.</p><p>Line 12 of the text on this page.</p><p>Line 13 of the text on this page.</p><p>Line 14 of the text on this page.</p><p>Line 15 of the text on this page.</p><p>Line 16 of the text on this page.</p><p>Line 17 of the text on this page.</p><p>Line 18 of the text on this page.</p><p>Line 19 of the text on this page.</p><p>Line 20 of the text on this page.</p><p>Line 21 of the text on this page.</p><p>Line 22 of the text on this page.</p><p>Line 23 of the text on this page.</p><p>Line 24 of the text on this page.</p><p>Line 25 of the text on this page.</p><p>Line 26 of the text on this page.</p><p>Line 27 of the text on this page.</p><p>Line 28 of the text on this page.</p><p>Line 29 of the text on this page.</p><p>Line 30 of the text on this page.</p>",
+  "scrolls": [
+   0
+  ]
+ }
+]

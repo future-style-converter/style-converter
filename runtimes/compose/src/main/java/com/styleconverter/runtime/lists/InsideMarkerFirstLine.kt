@@ -46,35 +46,62 @@ object InsideMarkerFirstLine {
         // Generated content and the wire's own underlines belong to the text; a
         // box made here would have to carry them. No corpus document has the shape.
         if (!item.pseudos.isNullOrEmpty() || !item.decorations.isNullOrEmpty()) return null
-        val runs = item.runs ?: return null
         val children = item.children ?: return null
+        // `<b>word</b> text <ul>`: the runtime has cut that line out already (AnonymousLine).
+        children.firstOrNull()?.takeIf { it.id.endsWith("#line") && children.size > 1 }?.let { cut ->
+            val line = cut.copy(_tag = "li", markerText = marker, properties = listOf(IRProperty("ListStylePosition", JsonPrimitive("INSIDE"))))
+            return ground(item, listOf(anonymousList(item, line, listProperties)) + children.drop(1))
+        }
+        val runs = item.runs ?: return null
         // The first run is the line's text, every later one a box or white space.
         val text = runs.firstOrNull()?.text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         if (runs.drop(1).any { !it.text.isNullOrBlank() }) return null
         // Only blocks follow: an inline box would stand on the marker's line.
         if (children.isEmpty() || !children.all(::isBlock)) return null
+        val line = IRComponent(
+            id = item.id + "-line-item", name = item.name + "-line-item",
+            properties = listOf(IRProperty("ListStylePosition", JsonPrimitive("INSIDE"))),
+            _text = text, _tag = "li", markerText = marker, lang = item.lang, isMade = true)
+        return ground(item, listOf(anonymousList(item, line, listProperties)) + children)
+    }
+
+    /** The list round the marker's row [line]. */
+    private fun anonymousList(item: IRComponent, line: IRComponent, listProperties: List<Pair<String, JsonElement?>>): IRComponent {
         val type = item.properties.lastOrNull { it.type in TYPES }
             ?: listProperties.lastOrNull { it.first in TYPES }?.let { (name, data) ->
                 data?.let { IRProperty(name, it) }
             }
         val zero = buildJsonObject { put("px", 0) }
-        val line = IRComponent(
-            id = item.id + "-line-item", name = item.name + "-line-item",
-            properties = listOf(IRProperty("ListStylePosition", JsonPrimitive("INSIDE"))),
-            _text = text, _tag = "li", markerText = marker, lang = item.lang)
-        val list = IRComponent(
+        return IRComponent(
             id = item.id + "-line", name = item.name + "-line",
             // Without its own padding this list would take the browser's 40px.
             properties = listOfNotNull(
                 IRProperty("PaddingLeft", zero), IRProperty("PaddingRight", zero), type),
-            children = listOf(line), _tag = "ul", lang = item.lang)
-        return item.copy(
-            // The marker is spent: neither the tag nor `display: list-item` may make another.
-            _tag = null, markerText = null, _text = null, runs = null,
-            properties = item.properties.map {
-                if (it.type == "Display") IRProperty("Display", JsonPrimitive("BLOCK")) else it
-            },
-            children = listOf(list) + children)
+            children = listOf(line), _tag = "ul", lang = item.lang, isMade = true)
+    }
+
+    /** The box of [item] round [children]. */
+    private fun ground(item: IRComponent, children: List<IRComponent>): IRComponent = item.copy(
+        // The marker is spent: neither the tag nor `display: list-item` may make another.
+        _tag = null, markerText = null, _text = null, runs = null,
+        properties = item.properties.map {
+            if (it.type == "Display") IRProperty("Display", JsonPrimitive("BLOCK")) else it
+        },
+        children = children)
+
+    /**
+     * Wave 63: [item] with its marker row inside of it, for an item that sticks and whose marker can be neither a word of its
+     * text nor on a line of its own (`<b>word</b> text <ul>`). The row stands beside the ground of the item, and the
+     * numbers the item passes over would be seen there. The content keeps its place behind the marker, as at rest.
+     */
+    fun within(position: ListStylePosition?, item: IRComponent, marker: String, listProperties: List<Pair<String, JsonElement?>>): IRComponent? {
+        // The lines of an item with floats are laid out by their own path, which knows the item by its id.
+        if (position != ListStylePosition.INSIDE || marker.isEmpty() || item.flowsAroundFloats || item.holdsFloats) return null
+        val content = IRComponent(id = item.id + "-line-item", name = item.name + "-line-item",
+            properties = listOf(IRProperty("ListStylePosition", JsonPrimitive("INSIDE"))), _text = item._text, _tag = "li", markerText = marker,
+            lang = item.lang, children = item.children, runs = item.runs, textStyles = item.textStyles,
+            decorations = item.decorations, pseudos = item.pseudos, isMade = true)
+        return ground(item, listOf(anonymousList(item, content, listProperties))).copy(textStyles = null, decorations = null, pseudos = null)
     }
 
     /** The two declarations that name a marker's style. */
@@ -85,7 +112,7 @@ object InsideMarkerFirstLine {
         "section", "article", "blockquote", "pre", "table")
 
     /** A block-level box, by its own `display` or, without one, by its tag. */
-    private fun isBlock(box: IRComponent): Boolean {
+    internal fun isBlock(box: IRComponent): Boolean {
         val display = box.properties.lastOrNull { it.type == "Display" }
             ?.let { ValueExtractors.extractKeyword(it.data) } ?: return box._tag?.lowercase() in BLOCK_TAGS
         // Both wire spellings: `FLOW_ROOT` and `flow-root`.

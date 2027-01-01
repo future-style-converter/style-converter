@@ -16,9 +16,6 @@ import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
 
 object TableSpanGrid {
 
@@ -79,21 +76,31 @@ object TableSpanGrid {
      *  padding: 0 }` puts all three on every row of a page. */
     private fun isPlainTrack(c: IRComponent) =
         c.properties.all { p -> p.type == "Display" || com.styleconverter.runtime.typography.inline.InertInitialValue.isBoxSizing(p) ||
-            p.type.startsWith("Margin") || p.type.startsWith("Padding") || paintsNothing(p) } && c.selectors.isEmpty() && c.media.isEmpty()
+            p.type.startsWith("Margin") || p.type.startsWith("Padding") || paintsNothing(p) || p.type == "Height" && keepsHeight(c) } && c.selectors.isEmpty() && c.media.isEmpty()
+
+    /** A row without a cell, or whose cells all go on into the next one: no cell can say its height for it (PageTableSizes). */
+    internal fun keepsHeight(row: IRComponent): Boolean = role(row) == TableBoxTree.Role.ROW && heightPx(row) != null &&
+        row.children.orEmpty().all { span(it.attrs?.rowspan, zero = MAX_SPAN) > 1 }
+
+    private fun heightPx(row: IRComponent): Double? = ValueExtractors.extractDp(row.properties.lastOrNull { it.type == "Height" }?.data)?.value?.toDouble()
 
     /** Counters are in the text of the generated boxes already; the others say how a page breaks or a pointer looks. */
     private val NO_PAINT = setOf("CounterReset", "CounterIncrement", "CounterSet", "Cursor", "BreakInside", "BreakBefore", "BreakAfter",
         "PageBreakInside", "PageBreakBefore", "PageBreakAfter", "UserSelect", "PointerEvents", "TouchAction")
 
     /** Does this declaration of a row, a group or a column leave the picture as it is? A change over time paints nothing by itself. */
-    internal fun paintsNothing(p: IRProperty): Boolean = p.type in NO_PAINT || p.type.startsWith("Transition")
+    internal fun paintsNothing(p: IRProperty): Boolean = p.type in NO_PAINT || p.type.startsWith("Transition") ||
+        // `tbody { overflow: auto }` took the columns away.
+        TableOverflow.doesNothing(p) ||
+        // `background: none`, the usual way to take a colour away.
+        p.type == "BackgroundImage" && (p.data as? kotlinx.serialization.json.JsonArray)?.all { (it as? JsonPrimitive)?.content == "none" } == true
 
     /**
      * An out-of-flow or floated "cell" is no cell (CSS 2.1 §9.7); an image or a
      * clipped fill is no plain colour (contentLayer).
      */
     private fun isPlainCell(c: IRComponent) = role(c) == TableBoxTree.Role.CELL &&
-        c.properties.none { it.type == "BackgroundImage" || it.type == "BackgroundClip" } &&
+        c.properties.none { it.type == "BackgroundImage" && !paintsNothing(it) || it.type == "BackgroundClip" } &&
         keyword(c, "Position") !in setOf("ABSOLUTE", "FIXED") &&
         (keyword(c, "Float") ?: "NONE") == "NONE"
 
@@ -105,7 +112,7 @@ object TableSpanGrid {
         val grid = slots(TableRowStyles.onCells(table), ::isPlainTrack, rightToLeft = true) ?: return null
         // Equal collapsed borders overlap between the rows; resolve() took the tables of text.
         if (!resolved && !hasSpan(grid) && keyword(table, "Direction") != "RTL" &&
-            !(TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlapPx(table) == 0.0)) return null
+            !((TableSharedColumns.fromText(table, grid) || TableSharedColumns.sticks(grid)) && CollapsedTableGeometry.overlapPx(table) == 0.0)) return null
         return grid.copy(resolved = resolved, tableWidth = TableOwnLimits.innerWidth(table, resolved), limits = TableOwnLimits.of(table),
             fixedLayout = TableFixedColumns.holds(table), fills = percentage(widthOf(table)) != null,
             noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)),
@@ -230,9 +237,20 @@ object TableSpanGrid {
         for (c in open) w[c] += if (sum > 0) lack * w[c] / sum else lack / open.size
     }
 
-    /** §17.5.3: the highest one-row cell; a row span's excess goes to its last row. */
-    fun rowHeights(grid: Grid, natural: List<Double>, spacing: Double): List<Double> {
-        val h = DoubleArray(grid.rows)
+    /** The least height of every row, css px: its own `height`, and that of its one-row cells (§17.5.3). */
+    fun floors(grid: Grid): List<Double> {
+        val out = DoubleArray(grid.rows)
+        for (cell in grid.cells) if (cell.rowSpan == 1) out[cell.row] = maxOf(out[cell.row], cell.leastHeight)
+        grid.bands.rows.forEach { band -> heightPx(band.box)?.let { out[band.range.first] = maxOf(out[band.range.first], it) } }
+        return out.toList()
+    }
+
+    /**
+     * §17.5.3: the highest one-row cell, and no less than [floors]: a cell over two rows only asks for what their own
+     * heights leave open. A row span's excess goes to its last row.
+     */
+    fun rowHeights(grid: Grid, natural: List<Double>, spacing: Double, floors: List<Double> = floors(grid)): List<Double> {
+        val h = floors.toDoubleArray()
         for ((i, cell) in grid.cells.withIndex().sortedBy { it.value.rowSpan }) {
             val above = (cell.row until cell.row + cell.rowSpan - 1).sumOf { h[it] + spacing }
             val last = cell.row + cell.rowSpan - 1
@@ -247,52 +265,4 @@ object TableSpanGrid {
         val out = tracks.map { t -> at.also { at += t + spacing } }
         return out to at
     }
-
-    /** `transparent`, in the converter's own shape. */
-    private val TRANSPARENT = buildJsonObject {
-        putJsonObject("srgb") { put("r", 0); put("g", 0); put("b", 0); put("a", 0) }
-        put("original", "transparent")
-    }
-
-    /**
-     * The cell as its content layer: a cell is as high as its row (§17.5.3), but
-     * its content is measured before the row height is known. So the background
-     * and the borders are painted by a box behind it that gets the final size,
-     * and the content keeps only their room. [tracksKnowHeights]: the rows count the declared height
-     * themselves; the table whose lines run down measures its cells with it (VerticalTableLayout).
-     */
-    fun contentLayer(source: IRComponent, tracksKnowHeights: Boolean = true): IRComponent = contentOf(
-        if (!tracksKnowHeights || leastHeight(source) == null) source else source.copy(properties = source.properties.filterNot { it.type == "Height" }))
-
-    private fun contentOf(cell: IRComponent): IRComponent = cell.copy(
-        // Wave 58: an inset shadow lies on the background too (css-backgrounds-3 §6.1).
-        properties = cell.properties.filterNot {
-            // A percentage of the table is the column's width already (wave 59).
-            ((it.type == "Width" || it.type == "InlineSize") && percentage(it) != null) ||
-            it.type == "BackgroundColor" || it.type == "BoxShadow" || BORDER_COLOR.matches(it.type) } +
-            listOf("Top", "Right", "Bottom", "Left")
-                .filter { side -> cell.properties.any { it.type == "Border${side}Style" } }
-                .map { IRProperty("Border${it}Color", TRANSPARENT) } + ownWidth(cell)
-    )
-
-    /**
-     * Wave 59 (L9): a cell's own text is laid out in the width of its column. Only a box with a width
-     * gives its text the whole line (placeholderFillsParentWidth), so a centred `<th>` stood at the left.
-     * That width is the border box, so a cell with a height of its own, which it would change too, is left out.
-     */
-    private fun ownWidth(cell: IRComponent): List<IRProperty> {
-        val sized = cell.properties.any { it.type in SIZES && ("Height" in it.type || it.type == "BlockSize" || percentage(it) == null) }
-        return if (sized || cell._text.isNullOrBlank()) emptyList()
-        else listOf(IRProperty("Width", FULL), IRProperty("BoxSizing", JsonPrimitive("BORDER_BOX")))
-    }
-
-    private val SIZES = setOf("Width", "InlineSize", "Height", "BlockSize", "MinHeight", "MaxHeight")
-
-    internal val FULL = kotlinx.serialization.json.buildJsonObject {
-        put("type", JsonPrimitive("percentage"))
-        put("value", JsonPrimitive(100))
-    }
-
-    /** One side's border colour. */
-    private val BORDER_COLOR = Regex("^Border(Top|Right|Bottom|Left)Color$")
 }

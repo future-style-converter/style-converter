@@ -91,7 +91,7 @@ object PaintAfterLift {
         for (d in chain.indices.reversed()) {
             val kids = listOfNotNull(inner) + later[d].filter { it in moved }
             if (kids.isEmpty()) continue
-            inner = chain[d].copy(id = chain[d].id + "#later", children = kids,
+            inner = chain[d].copy(id = chain[d].id + "#later", isMade = true, children = kids,
                 properties = chain[d].properties.filter { it.type in FRAME })
         }
         return requireNotNull(inner) { "splitAround checked that a box moves" }

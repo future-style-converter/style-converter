@@ -43,4 +43,7 @@ struct FilterConfig: Equatable {
     var backdrop: [FilterFn] = []
     // Touched flag — set once the extractor populates either list.
     var touched: Bool = false
+
+    /// Is there a drop-shadow() in the `filter`?
+    var castsShadow: Bool { filter.contains { if case .dropShadow = $0 { return true } else { return false } } }
 }

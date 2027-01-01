@@ -218,16 +218,15 @@ object PseudoTextFold {
         // The fold itself. `_text` bakes its own separators (" 1" / "1 "),
         // so plain concatenation is the whole job; the run is non-empty by
         // construction (inlineRun never returns an empty string).
-        return Folded(
-            component.copy(
-                _text = hostText + run.text,
-                // Appended LAST so the pseudo's own declarations win the
-                // extractors' last-wins cascade, exactly as the author's
-                // `::after { color: … }` beats the inherited value.
-                properties = component.properties + run.styling
-            ),
-            afterFolded = true
+        val folded = component.copy(
+            _text = hostText + run.text,
+            // Appended LAST so the pseudo's own declarations win the
+            // extractors' last-wins cascade, exactly as the author's
+            // `::after { color: … }` beats the inherited value.
+            properties = component.properties + run.styling
         )
+        // A quotation has both; the one in front of the element's own text goes in as well (wave 63).
+        return Folded(if (hostText.isEmpty()) folded else BeforeAsOwnText.resolve(folded, pseudos), afterFolded = true)
     }
 
     /**

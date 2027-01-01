@@ -14,6 +14,9 @@ package com.styleconverter.runtime.content
 //    its generated lines are 24px apart, not 20.
 // Making the text the element's own text gives it all of that.
 //
+// Wave 63: and an element with text of its own that is a box to see or stands somewhere: its counter stood outside of its
+// margin, border and padding, and beside a sticky heading instead of on it.
+//
 // WHY NOT EVERY ELEMENT. For the others the wrapper's text already looks
 // right, and 28 cells that pass today go through it; a fold there is a change
 // of paint path with nothing to win. The iOS runtime folds every ::before
@@ -35,10 +38,10 @@ internal object BeforeAsOwnText {
         // Only an element with text properties to lose; see the banner.
         val ownFace = component._tag?.lowercase() in HEADINGS ||
             component.properties.any { it.type in FACE_PROPERTIES }
-        if (!ownFace) return component
-        // The ::before must be ALL of the content: with text or children the
-        // wrapper keeps today's order and nothing here is needed.
-        if (!component._text.isNullOrEmpty() || !component.children.isNullOrEmpty()) return component
+        val hasText = !component._text.isNullOrEmpty()
+        if (if (hasText) !isBox(component) else !ownFace) return component
+        // With children the wrapper keeps today's order.
+        if (!component.children.isNullOrEmpty()) return component
         // No ::before (a ::marker alone, say): nothing to fold.
         val before = pseudos["before"] as? JsonObject ?: return component
         // A generated box is PseudoBoxFold's, by the shared claim.
@@ -55,8 +58,15 @@ internal object BeforeAsOwnText {
         }
         // `before` leaves the copy's pseudos so the wrapper cannot paint it a
         // second time; the map stays non-null because other gates read that.
-        return component.copy(_text = run.text, pseudos = JsonObject(pseudos - "before"))
+        return com.styleconverter.runtime.typography.inline.TextRanges.moved(component, run.text.length)
+            .copy(_text = run.text + component._text.orEmpty(), pseudos = JsonObject(pseudos - "before"))
     }
+
+    /** Is [component] seen as a box, or does it stand somewhere of its own? The wrapper puts the ::before outside of all that. */
+    private fun isBox(component: IRComponent): Boolean = component.properties.any { p -> BOX.any(p.type::startsWith) }
+
+    private val BOX = listOf("Margin", "Padding", "Border", "Background", "Outline", "BoxShadow", "Position", "Width", "MinWidth", "MaxWidth",
+        "Height", "MinHeight", "InlineSize", "BlockSize", "TextAlign", "Float", "Transform", "Opacity", "Filter")
 
     /** The heading tags: exactly the block tags with a UA font size. */
     private val HEADINGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")

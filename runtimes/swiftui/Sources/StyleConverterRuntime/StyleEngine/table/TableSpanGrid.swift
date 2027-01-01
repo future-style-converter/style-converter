@@ -36,6 +36,8 @@ enum TableSpanGrid {
         /// CollapsedBorderConflict resolved this table: its borders are whole lines
         /// painted in the background phase (CSS 2.1 Appendix E).
         var resolved = false
+        /// The first column is the right one.
+        var isMirrored = false
         /// Wave 60: the least height of every row, and the room a declared height gives them (TableTrackSizes).
         var floors: [Double] = []
         var innerHeight: Double?
@@ -99,9 +101,11 @@ enum TableSpanGrid {
         let spans = grid.cells.contains { $0.rowSpan > 1 || $0.colSpan > 1 }
         // Wave 60: a text in a cell with a height of its own stands in the middle of it, too.
         let middle = grid.cells.contains { TableCellLayers.centresText($0.component) }
-        guard resolved || spans || isMirrored(table) || ((middle || TableSharedColumns.fromText(table, grid)) && CollapsedTableGeometry.overlap(
+        let sticks = TableSharedColumns.sticks(grid, table.children ?? [])
+        guard resolved || spans || sticks || isMirrored(table) || ((middle || TableSharedColumns.fromText(table, grid)) && CollapsedTableGeometry.overlap(
             properties: table.properties, sourceTag: table.meta?.sourceTag, children: table.children) == nil) else { return nil }
         grid.resolved = resolved
+        grid.isMirrored = isMirrored(table)
         for i in grid.cells.indices where grid.cells[i].rowSpan == 1 {
             let cell = grid.cells[i]
             guard let (box, floor) = TableTrackSizes.floored(cell.component) else { continue }
@@ -237,14 +241,19 @@ enum TableSpanGrid {
         }
         if let table = grid.tableWidth {
             let have = w.reduce(0, +)
+            // By the widths of the columns, not of the tracks (CollapsedLineShare).
+            let lines = grid.lineShares
+            w = zip(w, lines).map { $0 - $1 }
             widen(0..<grid.cols, table - have - spacing * Double(grid.cols + 1))
+            w = zip(w, lines).map { $0 + $1 }
         }
         return w
     }
 
     /// §17.5.3: the highest one-row cell; a row span's excess goes to its last row.
     static func rowHeights(_ grid: Grid, natural: [Double], spacing: Double) -> [Double] {
-        var h = [Double](repeating: 0, count: grid.rows)
+        // Wave 63: with their floors, or a cell over two rows gives its last row what the first one has already.
+        var h = grid.floors.count == grid.rows ? grid.floors : [Double](repeating: 0, count: grid.rows)
         let order = grid.cells.indices.sorted {
             (grid.cells[$0].rowSpan, $0) < (grid.cells[$1].rowSpan, $1)
         }
@@ -267,36 +276,5 @@ enum TableSpanGrid {
             at += t + spacing
         }
         return (out, at)
-    }
-
-    /// `transparent`, in the converter's own shape.
-    static let transparent: IRValue = .object([
-        "srgb": .object(["r": .double(0), "g": .double(0), "b": .double(0), "a": .double(0)]),
-        "original": .string("transparent"),
-    ])
-
-    /// The cell as its content layer: a cell is as high as its row (§17.5.3), but
-    /// its content is measured before the row height is known. So the background
-    /// and the borders are painted by a box behind it that gets the final size,
-    /// and the content keeps only their room.
-    static func contentLayer(_ cell: IRComponent) -> IRComponent {
-        let sides = ["Top", "Right", "Bottom", "Left"]
-        let colours = Set(sides.map { "Border\($0)Color" })
-        // Wave 58: an inset shadow lies on the background too (css-backgrounds-3 §6.1).
-        let painted: Set<String> = ["BackgroundColor", "BoxShadow"]
-        let kept = cell.properties.filter { !painted.contains($0.type) && !colours.contains($0.type) }
-        let clear = sides
-            .filter { side in cell.properties.contains(where: { $0.type == "Border\(side)Style" }) }
-            .map { IRProperty(type: "Border\($0)Color", data: transparent) }
-        return cell.with(properties: kept + clear, children: cell.children)
-    }
-}
-
-extension IRComponent {
-    /// This component with other declarations and children; all else as it was.
-    func with(properties: [IRProperty], children: [IRComponent]?) -> IRComponent {
-        IRComponent(id: id, name: name, properties: properties, selectors: selectors, media: media,
-                    children: children, slot: slot, text: text, pseudos: pseudos, meta: meta,
-                    variables: variables)
     }
 }

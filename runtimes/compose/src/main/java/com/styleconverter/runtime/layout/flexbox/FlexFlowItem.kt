@@ -152,7 +152,7 @@ internal data class FlexFlowItem(
         private fun filled(p: List<IRProperty>, height: Float?): List<IRProperty> {
             // The line's width holds the margins already: they are not given back (ContainerShare.marginBand).
             val kept = p.filterNot { it.type in WIDTHS.sizes } + IRProperty("Width", kotlinx.serialization.json.JsonObject(
-                com.styleconverter.runtime.table.TableSpanGrid.FULL + (OF_ITEM to kotlinx.serialization.json.JsonPrimitive(true))))
+                com.styleconverter.runtime.table.TableCellContent.FULL + (OF_ITEM to kotlinx.serialization.json.JsonPrimitive(true))))
             val frame = outer(p, HEIGHTS, 0f, 0f).px - margins(p, HEIGHTS)
             val across = outer(p, WIDTHS, 0f, 0f).px - margins(p, WIDTHS)
             if (frame == 0f && across == 0f || isBorderBox(p)) return kept

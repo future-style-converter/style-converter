@@ -331,7 +331,8 @@ class BackdropContractParityTest {
         ).readText()
         val group = src.indexOf("FilterApplier.applyGroupColorFilters(")
         val backdrop = src.indexOf("FilterApplier.applyBackdropFilters(")
-        val shadow = src.indexOf("ShadowApplier.applyShadow(")
+        // The last one: a box with a drop-shadow() and no backdrop filter has its own order before it (ShadowOfWhole, wave 63).
+        val shadow = src.lastIndexOf("ShadowApplier.applyShadow(")
         val foreground = src.indexOf("FilterApplier.applyForegroundFilters(")
         assertTrue(
             "all four steps must exist",

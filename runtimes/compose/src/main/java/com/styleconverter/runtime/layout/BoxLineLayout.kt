@@ -36,6 +36,8 @@ internal fun BoxLineLayout(
     marks: List<BoxLineMark>,
     strut: BoxLine.Strut,
     anchor: Float,
+    /** `white-space: nowrap`: no line breaks but at a `<br>`; what has no room leaves the box (css-text-3 §3). */
+    unbroken: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     // Asked for its sizes by every shrinking box around it: the answers are kept (IntrinsicMemo).
@@ -57,14 +59,15 @@ internal fun BoxLineLayout(
                 widest = maxOf(widest, placeables[i].width.toFloat())
                 continue
             }
-            val placed = BoxLine.place(indices.map { i ->
+            val placed = BoxLine.place(indices.mapIndexed { n, i ->
                 val p = placeables[i]
                 val line = p[LastBaseline]
                 BoxLine.Box(
                     width = p.width.toFloat(), height = p.height.toFloat(),
                     // §10.8.1: a box without a line stands on its bottom edge.
                     baseline = marks[i].control?.let { p.height - it.below * strut.density } ?: if (marks[i].onEdge) p.height.toFloat() else if (line == AlignmentLine.Unspecified) BoxLine.guessedBaseline(p.height.toFloat(), strut, marks[i].textual) else minOf(line, p.height).toFloat(),
-                    align = marks[i].align, spaceAfter = marks[i].space, breaks = marks[i].breaks, raise = marks[i].raise)
+                    align = marks[i].align, spaceAfter = marks[i].space, breaks = marks[i].breaks, raise = marks[i].raise,
+                    glued = unbroken && n > 0)
             }, available, strut, anchor)
             indices.forEachIndexed { n, i ->
                 x[i] = placed.x[n].roundToInt()

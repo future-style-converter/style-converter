@@ -71,6 +71,20 @@ class ComposedTreeRulesTest {
         )) assertSame(tree, ComposedTreeRules.applied(tree))
     }
 
+    /** Wave 63, T6: CSS 2.2 §9.9.1, and css-flexbox-1 §4.3 for the items. */
+    @Test
+    fun `a z-index of a plain block says nothing`() {
+        val z = IRProperty("ZIndex", Json.parseToJsonElement("""{"value":9}"""))
+        fun word(type: String, value: String) = IRProperty(type, JsonPrimitive(value))
+        fun box(id: String, vararg p: IRProperty, kid: IRComponent? = null) = IRComponent(id = id, name = id, properties = p.toList(), children = kid?.let(::listOf))
+        fun levels(vararg roots: IRComponent): List<Boolean> = ComposedTreeRules.applied(roots.toList()).map { root ->
+            (root.children?.single() ?: root).properties.any { it.type == "ZIndex" } }
+        assertEquals("plain, relative, a child of a block, an item", listOf(false, true, false, true), levels(
+            box("a", z), box("b", z, word("Position", "RELATIVE")), box("c", kid = box("d", z)), box("e", word("Display", "GRID"), kid = box("f", z))))
+        val body = box("body", word("Display", "FLEX")).copy(role = "body-root")
+        assertEquals("the blocks beside a flex body are its items", listOf(false, true), levels(body, box("a", z)))
+    }
+
     private companion object {
         /** wave57-final per-test IR, verbatim. */
         const val OOF = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-display__display-contents-oof-001__0-211","name":"wpt__css-display__display-contents-oof-001__0","properties":[],"text":"You should see the word PASS and no red below.","meta":{"sourceTag":"p","role":"ws-after"}},{"id":"wpt__css-display__display-contents-oof-001__1-212","name":"wpt__css-display__display-contents-oof-001__1","properties":[{"type":"Display","data":"CONTENTS"},{"type":"Position","data":"ABSOLUTE"},{"type":"Right","data":{"px":0}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}}],"text":"PASS"}]}"""

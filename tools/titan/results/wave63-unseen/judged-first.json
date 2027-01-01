@@ -1,0 +1,1802 @@
+{
+ "s001": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P at 300: the blue sticky bar is missing from the top (y 0-49); it scrolled away.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s002": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 250: the green sticky bar is missing from the top (y 0-47).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s003": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 80: the purple sticky bar is missing from the top (y 0-59).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s004": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P at 200: the white header with its shadow is missing from the top (y 0-67). The shadow of the versions judged right differs from Chrome by about 3 colour levels only.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s005": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 130: the see-through header is missing from the top (y 0-59).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s006": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 300: the toolbar is missing from the top (y 0-43).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s007": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 200 (y 0-43) and at 540 (y 0-33): the sticky header is missing.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s008": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 400: the row of tabs is missing from the top (y 0-43).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s009": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 200: the floating rounded navigation box is missing (y 12-57).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s010": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 180: the Store bar is missing from the top (y 0-49).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s011": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 100: heading A is missing from the top (y 0-29); at 215: its remaining part is missing (y 0-14).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s012": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 285: heading B does not stick, it stands 15 px too high (cut at the top, y 0-29 differs).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s013": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 280: the rest of the red heading is missing at the top (y 0-19); at 450: the green heading is missing (y 0-39).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s014": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 260: heading Second is missing from the top; at 520: heading Third is missing (y 0-31).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s015": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 150: the Monday heading is missing from the top (y 0-27).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s016": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 190: Term 2 does not stick (y 4-29 differs).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s017": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 100: Site bar and Part 1 heading are missing (y 0-73); at 280: both sticky bars are missing (y 0-57).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s018": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 100: Chapter 1 heading is missing (y 0-35); at 230: its rest is missing (y 0-9); at 330: Chapter 2 heading stands about 10 px too high.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s019": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 150: the round K badge is missing; at 300: its remaining part at the top is missing.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s020": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 120 and at 260: the Europe bar and the country heading are missing from the top (y 0-59).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s021": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 400: the Contents side box is missing (x 0-99, y 0-199).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s022": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 0: the side box stands 10 px too high (top at y 0 instead of y 10); at 300: it is missing.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s023": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four agree with Chrome at every scroll position; only the letters differ.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s024": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four agree with Chrome at every scroll position; only the letters differ.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s025": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 0: the Related box stands 20 px too high and about 12 px too far left; at 200 and at 420: it is missing. iPhone P: only a 1 px half-tone edge at x 250, not counted.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s026": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 0: box R stands 100 px too high (top at 0 instead of 100); at 350: boxes L and R are both missing.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s027": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 450: the Nav side box is missing.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s028": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 300: the floated Aside box is missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s029": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P at 200: the Menu box stands 200 px too high (only its lower 100 px show); at 450: it is missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s030": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P at 350: the side links One, Two, Three are missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s031": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 300: the table header row is missing from the top (y 0-33).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s032": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P at 0: the table is drawn as one column, the Qty and Price columns are missing (Android P header also lost its colour); at 400: the sticky header is missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s033": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 350: both sticky header rows are missing (y 0-59).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s034": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 150: the header is missing (y 0-34); at 345: its rest is missing (y 0-16).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s035": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four agree with Chrome at both scroll positions; only the letters differ.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s036": {
+  "iphone": {
+   "before": "wrong",
+   "first": "wrong"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "small"
+  },
+  "judge": "iPhone P at 0 and at 250: the label ID is missing inside the red sticky corner cell (the cell itself stands right). iPhone Q at 250: header row and corner cell are missing. Android P at 0 and 250: sticky cells right, but the first column is 72 px wide instead of 65 px, so the Name column stands 7 px too far right. Android Q: the same 7 px, and at 250 the header row is missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s037": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 100, 280 and 400: the group heading does not stick, it is missing from the top (y 0-31).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s038": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 200: the Report bar and the header row are missing from the top (y 0-84).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s039": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 0 and at 200: the orange Total row is missing from the bottom.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s040": {
+  "iphone": {
+   "before": "wrong",
+   "first": "small"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "small"
+  },
+  "judge": "All four at 0 and 240: the line between the two columns stands at x 198 instead of x 194 (4 px too far right). iPhone P and Android P: sticky header otherwise as in Chrome. iPhone Q and Android Q at 240: the sticky header is missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s041": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P at 0 and at 250: the Checkout bar is missing from the bottom (y 540-599).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s042": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 0 and at 300: the round button is missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s043": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 0 and at 250: the cookie notice is missing from the bottom (y 560-599).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s044": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 0: the Apply bar is missing (y 580-599); at 100: missing (y 550-599).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s045": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 0 and at 400: the bottom tab bar is missing (y 541-599).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s046": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 0 and at 300: the red Undo bar is missing; at 600: the bar is there but its shadow is missing (no dark edge below and right, y 448-457). Android P shadow is about 3 colour levels paler than Chrome, not counted.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s047": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P at 0: the Send row is missing; at 200: it stands about 35 px too low and is cut at the bottom.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s048": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 0 and at 150: the black Total row is missing from the bottom.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s049": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four agree with Chrome at every scroll position; only the letters differ.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s050": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 0 and at 200: the Coupon and Pay bars are missing from the bottom (y 520-599).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s051": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 0: the pink Selected bar is missing from the bottom (y 550-599); at 1000: it is missing from the top (y 0-49). At 800 they agree.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s052": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 0: the yellow Rank 15 row is missing from the bottom (y 549-599, Rank 12 shows instead); at 900: it is missing from the top (y 0-50, Rank 19 shows instead).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s053": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 0: the red bottom bar is missing (y 555-599); at 300: the blue top bar (y 0-44) and the red bottom bar (y 555-599) are both missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s054": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 0: the green mid bar is missing near the bottom of the framed box (y 530-569); at 800: it is missing near the top (y 30-69).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s055": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 0: the purple Band is missing (y 390-449); at 800: it is missing (y 150-209). At 400 they agree.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s056": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P: the orange Tall box does not stick. At 0 it starts at y 400 instead of y 200 (200 px too low) and runs to the bottom edge; at 100 it starts at y 300 instead of y 200 (100 px too low); at 600 only its rest shows at the top (y 0-99) while Chrome has it at y 200-499.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s057": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 0: the olive Sum bar is missing from the bottom (y 564-599); at 300: the green Head bar (y 0-35) and the Sum bar (y 564-599) are missing; at 650: the Head bar is missing from the top (y 0-35).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s058": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q at 500: the turquoise Chip is missing (x 20-139, y 10-41).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s059": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P at 0: the purple Q bar and the yellow P bar are missing from the bottom (y 478-599); at 900: both are missing from the top (y 0-121). At 500 they agree.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s060": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q at 500: the coloured rail at the left does not stick; only its blue end shows at y 0-199 and the space below is white (x 0-59), Chrome has the whole red-to-blue rail over the full height. Both iPhone versions also have a 1 px lighter line at the right edge (x 389), within tolerance and not counted.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s061": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 200: blue sticky box missing (should be at 40..80px); it has scrolled away.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s062": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P, scroll 200: purple sticky box missing (should be at 54..94px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s063": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P: scroll 0 red box at 100px instead of 150px (50px too high, the white gap it should leave at 100..140 is covered); scroll 300 red box missing (should be at 150px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s064": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 200: green sticky box missing (should be at 75..115px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s065": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 200: orange lower half (0..30px at window top) missing.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s066": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 0 and 200: cyan sheet top half (560..600px at window bottom) missing.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s067": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 0 and 250: brown bar (490..540px) missing entirely.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s068": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P, scroll 400: bar stands at 100px instead of 275px (175px too high) and covers the white gap it should have left at 100..150px.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s069": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q: scroll 0 box at 0px instead of 300px; scroll 100 box missing (should be at 300px); scroll 600 box missing (should be at 60px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s070": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 300: blue 'Big' box missing (should show 0..32px, its top 12px above the window).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s071": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 200: orange box missing (should be flush at 0..50px, x 20..370).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s072": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P: navy box missing at scroll 200 (should be 0..50px) and at scroll 320 (should show 0..20px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s073": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q: red box missing at scroll 100 (should be 0..50px, x 30..360) and at scroll 320 (should show 0..20px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s074": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P: yellow box missing at scroll 150 (should be 0..60px) and at scroll 340 (should show 0..35px); only the pale parent shows.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s075": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 250: padded bordered box missing (should be 0..80px at window top).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s076": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 200: violet full-width bar missing (should be 0..44px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s077": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 300: white Search box missing (should be 0..64px, x 20..370).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s078": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q: orange box missing at scroll 150 (should be 0..40px) and at scroll 290 (should show 0..10px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s079": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 200: pink bar missing (should be 0..40px, inset 20px each side).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s080": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P: teal box missing at scroll 150 (should be 20..70px) and at scroll 380 (should show 0..25px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s081": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 400: tall gradient box not pinned; it has scrolled 300px up, so its lower blue part and the grey content after it (from 500px) show instead of the box top.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s082": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 300 and 500: tall box not stuck by its bottom; it only begins at 500px (scroll 300) / 300px (scroll 500) with grey stripes above, instead of filling the window with its bottom at the window bottom.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s083": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four match Chrome at both positions (only letter face differs).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s084": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q: orange box not held; scroll 120 shows 0..60px instead of 0..80px (20px too high), scroll 160 shows 0..20px instead of 0..50px (30px too high), grey wrapper visible below it.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s085": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four match Chrome.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s086": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four match Chrome.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s087": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 300: magenta bar missing (should be 0..40px at window top inside the clip ancestor).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s088": {
+  "iphone": {
+   "before": "right",
+   "first": "right"
+  },
+  "android": {
+   "before": "right",
+   "first": "right"
+  },
+  "judge": "All four match Chrome (only letter face differs).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s089": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 0: violet box at 80px instead of 130px (50px too high), covering the pale strip that should show at 80..120px.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s090": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 250: red bar missing (should be 0..50px, x 0..300).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s091": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 300: outer pale sticky box with its dark inner box not pinned; whole block scrolled away, only its last 100px of pale tail shows at 0..100 and the page below is 200px too high.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s092": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 300: sticky panel not held at 30px; only its last 40px shows at 0..40, orange strip (should be at 60..90px) missing, white 30px gap above missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s093": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q: scroll 250 grey bar and red badge missing (should be 0..50px plus badge hanging to 65px); scroll 0 the badge's lower half (about 15px hanging below the bar) is cut off / covered by the content below.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s094": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 200: green bar missing and the white menu scrolled away with it (only its last ~28px shows at the top instead of 44..168px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s095": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "wrong"
+  },
+  "judge": "iPhone Q and Android Q: scroll 0 pink parent ends 50px too early (500 instead of 550px); scroll 200 dark box missing (should be 0..40px) and parent ends 50px early; scroll 520 dark box missing (should show 0..30px). Android P: scroll 0 and 200 parent ends 50px too early (dark box itself is at the top at 200); scroll 520 dark box missing (should show 0..30px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s096": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 300: green bar missing (should be 0..40px, x 40..290).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s097": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q: amber box missing at scroll 100 (should be 0..60px at top right inside the outlined panel) and at scroll 220 (should show 0..32px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s098": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P, scroll 300: blue box and its black caption both missing (should be at 100..180px and 120..160px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s099": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P, scroll 60: red box missing (should be 0..40px at window top).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s100": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P: scroll 250 black, red and yellow bars all missing (should stack at 0, 30, 60px); scroll 450 black and red missing (should be at 0 and 30px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s101": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P: scroll 0 violet box is cut 10px short at the bottom (40px tall instead of 50, the part over the grey below is hidden); scroll 250 box missing (should be 10..60px, x 30..330).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s102": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P, scroll 250: scaled orange box missing (should be 60..120px, x 78..312).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s103": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q: scroll 0 the diamond's bottom tip (about 17px below the white band) is cut off; scroll 400 diamond missing (should be centred 70px down). iPhone P differs from Chrome only in edge smoothing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s104": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 450: half-transparent black bar missing (the top 60px of the red block is not darkened).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s105": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "wrong"
+  },
+  "judge": "iPhone P and Android P: scroll 0 blue label at 0px instead of 10px (10px too high); scroll 200 label missing (should be 10..50px); scroll 570 label missing (should show 0..30px). Android Q: all three pictures are MISSING.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s106": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 300: green bar missing (should be 0..40px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s107": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 400: yellow 'Pinned' item missing (should be 0..61px at window top); plain rows show instead.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s108": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android P: scroll 130 'Step 1' bar missing (should be 0..30px); scroll 300 'Step 2' bar missing (should be 0..30px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s109": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q: scroll 0 and 500 the Buy button is missing (should be at 544..588px, 12px above window bottom); scroll 1000 is right.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s110": {
+  "iphone": {
+   "before": "wrong",
+   "first": "small"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P, scroll 0 and 300: box and outline stand right, but a 4px black line is drawn inside the blue box along its top and left edge (the shadow of the outline painted over the fill). iPhone Q: scroll 0 box cut at the white band's lower edge (bottom outline and the shadow below, about 12px, missing) and same black inner line; scroll 300 box missing (should be 20..70px). Android Q: scroll 0 bottom outline and shadow below (about 12px) cut off; scroll 300 box missing.",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s111": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 300: orange 'filters' bar missing (should be 50..90px directly under the black fixed bar).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s112": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q: scroll 100 blue bar missing (should be 0..50px); scroll 350 blue bar and teal bar both missing (should be 0..50 and 50..86px).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s113": {
+  "iphone": {
+   "before": "wrong",
+   "first": "wrong"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "wrong"
+  },
+  "judge": "All four, scroll 0: the right-floated box drops to a second row (120..240px) instead of sitting beside the left one, so the violet sticky bar starts at 240px instead of 120px and everything after it is 120px too low. Scroll 250: iPhone P and Android P show the bar at -10px (only 30px visible, not stuck) with content 120px off; iPhone Q and Android Q have the bar at the top 0..40px as in Chrome but the stripes under it are still 120px off.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "Q"
+  }
+ },
+ "s114": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 0 and 200: bordered '80 tall' box missing (should be 520..600px at window bottom).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s115": {
+  "iphone": {
+   "before": "wrong",
+   "first": "wrong"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "wrong"
+  },
+  "judge": "All four, scroll 300: cyan bar with red chip (should be 0..44px) and amber panel (should be 60..140px at the right) are both missing; scroll 0 matches Chrome.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s116": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 300: green 'top' bar missing (should be 0..30px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s117": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android Q, scroll 300: purple bar missing (should be 0..50px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "P"
+  }
+ },
+ "s118": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 0 and 200: blue 'mobile dock' bar missing (should be 550..600px at window bottom).",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ },
+ "s119": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone Q and Android P, scroll 400: red bar missing (should be 0..40px).",
+  "newVersionLetter": {
+   "ios": "P",
+   "android": "Q"
+  }
+ },
+ "s120": {
+  "iphone": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "android": {
+   "before": "wrong",
+   "first": "right"
+  },
+  "judge": "iPhone P and Android Q, scroll 400: green 'Side' box missing (should be 0..120px, x 0..100); white column shows instead.",
+  "newVersionLetter": {
+   "ios": "Q",
+   "android": "P"
+  }
+ }
+}

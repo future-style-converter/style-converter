@@ -28,4 +28,19 @@ class StylePageStageTest {
         // A size that is none is the default.
         assertEquals(StylePageStage(scrolls = false), of("stylePage" to "host", "pageWidth" to "-3", "pageHeight" to "wide"))
     }
+
+    @Test
+    fun `a page is scrolled by the option's number, or by the one in the document's name`() {
+        assertEquals("name", of("stylePage" to "page", "pageScroll" to "name")?.scroll)
+        assertNull(of("stylePage" to "page")?.scroll)
+
+        assertEquals(400, PageScroller.wanted("400", "wpt__pages__a__at-90"))
+        assertEquals(90, PageScroller.wanted("name", "wpt__pages__a__at-90"))
+        assertEquals(0, PageScroller.wanted("name", "wpt__pages__a__at-0"))
+        // Only the end of the name counts, and what is no place asks for no scroll.
+        assertNull(PageScroller.wanted("name", "wpt__pages__at-90__b"))
+        assertNull(PageScroller.wanted("name", null))
+        assertNull(PageScroller.wanted("-5", "a"))
+        assertNull(PageScroller.wanted(null, "a__at-90"))
+    }
 }

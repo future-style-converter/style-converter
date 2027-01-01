@@ -1,0 +1,15 @@
+Wave 63 (2027-01-01). Run of record wave63-final, code tree 82d5b9eec, compared cell by cell with wave62-final. No opening device run was made (wave63-gate/_note.md). The wave makes boxes with position: sticky stick on the iPhone and on Android while a page scrolls; the page reader leaves right-to-left blocks that hold one as written and reads values on html and body better; the converter does not change. No scoring rule, threshold or reference picture was changed. 30 of 30 sections complete on the first attempt, css-cascade 43/43/43 and every other section 48/48/48. Red squares on passing pictures (tools/titan/red-square-census.mjs): 1, as in wave62-final (web 1, iOS 0, Android 0).
+
+RESULT. 0 cells lost, 0 gained, 0 newly measured, 0 no longer measured. 84 scored cells still fail (web 26, iOS 24, Android 34).
+
+WHAT CHANGED. Of 1435 pictures per platform: web 0, iOS 1 (css-color/currentcolor-003, at most 2 of 255 per pixel, not visible), Android 1 (css-pseudo/before-preceding-whitespace-dynamic, 0.9974 to 0.9976). Both were named in the plan. Two more iPhone pictures that the plan named from the Mac replay (css-pseudo/first-letter-exclude-block-child-marker, css-view-transitions/inline-child-with-filter) did not change on the simulator.
+
+WHY NOTHING ELSE MOVED. The scored pictures are taken at rest, and at rest a sticky box mostly stands at its normal place. The wave is measured by samples that are not scored, drawn at several scroll positions beside Chrome (wave63-unseen). First set, 120 samples, before any repair from it: iPhone 8 right before the wave and 115 after, Android 8 and 114. Second set, 60 samples of other kinds of pages: iPhone 0 and 51, Android 0 and 50.
+
+PREDICTIONS. The plan forecasts no gain and holds every other cell to must-not-move. It held.
+
+FIXTURE NET. Exit 0 on all ten fixtures at the first pass, no regression against the committed baselines, none refreshed, no ledger line touched.
+
+LAUNCHES. A first launch of the corpus half was stopped after two sections: the seed simulator was not booted, so the iPhone column was empty. Its folder was removed and the run started again. No code changed between the two.
+
+TARGET PICKER. The ranking was made and committed; no lane was taken from it, so nothing is concluded from it.

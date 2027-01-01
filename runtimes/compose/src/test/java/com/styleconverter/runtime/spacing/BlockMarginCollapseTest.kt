@@ -312,6 +312,16 @@ class BlockMarginCollapseTest {
         assertFalse(gates.bottom)
     }
 
+    /** css-overflow-3 §3.1: `clip` makes no block formatting context, on one axis or both; beside `hidden` it is `hidden`. */
+    @Test
+    fun `overflow clip leaves both gates open`() {
+        fun gates(x: String, y: String) = BlockMarginCollapse.hoistGates(
+            fixtureParentPairs() + ("OverflowX" to j("\"$x\"")) + ("OverflowY" to j("\"$y\""))).let { it.top to it.bottom }
+        assertEquals(true to true, gates("CLIP", "CLIP"))
+        assertEquals(true to true, gates("CLIP", "VISIBLE"))
+        assertEquals(false to false, gates("CLIP", "HIDDEN"))
+    }
+
     // ── SHARED S1–S12 PIN TABLE ──────────────────────────────────────────
     // The UNIFIED COLLAPSE GATE CONTRACT's scenario pins. Expected values
     // are IDENTICAL to the iOS lane (MarginCollapseTests.swift) so the two

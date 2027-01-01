@@ -232,6 +232,6 @@ enum TableContentsFixup {
         IRComponent(id: parent.id + suffix, name: parent.name + suffix,
                     properties: [IRProperty(type: "Display", data: .string(display))],
                     selectors: nil, media: nil, children: kids, slot: nil,
-                    text: text, pseudos: nil, meta: meta)
+                    text: text, pseudos: nil, meta: meta).made
     }
 }

@@ -24,8 +24,8 @@ enum AnonymousLineCut {
     /// `box` with its lines in boxes of their own, or nil for every other shape.
     static func cut(_ box: IRComponent, inherited: [IRProperty]) -> IRComponent? {
         guard let runs = box.meta?.runs, let children = box.children, box.pseudos == nil, box.meta?.textStyles?.isEmpty != false,
-              children.contains(where: TextAmongBlocks.isInFlowBlock), children.contains(where: AnonymousLine.isMember),
-              children.allSatisfy({ TextAmongBlocks.isInFlowBlock($0) || AnonymousLine.isMember($0) }),
+              children.contains(where: TextAmongBlocks.isInFlowBlock), children.contains(where: isOnLine),
+              children.allSatisfy({ TextAmongBlocks.isInFlowBlock($0) || isOnLine($0) }),
               !TextAmongBlocks.preservesSpaces(inherited),
               ["", "BLOCK", "LIST_ITEM", "FLOW_ROOT", "TABLE_CELL"].contains(MarginCollapse.rawDisplayKeyword(box) ?? ""),
               let pieces = pieces(runs, children) else { return nil }
@@ -49,6 +49,9 @@ enum AnonymousLineCut {
         return box.withContent(text: nil, children: out, runs: nil)
     }
 
+    /// Wave 63: a box that stands on the line between the words is on it like a phrase (`cell <span class="label">…</span> <div>`).
+    private static func isOnLine(_ child: IRComponent) -> Bool { AnonymousLine.isMember(child) || LineAtom.isAtom(child) }
+
     /// The runs cut at every block; nil when they do not name each child once and in order.
     private static func pieces(_ runs: [IRRun], _ children: [IRComponent]) -> [Piece]? {
         var out: [Piece] = []
@@ -60,7 +63,7 @@ enum AnonymousLineCut {
             guard next < children.count, children[next].name == key || children[next].id == key else { return nil }
             let child = children[next]
             next += 1
-            if AnonymousLine.isMember(child) { line.append(run); members.append(child); continue }
+            if isOnLine(child) { line.append(run); members.append(child); continue }
             out.append(.line(line, members))
             out.append(.block(child))
             (line, members) = ([], [])

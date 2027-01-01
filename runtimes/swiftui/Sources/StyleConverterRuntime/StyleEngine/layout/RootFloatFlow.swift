@@ -47,7 +47,7 @@ enum RootFloatFlow {
             return refused("inline-root")
         }
         let block = IRComponent(id: blocks[0].id + suffix, name: blocks[0].name + suffix, properties: [], selectors: nil, media: nil,
-                                children: blocks, slot: nil, text: nil, pseudos: nil, meta: nil)
+                                children: blocks, slot: nil, text: nil, pseudos: nil, meta: nil).made
         let modes = (body?.properties ?? []).filter { ["WritingMode", "Direction"].contains($0.type) }
         switch FloatFlowHost.claim(block, merged: modes) {
         case .refused(let reason): return refused(reason)

@@ -104,6 +104,24 @@ final class TableFittedColumnsTests: XCTestCase {
         XCTAssertEqual(widths[1] / widths[0], 5.0 / 3.0, accuracy: 0.01)
     }
 
+    /// Wave 63 — CSS 2.1 §17.6.2: a cell of a collapsed table ends in the middle of its lines. Two columns with the same text
+    /// share the page equally, and the first track holds the half of the outer line beside it.
+    func testCollapsedColumnsShareTheWidthWithoutTheirLines() throws {
+        func table(_ more: [String: String], _ line: Double = 2, _ second: String = "Tea") throws -> [Double]? {
+            let sides = ["Top", "Right", "Bottom", "Left"].flatMap { side in
+                [IRProperty(type: "Border\(side)Width", data: .object(["px": .double(line)])), IRProperty(type: "Border\(side)Style", data: .string("SOLID"))]
+            }
+            let full = IRProperty(type: "Width", data: .object(["type": .string("percentage"), "value": .double(100)]))
+            let own = [IRProperty(type: "BorderCollapse", data: .string("COLLAPSE")), full] + more.map { IRProperty(type: $0.key, data: .string($0.value)) }
+            let one = box("table", [box("tr", [box("td", text: "Tea", sides), box("td", text: second, sides)])], own)
+            return plan(try XCTUnwrap(CollapsedBorderConflict.resolve(one)))?.widths
+        }
+        XCTAssertEqual(try table([:]), [180, 178])          // the line at 178 to 180, in Chrome too
+        XCTAssertEqual(try table([:], 6), [182, 176])
+        XCTAssertEqual(try table(["TableLayout": "FIXED"], 2, "Beans"), [180, 178])
+        XCTAssertEqual(try table(["Direction": "RTL"]), [180, 178])
+    }
+
     /// Wave 61 — css-tables-3 §3.9.1: the columns share the used width of the table, its limits applied.
     func testTheLimitsOfTheTableCountForItsColumns() throws {
         func widths(_ limits: [String: Double], _ last: String = "Beans", _ more: [IRProperty] = []) throws -> [Double]? {
@@ -183,6 +201,22 @@ final class TableFittedColumnsTests: XCTestCase {
         }.of(box("td", [inner]), inherited: [])
         XCTAssertEqual(want.map { $0.line - $0.least }, 120)
         XCTAssertGreaterThanOrEqual(widths[1], try XCTUnwrap(want).least)
+    }
+
+    /// Wave 63, css-text-3 §3: boxes in `white-space: nowrap` stay on one line, so the cell is never narrower than that line;
+    /// a `<br>` ends it, and where they may wrap the widest box is enough.
+    func testBoxesThatDoNotWrapHoldTheirColumnOpen() {
+        let chip = [IRProperty(type: "Display", data: .string("INLINE_BLOCK"))], held = [IRProperty(type: "WhiteSpace", data: .string("NOWRAP"))]
+        let extents = TableCellExtents { text, _, _, _ in Want(least: Double(text.count * 10), line: Double(text.count * 10)) }
+        let two = [box("span", text: "one", chip), box("span", text: "three", chip)]
+        let cut = [two[0], box("br"), two[1]]
+        func least(_ children: [IRComponent], _ own: [IRProperty], inherited: [IRProperty] = []) -> Double? {
+            extents.of(box("td", children, own), inherited: inherited)?.least
+        }
+        XCTAssertEqual(least(two, []), 50)
+        XCTAssertEqual(least(two, held), 80)
+        XCTAssertEqual(least(two, [], inherited: held), 80)
+        XCTAssertEqual(least(cut, held), 50)
     }
 
     /// `code { font-size: 85% }` in a cell of a 14px table (api-reference): its words are measured at 11.9px, not at 16px.

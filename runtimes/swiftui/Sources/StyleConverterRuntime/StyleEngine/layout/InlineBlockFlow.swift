@@ -25,6 +25,9 @@ enum InlineBlockFlow {
         }
     }
 
+    /// Wave 63: do its blocks fill it (CSS 2.1 §10.3.3)? Only a declared width is known before the layout.
+    static func fills(_ box: IRComponent, _ properties: [IRProperty], hasWidth: Bool) -> Bool { hasWidth && stacks(box, properties) }
+
     private static func isVertical(_ properties: [IRProperty]) -> Bool { WritingModeExtractor.extract(from: properties)?.isVertical == true }
 
     private static func keyword(_ properties: [IRProperty], _ type: String) -> String {

@@ -59,6 +59,23 @@ final class RowHostBreaksTests: XCTestCase {
                                                    mergedPreUA: h1.properties.filter { $0.type != "Display" }))
     }
 
+    /// Wave 63: `x <label>` in an inline-block is a line of a block container; in an inline box it keeps the row.
+    func testTextBeforeABoxInAnInlineBlock() throws {
+        let doc = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"h","name":"h","text":"x","meta":{"sourceTag":"span","runs":[{"text":"x "},{"child":"l"}]},"properties":[{"type":"Display","data":"INLINE_BLOCK"}]},{"id":"l","name":"l","text":"lbl","slot":{"parent":"h"},"meta":{"sourceTag":"span"},"properties":[{"type":"Display","data":"INLINE_BLOCK"}]}]}"#
+        let host = try root(doc)
+        XCTAssertTrue(RowHostBreaks.folds(host, effective: host.properties))
+        XCTAssertFalse(RowHostBreaks.folds(host, effective: [IRProperty(type: "Display", data: .string("INLINE"))]))
+    }
+
+    /// Wave 63: a box on the line does not keep the sentence from being cut at the block behind it (CSS 2.1 §9.2.1.1).
+    func testALineWithABoxIsCutAtABlock() throws {
+        let doc = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"h","name":"h","text":"x","meta":{"runs":[{"text":"x "},{"child":"l"},{"child":"b"}]},"properties":[]},{"id":"l","name":"l","text":"two words","slot":{"parent":"h"},"meta":{"sourceTag":"span"},"properties":[{"type":"Display","data":"INLINE_BLOCK"}]},{"id":"b","name":"b","slot":{"parent":"h"},"properties":[{"type":"Height","data":{"type":"length","px":20}}]}]}"#
+        // The document is composed with it (AnonymousLine.applied).
+        let line = try XCTUnwrap(root(doc).children)
+        XCTAssertEqual(line.map(\.id), ["h#0#line", "b"])
+        XCTAssertEqual(line.first?.meta?.runs, [IRRun(text: "x "), IRRun(child: "l")])
+    }
+
     func testHostWithAGlyphMemberKeepsTheHStack() throws {
         // Not a break-only host: a child that is no `<br>` leaves the row alone.
         let p = try root(doc)

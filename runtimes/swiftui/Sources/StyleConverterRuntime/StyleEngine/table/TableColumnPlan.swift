@@ -37,22 +37,27 @@ enum TableColumnPlan {
         let outer = gaps + inner
         let limits = OwnLimits(least: size(properties, ["MinWidth", "MinInlineSize"], block).map { $0 - outer },
                                most: size(properties, ["MaxWidth", "MaxInlineSize"], block).map { $0 - outer })
-        let room = min(block - margins(properties) - bands - gaps, limits.most ?? .infinity)
-        let own = tableWidth(grid, properties, block: block, inner: inner).map { limits.used($0 - gaps) }
+        // Wave 63: what is shared out is the width of the columns (CollapsedLineShare); the tracks get their lines back below.
+        let lines = grid.lineShares, held = lines.reduce(0, +)
+        let room = min(block - margins(properties) - bands - gaps, limits.most ?? .infinity) - held
+        let own = tableWidth(grid, properties, block: block, inner: inner).map { limits.used($0 - gaps) - held }
         if TableTrackSizes.isFixed(properties), let declared = own {
-            let widths = TableTrackSizes.fixedWidths(grid, cells: cells, width: declared, spacing: spacing)
+            let wants = zip(grid.cells, cells).map { $1.less(lines[$0.col..<($0.col + $0.colSpan)].reduce(0, +)) }
+            let columns = TableTrackSizes.fixedWidths(grid, cells: wants, width: declared, spacing: spacing)
+            let widths = zip(columns, lines).map { $0 + $1 }
             return (grid.with(widths: widths, wants: cells, spacing: spacing), widths)
         }
-        let columns = TableTrackSizes.widened(TableFittedColumns.columns(grid, cells: cells, spacing: spacing), by: grid.bands)
+        let tracks = TableFittedColumns.columns(grid, cells: cells, spacing: spacing)
+        let columns = TableTrackSizes.widened(zip(tracks, lines).map { $0.less($1) }, by: grid.bands)
         let asked = columns.reduce(0) { $0 + max($1.least, $1.line) }
         // css-tables-3 §3.9.1: the columns share the used width, the limits of the table applied.
-        let declared = own ?? limits.least.flatMap { min(asked, room) < $0 ? $0 : nil }
+        let declared = own ?? limits.least.map { $0 - held }.flatMap { min(asked, room) < $0 ? $0 : nil }
         guard asked > room || declared != nil || columns.contains(where: { $0.percent != nil })
                 || grid.bands.columns.contains(where: { band in band.box.properties.contains { $0.type == "Width" } })
                 || grid.cells.contains(where: { bounds($0.component) })
                 || alignsText(grid, properties) else { return nil }
         // A text must not break because of the last bit of its own width.
-        let widths = TableFittedColumns.widths(columns, room: room, width: declared).map { ($0 * 64).rounded(.up) / 64 }
+        let widths = zip(TableFittedColumns.widths(columns, room: room, width: declared), lines).map { (($0 + $1) * 64).rounded(.up) / 64 }
         return (grid.with(widths: widths, wants: cells, spacing: spacing), widths)
     }
 

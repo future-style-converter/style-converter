@@ -87,9 +87,8 @@ object CollapsedBorderConflict {
         return c.properties.all { p ->
             val word by lazy { ValueExtractors.extractKeyword(p.data)?.uppercase() }
             when (p.type) {
-                "Width", "Height" -> sized                                  // a baked copy of what the cells say
+                "Width", "Height" -> sized || p.type == "Height" && TableSpanGrid.keepsHeight(c)                                  // a baked copy of what the cells say
                 "Position" -> word == "STATIC"
-                "OverflowX", "OverflowY" -> word == "VISIBLE"
                 "BackgroundColor" -> ValueExtractors.extractColor(p.data)?.alpha == 0f  // surely transparent
                 "Display", "BoxSizing", "WillChange", "VerticalAlign" -> true
                 // Neither padding nor margin applies to these boxes (§8.3, §8.4).
@@ -134,9 +133,8 @@ object CollapsedBorderConflict {
         }
         // No line at all: nothing collapses, and the table keeps its ordinary path.
         if (!spans && resolved.values.none { edges -> edges.values.any { it.px > 0 } }) return source
-        // Cells stand on one left and one upper line: unequal outer borders would shift them.
-        if (grid.cells.filter { it.col == 0 }.distinctBy { resolved.getValue(it.component.id).getValue("Left").px }.size > 1 ||
-            grid.cells.filter { it.row == 0 }.distinctBy { resolved.getValue(it.component.id).getValue("Top").px }.size > 1) return source
+        // Cells stand on one upper line: unequal ones would shift them. (Lines at the sides: CollapsedLineShare.outerGaps.)
+        if (grid.cells.filter { it.row == 0 }.distinctBy { resolved.getValue(it.component.id).getValue("Top").px }.size > 1) return source
         return table.copy(
             properties = table.properties.filterNot { BORDER.matches(it.type) || it.type in SPACING } +
                 IRProperty("BorderSpacing", buildJsonObject {
@@ -199,7 +197,7 @@ object CollapsedBorderConflict {
     private fun withBorders(box: IRComponent, resolved: Map<String, Map<String, Edge>>, align: IRProperty?): IRComponent {
         val own = box.properties.lastOrNull { it.type == "VerticalAlign" } ?: align
         val edges = resolved[box.id]
-            ?: return box.copy(properties = box.properties.filter { it.type == "Display" },
+            ?: return box.copy(properties = box.properties.filter { it.type == "Display" || it.type == "Height" && TableSpanGrid.keepsHeight(box) },
                 children = box.children?.map { withBorders(it, resolved, own) })
         val borders = edges.filterValues { it.px > 0 }.flatMap { (side, e) ->
             listOfNotNull(

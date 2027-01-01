@@ -122,7 +122,7 @@ enum LoneInlineBox {
         guard let folded, !folded.boxes.isEmpty else { return nil }
         let meta = IRMeta(lang: c.meta?.lang, runs: runs)
         return IRComponent(id: c.id + "-line", name: c.name + "-line", properties: [display],
-                           selectors: nil, media: nil, children: [c], slot: c.slot, text: nil, pseudos: nil, meta: meta)
+                           selectors: nil, media: nil, children: [c], slot: c.slot, text: nil, pseudos: nil, meta: meta).made
     }
 
     private static func lineBox(_ style: [IRProperty], _ font: CGFloat) -> CGFloat? {

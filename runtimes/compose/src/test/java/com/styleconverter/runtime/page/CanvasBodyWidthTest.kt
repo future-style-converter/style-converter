@@ -64,7 +64,7 @@ class CanvasBodyWidthTest {
         val source = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
             .map { File(it, page) }.first { it.exists() }
             .let { File(it, "StylePageValues.kt").readText() + File(it, "StylePageFlow.kt").readText() }
-        assertTrue(source.contains(".canvasBodyWidth(canvasBodyWidthPx)) {"))
+        assertTrue(source.contains(".canvasBodyWidth(canvasBodyWidthPx)\n        .then(turns.shownBy(turns.BODY))) {"))
         assertTrue(source.contains("widthPx = layout.flowWidth.value"))
     }
 

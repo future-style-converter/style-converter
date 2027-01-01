@@ -22,6 +22,17 @@ enum TableCellLayers {
         case box(Int)           // background, inset shadow; in a separated table the borders too
         case lines(Int)         // the collapsed borders
         case content(Int)
+        // Wave 63, in a table with sticky parts:
+        case ground(Int)        // the colour of the row, where it does not go along with its cell
+        case area(Int)          // the place of a part, by the index of the part
+        case whole(Int)         // box and content in one, as high as the row (StickyTableParts.isWhole)
+
+        /// The index in the case.
+        var cell: Int {
+            switch self {
+            case .box(let i), .lines(let i), .content(let i), .ground(let i), .area(let i), .whole(let i): return i
+            }
+        }
     }
 
     /// Back to front.

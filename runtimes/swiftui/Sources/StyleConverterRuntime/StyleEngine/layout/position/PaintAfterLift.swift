@@ -109,7 +109,7 @@ enum PaintAfterLift {
             inner = IRComponent(id: box.id + "#later", name: box.name,
                                 properties: box.properties.filter { frame.contains($0.type) },
                                 selectors: nil, media: nil, children: kids, slot: box.slot,
-                                text: nil, pseudos: nil, meta: box.meta, variables: box.variables)
+                                text: nil, pseudos: nil, meta: box.meta, variables: box.variables).made
         }
         return inner
     }

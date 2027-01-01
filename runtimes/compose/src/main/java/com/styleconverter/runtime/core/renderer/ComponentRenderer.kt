@@ -386,10 +386,12 @@ object ComponentRenderer {
      * @param uaBlockMargins the caller's WPT-capture flag, threaded straight
      *   into the plan builder so the band the harness folds is the SAME
      *   number the renderer would have painted (one decision, two consumers).
+     * @param isItem of a flex box or a grid: the children's margins stay in it (wave 63).
      */
     fun composedRootHoistBand(
         component: IRComponent,
         uaBlockMargins: Boolean,
+        isItem: Boolean = false,
     ): com.styleconverter.runtime.spacing.CollapsedMargin {
         val none = com.styleconverter.runtime.spacing.CollapsedMargin(0f, 0f)
         // Gate 1 — the renderer plans over the UNBOXED component (RenderComponent
@@ -408,7 +410,7 @@ object ComponentRenderer {
         }
         if (display != DisplayType.BLOCK) return none
         // Same builder the block branch runs — never a re-derivation.
-        val plan = blockCollapsePlanFor(resolved, uaBlockMargins).plan
+        val plan = blockCollapsePlanFor(resolved, uaBlockMargins, isItem = isItem).plan
             ?: return none
         // The band is the plan's parent-edge hoist, top and bottom.
         return com.styleconverter.runtime.spacing.CollapsedMargin(
@@ -481,12 +483,14 @@ object ComponentRenderer {
      *   committed baselines (and every pre-wave-25 pin) byte-identical.
      * @param above wave 57 (L9 U2): what [component]'s ancestors contribute to
      *   its UA margins; the default is a page root.
+     * @param isItem wave 63: of a flex box or a grid. Read on a page only.
      */
     internal fun blockCollapsePlanFor(
         component: IRComponent,
         uaBlockMargins: Boolean = false,
         above: com.styleconverter.runtime.spacing.UaBlockEdgeContext =
             com.styleconverter.runtime.spacing.UaBlockEdgeContext(),
+        isItem: Boolean = false,
     ): CollapsePlanResult {
         // Structural silence cases first (correct to skip, nothing to log).
         val inOrder = component.children
@@ -517,9 +521,7 @@ object ComponentRenderer {
         // `<li>` without a marker (`display: flex`) renders as plain blocks and
         // collapses like them; without this css-images/gradient/
         // gradient-powerless-hue-* stacked 10px margins to 72px rows for 62.
-        if (ListStyleExtractor.uaMarkerDefault(tag) != null &&
-            !inOrder.all { it._tag?.lowercase() == "li" && (!liKeepsItsMarker(it) || uaBlockMargins && isPlainItem(it, component)) }
-        ) return CollapsePlanResult(null, null)
+        if (drawsMarkerRows(component, uaBlockMargins)) return CollapsePlanResult(null, null)
         // B6: the plan is computed ONCE from base properties, but selector
         // (hover/focus) and media buckets re-style live — a bucket that can
         // touch the parent's padding/border/height/overflow/position could
@@ -536,7 +538,7 @@ object ComponentRenderer {
         // neither engine produces).
         // Wave 60: on a page the plan is made pair by pair (BlockMarginRun); what follows is
         // the plan of a document outside one, as it was.
-        if (uaBlockMargins) return pageCollapsePlan(component, textAt, above)
+        if (uaBlockMargins) return pageCollapsePlan(component, textAt, above, isItem)
         val emptyBoxes = com.styleconverter.runtime.spacing.EmptyBlockMargins
         val empty = emptyBoxes.among(inOrder, component, enabled = uaBlockMargins && textAt.isEmpty())
         for ((at, child) in inOrder.withIndex()) {
@@ -707,21 +709,56 @@ object ComponentRenderer {
     // CSS2 §8.3.1 requires "min-height of zero, and zero or auto computed
     // height" for a box's own top/bottom margins to be adjoining — any of
     // these declared means the box has (or floors) a height.
+    /**
+     * Is [component] a formatting context of its own by where it stands, whatever its `overflow` is? A float, an inline-block and a
+     * table cell are (CSS 2.1 §9.4.1), and so is an item of a flex box or a grid (css-flexbox-1 §4, css-grid-2 §6): their
+     * children's margins stay inside.
+     */
+    private fun keepsMarginsByPlace(component: IRComponent, isItem: Boolean): Boolean = isItem || isInlineBlock(component) ||
+        component.properties.any { it.type == "Float" && ValueExtractors.extractKeyword(it.data)?.uppercase() != "NONE" } ||
+        com.styleconverter.runtime.table.TableBoxTree.roleOf(component, useUaTagDefaults = true) == com.styleconverter.runtime.table.TableBoxTree.Role.CELL
+
     /** Wave 60 — the plan of a container on a page: which edges are open, then BlockMarginRun. */
     private fun pageCollapsePlan(
-        component: IRComponent, text: Set<Int>, above: com.styleconverter.runtime.spacing.UaBlockEdgeContext,
+        component: IRComponent, text: Set<Int>, above: com.styleconverter.runtime.spacing.UaBlockEdgeContext, isItem: Boolean,
     ): CollapsePlanResult {
-        // A formatting context of its own keeps its children's margins inside (CSS 2.1
-        // §9.4.1), and so does, here, a container whose own margin cannot be read.
-        val floats = component.properties.any {
-            it.type == "Float" && ValueExtractors.extractKeyword(it.data)?.uppercase() != "NONE" }
+        // So does, here, a container whose own margin cannot be read.
         val own = above.edges(component, enabled = true)
-        val gates = if (floats || isInlineBlock(component) || own == null)
+        val gates = if (keepsMarginsByPlace(component, isItem) || own == null)
             com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
             else com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(component.properties.map { it.type to it.data })
         val answer = com.styleconverter.runtime.spacing.BlockMarginRun.plan(component, text,
             own ?: com.styleconverter.runtime.spacing.CollapsedMargin(0f, 0f), gates, above.inside(component))
         return CollapsePlanResult(answer.plan, answer.refusal)
+    }
+
+    /** Does a child of the list [component] stand in a marker row? */
+    private fun drawsMarkerRows(component: IRComponent, uaBlockMargins: Boolean): Boolean = ListStyleExtractor.uaMarkerDefault(component._tag?.lowercase()) != null &&
+        !component.children.orEmpty().all { it._tag?.lowercase() == "li" && (!liKeepsItsMarker(it) || uaBlockMargins && isPlainItem(it, component)) }
+
+    /**
+     * Wave 63 — what stands in the content box of the list [component], top and bottom, though it belongs outside of it: a marker
+     * row keeps the margins of its item, and the first and the last one leave the list (CSS 2.2 §8.3.1). A sticky item may
+     * not go there. [isItem]: of a flex box or a grid, which keeps them. Null for a box that is no such list.
+     */
+    internal fun marginsLeftInList(component: IRComponent, isItem: Boolean, within: com.styleconverter.runtime.spacing.UaBlockEdgeContext): com.styleconverter.runtime.spacing.CollapsedMargin? {
+        if (!drawsMarkerRows(component, uaBlockMargins = true)) return null
+        val opens = com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(component.properties.map { it.type to it.data })
+        if (keepsMarginsByPlace(component, isItem)) return null
+        val edges = component.children.orEmpty().mapNotNull { com.styleconverter.runtime.spacing.BlockMarginRun.sides(it, component, within) }
+        return com.styleconverter.runtime.spacing.CollapsedMargin(
+            if (opens.top) edges.firstOrNull()?.topPx ?: 0f else 0f, if (opens.bottom) edges.lastOrNull()?.bottomPx ?: 0f else 0f)
+    }
+
+    /** Wave 63: tells the page where the content box of [component] is, for the sticky boxes in it. */
+    @Composable
+    private fun stickyGround(component: IRComponent): Modifier {
+        val page = com.styleconverter.runtime.layout.position.StickyPage.Local.current ?: return Modifier
+        if (component.id !in page.plan.grounds) return Modifier
+        val depth = com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current
+        val isItem = com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalItems.current.isItem
+        return page.ground(component.id, androidx.compose.runtime.remember(component, depth, isItem) {
+            marginsLeftInList(component, isItem, com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(component, depth).inside(component)) })
     }
 
     /**
@@ -737,7 +774,8 @@ object ComponentRenderer {
             com.styleconverter.runtime.spacing.BlockMarginCollapse.suppressesHoistBand(
                 com.styleconverter.runtime.spacing.BlockMarginCollapse.LocalHoistBandSuppressedFor.current, component.id)) return Modifier
         val plan = blockCollapsePlanFor(component, LocalWptCaptureMode.current, com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(
-            component, com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current)).plan ?: return Modifier
+            component, com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current),
+            com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalItems.current.isItem).plan ?: return Modifier
         return Modifier.padding(top = plan.hoistTopPx.dp, bottom = plan.hoistBottomPx.dp)
     }
 
@@ -960,12 +998,24 @@ object ComponentRenderer {
         com.styleconverter.runtime.borders.sides.BorderPixelSnap.bind(
             androidx.compose.ui.platform.LocalDensity.current.density, LocalWptCaptureMode.current,
             device = com.styleconverter.runtime.page.LocalStylePageMetrics.current == com.styleconverter.runtime.page.StylePageMetrics.DEVICE)
+        // Wave 63 — a sticky box, or one beside it: the page moves it, or it has a level. Outside of all that follows, and once.
+        val held = com.styleconverter.runtime.layout.position.StickyPage.slot(component)
+        if (held != null) {
+            com.styleconverter.runtime.layout.position.StickyPage.Held(held) { RenderComponent(component, itemModifier.then(held.modifier)) }
+            return
+        }
         // Wave 62 — painted after an absolute box of its host: what it draws is shown at its turn (PaintedLater).
-        val later = com.styleconverter.runtime.layout.position.PaintedLater.Local.current
-        if (later != null && component.id in later.ids) {
+        val later = com.styleconverter.runtime.layout.position.PaintedLater.Local.current?.of(component.id)
+        if (later != null) {
             CompositionLocalProvider(com.styleconverter.runtime.layout.position.PaintedLater.Local provides null) {
                 RenderComponent(component, itemModifier.then(later.recording(component.id)))
             }
+            return
+        }
+        // Wave 63 — what is in it and belongs over a sticky box is drawn by this one (StickyTurns).
+        val turns = com.styleconverter.runtime.layout.position.StickyTurnsLayer.of(component.id)
+        if (turns != null) {
+            com.styleconverter.runtime.layout.position.StickyTurnsLayer.Recorded(turns) { RenderComponent(component, itemModifier) }
             return
         }
         // Wave 62 — an absolute box below a plain wrapper belongs to this box
@@ -991,10 +1041,11 @@ object ComponentRenderer {
         val stops = com.styleconverter.runtime.animations.KeyframeAnimationDriver.LocalDocumentKeyframes.current
         val around = LocalInheritedProperties.current
         val layers = LocalWptComposedMode.current && !LocalVerticalFlowScope.current && !com.styleconverter.runtime.layout.KnownWidth.InColumns.current
-        val whole = androidx.compose.runtime.remember(component, surface, dark, stops, around, layers) {
+        val pageTakesFixed = com.styleconverter.runtime.layout.position.CanvasRootHoist.takesFixed()
+        val whole = androidx.compose.runtime.remember(component, surface, dark, stops, around, layers, pageTakesFixed) {
             val force = com.styleconverter.runtime.layout.position.PlacedInForce(stops, around) {
                 com.styleconverter.runtime.core.media.MediaBucketEvaluator.evaluate(it, surface, dark) }
-            com.styleconverter.runtime.layout.position.AncestorLift.resolvePlaceable(component, force, layers)
+            com.styleconverter.runtime.layout.position.AncestorLift.resolvePlaceable(component, force, layers, pageTakesFixed)
         }
         if (whole !== component) {
             // It is the same box: who named it by identity (the page's overlay, a grid's) means this one too.
@@ -1371,6 +1422,10 @@ object ComponentRenderer {
                     .resolve(component.properties, activeMedia, activeSelectors)
             }
         }
+
+        if (hasSelectorBuckets) com.styleconverter.runtime.layout.position.StickyPage.states(component) {
+            com.styleconverter.runtime.core.states.DynamicStyleResolver
+                .activeSelectorBuckets(component.selectors, interactionState, forcedStates).flatMap { it.properties } }
 
         // light-dark() color values (css-color-5) resolve per-property
         // against the SAME scheme signal (§4 note) — after bucket folding so
@@ -1786,7 +1841,7 @@ object ComponentRenderer {
         // Wave 58 (L32 U1): an inline box is not transformable (css-transforms-1 §2).
         val transformable = com.styleconverter.runtime.transforms.InlineNotTransformable.strip(component, effectiveProperties)
         // Wave 58 (L14 U5) — an inline box's background is painted by its text, line by line.
-        val drawnPaint = if (InlineBoxFragments.of(component, LocalWptCaptureMode.current) == null) transformable
+        val drawnPaint = if (InlineBoxFragments.of(component, LocalWptCaptureMode.current, effectiveProperties) == null) transformable
             else InlineBoxFragments.withoutOwnPaint(transformable)
         // Wave 60 — how this box gets its width on the composed page (KnownWidth).
         val widthKind = com.styleconverter.runtime.layout.KnownWidth.kind(component, effectiveProperties,
@@ -1809,10 +1864,19 @@ object ComponentRenderer {
         val perspectiveLink = androidx.compose.runtime.remember(effectiveProperties, perspectiveAbove) {
             com.styleconverter.runtime.transforms.ParentPerspective.link(effectiveProperties, perspectiveAbove)
         }
+        // Wave 63 — for a sticky box inside of a transform.
+        val frame = com.styleconverter.runtime.layout.position.StickyPage.Local.current?.frame(component.id)
+        // Wave 63 — a drop-shadow() needs to know where the out-of-flow boxes in it stand (PlacedReach).
+        val reachAround = com.styleconverter.runtime.effects.filter.PlacedReach.Local.current
+        val reach = if (effectiveProperties.none { it.type == "Filter" }) null
+            else androidx.compose.runtime.remember(reachAround) { com.styleconverter.runtime.effects.filter.PlacedReach(reachAround) }
+        val placed: ((androidx.compose.ui.unit.Dp) -> Modifier)? =
+            if (reachAround == null || !isOutOfFlowChild(effectiveProperties)) null else { ink -> reachAround.on(component.id, ink) }
         val baseModifier = try {
             StyleApplier.applyProperties(
-                ownPaint, collapsedMargin, wptCaptureModeForSizing, lineClampCapPx,
-                backfaceAncestry, perspectiveLink,
+                ownPaint, collapsedMargin, wptCaptureModeForSizing,
+                reach, placed, lineClampCapPx,
+                backfaceAncestry, perspectiveLink, frame,
             )
         } catch (e: Exception) {
             android.util.Log.w("StyleApplier", "applyProperties threw for ${component.id}: ${e.message}", e)
@@ -2028,6 +2092,15 @@ object ComponentRenderer {
                 rtlOverflowStart.widthPx(effectiveProperties,
                     containerRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
             else null)
+        // Wave 63 — a sticky box is told what it draws round its border box.
+        com.styleconverter.runtime.layout.position.StickyPage.LocalHeld.current?.takeIf { it.id == component.id }?.let { slot ->
+            val drawn = com.styleconverter.runtime.spacing.MarginApplier.signedInsets(
+                com.styleconverter.runtime.spacing.MarginExtractor.extract(propertyPairs),
+                com.styleconverter.runtime.StyleApplier.run { buildSpacingContext(extractConfig(propertyPairs), wptCaptureMode = true) }
+                    .copy(parentWidthPx = containingBlock.widthPx ?: containingBlock.lineWidthPx, percentIndefiniteAsZero = true),
+                collapsed = collapsedMargin)
+            androidx.compose.runtime.SideEffect { slot.draws = drawn }
+        }
         val sizedModifier = itemModifier
             // Wave 58 (L2 U4) — a fractional height fills whole-pixel edges.
             .then(com.styleconverter.runtime.layout.FractionalStack.modifier(
@@ -2069,7 +2142,7 @@ object ComponentRenderer {
             // and declared sizes around it still count. The empty Modifier for
             // every component without size containment.
             com.styleconverter.runtime.performance.SizeContainment.contentModifier(component)
-        )
+        ).then(stickyGround(component)) // Wave 63: its content box, for the sticky boxes in it.
 
         // (Retro sweep P2a, finding A6#6) The LEGACY modifier-space
         // animation branch that stood here is gone, and with it
@@ -2531,6 +2604,7 @@ object ComponentRenderer {
                         // The second list holds the resolved text colour.
                         .handedDown(component, effectiveProperties + inheritableForChildren, receivedDecorations),
                 LocalInheritedProperties provides inheritableForChildren,
+                com.styleconverter.runtime.effects.filter.PlacedReach.Local provides (reach ?: reachAround),
                 // Wave 40 (lane T2): THIS component's computed content
                 // language (`meta.lang`), verbatim — read by its own
                 // PlaceholderContent for the `hyphens: auto` dictionary
@@ -2689,7 +2763,7 @@ object ComponentRenderer {
             if (blockSelfAlignment != null) {
                 {
                     Box(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = com.styleconverter.runtime.layout.position.StickyPage.order(component).fillMaxWidth(),
                         contentAlignment = blockSelfAlignment
                     ) {
                         inheritanceWrappedContent()
@@ -2753,7 +2827,8 @@ object ComponentRenderer {
         val layer = if (!com.styleconverter.runtime.layout.position.AbsoluteLayer.serves(component, LocalWptComposedMode.current,
                 known = com.styleconverter.runtime.layout.KnownWidth.Local.current,
                 horizontal = !LocalVerticalFlowScope.current && !com.styleconverter.runtime.layout.KnownWidth.InColumns.current)) null
-            else androidx.compose.runtime.remember(component) { com.styleconverter.runtime.layout.position.AbsoluteLayer.split(component) }
+            else com.styleconverter.runtime.layout.position.CanvasRootHoist.takesFixed().let { pageTakesFixed -> androidx.compose.runtime.remember(component, pageTakesFixed) {
+                com.styleconverter.runtime.layout.position.AbsoluteLayer.split(component, pageTakesFixed) } }
         if (layer != null) {
             if (layer.above.isEmpty()) {
                 RenderComponentContent(layer.flow, box, displayConfig, textColor, engineDecision, flexDecision)
@@ -2763,9 +2838,10 @@ object ComponentRenderer {
             val leaves = !com.styleconverter.runtime.layout.position.AbsoluteLayer.keepsMargins(component,
                 isItem = com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalItems.current.isItem)
             val band = if (leaves) hoistBandOutside(layer.flow, displayConfig) else Modifier
+            val outer = com.styleconverter.runtime.layout.position.PaintedLater.Local.current
+            val recordings = androidx.compose.runtime.remember(layer, outer) { layer.recordings?.within(outer) }
             com.styleconverter.runtime.layout.position.AbsoluteLayer.Render(layer, band.then(box)) {
-                CompositionLocalProvider(com.styleconverter.runtime.layout.position.PaintedLater.Local provides
-                    (layer.recordings ?: com.styleconverter.runtime.layout.position.PaintedLater.Local.current),
+                CompositionLocalProvider(com.styleconverter.runtime.layout.position.PaintedLater.Local provides (recordings ?: outer),
                     com.styleconverter.runtime.spacing.BlockMarginCollapse.LocalHoistBandSuppressedFor provides
                         if (leaves) layer.flow.id else com.styleconverter.runtime.spacing.BlockMarginCollapse.LocalHoistBandSuppressedFor.current) {
                     Box(Modifier.onPlaced { layer.ground = it }, propagateMinConstraints = true) {
@@ -2782,7 +2858,7 @@ object ComponentRenderer {
                         Box(propagateMinConstraints = true) { RenderComponent(mount.drawn, absposPaintOrder(mount.child)) }
                     }
                 }
-                layer.later.forEach { layer.recordings?.Replay(it) }
+                layer.later.forEach { recordings?.Replay(it) }
             }
             return
         }
@@ -2792,10 +2868,18 @@ object ComponentRenderer {
             RenderComponentContent(content, box.then(com.styleconverter.runtime.widgets.ButtonContent.around(component)), displayConfig, textColor, engineDecision, flexDecision)
             return
         }
+        // Wave 63: what a table cell holds that is drawn as one box stands by its `vertical-align` in the height of the row.
+        if (com.styleconverter.runtime.table.CellAsOneBox.isMarked(component)) {
+            val content = androidx.compose.runtime.remember(component) { com.styleconverter.runtime.table.CellAsOneBox.unmarked(component) }
+            RenderComponentContent(content, box.then(com.styleconverter.runtime.table.CellAsOneBox.around(component)), displayConfig, textColor, engineDecision, flexDecision)
+            return
+        }
         // Wave 62: what is taller than its box hangs out of it, and is not squeezed into it.
+        // Wave 63: and over it what this box draws at its turn; nothing for nearly every box.
+        val shown = box.then(com.styleconverter.runtime.layout.position.StickyTurnsLayer.shownBy(component.id))
         @Suppress("NAME_SHADOWING")
         val modifier = if (LocalWptComposedMode.current && com.styleconverter.runtime.layout.OverTallContent.applies(component))
-            box.then(com.styleconverter.runtime.layout.OverTallContent.modifier(component)) else box
+            shown.then(com.styleconverter.runtime.layout.OverTallContent.modifier(component)) else shown
         // Wave 58 (L4): a multicol container whose boxes are known to the pixel
         // is drawn by a fragmentation plan; null for every other component.
         val boxFlow = com.styleconverter.runtime.columns.MulticolBoxFlowLayout
@@ -3043,7 +3127,7 @@ object ComponentRenderer {
                             // `order` sort the non-wrapping flex branches
                             // apply (css-flexbox-1 §5.4).
                             sortByOrder(component.children!!).forEach { child ->
-                                Box(propagateMinConstraints = true) {
+                                Box(com.styleconverter.runtime.layout.position.StickyPage.order(child), propagateMinConstraints = true) {
                                     RenderComponent(child, Modifier)
                                 }
                             }
@@ -3152,7 +3236,7 @@ object ComponentRenderer {
                             // modifier inside RenderComponent, so the
                             // painter keeps working here).
                             sortByOrder(component.children!!).forEach { child ->
-                                Box(propagateMinConstraints = true) {
+                                Box(com.styleconverter.runtime.layout.position.StickyPage.order(child), propagateMinConstraints = true) {
                                     RenderComponent(child, Modifier)
                                 }
                             }
@@ -3306,11 +3390,16 @@ object ComponentRenderer {
                     val hoist = com.styleconverter.runtime.layout.position.CanvasRootHoist
                     val positioned = hoist.LocalHasPositionedAncestor.current ||
                         com.styleconverter.runtime.table.TableBoxTree.establishesContainingBlock(component)
+                    // Wave 63 — its sticky cells, rows and groups; null in every other table.
+                    val sticky = com.styleconverter.runtime.table.StickyTracks.of(spans,
+                        fromRight = com.styleconverter.runtime.layout.KnownFloatContext.keyword(component, "Direction") == "RTL")
                     com.styleconverter.runtime.table.TableSpanLayout.Content(
                         spans,
                         tableConfig.usedSpacing
                             ?: com.styleconverter.runtime.table.TableSeparatedTracks.Spacing.ZERO,
                         modifier,
+                        layers = sticky?.cells?.layers ?: com.styleconverter.runtime.table.TableCellLayers.order(spans),
+                        sticky = sticky,
                     ) { cell ->
                         CompositionLocalProvider(hoist.LocalHasPositionedAncestor provides positioned) {
                             RenderComponent(cell)
@@ -3706,7 +3795,9 @@ object ComponentRenderer {
                                 // Wave 57 (L9 U5): a list inside a list has no UA margins.
                                 com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(
                                     component,
-                                    com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current)
+                                    com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current),
+                                // Wave 63: this box's own; its content gets that of its children.
+                                isItem = com.styleconverter.runtime.layout.position.AbsoluteLayer.LocalItems.current.isItem,
                             )
                         else CollapsePlanResult(null, null)
                     // No-silent-fallthrough: an in-scope-looking container we
@@ -3886,7 +3977,9 @@ object ComponentRenderer {
                         .establishesContainingBlock(rowComponent)
                 // Wave 56 (L14 U4) — the row's own background, under its cells.
                 TableApplier.TableRow(
-                    modifier = com.styleconverter.runtime.table.TableRowBoxes.paint(rowComponent)
+                    // Wave 63 — and a sticky row moves with it.
+                    modifier = com.styleconverter.runtime.layout.position.StickyPage.row(component, rowComponent)
+                        .then(com.styleconverter.runtime.table.TableRowBoxes.paint(rowComponent))
                 ) {
                     if (!rowComponent.children.isNullOrEmpty()) {
                         rowComponent.children.forEachIndexed { cellIndex, cellComponent ->
@@ -3895,7 +3988,8 @@ object ComponentRenderer {
                             // its own flag for the cell's subtree; what this
                             // provider supplies is the ancestry the skipped
                             // table/row levels owe it.
-                            TableCell {
+                            TableCell(modifier = com.styleconverter.runtime.layout.position.StickyPage.order(cellComponent)
+                                .then(com.styleconverter.runtime.layout.position.StickyPage.Local.current?.cell(cellComponent) ?: Modifier)) {
                                 CompositionLocalProvider(
                                     com.styleconverter.runtime.layout.position.CanvasRootHoist
                                         .LocalHasPositionedAncestor provides rowEstablishes
@@ -4146,7 +4240,7 @@ object ComponentRenderer {
                 // walk, not this loop.
                 // Wave 60: relative position does not change the lines (CSS 2.1 §9.4.3), so a
                 // box that is one paragraph is drawn as one.
-                if (extractPositionType(component.properties) == PositionType.RELATIVE && !foldsWhole) return@run null
+                if (holdsPlacedBoxes(component) && !foldsWhole) return@run null
                 // The two packing layouts, recomputed here from the SAME pure
                 // functions the block branch calls below (both are cheap and
                 // side-effect-free), so the suppression decision above and the
@@ -4287,7 +4381,7 @@ object ComponentRenderer {
                         ?.scopeIds?.contains(component.id) == true)
             else com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.OVERLAY
             val isPositionedContainer = !foldsWhole && !component.flowsAroundFloats && !besideFloats &&
-                (extractPositionType(component.properties) == PositionType.RELATIVE &&
+                (holdsPlacedBoxes(component) &&
                     stack != com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.FLOW) ||
                     !foldsWhole && transformCbHostsOutOfFlowChild
 
@@ -4733,6 +4827,7 @@ object ComponentRenderer {
                             com.styleconverter.runtime.layout.InlineFlowLayout(
                                 atoms = specs,
                                 spaceAfter = seg.indices.map(inlineSpaces::get),
+                                unbroken = com.styleconverter.runtime.layout.BoxLine.staysWhole(component.properties, LocalInheritedProperties.current),
                             ) {
                                 // Atoms are OPAQUE: their content renders
                                 // through the normal chain (W2's widget
@@ -5071,7 +5166,7 @@ object ComponentRenderer {
         com.styleconverter.runtime.layout.FloatFlowLayout(component.id, items, slots, slot,
             fills = com.styleconverter.runtime.layout.KnownWidth.Local.current) { i ->
             val item = items[i]
-            Box(propagateMinConstraints = true) {
+            Box(com.styleconverter.runtime.layout.position.StickyPage.order(children[i]), propagateMinConstraints = true) {
                 val isFloat = item.kind is com.styleconverter.runtime.layout.FloatItem.Kind.Float
                 if ((item.kind as? com.styleconverter.runtime.layout.FloatItem.Kind.Below)?.reason == "marker") listItem(i, children[i])
                 else CompositionLocalProvider(
@@ -5146,10 +5241,11 @@ object ComponentRenderer {
                 com.styleconverter.runtime.layout.BoxLine.isTextual(c), controls[i], com.styleconverter.runtime.layout.BoxLine.standsOnEdge(c)) },
             strut = strut,
             anchor = anchor,
+            unbroken = com.styleconverter.runtime.layout.BoxLine.staysWhole(component.properties, LocalInheritedProperties.current),
         ) {
             children.forEachIndexed { i, c ->
                 val control = controls[i]
-                Box(if (control == null) Modifier else Modifier.padding(start = control.start.dp, end = control.end.dp)) {
+                Box(com.styleconverter.runtime.layout.position.StickyPage.order(c).then(if (control == null) Modifier else Modifier.padding(start = control.start.dp, end = control.end.dp))) {
                     CompositionLocalProvider(LocalSelfAlignmentHandled provides com.styleconverter.runtime.layout.BoxLine.hugs(c),
                         com.styleconverter.runtime.layout.LocalInlineAtomRunMember provides
                             (control != null || com.styleconverter.runtime.layout.LocalInlineAtomRunMember.current)) { child(i, c) }
@@ -5473,6 +5569,27 @@ object ComponentRenderer {
         // Resolve the item's OWN marker config. Null only if the caller's
         // isListParent gate and uaMarkerDefault ever disagreed — render
         // the child bare rather than guess a marker.
+        // Wave 63: the marker sticks with its item (css-lists-3 §3.5), so the page moves a box round both.
+        val held = com.styleconverter.runtime.layout.position.StickyPage.slot(child)
+        if (held != null) {
+            com.styleconverter.runtime.layout.position.StickyPage.Held(held) {
+                Box(held.modifier, propagateMinConstraints = true) {
+                    RenderListItemMarker(child, index, parentTag, parentListPairs, textColor, inheritedTextStyle, own, ownModifier)
+                }
+            }
+            return
+        }
+        // And so it is drawn with it (StickyTurns).
+        val later = if (com.styleconverter.runtime.layout.position.StickyPage.Local.current == null) null
+            else com.styleconverter.runtime.layout.position.PaintedLater.Local.current?.of(child.id)
+        if (later != null) {
+            CompositionLocalProvider(com.styleconverter.runtime.layout.position.PaintedLater.Local provides null) {
+                Box(later.recording(child.id), propagateMinConstraints = true) {
+                    RenderListItemMarker(child, index, parentTag, parentListPairs, textColor, inheritedTextStyle, own, ownModifier)
+                }
+            }
+            return
+        }
         val listConfig = ListStyleExtractor.resolveMarkerConfig(
             parentTag,
             parentListPairs,
@@ -5500,6 +5617,7 @@ object ComponentRenderer {
             RenderComponent(child)
             return
         }
+        val sticks = com.styleconverter.runtime.layout.position.StickyPage.sticks(child)
         // Wave 58 (L15 U3) — text, then blocks: the marker is on the text's line only.
         com.styleconverter.runtime.lists.InsideMarkerFirstLine
             .split(listConfig?.listStylePosition, child, marker, parentListPairs)?.let {
@@ -5509,8 +5627,9 @@ object ComponentRenderer {
         // Wave 56 (R1) — an `inside` marker in front of a block box stands on a
         // line of its own INSIDE the item (ListMarkerLinePlacement rule 2), so
         // the item paints it, as its first line box (RenderOwnListMarker).
-        if (listConfig != null && com.styleconverter.runtime.lists.ListMarkerLinePlacement
-                .ownsFirstLine(listConfig.listStylePosition, child)) {
+        val lines = com.styleconverter.runtime.lists.ListMarkerLinePlacement
+        if (listConfig != null && (lines.ownsFirstLine(listConfig.listStylePosition, child) ||
+                sticks && lines.startsWithBlock(listConfig.listStylePosition, child))) {
             CompositionLocalProvider(
                 com.styleconverter.runtime.lists.LocalHandedListMarker provides
                     com.styleconverter.runtime.lists.HandedListMarker(child.id, marker, listConfig)
@@ -5551,7 +5670,7 @@ object ComponentRenderer {
             with(markerSnapDensity) { markerStyle.lineHeight.toPx() } else 0f
         // Wave 58 (L15 U11) — an `inside` counter marker is the first word of the text.
         val inText = com.styleconverter.runtime.lists.InsideMarkerText
-        inText.join(listConfig, child, parentListPairs)?.let { joined ->
+        inText.join(listConfig, child, parentListPairs, sticks = sticks)?.let { joined ->
             inText.OnRowGrid(child.id, markerRefLineBoxPx, markerRowPitch) { RenderComponent(joined) }
             return
         }
@@ -5851,6 +5970,11 @@ object ComponentRenderer {
                 // The item renders exactly as an unmarked child would.
                 item = { RenderComponent(child) }
             ) }
+            return
+        }
+        // Wave 63: its ground is under the whole row then.
+        if (sticks) com.styleconverter.runtime.lists.InsideMarkerFirstLine.within(listConfig?.listStylePosition, child, marker, parentListPairs)?.let {
+            RenderComponent(it)
             return
         }
         val endsLine = com.styleconverter.runtime.lists.ListMarkerEmptyItem
@@ -6676,7 +6800,7 @@ object ComponentRenderer {
             CompositionLocalProvider(LocalSelfAlignmentHandled provides true) {
                 // One Box per child keeps the measurables 1:1 with the
                 // outer deltas, whatever the child renders to.
-                children.forEach { child -> Box { RenderComponent(child, Modifier) } }
+                children.forEach { child -> Box(com.styleconverter.runtime.layout.position.StickyPage.order(child)) { RenderComponent(child, Modifier) } }
             }
         }
         return true
@@ -6784,7 +6908,7 @@ object ComponentRenderer {
                         // to 0 and the unsized child would hug its text
                         // inside the resolved slot (visible as gaps between
                         // grown items on the first flex-auto capture).
-                        Box(propagateMinConstraints = true) {
+                        Box(com.styleconverter.runtime.layout.position.StickyPage.order(child), propagateMinConstraints = true) {
                             RenderComponent(child, Modifier)
                         }
                     }
@@ -7131,7 +7255,7 @@ object ComponentRenderer {
                         // 1:1 measurable-per-item wrapper with the same
                         // min-constraint propagation as the row path (the
                         // resolved HEIGHT must reach the component root).
-                        Box(propagateMinConstraints = true) {
+                        Box(com.styleconverter.runtime.layout.position.StickyPage.order(child), propagateMinConstraints = true) {
                             RenderComponent(child, Modifier)
                         }
                     }
@@ -9210,8 +9334,9 @@ object ComponentRenderer {
             .PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign)
         // Wave 60: the line is as wide as the block, whoever gave the block its width (css-text-3 §7.1).
         val alignsInKnown = com.styleconverter.runtime.layout.KnownWidth.Local.current &&
-            com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign)
-        val alignsLastLine = lastLine?.last?.let(com.styleconverter.runtime.typography.wrapping.PreBreakPipeline::alignsAwayFromStart) == true &&
+            com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign,
+                rtl = LocalLayoutDirection.current == LayoutDirection.Rtl && !com.styleconverter.runtime.layout.flexbox.FlexOwnTextItems.hugsWords(properties))
+        val alignsLastLine = lastLine?.last?.let { com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.alignsAwayFromStart(it) } == true &&
             (preBroken.fired || com.styleconverter.runtime.layout.KnownWidth.Local.current)
         val textModifier = if (placeholderFillsParentWidth(properties) || alignsBrokenRun || alignsInKnown || alignsLastLine) {
             Modifier.fillMaxWidth().padding(placeholderPad).then(breakWordShim)
@@ -9888,8 +10013,22 @@ object ComponentRenderer {
     internal fun textStandsInPositionedBox(display: DisplayType?, box: IRComponent): Boolean =
         display == DisplayType.BLOCK &&
             // The Box branch's own reader, so the two cannot disagree.
-            extractPositionType(box.properties) == PositionType.RELATIVE &&
+            holdsPlacedBoxes(box) &&
             com.styleconverter.runtime.layout.position.PositionedBoxText.sharesOrigin(box.children)
+
+    /**
+     * Wave 63: relative, or sticky with an out-of-flow child that AbsoluteLayer could not take (`aspect-ratio`, `width: max-content`).
+     * In the plain flow that child stood below the text and counted `top: 100%` from there. Several children in the flow are
+     * better off there: beside words or a list this branch lays them on one spot (PositionedBoxStack).
+     */
+    internal fun holdsPlacedBoxes(box: IRComponent): Boolean = when (extractPositionType(box.properties)) {
+        PositionType.RELATIVE -> true
+        PositionType.STICKY -> com.styleconverter.runtime.layout.position.PositionedBoxStack.let { stack ->
+            box.children.orEmpty().any { isOutOfFlowChild(it.properties) } && (box.children.orEmpty().none(stack::isInFlow) ||
+                stack.mode(box, clearanceCovers = false) != com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.OVERLAY)
+        }
+        else -> false
+    }
 
     /**
      * Extract display configuration from properties. Internal, not private: a

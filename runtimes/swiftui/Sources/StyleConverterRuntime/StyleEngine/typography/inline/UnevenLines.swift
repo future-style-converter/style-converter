@@ -12,19 +12,25 @@
 //  once unseen, for its size and its baselines, and drawn over that with its place known.
 //
 //  The place counts from the corner of the PAGE (StylePageSpace), not of the window: a page that scrolls keeps its
-//  lines, and no text is laid out again while it does.
+//  lines, and no text is laid out again while it does. For the same reason the way a sticky box has moved is taken off.
 //
 
 import SwiftUI
 
 struct UnevenLines: View {
     let label: PlaceholderLabel
+    @Environment(\.stickyAround) private var stickyAround
+
+    private var isMoved: Bool { stickyAround?.shifts.isEmpty == false }
 
     var body: some View {
         let made = Self.next()
         placed(0).hidden().overlay(alignment: .topLeading) {
             GeometryReader { place in
-                PlacedLines(label: placed(Self.phase(place.frame(in: StylePageSpace.space).minY)), made: made)
+                let at = place.frame(in: StylePageSpace.space)
+                // Scaled or turned, a moved text has no rows of pixels to keep to: one phase for all places.
+                let y = isMoved && abs(at.height - place.size.height) > 0.01 ? 0 : at.minY - StickySpace.shifted(stickyAround?.shifts ?? [], place).height
+                PlacedLines(label: placed(Self.phase(y)), made: made)
                     .equatable()
                     .frame(width: place.size.width, height: place.size.height, alignment: .topLeading)
             }

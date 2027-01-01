@@ -599,6 +599,7 @@ fun ScreenshotCaptureScreen(
                             onSize = { cardBoundsInWindow = Rect(0, 0, it.width, it.height) },
                             onRendered = { shouldCapture = true },
                             before = pageBefore,
+                            name = composedTestKey,
                         ) else ComposedCaptureView(
                             document = document,
                             forceState = forceState,

@@ -14,6 +14,8 @@ struct BoxLineLayout: Layout {
     let anchor: CGFloat
     /// The container's width is definite: its lines are as wide as it is.
     let fills: Bool
+    /// Not with `white-space: nowrap` on the container.
+    let breaks: Bool
     let spacing: CGFloat
     /// Per child: how much less room than its frame it takes in the line (BoxLine.pull).
     let pulls: [CGFloat]
@@ -41,7 +43,7 @@ struct BoxLineLayout: Layout {
                 return BoxLine.Box(width: d.width - pulls[i], height: d.height, baseline: baseline,
                                    align: marks[i].align, spaceAfter: marks[i].space, breaks: marks[i].breaks)
             }
-            let placed = BoxLine.place(boxes, available: available, strut: strut, anchor: anchor)
+            let placed = BoxLine.place(boxes, available: available, strut: strut, anchor: anchor, breaks: breaks)
             return Row(indices: indices, size: CGSize(width: placed.width, height: placed.height), placed: placed, widths: widths)
         }
     }

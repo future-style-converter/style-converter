@@ -237,6 +237,14 @@ struct EffectConfig {
 struct ComponentStyle {
     // Wave 58 (L14 U5) — an inline box's background, painted line by line.
     var inlineFragments: InlineBoxFragments? = nil
+    // Wave 63 — `position: sticky` that sticks (StickyShiftModifier); nil for every other box.
+    var sticky: StickyStyle? = nil
+    var stickyMarker: StickyMarker? = nil
+    /// The id of a box that may be transformed and holds a sticky one (StickySpace.moved).
+    var stickyTurn: String? = nil
+    /// The part of the free room above the content of a table cell that is as high as its row; nil: as high as its content.
+    var cellShare: Double? = nil
+    var hasStickyPart: Bool { sticky != nil || stickyMarker != nil || stickyTurn != nil }
     var layout: LayoutConfig    = LayoutConfig()
     var size: SizeConfig        = SizeConfig()
     var spacing: SpacingConfig  = SpacingConfig()
@@ -1131,6 +1139,8 @@ enum StyleBuilder {
 private struct MinBoxFloor: ViewModifier {
     /// The component's sizing bag — decides which axes get the floor.
     let size: SizeConfig
+    /// Wave 63: a table cell as high as its row (StickyAround.Whole). It is measured by its content and drawn as proposed.
+    var cellShare: Double?
 
     // TITAN Round 4 (GAP 1) — the composed-WPT capture flag. When true the
     // 50×30 floor is DROPPED so a block box hugs its real content and its
@@ -1147,7 +1157,10 @@ private struct MinBoxFloor: ViewModifier {
         // (height) and takes its width from the block-flow fill / IR.
         let floor: (width: CGFloat?, height: CGFloat?) =
             wptCaptureMode ? (nil, nil) : StyleBuilder.minFloor(for: size)
-        if floor.width == nil && floor.height == nil {
+        if let cellShare {
+            let vertical: VerticalAlignment = cellShare == 0 ? .top : cellShare == 1 ? .bottom : .center
+            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: .leading, vertical: vertical))
+        } else if floor.width == nil && floor.height == nil {
             // Fully constrained → identity, no extra frame node.
             content
         } else {
@@ -1182,7 +1195,7 @@ extension View {
         // The two halves compose in the original order: box paint
         // first, group effects (blend/opacity/typography/effects/
         // transforms/margin) wrapped around the painted box.
-        applyBoxDecoration(style).applyGroupEffects(style)
+        applyBoxDecoration(style).applyGroupEffects(style).applyRoom(style)
     }
 
     /// FIRST half of the style chain — the element's own BOX: content
@@ -1239,7 +1252,7 @@ extension View {
             // web/Android boxes were 50pt. Applied INSIDE the paint chain
             // so backgrounds/borders cover the floored area; top-leading
             // matches the block-flow origin on the other platforms.
-            .modifier(MinBoxFloor(size: style.size))
+            .modifier(MinBoxFloor(size: style.size, cellShare: style.cellShare))
             // Wave 58 (L28): `contain: paint` cuts the content, not the box's own paint.
             .enginePaintContainment(PaintContainmentClip.shape(style))
             // Wave 60: positioned boxes the flow is painted above (PaintedUnder), over the border and the ground.
@@ -1419,8 +1432,8 @@ extension View {
 
     /// SECOND half of the style chain — GROUP effects that wrap the
     /// finished box: blend/opacity, typography environment, masks,
-    /// filters, clip-path, transforms, motion, visibility, and finally
-    /// margin. The renderer attaches the absolute-child overlay between
+    /// filters, clip-path, transforms, motion, visibility; margin and
+    /// zoom follow in `applyRoom`. The renderer attaches the absolute-child overlay between
     /// the halves, so everything below also applies to positioned
     /// descendants — matching CSS, where a parent's opacity/filter/
     /// transform composite the WHOLE subtree (they create stacking and
@@ -1459,8 +1472,9 @@ extension View {
             // this reorder changes nothing — which is what keeps every
             // blend-only and opacity-only baseline byte-identical.
             .engineIsolation(style.isolation)
-            .engineOpacity(style.opacity)
-            .engineBlendMode(style.blend)
+            // Wave 63: with a drop-shadow() both come after it (below).
+            .engineOpacity(style.castsShadow ? nil : style.opacity)
+            .engineBlendMode(style.castsShadow ? nil : style.blend)
             // Phase 4 — accent/caret tint. Accent tints descendant
             // controls; caret is a stub. Both happily go anywhere.
             .engineAccentColor(style.accentColor)
@@ -1493,10 +1507,10 @@ extension View {
             // text colour exactly like the border-side / outline currentColor
             // above (the inherited channel has already merged the ancestor
             // `Color` into `style.text.color`).
-            .engineFilter(style.filter, radius: style.borderRadius,
+            .engineFilter(style.castsShadow ? nil : style.filter, radius: style.borderRadius,
                           elementOpacity: style.opacity?.alpha ?? 1,
                           currentColor: style.text.color)
-            .engineClipPath(style.clipPath)
+            .engineClipPath(style.castsShadow ? nil : style.clipPath)
             // Wave 50 (lane B8, BACKLOG queue 6(d)) — the WHOLE
             // `.engineVisibility` modifier moves INSIDE the transform, not
             // merely the overflow clip it carries. That one node also hosts
@@ -1592,6 +1606,8 @@ extension View {
             .engineVisibility(style.visibility)
             // Wave 60: the shadow of a box that cuts its content stands outside of the cut.
             .engineBoxShadow(ShadowOfCutBox.outside(style), radius: style.borderRadius, opaqueFill: false)
+            // Wave 63: the filter of a box with a drop-shadow(), after its content is cut.
+            .engineShadowOfWhole(style)
             .engineTransforms(style.transforms)
             // Fidelity wave 2 — CSS Motion Path (motion-1 §4). Composes
             // after the transform family, mirroring the css-transforms-2
@@ -1613,10 +1629,17 @@ extension View {
             // a fixture combines outline + own-clip + transform. Ancestor
             // containers clipping a descendant's outline stays a
             // documented TODO on both natives.
-            .engineOutline(StyleBuilder.hoistedOutline(style),
+            .engineOutline(style.castsShadow ? nil : StyleBuilder.hoistedOutline(style),
                            radius: style.borderRadius,
                            currentColor: style.text.color)
             .modifier(EffectsModifier(effect: style.effect))
+    }
+
+    /// THIRD part of the style chain: the room the finished box takes. Wave 63:
+    /// apart from the group effects, because a sticky box is moved between the
+    /// two (ComponentRenderer) — all of it moves, its slot does not.
+    func applyRoom(_ style: ComponentStyle) -> some View {
+        self
             .engineSpacingMargin(style.spacing.margin, context: style.spacing.context)
             .engineSpacingMarginTrim(style.spacing.marginTrim)
             // CSS `zoom` (css-viewport-1 §"The zoom property") — LAST, so

@@ -173,6 +173,11 @@ public struct ComponentRenderer: View {
     @Environment(\.insideList) var insideList
     /// Wave 62: this view only holds the place of a box that is drawn later (PaintedLater).
     @Environment(\.isOnlyMeasured) private var isOnlyMeasured
+    /// Wave 63 — what a sticky box needs to know of the page; nil on a page without one.
+    @Environment(\.stickyAround) var stickyAround
+    @Environment(\.stickyMarker) private var stickyMarker
+    /// Set in a second copy of a block, of which only some boxes are seen.
+    @Environment(\.stickyGhost) var stickyGhost
     /// Wave 62: the room of a box at its static place, when that is less than its containing block (StaticPlaceShift).
     @Environment(\.staticRoom) private var staticRoom
     // Wave 60: the floats beside this block (ComponentRendererFloats).
@@ -206,7 +211,7 @@ public struct ComponentRenderer: View {
 
     // Wave 8 (#35) — motion inputs. The document keyframes map arrives
     // from the host (spec 07 §1.2 — @keyframes are document-scoped)…
-    @Environment(\.styleKeyframes) private var styleKeyframes
+    @Environment(\.styleKeyframes) var styleKeyframes
     // …and the spec 07 §5 pinned capture clock: non-nil = evaluate every
     // animation at absolute second t, paused (CAPTURE_ANIMATION_TIME).
     @Environment(\.animationCaptureTime) private var animationCaptureTime
@@ -236,7 +241,7 @@ public struct ComponentRenderer: View {
     /// host-published styleViewport — the capture canvas / app window,
     /// never the device screen; 390 = the legacy canvas default) plus
     /// the platform scheme signal.
-    private var mediaEnvironment: MediaQueryEvaluator.Environment {
+    var mediaEnvironment: MediaQueryEvaluator.Environment {
         MediaQueryEvaluator.Environment(
             surfaceWidthPx: styleViewport?.width ?? 390.0,
             prefersDark: platformColorScheme == .dark)
@@ -1266,7 +1271,7 @@ public struct ComponentRenderer: View {
             // Wave 58 (L32 U1): an inline box is not transformable (css-transforms-1 §2).
             let styled = InlineNotTransformable.strip(component, flowProperties(displayProperties(now: now)))
             // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow(), gradients.
-            var s = StyleBuilder.build(from: CurrentColorLayers.resolved(styled))
+            var s = StyleBuilder.build(from: CurrentColorLayers.resolved(stickyGhost?.isCopy != true ? styled : StickyGhost.unpainted(styled)))
             // Wave 56 (lane L18) — a named installed family (Arial, Times New
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
             InstalledNamedFonts.apply(to: &s, properties: displayProperties(now: now),
@@ -1298,7 +1303,9 @@ public struct ComponentRenderer: View {
             // width below (own width, flex plans, child publication)
             // resolves against the parent's content box (css-sizing-3
             // §5.1) instead of the canvas.
-            s.spacing.context.containingBlockWidthPx = containingBlockWidth.map(Double.init)
+            // Wave 63: a top-level box has no parent that says it, and `padding: 0 5%` was 0 there. What it fills is that
+            // width (CSS 2.1 §8.4, §10.3.3).
+            s.spacing.context.containingBlockWidthPx = (containingBlockWidth ?? (wptCaptureMode ? wptBlockFlowFillWidth : nil)).map(Double.init)
             // Wave 9 — thread the parent-published containing-block
             // HEIGHT the same way, so this box's own percent height
             // (and its children's bases, via ContainingBlockBasis)
@@ -1723,6 +1730,12 @@ public struct ComponentRenderer: View {
             // hoisted edges) replace the declared ones so MarginApplier
             // paints the collapsed geometry. Identity when nil (no plan)
             // — every override-free render is byte-unchanged.
+            // Wave 63: before that, for a sticky box is held by its own margins (css-position-3 §3.4).
+            if let marker = stickyMarker, marker.itemId == component.id { s.stickyMarker = marker }
+            s.sticky = StickyStyle.of(component, s, properties: resolvedProperties, around: stickyAround, insideList: insideList)
+            if stickyAround != nil, StickyLimit.mayTurn(component) { s.stickyTurn = component.id }
+            if let given = stickyAround?.level, given.id == component.id { s.paint(at: given.value) }
+            if let whole = stickyAround?.whole, whole.id == component.id { s.cellShare = whole.share }
             s.spacing.margin = MarginCollapse.applying(marginCollapseOverride,
                                                        to: s.spacing.margin)
             // Wave 56 (lane L12, U4) — CSS 2.1 §10.6.3: in block flow an
@@ -1829,10 +1842,14 @@ public struct ComponentRenderer: View {
             // halves and not after the finished chain.
             // Wave 59: a backdrop root keeps a picture of the box for the
             // backdrop filters below it (identity outside the backdrop passes).
-            let groupedBox = AnyView(withOverlay
+            let grouped = stickyRoom(withOverlay, style: style)
                 .backdropRoot(backdropPass != .disabled
                               && BackdropRootRule.establishes(displayProperties(now: now)), id: component.id)
-                .applyGroupEffects(style))
+                .applyGroupEffects(style)
+            // Wave 63: a plain `if`, so that a box that has nothing to do with a sticky one gets no view more.
+            let groupedBox = style.hasStickyPart
+                ? AnyView(grouped.stickyMoved(style).applyRoom(style))
+                : AnyView(grouped.applyRoom(style))
             // Phase 7 step 4: apply per-child positioning after container
             // selection so absolute/relative offsets stack on top of the
             // fully-styled element. Identity when position/zindex unset.
@@ -2142,7 +2159,7 @@ public struct ComponentRenderer: View {
             // Flex_AlignCenter regression (baseline/web keep it at the
             // top). Same guard as the empty-grid case below.
             if hasChildren {
-                CSSFlexLayout(
+                StickyCopies.around(CSSFlexLayout(
                     axis: .horizontal,
                     reverse: style.layout7?.flexDirection == .rowReverse,
                     justify: style.layout7?.justifyContent,
@@ -2156,8 +2173,8 @@ public struct ComponentRenderer: View {
                     leastMain: FlexAutoMargins.leastContent(style, horizontal: true),
                     leastCross: FlexAutoMargins.leastContent(style, horizontal: false),
                     leastIsSize: wptCaptureMode
-                ) {
-                    contentOrPlaceholder(style: style)
+                ), hasStickyCopies) {
+                    contentOrPlaceholder(style: style, copiesInStack: hasStickyCopies ? false : nil)
                 }
                 // Wave 24 (lane GAPS-I): the NOWRAP row path still has
                 // item gaps to decorate — flex-gap-decorations-008 paints
@@ -2187,7 +2204,7 @@ public struct ComponentRenderer: View {
             // Same childless guard as .flexRow above: zero flex items →
             // block path so the placeholder is never aligned/justified.
             if hasChildren {
-                CSSFlexLayout(
+                StickyCopies.around(CSSFlexLayout(
                     axis: .vertical,
                     reverse: style.layout7?.flexDirection == .columnReverse,
                     justify: style.layout7?.justifyContent,
@@ -2198,8 +2215,8 @@ public struct ComponentRenderer: View {
                     leastMain: FlexAutoMargins.leastContent(style, horizontal: false),
                     leastCross: FlexAutoMargins.leastContent(style, horizontal: true),
                     leastIsSize: wptCaptureMode
-                ) {
-                    contentOrPlaceholder(style: style)
+                ), hasStickyCopies) {
+                    contentOrPlaceholder(style: style, copiesInStack: hasStickyCopies ? false : nil)
                 }
                 // Wave 24 (lane GAPS-I): column-direction twin. Here the
                 // ITEM gaps are the ROW gaps, so the row-rule-* family
@@ -2706,7 +2723,7 @@ public struct ComponentRenderer: View {
                     // every other branch keeps the pre-wave-32 content pass
                     // (leading text, then children) byte-for-byte. See
                     // InlineRunPlan's "HONEST SCOPE" note.
-                    contentOrPlaceholder(style: style, interleaveRuns: true)
+                    contentOrPlaceholder(style: style, interleaveRuns: true, copiesInStack: gap.row == 0 ? true : nil)
                 } }
                 // Wave 42 (lane W5) — publish the §9.5.2 clearance scope
                 // plan for DESCENDANT block containers' child loops (this
@@ -3111,7 +3128,7 @@ public struct ComponentRenderer: View {
             // ItemPlacementKey (attached by ComponentHost); this call
             // passes ONLY the container's own policy (tracks, gaps,
             // *-items defaults) — zero child knowledge (design §2.1).
-            CSSGridLayout(
+            StickyCopies.around(CSSGridLayout(
                 // Column tracks from the template; a template-less grid
                 // is a single auto column per css-grid-1 §7.1.
                 tracks: agg?.gridTemplateColumns?.tracks.map(\.kind) ?? [.automatic],
@@ -3143,8 +3160,8 @@ public struct ComponentRenderer: View {
                 alignContent: hasHeight || leastHeight != nil ? agg?.alignContent : nil,
                 stretchesRows: (hasHeight || leastHeight != nil) && FlexWrapPlan.alignContentStretches(agg?.alignContent),
                 ownHeight: hasHeight, leastHeight: leastHeight
-            ) {
-                contentOrPlaceholder(style: style)
+            ), hasStickyCopies) {
+                contentOrPlaceholder(style: style, copiesInStack: hasStickyCopies ? false : nil)
             }
         case .lazyHGrid:
             // Column auto-flow — rows drive the LazyHGrid layout.
@@ -3166,7 +3183,7 @@ public struct ComponentRenderer: View {
             // ItemPlacement) is resolved against this template inside
             // the Layout — browser-verified semantics in
             // GridPlacer.resolveNames.
-            CSSGridLayout(
+            StickyCopies.around(CSSGridLayout(
                 // Column tracks: explicit template wins; otherwise the
                 // area template's width defines that many auto columns
                 // (css-grid-1 §7.3: each column in the areas grammar
@@ -3194,8 +3211,8 @@ public struct ComponentRenderer: View {
                 alignContent: hasHeight || leastHeight != nil ? agg?.alignContent : nil,
                 stretchesRows: (hasHeight || leastHeight != nil) && FlexWrapPlan.alignContentStretches(agg?.alignContent),
                 ownHeight: hasHeight, leastHeight: leastHeight
-            ) {
-                contentOrPlaceholder(style: style)
+            ), hasStickyCopies) {
+                contentOrPlaceholder(style: style, copiesInStack: hasStickyCopies ? false : nil)
             }
         default:
             // Fallback — vertical stack. Keeps the switch exhaustive.
@@ -3999,16 +4016,23 @@ public struct ComponentRenderer: View {
     private func spannedTable(_ grid: TableSpanGrid.Grid, widths: [Double]?) -> some View {
         let spacing = TableSeparatedTracks.usedSpacing(
             properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
+        if let parts = stickyParts(grid) {
+            // Wave 63: with cells, rows or groups that stick.
+            return AnyView(asTableCells(StickyTable(parts: parts, grid: grid, layout: { layers, areas in
+                TableSpanLayout(grid: grid, spacing: spacing, layers: layers, widths: widths, areas: areas)
+            }) { stickyLayer($0, grid, parts) }))
+        }
         let layers = TableCellLayers.order(grid)
-        return asTableCells(TableSpanLayout(grid: grid, spacing: spacing, layers: layers, widths: widths) {
+        return AnyView(asTableCells(TableSpanLayout(grid: grid, spacing: spacing, layers: layers, widths: widths) {
             ForEach(layers.indices, id: \.self) { n in
                 switch layers[n] {
                 case .box(let i): TableCellBox(cell: grid.cells[i].component, borders: !grid.resolved)
                 case .lines(let i): TableCellBox(cell: grid.cells[i].component, ground: false)
                 case .content(let i): ComponentHost(component: TableSpanGrid.contentLayer(grid.cells[i].component))
+                case .ground, .area, .whole: EmptyView()                                     // only in a table that sticks
                 }
             }
-        })
+        }))
     }
 
     /// Wave 59 (L9): this table on shared columns, with their used widths where the
@@ -4278,7 +4302,7 @@ public struct ComponentRenderer: View {
             groups: groups,
             marks: marks,
             strut: BoxLine.Strut(up: box.up, down: box.down, space: CGFloat(max(0, wide - close)), halfX: size * 0.27),
-            anchor: anchor, fills: style.size.width != nil, spacing: rowGap,
+            anchor: anchor, fills: style.size.width != nil, breaks: !style.text.noWrap, spacing: rowGap,
             pulls: children.map(BoxLine.pull))
     }
 
@@ -4462,7 +4486,8 @@ public struct ComponentRenderer: View {
 
     /// Do `above`, the first children of the block, put nothing on its first line?
     private func beginsBlock(_ above: ArraySlice<IRComponent>, _ plan: InlineRunPlan.Plan?) -> Bool {
-        above.indices.allSatisfy { MarginCollapse.childIsFloated(above[$0]) && (plan?.before[$0] ?? []).isEmpty }
+        let force = PlacedInForce(surface: mediaEnvironment)
+        return above.indices.allSatisfy { (plan?.before[$0] ?? []).isEmpty && FirstLineIndent.leavesLine(force.of(above[$0])) }
     }
 
     /// Wave-32 lane R — ONE anonymous inline run, painted at its slot in the
@@ -4477,7 +4502,10 @@ public struct ComponentRenderer: View {
     /// The element's own lines come with it (RunDecorations.swift).
     /// - Parameter isFirst: does the text begin the block? Only its first line has the `text-indent`.
     @ViewBuilder
-    private func inlineRunLabel(_ text: String, style: ComponentStyle, isFirst: Bool) -> some View {
+    private func inlineRunLabel(_ written: String, style: ComponentStyle, isFirst: Bool) -> some View {
+        // A space at the start of a line goes (css-text-3 §4.1.2), and would take the strip of the indent with it.
+        let text = isFirst && wptCaptureMode && !TextAmongBlocks.isGap(written) && !TextAmongBlocks.preservesSpaces(resolvedProperties)
+            ? String(written.drop { TextAmongBlocks.isGap(String($0)) }) : written
         PlaceholderLabel(
             name: text,
             // Without it an underscore in the text is taken for a name's.
@@ -4511,7 +4539,7 @@ public struct ComponentRenderer: View {
             // Wave 53 (lane L2, D3) — the pre-break's soft-hyphen clause is
             // horizontal-only; the merged list carries an inherited mode.
             horizontalWritingMode: WritingModeExtractor.extract(from: resolvedProperties)?.isVertical != true,
-        )
+        ).indentingFirstLine()
     }
 
     /// Wave 57 (L4 U5) — hands `RubyLineLayout` this renderer's own label for
@@ -4562,7 +4590,9 @@ public struct ComponentRenderer: View {
     private func contentOrPlaceholder(style: ComponentStyle,
                                       interleaveRuns: Bool = false,
                                       // Wave 56 (L15 U3): see RowHostBreaks.
-                                      hostIsRow: Bool = false) -> some View {
+                                      hostIsRow: Bool = false,
+                                      // Wave 63: a stack without gaps, or a StickyCopies.
+                                      copiesInStack: Bool? = nil) -> some View {
         // ── wave-30 lane-3 OWN-DISPLAY marker (fix B1, see
         // StyleEngine/lists/ListItemMarkerGate.swift). css-lists-3 §3.1
         // attaches the ::marker to the BOX, not the tag: a
@@ -4578,7 +4608,7 @@ public struct ComponentRenderer: View {
             // Wave 56 (R1) — an `<li>` whose content starts with a block box: the
             // list resolved its marker and handed it down, for this same line.
             ownListMarker(style: style, painted: handed.painted,
-                          markerText: handed.text, type: handed.type)
+                          markerText: handed.text, type: handed.type, ink: handed.ink)
         } else if ListItemMarkerGate.rendersOwnLeadingMarker(
                 sourceTag: component.meta?.sourceTag,
                 properties: resolvedProperties),
@@ -5162,6 +5192,8 @@ public struct ComponentRenderer: View {
                                            reversed: component.meta?.attrs?.reversed == true,
                                            children: children)
             let columnFills = HuggedColumn.aligns(component, resolved: resolvedProperties, style: style, capture: wptCaptureMode)
+            let levels = stickyLevels(children)
+            let copies = copiesInStack == nil || levels == nil ? nil : stickyCopies(children)
             ForEach(Array(children.enumerated()), id: \.offset) { index, child in
                 // Wave-32 lane R: the anonymous inline runs that precede THIS
                 // child, emitted immediately before it so the wire's document
@@ -5322,7 +5354,7 @@ public struct ComponentRenderer: View {
                 // Wave 59: only a marker that stands beside its item takes width from it.
                 let markerTakesWidth = isMarkerRow && ListMarkerRow.takesWidth(
                     position: markerConfig?.position, type: markerConfig?.type ?? .disc,
-                    marker: markerText, item: child, listProperties: childInherited)
+                    marker: markerText, item: child, listProperties: childInherited, mayStick: maySlide(child))
                 // Wave 56 (L17): a column spanner is as wide as the container.
                 let spansColumns = wptCaptureMode && MulticolCaptureBox.spansColumns(
                     child, columns: style.columns, properties: resolvedProperties)
@@ -5593,7 +5625,8 @@ public struct ComponentRenderer: View {
                                 // Wave 60: neither do the boxes and words of a line (BoxLine).
                                 || (component.meta?.runs?.isEmpty != false && BoxLine.hugs(child))
                              ? nil : Self.wptChildFillWidth(
-                                parentDisplay: style.layout.display,
+                                parentDisplay: InlineBlockFlow.fills(component, resolvedProperties, hasWidth: style.size.width != nil)
+                                    ? .block : style.layout.display,
                                 wptCaptureMode: wptCaptureMode,
                                 // Wave 56 (L13 U2) — a member of the body's
                                 // float row is shrink-to-fit (CSS 2.1
@@ -5693,13 +5726,15 @@ public struct ComponentRenderer: View {
                         ? GapDecorationsPainter.paintShift(
                             ItemPlacementExtractor.extract(from: child.properties).flex)
                         : .zero)
+                // Wave 63: last, for a `zIndex` under another modifier may get lost.
+                .modifier(StickyLevel(level: levels?[index], of: child, copies: copies?[index] ?? [], inStack: copiesInStack ?? true))
             }
             // Wave-32 lane R: runs after the LAST referenced child. Empty for
             // every plan that ends on a child (and for every container that
             // did not interleave), so this adds no subview outside the
             // `_runs` population.
-            ForEach(Array((runPlan?.trailing ?? []).enumerated()), id: \.offset) { _, runText in
-                inlineRunLabel(runText, style: style, isFirst: false)
+            ForEach(Array((runPlan?.trailing ?? []).enumerated()), id: \.offset) { place, runText in
+                inlineRunLabel(runText, style: style, isFirst: place == 0 && beginsBlock(children[...], runPlan))
             }
         } else if Self.suppressesNamePlaceholder(component,
                                                  wptCaptureMode: wptCaptureMode) {
@@ -6176,26 +6211,27 @@ public struct ComponentRenderer: View {
         // else the raw string. `.listMarkerSymbol` keeps the RAW `markerText`
         // (its disc / circle / square string match must not see controls).
         let painted = ListMarkerBidi.painted(markerText, itemIsRTL: itemIsRTL)
-        let ink = MarkerInk.of(child, inherited: listProperties, enabled: wptCaptureMode)
+        let ink = markerInk(child, listProperties)
         // Wave 60: in the letters of the item (MarkerLetters).
         let letters = MarkerLetters.of(child, inherited: listProperties, listSize: listFontSizePx, enabled: wptCaptureMode)
         let markerFontSizePx = letters.size
         let markerFace = letters.face
         if wptCaptureMode, let own = ListMarkerPicture.plan(child, list: listProperties, position: insidePosition ? .inside : .outside) {
             // Wave 60: `list-style-image` stands on the first baseline (ListMarkerPicture).
-            markerItemView(child: own.item, isCSSFlex: isCSSFlex, childAgg: childAgg, parentAgg: parentAgg)
-                .overlay(alignment: .leadingFirstTextBaseline) {
+            withMarker(child, markerItemView(child: own.item, isCSSFlex: isCSSFlex, childAgg: childAgg, parentAgg: parentAgg)) {
+                $0.overlay(alignment: .leadingFirstTextBaseline) {
                     Image(uiImage: own.picture)
                         .fixedSize()
                         .alignmentGuide(.leading) { _ in -own.start }
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
                 }
+            }
         } else if wptCaptureMode, let own = InsideSymbolMarker.plan(
             position: insidePosition ? .inside : .outside, type: markerType, marker: markerText, item: child,
-            listProperties: listProperties, fontSize: markerFontSizePx) {
+            listProperties: listProperties, fontSize: markerFontSizePx, sticks: maySlide(child)) {
             // Wave 60: the first line starts behind an `inside` symbol (InsideSymbolMarker).
-            markerItemView(child: own.item, isCSSFlex: isCSSFlex, childAgg: childAgg, parentAgg: parentAgg)
-                .overlay(alignment: .leadingFirstTextBaseline) {
+            withMarker(child, markerItemView(child: own.item, isCSSFlex: isCSSFlex, childAgg: childAgg, parentAgg: parentAgg)) {
+                $0.overlay(alignment: .leadingFirstTextBaseline) {
                     Text(painted)
                         .fixedSize(horizontal: true, vertical: true)
                         .listMarkerSymbol(type: markerType, markerText: markerText, fontSizePx: markerFontSizePx,
@@ -6203,6 +6239,7 @@ public struct ComponentRenderer: View {
                         .modifier(ink)
                         .alignmentGuide(.leading) { _ in -own.start }
                 }
+            }
         } else if let split = InsideMarkerFirstLine.split(
             position: insidePosition ? .inside : .outside, item: child, marker: markerText,
             listProperties: listProperties) {
@@ -6212,17 +6249,18 @@ public struct ComponentRenderer: View {
         } else if let joined = InsideMarkerText.join(
             // Wave 58 (L15 U11): an `inside` counter marker is the first word of the text.
             position: insidePosition ? .inside : .outside, type: markerType, item: child,
-            listProperties: listProperties) {
+            listProperties: listProperties, sticks: maySlide(child) || ListMarkerRow.isAlignedLine(child, listProperties)) {
             markerItemView(child: joined, isCSSFlex: isCSSFlex,
                            childAgg: childAgg, parentAgg: parentAgg)
-        } else if ownsFirstLine {
+        } else if ownsFirstLine || maySlide(child) && ListMarkerLinePlacement.startsWithBlock(
+            position: insidePosition ? .inside : .outside, item: child) {
             // Wave 56 (R1) — an `inside` marker in front of a block box stands on
             // a line of its own INSIDE the item (ListMarkerLinePlacement rule 2),
             // so the item paints it, as its first line box (ownListMarker).
             markerItemView(child: child, isCSSFlex: isCSSFlex,
                            childAgg: childAgg, parentAgg: parentAgg)
                 .environment(\.handedListMarker, HandedListMarker(
-                    itemId: child.id, text: markerText, painted: painted, type: markerType))
+                    itemId: child.id, text: markerText, painted: painted, type: markerType, ink: ink))
         } else if insideOverlay {
             // `list-style-position: inside` on an item with no in-flow
             // text: the marker is the item's FIRST INLINE BOX, so it lives
@@ -6244,9 +6282,9 @@ public struct ComponentRenderer: View {
             // background but below its positioned descendants, and we
             // cannot split those layers — painting above at least keeps an
             // item with an opaque background from swallowing its marker.
-            markerItemView(child: child, isCSSFlex: isCSSFlex,
-                           childAgg: childAgg, parentAgg: parentAgg)
-                .overlay(alignment: .topLeading) {
+            withMarker(child, markerItemView(child: child, isCSSFlex: isCSSFlex,
+                                             childAgg: childAgg, parentAgg: parentAgg)) {
+                $0.overlay(alignment: .topLeading) {
                     // Wave 34 (lane F1) — per-script font runs. The ::marker
                     // is exactly where the non-Latin counter systems paint
                     // (css-counter-styles-3 §6 `armenian` / `arabic-indic` /
@@ -6266,6 +6304,7 @@ public struct ComponentRenderer: View {
                                           fontSizePx: markerFontSizePx, faceName: markerFace)
                         .modifier(ink)
                 }
+            }
         } else if hangsOutside {
             // Wave 52 (lane L6, T5) — `list-style-position: outside`: the
             // item lays out as if it had no marker (its content edge does
@@ -6273,7 +6312,10 @@ public struct ComponentRenderer: View {
             // start edge. The baseline decision is the HStack's own per-item
             // rule (B-RC6), handed to the Layout as a Bool because a Layout
             // reads the guides itself.
-            ListMarkerOutsideHangLayout(
+            // Subview 1 — the item, exactly as the HStack hosts it.
+            withMarker(child, markerItemView(child: child, isCSSFlex: isCSSFlex,
+                                             childAgg: childAgg, parentAgg: parentAgg)) { item in
+              ListMarkerOutsideHangLayout(
                 // Wave 55 (lane L5, U2o-ios): the stand-in for the suffix's
                 // trimmed space, keyed on the RAW marker string — 0 after a
                 // U+3001 suffix (css-counter-styles-3 §6.1), else gapPt.
@@ -6297,10 +6339,13 @@ public struct ComponentRenderer: View {
                                       // Symbol box width: 17px hang at 16px.
                                       hangsOutside: true, faceName: markerFace)
                     .modifier(ink)
-                // Subview 1 — the item, exactly as the HStack hosts it.
-                markerItemView(child: child, isCSSFlex: isCSSFlex,
-                               childAgg: childAgg, parentAgg: parentAgg)
+                item
+              }
             }
+        } else if maySlide(child), let whole = InsideMarkerFirstLine.within(
+            position: insidePosition ? .inside : .outside, item: child, marker: markerText, listProperties: listProperties) {
+            // Wave 63: its ground is under the whole row then.
+            markerItemView(child: whole, isCSSFlex: isCSSFlex, childAgg: childAgg, parentAgg: parentAgg)
         } else {
             let endsLine = ListMarkerEmptyItem.endsLineAfterMarker(child, type: markerType, marker: markerText)
             // An `inside` item whose in-flow text the marker must push
@@ -6309,7 +6354,9 @@ public struct ComponentRenderer: View {
             // cross-axis alignment is still chosen per item (B-RC6) —
             // SwiftUI falls back to a baseline-less view's BOTTOM edge,
             // which would hang the marker's ascent outside the item.
-            HStack(alignment: ListMarkerRow.rowAlignment(
+            withMarker(child, markerItemView(child: child, isCSSFlex: isCSSFlex,
+                                             childAgg: childAgg, parentAgg: parentAgg)) { item in
+              HStack(alignment: ListMarkerRow.rowAlignment(
                         itemExposesTextBaseline: exposesBaseline),
                    // Wave 55 (lane L5, U2i-ios): the same string-keyed
                    // stand-in gap as the hang (ListMarkerSuffixGap).
@@ -6331,8 +6378,8 @@ public struct ComponentRenderer: View {
                     .modifier(ink)
                     // Wave 59: with no text beside it the marker IS the line.
                     .frame(height: ListMarkerEmptyItem.isEmpty(child) ? markerLineHeightPx : nil)
-                markerItemView(child: child, isCSSFlex: isCSSFlex,
-                               childAgg: childAgg, parentAgg: parentAgg)
+                item
+              }
             }
         }
     }
@@ -6395,7 +6442,7 @@ public struct ComponentRenderer: View {
     /// resolves the marker, because an `<li>`'s comes from its list.
     @ViewBuilder
     private func ownListMarker(style: ComponentStyle, painted: String, markerText: String,
-                               type: ListMarkerType) -> some View {
+                               type: ListMarkerType, ink: MarkerInk = MarkerInk()) -> some View {
         // The marker inherits from its originating element (css-lists-3
         // §3.2) — which HERE is the component itself, so this is the one
         // marker call site whose font really is the item's (the
@@ -6416,6 +6463,7 @@ public struct ComponentRenderer: View {
                 type: type,
                 markerText: markerText,
                 fontSizePx: fontSizePx)
+            .modifier(ink)
             .frame(height: ComponentRenderer.effectiveLineHeight(
                         declared: style.text.lineHeight,
                         declaredNormal: style.text.lineHeightIsNormal,
@@ -6442,6 +6490,8 @@ struct PlaceholderLabel: View {
     @Environment(\.layoutDirection) private var direction
     /// The reader's text size (ExactFontSize).
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// A second copy of its block does not show it (StickyGhost).
+    @Environment(\.stickyGhost) private var ghost
     let name: String
     var rawText: String? = nil
     // Wave 56 (R1) — the `inside` ::marker on this text's first line, or "".
@@ -6608,6 +6658,14 @@ struct PlaceholderLabel: View {
     var linePhase: CGFloat? = nil
 
     var body: some View {
+        // A box on a line decides for itself whether the copy shows it.
+        if ghost?.isCopy != true || !lineAtoms.isEmpty { rows } else { rows.opacity(0) }
+    }
+
+    private var isInCopy: Bool { ghost?.isCopy == true }
+
+    @ViewBuilder
+    private var rows: some View {
         if mayHaveUnevenLines { UnevenLines(label: self) } else { lines }
     }
 
@@ -7248,21 +7306,22 @@ struct PlaceholderLabel: View {
                                   lineSpacing: leading.spacing,
                                   lineGrowth: lineGrowth, rows: lineRows, gaps: justifiedGaps)
             }
+            .modifier(UnseenLetters(isOn: isInCopy && !lineAtoms.isEmpty))
             .overlay(alignment: .topLeading) {
                 if let lineRows, !lineAtoms.isEmpty { atomLayer(displayText: displayText, rows: lineRows, gaps: justifiedGaps) }
             }
             // Wave 58 (L14 U5) — same space as the decorations, under the glyphs.
             .background(alignment: .topLeading) {
-                fragments?.behind(
+                if !isInCopy { fragments?.behind(
                     lines: tightLines ?? displayText.components(separatedBy: "\n"),
                     font: measurementUIFont, lineSpacing: leading.spacing,
                     lineHeight: tightLines == nil ? nil : usedLineHeight, align: textConfig.textAlign,
                     measure: GreedyLineBreaker.measurer(
                         font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
-                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode))
+                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode)) }
             }
             .background(alignment: .topLeading) {
-                if !paintedBoxes.isEmpty {
+                if !paintedBoxes.isEmpty, !isInCopy {
                     memberBoxLayer(displayText: displayText, lineSpacing: leading.spacing, rows: lineRows, gaps: justifiedGaps)
                 }
             }
@@ -7626,7 +7685,7 @@ struct PlaceholderLabel: View {
     /// Wave 60: `text-indent` on the first line alone (FirstLineIndent).
     func indentingFirstLine() -> PlaceholderLabel {
         guard FirstLineIndent.applies(px: textConfig.textIndentPx, capture: wptCaptureMode,
-                                      line: extents().line, room: wrapWidth) else { return self }
+                                      line: extents().line, room: wrapWidth, isCut: rawText?.contains("\n") == true) else { return self }
         var out = self
         var config = textConfig
         config.textIndentPx = nil

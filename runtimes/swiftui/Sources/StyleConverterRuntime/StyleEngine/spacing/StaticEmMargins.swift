@@ -120,10 +120,12 @@ enum StaticEmMargin {
     ///     a DECLARED-but-relative/`var()`/`calc()` size (F2), where the
     ///     base is genuinely unknowable without the inheritance channel.
     ///  E5 anything else (auto, %, vw, calc, unknown) → nil.
-    static func edgePx(_ v: LengthValue, emBasePx: CGFloat?) -> CGFloat? {
+    ///     Wave 63: a share counts from `width`, that of the containing block (CSS 2.1 §8.3), when it is given.
+    static func edgePx(_ v: LengthValue, emBasePx: CGFloat?, width: CGFloat? = nil) -> CGFloat? {
         // E1 — the absolute-px classifier, plus its negative side.
         if let px = MarginCollapse.staticEdge(v) { return px }
         if case .exact(let px) = v { return CGFloat(px) }
+        if let width, case .relative(let share, .percent, _) = v { return width * CGFloat(share) / 100 }
         // E5 (part) — only the `em` relative flavor continues; every other
         // shape (auto/%/vw/calc/unknown) already failed E1 and
         // is deliberately left unresolved.
@@ -147,7 +149,7 @@ enum StaticEmMargin {
     /// Horizontal edges are ignored — only vertical margins collapse in
     /// horizontal writing mode (§8.3.1), so dotted-001's `margin-left: .5em`
     /// keeps rendering through MarginApplier untouched.
-    static func verticalEdges(_ properties: [IRProperty])
+    static func verticalEdges(_ properties: [IRProperty], width: CGFloat? = nil)
         -> (top: CGFloat, bottom: CGFloat)? {
         // No margin longhand at all ⇒ both edges are the initial 0
         // (css-box-3 §3) — fully eligible, same as staticVerticalEdges.
@@ -158,8 +160,8 @@ enum StaticEmMargin {
         let base = ownFontSizePx(properties)
         // Each vertical edge must classify; one out-of-scope edge bails both
         // (collapsing only one side would produce geometry no engine renders).
-        guard let t = edgePx(cfg.top, emBasePx: base),
-              let b = edgePx(cfg.bottom, emBasePx: base) else { return nil }
+        guard let t = edgePx(cfg.top, emBasePx: base, width: width),
+              let b = edgePx(cfg.bottom, emBasePx: base, width: width) else { return nil }
         return (t, b)
     }
 }

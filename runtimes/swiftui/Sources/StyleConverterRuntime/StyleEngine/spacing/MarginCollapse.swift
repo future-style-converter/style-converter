@@ -231,7 +231,7 @@ enum MarginCollapse {
     ///      gate OPEN; positive width closes; a visible border-style with
     ///      NO width closes (initial medium = 3px); BorderImage closes;
     ///      Radius does NOT close.
-    ///   G3 overflow: EITHER axis non-visible closes BOTH gates (a BFC
+    ///   G3 overflow: EITHER axis neither visible nor clip closes BOTH gates (a BFC
     ///      root's margins never collapse with its children — CSS 2.1
     ///      §9.4.1; css-overflow-3 §2.1 computes the sibling axis to auto).
     ///   G4 position: an absolutely/fixed-positioned parent closes BOTH
@@ -264,8 +264,9 @@ enum MarginCollapse {
         // (CSS 2.1 §9.4.1). css-overflow-3 §2.1 computes `overflow-x:
         // hidden` to `overflow-y: auto`, so one non-visible axis already
         // implies a BFC — check both (the old code missed overflow-x).
-        if let ox = style.visibility?.overflowX, ox != .visible { return false }
-        if let oy = style.visibility?.overflowY, oy != .visible { return false }
+        // Wave 63: not `clip`, which only cuts (css-overflow-3 §3.1).
+        if let ox = style.visibility?.overflowX, ox != .visible, ox != .clip { return false }
+        if let oy = style.visibility?.overflowY, oy != .visible, oy != .clip { return false }
         // G4 — out-of-flow parents establish their own context — no
         // collapse through (css-position-3 §2: absolute/fixed are out of flow).
         if let pos = style.layout7?.position, pos == .absolute || pos == .fixed { return false }

@@ -18,17 +18,22 @@ enum InsideSymbolMarker {
     struct Plan { let item: IRComponent, start: CGFloat }
 
     /// Nil when the marker is no symbol, the item is no plain text, or an inset is not in px.
+    /// - sticks: the item sticks (wave 63): phrases and `<br>` are text too. The row beside its ground is no place for it,
+    ///   and in one box with the marker (InsideMarkerFirstLine.within) the second line would start behind the marker.
     static func plan(position: ListMarkerPosition?, type: ListMarkerType, marker: String, item: IRComponent,
-                     listProperties: [IRProperty], fontSize: CGFloat) -> Plan? {
+                     listProperties: [IRProperty], fontSize: CGFloat, sticks: Bool = false) -> Plan? {
         guard position == .inside, ListMarkerSymbol.shape(for: type, markerText: marker) != nil else { return nil }
         let advance = ListMarkerSymbolMetrics(fontSize: fontSize).boxWidth(hangsOutside: false) + ListMarkerRow.gapPt
-        return plan(item, advance: advance, listProperties: listProperties)
+        return plan(item, advance: advance, listProperties: listProperties, phrases: sticks)
     }
 
     /// `item` with its first line behind a marker of `advance` px.
-    static func plan(_ item: IRComponent, advance: CGFloat, listProperties: [IRProperty]) -> Plan? {
-        guard item.text?.contains(where: { !$0.isWhitespace }) == true, item.children?.isEmpty != false,
-              item.meta?.runs?.isEmpty != false, item.pseudos == nil,
+    static func plan(_ item: IRComponent, advance: CGFloat, listProperties: [IRProperty], phrases: Bool = false) -> Plan? {
+        let children = item.children ?? []
+        let isText = item.text?.contains(where: { !$0.isWhitespace }) == true && children.isEmpty && item.meta?.runs?.isEmpty != false
+        let isParagraph = phrases && !children.isEmpty && item.meta?.runs?.isEmpty == false
+            && children.allSatisfy { AnonymousLine.isMember($0) && !BoxLine.isAtom($0) && !MarginCollapse.childIsFloated($0) }
+        guard isText || isParagraph, item.pseudos == nil,
               !ListMarkerBidi.itemIsRTL(own: item.properties, inherited: listProperties),
               let start = start(item) else { return nil }
         // The item's own indent comes on top; one in the list holds for it too (it inherits).

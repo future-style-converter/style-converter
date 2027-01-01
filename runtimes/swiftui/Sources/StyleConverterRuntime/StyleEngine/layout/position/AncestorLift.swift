@@ -241,7 +241,7 @@ enum AncestorLift {
     private static func marker(_ c: IRComponent) -> IRComponent {
         IRComponent(id: c.id + place, name: c.name + place, properties: c.properties.filter { keptByMarker.contains($0.type) } + noSize,
                     selectors: nil, media: nil, children: nil, slot: nil, text: nil, pseudos: nil,
-                    meta: c.meta?.sourceTag.map { IRMeta(sourceTag: $0) })
+                    meta: c.meta?.sourceTag.map { IRMeta(sourceTag: $0) }).made
     }
 
     /// A line without the boxes that left it: nil = gone, a name = the marker in its place.

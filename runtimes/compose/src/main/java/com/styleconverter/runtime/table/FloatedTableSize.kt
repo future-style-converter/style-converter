@@ -33,7 +33,7 @@ object FloatedTableSize {
         if (!CollapsedBorderConflict.isResolved(resolved)) return null
         val grid = TableSpanGrid.of(resolved) ?: return null
         val sizes = grid.cells.map { emptySize(it.component) ?: return null }
-        val width = TableSpanGrid.columnWidths(grid, sizes.map { it.first }, 0.0).sum()
+        val width = TableSpanGrid.columnWidths(grid, sizes.zip(CollapsedLineShare.outerGaps(grid)) { size, gap -> size.first + gap.first + gap.second }, 0.0).sum()
         val height = TableSpanGrid.rowHeights(grid, sizes.map { it.second }, 0.0).sum()
         fun size(type: String, px: Double) = IRProperty(type, buildJsonObject { put("type", "length"); put("px", px) })
         return resolved.copy(properties = resolved.properties + size("Width", width) + size("Height", height))

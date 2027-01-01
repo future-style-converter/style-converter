@@ -44,32 +44,61 @@ enum InsideMarkerFirstLine {
         case .some(.object(let bag)) where bag.isEmpty: break
         default: return nil
         }
-        guard (item.meta?.decorations ?? []).isEmpty,
-              let runs = item.meta?.runs, let children = item.children, !children.isEmpty,
+        guard (item.meta?.decorations ?? []).isEmpty, let children = item.children, !children.isEmpty else { return nil }
+        // `<b>word</b> text <ul>`: the runtime has cut that line out already (AnonymousLineCut).
+        if let cut = children.first, cut.isMade, cut.id.hasSuffix("#line"), children.count > 1 {
+            let line = IRComponent(id: cut.id, name: cut.name, properties: [inside], selectors: nil, media: nil, children: cut.children,
+                                   slot: nil, text: cut.text, pseudos: nil,
+                                   meta: cut.meta?.with { ($0.sourceTag, $0.markerText) = ("li", marker) })
+            return ground(item, [list(item, line, listProperties)] + children.dropFirst())
+        }
+        guard let runs = item.meta?.runs,
               // The first run is the line's text, every later one a box or white space.
               let text = runs.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty,
               runs.dropFirst().allSatisfy({ ($0.text ?? "").allSatisfy(\.isWhitespace) }),
               // Only blocks follow: an inline box would stand on the marker's line.
               children.allSatisfy(isBlock) else { return nil }
-        let lang = item.meta?.lang
-        let inside = IRProperty(type: "ListStylePosition", data: .string("INSIDE"))
         let line = IRComponent(id: item.id + "-line-item", name: item.name + "-line-item",
                                properties: [inside], selectors: nil, media: nil,
                                children: nil, slot: nil, text: text, pseudos: nil,
-                               meta: IRMeta(sourceTag: "li", markerText: marker, lang: lang))
+                               meta: IRMeta(sourceTag: "li", markerText: marker, lang: item.meta?.lang)).made
+        return ground(item, [list(item, line, listProperties)] + children)
+    }
+
+    /// Wave 63: `item` with its marker row inside of it, for an item that sticks and whose marker can be neither a word of
+    /// its text nor on a line of its own (generated content; words, a box and a list). The row stands beside the ground of
+    /// the item, and the numbers the item passes over would be seen there. The content keeps its place behind the marker.
+    static func within(position: ListMarkerPosition?, item: IRComponent, marker: String,
+                       listProperties: [IRProperty]) -> IRComponent? {
+        // The lines of an item with floats are laid out by their own path, which knows the item by its id.
+        guard position == .inside, !marker.isEmpty, item.meta?.floatFlow == nil,
+              !(item.children ?? []).contains(where: MarginCollapse.childIsFloated) else { return nil }
+        let content = IRComponent(id: item.id + "-line-item", name: item.name + "-line-item", properties: [inside],
+                                  selectors: nil, media: nil, children: item.children, slot: nil, text: item.text,
+                                  pseudos: item.pseudos,
+                                  meta: (item.meta ?? IRMeta()).with { ($0.sourceTag, $0.markerText) = ("li", marker) }).made
+        return ground(item, [list(item, content, listProperties)])
+    }
+
+    private static let inside = IRProperty(type: "ListStylePosition", data: .string("INSIDE"))
+
+    /// The list round the marker's row `line`.
+    private static func list(_ item: IRComponent, _ line: IRComponent, _ listProperties: [IRProperty]) -> IRComponent {
         // Without its own padding this list would take the browser's 40px.
         let zero = IRValue.object(["px": .double(0)])
-        var listOwn = [IRProperty(type: "PaddingLeft", data: zero),
-                       IRProperty(type: "PaddingRight", data: zero)]
+        var own = [IRProperty(type: "PaddingLeft", data: zero), IRProperty(type: "PaddingRight", data: zero)]
         if let type = item.properties.last(where: { typeNames.contains($0.type) })
             ?? listProperties.last(where: { typeNames.contains($0.type) }) {
-            listOwn.append(type)
+            own.append(type)
         }
-        let list = IRComponent(id: item.id + "-line", name: item.name + "-line",
-                               properties: listOwn, selectors: nil, media: nil,
-                               children: [line], slot: nil, text: nil, pseudos: nil,
-                               meta: IRMeta(sourceTag: "ul", lang: lang))
+        return IRComponent(id: item.id + "-line", name: item.name + "-line", properties: own, selectors: nil, media: nil,
+                           children: [line], slot: nil, text: nil, pseudos: nil,
+                           meta: IRMeta(sourceTag: "ul", lang: item.meta?.lang)).made
+    }
+
+    /// The box of `item` round `children`.
+    private static func ground(_ item: IRComponent, _ children: [IRComponent]) -> IRComponent {
         // The marker is spent: neither the tag nor `display: list-item` may make another.
         let own = item.properties.map { property -> IRProperty in
             guard property.type == "Display" else { return property }
@@ -77,9 +106,9 @@ enum InsideMarkerFirstLine {
         }
         return IRComponent(id: item.id, name: item.name, properties: own,
                            selectors: item.selectors, media: item.media,
-                           children: [list] + children, slot: item.slot, text: nil, pseudos: nil,
+                           children: children, slot: item.slot, text: nil, pseudos: nil,
                            meta: item.meta?.with {
-                               ($0.sourceTag, $0.markerText, $0.runs, $0.textStyles) = (nil, nil, nil, nil)
+                               ($0.sourceTag, $0.markerText, $0.runs, $0.textStyles, $0.decorations) = (nil, nil, nil, nil, nil)
                            },
                            variables: item.variables)
     }
@@ -90,7 +119,7 @@ enum InsideMarkerFirstLine {
         "section", "article", "blockquote", "pre", "table"]
 
     /// A block-level box, by its own `display` or, without one, by its tag.
-    private static func isBlock(_ box: IRComponent) -> Bool {
+    static func isBlock(_ box: IRComponent) -> Bool {
         let declared = box.properties.last { $0.type == "Display" }
             .flatMap { ValueExtractors.extractKeyword($0.data) }
             .map(ValueExtractors.normalize)

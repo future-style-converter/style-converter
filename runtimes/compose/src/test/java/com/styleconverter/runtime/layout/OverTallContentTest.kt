@@ -44,6 +44,6 @@ class OverTallContentTest {
     /** The call needs a device to run; its place is pinned in the source. */
     @Test fun `the renderer lays the content out with it`() {
         val source = File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").readText()
-        assertTrue(source.contains("box.then(com.styleconverter.runtime.layout.OverTallContent.modifier(component)) else box"))
+        assertTrue(source.contains("shown.then(com.styleconverter.runtime.layout.OverTallContent.modifier(component)) else shown"))
     }
 }

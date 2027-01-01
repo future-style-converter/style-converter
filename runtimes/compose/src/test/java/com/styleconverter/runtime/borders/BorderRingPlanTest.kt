@@ -50,7 +50,7 @@ class BorderRingPlanTest {
         // Its paint follows the radii, so the box needs no clip that would cut its children.
         assertTrue(BorderRadiusApplier.selfPaintsWithoutClip(
             BorderRadiusExtractor.extractRadiusConfig(box), sides, overflowClips = false,
-            hasBackgroundLayers = false, hasClipInsets = false, hasPartialOpacity = false))
+            hasBackgroundLayers = false, hasClipInsets = false))
     }
 
     @Test

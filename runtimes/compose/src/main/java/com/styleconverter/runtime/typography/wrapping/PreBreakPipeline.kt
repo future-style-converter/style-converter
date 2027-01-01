@@ -266,9 +266,9 @@ object PreBreakPipeline {
     internal fun spacesHangBeforeMarker(text: String, lines: List<String>, cap: Int): Boolean =
         cap in 1 until lines.size && text.startsWith(lines.take(cap).joinToString(" ") + "  ")
 
-    /** Does [align] move a line away from the left edge of a box wider than it? */
-    internal fun alignsAwayFromStart(align: androidx.compose.ui.text.style.TextAlign): Boolean =
-        align == androidx.compose.ui.text.style.TextAlign.Right ||
+    /** Does [align] move a line away from the start edge of a box wider than it? In a right-to-left one ([rtl]) `left` does. */
+    internal fun alignsAwayFromStart(align: androidx.compose.ui.text.style.TextAlign, rtl: Boolean = false): Boolean =
+        rtl && align == androidx.compose.ui.text.style.TextAlign.Left || align == androidx.compose.ui.text.style.TextAlign.Right ||
             align == androidx.compose.ui.text.style.TextAlign.End ||
             align == androidx.compose.ui.text.style.TextAlign.Center
 }

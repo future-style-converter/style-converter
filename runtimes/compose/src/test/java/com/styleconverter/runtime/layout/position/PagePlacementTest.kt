@@ -15,8 +15,9 @@ class PagePlacementTest {
         val screen = File(requireNotNull(dir) { "repo root not found" }, path).readText()
         val call = screen.substringAfter("fun StylePageCanvas(\n").substringBefore("rootImagePlan")
         // Wave 62 put one more rewrite in between; the order is part of the rule, so all three are named.
+        // Wave 63: and the document says whether the last one, for sticky boxes, has anything to look for.
         assertTrue(call, call.replace(Regex("\\s+"), "").contains(
             "PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(" +
-                "com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots),surface,dark))"))
+                "com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots),surface,dark),document.mayStick)"))
     }
 }

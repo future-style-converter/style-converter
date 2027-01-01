@@ -29,6 +29,12 @@ object TableSharedColumns {
             // A percentage height counts from the row's, which the tracks do not hand down.
             grid.cells.none { hasPercentHeight(it.component) }
 
+    /** A sticky box in a cell goes as far as the row is high, and only the tracks make a cell as high as its row (wave 63). */
+    fun sticks(grid: TableSpanGrid.Grid): Boolean = grid.cells.none { hasPercentHeight(it.component) } && grid.cells.any { sticks(it.component) }
+
+    private fun sticks(c: IRComponent): Boolean =
+        ValueExtractors.extractKeyword(c.properties.lastOrNull { it.type == "Position" }?.data)?.uppercase() == "STICKY" || c.children.orEmpty().any(::sticks)
+
     private fun holdsText(c: IRComponent): Boolean =
         !c._text.isNullOrBlank() || c.children.orEmpty().any(::holdsText)
 
