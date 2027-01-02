@@ -25,6 +25,42 @@ final class PageGridTests: XCTestCase {
                        [.flexible(weight: 1), .flexible(weight: 1)])
     }
 
+    /// Wave 64, css-grid-1 §11.8: columns that `justify-content` moves do not take the free room.
+    func testAutomaticColumnsThatAreMovedStayNarrow() {
+        func widths(_ justify: AlignmentKeyword?) -> [CGFloat] {
+            GridTrackMath.columnWidths(tracks: [.automatic, .fixed(px: 20)], containerWidth: 100, columnGap: 0, maxContent: [30, 20],
+                                       stretches: FlexWrapPlan.alignContentStretches(justify))
+        }
+        for word in [nil, AlignmentKeyword.normal, .stretch] { XCTAssertEqual(widths(word), [80, 20]) }
+        for word in [AlignmentKeyword.center, .end, .start, .spaceAround] { XCTAssertEqual(widths(word), [30, 20], "\(word)") }
+    }
+
+    /// Wave 64, css-grid-1 §6.2: an item that is placed in its area is as wide as its content, and as the area when that is longer.
+    func testAPlacedItemThatBreaksItsLinesIsAsWideAsItsArea() {
+        let item = IRComponent(id: "x", name: "x", properties: [], selectors: nil, media: nil, children: nil, slot: nil, text: "a", pseudos: nil, meta: nil)
+        var layout = LayoutAggregate()
+        layout.gridTemplateColumns = GridTrackList(tracks: [GridTrack(kind: .automatic)])
+        layout.justifyItems = .center
+        func widths(_ line: CGFloat) -> [Int: CGFloat] {
+            GridStretchWidth.plan(children: [item], cells: [GridCell(col: 0, row: 0, colSpan: 1, rowSpan: 1)], parent: layout, columnGap: 0,
+                                  contentWidth: 100, extent: { _ in line }, least: { _ in 20 })
+        }
+        XCTAssertEqual(widths(300), [0: 100])
+        XCTAssertEqual(widths(60), [:])
+    }
+
+    /// Wave 64, css-grid-1 §11.5, §11.6: a sentence does not make its automatic column wider than the grid.
+    func testAutomaticColumnsFitTheGrid() {
+        func widths(_ most: [CGFloat], _ least: [CGFloat], _ tracks: [GridTrack.Kind] = [.automatic, .automatic]) -> [CGFloat] {
+            GridTrackMath.columnWidths(tracks: tracks, containerWidth: 110, columnGap: 10, maxContent: most, least: least)
+        }
+        XCTAssertEqual(widths([500, 20], [40, 20]), [80, 20])
+        XCTAssertEqual(widths([500, 500], [70, 10]), [80, 20], "the longest word is the least")
+        XCTAssertEqual(widths([500, 500], [90, 60]), [90, 60], "two words that do not fit stick out")
+        XCTAssertEqual(widths([500, 500], [0, 0], [.content, .automatic]), [500, 0], "max-content keeps its line")
+        XCTAssertEqual(widths([30, 20], [10, 10]), [55, 45], "room is left: shared out as before")
+    }
+
     /// Wave 61, css-grid-1 §11.7.1: `minmax(40px, 2fr)` takes two parts, and never less than its 40px.
     func testAFlexibleTrackWithALeastSizeHasItsWeight() throws {
         func widths(_ json: String, _ room: CGFloat = 150) throws -> [CGFloat] {

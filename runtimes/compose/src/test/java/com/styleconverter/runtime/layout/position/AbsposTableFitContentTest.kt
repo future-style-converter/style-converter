@@ -17,6 +17,7 @@ import com.styleconverter.runtime.core.renderer.SlotComposer
 import com.styleconverter.runtime.core.types.LengthValue
 import com.styleconverter.runtime.core.types.extractLength
 import com.styleconverter.runtime.core.variables.ContainingBlock
+import com.styleconverter.runtime.table.OwnCell
 import java.io.File
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -94,7 +95,7 @@ class AbsposTableFitContentTest {
         same(c.properties, c.copy(_tag = "table"))
         // Text and unsized children need layout.
         same(c.properties, c.copy(_text = "x"))
-        same(c.properties, c.copy(children = c.children!!.map { k ->
+        same(c.properties, c.copy(children = OwnCell.written(c).map { k ->
             k.copy(properties = k.properties.filter { it.type != "Height" }) }))
     }
 

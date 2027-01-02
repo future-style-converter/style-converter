@@ -50,7 +50,7 @@ import com.styleconverter.runtime.layout.position.PagePlacement
  *    layouts the log names. `backdrop-filter` is not drawn.
  *  - Form controls are drawn, they take no input. Links lead nowhere.
  *  - Only one page with fonts or pictures of its own can be on screen at a time.
- *  - Nothing sideways of the page or below its end can be reached.
+ *  - Nothing sideways of the page can be reached. What hangs out below it can (PageReach).
  *
  * @param document parsed once ([StylePageDocument.parse]) and kept.
  * @param scrolling [StylePageScrolling.Page] needs a bounded height. Inside a

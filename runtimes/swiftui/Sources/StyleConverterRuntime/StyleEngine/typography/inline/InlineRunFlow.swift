@@ -552,9 +552,10 @@ enum InlineRunFlow {
             return bail("kept-last-break", "white-space keeps the break that ends the block")
         }
         // The faithful fold (spans in wire order — see Span's contract).
-        return Folded(text: out, adoptedHyphensMode: adopted,
-                      droppedEmptyMembers: dropped, spans: spans, lines: lines, boxes: boxes,
-                      cased: lineCase != .asWritten)
+        let whole = Folded(text: out, adoptedHyphensMode: adopted,
+                           droppedEmptyMembers: dropped, spans: spans, lines: lines, boxes: boxes,
+                           cased: lineCase != .asWritten)
+        return LastBreak.cut(whole)
     }
 
     /// The nested-flatten verdict (wave 48, lane W4). `noNestedGlyphs`

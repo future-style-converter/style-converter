@@ -482,6 +482,8 @@ public struct IRMeta: Equatable {
     var yieldingWidth: Double?
     /// Not on the wire: a clearfix box, taken out by FloatFlowHost, made this block as high as its floats.
     var floatsCleared = false
+    /// Not on the wire (wave 64): its floats reach past its end, and who keeps the room for them (HungFloats).
+    var hungFloats: HungFloats.Mark?
     /// Not on the wire: what em lengths said before they had pixels, below a state that changes the font (LengthsInForce).
     var written: WrittenLengths?
     var flowsAroundFloats: Bool {

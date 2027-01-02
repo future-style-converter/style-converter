@@ -35,6 +35,18 @@ final class PageFloatsTests: XCTestCase {
         XCTAssertTrue(lead.children?.first?.properties.contains { $0.type == "FontVariantCaps" } ?? false)
     }
 
+    /// Wave 64: a block of a right-to-left page, whose words the reader placed, starts beside the float.
+    func testPlacedWordsMakeNoLine() throws {
+        let json = #"""
+        {"irVersion":2,"minReaderVersion":2,"components":[{"id":"h","name":"h","properties":[{"type":"Direction","data":"RTL"}]},
+        {"id":"b","name":"b","properties":[{"type":"Direction","data":"LTR"}],"slot":{"parent":"h"}},
+        {"id":"w","name":"w","text":"Box","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":11}}],"slot":{"parent":"b"}}]}
+        """#
+        let page = try JSONDecoder().decode(IRDocument.self, from: Data(json.utf8)).components[0]
+        let block = try XCTUnwrap(page.children?.first)
+        XCTAssertEqual(FloatFlowItems.kind(block, inherited: page.properties), .block)
+    }
+
     /// The paragraph is as high as its lines: the capital does not stand on a line of its own.
     @MainActor
     func testTheCapitalTakesNoLineOfItsOwn() throws {

@@ -277,9 +277,13 @@ extension MarginCollapse {
         // So does, here, a container whose own margin is negative or cannot be read.
         let own = above.edges(component, enabled: true)
         let open = !flowRoot && own != nil
+        // The words of `::before` and `::after` stand between the edge and the first or last block
+        // (CSS 2.1 §8.3.1: margins meet only where no line box is between them).
+        let before = GeneratedLineBox.hasInFlowText(component, "before")
+        let after = GeneratedLineBox.hasInFlowText(component, "after")
         return BlockMarginRun.plan(component, text: text, own: own ?? (0, 0),
-                                   topOpen: open && hoistAllowed(style: style, topEdge: true),
-                                   bottomOpen: open && hoistAllowed(style: style, topEdge: false),
+                                   topOpen: open && !before && hoistAllowed(style: style, topEdge: true),
+                                   bottomOpen: open && !after && hoistAllowed(style: style, topEdge: false),
                                    within: above.inside(component))
     }
 }

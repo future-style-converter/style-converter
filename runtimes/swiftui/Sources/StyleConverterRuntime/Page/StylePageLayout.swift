@@ -34,7 +34,7 @@ struct StylePageLayout: Equatable {
                          bottom: inner.bottom + edge.bottom, trailing: inner.trailing + edge.trailing)
         margin = StylePageRoots.marginInset(page.resolvedMargin)
         shift = StylePageRoots.marginOffset(page.resolvedMargin)
-        bodyIsContentBox = page.bodyIsContentBox
+        if case .fixed = geometry.viewport { bodyIsContentBox = page.bodyIsContentBox(onPage: true) } else { bodyIsContentBox = page.bodyIsContentBox(onPage: false) }
         // A `border-box` width holds the border too (css-sizing-3 §3.3).
         let taken = bodyIsContentBox ? 0 : edge.leading + edge.trailing
         bodyWidth = UABlockMargin.canvasBodyWidth(page.document.components).map { max(0, $0 - taken) }

@@ -99,7 +99,7 @@ enum PseudoValues {
             let low = word.lowercased()
             if low.hasPrefix("url(") {
                 out.append(IRProperty(type: "BackgroundImage", data: .array([.object(["url": .string(url(word))])])))
-            } else if low.hasPrefix("linear-gradient("), let gradient = gradient(word) {
+            } else if low.hasPrefix("linear-gradient(") || low.hasPrefix("repeating-linear-gradient("), let gradient = gradient(word) {
                 out.append(IRProperty(type: "BackgroundImage", data: .array([gradient])))
             } else if ["no-repeat", "repeat", "repeat-x", "repeat-y"].contains(low) {
                 out.append(IRProperty(type: "BackgroundRepeat", data: .array([.string(low)])))
@@ -142,11 +142,17 @@ enum PseudoValues {
             let p = parts(stop, at: " ")
             guard let name = p.first, let color = color(name), p.count <= 2 else { return nil }
             let place = p.count == 2 ? percent(p[1]) : nil
-            if p.count == 2, place == nil { return nil }
-            return .object(["color": color, "position": place.map { .double($0) } ?? .null])
+            // Wave 64: `#fff 20px` of a striped bar. The font size is not known here, so `em` stays unread.
+            let word = p.count == 2 ? p[1].lowercased() : ""
+            let length = place == nil && !(word.hasSuffix("em") && !word.hasSuffix("rem")) ? px(word, 0) : nil
+            if p.count == 2, place == nil, length == nil { return nil }
+            var out: [String: IRValue] = ["color": color, "position": place.map { .double($0) } ?? .null]
+            if let length { out["positionLength"] = .object(["px": .double(length)]) }
+            return .object(out)
         }
         guard stops.count == list.count, stops.count > 1 else { return nil }
-        return .object(["type": .string("linear-gradient"), "angle": .object(["deg": .double(degrees)]), "stops": .array(stops)])
+        let name = word.lowercased().hasPrefix("repeating-") ? "repeating-linear-gradient" : "linear-gradient"
+        return .object(["type": .string(name), "angle": .object(["deg": .double(degrees)]), "stops": .array(stops)])
     }
 
     static func flex(_ name: String, _ word: String, _ em: Double) -> [IRProperty]? {

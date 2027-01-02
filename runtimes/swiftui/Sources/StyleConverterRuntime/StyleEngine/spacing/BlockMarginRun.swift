@@ -101,7 +101,9 @@ enum BlockMarginRun {
                 line()
                 untouched.insert(i)
             case .block(let above, let below, _):
-                set.add(above)
+                // Wave 64: clearance puts the border edge of a block at the end of the float before it, so nothing is left of
+                // a margin that met the container's (§9.5.2).
+                if atTop && clearsFloat(children, i) { (atTop, set) = (false, Joined()) } else { set.add(above) }
                 if atTop && set.least == 0 { hoistTop = band(set.px, own.top) } else { top[i] = set.px }
                 (set, bearer, bearsBelow, atTop) = (Joined(), i, true, false)
                 set.add(below)
@@ -130,6 +132,19 @@ enum BlockMarginRun {
         }
         return MarginCollapse.Plan(overrides: overrides, hoistTop: hoistTop, hoistBottom: hoistBottom,
                                    untouched: untouched)
+    }
+
+    /// Does `clear` move the child at `i` below a float before it?
+    private static func clearsFloat(_ children: [IRComponent], _ i: Int) -> Bool {
+        func side(_ c: IRComponent, _ type: String) -> String {
+            ValueExtractors.normalize(ValueExtractors.extractKeyword(c.properties.last(where: { $0.type == type })?.data))
+        }
+        let clear = side(children[i], "Clear")
+        if clear.isEmpty || clear == "NONE" { return false }
+        for before in children.prefix(i) where MarginCollapse.childIsFloated(before) {
+            if clear == "BOTH" || side(before, "Float") == clear { return true }
+        }
+        return false
     }
 
     /// What the set adds to the container's own margin when it joins it.

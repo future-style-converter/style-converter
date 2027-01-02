@@ -42,6 +42,8 @@ import com.styleconverter.runtime.layout.FloatFlowItems
 import com.styleconverter.runtime.layout.FloatMirror
 import com.styleconverter.runtime.layout.LocalInlineAtomRunMember
 import com.styleconverter.runtime.layout.place
+import com.styleconverter.runtime.layout.pulled
+import com.styleconverter.runtime.spacing.NegativeSideMargin
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -108,6 +110,7 @@ private class PiecePolicy(
     private val edges = pieces.map { it.isAtom && it.box?.let(BoxLine::standsOnEdge) == true }
     // Wave 60, round 8: css-inline-3 `baseline-source: first` — the box stands on its first line, not its last.
     private val firsts = pieces.map { p -> p.isAtom && LinePieces.standsOnFirstLine(p.box) }
+    private val pulls = pieces.map { if (it.isAtom && it.float == null) NegativeSideMargin.pull(it.box?.properties.orEmpty()) else NegativeSideMargin.Pull() }
     private val controls = pieces.map { if (it.isAtom) it.box?.let(BoxLine::control) else null }
 
     private fun line(i: Int, width: Float, height: Float, baseline: Float): BoxLine.Box {
@@ -131,7 +134,8 @@ private class PiecePolicy(
             val base = p[if (firsts[i]) FirstBaseline else LastBaseline].let { if (it == AlignmentLine.Unspecified) it else it - (moved[i] * density).roundToInt() }
             val advance = advances[i].width
             // The label's width is the advance rounded up; anything else has room of its own around it.
-            val width = if (!advance.isNaN() && p.width - advance in 0f..1.01f) advance else p.width.toFloat()
+            val width = if (!advance.isNaN() && p.width - advance in 0f..1.01f) advance
+                else pulled(p.width, pulls[i].sum * strut.density, constraints.hasBoundedWidth && p.width >= constraints.maxWidth || NegativeSideMargin.counted(p))
             line(i, width, p.height.toFloat(), if (base == AlignmentLine.Unspecified) p.height.toFloat() else (if (p.height == 0) base else minOf(base, p.height)).toFloat())
         }
         val available = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.POSITIVE_INFINITY
@@ -154,7 +158,7 @@ private class PiecePolicy(
                 if (cut != null && i >= cut.cut.end) return@forEachIndexed
                 val y = placed.y[i].roundToInt()
                 // Appendix E: a float is painted above the grounds in the line.
-                if (pieces[i].isAtom) p.placeRelative(placed.x[i].roundToInt(), y, if (pieces[i].float != null) 1f else 0f)
+                if (pieces[i].isAtom) p.placeRelative((placed.x[i] + if (p.width >= available || NegativeSideMargin.counted(p)) 0f else pulls[i].back(rtl) * strut.density).roundToInt(), y, if (pieces[i].float != null) 1f else 0f)
                 else {
                     // In a line that begins at the right, left-to-right words have their first letter on the left all the
                     // same, and the letters of the others end at the right edge of their label.

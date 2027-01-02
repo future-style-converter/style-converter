@@ -25,10 +25,16 @@ extension EnvironmentValues {
 
 enum HuggedColumn {
 
+    /// A table, or the one cell OwnCell puts its ordinary boxes in.
+    private static func isTable(_ box: IRComponent) -> Bool {
+        let role = TableBoxTree.roleOf(box.properties, sourceTag: box.meta?.sourceTag)
+        return role == .table || (box.isMade && role == .cell)
+    }
+
     /// Does `component` hug several blocks, one of them a text that is not at the start?
     static func aligns(_ component: IRComponent, resolved: [IRProperty], style: ComponentStyle, capture: Bool) -> Bool {
         guard capture, style.size.width == nil, let children = component.children, children.count > 1,
-              TableBoxTree.roleOf(component.properties, sourceTag: component.meta?.sourceTag) == .table,
+              isTable(component),
               // A table of rows has its columns.
               children.allSatisfy({ TableBoxTree.roleOf($0.properties, sourceTag: $0.meta?.sourceTag) == .none })
         else { return false }

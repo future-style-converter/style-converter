@@ -134,18 +134,22 @@ object RootBackgroundPropagation {
      * One single-layer [ColorConfig] per image layer (source order), each with
      * the §3.4 origin + [base] as its position offset — the existing applier
      * then paints it. [base] = where the ICB corner sits in the painted box.
+     * [rootHeight]: of the root box in an app's page (RootTile); null where the sheet is as high (a test picture).
      */
-    fun layerConfigs(props: List<IRProperty>, plan: Plan, base: Float): List<ColorConfig> {
+    fun layerConfigs(props: List<IRProperty>, plan: Plan, base: Float, rootHeight: Float? = null): List<ColorConfig> {
         val full = ColorExtractor.extractColorConfig(props.map { it.type to it.data })  // the runtime's own reading
         return full.backgroundImages.mapIndexed { i, image ->
             val o = plan.origins[i]                                        // plan() pinned the index parity
+            val own = ColorApplier.layerValue(full.backgroundSizes, i)     // §2.3 pairing
+            // A fixed layer is measured with the window.
+            val size = if (rootHeight == null || plan.attachments[i] == Attachment.FIXED) own else RootTile.size(own, image, rootHeight)
             ColorConfig(                                                   // no colour, no opacity: image only
                 backgroundImages = listOf(image),
                 // The §3.4 origin alone (an author position is breadcrumbed in plan(),
                 // exactly as the web and SwiftUI twins drop it).
                 backgroundPosition = BackgroundPositionConfig(xOffset = (o.x + base).dp, yOffset = (o.y + base).dp),
                 backgroundSize = full.backgroundSize,                      // the legacy single-value fallback
-                backgroundSizes = listOfNotNull(ColorApplier.layerValue(full.backgroundSizes, i)),     // §2.3 pairing
+                backgroundSizes = listOfNotNull(size),
                 backgroundRepeat = full.backgroundRepeat,                  // the legacy single-value fallback
                 backgroundRepeats = listOfNotNull(ColorApplier.layerValue(full.backgroundRepeats, i)), // §2.3 pairing
             )
@@ -161,8 +165,8 @@ object RootBackgroundPropagation {
      * LAST source layer is applied first; tile origins sit at the ICB corner =
      * [frame]; only a non-uniform stack gets the frame band repainted (F2).
      */
-    fun canvasPaintPlan(props: List<IRProperty>, plan: Plan, frame: Float): CanvasPaint =
-        CanvasPaint(layerConfigs(props, plan, frame).asReversed(), overpaintFrame = !plan.uniform)
+    fun canvasPaintPlan(props: List<IRProperty>, plan: Plan, frame: Float, rootHeight: Float? = null): CanvasPaint =
+        CanvasPaint(layerConfigs(props, plan, frame, rootHeight).asReversed(), overpaintFrame = !plan.uniform)
 
     /**
      * The canvas-surface paint: [canvasPaintPlan]'s layers bottom-up over the
@@ -171,9 +175,9 @@ object RootBackgroundPropagation {
      * fills the frame with the pad colour). [Modifier] itself (identity under
      * `then`) without a plan.
      */
-    fun canvasModifier(props: List<IRProperty>, plan: Plan?, frame: Dp, frameColor: Color): Modifier {
+    fun canvasModifier(props: List<IRProperty>, plan: Plan?, frame: Dp, frameColor: Color, rootHeight: Float? = null): Modifier {
         if (plan == null) return Modifier                                  // identity: `then(Modifier)` is a no-op
-        val paint = canvasPaintPlan(props, plan, frame.value)              // the pinned composition
+        val paint = canvasPaintPlan(props, plan, frame.value, rootHeight)              // the pinned composition
         var m: Modifier = Modifier
         paint.bottomUp.forEach { m = ColorApplier.applyColors(m, it) }     // first applied = bottom-most
         if (!paint.overpaintFrame) return m                                // F2: the stack may cover the frame

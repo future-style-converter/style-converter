@@ -1,0 +1,90 @@
+[
+ {
+  "n": 1,
+  "where": "GridTextItem.kt, GridTextItem.swift",
+  "claim": "A label with `display: inline-flex` in a flex row or a grid is centred only when it declares a width; one widened by `flex: 1` stands at the left. So does one in a column with a height.",
+  "pages": [
+   "g01"
+  ],
+  "outcome": "real, repaired: an item of a flex box or grid is a block (css-display-3 2.7); heights count in columns"
+ },
+ {
+  "n": 2,
+  "where": "body-border-slot.mjs",
+  "claim": "A body that is a box of its own gets `box-sizing: border-box` and a least height from the rules of the reference.",
+  "pages": [
+   "g02",
+   "g03",
+   "f20"
+  ],
+  "outcome": "not real: both pages are right on all three"
+ },
+ {
+  "n": 3,
+  "where": "GridTrackMath.swift",
+  "claim": "iPhone: an automatic column is as wide as its one line of text, so a sentence in `place-content: center` runs off the screen.",
+  "pages": [
+   "g04",
+   "g13",
+   "g14",
+   "g15"
+  ],
+  "outcome": "real, older than the wave, repaired (css-grid-1 11.5, 11.6)"
+ },
+ {
+  "n": 4,
+  "where": "root-text-flow.mjs",
+  "claim": "A line height in em or per cent on `html` is counted from the font size of the body.",
+  "pages": [
+   "g05",
+   "g06"
+  ],
+  "outcome": "real, repaired"
+ },
+ {
+  "n": 5,
+  "where": "root-text-flow.mjs",
+  "claim": "One `font-variant-*` of a child keeps the whole `font-variant` of the body away.",
+  "pages": [
+   "g07"
+  ],
+  "outcome": "real, repaired: the shorthand is handed on in its parts"
+ },
+ {
+  "n": 6,
+  "where": "StylePageLayout.swift, CanvasBodyWidth.kt",
+  "claim": "The content-box rule reaches the width of the body by half on iPhone and not at all on Android.",
+  "pages": [
+   "g08"
+  ],
+  "outcome": "not seen in a picture; item 63.10 of the queue"
+ },
+ {
+  "n": 7,
+  "where": "SlotComposer.kt",
+  "claim": "Android makes the text item in every mode, not only in test pictures.",
+  "pages": [
+   "g11"
+  ],
+  "outcome": "the heading on a page is right; outside a page not seen, item 64.3"
+ },
+ {
+  "n": 8,
+  "where": "GridTextItem.kt, GridTextItem.swift",
+  "claim": "`column-reverse` with a height, an inherited writing mode, a second underline.",
+  "pages": [
+   "g09",
+   "g10"
+  ],
+  "outcome": "the first is real and repaired; the other two were not seen, item 64.3"
+ },
+ {
+  "n": 9,
+  "where": "CanvasBodyFont.ts",
+  "claim": "Web: `line-height: 150%` of the body does not reach the empty lines between blocks.",
+  "pages": [
+   "g12"
+  ],
+  "outcome": "real, repaired in the reader: the value is handed on in px"
+ }
+]

@@ -135,9 +135,11 @@ public struct RootCanvasBackground: View {
     let properties: [IRProperty]                                 // the UNSTRIPPED body-root bag
     let plan: RootBackgroundPropagation.Plan                     // the propagation decision
     let frame: CGFloat                                           // the capture frame (16)
+    /// Of the root box in an app's page (RootTile); nil where the sheet is as high (a test picture).
+    var rootHeight: CGFloat?
     /// Public init for the harness canvas.
-    public init(properties: [IRProperty], plan: RootBackgroundPropagation.Plan, frame: CGFloat) {
-        self.properties = properties; self.plan = plan; self.frame = frame
+    public init(properties: [IRProperty], plan: RootBackgroundPropagation.Plan, frame: CGFloat, rootHeight: CGFloat? = nil) {
+        self.properties = properties; self.plan = plan; self.frame = frame; self.rootHeight = rootHeight
     }
     public var body: some View {
         let image = BackgroundImageExtractor.extract(from: properties)?.layers ?? []   // the runtime's own readings
@@ -150,12 +152,20 @@ public struct RootCanvasBackground: View {
             ForEach(Array((0..<n).reversed()), id: \.self) { i in
                 Color.clear.engineBackgroundImage(               // the runtime's own image applier
                     BackgroundImageConfig(layers: [image[i]]),   // one layer at a time: per-layer origins
-                    size: size.isEmpty ? nil : BackgroundSizeConfig(layers: [size[i % size.count]]),   // §2.3 pairing
+                    size: tile(i, image[i], size),
                     position: BackgroundPositionConfig(x: .px(Double(plan.origins[i].x + base)),
                                                        y: .px(Double(plan.origins[i].y + base))),
                     repeatCfg: rep.isEmpty ? nil : BackgroundRepeatConfig(layers: [rep[i % rep.count]]))   // §2.3
             }
         }
         .padding(plan.uniform ? 0 : frame)                       // F2: non-uniform → the ICB only
+    }
+
+    private func tile(_ i: Int, _ image: BackgroundImageLayer, _ sizes: [BackgroundSizeLayer]) -> BackgroundSizeConfig? {
+        let own: BackgroundSizeLayer? = sizes.isEmpty ? nil : sizes[i % sizes.count]   // §2.3 pairing
+        var size = own
+        // A fixed layer is measured with the window.
+        if let high = rootHeight, plan.attachments[i] != .fixed { size = RootTile.size(own, of: image, high: high) }
+        return size.map { BackgroundSizeConfig(layers: [$0]) }
     }
 }

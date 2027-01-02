@@ -252,7 +252,60 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
             "wpt__css-view-transitions__html-becomes-fixed.json", "wpt__css-writing-modes__baseline-with-orthogonal-flow-001.json",
         ]
         XCTAssertEqual(reExtracted60.subtracting(moved.map(String.init)), [], "both still differ from the base")
-        let known = reExtracted.union(toThePage).union(reExtracted57).union(reExtracted58).union(reExtracted59).union(reExtracted60)
+        // Nor this one: wave 64 gives a hidden input no box (HTML §15.3.1), so the page has one root less.
+        let hiddenInput: Set<String> = ["wpt__css-ui__appearance-auto-input-non-widget-001.json"]
+        XCTAssertEqual(hiddenInput.subtracting(moved.map(String.init)), [], "it still differs from the base")
+        // Nor these: wave 64 re-extracted them (a body or html that lays out its content is a box that holds it, so there is a
+        // line more and the rest hangs under it). On wave63-final's documents the same code left all of them alone.
+        let reExtracted64: Set<String> = [
+            "wpt__CSS2__abspos__static-inside-inline-block.json",
+            "wpt__CSS2__css-e-notation-test-2.json",
+            "wpt__CSS2__css21-errata__s-11-1-1b-006.json",
+            "wpt__css-anchor-position__anchor-center-overflow-005.json",
+            "wpt__css-cascade__scope-pseudo-element.json",
+            "wpt__css-color__color-layers-no-blend-mode.json",
+            "wpt__css-contain__contain-body-dir-001.json",
+            "wpt__css-contain__contain-body-dir-002.json",
+            "wpt__css-contain__contain-body-dir-003.json",
+            "wpt__css-contain__contain-body-dir-004.json",
+            "wpt__css-contain__contain-body-w-m-001.json",
+            "wpt__css-contain__contain-body-w-m-002.json",
+            "wpt__css-contain__contain-body-w-m-003.json",
+            "wpt__css-contain__contain-body-w-m-004.json",
+            "wpt__css-contain__contain-html-dir-001.json",
+            "wpt__css-contain__contain-html-dir-002.json",
+            "wpt__css-contain__contain-html-dir-003.json",
+            "wpt__css-contain__contain-html-dir-004.json",
+            "wpt__css-contain__contain-html-w-m-001.json",
+            "wpt__css-contain__contain-html-w-m-002.json",
+            "wpt__css-contain__contain-html-w-m-003.json",
+            "wpt__css-contain__contain-html-w-m-004.json",
+            "wpt__css-multicol__baseline-008.json",
+            "wpt__css-position__position-absolute-semi-replaced-stretch-input.json",
+            "wpt__css-position__position-absolute-semi-replaced-stretch-other.json",
+            "wpt__css-pseudo__first-letter-exclude-block-child-marker.json",
+            "wpt__css-pseudo__first-letter-exclude-inline-child-marker.json",
+            "wpt__css-pseudo__first-letter-exclude-inline-marker.json",
+            "wpt__css-ui__box-sizing-007.json",
+            "wpt__css-ui__box-sizing-008.json",
+            "wpt__css-ui__box-sizing-009.json",
+            "wpt__css-ui__box-sizing-010.json",
+            "wpt__css-ui__box-sizing-011.json",
+            "wpt__css-ui__box-sizing-013.json",
+            "wpt__css-ui__box-sizing-014.json",
+            "wpt__css-ui__box-sizing-015.json",
+            "wpt__css-ui__box-sizing-016.json",
+            "wpt__css-ui__box-sizing-017.json",
+            "wpt__css-ui__box-sizing-018.json",
+            "wpt__css-ui__box-sizing-019.json",
+            "wpt__css-ui__box-sizing-020.json",
+            "wpt__css-ui__box-sizing-021.json",
+            "wpt__css-ui__box-sizing-022.json",
+            "wpt__css-ui__box-sizing-024.json",
+            "wpt__css-ui__box-sizing-025.json",
+        ]
+        XCTAssertEqual(reExtracted64.subtracting(moved.map(String.init)), [], "every one of them still differs from the base")
+        let known = reExtracted.union(hiddenInput).union(reExtracted64).union(toThePage).union(reExtracted57).union(reExtracted58).union(reExtracted59).union(reExtracted60)
             .union(contentsHosts)
         XCTAssertEqual(moved.map(String.init).filter { !known.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",

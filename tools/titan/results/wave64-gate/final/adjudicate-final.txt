@@ -1,0 +1,36 @@
+record  wave63-final → wave64-ship
+  prev  web 1396/1422  ios 1387/1411  android 1377/1411
+  cur   web 1396/1422  ios 1387/1411  android 1377/1411
+  gained 0  lost 0  newly-measured 0  unmeasured-now 0  movers 4244
+
+ok   R1  lost 0; pre-registered 0; outside the list 0
+ok   R2  unmeasured-now 0 (unexpected 0), newly measured 0 (unexpected 0)
+ok   R3  missing sections 0, short columns 0
+
+predictions (gating ones enforced):
+    L2-phones  css-break/block-min-height-001.html ios: predicted P 0.9912 → P, same verdict (LOW) — measured P 0.9912
+    L2-phones  css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios: predicted P 0.9711 → P, same verdict (LOW) — measured P 0.9711
+    L2-phones  css-display/display-contents-dynamic-fieldset-legend-001.html ios: predicted P 0.9709 → P, same verdict (LOW) — measured P 0.9709
+    L2-phones  css-display/display-flow-root-list-item-001.html ios: predicted P 0.9977 → P, same verdict (LOW) — measured P 0.9977
+    L2-phones  css-position/overlay/overlay-button-appearance.html ios: predicted P 0.9998 → P, same verdict (LOW) — measured P 0.9998
+    L2-phones  css-position/position-absolute-semi-replaced-stretch-input.html ios: predicted P 0.9979 → P, same verdict (LOW) — measured P 0.9979
+    L2-phones  css-position/position-absolute-semi-replaced-stretch-other.html ios: predicted P 0.9881 → P, same verdict (LOW) — measured P 0.9881
+    L2-phones  css-pseudo/first-letter-exclude-block-child-marker.html ios: predicted P 0.9981 → P, same verdict (LOW) — measured P 0.9981
+    L2-phones  css-pseudo/first-letter-exclude-inline-child-marker.html ios: predicted P 0.9925 → P, same verdict (LOW) — measured P 0.9925
+    L2-phones  css-pseudo/first-letter-exclude-inline-marker.html ios: predicted P 0.9934 → P, same verdict (LOW) — measured P 0.9934
+    L2-phones  css-pseudo/first-letter-with-preceding-new-line.html ios: predicted P 0.9834 → P, same verdict (LOW) — measured P 0.9834
+    L2-phones  css-text-decor/text-decoration-inset-007.html ios: predicted P 0.991 → P, same verdict (LOW) — measured P 0.991
+    L2-phones  css-text-decor/text-decoration-inset-008.html ios: predicted P 0.9908 → P, same verdict (LOW) — measured P 0.9908
+    L2-phones  css-text-decor/text-decoration-inset-011.html ios: predicted P 0.98 → P, same verdict (LOW) — measured P 0.98
+    L2-phones  css-text-decor/text-decoration-inset-orthogonal-block-001.html ios: predicted P 0.966 → P, same verdict (LOW) — measured P 0.966
+    L2-phones  css-ui/appearance-auto-input-non-widget-001.html ios: predicted P 0.9988 → P, same verdict (LOW) — measured P 0.9988
+    L2-phones  css-ui/appearance-progress-bar-002.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L2-phones  css-writing-modes/baseline-with-orthogonal-flow-001.html ios: predicted P 0.9844 → P, same verdict (LOW) — measured P 0.9844
+    L2-phones  css-writing-modes/inline-box-border-vlr-001.html ios: predicted P 0.9741 → P, same verdict (LOW) — measured P 0.9741
+    L2-phones  filter-effects/backdrop-filter-plus-filter-2.html ios: predicted P 0.9982 → P, same verdict (LOW) — measured P 0.9982
+ok   R4  gating predictions 0, missed 0
+ok   R5  must-not-move cells 4221, moved 0
+
+gained 0: web 0  ios 0  android 0
+
+ADJUDICATION: R1–R5 hold

@@ -67,11 +67,12 @@ extension StylePageRoots {
         return max(0, share / 100 * viewportHeight)
     }
 
-    /// The body counts as `border-box`, like the reference pages, unless it says
-    /// `content-box` (the rule of `UABlockMargin.canvasBodyWidth`).
-    var bodyIsContentBox: Bool {
-        let sizing = ownedBody?.properties.last { $0.type == "BoxSizing" }?.data.stringValue ?? ""
-        return sizing.uppercased().contains("CONTENT")
+    /// In a test picture the body counts as `border-box`, like the reference pages, unless it says `content-box`
+    /// (the rule of `UABlockMargin.canvasBodyWidth`). On a page (wave 64) the initial value counts, `content-box`
+    /// (css-sizing-3 §3.3): `body { padding: 20px; min-height: 100vh }` is 40px higher than the screen.
+    func bodyIsContentBox(onPage: Bool) -> Bool {
+        let sizing = (ownedBody?.properties.last { $0.type == "BoxSizing" }?.data.stringValue ?? "").uppercased()
+        return onPage ? !sizing.contains("BORDER") : sizing.contains("CONTENT")
     }
 
     // MARK: - reading the wire

@@ -126,7 +126,7 @@ struct CSSGridLayout: Layout {
                                                justify: [GridItemAlign], align: [GridItemAlign]) {
         // Intrinsic (ideal) size per item — the min-floor frame inside
         // each child guarantees the web-parity 50×30 minimum.
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        var sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         // Placement claims ride the subviews (v2 parent-data channel).
         let (reqs, justify, align) = claims(subviews)
         // Resolve cells via the pure placer.
@@ -144,10 +144,27 @@ struct CSSGridLayout: Layout {
         // Definite width only when the CSS declared one AND SwiftUI
         // actually proposed a number.
         let containerW: CGFloat? = definiteWidth ? proposalWidth : nil
-        let colWidths = GridTrackMath.columnWidths(tracks: tracks,
+        let stretches = FlexWrapPlan.alignContentStretches(justifyContent)
+        var colWidths = GridTrackMath.columnWidths(tracks: tracks,
                                                    containerWidth: containerW,
                                                    columnGap: columnGap,
-                                                   maxContent: maxContent)
+                                                   maxContent: maxContent, stretches: stretches)
+        // Wave 64: one-line widths that do not fit. The columns get narrower, and an item that is wider than its area breaks
+        // its lines there (css-grid-1 §11.5); one with a width of its own keeps it.
+        if let room = containerW, room.isFinite, tracks.contains(.automatic),
+           colWidths.reduce(0, +) + columnGap * CGFloat(tracks.count - 1) > room + 0.5 {
+            var least = [CGFloat](repeating: 0, count: tracks.count)
+            for (i, cell) in cells.enumerated() where cell.colSpan == 1 && cell.col < tracks.count {
+                least[cell.col] = max(least[cell.col], subviews[i].sizeThatFits(ProposedViewSize(width: 0, height: nil)).width)
+            }
+            colWidths = GridTrackMath.columnWidths(tracks: tracks, containerWidth: room, columnGap: columnGap,
+                                                   maxContent: maxContent, stretches: stretches, least: least)
+            for (i, cell) in cells.enumerated() where cell.col < tracks.count {
+                let covered = cell.col..<min(cell.col + max(1, cell.colSpan), tracks.count)
+                let area = colWidths[covered].reduce(0, +) + columnGap * CGFloat(covered.count - 1)
+                if sizes[i].width > area + 0.5 { sizes[i] = subviews[i].sizeThatFits(ProposedViewSize(width: area, height: nil)) }
+            }
+        }
         let given = ownHeight ? proposalHeight.flatMap { $0.isFinite ? $0 : nil } : nil
         // Row heights from template/auto-rows/content.
         let plainRows = GridTrackMath.rowHeights(template: rowTemplate,

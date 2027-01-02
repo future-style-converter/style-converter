@@ -67,6 +67,8 @@ final class ChildlessFlexTextTests: XCTestCase {
         XCTAssertNil(place("WritingMode", "VERTICAL_RL"))
         // No definite height: no free space to hand out.
         XCTAssertNil(ChildlessFlexText.crossPlace(box, effective: box.properties.filter { $0.type != "Height" }))
+        // Wave 64: a grid area 48px high stretches the box.
+        XCTAssertEqual(ChildlessFlexText.crossPlace(box, effective: box.properties.filter { $0.type != "Height" }, isStretched: true), .leading)
     }
 
     private let doc = ##"""

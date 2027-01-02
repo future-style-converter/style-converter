@@ -54,7 +54,7 @@ enum AbsposTableFitContent {
         if !(component.text ?? "").isEmpty || !(component.meta?.runs ?? []).isEmpty
             || component.pseudos != nil { return nil }
         var w = 0.0, h = 0.0, n = 0
-        for c in component.children ?? [] {
+        for c in OwnCell.written(component) {
             let p = c.properties
             // Out-of-flow children do not size the table (CSS 2.1 §9.3.1).
             if ["ABSOLUTE", "FIXED"].contains(keyword(p, "Position")) { continue }

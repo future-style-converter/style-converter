@@ -90,7 +90,8 @@ test(`corpus: ${BORDERS} keeps the cells after </col>`, { skip: !ready(BORDERS) 
 // Wave 57. SEEN FAILING without the `label` entry: the containing block held the text and the label was empty.
 test(`corpus: ${STRETCH} keeps the word in the unclosed label`, { skip: !ready(STRETCH) }, async () => {
   const { fixture } = await extractFixture(STRETCH);
-  const holder = Object.values(fixture.components).find((c) => Object.values(c.children ?? {})[0]?._tag === 'label');
+  const all = (cs) => Object.values(cs ?? {}).flatMap((c) => [c, ...all(c.children)]); // wave 64: held by the box of <body>
+  const holder = all(fixture.components).find((c) => Object.values(c.children ?? {})[0]?._tag === 'label');
   assert.equal(Object.values(holder.children)[0]._text, 'label');
   assert.equal(holder._text, undefined, 'the text belongs to the label, not to its parent');
 });

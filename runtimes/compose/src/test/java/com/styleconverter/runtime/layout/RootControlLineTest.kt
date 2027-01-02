@@ -25,7 +25,9 @@ class RootControlLineTest {
 
     @Test fun `a hidden input takes no place in the line`() {
         val roots = roots(INPUTS)
-        assertEquals(listOf(roots[1], roots[2]), RootControlLine.rewrite(roots).single().children)
+        // The composer drops it (wave 64), so the two others alone are roots.
+        assertEquals(listOf("image", "file"), roots.map { it.attrs?.type })
+        assertEquals(roots, RootControlLine.rewrite(roots).single().children)
     }
 
     @Test fun `a flex body and a lone control keep their roots`() {

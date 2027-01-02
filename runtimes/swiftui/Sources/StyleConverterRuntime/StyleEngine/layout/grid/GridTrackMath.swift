@@ -31,7 +31,9 @@ enum GridTrackMath {
     static func columnWidths(tracks: [GridTrack.Kind],
                              containerWidth: CGFloat?,
                              columnGap: CGFloat,
-                             maxContent: [CGFloat]) -> [CGFloat] {
+                             maxContent: [CGFloat],
+                             stretches: Bool = true,
+                             least: [CGFloat]? = nil) -> [CGFloat] {
         let tracks = tracks.map { $0.resolved(in: containerWidth) }
         let n = tracks.count
         // Zero tracks → nothing to size.
@@ -69,6 +71,7 @@ enum GridTrackMath {
             case .flexible:             return 0
             }
         }
+        if let least { fit(&base, tracks, least: least, room: w - gaps) }
         maximize(&base, tracks, free: w - gaps - base.reduce(0, +))
         // The flexible tracks and their least sizes; minmax with a nil max acts as 1fr with a floor.
         var flexible: [Int: (weight: CGFloat, least: CGFloat)] = [:]
@@ -87,17 +90,39 @@ enum GridTrackMath {
         } else {
             // No fr tracks: leftover stretches auto tracks equally —
             // Chrome's `justify-content: normal` auto-track stretch.
-            let autos = tracks.indices.filter {
-                if case .automatic = tracks[$0] { return true }
-                return false
-            }
-            if !autos.isEmpty {
+            // Wave 64, §11.8: and of `stretch` only; every other value moves the columns as they are.
+            let autos = automatic(tracks)
+            if stretches, !autos.isEmpty {
                 let used = base.reduce(0, +) + gaps
                 let extra = max(0, (w - used) / CGFloat(autos.count))
                 for i in autos { base[i] += extra }
             }
         }
         return base
+    }
+
+    private static func automatic(_ tracks: [GridTrack.Kind]) -> [Int] {
+        tracks.indices.filter { if case .automatic = tracks[$0] { return true } else { return false } }
+    }
+
+    /// Wave 64, css-grid-1 §11.5, §11.6: an automatic column is as wide as its longest word at least, and grows to its
+    /// one-line width only while there is room. A sentence in `display: grid; place-content: center` ran off the screen.
+    private static func fit(_ base: inout [CGFloat], _ tracks: [GridTrack.Kind], least: [CGFloat], room: CGFloat) {
+        let autos = automatic(tracks)
+        guard base.reduce(0, +) > room + 0.01, !autos.isEmpty else { return }
+        let most = base
+        for i in autos { base[i] = min(most[i], i < least.count ? least[i] : 0) }
+        var free = room - base.reduce(0, +)
+        while free > 0.001 {
+            let open = autos.filter { most[$0] - base[$0] > 0.001 }
+            guard !open.isEmpty else { return }
+            let share = free / CGFloat(open.count)
+            for i in open {
+                let more = min(share, most[i] - base[i])
+                base[i] += more
+                free -= more
+            }
+        }
     }
 
     /// css-grid-1 §11.7.1: `room` by the weights; a track whose share is below its least size keeps that and leaves the
@@ -151,7 +176,10 @@ enum GridTrackMath {
         let kinds = heights.indices.map { r in template.flatMap { r < $0.count ? $0[r] : nil } ?? autoRows ?? .automatic }
         // A flexible row takes the room for itself (§11.7), which this does not model.
         if kinds.contains(where: { switch $0 { case .flexible, .floored: return true; default: return false } }) { return heights }
-        let automatic = kinds.indices.filter { kinds[$0] == .automatic }
+        let automatic = kinds.indices.filter { r in
+            if case .minmax(_, nil) = kinds[r] { return true }      // Its greatest height is `auto`, too.
+            return kinds[r] == .automatic
+        }
         let left = height - heights.reduce(0, +) - gap * CGFloat(heights.count - 1)
         guard left > 0, !automatic.isEmpty else { return heights }
         var out = heights
@@ -185,11 +213,20 @@ enum GridTrackMath {
                 // The least size; without a height to share the row is as high as its content (§11.7).
                 if case .floored(let lo, _) = tpl[r] { return room == nil ? max(lo, content[r]) : lo }
                 // percent-of-indefinite / fr / auto → content height.
-                return content[r]
+                return bounded(tpl[r], content[r], room: room)
             }
             // Implicit row: grid-auto-rows fixed size if present.
             if case .fixed(let px)? = autoRows { return px }
-            return content[r]
+            return bounded(autoRows ?? .automatic, content[r], room: room)
         }
+    }
+
+    /// Wave 64: a `minmax(70px, auto)` row is as high as its content and never lower than 70px. With a greatest height in
+    /// px it grows to that (css-grid-1 §11.6), unless the grid's height limits it.
+    private static func bounded(_ kind: GridTrack.Kind, _ content: CGFloat, room: CGFloat?) -> CGFloat {
+        guard case .minmax(let low, let high) = kind else { return content }
+        let least = max(low ?? 0, 0)
+        guard let high else { return max(least, content) }
+        return max(least, room == nil ? high : min(high, content))
     }
 }

@@ -1,0 +1,134 @@
+[
+ {
+  "id": "d01",
+  "title": "own text of a flex box along the line",
+  "category": "check",
+  "shows": "own text of a flex box along the line",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.f{display:flex;background:#eee;margin:0 0 8px;width:300px}",
+  "html": "<div class=\"f\" style=\"height:40px;justify-content:flex-start\">Word</div><div class=\"f\" style=\"height:40px;justify-content:center\">Word</div><div class=\"f\" style=\"height:40px;justify-content:flex-end\">Word</div><div class=\"f\" style=\"height:40px;justify-content:space-around\">Word</div><div class=\"f\" style=\"height:40px;justify-content:space-evenly\">Word</div><div class=\"f\" style=\"height:40px;justify-content:space-between\">Word</div><div class=\"f\" style=\"height:40px;justify-content:right\">Word</div><div class=\"f\" style=\"height:40px;justify-content:left\">Word</div><div class=\"f\" style=\"height:40px;justify-content:end\">Word</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d02",
+  "title": "the same without a height, and turned round",
+  "category": "check",
+  "shows": "the same without a height, and turned round",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.f{display:flex;background:#eee;margin:0 0 8px;width:300px}",
+  "html": "<div class=\"f\" style=\"justify-content:center\">Word</div><div class=\"f\" style=\"justify-content:flex-end\">Word</div><div class=\"f\" style=\"height:40px;flex-direction:row-reverse\">Word</div><div class=\"f\" style=\"height:40px;flex-direction:row-reverse;justify-content:center\">Word</div><div class=\"f\" style=\"height:40px;flex-direction:row-reverse;justify-content:flex-end\">Word</div><div class=\"f\" style=\"height:40px;direction:rtl\">Word</div><div class=\"f\" style=\"height:40px;direction:rtl;justify-content:center\">Word</div><div class=\"f\" style=\"height:40px;direction:rtl;justify-content:flex-end\">Word</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d03",
+  "title": "placed both ways, with padding, in a row",
+  "category": "check",
+  "shows": "placed both ways, with padding, in a row",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.f{display:flex;background:#eee;margin:0 0 8px;width:300px}",
+  "html": "<div class=\"f\" style=\"height:40px;justify-content:center;align-items:center\">Word</div><div class=\"f\" style=\"height:40px;justify-content:center;align-items:flex-end;padding:0 40px 0 0\">Word</div><div style=\"display:flex;width:300px\"><div class=\"f\" style=\"width:100px;justify-content:center;align-items:center;height:60px\">One</div><div class=\"f\" style=\"flex:1;justify-content:flex-end;background:#cde\">Two</div></div><div class=\"f\" style=\"height:40px;justify-content:center;flex-direction:column\">Word</div><div class=\"f\" style=\"height:40px;justify-content:center;align-items:center;flex-direction:column\">Word</div><button style=\"display:flex;justify-content:center;width:200px\">Send</button><a class=\"f\" style=\"display:inline-flex;width:120px;justify-content:center\">Link</a>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d04",
+  "title": "long text in a centred flex box",
+  "category": "check",
+  "shows": "long text in a centred flex box",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.f{display:flex;background:#eee;margin:0 0 8px;width:300px}",
+  "html": "<div class=\"f\" style=\"justify-content:center\">A text that is longer than one line of this box, so it fills the line</div><div class=\"f\" style=\"justify-content:center;width:100px\">Two words</div><div class=\"f\" style=\"height:40px;justify-content:center;gap:10px;align-items:center;border-radius:20px\">Word</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d05",
+  "title": "body size in calc",
+  "category": "check",
+  "shows": "body size in calc",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{font-size:calc(10px + 2vw)}h2{font-size:1.5em}",
+  "html": "<h2>Title</h2><p>Words</p>one<br><br>two<p>More</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d06",
+  "title": "block text before and after in a box with blocks",
+  "category": "check",
+  "shows": "block text before and after in a box with blocks",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.c{background:#eee}.c::before{content:\"Top\";display:block}.c::after{content:\"End\";display:block}",
+  "html": "<div class=\"c\"><p>a</p></div><p>After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d07",
+  "title": "inline text before in a box with blocks",
+  "category": "check",
+  "shows": "inline text before in a box with blocks",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.c{background:#eee}.c::before{content:\"Top\"}.c::after{content:\"End\"}",
+  "html": "<div class=\"c\"><p>a</p></div><p>After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d08",
+  "title": "boilerplate",
+  "category": "check",
+  "shows": "boilerplate",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}html,body{width:100%;height:100%;margin:0}body{display:flex;background:#eee}.a{flex:1;background:#cde}",
+  "html": "<nav>Nav</nav><div class=\"a\">Main</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d09",
+  "title": "own text of a grid",
+  "category": "check",
+  "shows": "own text of a grid",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.g{display:grid;background:#eee;margin:0 0 8px;width:300px;height:40px}",
+  "html": "<div class=\"g\" style=\"place-items:center\">Word</div><div class=\"g\" style=\"justify-items:end\">Word</div><div class=\"g\" style=\"justify-content:center\">Word</div><div class=\"g\" style=\"align-items:end\">Word</div><div class=\"g\" style=\"place-content:center\">Word</div><div class=\"g\" style=\"justify-items:center;width:auto;height:auto\">Word</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "d10",
+  "title": "links as buttons",
+  "category": "check",
+  "shows": "links as buttons",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{padding:10px}.b{display:flex;justify-content:center;align-items:center;height:44px;border-radius:8px;background:#36c;color:#fff;text-decoration:none;margin:0 0 10px}.s{display:inline-flex;justify-content:center;padding:6px 12px;min-width:120px;background:#cde;text-decoration:underline}.r{display:flex;gap:8px}.r a{flex:1}.h{position:relative;height:80px;background:#eee}.o{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.2)}",
+  "html": "<a class=\"b\" href=\"#\">Sign in</a><a class=\"s\" href=\"#\">More</a><p class=\"r\"><a class=\"b\">One</a><a class=\"b\">Two and more</a></p><div class=\"h\"><div class=\"o\">Loading</div></div><ul style=\"list-style:none;padding:0\"><li class=\"b\" style=\"flex-direction:column\">Column</li></ul><div class=\"b\" style=\"text-align:right;color:#ff0\">A long label that has to go on a second line in this box</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "e01",
+  "title": "grid, content placed",
+  "category": "check",
+  "shows": "grid, content placed",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.g{display:grid;background:#eee;margin:0 0 8px;width:300px;height:50px}.g div{background:#cde}",
+  "html": "<div class=\"g\" style=\"place-content:center\"><div>Word</div></div><div class=\"g\" style=\"justify-content:center\"><div>Word</div></div><div class=\"g\" style=\"justify-content:end\"><div>Word</div></div><div class=\"g\" style=\"justify-content:space-around\"><div>Word</div></div><div class=\"g\" style=\"place-content:center\"><div>Title</div><div>Longer words</div></div><div class=\"g\" style=\"place-content:center\">Word</div><div class=\"g\" style=\"place-content:center;grid-template-columns:auto auto\"><div>A</div><div>Bcd</div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "e02",
+  "title": "page centred by grid",
+  "category": "check",
+  "shows": "page centred by grid",
+  "css": "body{font:16px/24px Arial,sans-serif;margin:0;min-height:100vh;display:grid;place-content:center;background:#eee}h1{margin:0}",
+  "html": "<h1>Hello</h1><p>Some words here</p>",
+  "scrolls": [
+   0
+  ]
+ }
+]

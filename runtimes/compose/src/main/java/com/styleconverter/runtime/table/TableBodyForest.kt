@@ -60,7 +60,7 @@ object TableBodyForest {
         "TABLE_FOOTER_GROUP", "TABLE_CAPTION", "TABLE_COLUMN", "TABLE_COLUMN_GROUP")
 
     /** The margin longhands §8.3 says do not apply to a table cell. */
-    private val MARGIN_TYPES = setOf("MarginTop", "MarginRight", "MarginBottom", "MarginLeft",
+    val MARGIN_TYPES = setOf("MarginTop", "MarginRight", "MarginBottom", "MarginLeft",
         "MarginBlockStart", "MarginBlockEnd", "MarginInlineStart", "MarginInlineEnd")
 
     /** The body's table-box properties the synthetic table inherits (§17.6). */

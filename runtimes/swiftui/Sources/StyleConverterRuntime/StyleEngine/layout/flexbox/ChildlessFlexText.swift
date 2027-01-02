@@ -17,9 +17,11 @@
 //  (fixtures/visual-test-controls Flex_AlignCenter), and parity there wins.
 //  Row direction only, where the cross axis is the vertical one, and only
 //  with a definite height — an auto-height line has no free space, and an
-//  infinite max-height frame would then grab the ancestor's.
+//  infinite max-height frame would then grab the ancestor's. Wave 64: or with
+//  the height of the row or grid area that stretches the box.
 //
-//  Twin: ChildlessFlexText.kt (same gate, same answers).
+//  Twin: ChildlessFlexText.kt. That one needs no height: a box as high as its
+//  text has no free space there, while a frame here would take the ancestor's.
 //
 
 import SwiftUI
@@ -29,7 +31,8 @@ enum ChildlessFlexText {
     /// SwiftUI alignment, or nil when the box keeps the frozen top-left
     /// placement (every start-like alignment, every box not modelled here).
     ///   - effective: the inheritance-merged list (`writing-mode` inherits).
-    static func crossPlace(_ component: IRComponent, effective: [IRProperty]) -> Alignment? {
+    ///   - isStretched: a row or a grid gives the box its height (§9.4 step 11).
+    static func crossPlace(_ component: IRComponent, effective: [IRProperty], isStretched: Bool = false) -> Alignment? {
         // Text, and nothing but text: element children are real flex items
         // and already go through CSSFlexLayout.
         guard let text = component.text, !text.isEmpty,
@@ -51,7 +54,7 @@ enum ChildlessFlexText {
         guard ["", "NOWRAP"].contains(keyword("FlexWrap")) else { return nil }
         // §8.3 needs free space on the line: a definite height.
         // Wave 60: or a least height the line does not fill.
-        guard ["Height", "MinHeight"].contains(where: { if case .exact = extractLength(last($0)) { return true } else { return false } })
+        guard isStretched || ["Height", "MinHeight"].contains(where: { if case .exact = extractLength(last($0)) { return true } else { return false } })
         else { return nil }
         switch keyword("AlignItems") {
         case "CENTER": return .leading

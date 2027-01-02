@@ -123,7 +123,7 @@ import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
 // wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
 import { joinWhiteSpace } from './white-space-longhands.mjs';
 import { collapseSpaces, dropFinalBreaks, trimEnd, trimStart, whiteSpaceMode } from './white-space-modes.mjs';
-import { ROOT_TEXT_FLOW_PROPS, bodyText, browserSheetDecides } from './root-text-flow.mjs';
+import { FONT_VARIANT_COVERS, ROOT_FONT_VARIANT_PROPS, ROOT_TEXT_FLOW_PROPS, bodyText, browserSheetDecides, inheritedFromRoot, settleInherited, withVariantParts } from './root-text-flow.mjs';
 import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
 import { hoistClearingBreaks } from './clearing-break.mjs';
 import { placeWrappedFloats } from './settled-float-rows.mjs';
@@ -137,7 +137,7 @@ import { withImpliedBodies } from './implied-tbody.mjs';   // wave 60
 // top-level import. It short-circuits on fixtures with no list at all.
 import * as counterBake from './counter-style-bake.mjs';
 // wave-56 L6 (U3): a root or body with a visible border holds the content.
-import { bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
+import { asInTheReference, bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
 // wave-58 L1: <html> as a table and <body> as its cell are two boxes.
 import { tableRootWithCellBody } from './root-table-body.mjs';
 // wave-57 L14: a root `zoom` multiplies into the body's children, which the wire makes its siblings.
@@ -227,7 +227,8 @@ import { clearedBackground, legacyColour, presentationalHints, ruleHints } from 
 import { hasCode, keepingPhrases, losesPhrases, keepsOtherThanBreaks } from './phrase-boxes.mjs';
 import { hasPhrases, noteMarkup, notePhrases, passPiece } from './phrase-pieces.mjs';
 import * as chrome from './chrome-facts.mjs';
-import { paperBody } from './body-box.mjs';
+import { paperBody, paints as paintsBackground } from './body-box.mjs';
+import { generates, layoutBody, sharesALine } from './body-layout.mjs'; // wave 64
 import { inPageContainerPlaces, placeOf } from './container-rules.mjs';
 import { inPageContainerUnits, settleContainerUnits, usesContainerUnits } from './container-units.mjs';
 import { inPageAnchoredBoxes, placeAnchoredBox, placesByAnchor } from './anchored-boxes.mjs';
@@ -3470,6 +3471,13 @@ function holdsInlineItems(kid, mergeCtx, ancestors, pos) {
   return /^(inline[\s-]+)?(flex|grid)$/.test(String(display ?? '').trim());
 }
 
+/** Is <body> itself such a container (wave 64)? Its words and its <b> are then items side by side, not one text. */
+export function bodyHoldsItems(rules, ctx) {
+  const root = { ...ROOT_SENTINEL_ANCESTOR, attrs: ctx?.htmlAttrs ?? {} };
+  const { display } = propsForElement(rules, 'body', ctx?.bodyAttrs ?? {}, [root], BODY_SENTINEL_ANCESTOR.pos, { ...ctx, asRoot: true }).props;
+  return /^(?:(?:inline|block)[\s-]+)?(?:flex|grid)$/i.test(String(display ?? '').trim());
+}
+
 /**
  * Shared own-text scanner behind extractOwnText (mergeCtx = null) and
  * extractOwnTextMerged (mergeCtx = { styledTags }). One walker, one
@@ -4136,7 +4144,7 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
     // UNLESS (wave-12) merging is on and the element is a pure-inline run,
     // in which case its text is absorbed and the leading run CONTINUES.
     if (!HEAD_ONLY_TAGS.has(tagName)) {
-      if (mergeCtx) {
+      if (mergeCtx && !mergeCtx.bodyItems) {
         // Locate the element's matching close tag. Mergeable elements are
         // text-only, so same-name nesting is impossible: if the content
         // between here and the FIRST `</tag>` contains any '<', the
@@ -4289,7 +4297,7 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
     const mergeable = mergeCtx
       ? isPureInlineMergeable(it.tag, it.attrs, it.innerHtml, mergeCtx.styledTags ?? null)
       : false;
-    if (mergeable && !seenBlock) {
+    if (mergeable && !seenBlock && !mergeCtx.bodyItems) {
       // Leading-run absorbed element: its text lives in the `__text`
       // component (extractLeadingBodyTextInfo). Not kept, not counted —
       // and only reachable while keptCount === 0 (first kept element is
@@ -4411,7 +4419,8 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         // kids after the first kept sibling remain components.
         // Depth ≥ 1: the parent's merged ownText carries this kid's text.
         // A flex or grid container's children are its items (wave 59, holdsInlineItems).
-        else keep = itemsParent || (depth === 0 ? seenBlock : false);
+        // wave 64: and so are those of a <body> that is one.
+        else keep = itemsParent || (depth === 0 ? seenBlock || Boolean(levelCtx.bodyItems) : false);
       } // legacy path (mergeCtx null) — no merging, keep all
       // Annotate rather than copy: `domIdx` rides the walker's kid object,
       // which is private to this recursion (walkChildren allocates fresh).
@@ -10030,6 +10039,7 @@ const ROOT_INHERITED_TRIGGER_PROPS = [
   // No shorthand sets it, so it needs no INHERITED_COVERING_SHORTHANDS entry.
   'writing-mode',    // css-writing-modes-4 §3.2
   ...ROOT_TEXT_FLOW_PROPS, // wave 59: how the lines are built (root-text-flow.mjs)
+  ...ROOT_FONT_VARIANT_PROPS, // wave 64: small capitals, old figures, ligatures
 ];
 
 /**
@@ -10085,6 +10095,7 @@ const INHERITED_COVERING_SHORTHANDS = {
   // css-ui-4 §7.2: `caret: <color> || <caret-shape>`.
   'caret-color': ['caret'],
   'overflow-wrap': ['word-wrap'], // css-text-3 §5.5: the older name
+  ...FONT_VARIANT_COVERS,
 };
 
 // css-cascade-4 §3.2: `all` is the shorthand for EVERY property EXCEPT
@@ -10269,8 +10280,8 @@ function isFontShorthandLineHeight(t) {
  *
  * Returns a fresh bag of longhands, or `null` for every form listed in the
  * REFUSED paragraph of the banner above. Only longhands that are members of
- * ROOT_INHERITED_TRIGGER_PROPS are emitted — `font-variant` and
- * `font-stretch` are PARSED (they have to be, or the size slot cannot be
+ * ROOT_INHERITED_TRIGGER_PROPS are emitted — `font-stretch` is
+ * PARSED (it has to be, or the size slot cannot be
  * located) and then dropped, because nothing downstream would bake them and
  * emitting a key no consumer reads is how dead wire shape accumulates.
  *
@@ -10344,8 +10355,7 @@ export function parseFontShorthand(value) {
       seenWeight = true; out['font-weight'] = raw; i += 1; continue;
     }
     if (FONT_SH_VARIANT_KEYWORDS.has(t) && !seenVariant) {
-      // Parsed to advance past it; NOT emitted (not a trigger property).
-      seenVariant = true; i += 1; continue;
+      seenVariant = true; out['font-variant'] = raw; i += 1; continue; // wave 64: handed on like the others
     }
     if (FONT_SH_STRETCH_KEYWORDS.has(t) && !seenStretch) {
       seenStretch = true; i += 1; continue;    // parsed, not emitted — as above
@@ -10465,11 +10475,11 @@ export function rootInheritedBakeProps(rootProps, childProps, childTag = undefin
   // all five of them through INHERITED_COVERING_SHORTHANDS — a child that
   // declares `font` has already spoken about size, family, weight, style and
   // line-height, whether or not it named them.
-  const effectiveRoot = rootPropsWithFontShorthand(rootProps);
+  const effectiveRoot = withVariantParts(rootPropsWithFontShorthand(rootProps));
   const out = {};
   for (const prop of ROOT_INHERITED_TRIGGER_PROPS) {
-    const value = effectiveRoot[prop];
-    if (value === undefined) continue;            // root never declared it
+    if (effectiveRoot[prop] === undefined) continue; // root never declared it
+    const value = inheritedFromRoot(prop, effectiveRoot[prop], rootProps);
     // `a { color: inherit }` asks for this very value (css-cascade-5 §7.3.2, §7.3.3); the root is no parent of it here.
     if (/^(?:inherit|unset)$/i.test(String(childProps[prop] ?? '').trim())) { out[prop] = value; continue; }
     if (childProps[prop] !== undefined) continue; // guard 1: own longhand
@@ -11201,7 +11211,8 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // its child-component path so the declarations under test survive (see
   // collectStyledTags). Merging is ALWAYS on in production extraction;
   // only legacy direct calls to the walkers (unit tests) run without it.
-  const mergeCtx = { styledTags: collectStyledTags(rules), ...(effectiveCtx.quirks ? { quirks: true } : {}) };
+  const mergeCtx = { styledTags: collectStyledTags(rules), ...(effectiveCtx.quirks ? { quirks: true } : {}),
+    ...(bodyHoldsItems(rules, effectiveCtx) ? { bodyItems: true } : {}) };
 
   // wave-30 fix-T1: computed ONCE per sheet (it is a fact about the rule
   // list, not about any element) and handed to every uaLinkProps call below.
@@ -11246,12 +11257,13 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // wave 63: each of the two elements by its own cascade, then <body> over <html> (root-scopes.mjs).
   const rootElement = { ...ROOT_SENTINEL_ANCESTOR, attrs: htmlAttrs ?? {} };
   const rootCtx = { ...effectiveCtx, asRoot: true };
-  const ownHtml = propsForElement(rules, 'html', rootElement.attrs, [], ROOT_SENTINEL_ANCESTOR.pos, rootCtx).props;
-  const ownBody = propsForElement(rules, 'body', effectiveCtx.bodyAttrs ?? {}, [rootElement], BODY_SENTINEL_ANCESTOR.pos, rootCtx).props;
+  const { props: ownHtml, pseudo: ownHtmlPseudo } = propsForElement(rules, 'html', rootElement.attrs, [], ROOT_SENTINEL_ANCESTOR.pos, rootCtx);
+  const { props: ownBody, pseudo: ownBodyPseudo } = propsForElement(rules, 'body', effectiveCtx.bodyAttrs ?? {}, [rootElement], BODY_SENTINEL_ANCESTOR.pos, rootCtx);
   settleRootScopes(root, { html: ownHtml, body: ownBody }, (font) => parseFontShorthand(font) !== null,
     (props) => shouldSlotBodyChildren(props) || bodyDeclaresVisibleBorder(props));
   // wave 60: root-rem.mjs. The bag of <body> alone too, for a page on which <body> is a box of its own.
   if (effectiveCtx.rootPx) for (const bag of [root.props, root.scopes.body]) settleBodyFont(bag, ownBody, effectiveCtx.rootPx);
+  settleInherited(root.props, rootPropsWithFontShorthand(root.props), root.props); // wave 64: an empty line between two blocks has it too
 
   // wave-39 lane A5 — THE dir-ATTRIBUTE BODY ROOT. `<body dir=rtl>` /
   // `<html dir=rtl>` is HTML §15.3.4's presentational hint for `direction`,
@@ -11326,6 +11338,23 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // would throw the value away one line after minting it. The second clause
   // is untouched and still holds by construction: a minted direction makes
   // `root.props` non-empty.
+  const bakedPseudos = (bags) => {
+    const out = {};
+    for (const [peName, peProps] of Object.entries(bags ?? {})) {
+      if (Object.keys(peProps ?? {}).length === 0) continue;
+      // Sample first so the lossy scan sees baked values (root-bag order).
+      const peSampled = bakeSampledAnimation(peProps, keyframes);
+      const peReasons = lossyReasonsFor(peProps);
+      if (peSampled) peReasons.push('sampled-animation');
+      if (Object.values(peProps).some(hasAttrFunction)) peReasons.push(ATTR_UNRESOLVED_REASON);
+      out[peName] = { properties: peProps };
+      if (peReasons.length === 0) continue;
+      lossyOverall = true;
+      peReasons.forEach((x) => lossyReasonsOverall.add(x));
+      Object.assign(out[peName], { _lossy: true, _lossyReasons: peReasons });
+    }
+    return out;
+  };
   if ((root.matchedRules > 0 || directionMinted) &&
       (Object.keys(root.props).length > 0 || rootPseudoNames.length > 0)) {
     // wave-13 KEYFRAMES-SAMPLER: the measured WPT test (background-color-
@@ -11372,27 +11401,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     //     element — the identical reason the root bag refuses to bake it;
     //   * sibling-index(): not baked, for the same no-single-element reason
     //     (the root bag never bakes it either).
-    const pseudoOut = {};
-    for (const peName of rootPseudoNames) {
-      const peProps = rootPseudo[peName];
-      // Sample first so the lossy scan sees baked values (root-bag order).
-      const peSampled = bakeSampledAnimation(peProps, keyframes);
-      const peReasons = lossyReasonsFor(peProps);
-      if (peSampled) peReasons.push('sampled-animation');
-      if (Object.values(peProps).some(hasAttrFunction)) {
-        peReasons.push(ATTR_UNRESOLVED_REASON);
-      }
-      if (peReasons.length) {
-        lossyOverall = true;
-        peReasons.forEach((x) => lossyReasonsOverall.add(x));
-      }
-      const peEntry = { properties: peProps };
-      if (peReasons.length) {
-        peEntry._lossy = true;
-        peEntry._lossyReasons = peReasons;
-      }
-      pseudoOut[peName] = peEntry;
-    }
+    const pseudoOut = bakedPseudos(rootPseudo);
     // Omit-when-empty, exactly like the per-element path: a root with no
     // generated content emits NO `_pseudo` key, so every pre-A-RC2 fixture
     // without root pseudo rules stays byte-identical.
@@ -11417,15 +11426,33 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   let bodyCmp = components[`${idPrefix}__body`];
   // wave-58 L1 (U3): a table <html> keeps the body-root; its cell <body> follows as
   // a box of its own and is what the children nest in, whatever its size.
-  const paper = bodyCmp === undefined ? null : paperBody(root, MQ_VIEWPORT_HEIGHT_PX); // wave 60 (body-box.mjs)
-  const tableRoot = paper ? { table: paper.canvas, cell: paper.box } : bodyCmp === undefined ? null : tableRootWithCellBody(root);
+  // wave 64 (body-layout.mjs): a body that arranges, sizes or centres its content holds it. First, because it says more.
+  const laidOut = bodyCmp === undefined || bodyDeclaresVisibleBorder(root.scopes.html) ? null : layoutBody(root, paintsBackground, bodyDeclaresVisibleBorder(root.scopes.body), ctx?.holdsLines, { html: ownHtmlPseudo, body: ownBodyPseudo });
+  if (laidOut) asInTheReference(laidOut.body, MQ_VIEWPORT_HEIGHT_PX);
+  const paper = bodyCmp === undefined || laidOut ? null : paperBody(root, MQ_VIEWPORT_HEIGHT_PX); // wave 60 (body-box.mjs)
+  const tableRoot = laidOut ? { table: laidOut.canvas, cell: laidOut.body } : paper ? { table: paper.canvas, cell: paper.box } : bodyCmp === undefined ? null : tableRootWithCellBody(root);
   if (tableRoot) {
     bodyCmp.properties = tableRoot.table;
-    // The two are siblings on the wire, so what the cell inherits is copied, as for any other child below.
-    bodyCmp = { ...bodyCmp, properties: Object.assign(tableRoot.cell, rootInheritedBakeProps(tableRoot.table, tableRoot.cell)) };
+    // The two are siblings on the wire, so what the cell inherits is copied, as for any other child below. Inside a box
+    // for <html> it is copied to that one alone: `font-size: 120%` written on both would count twice.
+    const inherited = laidOut?.html ? {} : rootInheritedBakeProps(tableRoot.table, tableRoot.cell);
+    bodyCmp = { ...bodyCmp, properties: Object.assign(tableRoot.cell, inherited) };
+    settleInherited(bodyCmp.properties, rootPropsWithFontShorthand(bodyCmp.properties), root.props);
     delete bodyCmp._role;
     delete bodyCmp._pseudo;
-    components[`${idPrefix}__body_cell`] = bodyCmp;
+    // wave 64: generated text of `body::before` is the first thing IN the box; that of `html::before` stands before it.
+    if (laidOut) {
+      delete components[`${idPrefix}__body`]._pseudo;
+      const own = bakedPseudos(ownBodyPseudo);
+      if (Object.keys(own).length > 0) bodyCmp._pseudo = own;
+    }
+    const aroundPseudo = bakedPseudos(laidOut ? generates(ownHtmlPseudo) : {});
+    const around = laidOut?.html ? { ...(Object.keys(aroundPseudo).length > 0 ? { _pseudo: aroundPseudo } : {}), properties: laidOut.html, children: { [`${idPrefix}__body_cell`]: bodyCmp } } : null;
+    if (around) {
+      Object.assign(around.properties, rootInheritedBakeProps(tableRoot.table, around.properties));
+      bodyCmp.id = `${idPrefix}__body_cell`;
+      components[`${idPrefix}__html_box`] = around;
+    } else components[`${idPrefix}__body_cell`] = bodyCmp;
   }
   // wave-56 L6 (U3): the second arm, a visible root-scope BORDER — a painted box
   // the content must sit inside (body-border-slot.mjs has the six carriers and
@@ -11435,8 +11462,10 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   if (borderSlot) {
     bodyCmp.properties = borderedBodyBox(root.props, root.bodyDisplay, MQ_VIEWPORT_HEIGHT_PX);
   }
-  const slotIntoBody = bodyCmp !== undefined
-    && (tableRoot !== null || borderSlot || shouldSlotBodyChildren(root.props));
+  const slotIntoBody = (bodyCmp !== undefined || Boolean(ctx?.holdsLines))
+    && (tableRoot !== null || borderSlot || bodyCmp === undefined || shouldSlotBodyChildren(root.props));
+  // wave 64: a page without a word about <body> can hold a line of boxes too (the second look, see the end).
+  if (bodyCmp === undefined && ctx?.holdsLines) components[`${idPrefix}__body_cell`] = bodyCmp = { properties: asInTheReference({}, MQ_VIEWPORT_HEIGHT_PX) };
 
   // wave-30 A4 (reworked): the ROOT-INHERITANCE bake-down. Same decision
   // point, same once-per-document evaluation, but it delivers VALUES instead
@@ -12204,6 +12233,10 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     }
   });
 
+  // wave 64 (body-layout.mjs): boxes side by side directly in the page need the <body> around them. Known only now.
+  if (!slotIntoBody && !ctx?.holdsLines && sharesALine(Object.entries(components).filter(([id]) => id !== `${idPrefix}__body`), /^rtl$/i.test(root.props.direction ?? ''), root.props['text-align'])) {
+    return buildComponents(cleaned, rules, idPrefix, { ...ctx, holdsLines: true }, keyframes);
+  }
   breakInNowrap(components, root.props['white-space']);   // wave 60
   if (depthNote) lossyReasonsOverall.add('content-below-depth-limit');
   return {

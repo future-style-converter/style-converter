@@ -13,19 +13,17 @@
 // SCOPE. WPT capture only: on the dark stage the web harness itself demotes
 // a childless flex box to `display: block` with its text at the top
 // (fixtures/visual-test-controls Flex_AlignCenter), and parity there wins.
-// Row direction only, where the cross axis is the vertical one, and only
-// with a definite height — an auto-height line has no free space to hand out.
+// Row direction only, where the cross axis is the vertical one.
 //
-// Twin: ChildlessFlexText.swift (same gate, same answers).
+// Along the line: core/ir/GridTextItem.kt.
+// Twin: ChildlessFlexText.swift. That one asks for a height first, this one need not: see the end of crossPlace.
 package com.styleconverter.runtime.layout.flexbox
 
 // The decoded component: text, children and declared properties.
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
-// Shared readers — keyword and length wire shapes are parsed in one place.
-import com.styleconverter.runtime.core.types.LengthValue
+// The shared keyword reader: wire shapes are parsed in one place.
 import com.styleconverter.runtime.core.types.ValueExtractors
-import com.styleconverter.runtime.core.types.extractLength
 
 object ChildlessFlexText {
 
@@ -53,8 +51,8 @@ object ChildlessFlexText {
         if (keyword("FlexDirection") !in setOf(null, "ROW", "ROW_REVERSE")) return null
         // A wrapping container spreads its lines by align-content first (§8.4).
         if (keyword("FlexWrap") !in setOf(null, "NOWRAP")) return null
-        // §8.3 needs free space on the line: a definite height.
-        if (extractLength(last("Height")) !is LengthValue.Exact) return null
+        // §8.3 hands out free space: with a height of its own, a least one, or that of the row or grid area which
+        // stretches it (wave 64). The box that is as high as its text has none, and the place changes nothing.
         return when (keyword("AlignItems")) {
             "CENTER" -> CrossPlace.CENTER
             "FLEX_END", "END", "SELF_END" -> CrossPlace.END

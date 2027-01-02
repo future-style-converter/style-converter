@@ -52,9 +52,10 @@ class ChildlessFlexTextTest {
             "Display" to "BLOCK", "WritingMode" to "VERTICAL_RL")) {
             assertNull(p.first, place(box, prop(p.first, "\"${p.second}\"")))
         }
-        // No definite height, no text, or real flex items.
+        // Wave 64: a grid row can give the height; Compose knows it while it places the text.
         val auto = box.copy(properties = box.properties.filter { it.type != "Height" })
-        assertNull(place(auto))
+        assertEquals(ChildlessFlexText.CrossPlace.CENTER, place(auto))
+        // No text, or real flex items.
         assertNull(place(box.copy(_text = null)))
         assertNull(place(box.copy(children = listOf(box))))
     }

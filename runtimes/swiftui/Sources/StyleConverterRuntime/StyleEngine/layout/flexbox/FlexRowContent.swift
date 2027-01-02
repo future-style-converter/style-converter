@@ -156,12 +156,21 @@ enum FlexRowContent {
         var gone: Set<String> = ["Width", "MaxWidth"]
         let declared = ValueExtractors.extractPx(child.properties.last { $0.type == "Width" }?.data).map { CGFloat($0) }
         if let declared, abs(declared + (FlexItemExtent.isBorderBox(child) ? 0 : FlexItemExtent.band(child)) - width) < 0.01 { return child }
-        if child.properties.contains(where: { $0.type == "FlexBasis" && $0.data.doubleValue.map { $0 != 0 } == true })
+        if hasBasis(child)
             || child.properties.contains(where: { gone.contains($0.type) }) {
             gone.formUnion(["FlexBasis", "FlexGrow", "FlexShrink"])
         } else { return child }
         let still = IRProperty(type: "FlexShrink", data: .object(["normalizedValue": .double(0)]))
         return child.withProperties(child.properties.filter { !gone.contains($0.type) } + [still])
+    }
+
+    /// A basis in per cent or px that is not zero. Wave 64: `flex: 0 0 80px` too; the layout knows no padding, and placed
+    /// the next item 80px on, over the item that is 108px wide.
+    private static func hasBasis(_ child: IRComponent) -> Bool {
+        var flex = LayoutAggregate()
+        FlexboxExtractor.extract(from: child.properties, into: &flex)
+        if case .px(let px)? = flex.flexBasis { return px != 0 }
+        return (child.properties.last { $0.type == "FlexBasis" }?.data.doubleValue ?? 0) != 0
     }
 
     /// The layout claims of an item of a solved wrapping row: its width holds what it grows.

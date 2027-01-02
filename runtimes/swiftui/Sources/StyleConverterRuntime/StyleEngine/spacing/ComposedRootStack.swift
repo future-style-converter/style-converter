@@ -264,7 +264,9 @@ public extension UABlockMargin {
     /// the `trailing` pad below the last root. The `plans:` label keeps the
     /// Round 4 unlabeled tuple entry point unambiguous at empty-literal call
     /// sites (the Kotlin twin uses a distinct name for the same reason).
-    static func stackedSpacing(plans: [RootStackMargin])
+    /// Wave 64: `meeting` is what the body's own margins add to the first and the last set (PageBodyMargin). They are
+    /// drawn already, so only what goes beyond them is left for the pads.
+    static func stackedSpacing(plans: [RootStackMargin], meeting: (above: CGFloat, below: CGFloat) = (0, 0))
         -> (leading: [CGFloat], trailing: CGFloat) {
         // Empty stack: the Round 4 contract's empty shape, unchanged.
         guard !plans.isEmpty else { return ([], 0) }
@@ -273,14 +275,14 @@ public extension UABlockMargin {
         // Max of the currently-OPEN adjoining-margin set (§8.3.1 "maximum
         // of the adjoining margin widths"); the canvas padding edge opens
         // the first set with no margin of its own.
-        var runningMax: CGFloat = 0
+        var runningMax: CGFloat = max(meeting.above, 0)
         // The set's most negative margin: §8.3.1 adds "the maximum of the
         // absolute values of the negative adjoining margins" as a deduction.
-        var runningMin: CGFloat = 0
+        var runningMin: CGFloat = min(meeting.above, 0)
         // Portion of the open set's max ALREADY emitted as pads — nonzero
         // only while collapsing THROUGH transparent roots, so the set's
         // total contribution is emitted exactly once.
-        var emitted: CGFloat = 0
+        var emitted: CGFloat = meeting.above
         for i in plans.indices {
             // No box, no slot: the open set goes on to the next root that has one.
             if plans[i].noBox { continue }
@@ -309,7 +311,7 @@ public extension UABlockMargin {
         // Trailing pad: whatever the still-open set has not yet emitted —
         // the last opaque root's full bottom margin (padding-preserved edge)
         // less anything emitted through trailing transparent roots.
-        return (leading, runningMax + runningMin - emitted)
+        return (leading, max(runningMax, meeting.below) + min(runningMin, meeting.below) - meeting.below - emitted)
     }
 
     /// Wave 58 — `spacing` with its negative pads split off: `leading` and

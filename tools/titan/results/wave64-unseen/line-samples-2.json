@@ -1,0 +1,101 @@
+[
+ {
+  "id": "j01",
+  "title": "box wider than its line, negative margin right",
+  "category": "x",
+  "shows": "box wider than its line, negative margin right",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee}.b{display:inline-block;width:305px;height:20px;margin-right:-10px;background:#2e7d32;color:#fff;font-size:12px;line-height:20px}",
+  "html": "<div class=\"a\">aa <span class=\"b\">x</span> bb cc</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j02",
+  "title": "box wider than its line, negative margin left",
+  "category": "x",
+  "shows": "box wider than its line, negative margin left",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee}.b{display:inline-block;width:305px;height:20px;margin-left:-10px;background:#2e7d32;color:#fff;font-size:12px;line-height:20px}",
+  "html": "<div class=\"a\">aa <span class=\"b\">x</span> bb cc</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j03",
+  "title": "clear beside an empty float",
+  "category": "x",
+  "shows": "clear beside an empty float",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.f{float:left}.c{clear:left;margin-top:40px;height:50px;background:#2e7d32}",
+  "html": "<div><div class=\"f\"></div><div class=\"c\"></div></div><p>After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j04",
+  "title": "link moved up with negative margin",
+  "category": "x",
+  "shows": "link moved up with negative margin",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.tab{position:relative;top:-3px;margin-left:-12px;background:#cde}",
+  "html": "<p>Before <a class=\"tab\">Settings page</a> after that</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j05",
+  "title": "link with before and negative margin",
+  "category": "x",
+  "shows": "link with before and negative margin",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.tab{margin-left:-12px;background:#cde}.tab::before{content:\"> \"}",
+  "html": "<p>Before <a class=\"tab\">Settings page</a> after that</p><p>One <span class=\"tab\">word</span></p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j06",
+  "title": "list of floats over a float",
+  "category": "x",
+  "shows": "list of floats over a float",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.logo{float:left;width:60px;height:60px;margin-right:-40px;background:#2e7d32}ul{margin:0;padding:0;list-style:none}li{float:left;width:50px;height:30px;background:#ffeb3b}",
+  "html": "<div><div class=\"logo\"></div><ul><li>Home</li><li>News</li></ul><p>text</p></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j07",
+  "title": "stacked table on a narrow screen",
+  "category": "x",
+  "shows": "stacked table on a narrow screen",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}td{margin-bottom:12px;background:#ddd;padding:6px}@media (max-width:600px){table,tbody,tr,td{display:block}}",
+  "html": "<table><tr><td>one</td><td>two</td></tr><tr><td>three</td><td>four</td></tr></table>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j08",
+  "title": "floated cell with a margin",
+  "category": "x",
+  "shows": "floated cell with a margin",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}td{background:#ddd;padding:6px}.f{float:left;margin:10px}",
+  "html": "<table><tr><td class=\"f\">one</td><td>two</td></tr></table>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "j09",
+  "title": "box with z-index and hanging floats among positioned boxes",
+  "category": "x",
+  "shows": "box with z-index and hanging floats among positioned boxes",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{position:relative;z-index:1;height:40px;background:#90caf9}.b{position:relative;z-index:2;margin-top:-20px;background:#ffcc80;width:200px}.f{float:left;width:60px;height:40px;background:#e53935}.c{position:relative;z-index:0;margin-top:-10px;background:#a5d6a7;height:60px}",
+  "html": "<div class=\"a\">first</div><div class=\"b\"><div class=\"f\"></div>second</div><div class=\"c\">third box</div>",
+  "scrolls": [
+   0
+  ]
+ }
+]

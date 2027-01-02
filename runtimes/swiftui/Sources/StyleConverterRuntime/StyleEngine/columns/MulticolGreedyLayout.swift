@@ -84,6 +84,8 @@ struct MulticolGreedyLayout: Layout {
         /// consumer reads this plan instead (§6.2 spanner sequencing +
         /// §6.3 balanced segments + css-position §3.1 static anchors).
         var spannerPlan: MulticolSpannerFlow.Plan? = nil
+        /// How high columns of whole boxes are (MulticolWholeBoxes.columns).
+        var blockSize: Double? = nil
     }
 
     /// Build the distribution plan for a definite inline size.
@@ -182,9 +184,11 @@ struct MulticolGreedyLayout: Layout {
         }
         if wholeBoxes, let last = heights.last { heights[heights.count - 1] = max(0, last - wholeTrail) }
         // …then the shared greedy assignment (D-table-pinned on both platforms).
-        let slots = wholeBoxes
-            ? MulticolWholeBoxes.distribute(heights: heights, columns: used.count, leads: wholeLeads)
-            : MulticolDistribution.distribute(childHeightsPx: heights, columnCount: used.count)
+        if wholeBoxes {
+            let whole = MulticolWholeBoxes.columns(heights: heights, count: used.count, leads: wholeLeads, trail: wholeTrail)
+            return Plan(used: used, heights: heights, slots: whole.slots, blockSize: whole.height)
+        }
+        let slots = MulticolDistribution.distribute(childHeightsPx: heights, columnCount: used.count)
         return Plan(used: used, heights: heights, slots: slots)
     }
 
@@ -220,7 +224,7 @@ struct MulticolGreedyLayout: Layout {
         // container spans the full available inline size and is exactly
         // as tall as its lowest-reaching child.
         return CGSize(width: w,
-                      height: MulticolDistribution.containerBlockSizePx(
+                      height: p.blockSize ?? MulticolDistribution.containerBlockSizePx(
                         childHeightsPx: p.heights, slots: p.slots))
     }
 

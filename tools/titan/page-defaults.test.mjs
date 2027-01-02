@@ -8,13 +8,14 @@ import { buildComponents, parseCss } from './extract-fixture.mjs';
 const of = (html, css) => buildComponents(html, parseCss(css), 't').components;
 
 test('a heading under a body with a font keeps its own size, a control its own face', () => {
-  const c = of('<body><h1>a</h1><h3>b</h3><pre>c</pre><button>d</button><mark>e</mark><p>f</p></body>', 'body { font: 300 14px/20px Georgia; color: #333 }');
+  // A paragraph between the button and the marked word: side by side they would need the box of <body> (wave 64).
+  const c = of('<body><h1>a</h1><h3>b</h3><pre>c</pre><button>d</button><p>f</p><mark>e</mark></body>', 'body { font: 300 14px/20px Georgia; color: #333 }');
   assert.deepEqual([c.t__0.properties['font-size'], c.t__0.properties['font-weight']], ['28px', 'bold']);
   assert.equal(c.t__1.properties['font-size'], '16.38px');
   assert.deepEqual([c.t__2.properties['font-size'], c.t__2.properties['font-family']], ['14px', 'monospace']);
   assert.deepEqual(c.t__3.properties, {});
-  assert.equal(c.t__4.properties.color, 'black');
-  assert.deepEqual([c.t__5.properties['font-size'], c.t__5.properties['font-weight']], ['14px', '300']);
+  assert.equal(c.t__5.properties.color, 'black');
+  assert.deepEqual([c.t__4.properties['font-size'], c.t__4.properties['font-weight']], ['14px', '300']);
   assert.equal(browserSheetSays('b', 'font-weight', '300'), '400');
   assert.equal(browserSheetSays('pre', 'font-size', 'small'), '10.563px');
 });

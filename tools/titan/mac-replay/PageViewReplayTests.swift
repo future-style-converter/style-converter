@@ -87,8 +87,19 @@ final class PageViewReplayTests: XCTestCase {
     /// The page at its whole height: the same document, laid out for the same screen, without a scroller.
     @MainActor
     private static func height(of page: StylePageDocument, _ width: CGFloat, _ screen: CGFloat) -> CGFloat {
-        UIHostingController(rootView: StylePage(page, scrolling: .host(width: width, viewportHeight: screen)))
-            .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
+        let host = UIHostingController(rootView: StylePage(page, scrolling: .host(width: width, viewportHeight: screen)))
+        host.view.frame = CGRect(x: 0, y: 0, width: width, height: screen)
+        let size = { host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height }
+        // A page that learns how far its boxes reach (PageReach) grows after its first layout.
+        var height = size()
+        for _ in 0..<4 {
+            host.view.layoutIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            let next = size()
+            if next == height { break }
+            height = next
+        }
+        return height
     }
 
     private static func note(_ asked: CGFloat, _ reached: (at: CGFloat, end: CGFloat)?, _ folder: URL, _ stem: String) throws {

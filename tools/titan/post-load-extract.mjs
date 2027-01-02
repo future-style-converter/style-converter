@@ -107,7 +107,7 @@ import { fileURLToPath } from 'node:url';
 // what guarantees the browser walk and the static walk can't drift apart.
 import {
   stripComments, documentCss, extractLinkedStylesheets, parseCss,
-  collectStyledTags, extractBodyTreeNested, documentBodyAttrs, documentTagAttrs, propsForElement,
+  bodyHoldsItems, collectStyledTags, extractBodyTreeNested, documentBodyAttrs, documentTagAttrs, propsForElement,
   HEAD_ONLY_TAGS, INLINE_MERGE_TAGS,
   // fix 5: the non-XHTML-namespace marker the serializer stamps and
   // buildNode() gates `_tag`/`_attrs` on — ONE constant, two consumers.
@@ -623,7 +623,7 @@ export async function staticPathsForHtml(html, testAbs) {
   // every later child got the values of its neighbour: a question was drawn in the blue of the "+" beside it.
   const ctx = { bodyAttrs: documentBodyAttrs(cleaned), htmlAttrs: documentTagAttrs(cleaned, 'html') ?? undefined };
   const resolveItems = (tag, attrs, ancestors, pos) => propsForElement(rules, tag, attrs, ancestors, pos, ctx);
-  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, { styledTags, resolveItems });
+  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, { styledTags, resolveItems, bodyItems: bodyHoldsItems(rules, ctx) });
   return { paths: flattenStaticPaths(tree, styledTags), rules };
 }
 
@@ -1426,7 +1426,8 @@ export function componentAtPath(fixture, stem, path) {
   // fallback heuristic: the two maps are mutually exclusive by construction.
   let cmp = fixture.components?.[id]
     ?? fixture.components?.[`${stem}__body`]?.children?.[id]
-    ?? fixture.components?.[`${stem}__body_cell`]?.children?.[id]; // wave 60: <body> as a box of its own
+    ?? fixture.components?.[`${stem}__body_cell`]?.children?.[id] // wave 60: <body> as a box of its own
+    ?? fixture.components?.[`${stem}__html_box`]?.children?.[`${stem}__body_cell`]?.children?.[id]; // wave 64: in one of <html>
   // Each further index descends one children level, extending the id.
   for (let i = 1; cmp && i < path.length; i++) {
     id = `${id}__${path[i]}`;

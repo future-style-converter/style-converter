@@ -134,7 +134,7 @@ struct LineAtomLayer: View {
                     if let place = place(item, width: geo.size.width) {
                         content(item)
                             .environment(\.layoutDirection, direction)
-                            .frame(width: item.box.width, height: item.box.over + item.box.height + item.box.under, alignment: .topLeading)
+                            .frame(width: item.box.width + item.box.beyond, height: item.box.over + item.box.height + item.box.under, alignment: .topLeading)
                             .offset(x: place.x, y: place.y)
                     }
                 }

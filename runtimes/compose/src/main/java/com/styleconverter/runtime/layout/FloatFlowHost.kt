@@ -48,7 +48,7 @@ internal object FloatFlowHost {
     private val CUTS = setOf("ColumnCount", "ColumnWidth", "TextOverflow", "LineClamp", "MaxLines")
 
     fun applied(roots: List<IRComponent>): List<IRComponent> = roots.mapIndexed { i, root ->
-        walk(root, emptyList(), marker = false, blocked = false, columns = false, followed = roots.drop(i + 1).any(::isInFlow)) }
+        HungFloats.marked(walk(root, emptyList(), marker = false, blocked = false, columns = false, followed = roots.drop(i + 1).any(::isInFlow))) }
 
     fun applied(root: IRComponent): IRComponent = applied(listOf(root))[0]
 

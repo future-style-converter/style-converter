@@ -190,7 +190,8 @@ private final class MulticolBoxReader {
     private func children(of parent: IRComponent, top: Bool, _ around: Around) throws -> [Box] {
         var out: [MulticolBoxKeep.Child] = []
         var breaks = false
-        for child in parent.children ?? [] {
+        // The row and the cell that OwnCell makes say nothing about sizes: read through them.
+        for child in OwnCell.written(parent) {
             let v = MulticolBoxValues(child.properties)
             let hasInsets = v.has("Left") || v.has("Top")
             if v.word("Position") == "ABSOLUTE" && hasInsets && !around.isPositioned {

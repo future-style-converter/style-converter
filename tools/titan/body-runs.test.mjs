@@ -18,7 +18,9 @@ async function page(t, rel) {
   if (!existsSync(join(CSS, rel))) { t.skip(`corpus absent: ${rel}`); return null; }
   const { fixture } = await extractFixture(`css/${rel}`);
   const wrapped = wrapBodyRuns(fixture);
-  return { wrapped, list: Object.entries(fixture.components).filter(([, c]) => c._role !== 'body-root') };
+  // Since wave 64 a <body> with a line of boxes is the box around them.
+  const held = Object.entries(fixture.components).find(([id]) => id.endsWith('__body_cell'))?.[1];
+  return { wrapped, held, list: Object.entries(held?.children ?? fixture.components).filter(([, c]) => c._role !== 'body-root') };
 }
 
 test('U3 boundary-shaping-001: of + f + ice is the word "office" in the body font', async (t) => {

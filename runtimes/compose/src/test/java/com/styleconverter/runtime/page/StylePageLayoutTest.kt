@@ -52,7 +52,7 @@ class StylePageLayoutTest {
             // .hero is 50vh; before the first measurement a picture is at its floor.
             val hero = want.box("hero")
             assertEquals(key, hero[3], layout.viewportHeight(0.dp).value / 2, 0f)
-            // The body: h1 (40) and .hero inside padding 20, at least 100vh in an app.
+            // The body: h1 (40) and .hero inside padding 20, which comes on top of at least 100vh in an app.
             val flow = (40 + hero[3]).dp
             assertEquals(key, want.number("bodyHeight"), layout.bodyHeight(flow).value, 0f)
             assertEquals(key, want.number("pageHeight"), layout.pageHeight(flow).value, 0f)

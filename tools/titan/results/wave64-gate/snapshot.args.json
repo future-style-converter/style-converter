@@ -1,0 +1,12 @@
+{
+ "prev": "tools/titan/results/corpus-v6-29.json",
+ "snapshot": "corpus-v6.30",
+ "run": "wave64-ship",
+ "base": "wave63-final",
+ "exp": "tools/titan/results/wave64-plan/expectations.json",
+ "gate": "tools/titan/results/wave64-gate",
+ "date": "2027-01-02",
+ "devSha": "71834a24d+wave64 (code of 20cefab72)",
+ "against": "wave63-final (no opening run: nothing that draws, converts, reads pages, captures or scores differs between 82d5b9eec, the code that run measured, and dev 71834a24d, where this wave starts; wave64-gate/_note.md)",
+ "reproduceAdjudicate": "node tools/titan/adjudicate.mjs tools/titan/results/wave64-gate/score-final.json --exp tools/titan/results/wave64-plan/expectations.json"
+}

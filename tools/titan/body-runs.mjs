@@ -29,7 +29,7 @@ import { textEdges } from './text-edges.mjs';
 
 /** Keys of the extractor's loose body texts (`__text`, `__text1`, …). */
 const TEXT_KEY = /__text\d*$/;
-const TEXT_ONLY = new Set(['properties', '_text', '_textStyles', '_lossy', '_lossyReasons', '_lang']);
+const TEXT_ONLY = new Set(['id', 'properties', '_text', '_textStyles', '_lossy', '_lossyReasons', '_lang']);
 /** What a loose text may state: its letters, and how the body builds its lines (wave 59, root-text-flow.mjs). */
 const STATED = new Set([...INHERITED, ...ROOT_TEXT_FLOW_PROPS.filter((p) => p !== 'white-space')]);
 /** Resetting only these changes no glyph, only its spacing against the next. */
@@ -131,14 +131,23 @@ function carried(members, body) {
   };
 }
 
+/** The <body> that is a box of its own and holds the page (body-layout.mjs, wave 64), or undefined. */
+const heldBody = (components) => {
+  const inside = (map) => Object.entries(map ?? {}).find(([id]) => id.endsWith('__body_cell'))?.[1];
+  return inside(components) ?? inside(Object.entries(components ?? {}).find(([id]) => id.endsWith('__html_box'))?.[1].children);
+};
+
 /** Wrap every joinable run of the fixture's body, in place. Returns the number
  *  of blocks made, for the extraction log. */
 export function wrapBodyRuns(fixture) {
-  const all = Object.entries(fixture.components ?? {});
-  const body = all.find(([, c]) => c._role === 'body-root')?.[1];
+  const held = heldBody(fixture.components);
+  const all = Object.entries((held ? held.children : fixture.components) ?? {});
+  const body = held ?? all.find(([, c]) => c._role === 'body-root')?.[1];
   // Only a body that lays out plain horizontal lines.
   const props = body?.properties ?? {};
-  if (!['block', 'flow-root'].includes(props.display ?? 'block')) return 0;
+  // One that is a box of its own may be any box with lines in it (wave 64: `body { display: inline-block }`).
+  const LINED = ['block', 'flow-root', ...(held ? ['inline-block', 'list-item', 'table', 'inline-table'] : [])];
+  if (!LINED.includes(props.display ?? 'block')) return 0;
   if (Object.keys(props).some((k) => /^(writing-mode|white-space|column)/.test(k))) return 0;
   // `all: initial` on a member resets the body's text state; harmless while
   // the body has none that changes a glyph.
@@ -171,16 +180,19 @@ export function wrapBodyRuns(fixture) {
     const sameLang = new Set(members.map(([id, c]) => langOf(id, c, body))).size < 2;
     // Boxes alone already share a row on every runtime.
     const hasText = !members.some(([, c]) => isAtomic(c)) || raw.some((p) => p.text?.trim());
-    if (joinable && hasText && sameLang && !sharesLine(all[i - 1]?.[1]) && !sharesLine(all[end]?.[1])) {
+    if (joinable && hasText && sameLang && !sharesLine(all[i - 1]?.[1])
+      // Behind a line break the next one stands on a line of its own (wave 64).
+      && (isBreak(all[end - 1][1]) || !sharesLine(all[end]?.[1]))) {
       // `__line` cannot collide: the walk's own ids end in digits or `text`.
       const id = `${members[0][0]}__line`;
       const { shared, pieces } = liftShared(tidy(raw));
-      out[id] = { properties: shared, ...carried(members, body) };
+      // A component inside of another says its own id.
+      out[id] = { ...(held ? { id } : {}), properties: shared, ...carried(members, body) };
       fillHost(id, out[id], tidy(pieces)); // the space and the text behind it say the same by now
       wrapped += 1;
     } else for (const [id, c] of members) out[id] = c;
     i = end;
   }
-  if (wrapped) fixture.components = out;
+  if (wrapped && held) held.children = out; else if (wrapped) fixture.components = out;
   return wrapped;
 }

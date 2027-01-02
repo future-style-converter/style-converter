@@ -211,7 +211,7 @@ class ComposedCanvasRootBackgroundTest {
         val t = rootsOf(target)
         assertFalse(RootBackgroundPropagation.canvasPaintPlan(bodyProps(t), resolveComposedCanvasRootBackground(t)!!, 16f).overpaintFrame)
         // …and canvasModifier spends exactly that plan (source pin: the JVM cannot draw the chain).
-        assertTrue(runtimeCode.contains("val paint = canvasPaintPlan(props, plan, frame.value)"))
+        assertTrue(runtimeCode.contains("val paint = canvasPaintPlan(props, plan, frame.value, rootHeight)"))
         assertTrue(runtimeCode.contains("paint.bottomUp.forEach { m = ColorApplier.applyColors(m, it) }"))
         assertTrue(runtimeCode.contains("if (!paint.overpaintFrame) return m"))
     }

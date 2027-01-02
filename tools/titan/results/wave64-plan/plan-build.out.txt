@@ -1,0 +1,19 @@
+generatedWith: argv [] · 12 input files (sha256 each in expectations.json generatedWith.inputs); decisions: reverted 0 · restate 0 · contingency 0
+watchlist.txt: 23 watch lines
+expectations.json: union capture carriers {'web': 0, 'ios': 20, 'android': 0} · wire carriers 49
+scored cells 4244 = carrier cells 20 + named must-not-move 0 + complement 4221 + ring-fenced 3
+stage-1 probe (9): css-break,css-counter-styles,css-display,css-position,css-pseudo,css-text-decor,css-ui,css-writing-modes,filter-effects
+probe sections (9): css-break,css-counter-styles,css-display,css-position,css-pseudo,css-text-decor,css-ui,css-writing-modes,filter-effects · not probed: CSS2,css-anchor-position,css-backgrounds,css-cascade,css-color,css-contain,css-flexbox,css-gaps,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-sizing,css-tables,css-text,css-transforms,css-values,css-view-transitions,selectors
+geometry keys first read at the closing gate (section not probed): 0 []
+gating predictions (floor 0.95): 0
+revert units (commits): 2 (+ contingency 0)
+predicted f->P flips by tier (DEGENERATE ones included — the scorer counts them): {"web": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 0, "LOW": 0}, "ios": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 0, "LOW": 0}, "android": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 0, "LOW": 0}}
+  L1-reader: carriers [0, 0, 0] wire 49 predictions 0 mustNotMove 0 units ['body:holds-its-content'] probeSections 0
+  L2-phones: carriers [0, 20, 0] wire 0 predictions 20 mustNotMove 0 units ['phones:lines-columns-floats'] probeSections 9
+undirected prediction rows (exempt from revert rule 2): 20: css-break/block-min-height-001.html ios; css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios; css-display/display-contents-dynamic-fieldset-legend-001.html ios; css-display/display-flow-root-list-item-001.html ios; css-position/overlay/overlay-button-appearance.html ios; css-position/position-absolute-semi-replaced-stretch-input.html ios; css-position/position-absolute-semi-replaced-stretch-other.html ios; css-pseudo/first-letter-exclude-block-child-marker.html ios; css-pseudo/first-letter-exclude-inline-child-marker.html ios; css-pseudo/first-letter-exclude-inline-marker.html ios; css-pseudo/first-letter-with-preceding-new-line.html ios; css-text-decor/text-decoration-inset-007.html ios; css-text-decor/text-decoration-inset-008.html ios; css-text-decor/text-decoration-inset-011.html ios; css-text-decor/text-decoration-inset-orthogonal-block-001.html ios; css-ui/appearance-auto-input-non-widget-001.html ios; css-ui/appearance-progress-bar-002.html ios; css-writing-modes/baseline-with-orthogonal-flow-001.html ios; css-writing-modes/inline-box-border-vlr-001.html ios; filter-effects/backdrop-filter-plus-filter-2.html ios
+down-preregistered rows: []
+f→f rows with floorNA: 0
+geometry keys: 0 = gating 0 + report 0 + control 0 + withdrawn 0; dropped (C4 / C6) 0; probes 0
+geometry gate: NOT APPLICABLE — 0 geometry keys in this plan (the read-outs record this and do not judge R6)
+A/B arms: 
+must-not-move exclusions (another lane's carrier on that platform, or the ring-fence): 0

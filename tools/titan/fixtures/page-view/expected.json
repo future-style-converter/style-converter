@@ -1,5 +1,5 @@
 {
- "_note": "Numbers of tools/titan/results/wave60-plan/design/DESIGN-page.md section 4, read by the unit tests of both phone libraries. a.json and b.json are converter output of a.html and b.html beside this file. Units: CSS px. Boxes are [x, y, width, height] on the page; a pinned box is on the screen. Line height 'normal' is 1.25 times the font size.",
+ "_note": "Numbers of tools/titan/results/wave60-plan/design/DESIGN-page.md section 4, read by the unit tests of both phone libraries. a.json and b.json are converter output of a.html and b.html beside this file. Units: CSS px. Boxes are [x, y, width, height] on the page; a pinned box is on the screen. Line height 'normal' is 1.25 times the font size. Corrected in wave 64: without `box-sizing` the minimum height of the body in b counts without its padding, 40 px more than section 4 says (Chrome: the page scrolls by 40).",
  "a": {
   "blocks": {"hero": 100, "main": 900},
   "body": {"margin": 10, "padding": 20, "minHeight": null},
@@ -10,8 +10,8 @@
  },
  "b": {
   "body": {"margin": 0, "padding": 20, "minHeight": "100vh"},
-  "page": {"input": {"width": 360, "viewportHeight": 640}, "flowWidth": 320, "h1": [20, 20, 320, 40], "hero": [20, 60, 320, 320], "bodyHeight": 640, "pageHeight": 640},
-  "pageRotated": {"input": {"width": 640, "viewportHeight": 360}, "flowWidth": 600, "h1": [20, 20, 600, 40], "hero": [20, 60, 600, 180], "bodyHeight": 360, "pageHeight": 360},
+  "page": {"input": {"width": 360, "viewportHeight": 640}, "flowWidth": 320, "h1": [20, 20, 320, 40], "hero": [20, 60, 320, 320], "bodyHeight": 680, "pageHeight": 680},
+  "pageRotated": {"input": {"width": 640, "viewportHeight": 360}, "flowWidth": 600, "h1": [20, 20, 600, 40], "hero": [20, 60, 600, 180], "bodyHeight": 400, "pageHeight": 400},
   "capture": {"input": {"width": 390, "frame": 16, "minHeight": 600}, "flowWidth": 318, "h1": [36, 36, 318, 40], "hero": [36, 76, 318, 284], "bodyHeight": 364, "pageHeight": 600, "viewportHeight": 568, "_minHeight": "the vh minimum height is ignored in capture: there the viewport is measured from the page itself"}
  },
  "borders": {"_note": "BorderPixelSnap: down to whole device pixels, at least one", "reference": {"1.5": 1, "0.4": 1}, "density3": {"1.5": 1.3333333333, "0.4": 0.3333333333}, "density2.625": {"1": 0.7619047619}}

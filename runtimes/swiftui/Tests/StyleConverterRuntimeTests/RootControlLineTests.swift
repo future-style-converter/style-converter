@@ -18,9 +18,11 @@ final class RootControlLineTests: XCTestCase {
 
     func testAHiddenInputTakesNoPlaceInTheLine() throws {
         let roots = try ComposedRaster.roots(Self.inputs)
+        // The composer drops it (wave 64), so the two others alone are roots.
+        XCTAssertEqual(roots.map { $0.meta?.attrs?.type }, ["image", "file"])
         let out = RootControlLine.rewrite(roots)
         XCTAssertEqual(out.count, 1)
-        XCTAssertEqual(out[0].children?.map(\.id), [roots[1].id, roots[2].id])
+        XCTAssertEqual(out[0].children?.map(\.id), roots.map(\.id))
     }
 
     func testAFlexBodyAndALoneControlKeepTheirRoots() throws {

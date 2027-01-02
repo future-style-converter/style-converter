@@ -48,6 +48,52 @@ class ComposedTreeRulesTest {
         assertTrue(TableCellHug.chrome(root(ROWS), fabricatedDefault = false).hug)
     }
 
+    /** Wave 64. SEEN FAILING without OwnCell. */
+    @Test
+    fun `ordinary boxes in a table share one cell`() {
+        val table = root("""{"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},{"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}]},{"id":"a","name":"a","text":"a","meta":{"sourceTag":"span","role":"ws-after"},"properties":[{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"t"}},{"id":"b","name":"b","text":"b","properties":[{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"t"}},{"id":"c","name":"c","text":"c","properties":[{"type":"Display","data":"TABLE_CELL"}],"slot":{"parent":"t"}},{"id":"r","name":"r","properties":[{"type":"Display","data":"TABLE_ROW"}],"slot":{"parent":"t"}}]}""")
+        assertEquals(listOf("TABLE_ROW", "TABLE_ROW"), table.children!!.map(::display))
+        val cells = table.children!![0].children!!
+        assertEquals(listOf("TABLE_CELL", "TABLE_CELL"), cells.map(::display))
+        assertEquals(listOf("a", "b"), cells[0].children!!.map { it._text })
+        // The blank behind the first is not drawn in a table.
+        assertEquals(null, cells[0].children!![0].role)
+        assertEquals("c", cells[1]._text)
+    }
+
+    /** CSS 2.1 §8.3. CSS2/css21-errata/s-11-1-1b-006: `margin-top: -15px` drew the cell over the text above the table. */
+    @Test
+    fun `a cell has no margins`() {
+        val table = root("""{"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},{"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}]},{"id":"a","name":"a","properties":[{"type":"MarginBottom","data":{"px":10}}],"slot":{"parent":"t"}},{"id":"c","name":"c","text":"c","properties":[{"type":"Display","data":"TABLE_CELL"},{"type":"MarginTop","data":{"px":-15}}],"slot":{"parent":"t"}}]}""")
+        val cells = table.children!![0].children!!
+        assertEquals(listOf("Display"), cells[1].properties.map { it.type })
+        // What stands in a cell keeps its own.
+        assertEquals(listOf("MarginBottom"), cells[0].children!![0].properties.map { it.type })
+    }
+
+    /** css-break/background-image-006: columns read a table's box through the cell made for it. */
+    @Test
+    fun `columns read through the made cell`() {
+        fun px(type: String, n: Int) = """{"type":"$type","data":{"type":"length","px":$n}}"""
+        val columns = root("""{"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},
+            {"id":"m","name":"m","properties":[{"type":"ColumnCount","data":2},{"type":"ColumnFill","data":"AUTO"},${px("Width", 100)},${px("Height", 100)}]},
+            {"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}],"slot":{"parent":"m"}},
+            {"id":"b","name":"b","properties":[${px("Width", 5)},${px("Height", 150)}],"slot":{"parent":"t"}}]}""")
+        assertEquals(listOf("TABLE_ROW"), columns.children!!.single().children!!.map(::display))
+        val read = com.styleconverter.runtime.columns.MulticolBoxTree.of(columns, emptySet())
+        assertEquals(5.0, read!!.root.children.single().width!!, 0.0)
+    }
+
+    /** A hidden box between two others: nothing stands there, so they share the cell and their margins meet. */
+    @Test
+    fun `a hidden box does not end the cell of a table`() {
+        fun box(id: String, display: String) = """{"id":"$id","name":"$id","text":"$id","properties":[{"type":"Display","data":"$display"}],"slot":{"parent":"t"}}"""
+        val table = root("""{"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},{"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}]},
+            ${box("a", "BLOCK")},${box("h", "NONE")},${box("b", "BLOCK")}]}""")
+        val rows = table.children!!.filter { display(it) == "TABLE_ROW" }
+        assertEquals(listOf("a", "b"), rows.single().children!!.single().children!!.map { it.id })
+    }
+
     @Test
     fun `the inline-blocks of bare inline boxes stand on one line`() {
         val span = root(ALL_INHERIT).children!![1]

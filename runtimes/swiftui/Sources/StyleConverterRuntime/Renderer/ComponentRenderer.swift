@@ -175,6 +175,7 @@ public struct ComponentRenderer: View {
     @Environment(\.isOnlyMeasured) private var isOnlyMeasured
     /// Wave 63 — what a sticky box needs to know of the page; nil on a page without one.
     @Environment(\.stickyAround) var stickyAround
+    @Environment(\.pageReach) var pageReach
     @Environment(\.stickyMarker) private var stickyMarker
     /// Set in a second copy of a block, of which only some boxes are seen.
     @Environment(\.stickyGhost) var stickyGhost
@@ -1123,6 +1124,12 @@ public struct ComponentRenderer: View {
             ComponentRenderer(component: handed.around(component))
         } else if HandedDown.isShell(component) {
             shellBody
+        } else if wptCaptureMode, let kept = component.meta?.hungFloats, kept.room {
+            // Wave 64: the floats that hang out of it have their room below it, outside of its margins.
+            FloatsRoom { ComponentRenderer(component: component.withMeta { $0.hungFloats = .init(hangs: kept.hangs, room: false) }) }
+                // Its level counts among its neighbours, and a layout keeps it to itself. Without one its parent's order holds.
+                .ownLevel(ItemPlacementExtractor.extract(from: component.properties).paint.zIndex.map {
+                    stickyAround?.level?.id == component.id ? stickyAround?.level?.value ?? $0 : $0 })
         } else if let whole = AncestorLift.resolve(component, PlacedInForce(
             keyframes: styleKeyframes ?? [:], around: inheritedTextProperties, surface: mediaEnvironment)) {
             // Wave 62 — an absolute box below a plain wrapper belongs to this box
@@ -1613,6 +1620,7 @@ public struct ComponentRenderer: View {
             // both, a vertical box keeps the FROZEN horizontal-tb fills
             // (the available-size family passes on them today).
             s.isReplaced = ReplacedImageContent.isCandidate(component)
+            s.cornersAreCovered = wptCaptureMode && BoxShadowConfig.coversCorners(component, s)
             let ownDeclaresWmZ2 = component.properties.contains { $0.type == "WritingMode" }
             if wptCaptureMode, let w = wptBlockFlowFillWidth,
                s.size.width == nil, !Self.isOutOfFlow(component),
@@ -1736,6 +1744,7 @@ public struct ComponentRenderer: View {
             if stickyAround != nil, StickyLimit.mayTurn(component) { s.stickyTurn = component.id }
             if let given = stickyAround?.level, given.id == component.id { s.paint(at: given.value) }
             if let whole = stickyAround?.whole, whole.id == component.id { s.cellShare = whole.share }
+            s.saysItsEnd = pageReach.contains(component.id)
             s.spacing.margin = MarginCollapse.applying(marginCollapseOverride,
                                                        to: s.spacing.margin)
             // Wave 56 (lane L12, U4) — CSS 2.1 §10.6.3: in block flow an
@@ -1772,7 +1781,7 @@ public struct ComponentRenderer: View {
             // border) and stroking e.g. a 3px black border across an
             // overlapping abspos child.
             let decoratedBox = AnyView(
-                flowContainer(style: style)
+                floatsLeaving(flowContainer(style: style), style: style)
                     // Wave 56 (L17): column rules, behind the content.
                     .modifier(MulticolRuleLayer(rules: multicolBoxTree != nil ? nil   // The plan draws its own.
                                                     : multicolBox(style: style)?.rules(gapDecorationsConfig?.column),
@@ -2188,7 +2197,8 @@ public struct ComponentRenderer: View {
                 // Wave 56 (L15 U5) — a flex row's OWN text is an anonymous flex
                 // item (css-flexbox-1 §4), so align-items places it; WPT only.
                 let place = wptCaptureMode
-                    ? ChildlessFlexText.crossPlace(component, effective: resolvedProperties) : nil
+                    ? ChildlessFlexText.crossPlace(component, effective: resolvedProperties,
+                                                   isStretched: gridStretchHeight != nil || style.size.fillsLine) : nil
                 VStack(alignment: .leading, spacing: gap.row) {
                     contentOrPlaceholder(style: style)
                 }
@@ -3352,14 +3362,15 @@ public struct ComponentRenderer: View {
         let own = Array(cells.dropFirst(offset))
         let columnGap = GapApplier.resolve(style.spacing.gap, context: style.spacing.context).column
         let contentWidth = hasLeadingText || style.size.width == nil ? nil : flexContentSize(style: style, vertical: false)
-        let extent: (IRComponent) -> CGFloat? = { child in
-            TableCellExtents(text: cellTextExtents)
-                .of(child, inherited: InheritedText.inheritable(from: resolvedProperties)).map { CGFloat($0.line) }
+        let want: (IRComponent) -> TableFittedColumns.Want? = { child in
+            TableCellExtents(text: cellTextExtents).of(child, inherited: InheritedText.inheritable(from: resolvedProperties))
         }
+        let extent: (IRComponent) -> CGFloat? = { child in want(child).map { CGFloat($0.line) } }
+        let least: (IRComponent) -> CGFloat? = { child in want(child).map { CGFloat($0.least) } }
         let widths = GridStretchWidth.plan(children: children, cells: own, parent: parentAgg, columnGap: columnGap,
-                                           contentWidth: contentWidth, extent: extent)
+                                           contentWidth: contentWidth, extent: extent, least: least)
         let itemAreas = GridStretchWidth.areas(children: children, cells: own, parent: parentAgg, columnGap: columnGap,
-                                               contentWidth: contentWidth, extent: extent)
+                                               contentWidth: contentWidth, extent: extent, least: least)
         // Wave 61: and the heights of the areas.
         let rows = GridRowAreas.rows(parentAgg, count: max(rowCount, areas?.count ?? 0), gap: rowGapPx,
                                      height: flexContentSize(style: style, vertical: true),
@@ -3924,7 +3935,8 @@ public struct ComponentRenderer: View {
         // The space over the box around them meets the margin of the first one (CSS 2.1 §8.3.1).
         if let wrapper { parts[0].gap = wrapper.collapses ? max(parts[0].gap, wrapper.top) : parts[0].gap + wrapper.top }
         let row = MulticolBreakRules.row(component, fontPx: style.text.fontSize ?? 16)
-        return MulticolParagraphs.plan(parts, in: box, row: row, markRoomPx: MulticolParagraphs.markRoom(blocks)).map { ($0, box.widthPx) }
+        return MulticolParagraphs.plan(parts, in: box, row: row, markRoomPx: MulticolParagraphs.markRoom(blocks),
+                                       trail: wrapper == nil ? margins.last?.bottom ?? 0 : 0).map { ($0, box.widthPx) }
     }
 
     /// Wave 60: the columns of a container whose whole content is one line of text and members.
@@ -4351,12 +4363,15 @@ public struct ComponentRenderer: View {
         return LineFold.fold(component, children: children, properties: resolvedProperties, font: lineFont(style)) { child, inherited, font in
             let probe = LineAtomProbe.measure(atomView(child, inherited: inherited, style: style), available: room,
                                               first: LineAtom.standsOnFirstLine(child))
+            let size = CGSize(width: max(0, probe.size.width - BoxLine.pull(child)), height: probe.size.height)
             // A control the runtime draws itself has no text for SwiftUI: its table says where it stands.
             guard UAWidgetsResolve.resolve(component: child, properties: child.properties) != nil else {
                 let first = FirstItemBaseline.of(child, height: probe.size.height) { item in
                     LineAtomProbe.measure(atomView(item, inherited: inherited, style: style), available: room).size.height
                 }
-                return LineAtom.box(child, size: probe.size, baseline: first ?? probe.baseline, font: font)
+                var box = LineAtom.box(child, size: size, baseline: first ?? probe.baseline, font: font)
+                box.beyond = probe.size.width - size.width
+                return box
             }
             let descent = ControlOnLine.descent(Self.atomKindOf(child), child)
             return LineAtom.box(child, size: probe.size, baseline: probe.size.height - descent, font: font)
@@ -5240,7 +5255,7 @@ public struct ComponentRenderer: View {
                           CSSFlexMath.resolvedAlign(self: childAgg?.alignSelf,
                                                     items: parentAgg?.alignItems) == .stretch
                     else { return nil }
-                    return flexLineCross.map { $0 + (wptCaptureMode ? FlexAutoMargins.bleed(child.properties, horizontal: isColumn) : 0) }
+                    return flexLineCross.map { max(0, $0 + (wptCaptureMode ? FlexAutoMargins.bleed(child.properties, horizontal: isColumn) : 0)) }
                 }()
                 // Wave 60: an item whose line or row has no height known here takes what the layout proposes.
                 // Wave 61: and one whose height is a share of that (LineShare).

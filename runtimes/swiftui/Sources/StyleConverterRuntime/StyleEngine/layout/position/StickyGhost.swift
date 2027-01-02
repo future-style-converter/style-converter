@@ -123,6 +123,12 @@ struct StickyLevel: ViewModifier {
 }
 
 extension View {
+    /// Of two `zIndex` the inner one counts: a box without a level must not say 0.
+    @ViewBuilder
+    func ownLevel(_ level: Double?) -> some View {
+        if let level { zIndex(level) } else { self }
+    }
+
     /// Paints this view, which is `box`, at `level` among its neighbours, whatever `z-index` the box says itself.
     @ViewBuilder
     func paintLevel(_ level: Double, of box: IRComponent?) -> some View {

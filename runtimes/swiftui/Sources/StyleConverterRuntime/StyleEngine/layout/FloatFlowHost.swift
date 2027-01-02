@@ -74,15 +74,26 @@ enum FloatFlowHost {
             // Nothing but floats: the rows are the calculator's when they need more than one line (§9.5.1 rule 7).
             // An inline-block without a width is as wide as they are together.
             let hugs = MarginCollapse.rawDisplayKeyword(box) == "INLINE_BLOCK" && !box.properties.contains { $0.type == "Width" }
-            guard children.count > 1, !hugs, children.allSatisfy(MarginCollapse.childIsFloated) else { return .refused("only-floats") }
-            return .claimed(box.withMeta { ($0.floatFlow, $0.floatsCleared) = (.onlyFloats, box.pseudos != nil) })
+            // Wave 64: also below a heading. One float there needs no rows.
+            guard children.count - first > 1, !hugs else { return .refused("only-floats") }
+            // Words before them stand in a line made here, which only a host draws.
+            let own = Set((box.children ?? []).map(\.id))
+            guard !children.allSatisfy({ own.contains($0.id) }) else {
+                return .claimed(box.withMeta { ($0.floatFlow, $0.floatsCleared) = (.onlyFloats, box.pseudos != nil) })
+            }
+            return .claimed(hosted(box, children + placed))
         }
+        return .claimed(hosted(box, children + placed))
+    }
+
+    /// `box` with the blocks and lines made here in place of its own content.
+    private static func hosted(_ box: IRComponent, _ children: [IRComponent]) -> IRComponent {
         let host = IRComponent(id: box.id, name: box.name, properties: box.properties, selectors: box.selectors,
-                               media: box.media, children: children + placed, slot: box.slot, text: nil,
+                               media: box.media, children: children, slot: box.slot, text: nil,
                                pseudos: FloatClearfix.dropped(box.pseudos), meta: (box.meta ?? IRMeta()).with {
                                    ($0.runs, $0.textStyles, $0.floatFlow, $0.floatsCleared) = (nil, nil, .host, box.pseudos != nil)
                                }, variables: box.variables)
-        return .claimed(host)
+        return host
     }
 
     static func refusal(_ box: IRComponent, _ merged: [IRProperty]) -> String? {

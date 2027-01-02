@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -105,15 +106,20 @@ fun StylePageCanvas(
         val roots = remember(document, surface, dark) {
             PagePlacement.rewrite(com.styleconverter.runtime.layout.position.PlacedInForce.page(
                 com.styleconverter.runtime.core.renderer.LateLengths.page(document.roots), surface, dark), document.mayStick) }
-        StylePageSheet(
-            roots = roots,
-            sticky = rememberStickyPage(document, roots, geometry, dark),
-            geometry = geometry,
-            keyframes = document.keyframes,
-            recording = recording,
-            scroller = scroller,
-            onPlaced = onPlaced,
-        )
+        // Wave 64: a test picture ends with the flow.
+        val reach = remember(roots, geometry.bottomEdge) { if (geometry.bottomEdge == StylePageGeometry.BottomEdge.CUT) PageReach.of(roots) else null }
+        CompositionLocalProvider(PageReach.Local provides reach) {
+            StylePageSheet(
+                roots = roots,
+                sticky = rememberStickyPage(document, roots, geometry, dark),
+                reach = reach,
+                geometry = geometry,
+                keyframes = document.keyframes,
+                recording = recording,
+                scroller = scroller,
+                onPlaced = onPlaced,
+            )
+        }
     }
 }
 
@@ -122,6 +128,7 @@ fun StylePageCanvas(
 private fun StylePageSheet(
     roots: List<IRComponent>,
     sticky: com.styleconverter.runtime.layout.position.StickyPage?,
+    reach: PageReach?,
     geometry: StylePageGeometry,
     keyframes: Map<String, List<IRKeyframeStop>>,
     recording: Modifier,
@@ -209,10 +216,13 @@ private fun StylePageSheet(
     val rootImagePlan = androidx.compose.runtime.remember(roots) {
         resolveComposedCanvasRootBackground(roots)
     }
-    val rootImageModifier = androidx.compose.runtime.remember(roots, canvasBackground, geometry.frame) {
+    // Wave 64: in an app's page the picture is as high as the page's content (RootTile); null until that is measured.
+    var rootHeight by remember(roots, geometry) { androidx.compose.runtime.mutableStateOf<Float?>(null) }
+    val measuresRoot = rootImagePlan != null && geometry.bottomEdge == StylePageGeometry.BottomEdge.CUT
+    val rootImageModifier = androidx.compose.runtime.remember(roots, canvasBackground, geometry.frame, rootHeight) {
         RootBackgroundPropagation.canvasModifier(
             roots.firstOrNull { it.role == "body-root" }?.properties.orEmpty(),
-            rootImagePlan, geometry.frame, canvasBackground)
+            rootImagePlan, geometry.frame, canvasBackground, rootHeight)
     }
     // wave-53 L3 (item A) rides the same rewrite: the body-root composes
     // WITHOUT the image layers the canvas now owns (§2.11.2 "not painted
@@ -243,6 +253,8 @@ private fun StylePageSheet(
             .then(sticky?.onSheet ?: Modifier)
             .width(geometry.width)
             .heightIn(min = geometry.minHeight)
+            // Wave 64: and as high as its boxes hang down, in an app.
+            .then(reach?.onSheet ?: Modifier)
             // What the test app records the picture with. Its place matters: it
             // wraps the background below, so the picture holds it, and lies
             // inside the minimum height. Nothing in an app.
@@ -415,7 +427,10 @@ private fun StylePageSheet(
                 canvasFrame = geometry.frame,
                 shows = if (pins) { box -> !StylePagePins.isPinned(box) } else null,
             ) {
-                StylePageFlow(roots, canvasPadding, canvasMargin, canvasBodyWidthPx, layout.flowMinHeight, layout.flowWidth)
+                StylePageFlow(roots, canvasPadding, canvasMargin, canvasBodyWidthPx, layout.flowMinHeight, layout.flowWidth,
+                    if (!measuresRoot) Modifier else Modifier.onSizeChanged { px ->
+                        rootHeight = with(canvasDensity) { px.height.toDp() }.value - (canvasMargin.insetTop + canvasMargin.insetBottom).value
+                    })
             }
         }
     }

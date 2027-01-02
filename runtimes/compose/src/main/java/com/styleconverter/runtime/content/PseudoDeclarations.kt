@@ -77,7 +77,7 @@ internal object PseudoDeclarations {
                 PseudoStyledDeclarations.Conversion.Inert -> emptyList()
                 else -> if (name == "color") color(raw)?.let { listOf(IRProperty("Color", it)) } else null
             }
-            "background", "background-color" -> PseudoBackground.typed(raw, ::color) ?: color(raw)?.let { listOf(IRProperty("BackgroundColor", it)) }
+            "background", "background-color", "background-image" -> PseudoBackground.typed(raw, ::color) ?: color(raw)?.let { listOf(IRProperty("BackgroundColor", it)) }
                 ?: if (value == "none" || value == "transparent") emptyList() else null
             "margin", "padding" -> sides(value)?.let { four ->
                 SIDES.mapIndexed { i, side -> IRProperty(if (name == "margin") "Margin$side" else "Padding$side", four[i]) } }

@@ -1,0 +1,13 @@
+{
+ "run": "wave64-ship",
+ "against": "wave63-final",
+ "_": "No cell went from f to P and none from P to f. One picture changed. Looked at by Opus 5.6 beside wave63-final and the reference.",
+ "gained": {},
+ "otherChanged": {
+  "css-text-decor/css/css-text-decor/text-decoration-inset-025.html android": {
+   "label": "WRONG",
+   "change": "SAME",
+   "what": "Blank in both runs (every pixel transparent); 9340 px high, before 9339. Fails in both."
+  }
+ }
+}

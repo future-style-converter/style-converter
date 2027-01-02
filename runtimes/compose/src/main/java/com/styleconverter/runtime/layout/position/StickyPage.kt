@@ -35,7 +35,7 @@ import kotlin.math.roundToInt
  *
  * @param refuse for the log, once: a box stays at its normal place, because nobody told where a box round it is.
  */
-internal class StickyPage(val plan: StickyPlan, private val window: PageWindow, private val density: Float, private val refuse: () -> Unit = {}) {
+internal class StickyPage(val plan: StickyPlan, private val window: PageWindow, internal val density: Float, private val refuse: () -> Unit = {}) {
 
     /** A box others stay in. [off]: what lies in it and does not count, in px; [height]: its own, if it says one. */
     private data class Ground(val at: LayoutCoordinates, val size: IntSize, val off: Rect = Rect.Zero, val height: Float? = null)

@@ -71,12 +71,12 @@ enum FlexAutoMargins {
         return out
     }
 
-    /// How much wider (`horizontal`) or higher than its line a stretched item with negative margins is
-    /// (css-flexbox-1 §9.4 step 11: its outer size is the line's).
+    /// How much wider (`horizontal`) or higher than its line a stretched item is, whose OUTER size is the line's
+    /// (css-flexbox-1 §9.4 step 11): more with negative margins, less (wave 64) with positive ones.
     static func bleed(_ properties: [IRProperty], horizontal: Bool) -> CGFloat {
         let sides = horizontal ? ["MarginLeft", "MarginRight"] : ["MarginTop", "MarginBottom"]
         let sum = sides.reduce(0.0) { all, side in all + Double(ValueExtractors.extractPx(properties.last { $0.type == side }?.data) ?? 0) }
-        return CGFloat(max(0, -sum))
+        return CGFloat(-sum)
     }
 
     /// The px minimum of the content of a box that is as long as its content, else nil.

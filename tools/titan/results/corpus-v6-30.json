@@ -1,0 +1,476 @@
+{
+  "_snapshot": "corpus-v6.30",
+  "_note": "Wave 64 (2027-01-02). Run of record wave64-ship, code tree 20cefab72, compared cell by cell with wave63-final. No opening device run was made (wave64-gate/_note.md). The wave draws what html and body lay out themselves (flex, grid, a centred maximum width, heights, borders, columns, and lines of boxes directly in the body) on web, iPhone and Android; the converter does not change. No scoring rule, threshold or reference picture was changed. 30 of 30 sections complete on the first attempt, css-cascade 43/43/43 and every other section 48/48/48. Red squares on passing pictures (tools/titan/red-square-census.mjs): 1, as in wave63-final (web 1, iOS 0, Android 0).\n\nRESULT. 0 cells lost, 0 gained, 0 newly measured, 0 no longer measured. 84 scored cells still fail (web 26, iOS 24, Android 34).\n\nWHAT CHANGED. Of 1435 pictures per platform: web 0, iOS 0, Android 1 (css-text-decor/text-decoration-inset-025, blank before and after, one pixel higher). 50 page descriptions have a new form and draw the same pictures.\n\nA FIRST CLOSING RUN WAS REPLACED. wave64-final (corpus half only, code ef7f081c0) lost three cells: css-ui/box-sizing-007 and -008 on Android, CSS2/floats-clear/adjoining-float-new-fc on iOS. The plan had named no Android change, because the script that drew the Android pages before the run used the descriptions of wave63-final when it found no new ones. The script now stops, the faults are repaired in general code, and the run was made again in full.\n\nWHY NOTHING ELSE MOVED. Almost no scored page lets html or body arrange its content. The wave is measured by samples that are not scored, drawn beside Chrome (wave64-unseen). First set, 120 samples, before any repair from it: iPhone 32 right before the wave and 100 after, Android 31 and 101. Second set, 60 samples of other kinds of pages: iPhone 17 and 48, Android 16 and 47.\n\nPREDICTIONS. The plan forecasts no gain and holds every other cell to must-not-move. The score rules R1 to R5 hold. The union control does not (exit 1): two of the 50 changed descriptions (css-color/color-layers-no-blend-mode, css-view-transitions/html-becomes-fixed) and the blank Android picture were not named in the plan. Both descriptions are changed on purpose and their pictures are byte-identical on all platforms. The plan was not edited afterwards (wave64-gate/_note.md).\n\nFIXTURE NET. Exit 0 on all ten fixtures at the first pass, no regression against the committed baselines, none refreshed, no ledger line touched.\n\nTARGET PICKER. The ranking was made and committed; no lane was taken from it, so nothing is concluded from it.",
+  "artifact": "tools/titan/runs/wave64-ship (gitignored)",
+  "wptRef": "9b5435e55e0b54a6cd09c1c563861eb3c999cef1",
+  "devSha": "71834a24d+wave64 (code of 20cefab72)",
+  "date": "2027-01-02",
+  "bucket": "A",
+  "passThreshold": 0.95,
+  "criterion": "ssim>=0.95 OR wptFuzzyMatch, VETOED by semanticPresence + coverage-RATIO (max/min>2) + colorDivergent-with-dE>=2.3 + extraction-wall exclusion + post-load/structure re-admission (corpus-v5.0 gate) + ref-unachievable exclusion (v5.4) + per-platform native-font-parity exclusion (v5.5) + harness-overhaul gate contract (exits 3/4/5/6; pixelmatch 0.02+AA; fuzzy in WPT-native units) + per-cell absence-only exclusion (v6.18, wave 52 L12 Decision A: a PASS against a reference with ink under the presence floor is undiscriminating and leaves the denominator — inject-wpt-block.mjs isAbsenceOnly / applyAbsenceOnlyGate; a FAIL there is still a measurement and stays)",
+  "sampling": "30 sections x 48 bucket-A tests (depth-48)",
+  "canvasBoundary": "white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin (v6.18, wave 52 L12: the canvas background sits on :where(html) only, and the UA body margin is applied when the test declares a body margin and the reference does not; 23 references re-rendered, 1412 cloned byte-identical)",
+  "totals": {
+    "web": {
+      "passing": 1396,
+      "measured": 1422
+    },
+    "ios": {
+      "passing": 1387,
+      "measured": 1411
+    },
+    "android": {
+      "passing": 1377,
+      "measured": 1411
+    }
+  },
+  "sections": {
+    "CSS2": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-anchor-position": {
+      "web": {
+        "passing": 47,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 48
+      },
+      "android": {
+        "passing": 47,
+        "measured": 48
+      }
+    },
+    "css-backgrounds": {
+      "web": {
+        "passing": 46,
+        "measured": 46
+      },
+      "ios": {
+        "passing": 46,
+        "measured": 46
+      },
+      "android": {
+        "passing": 46,
+        "measured": 46
+      }
+    },
+    "css-break": {
+      "web": {
+        "passing": 45,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 45,
+        "measured": 48
+      },
+      "android": {
+        "passing": 45,
+        "measured": 48
+      }
+    },
+    "css-cascade": {
+      "web": {
+        "passing": 42,
+        "measured": 42
+      },
+      "ios": {
+        "passing": 42,
+        "measured": 42
+      },
+      "android": {
+        "passing": 42,
+        "measured": 42
+      }
+    },
+    "css-color": {
+      "web": {
+        "passing": 46,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 46,
+        "measured": 48
+      },
+      "android": {
+        "passing": 46,
+        "measured": 48
+      }
+    },
+    "css-contain": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-counter-styles": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 37,
+        "measured": 37
+      },
+      "android": {
+        "passing": 36,
+        "measured": 37
+      }
+    },
+    "css-display": {
+      "web": {
+        "passing": 47,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 48
+      },
+      "android": {
+        "passing": 47,
+        "measured": 48
+      }
+    },
+    "css-flexbox": {
+      "web": {
+        "passing": 47,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 47
+      },
+      "android": {
+        "passing": 47,
+        "measured": 47
+      }
+    },
+    "css-gaps": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-grid": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-images": {
+      "web": {
+        "passing": 45,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 45,
+        "measured": 47
+      },
+      "android": {
+        "passing": 45,
+        "measured": 47
+      }
+    },
+    "css-lists": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 47,
+        "measured": 48
+      }
+    },
+    "css-masking": {
+      "web": {
+        "passing": 47,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 47
+      },
+      "android": {
+        "passing": 47,
+        "measured": 47
+      }
+    },
+    "css-multicol": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 48
+      },
+      "android": {
+        "passing": 47,
+        "measured": 48
+      }
+    },
+    "css-overflow": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-position": {
+      "web": {
+        "passing": 46,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 46,
+        "measured": 48
+      },
+      "android": {
+        "passing": 46,
+        "measured": 48
+      }
+    },
+    "css-pseudo": {
+      "web": {
+        "passing": 44,
+        "measured": 44
+      },
+      "ios": {
+        "passing": 44,
+        "measured": 44
+      },
+      "android": {
+        "passing": 43,
+        "measured": 44
+      }
+    },
+    "css-sizing": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-tables": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-text": {
+      "web": {
+        "passing": 44,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 46,
+        "measured": 48
+      }
+    },
+    "css-text-decor": {
+      "web": {
+        "passing": 46,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 48
+      },
+      "android": {
+        "passing": 42,
+        "measured": 48
+      }
+    },
+    "css-transforms": {
+      "web": {
+        "passing": 45,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 46,
+        "measured": 47
+      },
+      "android": {
+        "passing": 46,
+        "measured": 47
+      }
+    },
+    "css-ui": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-values": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-view-transitions": {
+      "web": {
+        "passing": 45,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 45,
+        "measured": 47
+      },
+      "android": {
+        "passing": 45,
+        "measured": 47
+      }
+    },
+    "css-writing-modes": {
+      "web": {
+        "passing": 46,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 43,
+        "measured": 48
+      },
+      "android": {
+        "passing": 43,
+        "measured": 48
+      }
+    },
+    "filter-effects": {
+      "web": {
+        "passing": 44,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 44,
+        "measured": 47
+      },
+      "android": {
+        "passing": 44,
+        "measured": 47
+      }
+    },
+    "selectors": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    }
+  },
+  "perCellDiff": {
+    "against": "wave63-final (no opening run: nothing that draws, converts, reads pages, captures or scores differs between 82d5b9eec, the code that run measured, and dev 71834a24d, where this wave starts; wave64-gate/_note.md)",
+    "scorer": "node tools/titan/score-gate.mjs wave63-final wave64-ship --watch tools/titan/results/wave64-plan/watchlist.txt --movers 0.005",
+    "gained": 0,
+    "lost": 0,
+    "newlyMeasured": 0,
+    "unmeasuredNow": 0,
+    "movers": 0,
+    "gainedCells": [],
+    "lostCells": [],
+    "newlyMeasuredCells": [],
+    "unmeasuredNowCells": [],
+    "moverCells": [],
+    "degenerateGains": [],
+    "instrumentOnly": [],
+    "probeReverts": []
+  },
+  "installedBuilds": [
+    {
+      "launch": "wave64-ship corpus launch (all repairs of wave 64, launch 1) — 2027-01-02T03:01:31Z — HEAD 20cefab72",
+      "android": "android  serial=emulator-5554  built app-debug.apk sha1=ed0dd503fe9a6883459da907ce7c1fb19d8cb27a  installed base.apk sha1=ed0dd503fe9a6883459da907ce7c1fb19d8cb27a",
+      "androidMatch": "android  MATCH",
+      "ios": "ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=661a04cb539a6cdbdc57ee8b76fb78dbc89ff5bd  installed .app digest=661a04cb539a6cdbdc57ee8b76fb78dbc89ff5bd",
+      "iosMatch": "ios      MATCH"
+    }
+  ],
+  "reproduce": "tools/titan/gate-driver.sh wave64-ship --skip-fixture-net, then rm -f /tmp/titan-device-pool/provisioned-* and tools/titan/gate-driver.sh wave64-ship --skip-corpus; score with the perCellDiff.scorer line; adjudicate with node tools/titan/adjudicate.mjs tools/titan/results/wave64-gate/score-final.json --exp tools/titan/results/wave64-plan/expectations.json"
+}

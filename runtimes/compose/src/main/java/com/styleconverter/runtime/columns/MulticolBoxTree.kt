@@ -10,6 +10,7 @@ import com.styleconverter.runtime.columns.MulticolBoxFlow.Insets
 import com.styleconverter.runtime.columns.MulticolBoxFlow.Refused
 import com.styleconverter.runtime.core.ir.IRAttrs
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.table.OwnCell
 import com.styleconverter.runtime.columns.MulticolBoxValues as Values
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -159,7 +160,8 @@ internal class MulticolBoxTree private constructor(
         private fun children(parent: IRComponent, top: Boolean, around: Around): List<Box> {
             val out = ArrayList<MulticolBoxKeep.Child>()
             var breaks = false
-            for (child in parent.children.orEmpty()) {
+            // The row and the cell that OwnCell makes say nothing about sizes: read through them.
+            for (child in OwnCell.written(parent)) {
                 val v = Values(child.properties)
                 val hasInsets = v.has("Left") || v.has("Top")
                 if (v.word("Position") == "ABSOLUTE" && hasInsets && !around.isPositioned) {

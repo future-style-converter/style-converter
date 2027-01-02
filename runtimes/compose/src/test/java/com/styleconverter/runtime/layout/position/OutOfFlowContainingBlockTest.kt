@@ -240,7 +240,6 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-overflow__column-style-change-triggers-relayout.json",
             "wpt__css-position__containing-block-change-scrollframe.json",
             "wpt__css-position__overlay__author-overlay-top-layer-removal.json",
-            "wpt__css-position__overlay__overlay-button-appearance.json",
             "wpt__css-position__overlay__overlay-transition-backdrop-entry.json",
             "wpt__css-position__overlay__overlay-transition-backdrop.json",
             "wpt__css-position__overlay__overlay-transition-dialog.json",
@@ -266,6 +265,14 @@ class OutOfFlowContainingBlockTest {
         // Nor this one: wave 60 re-extracted it (`<html>` keeps its own `position: fixed`). On wave59-final's documents the
         // same code left it alone.
         val reExtracted60 = setOf("wpt__css-view-transitions__html-becomes-fixed.json")
+        // Nor these: wave 64 re-extracted them (a body or html that lays out its content is a box that holds it). On wave63-final's
+        // documents the same code left all of them alone. overlay-button-appearance reads as the base again.
+        val reExtracted64 = setOf(
+            "wpt__CSS2__css21-errata__s-11-1-1b-006.json", "wpt__css-anchor-position__anchor-center-overflow-005.json",
+            "wpt__css-position__position-absolute-semi-replaced-stretch-input.json",
+            "wpt__css-position__position-absolute-semi-replaced-stretch-other.json",
+        )
+        assertEquals("every document wave 64 re-extracted still differs", emptySet<String>(), reExtracted64 - moved.toSet())
         assertEquals("the document wave 60 re-extracted still differs", emptySet<String>(), reExtracted60 - moved.toSet())
         assertEquals("every document wave 59 re-extracted still differs", emptySet<String>(), reExtracted59 - moved.toSet())
         assertEquals("every document wave 58 re-extracted still differs", emptySet<String>(), reExtracted58 - moved.toSet())
@@ -280,11 +287,11 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - reExtracted60 - positionedPseudos - contentsHosts)
+        ), moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - reExtracted60 - reExtracted64 - positionedPseudos - contentsHosts)
         assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
-        assertEquals(moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - reExtracted60 - positionedPseudos - contentsHosts - setOf(
+        assertEquals(moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - reExtracted60 - reExtracted64 - positionedPseudos - contentsHosts - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
-        ), hostOff - contentsHosts - reExtracted58 - reExtracted60)
+        ), hostOff - contentsHosts - reExtracted58 - reExtracted60 - reExtracted64)
     }
 }

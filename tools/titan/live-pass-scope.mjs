@@ -66,5 +66,5 @@ export function partHasText(component) {
 /** Has the page a part without text? Then the pass is worth a run even when no rule asks for a longhand. */
 export function hasTextlessPart(components) {
   return Object.entries(components ?? {}).some(([id, c]) => (
-    id.endsWith('__body') ? hasTextlessPart(c.children) : !partHasText(c)));
+    /__(?:body|body_cell|html_box)$/.test(id) ? hasTextlessPart(c.children) : !partHasText(c)));
 }

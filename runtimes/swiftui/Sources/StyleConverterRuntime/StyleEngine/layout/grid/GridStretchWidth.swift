@@ -27,13 +27,16 @@ enum GridStretchWidth {
     /// - extent: the one-line outer width of a child, nil when it cannot be told.
     static func plan(children: [IRComponent], cells: [GridCell], parent: LayoutAggregate,
                      columnGap: CGFloat, contentWidth: CGFloat? = nil,
-                     extent: (IRComponent) -> CGFloat? = { _ in nil }) -> [Int: CGFloat] {
-        if let contentWidth, let columns = solved(children: children, cells: cells, parent: parent,
-                                                  columnGap: columnGap, contentWidth: contentWidth, extent: extent) {
+                     extent: (IRComponent) -> CGFloat? = { _ in nil }, least: (IRComponent) -> CGFloat? = { _ in nil }) -> [Int: CGFloat] {
+        if let contentWidth, let columns = solved(children: children, cells: cells, parent: parent, columnGap: columnGap,
+                                                  contentWidth: contentWidth, extent: extent, least: least) {
             var widths: [Int: CGFloat] = [:]
-            for (i, child) in children.enumerated() where stretches(child, parent: parent) {
+            for (i, child) in children.enumerated() where takesItsWidth(child) {
                 guard let area = area(of: cells[i], columns: columns, gap: columnGap) else { continue }
-                widths[i] = max(0, area - margins(child, in: area))
+                let room = max(0, area - margins(child, in: area))
+                // Wave 64, css-grid-1 §6.2: one that is placed in its area and not stretched is as wide as its content, and a
+                // text that breaks its lines there as wide as the area (`place-items: center` around a sentence).
+                if fillsItsArea(child, parent: parent) || (extent(child) ?? 0) > area + 0.5 { widths[i] = room }
             }
             return widths
         }
@@ -57,10 +60,10 @@ enum GridStretchWidth {
     /// The width of the grid area of each child with a share of it: the area is its containing
     /// block (css-grid-1 §9). `img { width: 100% }` was as wide as the whole grid.
     static func areas(children: [IRComponent], cells: [GridCell], parent: LayoutAggregate, columnGap: CGFloat,
-                      contentWidth: CGFloat?, extent: (IRComponent) -> CGFloat?) -> [Int: CGFloat] {
+                      contentWidth: CGFloat?, extent: (IRComponent) -> CGFloat?, least: (IRComponent) -> CGFloat? = { _ in nil }) -> [Int: CGFloat] {
         guard let contentWidth, children.contains(where: countsFromArea),
               let columns = solved(children: children, cells: cells, parent: parent,
-                                   columnGap: columnGap, contentWidth: contentWidth, extent: extent) else { return [:] }
+                                   columnGap: columnGap, contentWidth: contentWidth, extent: extent, least: least) else { return [:] }
         var out: [Int: CGFloat] = [:]
         for (i, child) in children.enumerated() where countsFromArea(child) {
             out[i] = area(of: cells[i], columns: columns, gap: columnGap)
@@ -106,10 +109,10 @@ enum GridStretchWidth {
 
     /// The width of every column, or nil when one hangs on an item nobody can measure here.
     private static func solved(children: [IRComponent], cells: [GridCell], parent: LayoutAggregate, columnGap: CGFloat,
-                               contentWidth: CGFloat, extent: (IRComponent) -> CGFloat?) -> [CGFloat]? {
+                               contentWidth: CGFloat, extent: (IRComponent) -> CGFloat?, least: (IRComponent) -> CGFloat?) -> [CGFloat]? {
         guard let tracks = parent.gridTemplateColumns?.tracks.map(\.kind), !tracks.isEmpty,
               cells.count == children.count, contentWidth > 0 else { return nil }
-        var content = [CGFloat](repeating: 0, count: tracks.count)
+        var content = [CGFloat](repeating: 0, count: tracks.count), words = content
         for (i, track) in tracks.enumerated() {
             switch track {
             case .fixed, .percent, .flexible, .minmax, .floored, .share: continue
@@ -118,11 +121,12 @@ enum GridStretchWidth {
                 for (n, cell) in cells.enumerated() where cell.col == i && cell.colSpan == 1 {
                     guard let width = extent(children[n]) else { return nil }
                     content[i] = max(content[i], width)
+                    words[i] = max(words[i], least(children[n]) ?? 0)
                 }
             }
         }
         return GridTrackMath.columnWidths(tracks: tracks, containerWidth: contentWidth, columnGap: columnGap,
-                                          maxContent: content)
+                                          maxContent: content, stretches: FlexWrapPlan.alignContentStretches(parent.justifyContent), least: words)
     }
 
     /// A box with an automatic width, stretched on the inline axis, without content in flow.
@@ -135,15 +139,23 @@ enum GridStretchWidth {
 
     /// A box with an automatic width under `justify-self: normal | stretch`, replaced ones not (css-align-3 §6.1).
     private static func stretches(_ child: IRComponent, parent: LayoutAggregate) -> Bool {
-        let claim = ItemPlacementExtractor.extract(from: child.properties)
-        var align = claim.grid.justifySelf
+        fillsItsArea(child, parent: parent) && takesItsWidth(child)
+    }
+
+    private static func fillsItsArea(_ child: IRComponent, parent: LayoutAggregate) -> Bool {
+        var align = ItemPlacementExtractor.extract(from: child.properties).grid.justifySelf
         if align == nil || align == .auto { align = parent.justifyItems }
-        let stretched = align == nil || align == .stretch || align == .normal
+        return align == nil || align == .stretch || align == .normal
+    }
+
+    /// A box whose width the grid may give it.
+    private static func takesItsWidth(_ child: IRComponent) -> Bool {
+        let claim = ItemPlacementExtractor.extract(from: child.properties)
         // An `auto` margin takes the space instead, a vertical line has another width. A box with a
         // ratio is as wide as its area too and takes its height from that (wave 60, css-grid-1 §6.2).
         let ratio = child.properties.contains { $0.type == "AspectRatio" } && (claim.explicitHeight || !(child.children?.isEmpty == false))
         let otherWidth = ratio || child.properties.contains { $0.type == "WritingMode" }
-        return stretched && !claim.explicitWidth && !otherWidth && !ComponentRenderer.isInlineAtom(child)
+        return !claim.explicitWidth && !otherWidth && !ComponentRenderer.isInlineAtom(child)
             && !ReplacedImageContent.isCandidate(child) && !FlexAutoMargins.sides(child.properties).any
     }
 }

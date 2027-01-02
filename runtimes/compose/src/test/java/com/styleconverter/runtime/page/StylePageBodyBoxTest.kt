@@ -38,7 +38,7 @@ class StylePageBodyBoxTest {
         }
     }
 
-    /** `min-height: 100vh` makes the page a screen high, not one screen longer. */
+    /** `min-height: 100vh` with 20 px of padding round it makes the page 40 px higher than the screen, not one screen longer. */
     @Test
     fun testExampleBIsOneScreenHigh() {
         val all = StylePageExample.expected("b")
@@ -49,8 +49,8 @@ class StylePageBodyBoxTest {
             assertEquals(key, listOf<String>(), left(layout.page).filter { it.startsWith("Padding") || it == "MinHeight" })
             assertEquals(key, want.number("pageHeight"), layout.pageHeight((40 + want.box("hero")[3]).dp).value, 0f)
         }
-        // Inside a scroller of the app the minimum height alone makes the page a screen high.
-        assertEquals(640f, StylePageExample.layout(roots, StylePageGeometry.host(360.dp, 640.dp)).pageHeight(360.dp).value, 0f)
+        // Inside a scroller of the app the minimum height alone makes the page a screen and its padding high.
+        assertEquals(680f, StylePageExample.layout(roots, StylePageGeometry.host(360.dp, 640.dp)).pageHeight(360.dp).value, 0f)
         // The column spends it (a composable does not run here).
         val flow = File(StylePageExample.repoRoot,
             "runtimes/compose/src/main/java/com/styleconverter/runtime/page/StylePageFlow.kt").readText()
@@ -96,9 +96,13 @@ class StylePageBodyBoxTest {
     fun testTheMinimumHeightCountsWithOrWithoutThePadding() {
         val box = """{"type":"PaddingTop","data":{"px":20}},{"type":"MinHeight","data":{"type":"length","px":300}}"""
         val geometry = StylePageGeometry.host(360.dp, 640.dp)
-        assertEquals(300.dp, StylePageLayout(page(box, frame = 0), geometry).bodyHeight(100.dp))
-        val content = page("""$box,{"type":"BoxSizing","data":"CONTENT_BOX"}""", frame = 0)
-        assertEquals(320.dp, StylePageLayout(content, geometry).bodyHeight(100.dp))
+        fun height(sizing: String?, geometry: StylePageGeometry, frame: Int = 0) =
+            StylePageLayout(page(box + (sizing?.let { """,{"type":"BoxSizing","data":"$it"}""" } ?: ""), frame = frame), geometry).bodyHeight(100.dp)
+        // Wave 64: a page has the initial value of CSS, a test picture that of its reference sheet.
+        assertEquals(320.dp, height(null, geometry))
+        assertEquals(320.dp, height("CONTENT_BOX", geometry))
+        assertEquals(300.dp, height("BORDER_BOX", geometry))
+        assertEquals(300.dp, height(null, StylePageGeometry.capture(), frame = 16))
     }
 
     /** A corpus body with `padding-left: 100px`: the sheet pads the flow by it, the component keeps nothing. */

@@ -139,6 +139,18 @@ class TableCellHugTest {
         assertEquals(TableCellHug.Chrome(stroke = true, hug = false), TableCellHug.chrome(table, demoHost))
     }
 
+    /** CSS2/css21-errata/s-11-1-1b-006: the words placed over the table counted as a second row, and the empty cell took the first one. */
+    @Test
+    fun anAbsoluteBoxIsNoRow() {
+        val doc = """
+        {"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}]},
+        {"id":"r","name":"r","properties":[{"type":"Display","data":"TABLE_ROW"}],"slot":{"parent":"t"}},
+        {"id":"a","name":"a","properties":[{"type":"Display","data":"TABLE_CELL"}],"slot":{"parent":"r"}},
+        {"id":"b","name":"b","properties":[{"type":"Display","data":"TABLE_CELL"},{"type":"Width","data":{"type":"length","px":20}}],"slot":{"parent":"r"}},
+        {"id":"p","name":"p","text":"p","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":0}}],"slot":{"parent":"t"}}"""
+        assertEquals(true, TableCellHug.chrome(rootsOf(doc).single(), captureHost).hug)
+    }
+
     @Test
     fun capturedCells_getNoDemoStroke_inEitherBorderModel() {
         // percentage-sizing-003 (separated) had a black frame round its green square; a collapsed table without a

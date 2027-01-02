@@ -76,7 +76,8 @@ import {
 import { resolveCanvasTableBody } from './CanvasTableBody';
 // wave-56 lane L6 (U1): the body's declared width sizes the same flow wrapper.
 import { resolveCanvasBodyWidth } from './CanvasBodyWidth';
-import { bodyPaddingPx, withCanvasOwnedBodyPadding } from './CanvasOwnedBodyPadding';
+import { bodyFontStyle } from './CanvasBodyFont';
+import { bodyPaddingPx, bodyPadsItsContent, withCanvasOwnedBodyPadding } from './CanvasOwnedBodyPadding';
 import { composeTree } from '../sdui/Composer';
 // wave-54 lane L6 (RS): the WWS predicate lifted out of renderChildSeparator,
 // handed to the root walk below so roots are spaced by the child-level rule.
@@ -515,6 +516,9 @@ export function resolveCanvasPadding(doc: IRDocument): CanvasPadding {
   // Same lookup rule as resolveCanvasBackground — a document has one body.
   const bodyRoot = doc.components.find((c) => c.meta?.role === 'body-root');
   if (!bodyRoot) return pad;
+  // Wave 64: a body that holds its blocks pads them itself (a border, a height). Padded here as well, they stood twice
+  // as far in. Both phones' pages have had the rule since wave 60.
+  if (bodyPadsItsContent(doc, bodyRoot)) return pad;
   // One engine pass; the applier emits paddingTop/… as CSS length strings.
   const styles = buildStyles(bodyRoot.properties) as Record<string, unknown>;
   const sides: Array<[keyof CanvasPadding, string]> = [
@@ -995,6 +999,7 @@ function ComposedTestCanvas({ testKey, doc, index }: ComposedTestCanvasProps) {
         data-capture-icb
         style={{
           ...composedIcbStyle,
+          ...bodyFontStyle(doc),
           paddingTop: `${canvasPadding.top - CANVAS_FRAME_PX}px`,
           paddingRight: `${canvasPadding.right - CANVAS_FRAME_PX}px`,
           paddingBottom: `${canvasPadding.bottom - CANVAS_FRAME_PX}px`,

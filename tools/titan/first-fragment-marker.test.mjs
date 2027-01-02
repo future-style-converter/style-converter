@@ -19,7 +19,8 @@ async function lists(rel) {
   const { fixture } = await extractFixture(rel);
   const outcome = await firstFragmentFixture(fixture, rel);
   assert.equal(outcome.status, 'baked', `${rel}: ${outcome.reason}`);
-  return Object.values(fixture.components).filter((c) => /^[ou]l$/.test(c._tag)).map((l) => Object.values(l.children));
+  // Wave 64: lists that stand side by side are held by the box of <body>.
+  return Object.values(fixture.components).flatMap((c) => (/^[ou]l$/.test(c._tag) ? [c] : Object.values(c.children ?? {}))).filter((c) => /^[ou]l$/.test(c._tag)).map((l) => Object.values(l.children));
 }
 /** All text of a component in page order. */
 const text = (c) => (c._runs ? c._runs.map((r) => r.text ?? text(c.children[r.child])).join('')

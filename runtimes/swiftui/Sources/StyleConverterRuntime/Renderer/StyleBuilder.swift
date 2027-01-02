@@ -244,7 +244,9 @@ struct ComponentStyle {
     var stickyTurn: String? = nil
     /// The part of the free room above the content of a table cell that is as high as its row; nil: as high as its content.
     var cellShare: Double? = nil
-    var hasStickyPart: Bool { sticky != nil || stickyMarker != nil || stickyTurn != nil }
+    // Wave 64 — it says where it ends, so that the page scrolls that far (PageReach).
+    var saysItsEnd = false
+    var hasStickyPart: Bool { sticky != nil || stickyMarker != nil || stickyTurn != nil || saysItsEnd }
     var layout: LayoutConfig    = LayoutConfig()
     var size: SizeConfig        = SizeConfig()
     var spacing: SpacingConfig  = SpacingConfig()
@@ -265,6 +267,8 @@ struct ComponentStyle {
     var borderStaysOnTop = false
     /// Wave 60: an image element; its corners cut the picture (css-backgrounds-3 §4.3).
     var isReplaced = false
+    /// Wave 64: a ground inside it may lie over its round corners (BoxShadowConfig.coversCorners).
+    var cornersAreCovered = false
     var borderRadius: BorderRadiusConfig? = nil
     var borderImage: BorderImageConfig?   = nil
     var outline: OutlineConfig?           = nil
@@ -1422,7 +1426,7 @@ extension View {
             // the outline drawn just above, which casts no box-shadow
             // (css-backgrounds-3 §6.1: the border box does; wave 58, L11 U11).
             .engineBoxShadow(ShadowOfCutBox.inChain(style), radius: style.borderRadius,
-                             opaqueFill: StyleBuilder.inChainOutline(style)?.hasOutline != true
+                             opaqueFill: StyleBuilder.inChainOutline(style)?.hasOutline != true && !style.cornersAreCovered
                                 && BoxShadowConfig.hasOpaqueFill(
                                 background: style.color?.background,
                                 hasImage: style.backgroundImage?.hasAny == true),

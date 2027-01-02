@@ -1,0 +1,671 @@
+[
+ {
+  "id": "u001",
+  "title": "Docs menu beside text",
+  "category": "flex-row",
+  "css": "html{background:#dde3ea}\nbody{margin:0;display:flex;font:14px/20px Arial,sans-serif;color:#222}\nnav{width:110px;background:#24344d;color:#fff;padding:12px}\nnav a{display:block;color:#9fd0ff;margin-bottom:8px}\nmain{flex:1;background:#fff;padding:12px}\nh1{font-size:20px;line-height:26px;margin:0 0 10px}\np{margin:0 0 10px}",
+  "html": "<nav>\n  <a href=\"#\">Install</a>\n  <a href=\"#\">Usage</a>\n  <a href=\"#\">Options</a>\n</nav>\n<main>\n  <h1>Getting started</h1>\n  <p>Add the package and run the setup step.</p>\n  <p>Then open the options page.</p>\n</main>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A dark 134px-wide menu column stands at the left and the white text column fills the rest, both only as tall as their content, with grey html below."
+ },
+ {
+  "id": "u002",
+  "title": "App shell three bands",
+  "category": "flex-column",
+  "css": "html,body{height:100%}\nbody{margin:0;display:flex;flex-direction:column;font:14px/20px Arial,sans-serif}\nheader{background:#1f6f5c;color:#fff;padding:14px 16px;font-weight:bold}\nmain{flex:1;background:#f4f1e8;padding:16px}\nfooter{background:#333;color:#eee;padding:10px 16px;display:flex;justify-content:space-around}\n.row{background:#fff;border:1px solid #ccc;padding:10px;margin-bottom:8px}",
+  "html": "<header>Inbox</header>\n<main>\n  <div class=\"row\">Anna: lunch today?</div>\n  <div class=\"row\">Build passed</div>\n</main>\n<footer><span>Mail</span><span>Tasks</span><span>Me</span></footer>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Green header at the top edge, dark footer with three spread labels exactly at the bottom edge of the 600px window, and the cream main band filling everything between."
+ },
+ {
+  "id": "u003",
+  "title": "Short blog sticky footer",
+  "category": "flex-column",
+  "css": "body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:15px/22px Arial,sans-serif;background:#fffdf5}\nh1{margin:20px 16px 8px;font-size:22px;line-height:28px}\np{margin:0 16px 12px}\nfooter{margin-top:auto;background:#7a2e2e;color:#fff;padding:12px 16px;font-size:12px;line-height:16px}",
+  "html": "<h1>A walk by the river</h1>\n<p>Short post, only two lines of text here.</p>\n<footer>Written in May. All rights kept.</footer>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Heading and one paragraph at the top, and the dark red footer pushed down so its bottom touches the bottom of the window."
+ },
+ {
+  "id": "u004",
+  "title": "Login card in middle",
+  "category": "flex-center",
+  "css": "body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(#2b5876,#4e4376);font:14px/20px Arial,sans-serif}\n.card{width:260px;background:#fff;padding:20px;border-radius:8px}\n.card h2{margin:0 0 12px;font-size:18px;line-height:24px}\n.card input{display:block;width:100%;box-sizing:border-box;height:34px;margin-bottom:10px;border:1px solid #999;padding:0 8px;font:14px/20px Arial}\n.card button{width:100%;height:36px;background:#e8a317;border:0;font:bold 14px/20px Arial}",
+  "html": "<div class=\"card\">\n  <h2>Sign in</h2>\n  <input type=\"text\" value=\"mia@example.org\">\n  <input type=\"password\" value=\"secret\">\n  <button>Continue</button>\n</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A white 300px-wide card sits exactly in the middle of the window, both ways, over a blue-to-purple top-to-bottom gradient that covers the whole window."
+ },
+ {
+  "id": "u005",
+  "title": "Pricing cards that wrap",
+  "category": "flex-wrap",
+  "css": "body{margin:0;padding:16px;display:flex;flex-wrap:wrap;gap:14px;background:#eef;font:14px/20px Arial,sans-serif}\nh1{flex-basis:100%;margin:0;font-size:20px;line-height:26px}\n.plan{width:172px;box-sizing:border-box;background:#fff;border:2px solid #446;padding:12px}\n.plan b{display:block;font-size:24px;line-height:30px;color:#c2410c}\n.wide{width:100%;background:#446;color:#fff}\n@media (min-width:700px){body{flex-wrap:nowrap;background:#fee}}",
+  "html": "<h1>Choose a plan</h1>\n<div class=\"plan\">Free <b>$0</b> one user</div>\n<div class=\"plan\">Team <b>$9</b> ten users</div>\n<div class=\"plan wide\">Company <b>$49</b> no limit</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The heading takes a full row, two 172px cards stand side by side 14px apart under it, and the dark third card fills a whole row below; page stays pale blue."
+ },
+ {
+  "id": "u006",
+  "title": "Landing page reordered blocks",
+  "category": "flex-order",
+  "css": "body{margin:0;display:flex;flex-direction:column;font:14px/20px Arial,sans-serif;color:#1b1b1b}\n.hero{order:2;background:#ffd166;padding:30px 16px;font-size:22px;line-height:28px;font-weight:bold}\n.nav{order:1;background:#073b4c;color:#fff;padding:10px 16px}\n.cta{order:4;background:#06d6a0;padding:14px 16px;text-align:center}\n.feat{order:3;padding:14px 16px;background:#fff}\n.note{order:-1;background:#ef476f;color:#fff;padding:4px 16px;font-size:12px;line-height:16px}",
+  "html": "<div class=\"hero\">Ship faster</div>\n<div class=\"cta\">Start free trial</div>\n<div class=\"nav\">Acme &middot; Docs &middot; Blog</div>\n<div class=\"note\">Sale ends Friday</div>\n<div class=\"feat\">Three tools in one box.</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "From top to bottom: thin pink sale note, dark nav bar, yellow hero, white feature line, green call-to-action, although the markup lists them in another order."
+ },
+ {
+  "id": "u007",
+  "title": "Chat bubbles at bottom",
+  "category": "flex-column",
+  "css": "html{height:100%}\nbody{margin:0;height:100%;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;background:#e5ddd5;font:14px/20px Arial,sans-serif}\n.msg{background:#fff;padding:8px 12px;border-radius:12px;max-width:70%}\n.me{align-self:flex-end;background:#dcf8c6}\n.bar{align-self:stretch;background:#fff;border:1px solid #aaa;padding:10px;color:#888}",
+  "html": "<div class=\"msg\">Are you coming?</div>\n<div class=\"msg me\">Yes, ten minutes.</div>\n<div class=\"msg\">Bring the keys please, the door is locked.</div>\n<div class=\"msg me\">OK</div>\n<div class=\"bar\">Type a message</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "All bubbles are stacked against the bottom of the window with 8px between them, white ones at the left, green ones at the right, and the input bar stretched full width at the very bottom inside 12px padding."
+ },
+ {
+  "id": "u008",
+  "title": "Dashboard tiles two across",
+  "category": "flex-wrap",
+  "css": "html{background:#101820}\nbody{margin:10px;min-height:calc(100vh - 20px);display:flex;flex-flow:row wrap;align-content:flex-start;gap:10px;font:13px/18px Arial,sans-serif;color:#fff}\n.t{flex:1 1 40%;background:#264653;padding:14px}\n.t b{display:block;font-size:26px;line-height:32px}\n.big{flex-basis:100%;background:#e76f51;height:90px}\n.s{flex:0 0 80px;background:#2a9d8f;padding:14px}",
+  "html": "<div class=\"t\">Visits <b>1,204</b></div>\n<div class=\"t\">Sales <b>87</b></div>\n<div class=\"big\">Chart area</div>\n<div class=\"s\">Up</div>\n<div class=\"t\">Refunds <b>3</b></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Two equal tiles share the first row, the orange chart band fills the second row, and in the third row a fixed 108px green tile stands left of a tile that takes the remaining width; rows are packed at the top."
+ },
+ {
+  "id": "u009",
+  "title": "Settings rows with gap",
+  "category": "flex-column",
+  "css": "body{margin:0;padding:1.5em 1em;display:flex;flex-direction:column;gap:10px;font:16px/22px Arial,sans-serif;background:#f0f0f3}\nh1{margin:0;font-size:20px;line-height:26px}\n.opt{background:#fff;border:1px solid #bbb;padding:10px;display:flex;justify-content:space-between}\n.on{color:#0a7d2c;font-weight:bold}\n.off{color:#b00020;font-weight:bold}\nbutton{align-self:center;width:160px;height:40px;background:#3f51b5;color:#fff;border:0;font:16px/22px Arial}\nsmall{align-self:flex-end;font-size:12px;line-height:16px;color:#666}",
+  "html": "<h1>Settings</h1>\n<div class=\"opt\">Dark mode <span class=\"off\">Off</span></div>\n<div class=\"opt\">Alerts <span class=\"on\">On</span></div>\n<div class=\"opt\">Sync <span class=\"on\">On</span></div>\n<button>Save</button>\n<small>Version 4.1</small>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Rows are stretched to the full width inside 16px side and 24px top padding with 10px gaps, the Save button is centred at 160px wide and the version text is at the right."
+ },
+ {
+  "id": "u010",
+  "title": "Not found page centred",
+  "category": "flex-center",
+  "css": "html{background:#1d3557}\nbody{margin:20px;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#f1faee;font:15px/22px Arial,sans-serif}\n.code{font-size:72px;line-height:80px;font-weight:bold;color:#e63946}\np{margin:6px 0 16px;width:200px}\na{background:#457b9d;color:#fff;padding:8px 18px;text-decoration:none}",
+  "html": "<div class=\"code\">404</div>\n<p>This page has moved or never was.</p>\n<a href=\"#\">Back home</a>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The pale body panel is 350 wide and 600 tall starting 20px down, so it runs off the bottom and the dark blue html shows as a 20px frame on top and sides; the number, text and link are centred in the panel."
+ },
+ {
+  "id": "u011",
+  "title": "Photo gallery spaced out",
+  "category": "flex-wrap",
+  "css": "body{display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:12px;font:13px/18px Arial,sans-serif;background:#fafafa}\nh1{width:100%;margin:0;font-size:20px;line-height:26px}\n.ph{width:118px;height:118px}\n.a{background:#e07a5f}.b{background:#3d405b}.c{background:#81b29a}.d{background:#f2cc8f}\n.w{width:244px}\np{width:100%;margin:0}",
+  "html": "<h1>Summer 2023</h1>\n<div class=\"ph a\"></div><div class=\"ph b\"></div><div class=\"ph c\"></div>\n<div class=\"ph d w\"></div><div class=\"ph a\"></div>\n<div class=\"ph b\"></div><div class=\"ph c w\"></div>\n<div class=\"ph d\"></div><div class=\"ph a\"></div><div class=\"ph b\"></div>\n<div class=\"ph c\"></div><div class=\"ph d\"></div>\n<div class=\"ph a w\"></div><div class=\"ph b\"></div>\n<p>End of album</p>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "With the default 8px body margin, three 118px squares per row touch the left and right content edges with equal space between, wide boxes take two places, rows are 12px apart and a row holding only two squares puts them at the two ends."
+ },
+ {
+  "id": "u012",
+  "title": "Editor toolbar in body",
+  "category": "flex-row",
+  "css": "html{height:100%;background:#fff}\nbody{margin:0;height:56px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#2d2d2d;font:14px/20px Arial,sans-serif;color:#fff}\nbutton{height:32px;padding:0 12px;background:#555;color:#fff;border:1px solid #888;font:14px/20px Arial}\n.go{background:#2e7d32}\nspan{flex:1;text-align:center}",
+  "html": "<button>Back</button>\n<span>notes.txt</span>\n<button>Undo</button>\n<button class=\"go\">Save</button>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The dark body is only a 56px bar at the top, the rest of the window is white; Back is at the left, the file name centred in the free space, Undo and Save at the right, all centred vertically in the bar."
+ },
+ {
+  "id": "u013",
+  "title": "Long article footer below",
+  "category": "flex-column",
+  "css": "body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:15px/24px Arial,sans-serif}\nheader{background:#264653;color:#fff;padding:12px 16px}\nmain{flex:1;padding:16px;background:#fff}\nmain p{margin:0 0 16px}\n.fig{height:220px;background:#e9c46a;margin-bottom:16px}\n.fig2{height:320px;background:#f4a261;margin-bottom:16px}\nfooter{background:#e76f51;color:#fff;padding:16px}",
+  "html": "<header>Daily Notes</header>\n<main>\n  <p>The first part of the story.</p>\n  <div class=\"fig\"></div>\n  <p>The second part of the story.</p>\n  <div class=\"fig2\"></div>\n  <p>The end of the story.</p>\n</main>\n<footer>Contact &middot; Archive</footer>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "Header at top, then text and two coloured figures in normal flow; the page is taller than the window, so the orange-red footer comes straight after the last paragraph and is reached only by scrolling."
+ },
+ {
+  "id": "u014",
+  "title": "Menu at right reversed",
+  "category": "flex-row",
+  "css": "html{background:#cfd8dc}\nbody{margin:0 auto;max-width:360px;min-height:100vh;display:flex;flex-direction:row-reverse;align-items:stretch;background:#fff;font:14px/20px Arial,sans-serif}\naside{flex:0 0 96px;background:#37474f;color:#fff;padding:12px 8px}\naside div{margin-bottom:10px}\narticle{flex:1;padding:12px}\nh1{margin:0 0 8px;font-size:20px;line-height:26px;color:#bf360c}\n@media (max-width:480px){aside{background:#4a148c}}",
+  "html": "<aside>\n  <div>Home</div>\n  <div>Work</div>\n  <div>About</div>\n</aside>\n<article>\n  <h1>Portfolio</h1>\n  Posters, books and small web sites.\n</article>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A 360px-wide white body is centred with 15px of grey html on each side; the purple menu column stands at its right edge, full window height, and the article is at the left."
+ },
+ {
+  "id": "u015",
+  "title": "Loose text in column",
+  "category": "flex-column",
+  "css": "body{margin:24px 0 0;display:flex;flex-direction:column;align-items:center;gap:12px;font:16px/24px Arial,sans-serif;background:#fff8e1;color:#3e2723}\n.logo{width:64px;height:64px;background:#ff7043;border-radius:50%}\na{color:#1565c0}\nbutton{padding:8px 24px;font:16px/24px Arial;background:#3e2723;color:#fff;border:0}",
+  "html": "<div class=\"logo\"></div>\nWelcome back, Sam\n<a href=\"#\">Not you?</a>\nYou have 3 new messages\n<button>Open</button>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Circle, bare text line, link, second bare text line and button each stand on their own row, centred horizontally, 12px apart, starting 24px from the top."
+ },
+ {
+  "id": "u016",
+  "title": "Holy grail news page",
+  "category": "grid-areas",
+  "css": "body{margin:0;min-height:100vh;display:grid;grid-template-columns:80px 1fr 70px;grid-template-rows:auto 1fr auto;grid-template-areas:\"h h h\" \"n m a\" \"f f f\";font:13px/18px Arial,sans-serif}\nheader{grid-area:h;background:#b71c1c;color:#fff;padding:12px;font-size:18px;line-height:24px}\nnav{grid-area:n;background:#ffe0b2;padding:8px}\nmain{grid-area:m;background:#fff;padding:8px}\naside{grid-area:a;background:#c8e6c9;padding:8px}\nfooter{grid-area:f;background:#263238;color:#fff;padding:8px;text-align:center}",
+  "html": "<header>The Gazette</header>\n<main>Council votes on the new bridge tonight.</main>\n<nav>World<br>Town<br>Sport</nav>\n<aside>Rain 12&deg;</aside>\n<footer>Printed daily</footer>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Red header across the top, dark footer across the bottom edge of the window, and between them three full-height columns: 80px orange menu left, white story in the middle, 70px green weather box right."
+ },
+ {
+  "id": "u017",
+  "title": "Grid centred sign up",
+  "category": "grid-center",
+  "css": "html,body{height:100%}\nbody{margin:0;display:grid;place-items:center;background:#0b3d2e;font:14px/20px Arial,sans-serif}\nform{width:70%;background:#fff;padding:18px;border-top:6px solid #f9a825}\nlabel{display:block;margin-bottom:4px;font-weight:bold}\ninput{width:100%;box-sizing:border-box;height:32px;margin-bottom:12px;border:1px solid #777;font:14px/20px Arial;padding:0 6px}\nbutton{height:34px;padding:0 20px;background:#0b3d2e;color:#fff;border:0;font:14px/20px Arial}",
+  "html": "<form>\n  <label>Name</label>\n  <input type=\"text\" value=\"Lee Park\">\n  <label>Email</label>\n  <input type=\"text\" value=\"lee@example.org\">\n  <button>Join</button>\n</form>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white form, 273px plus padding wide with a yellow top border, is centred horizontally and vertically in a dark green window."
+ },
+ {
+  "id": "u018",
+  "title": "Three column thumbnail grid",
+  "category": "grid-columns",
+  "css": "body{margin:0;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:100px;gap:10px;background:#212121;font:13px/18px Arial,sans-serif;color:#fff}\nh1{grid-column:1/-1;margin:0;font-size:20px;line-height:26px;align-self:center}\n.c1{background:#ef5350}.c2{background:#42a5f5}.c3{background:#66bb6a}.c4{background:#ffca28}\n.tall{grid-row:span 2}\n.wide{grid-column:span 2}",
+  "html": "<h1>Gallery</h1>\n<div class=\"c1\"></div><div class=\"c2 tall\"></div><div class=\"c3\"></div>\n<div class=\"c4 wide\"></div>\n<div class=\"c3\"></div><div class=\"c1 wide\"></div>\n<div class=\"c2\"></div><div class=\"c4\"></div><div class=\"c1\"></div>\n<div class=\"c3 wide\"></div><div class=\"c2\"></div>\n<div class=\"c4\"></div><div class=\"c1\"></div><div class=\"c3\"></div>\n<div class=\"c2 wide\"></div><div class=\"c4\"></div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "Every row is 100px high with 10px gaps in three equal columns; the title row is also 100px with the word centred vertically, the blue tall box spans two rows in the middle column and wide boxes span two columns."
+ },
+ {
+  "id": "u019",
+  "title": "Stats grid with span",
+  "category": "grid-columns",
+  "css": "html{background:#eceff1}\nbody{margin:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 12px;font:13px/18px Arial,sans-serif}\n.k{background:#fff;border-left:4px solid #1e88e5;padding:10px}\n.k b{display:block;font-size:22px;line-height:28px}\n.full{grid-column:1 / span 2;background:#1e88e5;color:#fff;padding:10px;border:0}\n.end{justify-self:end;align-self:end;background:#ffb300;padding:4px 10px}",
+  "html": "<div class=\"full\">Today</div>\n<div class=\"k\">Orders <b>42</b></div>\n<div class=\"k\">Revenue <b>$3,180.00</b></div>\n<div class=\"k\">Returns <b>1</b></div>\n<div class=\"end\">Details</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The blue Today band spans both columns; under it the left column is half as wide as the right one, rows are 8px apart and columns 12px apart, and the yellow Details chip hugs the bottom-right corner of its cell."
+ },
+ {
+  "id": "u020",
+  "title": "Mail app fixed rows",
+  "category": "grid-rows",
+  "css": "body{margin:0;height:100vh;display:grid;grid-template-rows:48px 1fr 40px;font:14px/20px Arial,sans-serif}\n.top{background:#512da8;color:#fff;padding:0 12px;display:flex;align-items:center}\n.list{background:#fff;overflow:hidden}\n.list div{padding:12px;border-bottom:1px solid #ccc}\n.tabs{background:#ede7f6;display:grid;grid-template-columns:1fr 1fr 1fr;place-items:center}\n.sel{font-weight:bold;color:#512da8}",
+  "html": "<div class=\"top\">Mail</div>\n<div class=\"list\">\n  <div>Rent is due</div>\n  <div>Your ticket</div>\n  <div>Hello from Rome</div>\n</div>\n<div class=\"tabs\"><span class=\"sel\">Inbox</span><span>Sent</span><span>Trash</span></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A 48px purple bar at the top, a 40px pale tab bar at the very bottom with three centred labels, and the white message list filling the 512px between."
+ },
+ {
+  "id": "u021",
+  "title": "Invoice lines in grid",
+  "category": "grid-width",
+  "css": "html{background:#9e9e9e}\nbody{margin:0 auto;max-width:340px;padding:20px;box-sizing:border-box;min-height:100vh;display:grid;grid-template-columns:1fr auto;align-content:start;row-gap:6px;background:#fff;font:14px/20px Arial,sans-serif}\nh1{grid-column:1/3;margin:0 0 10px;font-size:22px;line-height:28px}\nhr{grid-column:1/3;width:100%;margin:4px 0;border:0;border-top:2px solid #000}\n.r{text-align:right}\n.tot{font-weight:bold;background:#fff59d}",
+  "html": "<h1>Invoice 0192</h1>\n<span>Design work</span><span class=\"r\">$400.00</span>\n<span>Hosting</span><span class=\"r\">$12.50</span>\n<span>Domain</span><span class=\"r\">$9.00</span>\n<hr>\n<span class=\"tot\">Total</span><span class=\"tot r\">$421.50</span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A white sheet 340px wide including its 20px padding is centred on grey and reaches the window bottom; names sit at the left, amounts right-aligned in a narrow column at the right, a black rule spans both columns above the yellow total row."
+ },
+ {
+  "id": "u022",
+  "title": "Portfolio auto fill tiles",
+  "category": "grid-columns",
+  "css": "body{margin:0;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));grid-auto-rows:minmax(70px,auto);gap:8px;font:13px/18px Arial,sans-serif;background:#fff}\nheader{grid-column:1/-1;font-size:20px;line-height:26px;font-weight:bold}\n.p{color:#fff;padding:8px}\n.a{background:#6d4c41}.b{background:#00838f}.c{background:#ad1457}.d{background:#558b2f}\nfooter{grid-column:1/-1;text-align:right;color:#555}",
+  "html": "<header>Work</header>\n<div class=\"p a\">Logo</div>\n<div class=\"p b\">Poster for the spring fair in the old town hall, two colours</div>\n<div class=\"p c\">Book</div>\n<div class=\"p d\">App</div>\n<div class=\"p a\">Sign</div>\n<footer>5 projects</footer>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three equal columns fit in the 358px content width; the first row grows taller than 70px to hold the long poster text and its neighbours stretch with it, the second row holds two 70px tiles, then the right-aligned count."
+ },
+ {
+  "id": "u023",
+  "title": "Blog column in em",
+  "category": "width-auto",
+  "css": "html{background:#d7ccc8}\nbody{max-width:20em;margin:0 auto;padding:0 1em;background:#fff;font:16px/24px Arial,sans-serif;color:#212121}\nh1{font-size:24px;line-height:30px;margin:24px 0 8px}\np{margin:0 0 16px}\nhr{border:0;border-top:1px solid #795548;margin:16px 0}\nul{margin:0 0 24px;padding-left:20px}",
+  "html": "<h1>Baking bread</h1>\n<p>Flour, water, salt and time.</p>\n<hr>\n<ul>\n  <li>Mix</li>\n  <li>Rest</li>\n  <li>Bake</li>\n</ul>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body is 352px wide (320 plus 16px padding each side), centred with 19px of brown-grey at each side; because the heading and list margins pass through the body, the white starts 24px from the top and stops 24px above the end of the html box."
+ },
+ {
+  "id": "u024",
+  "title": "Terms page per cent",
+  "category": "width-auto",
+  "css": "html{background:#fff}\nbody{width:80%;margin:5% auto;font:14px/20px Arial,sans-serif;color:#000;border-left:4px solid #c62828;padding-left:5%}\nh1{margin:0 0 10px;font-size:20px;line-height:26px}\nh2{margin:14px 0 4px;font-size:15px;line-height:20px;color:#c62828}\np{margin:0}",
+  "html": "<h1>Terms of use</h1>\n<h2>1. Accounts</h2>\n<p>One person, one account.</p>\n<h2>2. Payment</h2>\n<p>Billed on the first of the month.</p>\n<h2>3. Ending</h2>\n<p>You may leave at any time.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The body content is 312px wide with 19.5px of padding and a red 4px line at its left; the whole box is centred and starts 19.5px (5% of the width) below the top."
+ },
+ {
+  "id": "u025",
+  "title": "Docs measured in ch",
+  "category": "width-auto",
+  "css": "html{font-size:18px;background:#fafafa}\nbody{max-width:30ch;margin:1rem auto;font:1rem/26px Arial,sans-serif;background:#e3f2fd;padding:0.5rem}\nh1{font-size:1.5rem;line-height:34px;margin:0 0 0.5rem}\ncode{background:#263238;color:#fff;padding:0 4px;font:14px/20px Arial}\np{margin:0 0 0.5rem}\n.tip{border:2px solid #1565c0;padding:0.5rem;margin:0}",
+  "html": "<h1>Config file</h1>\n<p>Put <code>app.toml</code> next to the program.</p>\n<p class=\"tip\">Restart after each change.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A pale blue column about 30 zero-widths of 18px Arial wide plus 9px padding is centred, 18px from the top; the heading is 27px text and the blue-bordered tip fills the column width."
+ },
+ {
+  "id": "u026",
+  "title": "Contact form bordered body",
+  "category": "width-auto",
+  "css": "html{background:#efebe9}\nbody{width:100%;max-width:320px;box-sizing:border-box;margin:24px auto;padding:20px;border:3px solid #4e342e;background:#fff;font:14px/20px Arial,sans-serif}\nfieldset{margin:0 0 14px;padding:10px;border:1px solid #8d6e63}\nlegend{padding:0 6px;font-weight:bold}\ninput,textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #555;font:14px/20px Arial;padding:4px}\ntextarea{height:70px;resize:none}\nbutton{float:right;padding:6px 18px;font:14px/20px Arial;background:#4e342e;color:#fff;border:0}\nbody::after{content:\"\";display:block;clear:both}",
+  "html": "<fieldset>\n  <legend>You</legend>\n  <input type=\"text\" value=\"Nora Quist\">\n</fieldset>\n<fieldset>\n  <legend>Message</legend>\n  <textarea>Please call me back.</textarea>\n</fieldset>\n<button>Send</button>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The bordered white body is exactly 320px wide in total, centred, 24px from the top; two fieldsets fill its content width and the Send button stands at the right inside the border, which closes below it."
+ },
+ {
+  "id": "u027",
+  "title": "Newsletter card on grey",
+  "category": "body-box",
+  "css": "html{background:#b0bec5;min-height:100%}\nbody{width:300px;margin:20px auto;border:1px solid #607d8b;border-radius:14px;box-shadow:0 6px 0 #455a64;background:#fff;font:14px/20px Arial,sans-serif;overflow:hidden}\n.head{background:#00695c;color:#fff;padding:18px;font-size:20px;line-height:26px}\np{margin:14px 18px}\n.btn{display:block;margin:0 18px 18px;padding:10px;background:#ff7043;color:#fff;text-align:center;text-decoration:none}\nsmall{display:block;background:#eceff1;padding:8px 18px;font-size:11px;line-height:16px}",
+  "html": "<div class=\"head\">Your weekly digest</div>\n<p>Hi Tom, five new articles are waiting.</p>\n<a class=\"btn\" href=\"#\">Read now</a>\n<small>Unsubscribe any time</small>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A 302px-wide white card with rounded corners is centred 20px from the top; its green head and grey foot are clipped to the rounded corners and a solid dark 6px shadow band shows under the card."
+ },
+ {
+  "id": "u028",
+  "title": "Recipe with per cent padding",
+  "category": "body-padding",
+  "css": "html{background:#33691e}\nbody{margin:0 auto;max-width:90%;padding:5%;background:#f1f8e9;font:15px/22px Arial,sans-serif}\nh1{margin:0;font-size:24px;line-height:30px;background:#c5e1a5}\nol{margin:10px 0;padding-left:24px;background:#fff}\n.time{display:inline-block;background:#33691e;color:#fff;padding:2px 10px}",
+  "html": "<h1>Pea soup</h1>\n<ol>\n  <li>Fry one onion</li>\n  <li>Add peas and stock</li>\n  <li>Blend</li>\n</ol>\n<span class=\"time\">25 min</span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The pale body content box is 351px wide with 19.5px padding on all four sides, so the whole body is exactly 390 wide and no dark green shows at the sides; the heading band begins 19.5px down and dark green html fills the window below the body."
+ },
+ {
+  "id": "u029",
+  "title": "Docs grid with gaps",
+  "category": "grid-areas",
+  "css": "body{margin:0;padding:10px;box-sizing:border-box;min-height:100vh;display:grid;grid-template-columns:100px 1fr;grid-template-rows:40px auto 1fr;column-gap:10px;row-gap:6px;background:#fff3e0;font:14px/20px Arial,sans-serif}\n.bar{grid-column:1/3;background:#e65100;color:#fff;padding:10px}\n.menu{grid-row:2/4;background:#fff;border:1px solid #e65100;padding:8px}\n.menu p{margin:0 0 6px}\n.lead{background:#ffcc80;padding:8px}\n.text{background:#fff;padding:8px}",
+  "html": "<div class=\"bar\">Handbook</div>\n<div class=\"menu\">\n  <p>Intro</p>\n  <p>Rules</p>\n  <p>Leave</p>\n</div>\n<div class=\"lead\">Chapter 1</div>\n<div class=\"text\">Office hours are nine to five.</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Inside 10px padding: a 40px orange bar across both columns, then a 100px bordered menu that spans the two lower rows down to the bottom padding, and to its right a short orange lead box above a white text box that fills the remaining height."
+ },
+ {
+  "id": "u030",
+  "title": "Maintenance notice html grid",
+  "category": "html-layout",
+  "css": "html{height:100%;display:grid;place-items:center;background:#263238}\nbody{margin:0;width:240px;padding:24px;background:#ffeb3b;font:15px/22px Arial,sans-serif;text-align:center;color:#000}\nh1{margin:0 0 8px;font-size:22px;line-height:28px}\np{margin:0}\n.dot{display:inline-block;width:12px;height:12px;background:#d50000;border-radius:50%;margin:10px 4px 0}",
+  "html": "<h1>Back soon</h1>\n<p>We are updating the shop.</p>\n<span class=\"dot\"></span><span class=\"dot\"></span><span class=\"dot\"></span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The yellow body, 288px wide with its padding, is centred both ways in the dark window because html is a grid; three red dots sit in a row under the centred text."
+ },
+ {
+  "id": "u031",
+  "title": "Split screen per cent",
+  "category": "heights",
+  "css": "html,body{height:100%}\nbody{margin:0;font:15px/22px Arial,sans-serif;color:#fff}\n.pic{height:35%;background:#00796b}\n.info{height:50%;background:#fff;color:#222;padding:16px;box-sizing:border-box}\n.buy{height:15%;background:#f57c00;text-align:center;font-size:20px;line-height:90px}\nh1{margin:0 0 6px;font-size:22px;line-height:28px}",
+  "html": "<div class=\"pic\"></div>\n<div class=\"info\">\n  <h1>Canvas bag</h1>\n  Strong, light, $18.\n</div>\n<div class=\"buy\">Add to cart</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three bands fill the window exactly: teal 210px, white 300px with the product text, orange 90px with the label centred in it."
+ },
+ {
+  "id": "u032",
+  "title": "Framed page min height",
+  "category": "heights",
+  "css": "html{height:100%;background:#ffffff}\nbody{margin:0;min-height:100%;box-sizing:border-box;border:8px solid #283593;padding:16px;font:14px/20px Arial,sans-serif}\nh1{margin:0 0 8px;font-size:20px;line-height:26px}\np{margin:0}\n.sig{position:absolute;right:24px;bottom:24px;color:#283593;font-weight:bold}",
+  "html": "<h1>Certificate</h1>\n<p>Given to Ada for the spring course.</p>\n<div class=\"sig\">Signed</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "An 8px dark blue frame runs round the whole window edge to edge although the text is short, and the word Signed sits 24px from the right and bottom of the window."
+ },
+ {
+  "id": "u033",
+  "title": "Default margin article",
+  "category": "body-margin",
+  "css": "body{background:#ffe082;font:15px/22px Arial,sans-serif}\nh1{margin:30px 0 10px;font-size:24px;line-height:30px;background:#fff}\np{margin:0 0 40px;background:#fff}\n.box{height:60px;background:#5d4037}",
+  "html": "<h1>Honey harvest</h1>\n<p>The hives gave forty jars this year.</p>\n<div class=\"box\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The whole window is yellow since only body has a background; the white heading band starts 30px from the top (its margin swallows the 8px body margin) and is inset 8px at each side, the brown box follows 40px under the paragraph."
+ },
+ {
+  "id": "u034",
+  "title": "Margin passing through body",
+  "category": "body-margin",
+  "css": "html{background:#1a237e}\nbody{margin:0;background:#fff;font:15px/22px Arial,sans-serif}\nh1{margin:40px 16px 12px;font-size:24px;line-height:30px}\np{margin:0 16px 12px}\n.last{margin-bottom:50px;background:#c5cae9}",
+  "html": "<h1>Release notes</h1>\n<p>Faster start.</p>\n<p class=\"last\">Fewer crashes.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A 40px dark blue strip shows above the white body because the heading margin passes through the body; the white ends right under the last paragraph and dark blue fills the rest."
+ },
+ {
+  "id": "u035",
+  "title": "Profile body in em",
+  "category": "body-margin",
+  "css": "html{background:#004d40}\nbody{margin:2em;padding:1em;border:2px solid #fff;background:#e0f2f1;font:16px/24px Arial,sans-serif}\n.av{width:72px;height:72px;background:#ff8a65;margin:20px 0}\nh1{margin:20px 0;font-size:20px;line-height:24px}\np{margin:20px 0}",
+  "html": "<h1>Jo Meyer</h1>\n<div class=\"av\"></div>\n<p>Gardener in Leeds.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The pale body box with a white border starts 32px from top, left and right; inside, the heading begins 36px below the border (16px padding plus its own 20px margin, which cannot escape) and blocks are 20px apart."
+ },
+ {
+  "id": "u036",
+  "title": "Body pushed to right",
+  "category": "body-margin",
+  "css": "html{background:#f3e5f5}\nbody{margin:0 0 0 25%;padding:12px;min-height:100vh;box-sizing:border-box;background:#fff;border-left:1px solid #6a1b9a;font:14px/20px Arial,sans-serif}\nh1{margin:0 0 8px;font-size:20px;line-height:26px;color:#6a1b9a}\np{margin:0 0 8px}\n.wide{width:100%;height:40px;background:#ce93d8}",
+  "html": "<h1>Notes</h1>\n<p>Margin column is left empty for marks.</p>\n<div class=\"wide\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body starts 97.5px from the left with a thin purple line along its left edge and runs to the right and bottom edges of the window; the lilac bar fills its content width."
+ },
+ {
+  "id": "u037",
+  "title": "Fixed rail beside body",
+  "category": "body-margin",
+  "css": "html{background:#fff}\nbody{margin:0 0 0 64px;font:14px/20px Arial,sans-serif}\n.rail{position:fixed;left:0;top:0;bottom:0;width:64px;background:#212121}\n.rail i{display:block;width:32px;height:32px;margin:16px;background:#ffc107}\n.row{height:120px;padding:12px;box-sizing:border-box;border-bottom:2px solid #212121}\n.hot{background:#ffecb3}",
+  "html": "<div class=\"rail\"><i></i><i></i><i></i></div>\n<div class=\"row\">Project Alpha</div>\n<div class=\"row hot\">Project Beta</div>\n<div class=\"row\">Project Gamma</div>\n<div class=\"row\">Project Delta</div>\n<div class=\"row hot\">Project Epsilon</div>\n<div class=\"row\">Project Zeta</div>\n<div class=\"row\">Project Eta</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The dark 64px rail with three yellow squares stays fixed at the left for the full window height at both scroll positions, while the 120px rows, starting at x=64, move up under scrolling."
+ },
+ {
+  "id": "u038",
+  "title": "Outlined body per cent padding",
+  "category": "body-padding",
+  "css": "html{background:#e8f5e9}\nbody{margin:20px;padding:10%;outline:4px dashed #1b5e20;background:#fff;font:15px/22px Arial,sans-serif}\nh1{margin:0 0 10px;font-size:22px;line-height:28px}\np{margin:0;background:#a5d6a7}",
+  "html": "<h1>Thank you</h1>\n<p>Your order 5512 is on its way.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body box is 350px wide starting 20px from top and sides with a dashed green outline drawn just outside it; the text block is inset 35px (10% of 350) from every edge of the white box."
+ },
+ {
+  "id": "u039",
+  "title": "Ticket with thick border",
+  "category": "body-box",
+  "css": "html{background:#37474f}\nbody{margin:16px;min-height:300px;border:6px solid #ffd54f;border-radius:24px;box-shadow:8px 8px 0 #000;background:#fff;opacity:0.9;padding:16px;font:15px/22px Arial,sans-serif}\nh1{margin:0 0 8px;font-size:26px;line-height:32px}\n.row{display:flex;justify-content:space-between;border-top:1px dashed #000;padding:8px 0}",
+  "html": "<h1>Night train</h1>\n<div class=\"row\"><span>Coach</span><b>7</b></div>\n<div class=\"row\"><span>Seat</span><b>41</b></div>\n<div class=\"row\"><span>Leaves</span><b>22:10</b></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A white ticket with a 6px yellow border and 24px rounded corners stands 16px inside the window, 344px tall in all, with a hard black shadow 8px to the right and below; the whole ticket is slightly see-through over the slate html."
+ },
+ {
+  "id": "u040",
+  "title": "Two backgrounds short body",
+  "category": "backgrounds",
+  "css": "html{background:linear-gradient(to bottom,#ff8a65,#4527a0)}\nbody{margin:40px 30px;background:#fff;padding:14px;font:14px/20px Arial,sans-serif}\nh1{margin:0 0 10px;font-size:20px;line-height:26px}\n.b{height:150px;margin-bottom:12px;background:#b2dfdb}\n.b2{height:150px;margin-bottom:12px;background:#ffccbc}",
+  "html": "<h1>Festival map</h1>\n<div class=\"b\"></div>\n<div class=\"b2\"></div>\n<div class=\"b\"></div>\n<div class=\"b2\"></div>\nGates open at noon",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The orange-to-violet gradient stretches once over the whole page height, not the window, so after scrolling the colours have moved up with the page; the white body panel sits 30px from the sides and 40px from the top and bottom of the page."
+ },
+ {
+  "id": "u041",
+  "title": "Gradient only on body",
+  "category": "backgrounds",
+  "css": "body{margin:0;min-height:100vh;background:linear-gradient(135deg,#00c6ff,#0072ff);font:16px/24px Arial,sans-serif;color:#fff;padding:60px 24px 0;box-sizing:border-box}\nh1{margin:0 0 12px;font-size:34px;line-height:40px}\np{margin:0 0 24px}\na{display:inline-block;background:#fff;color:#0072ff;padding:10px 22px;text-decoration:none;font-weight:bold}",
+  "html": "<h1>Cloud backup</h1>\n<p>Safe copies of every file.</p>\n<a href=\"#\">Try it</a>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A diagonal light-blue to dark-blue gradient covers the whole window from top-left to bottom-right; heading, line and white button stand at the left, starting 60px down and 24px in."
+ },
+ {
+  "id": "u042",
+  "title": "Loose text and links",
+  "category": "inline-content",
+  "css": "body{margin:16px;font:16px/28px Arial,sans-serif;color:#263238;background:#fff}\na{color:#d81b60}\n.tag{display:inline-block;background:#263238;color:#fff;padding:0 8px;font-size:12px;line-height:20px;vertical-align:middle}\nem{background:#fff59d;font-style:normal}\nh2{margin:12px 0;font-size:18px;line-height:24px;background:#eceff1}",
+  "html": "Posted by <a href=\"#\">Rita</a> on Monday <span class=\"tag\">news</span> <span class=\"tag\">travel</span>\n<h2>Ferry times change</h2>\nThe morning boat now leaves at <em>07:40</em>, see the <a href=\"#\">full table</a> for the rest of the week.",
+  "scrolls": [
+   0
+  ],
+  "shows": "A bare line with a pink link and two dark tags stands at the top, then the grey heading band 12px below, then bare wrapped text with a yellow mark and a pink link, all inside 16px margins with 28px lines."
+ },
+ {
+  "id": "u043",
+  "title": "Search bar loose controls",
+  "category": "inline-content",
+  "css": "body{margin:12px;font:14px/20px Arial,sans-serif;background:#f5f5f5}\ninput{width:150px;height:32px;box-sizing:border-box;border:1px solid #616161;padding:0 6px;font:14px/20px Arial;vertical-align:middle}\nbutton{height:32px;padding:0 10px;font:14px/20px Arial;border:1px solid #616161;background:#fff;vertical-align:middle}\n.p{background:#1976d2;color:#fff;border-color:#1976d2}\n.res{margin:12px 0;padding:10px;background:#fff;border:1px solid #bdbdbd}",
+  "html": "<input type=\"text\" value=\"blue shoes\">\n<button class=\"p\">Search</button>\n<button>Clear</button>\n<button>Filter</button>\n<div class=\"res\">Canvas shoe, $30</div>\n12 more results below\n<div class=\"res\">Rain boot, $45</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "An input and two buttons share the first line with a word space between each and the Filter button wraps to a second line at the left; between the two white result boxes a bare text line stands with 12px above and below."
+ },
+ {
+  "id": "u044",
+  "title": "Button beside a sentence",
+  "category": "inline-content",
+  "css": "html{text-align:center;background:#ede7f6}\nbody{display:inline-block;margin:40px 0 0;padding:20px;background:#fff;border:1px solid #673ab7;font:15px/24px Arial,sans-serif;text-align:left}\nbutton{margin-left:8px;padding:4px 14px;font:15px/22px Arial;background:#673ab7;color:#fff;border:0}\nsmall{font-size:12px;line-height:18px;color:#616161}",
+  "html": "Cookies help this site.<button>Accept</button><br>\n<br>\n<small>Read the policy<br>or change settings</small>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body shrinks to its content and is centred in the window 40px from the top; inside, the button stands on the same line right after the sentence, an empty line follows, then two small left-aligned lines."
+ },
+ {
+  "id": "u045",
+  "title": "Topic chips that wrap",
+  "category": "inline-content",
+  "css": "body{margin:0;padding:1em 0.75em;font:16px/40px Arial,sans-serif;background:#fffde7;text-align:center}\n.chip{display:inline-block;padding:0 14px;margin:0 2px;border:2px solid #f57f17;border-radius:16px;line-height:28px;background:#fff}\n.on{background:#f57f17;color:#fff}\nh1{margin:0 0 8px;font-size:20px;line-height:26px;text-align:left}",
+  "html": "<h1>Pick your topics</h1>\n<span class=\"chip\">Cooking</span>\n<span class=\"chip on\">Gardening</span>\n<span class=\"chip\">Cycling</span>\n<span class=\"chip\">Films</span>\n<span class=\"chip on\">History</span>\n<span class=\"chip\">Chess</span>\n<span class=\"chip\">Birds</span>\nand more",
+  "scrolls": [
+   0
+  ],
+  "shows": "The heading is left-aligned at 12px; below it the rounded chips flow in centred lines 40px apart, wrapping where the 366px content width ends, with the bare words 'and more' after the last chip."
+ },
+ {
+  "id": "u046",
+  "title": "Article with floated picture",
+  "category": "floats",
+  "css": "body{margin:12px;font:15px/22px Arial,sans-serif;background:#fff;color:#111}\n.pic{float:left;width:120px;height:90px;margin:0 12px 6px 0;background:#8e24aa}\n.ad{float:right;width:80px;height:50px;margin:0 0 6px 12px;background:#fdd835}\nfooter{clear:both;border-top:3px solid #111;padding-top:6px;font-size:12px;line-height:18px}",
+  "html": "<div class=\"pic\"></div>\nThe market opens at dawn. Stalls sell fruit, cheese and bread, and by nine the square is full of people with baskets.\n<div class=\"ad\"></div>\nMost traders pack up after lunch, so come early if you want the best.\n<footer>Photo: town archive</footer>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The purple box floats at the top-left with bare text wrapping on its right and then under it, the yellow box floats at the right edge lower down with text on its left, and the footer rule starts below both floats."
+ },
+ {
+  "id": "u047",
+  "title": "Floated columns flow root",
+  "category": "floats",
+  "css": "html{background:#455a64}\nbody{display:flow-root;margin:14px;padding:10px;background:#fff;font:14px/20px Arial,sans-serif}\nh1{margin:0 0 10px;font-size:20px;line-height:26px}\n.l{float:left;width:60%;height:140px;background:#80cbc4}\n.r{float:right;width:36%;height:200px;background:#ffab91}\n.c{clear:left;float:left;width:60%;margin-top:8px;height:40px;background:#00695c}",
+  "html": "<h1>Two column report</h1>\n<div class=\"l\"></div>\n<div class=\"r\"></div>\n<div class=\"c\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body grows to wrap all floats: a wide teal box at the left, a taller salmon box at the right, and a dark teal bar under the left box 8px below it; white padding of 10px shows under the salmon box, the lowest float."
+ },
+ {
+  "id": "u048",
+  "title": "Right to left notice",
+  "category": "text",
+  "css": "html{direction:rtl;background:#fff}\nbody{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}\nh1{margin:0 0 10px;font-size:22px;line-height:28px;border-inline-start:6px solid #c62828;padding-inline-start:10px}\nul{margin:0 0 12px;padding:0 24px 0 0}\n.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}\n.x{float:left;width:40px;height:40px;background:#1565c0}",
+  "html": "<div class=\"x\"></div>\n<h1>Notice</h1>\n<ul>\n  <li>Water off 9-11</li>\n  <li>Lift is fixed</li>\n</ul>\n<span class=\"btn\">OK</span> <span class=\"btn\">Later</span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Everything is mirrored: heading with its red bar at the right edge, list bullets at the right, the OK button at the far right with Later to its left, and the blue square floated at the top-left."
+ },
+ {
+  "id": "u049",
+  "title": "Large root font rem",
+  "category": "text",
+  "css": "html{font-size:20px;color:#4a148c;background:#f3e5f5}\nbody{margin:1rem;font:1rem/30px Arial,sans-serif;text-align:right}\nh1{font-size:2rem;line-height:44px;margin:0 0 0.5rem;text-align:left}\np{margin:0 0 1rem}\na{color:inherit;font-weight:bold}\n.sm{font-size:0.6rem;line-height:16px;color:#000;text-align:center;border-top:1px solid #4a148c;padding-top:0.5rem}",
+  "html": "<h1>Opening hours</h1>\n<p>Mon to Fri 9-18</p>\n<p>Sat 10-14, <a href=\"#\">see map</a></p>\n<div class=\"sm\">Closed on holidays</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "All text is purple from html, 20px from the edges; the 40px heading is left-aligned, the two 20px lines are right-aligned with a bold purple link, and the 12px black note is centred above-ruled."
+ },
+ {
+  "id": "u050",
+  "title": "Ribbon on centred card",
+  "category": "positioning",
+  "css": "html{background:#eceff1}\nbody{position:relative;max-width:300px;margin:50px auto 0;padding:24px 20px 60px;background:#fff;border:1px solid #90a4ae;font:15px/22px Arial,sans-serif;transform:rotate(-2deg)}\n.rib{position:absolute;top:-10px;right:16px;background:#d32f2f;color:#fff;padding:2px 10px;font-size:12px;line-height:18px}\n.price{position:absolute;left:20px;bottom:16px;font-size:24px;line-height:30px;font-weight:bold}\n.go{position:absolute;right:20px;bottom:16px;background:#1976d2;color:#fff;padding:4px 14px}\nh1{margin:0 0 6px;font-size:20px;line-height:26px}",
+  "html": "<span class=\"rib\">New</span>\n<h1>Desk lamp</h1>\nWarm light, metal arm.\n<div class=\"price\">$39</div>\n<div class=\"go\">Buy</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white card, 342px wide with padding and border, is centred 50px from the top and tilted slightly anticlockwise; the red ribbon hangs 10px above its top edge near the right, the price is in its bottom-left corner and Buy in its bottom-right."
+ },
+ {
+  "id": "u051",
+  "title": "Fixed header and button",
+  "category": "positioning",
+  "css": "body{margin:0;padding:56px 12px 72px;font:14px/20px Arial,sans-serif;background:#fafafa}\n.top{position:fixed;top:0;left:0;right:0;height:44px;background:#00695c;color:#fff;padding:12px;box-sizing:border-box}\n.fab{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:#ff5722}\n.it{height:90px;margin-bottom:12px;padding:10px;box-sizing:border-box;background:#fff;border:1px solid #bdbdbd}\n.it.n{border-left:6px solid #00695c}",
+  "html": "<div class=\"top\">Tasks</div>\n<div class=\"it n\">Call the plumber</div>\n<div class=\"it\">Buy stamps</div>\n<div class=\"it\">Book dentist</div>\n<div class=\"it n\">Renew pass</div>\n<div class=\"it\">Water plants</div>\n<div class=\"it\">Send parcel</div>\n<div class=\"it\">Fix bike</div>\n<div class=\"fab\"></div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The green bar stays at the top and the orange circle stays 16px from the bottom-right corner at both scroll positions; the first card starts 56px down before scrolling and cards slide under the bar after."
+ },
+ {
+  "id": "u052",
+  "title": "Wide banner clipped sideways",
+  "category": "overflow",
+  "css": "html{background:#fff}\nbody{margin:0;overflow-x:hidden;font:14px/20px Arial,sans-serif}\n.ban{width:520px;height:120px;margin-left:-40px;background:linear-gradient(to right,#e53935 0,#e53935 40px,#fb8c00 40px,#fb8c00 430px,#1e88e5 430px)}\n.off{position:relative;left:330px;width:120px;padding:8px;background:#000;color:#fff}\np{margin:12px;height:150px;background:#e0e0e0;padding:8px;box-sizing:border-box}",
+  "html": "<div class=\"ban\"></div>\n<div class=\"off\">Swipe for more</div>\n<p>Story one</p>\n<p>Story two</p>\n<p>Story three</p>\n<p>Story four</p>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The banner is cut at both window edges so only its orange part shows across the full width, the black label is cut off at the right edge, there is no sideways scrolling, and the page still scrolls down normally."
+ },
+ {
+  "id": "u053",
+  "title": "Locked page behind dialog",
+  "category": "overflow",
+  "css": "html{overflow:hidden;height:100%}\nbody{margin:0;height:100%;font:15px/22px Arial,sans-serif;background:#fff}\n.page div{height:200px;border-bottom:4px solid #fff}\n.a{background:#90caf9}.b{background:#a5d6a7}.c{background:#ffcc80}.d{background:#ef9a9a}\n.veil{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6)}\n.dlg{position:fixed;left:45px;top:200px;width:300px;box-sizing:border-box;padding:20px;background:#fff}\n.dlg b{display:block;margin-bottom:8px}",
+  "html": "<div class=\"page\">\n  <div class=\"a\"></div><div class=\"b\"></div><div class=\"c\"></div><div class=\"d\"></div>\n</div>\n<div class=\"veil\"></div>\n<div class=\"dlg\"><b>Delete this file?</b>This cannot be undone.</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Only the first three coloured bands fit the window, darkened by the veil, with the white dialog 300px wide at x=45, y=200; the fourth band is cut off and the page does not scroll."
+ },
+ {
+  "id": "u054",
+  "title": "Fixed height body overflowing",
+  "category": "overflow",
+  "css": "html{background:#cfd8dc}\nbody{margin:20px;height:300px;background:#fff;border:2px solid #37474f;font:14px/20px Arial,sans-serif}\nh1{margin:0;padding:10px;font-size:18px;line-height:24px;background:#37474f;color:#fff}\n.ln{height:90px;margin:10px;background:#ffe082;padding:8px;box-sizing:border-box}\n.ln.g{background:#c5e1a5}",
+  "html": "<h1>Changelog</h1>\n<div class=\"ln\">3.2 new export</div>\n<div class=\"ln g\">3.1 dark theme</div>\n<div class=\"ln\">3.0 rewrite</div>\n<div class=\"ln g\">2.9 fixes</div>\n<div class=\"ln\">2.8 printing</div>\n<div class=\"ln g\">2.7 tables</div>\n<div class=\"ln\">2.6 search</div>\n<div class=\"ln g\">2.5 first release</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The bordered white body is only 304px tall, so the third entry crosses its bottom border and the later coloured boxes spill below its bottom border onto the grey html; the page scrolls to show the spilled entries."
+ },
+ {
+  "id": "u055",
+  "title": "Scrolling body full height",
+  "category": "overflow",
+  "css": "html{height:100%}\nbody{margin:0;height:100%;overflow:auto;font:15px/22px Arial,sans-serif;background:#263238;color:#fff}\n.hd{padding:14px 16px;background:#ffb300;color:#000;font-weight:bold}\n.sec{margin:16px;height:170px;padding:12px;box-sizing:border-box;background:#37474f;border-left:6px solid #ffb300}\n.end{margin:16px;text-align:center;color:#ffb300}",
+  "html": "<div class=\"hd\">Lesson 4</div>\n<div class=\"sec\">Verbs</div>\n<div class=\"sec\">Nouns</div>\n<div class=\"sec\">Numbers</div>\n<div class=\"sec\">Days</div>\n<div class=\"end\">Quiz next</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The page scrolls as a whole: at 180 the yellow header has left the top and the sections have moved up by 180; the dark background covers all of the content, also below the first 600px."
+ },
+ {
+  "id": "u056",
+  "title": "Terms in two columns",
+  "category": "columns",
+  "css": "html{background:#fff}\nbody{margin:14px;column-count:2;column-gap:20px;column-rule:1px solid #9e9e9e;font:13px/20px Arial,sans-serif;color:#212121}\nh1{column-span:all;margin:0 0 10px;font-size:20px;line-height:26px}\np{margin:0 0 10px}\n.k{background:#ffecb3}\n.box{height:60px;background:#5c6bc0;break-inside:avoid}",
+  "html": "<h1>Privacy summary</h1>\n<p>We keep your name and email.</p>\n<p class=\"k\">We never sell data.</p>\n<p>You can ask for a copy.</p>\n<div class=\"box\"></div>\n<p>Logs are kept ninety days.</p>\n<p class=\"k\">Write to us to delete all.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The heading spans the full width; below it the paragraphs and the blue box are balanced in two 171px columns with a thin grey rule in the 20px gap between them."
+ },
+ {
+  "id": "u057",
+  "title": "Generated banners around page",
+  "category": "pseudo",
+  "css": "html{background:#fff}\nhtml::before{content:\"PREVIEW\";display:block;background:#000;color:#fff;text-align:center;font:bold 12px/24px Arial,sans-serif}\nbody{margin:16px;font:15px/22px Arial,sans-serif}\nbody::before{content:\"Draft - not published\";display:block;margin-bottom:12px;padding:6px 10px;background:#fff176}\nbody::after{content:\"\";display:block;height:8px;margin-top:12px;background:repeating-linear-gradient(90deg,#e53935 0,#e53935 20px,#fff 20px,#fff 40px)}\nh1{margin:0 0 8px;font-size:22px;line-height:28px}\np{margin:0}",
+  "html": "<h1>Spring menu</h1>\n<p>Asparagus, new potatoes, rhubarb.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A black PREVIEW strip 24px high runs across the very top of the window, the yellow draft note comes first inside the body 16px below it, then heading and text, then a red-and-white striped 8px bar as the last thing in the body."
+ },
+ {
+  "id": "u058",
+  "title": "Shrink wrapped table body",
+  "category": "display",
+  "css": "html{background:#e0f7fa}\nbody{display:table;margin:30px auto;padding:16px;background:#fff;border:2px solid #006064;font:14px/20px Arial,sans-serif}\nh1{margin:0 0 10px;font-size:18px;line-height:24px}\ntable{border-collapse:collapse}\ntd,th{border:1px solid #006064;padding:6px 12px;text-align:left}\nth{background:#006064;color:#fff}\ntd.n{text-align:right}",
+  "html": "<h1>League table</h1>\n<table>\n  <tr><th>Team</th><th>Pts</th></tr>\n  <tr><td>Rovers</td><td class=\"n\">31</td></tr>\n  <tr><td>United</td><td class=\"n\">28</td></tr>\n  <tr><td>Town</td><td class=\"n\">9</td></tr>\n</table>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The bordered white body is only as wide as the small table plus 16px padding and is centred in the window 30px from the top; the number column is right-aligned."
+ },
+ {
+  "id": "u059",
+  "title": "Html flex centres body",
+  "category": "html-layout",
+  "css": "html{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(#fce4ec,#f8bbd0)}\nbody{margin:0;width:75%;background:#fff;border-radius:10px;padding:20px;box-sizing:border-box;font:15px/22px Arial,sans-serif;text-align:center}\n.ic{width:56px;height:56px;margin:0 auto 12px;background:#43a047;border-radius:50%}\nh1{margin:0 0 6px;font-size:20px;line-height:26px}\np{margin:0 0 14px}\na{color:#ad1457}",
+  "html": "<div class=\"ic\"></div>\n<h1>Payment received</h1>\n<p>Receipt 88120 was sent to you.</p>\n<a href=\"#\">Back to shop</a>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white rounded body is 292.5px wide and centred both ways in the window over a soft pink gradient; the green circle, heading, text and link are centred inside it."
+ },
+ {
+  "id": "u060",
+  "title": "Small screen stacked page",
+  "category": "media",
+  "css": "html{background:#fff}\nbody{margin:0 auto;max-width:340px;display:flex;gap:20px;font:14px/20px Arial,sans-serif}\n@media (max-width:600px){body{flex-direction:column;gap:8px;padding-top:12px;border-top:6px solid #2e7d32}h1{color:#2e7d32}}\n@media (min-width:601px){body{background:#ffcdd2}}\nh1{margin:0;font-size:22px;line-height:28px}\nhr{width:100%;margin:0;border:0;border-top:1px solid #000}\nul{margin:0;padding-left:20px}\nfieldset{margin:0;padding:8px;border:1px solid #757575}\ntable{border-collapse:collapse;width:100%}\ntd{border:1px solid #757575;padding:4px 8px}",
+  "html": "<h1>Club sign up</h1>\n<hr>\n<ul>\n  <li>Bring shoes</li>\n  <li>Tuesdays at six</li>\n</ul>\n<fieldset>\n  <legend>Level</legend>\n  <label><input type=\"radio\" name=\"l\" checked> New</label>\n  <label><input type=\"radio\" name=\"l\"> Regular</label>\n</fieldset>\n<table>\n  <tr><td>Fee</td><td>$5</td></tr>\n  <tr><td>Hall</td><td>B</td></tr>\n</table>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The narrow-screen rule applies: a green 6px line tops a 340px centred column on white, and green heading, rule, list, fieldset and full-width table are stacked with 8px gaps instead of standing side by side."
+ }
+]

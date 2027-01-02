@@ -75,6 +75,12 @@ import SwiftUI
     /// The freeze latch for the measurement above (one read per document).
     @State private var canvasHeightFrozen: Bool = false
 
+    /// Wave 64: how far down the boxes of an app's page reach (PageReach); 0 in a test picture.
+    @State private var end: CGFloat = 0
+
+    /// Wave 64: how high the content of an app's page is, when its background picture needs it.
+    @State private var rootHeight: CGFloat?
+
     /// Device pixels per point, for the body's own border.
     @Environment(\.displayScale) private var displayScale
     @Environment(\.colorScheme) private var colorScheme
@@ -84,6 +90,9 @@ import SwiftUI
         let layout = StylePageLayout(page, geometry: geometry)
         return PlacedInForce(surface: .init(surfaceWidthPx: Double(layout.icbWidth), prefersDark: colorScheme == .dark))
     }
+
+    /// The boxes that can hang below the flow. A test picture ends with the flow.
+    private var reach: Set<String> { geometry.bottomEdge == .cut ? PageReach.boxes(document.components, mediaForce) : [] }
 
     /// What the document says about its roots, its body box and its background.
     private var page: StylePageRoots { StylePageRoots(document: document, frame: geometry.frame) }
@@ -135,7 +144,11 @@ import SwiftUI
         let flowWidth = layout.flowWidth
         let plans = page.rootPlans(for: split.flow, width: flowWidth)
         // The stacked roots themselves: StylePageFlow.swift.
-        let spacing = rootSpacing(split.flow, plans: plans)
+        // Wave 64: in an app's page the body's margin and its first block's are one.
+        let meeting = PageBodyMargin.meeting(
+            split.flow, body: document.components.first { $0.meta?.role == "body-root" }, top: margin.top, bottom: margin.bottom,
+            framed: (pad.top > 0, pad.bottom > 0), hasMinHeight: layout.flowMinHeight != nil)
+        let spacing = rootSpacing(split.flow, plans: PageBodyMargin.letThrough(plans, split.flow, meeting), meeting: meeting)
         return flowStack(split.flow, plans: plans, aboveFlow: aboveFlow, flowWidth: flowWidth, spacing: spacing)
         // Constrain the composed content to the ref content box (358px at the
         // 16px default), anchored at the block-flow origin (top-leading) —
@@ -160,6 +173,8 @@ import SwiftUI
                             leading: pad.leading + marginInset.leading,
                             bottom: pad.bottom + marginInset.bottom,
                             trailing: pad.trailing + marginInset.trailing))
+        // Wave 64: in an app's page the background picture is as high as the page's content (RootTile).
+        .modifier(RootHeightNote(asks: geometry.bottomEdge == .cut && page.rootImagePlan != nil, height: $rootHeight))
         // Wave 60: the body's border, between its margin and its padding.
         .background {
             border.padding(EdgeInsets(top: geometry.frame + marginInset.top, leading: geometry.frame + marginInset.leading,
@@ -174,7 +189,7 @@ import SwiftUI
         // surface adopt its natural height above that floor. Uses the
         // flexible-frame overload because SwiftUI has no width+minHeight form.
         .frame(minWidth: geometry.width, maxWidth: geometry.width,
-               minHeight: geometry.minHeight, alignment: .topLeading)
+               minHeight: max(geometry.minHeight, end), alignment: .topLeading)
         // Natural (content) height beyond the 600 floor — mirrors the ref's
         // documentHeight capture and the per-component canvas's height rule.
         .fixedSize(horizontal: false, vertical: true)
@@ -268,7 +283,7 @@ import SwiftUI
         // further behind), UNDER every root, OUTSIDE the inline-axis clip (a
         // uniform stack covers the frame) and inside a root clip (attached
         // before `.rootCanvasClip`). Empty — no layer at all — without a plan.
-        .background(page.rootImageBackground)
+        .background(page.rootImageBackground(rootHeight: rootHeight.map { $0 - marginInset.top - marginInset.bottom }))
         // GAP 2 — the ref canvas background: corpus-v4 WHITE by default, or
         // the document body-root's own background COMPOSITED over that white
         // when it declares one (opaque grey for a98rgb-003; translucent
@@ -329,6 +344,7 @@ import SwiftUI
         // `100vh` document terminate). wave-52 L2 (M1): the root containing block,
         // the body's content box, loses its own margin too.
         // Wave 60: with the browser rules and the document's keyframes.
+        .modifier(PageReachListener(boxes: reach, end: $end))
         .modifier(StylePageRules(document: document, layout: layout, measuredHeight: measuredCanvasHeight, window: StylePageSpace.window))
         // wave-26 (lane RES residual 2) — measure the canvas's laid-out OUTER
         // height and freeze it. A transparent background GeometryReader is the

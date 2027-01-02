@@ -116,15 +116,18 @@ internal data class FloatFlowChild(val component: IRComponent, val kind: FloatIt
 @Composable
 internal fun FloatFlowLayout(
     hostID: String, children: List<FloatFlowChild>, slots: List<FloatBandSlot>, own: FloatBandSlot?, fills: Boolean,
+    /** Nobody asks for its floats, and it does not hold them (HungFloats). */
+    hangs: Boolean = false,
     child: @Composable (Int) -> Unit,
 ) {
     val belowPositioned = com.styleconverter.runtime.layout.position.StickyPage.Local.current != null
-    val policy = remember(hostID, children, slots, own, fills, belowPositioned) { FloatFlowPolicy(hostID, children, slots, own, fills, belowPositioned) }
+    val policy = remember(hostID, children, slots, own, fills, belowPositioned, hangs) { FloatFlowPolicy(hostID, children, slots, own, fills, belowPositioned, hangs) }
     Layout(measurePolicy = policy, content = { children.indices.forEach { child(it) } })
 }
 
 private class FloatFlowPolicy(
     val hostID: String, val children: List<FloatFlowChild>, val slots: List<FloatBandSlot>, val own: FloatBandSlot?, val fills: Boolean, val belowPositioned: Boolean,
+    val hangs: Boolean,
 ) : MeasurePolicy {
 
     private fun widest(m: IntrinsicMeasurable, width: Int): Double? =
@@ -163,7 +166,9 @@ private class FloatFlowPolicy(
         // Wave 63: on a page with sticky boxes all of that is below a positioned box (0.5, StickyPaint).
         val unit = if (belowPositioned) 0.125f else 1f
         val shaped = children.any { it.kind is FloatItem.Kind.Float && it.component.properties.any { p -> p.type == "ShapeOutside" } }
-        return layout(width, handed(result).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)) {
+        val height = (if (hangs) result.flowHeight else handed(result)).roundToInt()
+        val lines = if (hangs) mapOf<androidx.compose.ui.layout.AlignmentLine, Int>(HungFloats.End to result.height.roundToInt()) else emptyMap()
+        return layout(width, height.coerceIn(constraints.minHeight, constraints.maxHeight), lines) {
             result.placed.forEachIndexed { i, placed ->
                 val item = plan.items[i]
                 // Appendix E: a float is painted above the backgrounds of the blocks behind it, and below their

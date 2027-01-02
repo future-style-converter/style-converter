@@ -11,9 +11,12 @@ import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextMotion
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.styleconverter.runtime.core.renderer.composedDefaultLineHeightPx
+import com.styleconverter.runtime.spacing.NegativeSideMargin
 import com.styleconverter.runtime.typography.InterFontFamily
 import com.styleconverter.runtime.typography.inline.ShiftedSpanLineGrowth
 import kotlin.math.roundToInt
@@ -24,7 +27,9 @@ internal data class BoxLineMark(val align: BoxLine.Align, val space: Boolean, va
     val textual: Boolean = false,
     /** A native control draws no text a parent could ask for its baseline. */
     val control: BoxLine.Control? = null,
-    val onEdge: Boolean = false)
+    val onEdge: Boolean = false,
+    /** NegativeSideMargin.pull */
+    val pull: NegativeSideMargin.Pull = NegativeSideMargin.Pull())
 
 /**
  * [content] emits exactly one layout node per child, in the order of [marks]. A child
@@ -63,14 +68,15 @@ internal fun BoxLineLayout(
                 val p = placeables[i]
                 val line = p[LastBaseline]
                 BoxLine.Box(
-                    width = p.width.toFloat(), height = p.height.toFloat(),
+                    width = pulled(p.width, marks[i].pull.sum * strut.density, p.width >= available || NegativeSideMargin.counted(p)), height = p.height.toFloat(),
                     // §10.8.1: a box without a line stands on its bottom edge.
                     baseline = marks[i].control?.let { p.height - it.below * strut.density } ?: if (marks[i].onEdge) p.height.toFloat() else if (line == AlignmentLine.Unspecified) BoxLine.guessedBaseline(p.height.toFloat(), strut, marks[i].textual) else minOf(line, p.height).toFloat(),
                     align = marks[i].align, spaceAfter = marks[i].space, breaks = marks[i].breaks, raise = marks[i].raise,
                     glued = unbroken && n > 0)
             }, available, strut, anchor)
             indices.forEachIndexed { n, i ->
-                x[i] = placed.x[n].roundToInt()
+                val back = if (placeables[i].width >= available || NegativeSideMargin.counted(placeables[i])) 0f else marks[i].pull.back(layoutDirection == LayoutDirection.Rtl) * strut.density
+                x[i] = (placed.x[n] + back).roundToInt()
                 y[i] = (top + placed.y[n]).roundToInt()
             }
             top += placed.height
@@ -89,6 +95,10 @@ internal fun BoxLineLayout(
     }))
 }
 
+/** The place of a box [width] wide in a line; [counted]: the margins are in that width already (NegativeSideMargin.counted). */
+internal fun pulled(width: Int, pull: Float, counted: Boolean): Float =
+    if (pull == 0f || counted) width.toFloat() else maxOf(0f, width + pull)
+
 /** The strut of a block with the resolved text [style] (CSS 2.1 §10.8.1), in the pixels of the screen: the line is
  *  measured in them, and its letters stand on whole ones. */
 @Composable
@@ -98,9 +108,12 @@ internal fun boxLineStrut(style: TextStyle): BoxLine.Strut {
     val height = if (style.lineHeight.isSp) style.lineHeight.value else composedDefaultLineHeightPx(true, size)
     val density = androidx.compose.ui.platform.LocalDensity.current.density
     val (up, down) = ShiftedSpanLineGrowth.box(size * density, height * density)
-    val face = style.copy(fontSize = size.sp, fontFamily = style.fontFamily ?: InterFontFamily)
-    fun width(text: String) = measurer.measure(text, face, softWrap = false, maxLines = 1).multiParagraph.getLineWidth(0)
+    // `Animated`: places that are not rounded to whole pixels. The space of Inter is 4.5px wide, not 4.
+    val face = style.copy(fontSize = size.sp, fontFamily = style.fontFamily ?: InterFontFamily, textMotion = TextMotion.Animated)
+    // From the place of its two ends: the width of a short line is rounded up (BoringLayout), and two such widths differ by 4.
+    val blank = measurer.measure("x x", face, softWrap = false, maxLines = 1)
+    val space = blank.getHorizontalPosition(2, usePrimaryDirection = true) - blank.getHorizontalPosition(1, usePrimaryDirection = true)
     // The measured space is in pixels already.
-    return BoxLine.Strut(up, down, space = maxOf(0f, width("x x") - width("xx")), halfX = size * 0.27f * density,
+    return BoxLine.Strut(up, down, space = kotlin.math.abs(space), halfX = size * 0.27f * density,
         size = size * density, density = density)
 }

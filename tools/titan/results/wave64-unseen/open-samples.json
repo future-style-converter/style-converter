@@ -1,0 +1,257 @@
+[
+ {
+  "id": "f01",
+  "title": "62.1 footer at the bottom",
+  "category": "open",
+  "shows": "62.1 footer at the bottom",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}header,footer{background:#cde}main{background:#eee}body{display:flex;flex-direction:column;min-height:100vh}",
+  "html": "<header>Top</header><main style=\"flex:1\">Main</main><footer>Foot</footer>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f02",
+  "title": "62.1 card in the middle",
+  "category": "open",
+  "shows": "62.1 card in the middle",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}html,body,.w{height:100%}.w{background:#eee}",
+  "html": "<div class=\"w\" style=\"display:flex;align-items:center\"><div style=\"background:#cde\">Card</div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f03",
+  "title": "62.1 main as high as the screen",
+  "category": "open",
+  "shows": "62.1 main as high as the screen",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}",
+  "html": "<main style=\"min-height:100vh;display:grid;place-items:center;background:#eee\">Card</main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f04",
+  "title": "62.1 two halves",
+  "category": "open",
+  "shows": "62.1 two halves",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}html,body,main{height:100%}.h{height:50%;background:#cde}.h+.h{background:#eee}",
+  "html": "<main><div class=\"h\">Top</div><div class=\"h\">Bottom</div></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f05",
+  "title": "62.1 side panel",
+  "category": "open",
+  "shows": "62.1 side panel",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}body{min-height:100%}",
+  "html": "<div style=\"position:absolute;left:0;top:0;height:100%;width:90px;background:#cde\">Side</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f06",
+  "title": "62.1 app with a side bar",
+  "category": "open",
+  "shows": "62.1 app with a side bar",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}html,body,.a{height:100%}nav{background:#cde}",
+  "html": "<div class=\"a\" style=\"display:flex\"><nav>Nav</nav><div style=\"flex:1;display:flex;flex-direction:column\"><div style=\"background:#fc9\">Bar</div><div style=\"flex:1;background:#eee\">Pane</div></div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f07",
+  "title": "62.33 padded body as high as the screen",
+  "category": "open",
+  "shows": "62.33 padded body as high as the screen",
+  "css": "body{font:16px/24px Arial,sans-serif;margin:0;padding:20px;min-height:100vh;background:#eee}.e{position:absolute;left:0;bottom:0;background:#cde}p:last-child{background:#fc9}",
+  "html": "<p>One</p><p>Two</p>",
+  "scrolls": [
+   0,
+   40
+  ]
+ },
+ {
+  "id": "f08",
+  "title": "63.10 per cent line height",
+  "category": "open",
+  "shows": "63.10 per cent line height",
+  "css": "body{font:16px/150% Arial,sans-serif;margin:0}h1{background:#cde;margin:0}p{background:#eee}",
+  "html": "<h1>A long title that goes on a second line here</h1><p>Words of this page that are longer than a line of it</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f09",
+  "title": "63.10 em on html",
+  "category": "open",
+  "shows": "63.10 em on html",
+  "css": "html{font-size:1.25em}body{margin:1em;font-family:Arial,sans-serif}h1{font-size:1.5em;background:#cde}.r{width:10rem;background:#eee}",
+  "html": "<h1>Title</h1><p>Words</p><div class=\"r\">ten rem</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f10",
+  "title": "63.10 small capitals on the body",
+  "category": "open",
+  "shows": "63.10 small capitals on the body",
+  "css": "body{font:16px/24px Arial,sans-serif;font-variant:small-caps;margin:8px}",
+  "html": "<p>Small Capitals here</p><div>And a Block</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f11",
+  "title": "63.7 a float to each side",
+  "category": "open",
+  "shows": "63.7 a float to each side",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}.l{float:left;background:#cde}.r{float:right;background:#fc9}.c{clear:both;background:#eee}",
+  "html": "<div class=\"l\">Left</div><div class=\"r\">Right</div><div class=\"c\">Below</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f12",
+  "title": "63.2 body written right to left",
+  "category": "open",
+  "shows": "63.2 body written right to left",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{direction:rtl;margin:0}.b{width:200px;background:#cde}",
+  "html": "<div class=\"b\">Box</div><p>Words</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f13",
+  "title": "63.6 min-height keeps margins",
+  "category": "open",
+  "shows": "63.6 min-height keeps margins",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:0;background:#fff}.b{min-height:80px;background:#cde}.n{margin-top:-10px;background:#fc9}",
+  "html": "<p>First</p><div class=\"b\"><p>Inside</p></div><div class=\"n\"><p>Pulled up</p></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f14",
+  "title": "fluid size on the body",
+  "category": "open",
+  "shows": "fluid size on the body",
+  "css": "body{font-size:clamp(14px,4vw,18px);font-family:Arial,sans-serif;margin:0}h2{font-size:1.5em}small{font-size:.8em}",
+  "html": "<h2>Title</h2><p>Words <small>small</small></p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f15",
+  "title": "picture first in the body",
+  "category": "open",
+  "shows": "picture first in the body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:8px}",
+  "html": "<img alt=\"\" width=\"60\" height=\"40\" style=\"background:#cde\"><p>Text</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f16",
+  "title": "inline ::before in a box with blocks",
+  "category": "open",
+  "shows": "inline ::before in a box with blocks",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}.c{background:#eee}.c::before{content:\"Note: \";font-weight:bold}",
+  "html": "<div class=\"c\"><p>a</p></div><p class=\"c\">In a paragraph</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f17",
+  "title": "columns directly on the body",
+  "category": "open",
+  "shows": "columns directly on the body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px;columns:2;column-gap:20px}",
+  "html": "<p>One paragraph with some words to fill the lines of this column.</p><p>Another paragraph with some words to fill the lines of this column.</p><p>The last paragraph is here.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f18",
+  "title": "body moved and turned",
+  "category": "open",
+  "shows": "body moved and turned",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:20px;transform:rotate(3deg);background:#eee;width:300px}",
+  "html": "<p>Turned</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f19",
+  "title": "border-box reset with padding",
+  "category": "open",
+  "shows": "border-box reset with padding",
+  "css": "*{box-sizing:border-box}body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{padding:20px;min-height:100vh;background:#eee}.e{position:absolute;left:0;bottom:0;background:#cde}",
+  "html": "<p>One</p><div class=\"e\">End</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f20",
+  "title": "padded flex body, no reset",
+  "category": "open",
+  "shows": "padded flex body, no reset",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{padding:30px;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;background:#eee}",
+  "html": "<div style=\"background:#cde\">Top</div><div style=\"background:#fc9\">End</div>",
+  "scrolls": [
+   0,
+   60
+  ]
+ },
+ {
+  "id": "f21",
+  "title": "fixed width body with padding",
+  "category": "open",
+  "shows": "fixed width body with padding",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{width:300px;padding:20px;margin:0 auto;background:#fff}div{background:#cde}",
+  "html": "<div>Wide</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f22",
+  "title": "small capitals on a flex body",
+  "category": "open",
+  "shows": "small capitals on a flex body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{display:flex;gap:10px;font-variant:small-caps;line-height:150%}h1{margin:0;background:#cde}",
+  "html": "<h1>Big Title</h1><div style=\"background:#eee\">And a Block <b>Bold Text</b></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "f23",
+  "title": "old figures and letter spacing",
+  "category": "open",
+  "shows": "old figures and letter spacing",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{letter-spacing:.1em;font-variant-numeric:tabular-nums}h1{background:#cde}",
+  "html": "<h1>Title 111</h1><p>Words 111</p>",
+  "scrolls": [
+   0
+  ]
+ }
+]

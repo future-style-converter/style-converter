@@ -23,7 +23,7 @@ enum TextAmongBlocks {
         "div", "p", "section", "article", "header", "footer", "main", "nav",
         "aside", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "ul",
         "ol", "menu", "dir", "li", "dl", "dt", "dd", "table", "form",
-        "fieldset", "figure", "details", "summary", "hr",
+        "fieldset", "legend", "figure", "details", "summary", "hr",
     ]
 
     /// Declared `display` values that keep a box block-level (css-display-3 2.1).

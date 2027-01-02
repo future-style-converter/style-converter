@@ -21,6 +21,11 @@ export function bodyPaddingPx(data: unknown): number | null {
   return null;
 }
 
+/** Is the body a real box round its content, which then pads it? */
+export function bodyPadsItsContent(doc: { components: IRComponent[] }, body: IRComponent): boolean {
+  return Boolean(body.text) || doc.components.some((c) => c.slot?.parent === body.id);
+}
+
 /** Take what the canvas has used off an empty body box. The same array when there is no such box. */
 export function withCanvasOwnedBodyPadding<N extends { component: IRComponent; children?: unknown[] }>(roots: N[]): N[] {
   const at = roots.findIndex((n) => n.component.meta?.role === 'body-root');

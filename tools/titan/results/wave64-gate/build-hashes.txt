@@ -1,0 +1,14 @@
+== wave64-final corpus launch (all repairs of wave 64, launch 1) — 2027-01-01T23:00:43Z — HEAD ef7f081c0
+android  serial=emulator-5554  built app-debug.apk sha1=fa92e7294df1c0275b30ef69d922e4cd9e3dba89  installed base.apk sha1=fa92e7294df1c0275b30ef69d922e4cd9e3dba89
+android  MATCH
+ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=81f745628d9b7544853ca2ebaf7bf1917ae42e77  installed .app digest=81f745628d9b7544853ca2ebaf7bf1917ae42e77
+ios      MATCH
+asset    sha1 ios=65e57d64c6766cefd452769f2b60d1d5748cb3ad android=65e57d64c6766cefd452769f2b60d1d5748cb3ad  (the last test-all IR both bundles embed: compare digests only with the same asset line)
+
+== wave64-ship corpus launch (all repairs of wave 64, launch 1) — 2027-01-02T03:01:31Z — HEAD 20cefab72
+android  serial=emulator-5554  built app-debug.apk sha1=ed0dd503fe9a6883459da907ce7c1fb19d8cb27a  installed base.apk sha1=ed0dd503fe9a6883459da907ce7c1fb19d8cb27a
+android  MATCH
+ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=661a04cb539a6cdbdc57ee8b76fb78dbc89ff5bd  installed .app digest=661a04cb539a6cdbdc57ee8b76fb78dbc89ff5bd
+ios      MATCH
+asset    sha1 ios=65e57d64c6766cefd452769f2b60d1d5748cb3ad android=65e57d64c6766cefd452769f2b60d1d5748cb3ad  (the last test-all IR both bundles embed: compare digests only with the same asset line)
+
