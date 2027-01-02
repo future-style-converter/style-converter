@@ -32,6 +32,7 @@
 //
 //  T6  The text a flex or grid box holds behind or between its children is one
 //      item per piece (FlexOwnTextItems).
+//  T7  Ordinary boxes directly in a table share one anonymous cell (OwnCell).
 //
 //  Twin: core/renderer/ComposedTreeRules.kt on Compose, same rules; T6 stands in
 //  its ComponentRenderer.
@@ -65,7 +66,7 @@ enum ComposedTreeRules {
         let walked = children.map { walk($0, isItem: kidsAreItems) }
         let opens = !kidsAreItems && out.meta?.runs == nil
         let joined = out.withChildren(opens ? walked.flatMap(opened) : walked)                        // T4
-        return withSharedRow(LoneCell.applied(ColumnWrapItemSize.resolved(joined)))                                     // T5, T3
+        return withSharedRow(LoneCell.applied(OwnCell.applied(ColumnWrapItemSize.resolved(joined))))                    // T5, T7, T3
     }
 
     /// The inline-blocks of a bare inline box, or the box itself.

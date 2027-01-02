@@ -3534,17 +3534,60 @@ The fixture net exits 0 on all ten fixtures at the first pass, no baseline was r
 Gate record: `tools/titan/results/wave63-gate/`; plan:
 `tools/titan/results/wave63-plan/`; open items: `docs/BACKLOG.md`.
 
+**Wave 64 (2027-01-02): what `html` and `body` lay out themselves, on all three platforms.**
+corpus-v6.30 (`tools/titan/results/corpus-v6-30.json`): web 1396/1422 98.2%, iOS
+1387/1411 98.3%, Android 1377/1411 97.6%, as in corpus-v6.29; **0 cells gained, 0 lost,
+0 newly measured, 0 no longer measured** against
+`wave63-final`. No opening run: the drawing files were those of `wave63-final`. Run of record
+`wave64-ship`, code tree 20cefab72: 30/30 sections on the first attempt, css-cascade
+43/43/43 and every other section 48/48/48. Of 4305 pictures one changed, a page that is
+blank on Android before and after. The control that compares the run with the plan fails: two of the 50 changed
+page descriptions and that picture had not been named (their pictures are the same; gate note).
+**A first closing run was thrown away.** It lost three cells (`css-ui/box-sizing-007` and `-008`
+on Android, `CSS2/floats-clear/adjoining-float-new-fc` on the iPhone), although the drawings before
+it had shown nothing: the script that drew the Android pages took the last wave's descriptions
+when it found no new ones. The script now stops, the faults are repaired, and all 172 scored
+pages that could move were drawn again (`tools/titan/results/wave64-gate/_note.md`).
+**What changed.** A page with `body { display: flex }` or `grid`, with a `max-width` and
+automatic margins, with a height, a border or columns of its own was drawn as a plain stack at
+the left edge. The page reader now gives such a page a box that holds the content and carries
+those styles (`tools/titan/body-layout.mjs`); all three platforms draw it like any other box. A page
+whose `html` and `body` are as high as the window fills it. Buttons, pictures and `inline-block`
+boxes directly in the body stand side by side on the phones. Repaired on the way, on the phones:
+floats that hang out of a plain block, padding in per cent, `minmax()` rows, equal text columns,
+labels after a `<legend>`, margins of table cells, and negative side margins in a line. The
+converter does not change.
+**How it was measured.** Of 120 samples written by a model that did not know the code, right beside
+Chrome before the wave and at the first look after the planned work: iPhone 32 and 100,
+Android 31 and 101. A second set of 60: iPhone 17 and 48, Android 16 and 47
+(`tools/titan/results/wave64-unseen/`; two readers who did not know which version was new). Later
+repairs used the same samples; of the 180, 175 are right on the iPhone and 170 on Android in
+the pictures of the last code. On web, samples without a clearly different pixel: 53 before, 176 now. The
+30 ordinary pages and 196 older property samples look as before on the iPhone. On Android the news article
+breaks its lines more like Chrome, and some gaps are 1 px narrower.
+**What is left.** Items 63.7, 63.10 and 64.2 to 64.4 in `docs/BACKLOG.md`: a float in the middle of a
+paragraph, `em` sizes under a `calc()` font size of the body, and small faults. Areas that
+scroll inside a page still do not scroll on the phones (62.33, 63.1). Nobody has tried it on a
+real phone.
+**How the wave ran.** Opus built, Fable checked each round, the late repairs too, and judged the unseen
+samples. Its last reading, after the device run, found three small faults: turned boxes with negative margins (Android), a page that
+did not scroll to the end of a block that is fixed on other screens only, and a height of `html` in a word. They are repaired;
+the run was not repeated, because no scored page has any of the three (gate note). The fixture net exits 0 on all ten
+fixtures at the first pass, no baseline was refreshed.
+Gate record: `tools/titan/results/wave64-gate/`; plan:
+`tools/titan/results/wave64-plan/`; open items: `docs/BACKLOG.md`.
+
 ## Test suites
 
 | suite | command | tests |
 |---|---|---:|
 | converter (Kotlin) | `./gradlew :converter:test` | 712 |
 | web runtime (vitest) | `npm -w runtimes/web run test` | 1630 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5404 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 5443 |
 | android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 56 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3836 |
-| web-harness (vitest) | `npm -w apps/web-harness run test` | 380 |
-| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3659 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3881 |
+| web-harness (vitest) | `npm -w apps/web-harness run test` | 384 |
+| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3683 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 12 |
 | IR conformance | `node schema/conformance/run.mjs --emit` | 52 goldens (12 v1 + 40 v2) × 4 codebases |
 

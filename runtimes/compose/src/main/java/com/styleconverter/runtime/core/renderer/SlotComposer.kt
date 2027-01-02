@@ -87,6 +87,8 @@ object SlotComposer {
             .map(com.styleconverter.runtime.images.PagePictures::applied)
             // Wave 60: controls that their author styled are ordinary boxes.
             .map(com.styleconverter.runtime.widgets.StyledControl::applied)
+            // Wave 64: and the text that a flex box moves along its line is an item.
+            .map(com.styleconverter.runtime.core.ir.GridTextItem::applied)
             .let(ComposedTreeRules::applied)
             // Wave 59 (L8 U2): flex lines with auto margins in boxes that shrink to fit.
             .map(com.styleconverter.runtime.layout.flexbox.FlexAutoMarginHug::applied)
@@ -96,9 +98,19 @@ object SlotComposer {
             // Wave 60: the lines of inline children without text around them.
             .map(com.styleconverter.runtime.core.ir.AnonymousLine::applied)
 
+    /** `<input type="hidden">` has no box (HTML §15.3.1: `display: none !important`). Twin: IRComposer.isHiddenInput. */
+    private fun isHiddenInput(c: IRComponent): Boolean = c._tag.equals("input", ignoreCase = true) && c.attrs?.type.equals("hidden", ignoreCase = true)
+
+    /** [all] without them, and without their places in the line of text around them. */
+    private fun withoutHiddenInputs(all: List<IRComponent>): List<IRComponent> {
+        val gone = all.filter(::isHiddenInput).flatMapTo(HashSet()) { listOf(it.id, it.name) }
+        if (gone.isEmpty()) return all
+        return all.filterNot(::isHiddenInput).map { c -> if (c.runs.orEmpty().none { it.child in gone }) c else c.copy(runs = c.runs?.filterNot { it.child in gone }) }
+    }
+
     /** The slot half: flat entries to trees (see [compose]). */
     private fun composeSlots(document: IRDocument): List<IRComponent> {
-        val components = document.components
+        val components = withoutHiddenInputs(document.components)
         // Fast path: no slot refs anywhere → nothing to compose. Covers
         // BOTH v1 nested documents (children already in place) and v2
         // Mode B documents (composition is external; all entries root).

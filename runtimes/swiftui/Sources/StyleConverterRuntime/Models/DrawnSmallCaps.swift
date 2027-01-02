@@ -24,7 +24,7 @@ enum DrawnSmallCaps {
     private static let factor = 0.7
 
     /// Tags whose size the browser's sheet gives as a share of the line's.
-    private static let sheetSized: Set<String> = ["small", "big", "sub", "sup"]
+    private static let sheetSized: Set<String> = ["small", "big", "sub", "sup", "h1", "h2", "h3", "h4", "h5", "h6"]
 
     /// Which letters become small.
     enum Letters { case lower, all }

@@ -26,6 +26,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.LengthValue
 import com.styleconverter.runtime.core.types.extractLength
+import com.styleconverter.runtime.table.OwnCell
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -71,7 +72,7 @@ object AbsposTableFitContent {
         if (!component._text.isNullOrEmpty() || !component.runs.isNullOrEmpty() ||
             component.pseudos != null) return null
         var w = 0.0; var h = 0.0; var n = 0
-        for (c in component.children.orEmpty()) {
+        for (c in OwnCell.written(component)) {
             val p = c.properties
             // Out-of-flow children do not size the table (CSS 2.1 §9.3.1).
             if (keyword(p, "Position") in setOf("ABSOLUTE", "FIXED")) continue

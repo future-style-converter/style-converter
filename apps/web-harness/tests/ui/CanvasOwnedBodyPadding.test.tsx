@@ -29,4 +29,14 @@ describe('withCanvasOwnedBodyPadding', () => {
     const plain = [body([['Color', {}]])];
     for (const roots of [sized, full, plain]) expect(withCanvasOwnedBodyPadding(roots)).toBe(roots);
   });
+  it('a body that holds its blocks pads them itself, and the canvas does not (wave 64)', () => {
+    const { component } = body([['PaddingTop', { px: 12 }], ['Height', { px: 200 }]]);
+    const block = { id: 'p', name: 'p', text: 'words', properties: [], slot: { parent: 'b' } };
+    const doc = { irVersion: '2.0', components: [component, block] } as never;
+    expect(resolveCanvasPadding(doc)).toMatchObject({ top: 16, bottom: 16 });
+    expect(renderToStaticMarkup(<ComposedCaptureGallery document={doc} />).match(/padding-top:12px/g)).toHaveLength(1);
+    // With its blocks beside it, the canvas pads the page, as before.
+    const beside = { irVersion: '2.0', components: [component, { ...block, slot: undefined }] } as never;
+    expect(resolveCanvasPadding(beside)).toMatchObject({ top: 28 });
+  });
 });

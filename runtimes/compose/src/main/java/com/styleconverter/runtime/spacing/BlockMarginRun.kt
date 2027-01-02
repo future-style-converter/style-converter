@@ -18,7 +18,9 @@ package com.styleconverter.runtime.spacing
 //  - a line (own text, an inline-level child) and a child whose margins cannot be read
 //    here end the set where they stand and keep what they declare;
 //  - a set that touches an open edge of the container leaves through it (the plan's
-//    hoist band), unless it is negative: then it stays inside.
+//    hoist band), unless it is negative: then it stays inside. The margin of a
+//    block that goes below a float before it does not leave either (wave 64): clearance
+//    takes it up (§9.5.2).
 // A nested block's margin is the one its own plan ends with, so a chain of any depth is
 // one set. The nested block must then not paint its band itself:
 // CollapsedMargin.ownsBands.
@@ -102,7 +104,9 @@ internal object BlockMarginRun {
                     // The gap is painted above this block, so below the markers in it.
                     marks.forEach { (m, px) -> top[m] = px }
                     marks.clear()
-                    set += part.top
+                    // Clearance puts its border edge at the end of the float, so nothing is left of a margin that met the
+                    // container's (§9.5.2).
+                    if (atTop && clearsFloat(children, i)) { atTop = false; set = Joined() } else set += part.top
                     if (atTop && set.least == 0f) hoistTop = band(set.px, own.topPx) else top[i] = set.px
                     set = Joined() + part.bottom
                     bearer = i; bearsBelow = true; atTop = false
@@ -120,6 +124,13 @@ internal object BlockMarginRun {
         if (parts.none { it is Part.Block && (it.top != 0f || it.bottom != 0f || it.ownsBands) || it is Part.Empty && it.margin != 0f }) return Answer(null)
         return Answer(BlockCollapsePlan(hoistTop, hoistBottom, parts.mapIndexed { i, p ->
             CollapsedMargin(top[i], bottom[i], ownsBands = p is Part.Block && p.ownsBands) }, untouched))
+    }
+
+    /** Does `clear` move the child at [i] below a float before it? */
+    private fun clearsFloat(children: List<IRComponent>, i: Int): Boolean {
+        fun side(c: IRComponent, type: String) = ValueExtractors.extractKeyword(c.properties.lastOrNull { it.type == type }?.data)?.uppercase()
+        val clear = side(children[i], "Clear") ?: return false
+        return clear != "NONE" && children.take(i).any { isFloated(it) && (clear == "BOTH" || side(it, "Float") == clear) }
     }
 
     /** What the set adds to the container's own margin when it joins it. */

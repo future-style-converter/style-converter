@@ -1,0 +1,178 @@
+[
+ {
+  "id": "h01",
+  "title": "ltr, float, buttons",
+  "category": "x",
+  "shows": "ltr, float, buttons",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}",
+  "html": "<div class=\"x\"></div><h1>Notice</h1><ul><li>One</li><li>Two</li></ul><span class=\"btn\">OK</span> <span class=\"btn\">Later</span>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h02",
+  "title": "rtl, no float",
+  "category": "x",
+  "shows": "rtl, no float",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}html{direction:rtl}",
+  "html": "<h1>Notice</h1><p>Words</p><span class=\"btn\">OK</span> <span class=\"btn\">Later</span>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h03",
+  "title": "rtl, float, heading, buttons",
+  "category": "x",
+  "shows": "rtl, float, heading, buttons",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}html{direction:rtl}",
+  "html": "<div class=\"x\"></div><h1>Notice</h1><p>Words</p><span class=\"btn\">OK</span> <span class=\"btn\">Later</span>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h04",
+  "title": "rtl in a div",
+  "category": "x",
+  "shows": "rtl in a div",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}",
+  "html": "<div dir=\"rtl\"><div class=\"x\"></div><h1>Notice</h1><p>Words</p><span class=\"btn\">OK</span> <span class=\"btn\">Later</span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h05",
+  "title": "rtl in a div, no float",
+  "category": "x",
+  "shows": "rtl in a div, no float",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}",
+  "html": "<div dir=\"rtl\"><h1>Notice</h1><p>Words</p><span class=\"btn\">OK</span> <span class=\"btn\">Later</span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h06",
+  "title": "stripes as a box, as a pseudo, colour and plain gradient",
+  "category": "x",
+  "shows": "stripes as a box, as a pseudo, colour and plain gradient",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}.d{height:8px;margin:12px 0;background:repeating-linear-gradient(90deg,#e53935 0,#e53935 20px,#fff 20px,#fff 40px)}.a::after,.b::after,.c::after,.e::after{content:\"\";display:block;height:8px;margin-top:12px}.a::after{background:repeating-linear-gradient(90deg,#e53935 0,#e53935 20px,#fff 20px,#fff 40px)}.b::after{background:#e53935}.c::after{background:linear-gradient(90deg,#e53935,#00f)}.e::after{background-image:repeating-linear-gradient(90deg,#e53935 0,#e53935 20px,#fff 20px,#fff 40px)}",
+  "html": "<div class=\"d\"></div><div class=\"a\">a</div><div class=\"b\">b</div><div class=\"c\">c</div><div class=\"e\">e</div><div class=\"a\"><p>kid</p></div><div class=\"b\"><p>kid</p></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h07",
+  "title": "body::after stripes",
+  "category": "x",
+  "shows": "body::after stripes",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}body::after{content:\"\";display:block;height:8px;margin-top:12px;background:repeating-linear-gradient(90deg,#e53935 0,#e53935 20px,#fff 20px,#fff 40px)}",
+  "html": "<h1>Title</h1><p>Words</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h08",
+  "title": "body::after red, flex off",
+  "category": "x",
+  "shows": "body::after red, flex off",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.btn{display:inline-block;background:#c62828;color:#fff;padding:4px 16px}.x{float:left;width:40px;height:40px;background:#1565c0}ul{margin:0 0 12px}h1{margin:0 0 10px;font-size:22px;line-height:28px}body::after{content:\"\";display:block;height:8px;margin-top:12px;background:#e53935}",
+  "html": "<h1>Title</h1><p>Words</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h09",
+  "title": "list beside a picture",
+  "category": "x",
+  "shows": "list beside a picture",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.f{float:left;width:100px;height:90px;background:#1565c0;margin-right:10px}ul,ol{margin:0 0 12px}",
+  "html": "<div class=\"f\"></div><p style=\"margin:0\">Words first</p><ul><li>One short</li><li>Two with words that are longer than what is left of this line beside it</li><li>Three</li><li>Four below it</li></ul>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h10",
+  "title": "list with its own padding, numbers, right float",
+  "category": "x",
+  "shows": "list with its own padding, numbers, right float",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.f{float:left;width:100px;height:90px;background:#1565c0;margin-right:10px}ul,ol{margin:0 0 12px}.r{float:right;margin:0 0 0 10px}ol{padding-left:20px}",
+  "html": "<div class=\"f r\"></div><ol><li>One short</li><li>Two with words that are longer than what is left of this line beside it</li><li>Three</li><li>Four below it</li></ol>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h11",
+  "title": "list beside a picture in rtl",
+  "category": "x",
+  "shows": "list beside a picture in rtl",
+  "css": "body{margin:16px;font:16px/26px Arial,sans-serif;color:#1b1b1b}.f{float:left;width:100px;height:90px;background:#1565c0;margin-right:10px}ul,ol{margin:0 0 12px}.r{float:right}",
+  "html": "<div dir=\"rtl\"><div class=\"f r\"></div><ul><li>One short</li><li>Two with words that are longer than what is left of this line beside it</li><li>Three</li><li>Four below it</li></ul></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h12",
+  "title": "automatic columns with lists and nested boxes that do not fit",
+  "category": "x",
+  "shows": "automatic columns with lists and nested boxes that do not fit",
+  "css": "body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}.g{display:grid;grid-template-columns:auto auto;gap:10px;margin-bottom:12px}.g>*{background:#dbe9ff}ul{margin:0;padding-left:18px}.in{display:flex;gap:6px}",
+  "html": "<div class=\"g\"><div><h3 style=\"margin:0\">Incomprehensibilities</h3><p style=\"margin:0\">Extraordinary words of a longer sentence that has to break its lines here</p></div><div><ul><li>Extraordinary words of a longer sentence that has to break its lines here</li><li>Two</li></ul></div></div><div class=\"g\"><div class=\"in\"><b>Key</b><span>Extraordinary words of a longer sentence that has to break its lines here</span></div><div class=\"in\"><i>Disproportionately</i><span>Extraordinary words of a longer sentence that has to break its lines here</span></div></div><div class=\"g\"><div class=\"g\" style=\"margin:0\"><p style=\"margin:0\">Extraordinary words of a longer sentence that has to break its lines here</p><p style=\"margin:0\">Short</p></div><p style=\"margin:0\">Extraordinary words of a longer sentence that has to break its lines here</p></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h13",
+  "title": "no-wrap text in a narrow grid, placed",
+  "category": "x",
+  "shows": "no-wrap text in a narrow grid, placed",
+  "css": "body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}.g{display:grid;grid-template-columns:auto auto;gap:10px;margin-bottom:12px}.g>*{background:#dbe9ff}ul{margin:0;padding-left:18px}.n{display:grid;width:120px;margin-bottom:10px}.n span{background:#ffd9d9;white-space:nowrap}",
+  "html": "<div class=\"n\" style=\"justify-items:start\"><span>a long label that does not fit</span></div><div class=\"n\" style=\"justify-items:center\"><span>a long label that does not fit</span></div><div class=\"n\"><span>a long label that does not fit</span></div><div class=\"n\" style=\"justify-items:start\"><span style=\"white-space:normal\">a long label that breaks its line</span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h14",
+  "title": "inline-flex items with shares of their own width",
+  "category": "x",
+  "shows": "inline-flex items with shares of their own width",
+  "css": "body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}.g{display:grid;grid-template-columns:auto auto;gap:10px;margin-bottom:12px}.g>*{background:#dbe9ff}ul{margin:0;padding-left:18px}.f{display:flex;gap:8px;margin-bottom:10px}.i{display:inline-flex;background:#ffe5b4}.i span{width:50%;background:#dbe9ff}",
+  "html": "<div class=\"f\"><div class=\"i\"><span>a</span><span>b</span></div><div class=\"i\"><span>Alpha</span><span>Be</span></div></div><div class=\"f\"><div class=\"i\" style=\"display:flex\"><span>Alpha</span><span>Be</span></div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h15",
+  "title": "line height of the star rule",
+  "category": "x",
+  "shows": "line height of the star rule",
+  "css": "*{line-height:150%} body{margin:16px;font-family:Arial,sans-serif;font-size:20px;color:#1b1b1b} p,h2{margin:0 0 8px}",
+  "html": "Loose words of the page that go on to a second line of it, at least<p>One paragraph with words that go on to a second line too</p><h2>Title</h2>More words",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "h16",
+  "title": "em line height of a small root",
+  "category": "x",
+  "shows": "em line height of a small root",
+  "css": "html{font-size:10px} body{margin:16px;font-family:Arial,sans-serif;font-size:1.6em;line-height:1.5em;color:#1b1b1b} p{margin:0 0 8px}",
+  "html": "Loose words of the page that go on to a second line of it, at least, as they are long<p>One paragraph with words that go on to a second line too, as they are long</p>More words",
+  "scrolls": [
+   0
+  ]
+ }
+]

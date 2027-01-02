@@ -1,0 +1,6 @@
+# wave 64, phase 3: decisions taken while planning.
+expectations['planDecisions'] = [
+  {'id': 'D1', 'conflict': 'few scored documents have a body that lays out its content, and none fails by it', 'resolution': 'no pass is forecast; the scored tests are a guard: none may be lost, and only the pictures of carriers.json may move.'},
+  {'id': 'D2', 'conflict': 'no geometry probes', 'resolution': 'the wave is judged by pages beside Chrome; every changed picture is looked at.'},
+  {'id': 'D3', 'conflict': 'the iPhone carriers were found by drawing on the Mac, which differs from the simulator in some shadows and controls', 'resolution': 'a picture that moved only on the Mac stays listed; listed is not forecast.'},
+]

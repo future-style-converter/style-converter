@@ -1,0 +1,1 @@
+red-square census tools/titan/runs/wave64-ship: scored cells 4244 | PASSING red 1 (web 1 / ios 0 / android 0) over 1 tests | FAILING red 3 (web 1 / ios 1 / android 1) over 1 tests | predicate strict-red r>200&g<80&b<80, cap>0.5%, ref<=0%

@@ -176,7 +176,7 @@ class ZeroHeightOverflowTest {
     @Test
     fun `the renderer chains it innermost, in capture mode only`() {
         assertTrue(rendererSource.contains(
-            "sizedModifier.then(if (zeroHeightOverflow) Modifier.zeroHeightOverflow() else Modifier)"))
+            "sizedModifier.then(if (zeroHeightOverflow || stackedShares.overflows) Modifier.zeroHeightOverflow() else Modifier)"))
         assertTrue(rendererSource.contains("val zeroHeightOverflow = LocalWptCaptureMode.current &&"))
     }
 

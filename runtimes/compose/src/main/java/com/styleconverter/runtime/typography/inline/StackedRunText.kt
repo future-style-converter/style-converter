@@ -36,7 +36,7 @@ object StackedRunText {
     private val BLOCK_TAGS = setOf(
         "div", "p", "section", "article", "header", "footer", "main", "nav",
         "aside", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "ul",
-        "ol", "menu", "dir", "li", "dl", "dt", "dd", "table", "form", "fieldset", "figure",
+        "ol", "menu", "dir", "li", "dl", "dt", "dd", "table", "form", "fieldset", "legend", "figure",
         "details", "summary", "hr",
     )
 

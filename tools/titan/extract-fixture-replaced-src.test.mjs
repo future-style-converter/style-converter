@@ -220,7 +220,8 @@ test('M1: the two attr lanes MERGE rather than displace each other', () => {
   // attrs are untouched by the new lane, and vice versa.
   const html = '<body><input type="checkbox" checked><img src="support/a.png"></body>';
   const { components } = buildComponents(html, parseCss('input,img{width:10px}'), 'm2');
-  const [input, img] = Object.values(components);
+  // A control beside a picture is a line of the page: both stand in the box of <body> (wave 64).
+  const [input, img] = Object.values(components.m2__body_cell.children);
   assert.deepEqual(input._attrs, { type: 'checkbox', checked: true });
   assert.deepEqual(img._attrs, { src: 'support/a.png' });
 });

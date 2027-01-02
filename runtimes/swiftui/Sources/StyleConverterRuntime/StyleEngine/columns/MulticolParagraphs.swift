@@ -138,8 +138,19 @@ enum MulticolParagraphs {
         }
     }
 
+    /// No balanced column is lower than an equal share of all the content, the margin `trail` under it too (css-multicol-1 §7.1).
+    /// A forced break makes runs of their own: 0.
+    static func equalShare(_ blocks: [Block], columns: Int, trail: Double) -> Double {
+        var all = max(0, trail)
+        for (i, block) in blocks.enumerated() {
+            if (i > 0 && block.rules.before) || (i + 1 < blocks.count && block.rules.after) { return 0 }
+            all += block.gap + Double(block.lines) * block.height
+        }
+        return all / Double(max(1, columns))
+    }
+
     /// The bands of the lowest columns that hold everything, or of columns `limit` high.
-    static func bands(_ blocks: [Block], columns: Int, limit: Double?, fillAuto: Bool) -> [Band]? {
+    static func bands(_ blocks: [Block], columns: Int, limit: Double?, fillAuto: Bool, share: Double = 0) -> [Band]? {
         var lines: [(top: Double, bottom: Double, block: Int, at: Int)] = []
         var y = 0.0
         for (b, block) in blocks.enumerated() {
@@ -180,7 +191,7 @@ enum MulticolParagraphs {
         let heights = lines.indices.flatMap { i in
             lines[i...].map { $0.bottom - (i == 0 ? 0 : lines[i].top) }
         }
-        for height in Set(heights).sorted() where height <= (limit ?? .infinity) + 0.1 {
+        for height in Set(heights + [share]).sorted() where height >= share && height > 0 && height <= (limit ?? .infinity) + 0.1 {
             if let bands = fill(height), bands.count <= columns { return bands }
         }
         return limit.flatMap(fill)
@@ -188,9 +199,10 @@ enum MulticolParagraphs {
 
     /// The windows of those bands. The strip's offsets are not named: its blocks stand one under the other.
     static func plan(_ blocks: [Block], in box: MulticolCaptureBox, row: MulticolBreakRules.Row? = nil,
-                     markRoomPx: Double = 0) -> MulticolSlicePlan? {
+                     markRoomPx: Double = 0, trail: Double = 0) -> MulticolSlicePlan? {
+        let share = equalShare(blocks, columns: box.used.count, trail: trail)
         guard let bands = bands(blocks, columns: box.used.count, limit: row?.height ?? box.heightPx,
-                                fillAuto: row != nil || box.columns.fillAuto) else { return nil }
+                                fillAuto: row != nil || box.columns.fillAuto, share: share) else { return nil }
         // With `column-height` the columns go on in a next row (css-multicol-2 §5).
         let across = row?.gap == nil ? bands.count : box.used.count
         func down(_ i: Int) -> Double { Double(i / across) * ((row?.height ?? 0) + (row?.gap ?? 0)) }
@@ -201,7 +213,7 @@ enum MulticolParagraphs {
                                       translate: CGSize(width: Double(i % across) * step, height: down(i) - band.top))
         }
         let rows = row.map { down(bands.count - 1) + $0.height }
-        let height = box.heightPx ?? rows ?? bands.map { $0.bottom - $0.top }.max() ?? 0
+        let height = box.heightPx ?? rows ?? max(share, bands.map { $0.bottom - $0.top }.max() ?? 0)
         // Letters may reach a little over their line and their column.
         return MulticolSlicePlan(offsetsPx: [], windows: windows, blockSizePx: height, columnWidthPx: box.used.widthPx,
                                  inlineOverhangPx: box.gapPx / 2, startOverhangPx: markRoomPx, stacks: true)

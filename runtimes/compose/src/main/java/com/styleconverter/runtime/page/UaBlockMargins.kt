@@ -208,10 +208,14 @@ internal fun collapsedVerticalGapsPx(margins: List<Pair<Float, Float>>): List<Fl
  *    when the stack STARTS or ENDS with transparent roots: the padding
  *    still bounds the set on that side.
  *
+ * Wave 64: [meeting] is what the body's own margins add to the first and the
+ * last set (PageBodyMargin). They are drawn already, so only what goes beyond
+ * them is left for the gaps.
+ *
  * Contract unchanged: `n + 1` gaps `[beforeFirst, between…, afterLast]`,
  * index-aligned with the composed Column's Spacers.
  */
-internal fun collapsedRootStackGapsPx(plans: List<RootStackMargin>): List<Float> {
+internal fun collapsedRootStackGapsPx(plans: List<RootStackMargin>, meeting: MeetingMargins = MeetingMargins()): List<Float> {
     // Empty stack: the single "gap" slot the FIX 1 contract always emitted.
     if (plans.isEmpty()) return listOf(0f)
     // One gap above each root plus the trailing gap after the last.
@@ -219,14 +223,14 @@ internal fun collapsedRootStackGapsPx(plans: List<RootStackMargin>): List<Float>
     // Max of the currently-OPEN adjoining-margin set (§8.3.1 "maximum of
     // the adjoining margin widths"). Starts at 0: the canvas padding edge
     // contributes no margin of its own.
-    var runningMax = 0f
+    var runningMax = maxOf(meeting.above, 0f)
     // The set's most negative margin: §8.3.1 adds "the maximum of the absolute
     // values of the negative adjoining margins" as a deduction (wave 58).
-    var runningMin = 0f
+    var runningMin = minOf(meeting.above, 0f)
     // How much of the open set's max has ALREADY been emitted as gaps —
     // nonzero only while collapsing THROUGH transparent roots, so the set's
     // total contribution is emitted exactly once, never doubled.
-    var emitted = 0f
+    var emitted = meeting.above
     for (i in plans.indices) {
         // Wave 63: the margins of items never meet (css-flexbox-1 §4.2, css-grid-2 §6.4): what is open, and its own whole.
         if (plans[i].isItem && !plans[i].marginTransparent) {
@@ -266,7 +270,7 @@ internal fun collapsedRootStackGapsPx(plans: List<RootStackMargin>): List<Float>
     // last opaque root's full bottom margin (preserved, padding blocks the
     // parent collapse) less anything already emitted while collapsing
     // through trailing transparent roots.
-    gaps[plans.size] = runningMax + runningMin - emitted
+    gaps[plans.size] = maxOf(runningMax, meeting.below) + minOf(runningMin, meeting.below) - meeting.below - emitted
     return gaps.toList()
 }
 

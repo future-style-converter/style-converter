@@ -1,0 +1,1334 @@
+[
+ {
+  "id": "s001",
+  "title": "Menu beside the text",
+  "category": "flex-body",
+  "css": "html { background: #ffffff; }\nbody { margin: 0; display: flex; font: 16px/24px Arial, sans-serif; color: #222; }\n.nav { width: 110px; background: #1d3557; color: #fff; padding: 12px; }\n.nav a { display: block; color: #fff; text-decoration: none; }\n.txt { flex: 1; padding: 12px; background: #f1faee; }",
+  "html": "<div class=\"nav\">\n  <a href=\"#\">Home</a>\n  <a href=\"#\">Shop</a>\n  <a href=\"#\">Help</a>\n</div>\n<div class=\"txt\">Fresh bread every morning from our oven.</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A dark menu column 134px wide stands at the left and the pale text column fills the rest of the row, both equally tall and touching the window edges."
+ },
+ {
+  "id": "s002",
+  "title": "App shell three rows",
+  "category": "flex-body",
+  "css": "html, body { height: 100%; }\nbody { margin: 0; display: flex; flex-direction: column; font: 15px/22px Arial, sans-serif; }\nheader { background: #264653; color: #fff; padding: 14px 16px; }\nmain { flex: 1; background: #e9f5db; padding: 16px; }\nfooter { background: #e76f51; color: #fff; padding: 10px 16px; }",
+  "html": "<header>Inbox</header>\n<main>No new mail today.</main>\n<footer>Compose</footer>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The header sits at the top, the orange footer sits exactly at the bottom of the window and the green main area fills everything between."
+ },
+ {
+  "id": "s003",
+  "title": "Sticky footer with flex one",
+  "category": "flex-body",
+  "css": "body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 16px/24px Arial, sans-serif; background: #fff; }\n.top { background: #3d405b; color: #fff; padding: 8px 20px; font-weight: bold; }\n.mid { flex: 1; padding: 20px; }\n.mid p { margin: 0 0 12px; }\n.bot { background: #f2cc8f; padding: 16px 20px; text-align: center; }",
+  "html": "<div class=\"top\">Riverside Cafe</div>\n<div class=\"mid\">\n  <p>Open from eight to five.</p>\n  <p>Closed on Mondays.</p>\n</div>\n<div class=\"bot\">Call us: 555 0100</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Although the text is short, the sand-coloured footer is pressed to the bottom edge of the window with white space above it."
+ },
+ {
+  "id": "s004",
+  "title": "Footer pushed by auto margin",
+  "category": "flex-body",
+  "css": "* { box-sizing: border-box; }\nbody { margin: 0; padding: 16px; min-height: 100vh; display: flex; flex-direction: column; font: 16px/24px Arial, sans-serif; background: #edf2f4; }\nh1 { margin: 0; font-size: 24px; line-height: 32px; color: #2b2d42; }\np { margin: 8px 0 0; }\n.end { margin-top: auto; background: #ef233c; color: #fff; padding: 12px; border-radius: 6px; text-align: center; }",
+  "html": "<h1>Your order</h1>\n<p>Two items, ready on Friday.</p>\n<div class=\"end\">Pay now</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The red bar stands 16px above the bottom of the window and 16px from each side, with the heading and text at the top and no scrolling."
+ },
+ {
+  "id": "s005",
+  "title": "Card centred both ways",
+  "category": "flex-body",
+  "css": "html { height: 100%; }\nbody { margin: 0; height: 100%; display: flex; align-items: center; justify-content: center; background: #457b9d; font: 16px/24px Arial, sans-serif; }\n.card { width: 240px; padding: 24px; background: #fff; border-radius: 10px; text-align: center; }\n.card b { display: block; font-size: 20px; line-height: 28px; }",
+  "html": "<div class=\"card\">\n  <b>Welcome back</b>\n  Sign in to continue.\n</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A white card 288px wide stands in the exact middle of the blue window, horizontally and vertically."
+ },
+ {
+  "id": "s006",
+  "title": "Wrapping tiles with a gap",
+  "category": "flex-body",
+  "css": "body { margin: 0; padding: 15px; display: flex; flex-wrap: wrap; gap: 12px; font: 14px/20px Arial, sans-serif; background: #fafafa; }\n.t { width: 112px; height: 80px; background: #2a9d8f; color: #fff; text-align: center; line-height: 80px; }\n.t.w { width: 236px; background: #e9c46a; color: #222; }",
+  "html": "<div class=\"t\">One</div>\n<div class=\"t\">Two</div>\n<div class=\"t\">Three</div>\n<div class=\"t w\">Wide</div>\n<div class=\"t\">Five</div>\n<div class=\"t\">Six</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three tiles stand in the first row, the wide yellow tile and one green tile in the second, and the last tile alone in the third, all 12px apart."
+ },
+ {
+  "id": "s007",
+  "title": "Reordered column blocks",
+  "category": "flex-body",
+  "css": "body { margin: 10px; display: flex; flex-direction: column; gap: 10px; font: 16px/24px Arial, sans-serif; }\ndiv { padding: 18px; color: #fff; }\n.a { background: #d62828; order: 3; }\n.b { background: #003049; order: 1; }\n.c { background: #f77f00; order: 2; }\n.d { background: #588157; }",
+  "html": "<div class=\"a\">Written first</div>\n<div class=\"b\">Written second</div>\n<div class=\"c\">Written third</div>\n<div class=\"d\">Written fourth</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "From top to bottom the blocks read fourth (green), second (navy), third (orange), first (red), each full width with 10px between."
+ },
+ {
+  "id": "s008",
+  "title": "Row spread to the bottom",
+  "category": "flex-body",
+  "css": "html, body { height: 100%; margin: 0; }\nbody { display: flex; justify-content: space-between; align-items: flex-end; font: 14px/20px Arial, sans-serif; background: #f8f9fa; }\n.k { width: 90px; background: #7209b7; color: #fff; text-align: center; padding: 8px 0; }\n.k.m { height: 200px; background: #4361ee; }\n.k.s { height: 100px; background: #4cc9f0; color: #000; }",
+  "html": "<div class=\"k\">Low</div>\n<div class=\"k m\">Tall</div>\n<div class=\"k s\">Mid</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three columns of different heights all stand on the bottom edge of the window, one at the left edge, one centred and one at the right edge."
+ },
+ {
+  "id": "s009",
+  "title": "Column with varied alignment",
+  "category": "flex-body",
+  "css": "body { margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; font: 16px/24px Arial, sans-serif; }\n.p { background: #ffb703; padding: 10px 18px; }\n.p.e { align-self: flex-end; background: #fb8500; }\n.p.c { align-self: center; background: #8ecae6; }\n.p.f { align-self: stretch; background: #023047; color: #fff; }",
+  "html": "<div class=\"p\">Start</div>\n<div class=\"p e\">End</div>\n<div class=\"p c\">Centre</div>\n<div class=\"p f\">Stretched</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The first pill hugs the left, the second the right, the third is centred and the fourth spans the full width inside the 20px padding."
+ },
+ {
+  "id": "s010",
+  "title": "Growing cards that scroll",
+  "category": "flex-body",
+  "css": "body { margin: 0; padding: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; font: 16px/24px Arial, sans-serif; background: #e0e1dd; }\n.c { flex: 1 1 160px; height: 150px; background: #415a77; color: #fff; padding: 10px; box-sizing: border-box; }\n.c:nth-child(3n) { flex-basis: 100%; background: #0d1b2a; }",
+  "html": "<div class=\"c\">A</div>\n<div class=\"c\">B</div>\n<div class=\"c\">C full</div>\n<div class=\"c\">D</div>\n<div class=\"c\">E</div>\n<div class=\"c\">F full</div>\n<div class=\"c\">G</div>\n<div class=\"c\">H</div>\n<div class=\"c\">I full</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "Cards stand two per row with every third card full width and dark; after scrolling 180px the second row is partly cut off at the top."
+ },
+ {
+  "id": "s011",
+  "title": "Evenly spaced column",
+  "category": "flex-body",
+  "css": "html, body { height: 100%; }\nbody { margin: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; background: #14213d; font: 18px/26px Arial, sans-serif; }\n.o { width: 200px; padding: 12px 0; background: #fca311; text-align: center; border-radius: 26px; }",
+  "html": "<div class=\"o\">Play</div>\n<div class=\"o\">Scores</div>\n<div class=\"o\">Settings</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three orange buttons are centred horizontally and spread down the window with four equal dark gaps above, between and below them."
+ },
+ {
+  "id": "s012",
+  "title": "Reversed row with bare text",
+  "category": "flex-body",
+  "css": "body { display: flex; flex-direction: row-reverse; gap: 8px; font: 16px/24px Arial, sans-serif; background: #fff; }\n.side { flex: 0 0 100px; height: 140px; background: #bc4749; }\n.note { flex: 0 0 60px; background: #a7c957; }",
+  "html": "<div class=\"side\"></div>\nLoose words written straight in the body.\n<div class=\"note\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "With the default 8px page margin, the red box stands at the right, the loose text in the middle and the green strip to the left of the text, all starting from the right side."
+ },
+ {
+  "id": "s013",
+  "title": "Two grid columns",
+  "category": "grid-body",
+  "css": "body { margin: 0; display: grid; grid-template-columns: 120px 1fr; font: 16px/24px Arial, sans-serif; }\n.l { background: #6d597a; color: #fff; padding: 12px; }\n.r { background: #ffe5d9; padding: 12px; }\n.l2 { background: #355070; color: #fff; padding: 12px; }\n.r2 { background: #eaac8b; padding: 12px; }",
+  "html": "<div class=\"l\">Name</div>\n<div class=\"r\">Ada Lovelace</div>\n<div class=\"l2\">Born</div>\n<div class=\"r2\">London, in the year 1815, in winter</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Two rows each have a 120px dark label cell at the left and a lighter value cell filling the remaining 270px, cells in a row equally tall."
+ },
+ {
+  "id": "s014",
+  "title": "Named areas page",
+  "category": "grid-body",
+  "css": "body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: 100px 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: \"hd hd\" \"sd mn\" \"ft ft\"; font: 15px/22px Arial, sans-serif; }\n.hd { grid-area: hd; background: #22223b; color: #fff; padding: 12px; }\n.sd { grid-area: sd; background: #9a8c98; padding: 12px; }\n.mn { grid-area: mn; background: #f2e9e4; padding: 12px; }\n.ft { grid-area: ft; background: #4a4e69; color: #fff; padding: 12px; }",
+  "html": "<div class=\"ft\">Footer</div>\n<div class=\"mn\">Main story</div>\n<div class=\"sd\">Side</div>\n<div class=\"hd\">Header</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The header spans the top, the footer spans the bottom edge of the window, and between them a 100px side column stands left of the main area."
+ },
+ {
+  "id": "s015",
+  "title": "Grid centring one box",
+  "category": "grid-body",
+  "css": "body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #ffd166; font: 16px/24px Arial, sans-serif; }\n.b { width: 180px; height: 120px; background: #073b4c; color: #fff; display: grid; place-items: center; }",
+  "html": "<div class=\"b\">Loading</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A dark 180 by 120 box stands in the exact centre of the yellow window with its word centred inside it."
+ },
+ {
+  "id": "s016",
+  "title": "Three equal columns gap",
+  "category": "grid-body",
+  "css": "body { margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 6px; font: 14px/20px Arial, sans-serif; background: #fff; }\ndiv { background: #06d6a0; height: 70px; padding: 6px; box-sizing: border-box; }\ndiv:nth-child(even) { background: #118ab2; color: #fff; }",
+  "html": "<div>1</div>\n<div>2</div>\n<div>3</div>\n<div>4</div>\n<div>5</div>\n<div>6</div>\n<div>7</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Seven cells stand three per row with 6px between columns and 18px between rows, the seventh alone at the left of the third row."
+ },
+ {
+  "id": "s017",
+  "title": "Auto rows gallery scrolled",
+  "category": "grid-body",
+  "css": "body { margin: 0; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; gap: 8px; font: 16px/24px Arial, sans-serif; background: #2b2d42; color: #fff; }\ndiv { background: #8d99ae; padding: 8px; }\n.w { grid-column: span 2; background: #d90429; }\n.h { grid-row: span 2; background: #ef8354; }",
+  "html": "<div class=\"w\">Banner</div>\n<div class=\"h\">Tall</div>\n<div>A</div>\n<div>B</div>\n<div>C</div>\n<div>D</div>\n<div class=\"w\">Second banner</div>\n<div>E</div>\n<div>F</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "Every row is 130px high; the red banners span both columns and the orange cell covers two rows at the left; scrolled 180px the tall cell is partly cut."
+ },
+ {
+  "id": "s018",
+  "title": "Auto fit minmax tiles",
+  "category": "grid-body",
+  "css": "body { margin: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; font: 16px/24px Arial, sans-serif; }\n.i { background: #ccd5ae; padding: 20px 10px; text-align: center; }\n.i:first-child { background: #d4a373; }",
+  "html": "<div class=\"i\">Tea</div>\n<div class=\"i\">Coffee</div>\n<div class=\"i\">Juice</div>\n<div class=\"i\">Water</div>\n<div class=\"i\">Milk</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The tiles stand two per row, each 171px wide, with the fifth tile alone at the left of the third row."
+ },
+ {
+  "id": "s019",
+  "title": "Holy grail three columns",
+  "category": "grid-body",
+  "css": "html, body { height: 100%; }\nbody { margin: 0; display: grid; grid-template: auto 1fr auto / 70px 1fr 70px; font: 14px/20px Arial, sans-serif; }\nheader, footer { grid-column: 1 / -1; background: #1b4332; color: #fff; padding: 10px; }\nnav { background: #95d5b2; padding: 6px; }\narticle { background: #fff; padding: 10px; }\naside { background: #d8f3dc; padding: 6px; }",
+  "html": "<header>Daily News</header>\n<nav>Links</nav>\n<article>Rain is expected all week.</article>\n<aside>Ads</aside>\n<footer>Contact</footer>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Header and footer span the full width at top and bottom of the window; between them two 70px side columns flank a white centre column, all reaching the footer."
+ },
+ {
+  "id": "s020",
+  "title": "Fixed and flexible rows",
+  "category": "grid-body",
+  "css": "body { margin: 0; height: 100vh; display: grid; grid-template-rows: 60px 1fr 2fr 50px; font: 16px/24px Arial, sans-serif; }\n.r1 { background: #03045e; color: #fff; }\n.r2 { background: #90e0ef; }\n.r3 { background: #caf0f8; }\n.r4 { background: #0077b6; color: #fff; }\ndiv { padding: 0 14px; }",
+  "html": "<div class=\"r1\">Sixty</div>\n<div class=\"r2\">One share</div>\n<div class=\"r3\">Two shares</div>\n<div class=\"r4\">Fifty</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Four full-width bands fill the window exactly: 60px, then about 163px, then about 327px, then 50px at the bottom."
+ },
+ {
+  "id": "s021",
+  "title": "Grid tracks packed low",
+  "category": "grid-body",
+  "css": "html, body { height: 100%; }\nbody { margin: 0; display: grid; grid-template-columns: 100px 100px; justify-content: center; align-content: end; gap: 20px; background: #1a1a2e; font: 16px/24px Arial, sans-serif; }\n.q { height: 100px; background: #e94560; color: #fff; text-align: center; line-height: 100px; }\n.q:nth-child(2) { background: #f5f5f5; color: #000; }",
+  "html": "<div class=\"q\">A</div>\n<div class=\"q\">B</div>\n<div class=\"q\">C</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Two 100px columns are centred as a pair; A and B stand in one row with C below A, and the whole group rests on the bottom edge of the window."
+ },
+ {
+  "id": "s022",
+  "title": "Grid with loose text",
+  "category": "grid-body",
+  "css": "body { margin: 12px; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; font: 16px/24px Arial, sans-serif; background: #fffcf2; }\n.x { background: #eb5e28; color: #fff; padding: 10px; }\n.y { background: #403d39; color: #fff; padding: 10px; grid-column: 1 / 3; }",
+  "html": "Price\n<div class=\"x\">12 euro</div>\nStock\n<div class=\"x\">In store</div>\n<div class=\"y\">Add to basket</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Each loose word takes the narrow first column beside an orange cell twice as wide, and the dark bar below spans both columns."
+ },
+ {
+  "id": "s023",
+  "title": "Narrow centred page",
+  "category": "centred-width",
+  "css": "html { background: #dee2e6; }\nbody { max-width: 320px; margin: 0 auto; background: #fff; font: 16px/24px Arial, sans-serif; }\nh1 { font-size: 22px; line-height: 30px; margin: 0; padding: 16px; background: #212529; color: #fff; }\np { margin: 0; padding: 16px; }",
+  "html": "<h1>Travel notes</h1>\n<p>The train left on time and the coffee was hot.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A white column 320px wide is centred with 35px of grey at each side, and it is only as tall as its heading and paragraph."
+ },
+ {
+  "id": "s024",
+  "title": "Body twenty em wide",
+  "category": "centred-width",
+  "css": "html { background: #283618; }\nbody { width: 20em; margin: 0 auto; background: #fefae0; font: 15px/22px Arial, sans-serif; }\n.bar { height: 40px; background: #dda15e; }\nul { margin: 0; padding: 12px 12px 12px 32px; }",
+  "html": "<div class=\"bar\"></div>\n<ul>\n  <li>Milk</li>\n  <li>Eggs</li>\n  <li>Flour</li>\n</ul>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The cream body is 300px wide and centred, 45px from each side of the dark green window, with a tan bar across its top."
+ },
+ {
+  "id": "s025",
+  "title": "Eighty per cent body",
+  "category": "centred-width",
+  "css": "html { background: #ffafcc; }\nbody { width: 80%; margin: 20px auto; background: #fff; font: 16px/24px Arial, sans-serif; }\n.h { width: 50%; background: #a2d2ff; padding: 10px 0; text-align: center; }\n.f { width: 100%; background: #cdb4db; padding: 10px 0; text-align: center; }",
+  "html": "<div class=\"h\">Half</div>\n<div class=\"f\">Full</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The body is 312px wide, 39px from each side and 20px from the top; the blue box takes its left half and the violet box its whole width."
+ },
+ {
+  "id": "s026",
+  "title": "Measure in characters",
+  "category": "centred-width",
+  "css": "html { background: #f4f1de; }\nbody { max-width: 30ch; margin: 0 auto; padding: 20px; background: #fff; font: 16px/26px Arial, sans-serif; color: #3d405b; }\np { margin: 0 0 12px; }\n.tag { background: #81b29a; color: #fff; padding: 2px 8px; }",
+  "html": "<p>Short lines are easier to read on a small screen.</p>\n<p><span class=\"tag\">Tip</span> Keep them near thirty characters.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A white column about 307px wide (30 zero-widths plus 40px padding) is centred on the cream page with text 20px inside its edges."
+ },
+ {
+  "id": "s027",
+  "title": "Border box fixed width",
+  "category": "centred-width",
+  "css": "html { background: #cad2c5; }\nbody { box-sizing: border-box; width: 300px; margin: 30px auto; padding: 20px; border: 5px solid #2f3e46; background: #fff; font: 16px/24px Arial, sans-serif; }\n.in { background: #84a98c; height: 60px; }",
+  "html": "<div class=\"in\"></div>\nInside width is 250.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The bordered body is exactly 300px wide overall, 45px from each side, and the green bar inside is 250px wide."
+ },
+ {
+  "id": "s028",
+  "title": "Content box grows wider",
+  "category": "centred-width",
+  "css": "html { background: #fec5bb; }\nbody { width: 260px; margin: 16px auto; padding: 24px; border: 4px solid #9d0208; background: #fff; font: 16px/24px Arial, sans-serif; }\n.in { background: #ffba08; height: 60px; }",
+  "html": "<div class=\"in\"></div>\nOutside width is 316.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The yellow bar is 260px wide and the red-bordered body around it is 316px wide overall, centred 37px from each side."
+ },
+ {
+  "id": "s029",
+  "title": "Ninety per cent cap",
+  "category": "centred-width",
+  "css": "html { background: #003566; }\nbody { max-width: 90%; margin: 24px auto; background: #ffd60a; font: 16px/24px Arial, sans-serif; }\nh2 { margin: 0; padding: 12px; font-size: 20px; line-height: 28px; }\n.row { background: #ffc300; padding: 12px; border-top: 2px solid #001d3d; }",
+  "html": "<h2>Bus times</h2>\n<div class=\"row\">Line 4 at 9:10</div>\n<div class=\"row\">Line 7 at 9:25</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The yellow body is 351px wide, centred with 19.5px of navy at each side and 24px above, holding a heading and two ruled rows."
+ },
+ {
+  "id": "s030",
+  "title": "Em margins around column",
+  "category": "centred-width",
+  "css": "html { background: #e5e5e5; }\nbody { max-width: 16em; margin: 2em auto; padding: 1em; background: #fff; font: 18px/28px Arial, sans-serif; }\n.b { display: block; background: #14213d; color: #fff; padding: 0 0.5em; }",
+  "html": "<span class=\"b\">Eighteen pixel type</span>\nMargins and widths follow it.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body is 324px wide overall (288 plus 18 padding each side), centred, and begins 36px below the top of the window."
+ },
+ {
+  "id": "s031",
+  "title": "Half height first child",
+  "category": "heights",
+  "css": "html, body { height: 100%; }\nbody { margin: 0; font: 16px/24px Arial, sans-serif; background: #fff; }\n.half { height: 50%; background: #5f0f40; color: #fff; }\n.rest { height: 25%; background: #fb8b24; }",
+  "html": "<div class=\"half\">Half the window</div>\n<div class=\"rest\">A quarter</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The purple block covers the top 300px of the window, the orange block the next 150px, and the last 150px stays white."
+ },
+ {
+  "id": "s032",
+  "title": "Body box fills the window",
+  "category": "heights",
+  "css": "html { background: #8338ec; }\nbody { margin: 0 20px; min-height: 100vh; background: #fff; font: 16px/24px Arial, sans-serif; }\np { margin: 0; padding: 20px; }",
+  "html": "<p>One short line.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A white column runs the full height of the window with a 20px violet stripe at its left and right, although it holds one line of text."
+ },
+ {
+  "id": "s033",
+  "title": "Dynamic viewport bordered frame",
+  "category": "heights",
+  "css": "html { background: #fff; }\nbody { margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; border: 10px solid #ff006e; font: 16px/24px Arial, sans-serif; padding: 10px; }\n.c { background: #3a86ff; color: #fff; padding: 10px; }",
+  "html": "<div class=\"c\">Framed page</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A 10px pink frame runs around the whole window exactly, touching all four edges with no scrolling, and the blue bar sits 10px inside it."
+ },
+ {
+  "id": "s034",
+  "title": "Min height chain breaks",
+  "category": "heights",
+  "css": "html { height: 100%; background: #ced4da; }\nbody { margin: 0; min-height: 100%; background: #fff; font: 16px/24px Arial, sans-serif; }\n.fill { height: 100%; background: #2d6a4f; color: #fff; }\n.after { background: #ffb4a2; padding: 10px; }",
+  "html": "<div class=\"fill\">I ask for all the height</div>\n<div class=\"after\">I follow straight after</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The green block is only one line tall because a per-cent height cannot use the body's min-height, and the pink block follows directly under it."
+ },
+ {
+  "id": "s035",
+  "title": "Three per cent bands",
+  "category": "heights",
+  "css": "html, body { height: 100%; margin: 0; }\nbody { font: 16px/24px Arial, sans-serif; }\n.a { height: 20%; background: #001219; color: #fff; }\n.b { height: 55%; background: #94d2bd; }\n.c { height: 25%; background: #ee9b00; }\n.b i { display: block; height: 50%; width: 50%; background: #005f73; }",
+  "html": "<div class=\"a\">Top</div>\n<div class=\"b\"><i></i>Middle</div>\n<div class=\"c\">Bottom</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Bands of 120, 330 and 150px fill the window exactly, and a darker box covers the upper-left quarter of the middle band."
+ },
+ {
+  "id": "s036",
+  "title": "Full height plus margins",
+  "category": "heights",
+  "css": "html { height: 100%; background: #ffe8d6; }\nbody { height: 100%; background: #6b705c; color: #fff; font: 16px/24px Arial, sans-serif; }\n.bar { height: 50%; background: #cb997e; color: #000; }",
+  "html": "<div class=\"bar\">Half of the body</div>\nDefault margins stay on.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The grey body starts 8px from the top and sides and runs past the window bottom, its tan upper half reaching from 8px to 308px."
+ },
+ {
+  "id": "s037",
+  "title": "Half viewport tall body",
+  "category": "heights",
+  "css": "html { background: #f8edeb; }\nbody { margin: 0; height: 50vh; border-bottom: 6px solid #d00000; background: #fff; font: 16px/24px Arial, sans-serif; }\n.n { padding: 12px; }\n.pc { height: 50%; background: #ffd6a5; }",
+  "html": "<div class=\"pc\"></div>\n<div class=\"n\">Body stops at the red line.</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A peach block fills the top 150px, text follows, and a red line lies at 300 to 306px from the top with the pale page colour below it."
+ },
+ {
+  "id": "s038",
+  "title": "Heading margin meets default",
+  "category": "body-margins",
+  "css": "html { background: #d8e2dc; }\nbody { background: #fff; font: 16px/24px Arial, sans-serif; }\nh1 { margin: 30px 0; font-size: 24px; line-height: 32px; background: #ffcad4; }\np { margin: 0; background: #9d8189; color: #fff; }",
+  "html": "<h1>Hello there</h1>\n<p>Plain paragraph.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The heading's 30px margin swallows the body's 8px one, so the white body and the pink heading both start 30px from the top and 8px from the sides."
+ },
+ {
+  "id": "s039",
+  "title": "Zero margin still shifts",
+  "category": "body-margins",
+  "css": "html { background: #457b9d; }\nbody { margin: 0; background: #f1faee; font: 16px/24px Arial, sans-serif; }\n.first { margin-top: 40px; background: #e63946; color: #fff; padding: 10px; }\n.next { margin-top: 20px; padding: 10px; }",
+  "html": "<div class=\"first\">Pushed down</div>\n<div class=\"next\">Second block</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The top 40px of the window is blue because the first block's margin passes through the body; the pale body starts at the red block and touches both sides."
+ },
+ {
+  "id": "s040",
+  "title": "Two em all round",
+  "category": "body-margins",
+  "css": "html { background: #f6bd60; }\nbody { margin: 2em; background: #fff; font: 20px/30px Arial, sans-serif; }\ndiv { background: #84a59d; color: #fff; padding: 0 10px; }\ndiv + div { background: #f28482; }",
+  "html": "<div>Forty from the edge</div>\n<div>Same below</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body starts 40px from the top, left and right edges of the orange window and holds two coloured lines."
+ },
+ {
+  "id": "s041",
+  "title": "Ten per cent margins",
+  "category": "body-margins",
+  "css": "html { background: #bde0fe; }\nbody { margin: 10%; background: #fff; font: 16px/24px Arial, sans-serif; }\n.s { height: 80px; background: #ffc8dd; }",
+  "html": "<div class=\"s\"></div>\nTop margin uses the width too.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body starts 39px from the top as well as 39px from the left and right, because per-cent margins are taken from the window width."
+ },
+ {
+  "id": "s042",
+  "title": "Left gutter only",
+  "category": "body-margins",
+  "css": "html { background: #2b2d42; }\nbody { margin: 0 0 0 60px; background: #edf2f4; min-height: 100vh; font: 16px/24px Arial, sans-serif; }\n.l { padding: 14px; border-bottom: 1px solid #8d99ae; }",
+  "html": "<div class=\"l\">Monday</div>\n<div class=\"l\">Tuesday</div>\n<div class=\"l\">Wednesday</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A dark 60px gutter runs down the left side of the whole window and the light body with three ruled rows fills the rest up to the right edge."
+ },
+ {
+  "id": "s043",
+  "title": "Last margin at the end",
+  "category": "body-margins",
+  "css": "html { background: #fefae0; }\nbody { margin: 20px; border-top: 4px solid #bc6c25; font: 16px/24px Arial, sans-serif; }\n.blk { height: 246px; margin: 0 0 40px; background: #606c38; color: #fff; }",
+  "html": "<div class=\"blk\">First</div>\n<div class=\"blk\">Second</div>\n<div class=\"blk\">Third</div>",
+  "scrolls": [
+   0,
+   282
+  ],
+  "shows": "At the very end of the page the third block stops 40px above the window bottom, because its 40px margin and the body's 20px margin collapse into one."
+ },
+ {
+  "id": "s044",
+  "title": "Four different margins",
+  "category": "body-margins",
+  "css": "html { background: #0b132b; }\nbody { margin: 24px 12px 0 48px; background: #fff; font: 16px/24px Arial, sans-serif; }\n.bar { height: 44px; background: #5bc0be; margin-bottom: 8px; }\n.bar.d { background: #3a506b; margin-bottom: 0; }",
+  "html": "<div class=\"bar\"></div>\n<div class=\"bar d\"></div>\n<div class=\"bar\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The bars begin 24px from the top, 48px from the left and end 12px before the right edge, with the white body ending under the last bar's margin."
+ },
+ {
+  "id": "s045",
+  "title": "Plain padded page",
+  "category": "body-padding",
+  "css": "html { background: #e9ecef; }\nbody { margin: 0; padding: 24px; background: #fff; font: 16px/24px Arial, sans-serif; }\nh2 { margin: 0 0 8px; font-size: 20px; line-height: 28px; background: #ffd166; }\np { margin: 0; background: #a8dadc; }",
+  "html": "<h2>Notice</h2>\n<p>The lift is out of order today.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body touches the window edges while the yellow heading and blue paragraph stand 24px inside on the top, left and right."
+ },
+ {
+  "id": "s046",
+  "title": "Em padding large type",
+  "category": "body-padding",
+  "css": "body { margin: 0; padding: 2em 1em; font: 20px/30px Arial, sans-serif; background: #fff; }\n.box { background: #370617; color: #fff; padding: 0 0.5em; }\n.box + .box { margin-top: 1em; background: #e85d04; }",
+  "html": "<div class=\"box\">Forty down</div>\n<div class=\"box\">Twenty apart</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The first bar starts 40px from the top and 20px from each side, and the second bar follows 20px below it."
+ },
+ {
+  "id": "s047",
+  "title": "Per cent padding",
+  "category": "body-padding",
+  "css": "html { background: #10002b; }\nbody { margin: 0; padding: 10% 5%; background: #e0aaff; font: 16px/24px Arial, sans-serif; }\n.w { background: #5a189a; color: #fff; padding: 10px; }",
+  "html": "<div class=\"w\">Inset by the width</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The purple bar stands 39px below the top and 19.5px from each side inside a lilac body that is 39px taller than the bar at top and bottom."
+ },
+ {
+  "id": "s048",
+  "title": "Padding under fixed bar",
+  "category": "body-padding",
+  "css": "body { margin: 0; padding-top: 56px; font: 16px/24px Arial, sans-serif; background: #fff; }\n.bar { position: fixed; top: 0; left: 0; right: 0; height: 56px; background: #0a9396; color: #fff; line-height: 56px; padding: 0 16px; }\n.item { height: 100px; border-bottom: 2px solid #ddd; padding: 12px 16px; box-sizing: border-box; }\n.item:nth-child(odd) { background: #e9d8a6; }",
+  "html": "<div class=\"bar\">Messages</div>\n<div class=\"item\">Anna</div>\n<div class=\"item\">Ben</div>\n<div class=\"item\">Carla</div>\n<div class=\"item\">Dev</div>\n<div class=\"item\">Emma</div>\n<div class=\"item\">Finn</div>\n<div class=\"item\">Gus</div>\n<div class=\"item\">Hana</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The teal bar stays at the top; at first Anna's row begins right under it at 56px, and after scrolling 180px the rows have moved up behind the bar."
+ },
+ {
+  "id": "s049",
+  "title": "Padding stops margin escape",
+  "category": "body-padding",
+  "css": "html { background: #6a040f; }\nbody { margin: 0; padding: 1px 16px 40px; background: #fff; font: 16px/24px Arial, sans-serif; }\np { margin: 30px 0; background: #ffba08; }",
+  "html": "<p>First paragraph.</p>\n<p>Second paragraph.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body begins at the very top of the window, the first yellow line sits 31px down, and 70px of white follows the second line before the dark red."
+ },
+ {
+  "id": "s050",
+  "title": "Solid border round page",
+  "category": "body-decoration",
+  "css": "html { background: #fff; }\nbody { margin: 12px; border: 6px solid #1d3557; padding: 12px; font: 16px/24px Arial, sans-serif; }\n.m { background: #a8dadc; padding: 10px; }",
+  "html": "<div class=\"m\">Inside the frame</div>\nText under the box.",
+  "scrolls": [
+   0
+  ],
+  "shows": "A 6px navy frame stands 12px from the top, left and right edges, wrapping the blue box and the line of text with 12px of space inside."
+ },
+ {
+  "id": "s051",
+  "title": "Rounded body card",
+  "category": "body-decoration",
+  "css": "html { background: #264653; }\nbody { margin: 20px; padding: 20px; border-radius: 24px; background: #e9c46a; font: 16px/24px Arial, sans-serif; }\n.z { height: 90px; background: #e76f51; border-radius: 12px; }\np { margin: 12px 0 0; }",
+  "html": "<div class=\"z\"></div>\n<p>Round corners on the body.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The yellow body is a card with four 24px rounded corners, 20px from the top and sides of the dark window, with the dark colour showing in the corners."
+ },
+ {
+  "id": "s052",
+  "title": "Body casting a shadow",
+  "category": "body-decoration",
+  "css": "html { background: #f1f3f5; }\nbody { margin: 30px; padding: 16px; background: #fff; box-shadow: 0 0 0 4px #ff6b6b, 12px 12px 0 4px #495057; font: 16px/24px Arial, sans-serif; }",
+  "html": "Receipt 0042\n<br>\nTotal 18.50",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body has a 4px red ring around it and a hard grey shadow shifted 12px right and 12px down, visible at its right and bottom."
+ },
+ {
+  "id": "s053",
+  "title": "Dashed outline with offset",
+  "category": "body-decoration",
+  "css": "html { background: #fff; }\nbody { margin: 40px; padding: 10px; background: #d0f4de; outline: 4px dashed #ff595e; outline-offset: 8px; font: 16px/24px Arial, sans-serif; }\n.t { background: #1982c4; color: #fff; padding: 6px 10px; }",
+  "html": "<div class=\"t\">Outlined page</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A red dashed line runs 8px outside the mint body on all four sides without moving it; the body itself stays 40px from the top and sides."
+ },
+ {
+  "id": "s054",
+  "title": "Thick left rule full height",
+  "category": "body-decoration",
+  "css": "html { background: #fff; }\nbody { margin: 0; min-height: 100vh; box-sizing: border-box; border-left: 24px solid #7b2cbf; border-bottom: 8px solid #ff9e00; padding: 16px; font: 16px/24px Arial, sans-serif; }",
+  "html": "Chapter one",
+  "scrolls": [
+   0
+  ],
+  "shows": "A 24px purple stripe runs down the whole left edge of the window and an 8px orange line lies along the bottom edge, with the text 40px from the left."
+ },
+ {
+  "id": "s055",
+  "title": "Colour on html only",
+  "category": "backgrounds",
+  "css": "html { background: #ffddd2; }\nbody { margin: 30px; font: 16px/24px Arial, sans-serif; }\n.k { background: #006d77; color: #fff; padding: 12px; }",
+  "html": "<div class=\"k\">Card on a peach page</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The whole window is peach, including the area below the content, and the teal card stands 30px from the top and sides."
+ },
+ {
+  "id": "s056",
+  "title": "Colour on body only",
+  "category": "backgrounds",
+  "css": "body { margin: 40px; background: #cdb4db; font: 16px/24px Arial, sans-serif; }\n.k { background: #fff; padding: 12px; }",
+  "html": "<div class=\"k\">Short body, full colour</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The lilac of the body covers the entire window, margins and the empty lower part included, not just the small area around the white box."
+ },
+ {
+  "id": "s057",
+  "title": "Both html and body",
+  "category": "backgrounds",
+  "css": "html { background: #118ab2; }\nbody { margin: 40px 20px; padding: 16px; background: #fff; font: 16px/24px Arial, sans-serif; }\nb { color: #ef476f; }",
+  "html": "<b>Sheet on a desk</b>\n<br>\nThe blue is the html element.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body is a small sheet 40px from the top and 20px from the sides, and everything else in the window, including below it, is blue."
+ },
+ {
+  "id": "s058",
+  "title": "Gradient down a full body",
+  "category": "backgrounds",
+  "css": "body { margin: 0; min-height: 100vh; background: linear-gradient(to bottom, #ff0000, #0000ff); font: 16px/24px Arial, sans-serif; color: #fff; }\np { margin: 0; padding: 20px; }",
+  "html": "<p>Red at the top, blue at the bottom.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "One smooth gradient runs from red at the top edge of the window to blue at the bottom edge, with no repeat and no white band."
+ },
+ {
+  "id": "s059",
+  "title": "Gradient repeats below short body",
+  "category": "backgrounds",
+  "css": "body { margin: 0; height: 200px; background: linear-gradient(to bottom, #ffffff, #000000); font: 16px/24px Arial, sans-serif; }\n.m { background: #ffd500; padding: 4px 10px; display: inline-block; }",
+  "html": "<span class=\"m\">Two hundred tall</span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white-to-black gradient is 200px high and repeats down the window three times, so a black-to-white jump shows at 200px and at 400px."
+ },
+ {
+  "id": "s060",
+  "title": "Sideways gradient behind sheet",
+  "category": "backgrounds",
+  "css": "html { min-height: 100%; background: linear-gradient(to right, #00b4d8 50%, #ffb703 50%); }\nbody { margin: 60px auto; max-width: 250px; padding: 20px; background: #fff; font: 16px/24px Arial, sans-serif; text-align: center; }",
+  "html": "Half and half",
+  "scrolls": [
+   0
+  ],
+  "shows": "The left half of the window is blue and the right half yellow down its full height, and a white 290px sheet sits centred across the join 60px from the top."
+ },
+ {
+  "id": "s061",
+  "title": "Striped page from body",
+  "category": "backgrounds",
+  "css": "body { margin: 25px; background: linear-gradient(to bottom, #e63946 50%, #f1faee 50%); background-size: 100% 100px; font: 16px/24px Arial, sans-serif; }\n.lab { background: #1d3557; color: #fff; padding: 13px 10px; }",
+  "html": "<div class=\"lab\">Fifty red, fifty pale</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Red and pale bands, each 50px high, repeat down the entire window starting with red at the very top, and the navy label sits 25px in from the top and sides."
+ },
+ {
+  "id": "s062",
+  "title": "Bare text and links",
+  "category": "inline-in-body",
+  "css": "body { margin: 16px; font: 18px/28px Arial, sans-serif; color: #212529; }\na { color: #d00000; }\na.v { color: #fff; background: #3a0ca3; text-decoration: none; padding: 0 6px; }",
+  "html": "Read the <a href=\"#\">full report</a> or go back to the\n<a class=\"v\" href=\"#\">start page</a> when you are done with it.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The words and both links run on as one wrapped paragraph 16px from the edges, the first link red and underlined, the second white on a purple strip."
+ },
+ {
+  "id": "s063",
+  "title": "Row of buttons",
+  "category": "inline-in-body",
+  "css": "body { margin: 20px; font: 16px/24px Arial, sans-serif; background: #f8f9fa; }\nbutton { font: 16px/24px Arial, sans-serif; padding: 8px 28px; margin: 0; border: 2px solid #1b4332; background: #52b788; color: #000; border-radius: 0; }\nbutton.alt { background: #fff; }\nbutton.no { background: #d90429; color: #fff; border-color: #6a040f; }",
+  "html": "<button>Save</button>\n<button class=\"alt\">Copy</button>\n<button class=\"no\">Delete</button>\n<button class=\"alt\">More</button>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three buttons stand side by side on one line with a word space between them and the fourth wraps to a second line at the left."
+ },
+ {
+  "id": "s064",
+  "title": "Search field and button",
+  "category": "inline-in-body",
+  "css": "body { margin: 24px 16px; font: 16px/24px Arial, sans-serif; background: #fff; }\ninput { font: 16px/24px Arial, sans-serif; width: 150px; padding: 6px 8px; margin: 0; border: 2px solid #495057; border-radius: 0; background: #fff3bf; box-sizing: border-box; }\ninput.s { width: 80px; background: #d0ebff; }\nbutton { font: 16px/24px Arial, sans-serif; padding: 6px 12px; margin: 0; border: 2px solid #495057; border-radius: 0; background: #495057; color: #fff; }",
+  "html": "Find\n<input type=\"text\" value=\"tea pots\">\n<input class=\"s\" type=\"text\" value=\"10\">\n<button>Go</button>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The word, a 150px yellow field, an 80px blue field and a dark button stand on one line, 40px tall each, aligned on the text baseline."
+ },
+ {
+  "id": "s065",
+  "title": "Badges wrapping in body",
+  "category": "inline-in-body",
+  "css": "body { margin: 12px; font: 14px/20px Arial, sans-serif; background: #fff; }\n.b { display: inline-block; width: 100px; padding: 6px 0; margin: 0 4px 8px 0; text-align: center; background: #ffd43b; }\n.b.d { background: #343a40; color: #fff; width: 160px; }\n.b.t { height: 50px; background: #ff8787; vertical-align: top; }",
+  "html": "<span class=\"b\">New</span>\n<span class=\"b d\">Best seller</span>\n<span class=\"b t\">Tall</span>\n<span class=\"b\">Sale</span>\n<span class=\"b d\">Back soon</span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Two badges fit on the first line, the tall pink one and a yellow one sit on the second, and the last dark badge wraps to a third line."
+ },
+ {
+  "id": "s066",
+  "title": "Button after a sentence",
+  "category": "inline-in-body",
+  "css": "body { margin: 16px; font: 16px/32px Arial, sans-serif; }\nbutton { font: bold 14px/20px Arial, sans-serif; padding: 4px 14px; margin: 0 0 0 6px; border: 0; border-radius: 14px; background: #0077b6; color: #fff; vertical-align: middle; }",
+  "html": "Your trial ends tomorrow.<button>Renew</button> You can also cancel at any time from the menu.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The rounded blue button sits inside the first line right after the sentence, vertically centred on the text, and the text continues after it and wraps."
+ },
+ {
+  "id": "s067",
+  "title": "Words between two blocks",
+  "category": "inline-in-body",
+  "css": "body { margin: 0; font: 16px/24px Arial, sans-serif; background: #fff; }\n.blk { background: #5e548e; color: #fff; padding: 12px 16px; margin: 10px 0; }\n.blk.b2 { background: #e0b1cb; color: #000; }",
+  "html": "<div class=\"blk\">Block above</div>\nLoose text that sits between the two blocks and wraps onto a second line here.\n<div class=\"blk b2\">Block below</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The loose text starts at the very left edge, 10px below the first block, wraps to two lines, and the second block follows 10px under it."
+ },
+ {
+  "id": "s068",
+  "title": "Address with line breaks",
+  "category": "inline-in-body",
+  "css": "body { margin: 30px; font: 18px/30px Arial, sans-serif; background: #fffbeb; color: #1f2937; }\nb { background: #fcd34d; }",
+  "html": "<b>Harbour Books</b><br>\n12 Quay Street<br>\n<br>\nOpen daily<br>until six",
+  "scrolls": [
+   0
+  ],
+  "shows": "Five lines of 30px each stand 30px from the left: name, street, an empty line, then two more lines, the name highlighted yellow."
+ },
+ {
+  "id": "s069",
+  "title": "Inline boxes with padding",
+  "category": "inline-in-body",
+  "css": "body { margin: 20px; font: 20px/40px Arial, sans-serif; }\nspan { background: #caffbf; padding: 4px 10px; border: 2px solid #38b000; }\nem { background: #ffadad; font-style: normal; margin: 0 20px; }\nstrong { color: #fff; background: #9d4edd; }",
+  "html": "Pick <span>one colour</span> and <em>one shape</em> then press <strong>start</strong> to play the <span>long wrapping label</span> game.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The green bordered spans, the pink word with 20px side margins and the purple word flow in wrapped lines 40px apart, the last span breaking across lines."
+ },
+ {
+  "id": "s070",
+  "title": "Float with text around",
+  "category": "floats",
+  "css": "body { margin: 12px; font: 16px/24px Arial, sans-serif; }\n.pic { float: left; width: 120px; height: 96px; margin: 0 12px 6px 0; background: #ff7b00; }",
+  "html": "<div class=\"pic\"></div>\nThe market opens at dawn. Traders set out fruit, bread and flowers along the old wall, and by noon the square is full of people looking for lunch.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The orange box stands at the top left and the loose text runs down its right side for four lines, then continues at full width beneath it."
+ },
+ {
+  "id": "s071",
+  "title": "Floats on both sides",
+  "category": "floats",
+  "css": "body { margin: 10px; font: 16px/24px Arial, sans-serif; background: #f8f9fa; }\n.l { float: left; width: 80px; height: 120px; background: #4361ee; margin-right: 10px; }\n.r { float: right; width: 100px; height: 72px; background: #f72585; margin-left: 10px; }",
+  "html": "<div class=\"l\"></div>\n<div class=\"r\"></div>\nText is squeezed between two boxes at first, then it gets wider on the right and at last it takes the whole line of the page again below both.",
+  "scrolls": [
+   0
+  ],
+  "shows": "A blue box stands at the left and a shorter pink box at the right; the text runs between them, widens after the pink box ends and is full width below the blue."
+ },
+ {
+  "id": "s072",
+  "title": "Footer clearing the floats",
+  "category": "floats",
+  "css": "body { margin: 0; font: 16px/24px Arial, sans-serif; }\n.a { float: left; width: 40%; height: 150px; background: #80ed99; }\n.b { float: right; width: 55%; height: 100px; background: #57cc99; }\n.end { clear: both; background: #22577a; color: #fff; padding: 10px; }\n.mid { clear: left; background: #c7f9cc; }",
+  "html": "<div class=\"a\">Left</div>\n<div class=\"b\">Right</div>\n<div class=\"end\">Cleared bar</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The left box takes 40% and the right box 55% of the width with a gap between, and the dark bar starts at 150px, under the taller left box, at full width."
+ },
+ {
+  "id": "s073",
+  "title": "Body collapsing under floats",
+  "category": "floats",
+  "css": "html { background: #fff; }\nbody { margin: 20px; border: 4px solid #d00000; font: 16px/24px Arial, sans-serif; }\n.f { float: left; width: 100px; height: 100px; margin: 10px; background: #ffba08; }\n.f.r { float: right; background: #3f88c5; }",
+  "html": "<div class=\"f\">One</div>\n<div class=\"f r\">Two</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The body shrinks to an empty red-bordered strip 8px high at the top, and the yellow and blue boxes hang below it at the left and right."
+ },
+ {
+  "id": "s074",
+  "title": "Columns kept by clearfix",
+  "category": "floats",
+  "css": "html { background: #e7ecef; }\nbody { margin: 16px; padding: 8px; background: #fff; border: 2px solid #274c77; font: 16px/24px Arial, sans-serif; }\nbody::after { content: \"\"; display: block; clear: both; }\n.col { float: left; width: 50%; box-sizing: border-box; padding: 10px; background: #a3cef1; height: 130px; }\n.col + .col { background: #6096ba; color: #fff; height: 180px; }",
+  "html": "<div class=\"col\">News</div>\n<div class=\"col\">Sport</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Two floated columns each take half the inner width, and the bordered white body stretches down to enclose the taller 180px column."
+ },
+ {
+  "id": "s075",
+  "title": "Everything centred by body",
+  "category": "text-on-root",
+  "css": "body { margin: 20px; text-align: center; font: 16px/24px Arial, sans-serif; }\nh1 { font-size: 26px; line-height: 34px; margin: 0 0 10px; }\n.w { width: 160px; background: #ffd6ff; padding: 8px 0; }\n.ib { display: inline-block; width: 160px; background: #bbd0ff; padding: 8px 0; }",
+  "html": "<h1>Thank you</h1>\n<div class=\"w\">Block stays left</div>\n<div class=\"ib\">Inline box centres</div>\n<br>\nSee you soon.",
+  "scrolls": [
+   0
+  ],
+  "shows": "Heading and loose text are centred; the pink block keeps to the left edge with its words centred inside, while the blue inline-block is centred on the page."
+ },
+ {
+  "id": "s076",
+  "title": "Right aligned inherited colour",
+  "category": "text-on-root",
+  "css": "html { color: #0b6e4f; }\nbody { margin: 16px; text-align: right; font: 16px/24px Arial, sans-serif; }\np { margin: 0 0 8px; }\n.l { text-align: left; color: #c1121f; }\na { color: inherit; }\nhr { border: 0; border-top: 3px solid currentColor; margin: 8px 0; }",
+  "html": "<p>Total: 42.00</p>\n<p class=\"l\">Unpaid</p>\n<hr>\n<a href=\"#\">Print invoice</a>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The total and the link are green and pressed to the right edge, the word Unpaid is red at the left, and a green rule crosses the page between them."
+ },
+ {
+  "id": "s077",
+  "title": "Right to left body",
+  "category": "text-on-root",
+  "css": "body { margin: 14px; direction: rtl; font: 16px/24px Arial, sans-serif; }\n.n { width: 140px; background: #ffc6ff; padding: 8px; margin-bottom: 8px; }\nul { margin: 0; padding: 0 30px 0 0; background: #e2eafc; }\n.f { float: left; width: 50px; height: 50px; background: #ff5400; }",
+  "html": "<div class=\"f\"></div>\n<div class=\"n\">Box</div>\n<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The pink box and the list hug the right side with bullets at the right of the words, while the orange float stays at the left edge."
+ },
+ {
+  "id": "s078",
+  "title": "Mirrored flex on html",
+  "category": "text-on-root",
+  "css": "html { direction: rtl; }\nbody { margin: 0; display: flex; gap: 10px; padding: 10px; font: 16px/24px Arial, sans-serif; background: #fff; }\n.i { width: 80px; height: 80px; background: #2ec4b6; text-align: center; line-height: 80px; }\n.i:first-child { background: #ff9f1c; }\n.t { flex: 1; background: #cbf3f0; padding: 4px; }",
+  "html": "<div class=\"i\">1</div>\n<div class=\"i\">2</div>\n<div class=\"t\">Last</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The row runs from the right: orange box 1 at the right edge, box 2 to its left and the wide pale item filling the left part, its text starting at its right."
+ },
+ {
+  "id": "s079",
+  "title": "Rem follows html size",
+  "category": "text-on-root",
+  "css": "html { font-size: 20px; }\nbody { margin: 1rem; font: 1rem/30px Arial, sans-serif; }\nh1 { font-size: 2rem; line-height: 50px; margin: 0 0 0.5rem; background: #ffe066; }\n.s { font-size: 0.7rem; line-height: 20px; background: #70c1b3; padding: 0.5rem; width: 10rem; }",
+  "html": "<h1>Forty</h1>\nTwenty pixel text.\n<div class=\"s\">Fourteen in a 200 box</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The page margin is 20px, the heading is 40px type, the loose text 20px, and the green box is 220px wide overall with 14px text."
+ },
+ {
+  "id": "s080",
+  "title": "Ten pixel rem base",
+  "category": "text-on-root",
+  "css": "html { font-size: 62.5%; }\nbody { margin: 0; padding: 2rem; font: 1.6rem/24px Arial, sans-serif; background: #f7f7ff; }\n.u { width: 15rem; height: 6rem; background: #577399; margin-bottom: 1.2rem; }\n.v { width: 30rem; height: 3rem; background: #fe5f55; }",
+  "html": "<div class=\"u\"></div>\n<div class=\"v\"></div>\nSixteen pixel text again.",
+  "scrolls": [
+   0
+  ],
+  "shows": "With one rem being 10px, the blue box is 150 by 60, the red bar 300 by 30 and 12px lower, and everything stands 20px from the top and left."
+ },
+ {
+  "id": "s081",
+  "title": "Corner badge on relative body",
+  "category": "positioned-children",
+  "css": "html { background: #dad7cd; }\nbody { position: relative; margin: 40px 30px; padding: 20px; background: #fff; font: 16px/24px Arial, sans-serif; }\n.tag { position: absolute; top: 0; right: 0; background: #bc4749; color: #fff; padding: 2px 10px; }\n.dot { position: absolute; left: -10px; bottom: -10px; width: 20px; height: 20px; background: #386641; }",
+  "html": "<div class=\"tag\">New</div>\n<div class=\"dot\"></div>\nGarden chair, oak.\n<br>\nShips in three days.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The red tag sits in the top right corner of the white body, not of the window, and the green square straddles the body's bottom left corner."
+ },
+ {
+  "id": "s082",
+  "title": "Absolute without positioned body",
+  "category": "positioned-children",
+  "css": "html { background: #f0efeb; }\nbody { margin: 40px 30px; padding: 20px; background: #fff; font: 16px/24px Arial, sans-serif; }\n.tag { position: absolute; top: 0; right: 0; background: #6930c3; color: #fff; padding: 2px 10px; }\n.low { position: absolute; left: 0; bottom: 0; width: 100%; height: 30px; background: #80ffdb; }",
+  "html": "<div class=\"tag\">Corner</div>\n<div class=\"low\">Window bottom</div>\nPlain body here.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The purple tag sits in the top right corner of the window and the mint bar lies along the bottom edge of the window at full width, both outside the white body."
+ },
+ {
+  "id": "s083",
+  "title": "Fixed bars while scrolling",
+  "category": "positioned-children",
+  "css": "body { margin: 0; padding: 50px 0 60px; font: 16px/24px Arial, sans-serif; background: #fff; }\n.top { position: fixed; top: 0; left: 0; width: 100%; height: 50px; background: #2d3142; color: #fff; line-height: 50px; text-align: center; }\n.tabs { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; background: #ef8354; line-height: 60px; text-align: center; }\n.sec { height: 220px; padding: 16px; box-sizing: border-box; }\n.sec:nth-child(even) { background: #bfc0c0; }",
+  "html": "<div class=\"top\">Feed</div>\n<div class=\"sec\">Post one</div>\n<div class=\"sec\">Post two</div>\n<div class=\"sec\">Post three</div>\n<div class=\"sec\">Post four</div>\n<div class=\"tabs\">Home Search Profile</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The dark bar stays at the top and the orange bar at the bottom of the window at both positions while the 220px posts slide between them."
+ },
+ {
+  "id": "s084",
+  "title": "Badge at end of long body",
+  "category": "positioned-children",
+  "css": "html { background: #ccc; }\nbody { position: relative; margin: 20px; padding: 10px 10px 50px; background: #fff; font: 16px/24px Arial, sans-serif; }\n.p { height: 170px; margin-bottom: 10px; background: #8ecae6; }\n.end { position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: #023047; color: #fff; line-height: 40px; text-align: center; }",
+  "html": "<div class=\"end\">End of list</div>\n<div class=\"p\">1</div>\n<div class=\"p\">2</div>\n<div class=\"p\">3</div>\n<div class=\"p\">4</div>",
+  "scrolls": [
+   0,
+   220
+  ],
+  "shows": "The dark strip is out of sight at first and appears only near the end of the page, glued to the bottom of the white body with 20px of grey below it."
+ },
+ {
+  "id": "s085",
+  "title": "Overlay inset in body",
+  "category": "positioned-children",
+  "css": "html { background: #1b263b; }\nbody { position: relative; margin: 30px; height: 300px; background: #e0e1dd; font: 16px/24px Arial, sans-serif; }\n.veil { position: absolute; top: 20px; right: 20px; bottom: 20px; left: 20px; background: #f4a261; }\n.fab { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 28px; background: #e63946; }",
+  "html": "Under the veil\n<div class=\"veil\">Veil</div>\n<div class=\"fab\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The orange veil fills the grey body except a 20px rim on every side, and a red circle stands 16px from the right and bottom edges of the window."
+ },
+ {
+  "id": "s086",
+  "title": "Sticky heading in body",
+  "category": "positioned-children",
+  "css": "body { margin: 0; font: 16px/24px Arial, sans-serif; }\n.intro { height: 100px; background: #ffe5ec; padding: 12px; box-sizing: border-box; }\n.stick { position: sticky; top: 0; background: #fb6f92; color: #fff; padding: 8px 12px; }\n.row { height: 90px; border-bottom: 1px solid #ccc; padding: 12px; box-sizing: border-box; }",
+  "html": "<div class=\"intro\">Intro panel</div>\n<div class=\"stick\">A to F</div>\n<div class=\"row\">Apple</div>\n<div class=\"row\">Banana</div>\n<div class=\"row\">Cherry</div>\n<div class=\"row\">Date</div>\n<div class=\"row\">Elder</div>\n<div class=\"row\">Fig</div>\n<div class=\"row\">Grape</div>\n<div class=\"row\">Kiwi</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "At first the pink heading sits under the 100px intro; after scrolling 180px the intro is gone and the heading is pinned to the top of the window over the rows."
+ },
+ {
+  "id": "s087",
+  "title": "Body clips wide strip",
+  "category": "overflow-root",
+  "css": "html { background: #fff; }\nbody { margin: 0; overflow: hidden; font: 16px/24px Arial, sans-serif; }\n.wide { width: 600px; height: 80px; background: linear-gradient(to right, #06d6a0 0, #06d6a0 390px, #ef476f 390px); color: #000; }\np { margin: 12px; }",
+  "html": "<div class=\"wide\">Six hundred wide</div>\n<p>Nothing scrolls sideways.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Only the green first 390px of the strip is visible, cut at the right window edge, and the paragraph below it sits 12px from the left."
+ },
+ {
+  "id": "s088",
+  "title": "No sideways scroll, page scrolls",
+  "category": "overflow-root",
+  "css": "html { overflow-x: hidden; }\nbody { margin: 0; font: 16px/24px Arial, sans-serif; }\n.hero { width: 120%; height: 260px; background: #3d5a80; color: #fff; }\n.hero span { float: right; background: #ee6c4d; }\n.part { height: 200px; padding: 16px; box-sizing: border-box; background: #e0fbfc; }\n.part + .part { background: #98c1d9; }",
+  "html": "<div class=\"hero\">Too wide<span>hidden end</span></div>\n<div class=\"part\">Part one</div>\n<div class=\"part\">Part two</div>\n<div class=\"part\">Part three</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The banner is cut at the right edge so its orange end label is never seen, and after scrolling 180px only the last 80px of the banner remains at the top."
+ },
+ {
+  "id": "s089",
+  "title": "Html hides the rest",
+  "category": "overflow-root",
+  "css": "html { overflow: hidden; height: 100%; }\nbody { margin: 0; font: 16px/24px Arial, sans-serif; }\n.s { height: 250px; padding: 16px; box-sizing: border-box; background: #ffcb77; }\n.s + .s { background: #17c3b2; }\n.s + .s + .s { background: #fe6d73; }",
+  "html": "<div class=\"s\">First</div>\n<div class=\"s\">Second</div>\n<div class=\"s\">Third is cut</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The first two 250px panels are whole and only the top 100px of the third panel shows, cut by the bottom of the window."
+ },
+ {
+  "id": "s090",
+  "title": "Body is the scroller",
+  "category": "overflow-root",
+  "css": "html { height: 100%; overflow: hidden; background: #343a40; }\nbody { margin: 20px; height: 300px; overflow: auto; background: #fff; font: 16px/24px Arial, sans-serif; }\n.line { height: 80px; padding: 8px; box-sizing: border-box; border-bottom: 2px solid #adb5bd; }\n.line:first-child { background: #ffe066; }",
+  "html": "<div class=\"line\">Row 1</div>\n<div class=\"line\">Row 2</div>\n<div class=\"line\">Row 3</div>\n<div class=\"line\">Row 4</div>\n<div class=\"line\">Row 5</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body is a 300px high box 20px from the top and sides showing rows 1 to 3 and most of row 4, with the dark page colour below it."
+ },
+ {
+  "id": "s091",
+  "title": "Body clipping its content",
+  "category": "overflow-root",
+  "css": "html { overflow: auto; background: #f1f1f1; }\nbody { margin: 30px; height: 200px; overflow: hidden; background: #fff; border: 3px solid #000; font: 16px/24px Arial, sans-serif; }\n.big { width: 500px; height: 150px; background: #00a6fb; }\n.big + .big { background: #f7b801; }",
+  "html": "<div class=\"big\">Blue</div>\n<div class=\"big\">Yellow</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Inside the black-bordered body the blue panel is cut at the right border and only the top 50px of the yellow panel shows; nothing spills out of the box."
+ },
+ {
+  "id": "s092",
+  "title": "Content spills past short body",
+  "category": "fixed-height-body",
+  "css": "html { background: #ced4da; }\nbody { margin: 0 20px; height: 400px; background: #fff; font: 16px/24px Arial, sans-serif; }\n.c { height: 180px; margin-bottom: 20px; background: #7f5539; color: #fff; padding: 10px; box-sizing: border-box; }\n.c:nth-child(even) { background: #ddb892; color: #000; }",
+  "html": "<div class=\"c\">One</div>\n<div class=\"c\">Two</div>\n<div class=\"c\">Three</div>\n<div class=\"c\">Four</div>\n<div class=\"c\">Five</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The white behind the cards ends 400px down the page while the cards keep going over grey; scrolled 180px the white ends at 220px and cards three and four lie on grey."
+ },
+ {
+  "id": "s093",
+  "title": "Window-high frame overrun",
+  "category": "fixed-height-body",
+  "css": "html { background: #fff; }\nbody { margin: 0; height: 100vh; box-sizing: border-box; border: 8px solid #e71d36; font: 16px/24px Arial, sans-serif; }\n.t { height: 300px; margin: 0 40px; background: #cfe1b9; padding: 12px; box-sizing: border-box; }\n.t + .t { background: #87986a; }\n.t + .t + .t { background: #718355; color: #fff; }",
+  "html": "<div class=\"t\">Part A</div>\n<div class=\"t\">Part B</div>\n<div class=\"t\">Part C</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "The red frame is exactly one window high and part C overflows below it; after scrolling 180px the frame's bottom line lies at 412 to 420px, passing behind part B and showing only left and right of it."
+ },
+ {
+  "id": "s094",
+  "title": "Padded short body with list",
+  "category": "fixed-height-body",
+  "css": "html { background: #3c096c; }\nbody { margin: 20px; padding: 20px; height: 260px; background: #e0aaff; font: 16px/24px Arial, sans-serif; }\nul { margin: 0; padding: 0; list-style: none; }\nli { height: 60px; margin-bottom: 12px; background: #fff; padding: 0 12px; line-height: 60px; }",
+  "html": "<ul>\n  <li>Alpha</li>\n  <li>Bravo</li>\n  <li>Charlie</li>\n  <li>Delta</li>\n  <li>Echo</li>\n  <li>Foxtrot</li>\n  <li>Golf</li>\n  <li>Hotel</li>\n  <li>India</li>\n  <li>Juliet</li>\n  <li>Kilo</li>\n</ul>",
+  "scrolls": [
+   0,
+   200
+  ],
+  "shows": "The lilac body ends 320px down the page while the white rows continue over dark purple; scrolled 200px the lilac ends at 120px and all lower rows lie on purple."
+ },
+ {
+  "id": "s095",
+  "title": "Two text columns",
+  "category": "multicol-body",
+  "css": "body { margin: 16px; column-count: 2; column-gap: 20px; font: 15px/22px Arial, sans-serif; }\np { margin: 0 0 22px; }\n.m { background: #ffd166; }",
+  "html": "<p class=\"m\">The ferry leaves the island at seven each morning.</p>\n<p>It takes forty minutes to cross and it carries cars, bikes and people on foot.</p>\n<p class=\"m\">Tickets are sold on board.</p>\n<p>The last boat back is at nine.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The paragraphs flow into two balanced columns, each 169px wide with a 20px gap, both starting 16px from the top."
+ },
+ {
+  "id": "s096",
+  "title": "Three columns with rules",
+  "category": "multicol-body",
+  "css": "body { margin: 0; padding: 12px; column-count: 3; column-gap: 24px; column-rule: 4px solid #d62828; font: 14px/20px Arial, sans-serif; background: #fdf0d5; }\n.c { height: 90px; margin-bottom: 10px; background: #003049; color: #fff; break-inside: avoid; padding: 6px; box-sizing: border-box; }\n.c:nth-child(odd) { background: #669bbc; }",
+  "html": "<div class=\"c\">1</div>\n<div class=\"c\">2</div>\n<div class=\"c\">3</div>\n<div class=\"c\">4</div>\n<div class=\"c\">5</div>\n<div class=\"c\">6</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Six boxes stand two per column in three columns read top to bottom, with a red 4px rule in the middle of each 24px gap."
+ },
+ {
+  "id": "s097",
+  "title": "Headline across the columns",
+  "category": "multicol-body",
+  "css": "body { margin: 14px; column-count: 2; column-gap: 14px; font: 15px/22px Arial, sans-serif; }\nh1 { column-span: all; margin: 0 0 12px; font-size: 24px; line-height: 32px; background: #2b9348; color: #fff; padding: 4px 8px; }\n.b { height: 110px; background: #d9ed92; margin-bottom: 8px; break-inside: avoid; }\n.b.k { background: #52b69a; height: 60px; }",
+  "html": "<h1>Weekend guide</h1>\n<div class=\"b\">Walks</div>\n<div class=\"b k\">Food</div>\n<div class=\"b k\">Music</div>\n<div class=\"b\">Markets</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The green headline spans the full width above, and the four boxes below it are arranged in two columns of equal width."
+ },
+ {
+  "id": "s098",
+  "title": "Banner from body before",
+  "category": "root-pseudo",
+  "css": "body { margin: 0; font: 16px/24px Arial, sans-serif; }\nbody::before { content: \"Free delivery this week\"; display: block; background: #d00000; color: #fff; text-align: center; padding: 8px; }\n.main { padding: 16px; }",
+  "html": "<div class=\"main\">Shoes, bags and coats.</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A red full-width banner with white centred words stands at the very top of the page, above the first line of real content."
+ },
+ {
+  "id": "s099",
+  "title": "Closing note from after",
+  "category": "root-pseudo",
+  "css": "html { background: #e5e5e5; }\nbody { margin: 16px; padding: 16px; background: #fff; font: 16px/24px Arial, sans-serif; }\nbody::after { content: \"End of page\"; display: block; margin-top: 16px; border-top: 2px solid #000; padding-top: 8px; font-size: 13px; line-height: 18px; color: #6c757d; text-align: right; }\n.hd { font-weight: bold; }",
+  "html": "<div class=\"hd\">Minutes</div>\nAll points were agreed.",
+  "scrolls": [
+   0
+  ],
+  "shows": "Inside the white body, below the text, a black rule is followed by small grey words aligned to the right."
+ },
+ {
+  "id": "s100",
+  "title": "Bar above body from html",
+  "category": "root-pseudo",
+  "css": "html { background: #fff; }\nhtml::before { content: \"\"; display: block; height: 30px; background: #7400b8; }\nhtml::after { content: \"after the body\"; display: block; background: #80ffdb; font: 14px/30px Arial, sans-serif; padding: 0 12px; }\nbody { margin: 10px 20px; background: #e9ecef; padding: 10px; font: 16px/24px Arial, sans-serif; }",
+  "html": "Body between two generated bars.",
+  "scrolls": [
+   0
+  ],
+  "shows": "A purple 30px bar spans the window top, the grey body follows 10px below it and 20px from the sides, and a mint bar spans the full width 10px under the body."
+ },
+ {
+  "id": "s101",
+  "title": "Generated items in flex body",
+  "category": "root-pseudo",
+  "css": "body { margin: 0; padding: 12px; display: flex; gap: 12px; align-items: center; font: 16px/24px Arial, sans-serif; background: #f8f9fa; }\nbody::before { content: \"\"; width: 48px; height: 48px; background: #4cc9f0; flex: none; }\nbody::after { content: \"9\"; margin-left: auto; width: 28px; height: 28px; line-height: 28px; text-align: center; background: #f72585; color: #fff; border-radius: 14px; }\n.nm { font-weight: bold; }",
+  "html": "<span class=\"nm\">Sam Rivera</span>\n<span>online</span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A blue square comes first at the left, then the name and the word, and a pink round counter is pushed to the right edge, all centred on one row."
+ },
+ {
+  "id": "s102",
+  "title": "Flow root holds everything",
+  "category": "body-display",
+  "css": "html { background: #ffcdb2; }\nbody { display: flow-root; margin: 0 16px; background: #fff; font: 16px/24px Arial, sans-serif; }\nh2 { margin: 30px 0 10px; font-size: 20px; line-height: 28px; background: #b5838d; color: #fff; }\n.fl { float: right; width: 90px; height: 130px; background: #6d6875; }\np { margin: 0 0 30px; }",
+  "html": "<h2>Kept inside</h2>\n<div class=\"fl\"></div>\n<p>Margins and the float stay in the white.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body starts at the very top of the window with the heading 30px inside it, and it stretches down to contain the whole grey float at the right."
+ },
+ {
+  "id": "s103",
+  "title": "Shrink wrapped inline body",
+  "category": "body-display",
+  "css": "html { background: #003049; }\nbody { display: inline-block; margin: 24px; padding: 12px; background: #fdf0d5; font: 16px/24px Arial, sans-serif; }\n.w { width: 180px; height: 50px; background: #c1121f; }",
+  "html": "<div class=\"w\"></div>\nShort caption",
+  "scrolls": [
+   0
+  ],
+  "shows": "The cream body is only 204px wide, wrapped tightly around the 180px red bar and caption, standing 24px from the top and left of the navy window."
+ },
+ {
+  "id": "s104",
+  "title": "Table body centred",
+  "category": "body-display",
+  "css": "html { background: #d8f3dc; }\nbody { display: table; margin: 40px auto; padding: 16px; background: #fff; border: 2px solid #1b4332; font: 16px/24px Arial, sans-serif; }\n.pill { display: inline-block; background: #40916c; color: #fff; padding: 4px 16px; border-radius: 16px; }",
+  "html": "<span class=\"pill\">Yes</span>\n<span class=\"pill\">No</span>\n<span class=\"pill\">Maybe</span>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The bordered white body shrinks to fit the three pills on one line and is centred horizontally, 40px from the top."
+ },
+ {
+  "id": "s105",
+  "title": "Full width table cells",
+  "category": "body-display",
+  "css": "html { background: #fff; }\nbody { display: table; width: 100%; margin: 0; table-layout: fixed; font: 16px/24px Arial, sans-serif; }\n.cell { display: table-cell; padding: 14px 8px; text-align: center; vertical-align: middle; background: #ffbe0b; }\n.cell + .cell { background: #fb5607; color: #fff; }\n.cell + .cell + .cell { background: #3a86ff; }",
+  "html": "<div class=\"cell\">Day</div>\n<div class=\"cell\">Week with two lines of words</div>\n<div class=\"cell\">Month</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three cells of equal 130px width span the window in one row, all as tall as the middle one, with the short words centred vertically."
+ },
+ {
+  "id": "s106",
+  "title": "Html flex centres body",
+  "category": "root-layout",
+  "css": "html { height: 100%; display: flex; align-items: center; justify-content: center; background: #5e60ce; }\nbody { margin: 0; width: 260px; padding: 20px; background: #fff; font: 16px/24px Arial, sans-serif; text-align: center; }\n.big { font-size: 40px; line-height: 48px; color: #5e60ce; }",
+  "html": "<div class=\"big\">404</div>\nPage not found.",
+  "scrolls": [
+   0
+  ],
+  "shows": "The white body is 300px wide and floats in the exact middle of the violet window, both ways."
+ },
+ {
+  "id": "s107",
+  "title": "Html grid places body",
+  "category": "root-layout",
+  "css": "html { min-height: 100%; display: grid; place-items: end center; background: #ffe5d9; }\nbody { margin: 0 0 30px; width: 80%; background: #d8572a; color: #fff; padding: 14px 0; text-align: center; font: 16px/24px Arial, sans-serif; }",
+  "html": "Cookie notice",
+  "scrolls": [
+   0
+  ],
+  "shows": "The orange body is 312px wide, centred horizontally, and rests 30px above the bottom edge of the window."
+ },
+ {
+  "id": "s108",
+  "title": "Html column stretches body",
+  "category": "root-layout",
+  "css": "html { min-height: 100vh; display: flex; flex-direction: column; background: #222; }\nbody { flex: 1; margin: 12px; padding: 12px; background: #f5f5f5; display: flex; flex-direction: column; justify-content: space-between; font: 16px/24px Arial, sans-serif; }\n.a { background: #ffd23f; padding: 8px; }\n.z { background: #3bceac; padding: 8px; }",
+  "html": "<div class=\"a\">Top of panel</div>\n<div class=\"z\">Bottom of panel</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The light body fills the window leaving a 12px dark rim on all four sides, with the yellow bar at its top and the green bar at its bottom."
+ },
+ {
+  "id": "s109",
+  "title": "Narrow screen rule applies",
+  "category": "media-queries",
+  "css": "body { margin: 40px; background: #fff; display: flex; gap: 10px; font: 16px/24px Arial, sans-serif; }\n.c { flex: 1; padding: 20px 10px; background: #90be6d; }\n.c + .c { background: #f9c74f; }\n@media (max-width: 600px) {\n  body { margin: 10px; flex-direction: column; background: #277da1; }\n  .c { padding: 10px; }\n}",
+  "html": "<div class=\"c\">Plan</div>\n<div class=\"c\">Price</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "On the blue page the two boxes are stacked one above the other at full width, 10px from the edges and 10px apart."
+ },
+ {
+  "id": "s110",
+  "title": "Wide screen rule ignored",
+  "category": "media-queries",
+  "css": "html { background: #f4f4f9; }\nbody { margin: 0; padding: 12px; font: 16px/24px Arial, sans-serif; }\n.side { background: #586f7c; color: #fff; padding: 10px; margin-bottom: 12px; }\n.main { background: #b8dbd9; padding: 10px; }\n@media (min-width: 768px) {\n  body { display: grid; grid-template-columns: 200px 1fr; gap: 12px; max-width: 700px; margin: 0 auto; }\n  .side { margin-bottom: 0; background: #d00000; }\n}",
+  "html": "<div class=\"side\">Filters</div>\n<div class=\"main\">Results list</div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The grey-blue filter bar is stacked above the pale results box, both full width inside 12px of padding; nothing is red or side by side."
+ },
+ {
+  "id": "s111",
+  "title": "Portrait and width rules",
+  "category": "media-queries",
+  "css": "body { margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font: 16px/24px Arial, sans-serif; background: #fff; }\ndiv { height: 70px; background: #8338ec; }\n@media (orientation: portrait) and (max-width: 400px) {\n  body { grid-template-columns: repeat(2, 1fr); padding: 20px; border-top: 10px solid #ffbe0b; }\n}\n@media (orientation: landscape) {\n  body { background: #000; }\n}\n@media (min-width: 391px) {\n  div { background: #ff006e; }\n}",
+  "html": "<div></div>\n<div></div>\n<div></div>\n<div></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Under a 10px yellow top line, four purple boxes stand two per row with 20px padding around on a white page."
+ },
+ {
+  "id": "s112",
+  "title": "Body moved by translate",
+  "category": "root-effects",
+  "css": "html { background: #e9ecef; }\nbody { margin: 0; width: 300px; height: 200px; background: #fff; border: 3px solid #212529; transform: translate(40px, 60px); font: 16px/24px Arial, sans-serif; }\n.m { position: absolute; right: 0; bottom: 0; width: 40px; height: 40px; background: #f03e3e; }",
+  "html": "Shifted sheet\n<div class=\"m\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The bordered white body stands 40px from the left and 60px from the top, and the red square sits in the bottom right corner of the body itself."
+ },
+ {
+  "id": "s113",
+  "title": "Half transparent body",
+  "category": "root-effects",
+  "css": "html { background: #000; }\nbody { margin: 30px; padding: 20px; background: #fff; opacity: 0.5; font: bold 18px/26px Arial, sans-serif; color: #000; }\n.r { height: 60px; background: #ff0000; margin-top: 10px; }",
+  "html": "Faded page\n<div class=\"r\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Over the black page the body appears mid grey instead of white and the bar inside it dark red, everything in the body at half strength."
+ },
+ {
+  "id": "s114",
+  "title": "Scaled body with pinned child",
+  "category": "root-effects",
+  "css": "html { background: #fff3b0; }\nbody { margin: 0; height: 400px; background: #335c67; color: #fff; transform: scale(0.5); transform-origin: top left; font: 32px/48px Arial, sans-serif; }\n.pin { position: fixed; right: 0; bottom: 0; width: 100px; height: 100px; background: #e09f3e; }",
+  "html": "Half size\n<div class=\"pin\"></div>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The dark body covers only the top left 195 by 200px of the window, and the orange square, 50px as drawn, sits in the bottom right corner of that body, not of the window."
+ },
+ {
+  "id": "s115",
+  "title": "Lists in centred column",
+  "category": "centred-content",
+  "css": "html { background: #eef4ed; }\nbody { max-width: 300px; margin: 0 auto; padding: 16px; background: #fff; font: 16px/24px Arial, sans-serif; }\nul, ol { margin: 0 0 12px; padding-left: 28px; }\nol { background: #8da9c4; }\nli.x { background: #134074; color: #fff; }",
+  "html": "<ul>\n  <li>Bread</li>\n  <li class=\"x\">Cheese</li>\n</ul>\n<ol>\n  <li>Slice</li>\n  <li>Toast</li>\n  <li>Eat</li>\n</ol>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A bulleted list and a numbered list stand in the centred white column, their items starting 28px in from the column's padding edge."
+ },
+ {
+  "id": "s116",
+  "title": "Table in centred page",
+  "category": "centred-content",
+  "css": "html { background: #fff; }\nbody { width: 90%; margin: 20px auto; font: 15px/22px Arial, sans-serif; }\ntable { width: 100%; border-collapse: collapse; }\nth, td { border: 2px solid #333; padding: 6px 8px; text-align: left; }\nth { background: #ffd166; }\ntd.n { text-align: right; width: 70px; background: #e0fbfc; }\ncaption { padding: 6px; background: #073b4c; color: #fff; }",
+  "html": "<table>\n  <caption>Scores</caption>\n  <tr><th>Team</th><th>Pts</th></tr>\n  <tr><td>Reds</td><td class=\"n\">12</td></tr>\n  <tr><td>Blues</td><td class=\"n\">9</td></tr>\n</table>",
+  "scrolls": [
+   0
+  ],
+  "shows": "The table is 351px wide and centred, with a dark caption, a yellow header row and a 70px points column at the right with right-aligned numbers."
+ },
+ {
+  "id": "s117",
+  "title": "Headings down the column",
+  "category": "centred-content",
+  "css": "html { background: #f2e9e4; }\nbody { max-width: 20em; margin: 0 auto; padding: 0 1em; background: #fff; font: 16px/24px Arial, sans-serif; }\nh1 { font-size: 28px; line-height: 36px; margin: 20px 0 10px; }\nh2 { font-size: 20px; line-height: 28px; margin: 16px 0 6px; border-bottom: 3px solid #c9ada7; }\nh3 { font-size: 16px; line-height: 24px; margin: 0; color: #9a8c98; }\np { margin: 0 0 16px; }",
+  "html": "<h1>Guide</h1>\n<h2>Setup</h2>\n<p>Plug it in.</p>\n<h3>Note</h3>\n<p>Green light means ready.</p>",
+  "scrolls": [
+   0
+  ],
+  "shows": "Three heading sizes and two paragraphs stack in a centred white column 352px wide, which starts 20px below the top because the first heading's margin escapes it."
+ },
+ {
+  "id": "s118",
+  "title": "Fieldset form in column",
+  "category": "centred-content",
+  "css": "html { background: #e0e0e0; }\nbody { width: 320px; margin: 16px auto; font: 16px/24px Arial, sans-serif; }\nfieldset { margin: 0 0 12px; padding: 12px; border: 2px solid #3f37c9; background: #fff; }\nlegend { padding: 0 6px; color: #3f37c9; font-weight: bold; }\nlabel { display: block; }\ninput { display: block; width: 100%; box-sizing: border-box; font: 16px/24px Arial, sans-serif; padding: 4px 8px; margin: 0 0 8px; border: 2px solid #888; border-radius: 0; background: #f8f9fa; }\nbutton { font: 16px/24px Arial, sans-serif; padding: 6px 20px; border: 0; border-radius: 0; background: #3f37c9; color: #fff; }",
+  "html": "<fieldset>\n  <legend>Login</legend>\n  <label>Name</label>\n  <input type=\"text\" value=\"mira\">\n  <label>City</label>\n  <input type=\"text\" value=\"Oslo\">\n</fieldset>\n<button>Send</button>",
+  "scrolls": [
+   0
+  ],
+  "shows": "A blue-bordered fieldset 320px wide, centred, has its legend breaking the top border and two full-width fields inside, with a blue button below at the left."
+ },
+ {
+  "id": "s119",
+  "title": "Rules between paragraphs",
+  "category": "centred-content",
+  "css": "html { background: #fff; }\nbody { max-width: 280px; margin: 24px auto; font: 16px/24px Arial, sans-serif; text-align: center; }\np { margin: 0; }\nhr { border: 0; height: 4px; background: #e63946; margin: 16px 0; }\nhr.s { width: 50%; margin: 16px auto; background: #1d3557; }\nhr.l { width: 100px; margin-left: 0; height: 10px; background: #2a9d8f; }",
+  "html": "<p>Morning</p>\n<hr>\n<p>Noon</p>\n<hr class=\"s\">\n<p>Night</p>\n<hr class=\"l\">",
+  "scrolls": [
+   0
+  ],
+  "shows": "A full 280px red rule, a centred 140px navy rule and a 100px thick green rule at the left edge of the column separate three centred words."
+ },
+ {
+  "id": "s120",
+  "title": "Mixed article in centre",
+  "category": "centred-content",
+  "css": "html { background: #cfdbd5; }\nbody { max-width: 330px; margin: 0 auto; padding: 20px 15px; background: #fff; font: 16px/24px Arial, sans-serif; }\nh1 { margin: 0 0 12px; font-size: 26px; line-height: 34px; }\nblockquote { margin: 0 0 16px; padding: 10px 14px; border-left: 6px solid #f5cb5c; background: #e8eddf; }\ndl { margin: 0 0 16px; }\ndt { font-weight: bold; }\ndd { margin: 0 0 8px 30px; }\nhr { border: 0; border-top: 2px solid #242423; margin: 16px 0; }\ntable { border-collapse: collapse; width: 100%; margin-bottom: 16px; }\ntd { border: 1px solid #333533; padding: 8px; }\n.blk { height: 420px; background: #333533; color: #fff; padding: 10px; }",
+  "html": "<h1>Soup of the day</h1>\n<blockquote>Warm and simple.</blockquote>\n<dl>\n  <dt>Base</dt>\n  <dd>Tomato</dd>\n  <dt>Extra</dt>\n  <dd>Basil</dd>\n</dl>\n<hr>\n<table>\n  <tr><td>Small</td><td>4.00</td></tr>\n  <tr><td>Large</td><td>6.50</td></tr>\n</table>\n<div class=\"blk\">Photo place</div>",
+  "scrolls": [
+   0,
+   180
+  ],
+  "shows": "Heading, quote with a yellow left bar, definition list, rule, two-row table and a dark block follow each other in a centred white column 360px wide; scrolled 180px the table and block are in view."
+ }
+]

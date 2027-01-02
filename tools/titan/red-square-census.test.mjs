@@ -272,6 +272,12 @@ const FULL_BANNERS = {
     passing: { total: 1, web: 1, ios: 0, android: 0, tests: 1 },
     failing: { total: 3, web: 1, ios: 1, android: 1, tests: 1 },
   },
+  // Wave 64, 2027-01-02: the same tool over wave64-ship (corpus-v6.30).
+  'wave64-ship': {
+    scoredCells: 4244,
+    passing: { total: 1, web: 1, ios: 0, android: 0, tests: 1 },
+    failing: { total: 3, web: 1, ios: 1, android: 1, tests: 1 },
+  },
 };
 
 test('corpus run FULL census reproduces the banner recorded for the run of record', (t) => {

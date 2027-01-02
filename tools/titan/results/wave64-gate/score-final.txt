@@ -1,0 +1,60 @@
+score-gate  prev=wave63-final  cur=wave64-ship
+  prev totals: web 1396/1422  ios 1387/1411  android 1377/1411
+  cur  totals: web 1396/1422  ios 1387/1411  android 1377/1411
+  per-cell: gained 0  lost 0  newly-measured 0  unmeasured-now 0  movers(|Δ|>=0.005) 0
+  per section (prev → cur):
+    CSS2                     web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-anchor-position      web 47/48→47/48  ios 47/48→47/48  android 47/48→47/48
+    css-backgrounds          web 46/46→46/46  ios 46/46→46/46  android 46/46→46/46
+    css-break                web 45/48→45/48  ios 45/48→45/48  android 45/48→45/48
+    css-cascade              web 42/42→42/42  ios 42/42→42/42  android 42/42→42/42
+    css-color                web 46/48→46/48  ios 46/48→46/48  android 46/48→46/48
+    css-contain              web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-counter-styles       web 48/48→48/48  ios 37/37→37/37  android 36/37→36/37
+    css-display              web 47/48→47/48  ios 47/48→47/48  android 47/48→47/48
+    css-flexbox              web 47/47→47/47  ios 47/47→47/47  android 47/47→47/47
+    css-gaps                 web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-grid                 web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-images               web 45/47→45/47  ios 45/47→45/47  android 45/47→45/47
+    css-lists                web 48/48→48/48  ios 48/48→48/48  android 47/48→47/48
+    css-masking              web 47/47→47/47  ios 47/47→47/47  android 47/47→47/47
+    css-multicol             web 48/48→48/48  ios 47/48→47/48  android 47/48→47/48
+    css-overflow             web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-position             web 46/48→46/48  ios 46/48→46/48  android 46/48→46/48
+    css-pseudo               web 44/44→44/44  ios 44/44→44/44  android 43/44→43/44
+    css-sizing               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-tables               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-text                 web 44/48→44/48  ios 48/48→48/48  android 46/48→46/48
+    css-text-decor           web 46/48→46/48  ios 47/48→47/48  android 42/48→42/48
+    css-transforms           web 45/47→45/47  ios 46/47→46/47  android 46/47→46/47
+    css-ui                   web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-values               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-view-transitions     web 45/47→45/47  ios 45/47→45/47  android 45/47→45/47
+    css-writing-modes        web 46/48→46/48  ios 43/48→43/48  android 43/48→43/48
+    filter-effects           web 44/47→44/47  ios 44/47→44/47  android 44/47→44/47
+    selectors                web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+  WATCHLIST (tools/titan/results/wave64-plan/watchlist.txt):
+    css-break/css/css-break/block-min-height-001.html ios  P 0.9912 → P 0.9912   [css-break/block-min-height-001.html ios]
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios  P 0.9711 → P 0.9711   [css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios]
+    css-display/css/css-display/display-contents-dynamic-fieldset-legend-001.html ios  P 0.9709 → P 0.9709   [css-display/display-contents-dynamic-fieldset-legend-001.html ios]
+    css-display/css/css-display/display-flow-root-list-item-001.html ios  P 0.9977 → P 0.9977   [css-display/display-flow-root-list-item-001.html ios]
+    css-position/css/css-position/overlay/overlay-button-appearance.html ios  P 0.9998 → P 0.9998   [css-position/overlay/overlay-button-appearance.html ios]
+    css-position/css/css-position/position-absolute-semi-replaced-stretch-input.html ios  P 0.9979 → P 0.9979   [css-position/position-absolute-semi-replaced-stretch-input.html ios]
+    css-position/css/css-position/position-absolute-semi-replaced-stretch-other.html ios  P 0.9881 → P 0.9881   [css-position/position-absolute-semi-replaced-stretch-other.html ios]
+    css-pseudo/css/css-pseudo/first-letter-exclude-block-child-marker.html ios  P 0.9981 → P 0.9981   [css-pseudo/first-letter-exclude-block-child-marker.html ios]
+    css-pseudo/css/css-pseudo/first-letter-exclude-inline-child-marker.html ios  P 0.9925 → P 0.9925   [css-pseudo/first-letter-exclude-inline-child-marker.html ios]
+    css-pseudo/css/css-pseudo/first-letter-exclude-inline-marker.html ios  P 0.9934 → P 0.9934   [css-pseudo/first-letter-exclude-inline-marker.html ios]
+    css-pseudo/css/css-pseudo/first-letter-with-preceding-new-line.html ios  P 0.9834 → P 0.9834   [css-pseudo/first-letter-with-preceding-new-line.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-007.html ios  P 0.991 → P 0.991   [css-text-decor/text-decoration-inset-007.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-008.html ios  P 0.9908 → P 0.9908   [css-text-decor/text-decoration-inset-008.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-011.html ios  P 0.98 → P 0.98   [css-text-decor/text-decoration-inset-011.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-orthogonal-block-001.html ios  P 0.966 → P 0.966   [css-text-decor/text-decoration-inset-orthogonal-block-001.html ios]
+    css-ui/css/css-ui/appearance-auto-input-non-widget-001.html ios  P 0.9988 → P 0.9988   [css-ui/appearance-auto-input-non-widget-001.html ios]
+    css-ui/css/css-ui/appearance-progress-bar-002.html ios  P 1 → P 1   [css-ui/appearance-progress-bar-002.html ios]
+    css-writing-modes/css/css-writing-modes/baseline-with-orthogonal-flow-001.html ios  P 0.9844 → P 0.9844   [css-writing-modes/baseline-with-orthogonal-flow-001.html ios]
+    css-writing-modes/css/css-writing-modes/inline-box-border-vlr-001.html ios  P 0.9741 → P 0.9741   [css-writing-modes/inline-box-border-vlr-001.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-plus-filter-2.html ios  P 0.9982 → P 0.9982   [filter-effects/backdrop-filter-plus-filter-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html web  P 1 → P 1   [filter-effects/backdrop-filter-basic-blur.html web]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html ios  P 0.9977 → P 0.9977   [filter-effects/backdrop-filter-basic-blur.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html android  P 0.9958 → P 0.9958   [filter-effects/backdrop-filter-basic-blur.html android]
+  json → tools/titan/results/wave64-gate/score-final.movers0005.json

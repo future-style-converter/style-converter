@@ -18,10 +18,13 @@ internal object PseudoBackground {
 
     private val DIRECTIONS = mapOf("to top" to 0.0, "to right" to 90.0, "to bottom" to 180.0, "to left" to 270.0)
 
+    private val LINEAR = setOf("linear-gradient", "repeating-linear-gradient")
+
     fun typed(raw: String, color: (String) -> JsonElement?): List<IRProperty>? {
         val value = raw.trim()
-        if (value.startsWith("linear-gradient(", ignoreCase = true) && value.endsWith(")"))
-            return gradient(value.substringAfter('(').dropLast(1), color)?.let { listOf(image(it)) }
+        val name = value.substringBefore('(').lowercase()
+        if (name in LINEAR && value.endsWith(")"))
+            return gradient(name, value.substringAfter('(').dropLast(1), color)?.let { listOf(image(it)) }
         if (value.startsWith("url(", ignoreCase = true)) return picture(value)
         return null
     }
@@ -39,7 +42,7 @@ internal object PseudoBackground {
             words.firstOrNull { it == "contain" || it == "cover" }?.let { IRProperty("BackgroundSize", JsonArray(listOf(JsonPrimitive(it)))) })
     }
 
-    private fun gradient(inside: String, color: (String) -> JsonElement?): JsonObject? {
+    private fun gradient(name: String, inside: String, color: (String) -> JsonElement?): JsonObject? {
         val parts = Regex("[^,(]*(\\([^)]*\\))?[^,(]*").findAll(inside).map { it.value.trim() }.filter { it.isNotEmpty() }.toMutableList()
         val first = parts.firstOrNull()?.lowercase() ?: return null
         val angle = DIRECTIONS[first] ?: first.takeIf { it.endsWith("deg") }?.dropLast(3)?.toDoubleOrNull()
@@ -47,11 +50,14 @@ internal object PseudoBackground {
         val stops = parts.map { part ->
             val words = PseudoDeclarations.parts(part)
             val at = words.getOrNull(1)?.takeIf { it.endsWith("%") }?.dropLast(1)?.toDoubleOrNull()
-            if (words.isEmpty() || words.size > 2 || words.size == 2 && at == null) return null
-            JsonObject(mapOf("color" to (color(words[0]) ?: return null), "position" to (at?.let(::JsonPrimitive) ?: JsonNull)))
+            // Wave 64: `#fff 20px` of a striped bar.
+            val length = if (at == null) words.getOrNull(1)?.let { PseudoDeclarations.length(it.lowercase()) } else null
+            if (words.isEmpty() || words.size > 2 || words.size == 2 && at == null && length == null) return null
+            JsonObject(listOfNotNull("color" to (color(words[0]) ?: return null), "position" to (at?.let(::JsonPrimitive) ?: JsonNull),
+                length?.let { "positionLength" to it }).toMap())
         }
         if (stops.size < 2) return null
-        return JsonObject(mapOf("type" to JsonPrimitive("linear-gradient"),
+        return JsonObject(mapOf("type" to JsonPrimitive(name),
             "angle" to JsonObject(mapOf("deg" to JsonPrimitive(angle ?: 180.0))), "stops" to JsonArray(stops)))
     }
 }

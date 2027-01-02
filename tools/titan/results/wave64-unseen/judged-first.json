@@ -1,0 +1,2522 @@
+[
+{
+"id": "s001",
+"why": "iPhone Q and Android Q, scroll 0: the pale text column is not beside the menu; it drops below it as a full-width strip at y 96-143, and the area right of the menu (x 134-390, y 0-96) is white.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s002",
+"why": "iPhone Q and Android Q, scroll 0: green main area is only about 54 px tall (y 50-104) instead of filling to y 558; orange footer stands at y 104-146 instead of at the window bottom (558-600); white below.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s003",
+"why": "iPhone P and Android Q, scroll 0: sand footer stands at y 152-208 directly under the text instead of at the window bottom (y 544-600), about 392 px too high.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s004",
+"why": "iPhone P and Android P, scroll 0: red bar stands at y 80-127 directly under the text instead of at the bottom (about 488 px too high). iPhone Q and Android Q, scroll 0: red bar stands at y 536-583 with a 16 px gap below; in Chrome it stands at y 568 and is cut by the window bottom, so it is 32 px higher than Chrome. Caution: Q matches the hand-written sentence (16 px above the bottom) and border-box arithmetic; the Chrome picture looks as if box-sizing was not applied to body, so the reference itself may be off here.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "s005",
+"why": "iPhone Q and Android P, scroll 0: the white card stands in the top-left corner (x 0-288, y 0-100) instead of centred (x 51-339, y 250-350).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s006",
+"why": "iPhone P and Android P, scroll 0: tiles do not wrap in rows; all six are stacked in one column at the left with no gaps (y 15-495), wide tile sticks out to the right.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s007",
+"why": "iPhone P and Android P, scroll 0: blocks are in source order (first, second, third, fourth) instead of fourth, second, third, first, and the 10 px gaps between them are missing (blocks touch, last block ends at y 250 instead of 280).",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s008",
+"why": "iPhone Q and Android P, scroll 0: the three columns are stacked on top of each other at the top-left (x 0-90, y 0-368) instead of standing on the bottom edge at left, centre and right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s009",
+"why": "iPhone Q and Android Q, scroll 0: all four pills are stretched to full width (x 20-370) and touch each other with no 16 px gaps (y 20-196); none hugs left, right or centre.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s010",
+"why": "iPhone Q and Android Q, scroll 0 and 180: every card is full width and stacked without gaps (A, B, C, D ... one per row) instead of two per row with 10 px gaps; at scroll 180 the content is therefore different (B/C/D/E visible instead of C/D-E/F/G-H).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s011",
+"why": "iPhone Q and Android Q, scroll 0: the three buttons are stacked touching at the top-left (x 3-197, y 0-150) instead of centred horizontally and spread evenly down the window (y 113-163, 275-325, 438-488).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s012",
+"why": "iPhone P and Android P, scroll 0: no reversed row; the red box is stretched across the full width (x 0-390, y 0-140), the loose text sits below it on one line at y 140-164, and the green strip is not visible at all.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s013",
+"why": "iPhone P and Android P, scroll 0: no two columns; the four cells are stacked full width in four rows (y 0-192) instead of two rows with a 120 px label cell and a 270 px value cell.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s014",
+"why": "iPhone P and Android Q, scroll 0: the grid areas are lost; four full-width strips in the order Footer, Main story, Side, Header at y 0-184, white below, instead of header on top, side column 100 px wide beside the main area, footer at the window bottom.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s015",
+"why": "iPhone Q and Android Q, scroll 0: the dark Loading box stands in the top-left corner (x 0-180, y 0-120) instead of the centre of the window (x 105-285, y 240-360).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s016",
+"why": "iPhone P and Android Q, scroll 0: the seven cells are each full width and stacked in one column without gaps (y 12-502) instead of three columns with gaps in three rows.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s017",
+"why": "iPhone Q and Android P, scroll 0 and 180: no grid; all cells are 40 px tall full-width strips stacked without gaps (y 8-368), dark background below. At scroll 180 the picture is identical to scroll 0 (nothing scrolls), while Chrome shows the lower rows.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s018",
+"why": "iPhone P and Android P, scroll 0: the five tiles are full width and stacked in one column without gaps (y 16-336) instead of two columns with 16 px gaps in three rows.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s019",
+"why": "iPhone Q and Android Q, scroll 0: no three columns; Links, text, Ads and Contact are stacked as full-width strips (y 40-184) and the footer stands at y 144-184 instead of the window bottom (560-600); white below.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s020",
+"why": "iPhone P and Android P, scroll 0: the picture is completely white; all four bands and their text are missing.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s021",
+"why": "iPhone Q and Android Q, scroll 0: the three cells are full-width strips stacked at the top (y 0-300) instead of 100 px squares packed low and centred (A and B at y 380-480, C below from y 500).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s022",
+"why": "iPhone P and Android P, scroll 0: labels are not beside their orange values; each label sits on its own line above a full-width orange bar, the row gaps are gone, and the dark bar ends at y 192 instead of 164.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s023",
+"why": "iPhone Q and Android P, scroll 0: the white body column runs down to the window bottom (y 62-600) instead of ending under the text at y 142; the grey page background below the card is covered.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s024",
+"why": "iPhone Q and Android P, scroll 0: the cream body runs down to the window bottom instead of ending at y 130; the dark green page background below it (x 45-345) is covered.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s025",
+"why": "iPhone P and Android Q, scroll 0: a white body box fills x 39-351 from y 108 down to the window bottom, where Chrome shows the pink page background.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s026",
+"why": "iPhone Q and Android P, scroll 0: the white card is narrower (x 61-329, about 268 px instead of 306 px, 19 px missing on each side) and runs down to the window bottom instead of ending at y 168; the first paragraph wraps earlier because of the narrower card.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s027",
+"why": "iPhone Q and Android P, scroll 0: the framed white body runs down past the window bottom instead of ending at y 164; its bottom border is not visible and the grey-green background below is covered.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s028",
+"why": "iPhone P and Android Q, scroll 0: the red-framed box is narrower (x 65-325, 260 px instead of 316 px), the yellow bar inside is 204 px instead of 260 px wide, and the box runs down past the window bottom instead of ending at y 156.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s029",
+"why": "iPhone Q and Android Q, scroll 0: the yellow body runs from y 176 down to the window bottom (x 20-371) where Chrome shows the navy page background.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s030",
+"why": "iPhone Q and Android Q, scroll 0: the white card is narrower (x 51-339, 288 px instead of 324 px, 18 px missing on each side; the dark title bar likewise) and runs down to the window bottom instead of ending at y 128.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s031",
+"why": "iPhone Q and Android Q, scroll 0: the two bands are only one text line tall (y 0-24 and 24-48) instead of 300 px and 150 px; white from y 48 down.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s032",
+"why": "All four match Chrome: purple side bars 20 px wide, white body, text in place.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s033",
+"why": "All four match Chrome: pink frame round the whole window, blue bar inside in place.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s034",
+"why": "All four versions, scroll 0: the white body ends under the pink block at y 68; from y 68 to 600 the window shows the grey html background (#ced4da), while in Chrome the body (min-height 100%) is white down to the window bottom. Green and pink blocks themselves are in place.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s035",
+"why": "iPhone Q and Android Q, scroll 0: the three bands are only one text line tall each (y 0-72) instead of 120, 330 and 150 px; the teal inner box (x 0-195, y 120-285) is missing; white below.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s036",
+"why": "iPhone Q and Android P, scroll 0: the two halves are only one line tall (y 0-24 and 24-48) instead of 300 px each; below y 48 the window shows a pale peach background instead of the olive lower half.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s037",
+"why": "All four match Chrome: peach band, white body ending at the red line at y 300-306, pale pink below.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s038",
+"why": "iPhone P and Android P, scroll 0: below the paragraph (y 116-600) the whole window is white instead of the grey-green page background seen in Chrome; top strip, heading and paragraph are in place.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s039",
+"why": "iPhone P and Android Q, scroll 0: the pale green body runs from y 84 down to the window bottom instead of ending at y 148; the blue page background below is covered.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s040",
+"why": "iPhone Q and Android Q, scroll 0: a white body box fills x 40-350 from y 100 to the window bottom, where Chrome shows the orange page background.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s041",
+"why": "iPhone P and Android P, scroll 0: the white body runs from y 143 down to the window bottom (x 39-351) instead of ending under the text line at y 143; the light blue background is covered.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s042",
+"why": "All four match Chrome: dark 60 px side strip, three rows with thin separator lines at the same heights.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s043",
+"why": "All four match Chrome at scroll 0 and 282: green blocks, 40 px gaps and the thin orange line on top of the first block are in place.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s044",
+"why": "iPhone Q and Android Q, scroll 0: a white body box fills x 48-378 from y 164 to the window bottom, where Chrome shows the dark navy background.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s045",
+"why": "iPhone Q and Android Q, scroll 0: the window is white from y 108 to the bottom instead of pale grey (the white body does not end at y 108 / the grey page background is missing).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s046",
+"why": "All four match Chrome: dark bar at y 40-70, orange bar at y 90-120, same widths.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s047",
+"why": "iPhone Q and Android Q, scroll 0: the lilac body runs down to the window bottom instead of ending at y 122; the dark page background (y 122-600) is missing.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s048",
+"why": "All four match Chrome at scroll 0 and 180: header stays on top, rows alternate at the same heights, thin row borders present.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s049",
+"why": "iPhone Q and Android Q, scroll 0: the window is white from y 179 to the bottom instead of dark red; the page background is missing (or the white body is stretched to the bottom).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s050",
+"why": "iPhone P and Android P, scroll 0: the navy frame does not close under the text at y 110-116; its side borders run down past the window bottom and the bottom border is not visible (frame about 484 px too tall).",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s051",
+"why": "iPhone Q and Android Q, scroll 0: the yellow rounded body runs from y 186 down past the window bottom instead of ending at y 186 with rounded lower corners; the dark background below is covered and the lower corners are not visible.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s052",
+"why": "iPhone P and Android P, scroll 0: the red-framed receipt box runs down past the window bottom instead of ending at y 114; its bottom border and the shadow under it are not visible, the shadow at the right runs the full height.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s053",
+"why": "iPhone P and Android Q, scroll 0: the mint body and its dashed red outline run down past the window bottom instead of ending at y 96 / 108; the lower dashed edge is not visible and white below is covered.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s054",
+"why": "All four match Chrome: purple left border 24 px, orange bottom border 8 px with the mitred corner, text in place.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s055",
+"why": "All four match Chrome: peach fills the whole window, teal card at x 30-360, y 30-78.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s056",
+"why": "All four match Chrome: lilac fills the whole window, white card at x 40-350, y 40-88.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s057",
+"why": "iPhone P and Android Q, scroll 0: an empty line stands between the pink heading and the text (text at y 104-128 instead of 80-104), so the white sheet is 24 px taller (ends at y 144 instead of 120); position, width and blue background are right (this is the mildest case, a 24 px height fault from the line break). iPhone Q and Android P, scroll 0: same extra empty line, and the white sheet runs down to the window bottom instead of ending at y 120, covering the blue.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "s058",
+"why": "All four match Chrome: red-to-blue gradient over the full window height, text in place.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s059",
+"why": "All four versions, scroll 0: the white-to-black gradient is stretched once over the whole 600 px window; in Chrome it is 200 px high and repeats three times with hard black-to-white jumps at y 200 and y 400. The yellow label is in place.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s060",
+"why": "iPhone P and Android Q, scroll 0: the white sheet is narrower (x 70-320, 250 px instead of 290 px, 20 px missing on each side) and runs down to the window bottom instead of ending at y 124.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s061",
+"why": "All four (P=Q identical per phone), scrolled 0: the red/pale bands are shifted 25px down - window starts with a 25px pale band, then red 25-75, pale 75-125...; Chrome starts red 0-50, pale 50-100. Bands are anchored to the body box instead of the window top. Label position is right.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s062",
+"why": "All match Chrome; only letter face differs.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s063",
+"why": "iPhone P and Android Q, scrolled 0: the four buttons are stacked one per line (Copy, Delete, More at y 64/108/152) instead of three in a row plus More on line 2. Android P: row is right, gaps between buttons about 3px instead of 6px (narrower word space of the face, Delete 3px further left) - counted as letter face.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s064",
+"why": "Android P and Q (identical), scrolled 0: the dark Go button is 36px tall instead of 40px (top 2px lower, bottom 2px higher than the fields) and about 1-2px narrower; fields are right.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"small",
+"small",
+"Q"
+]
+},
+{
+"id": "s065",
+"why": "iPhone Q and Android P, scrolled 0: the five tags stand one per line in a single column (Best seller at y 52, Tall at 92, Sale at 162, Back soon at 202) instead of flowing side by side (New+Best seller, Tall+Sale, Back soon).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s066",
+"why": "Android P and Q (identical), scrolled 0: the blue Renew pill is about 25px tall instead of 28px and about 3-4px narrower; text around it 1-2px lower.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"small",
+"small",
+"Q"
+]
+},
+{
+"id": "s067",
+"why": "All match Chrome within 1-2px.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s068",
+"why": "All four (P=Q per phone), scrolled 0: the yellow highlight behind Harbour Books is about 30px tall (whole line) instead of about 18-20px, i.e. about 6px too much above and below. Lines and positions are right.",
+"iphone": [
+"small",
+"small",
+"P"
+],
+"android": [
+"small",
+"small",
+"P"
+]
+},
+{
+"id": "s069",
+"why": "Android P and Q (identical), scrolled 0: the pink background of 'one shape' and the purple background of 'start' are about 38-40px tall (whole line) instead of about 22px, about 8-9px too much above and below; green bordered spans and line positions are right.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"small",
+"small",
+"Q"
+]
+},
+{
+"id": "s070",
+"why": "All match Chrome; text 1-2px lower at most.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s071",
+"why": "All match Chrome; same line breaks.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s072",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s073",
+"why": "Scrolled 0. Chrome: body is an empty red strip 8px high at the top, boxes hang below it. iPhone P and Android Q: red frame encloses both floats, about 127px high (y 20-147) instead of 8px. iPhone Q and Android P: red frame stretches down to the window bottom (about 580px high). The yellow and blue boxes themselves are in the right place in all four.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "s074",
+"why": "iPhone P and Android P, scrolled 0: the bordered white body stretches to the bottom of the window (bottom border cut off, no grey page colour below) instead of ending at about y 216 just under the 180px column.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s075",
+"why": "All four (P=Q per phone), scrolled 0: the blue 'Inline box centres' box stands at the left edge (x 20-180) instead of centred (x 115-275), about 95px off. Heading, pink block and last text are right.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s076",
+"why": "iPhone P and Q (identical), scrolled 0: the 'Print invoice' link stands at the left edge instead of pressed to the right edge (about 270px off). Android matches.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s077",
+"why": "Scrolled 0. iPhone P: pink box stands at the left directly beside the orange float (x 64-170) instead of at the right edge (x 220-376). iPhone Q: layout right, but the list is 2px lower (y 64 instead of 62) and the bullets are smaller and about 6px closer to the words. Android P: pink box at the left under the float (y 64, x 14-170), list 50px too low. Android Q: pink box at the right but 50px too low (y 64-104 instead of 14-54), list 50px too low.",
+"iphone": [
+"wrong",
+"small",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "s078",
+"why": "Scrolled 0. iPhone P and Android P: row order is right but the pale 'Last' item is stretched to about 580px high (to the window bottom) instead of 80px. iPhone Q and Android Q: items are stacked in a column at the left (1, 2, then Last 190px wide running to the window bottom) instead of one mirrored row from the right.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s079",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s080",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s081",
+"why": "iPhone P and Android Q, scrolled 0: the white body stretches to the bottom of the window instead of ending at y 128, and the green square at its bottom left corner is not visible.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s082",
+"why": "iPhone P and Android P, scrolled 0: the white body stretches down to the mint bar (about 530px high) instead of being a 64px high box (y 40-104); pale page colour below it is covered by white. Tag and mint bar are right.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s083",
+"why": "All match Chrome at scrolled 0 and 180.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s084",
+"why": "All match Chrome at scrolled 0 and 220.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s085",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s086",
+"why": "All match Chrome at scrolled 0 and 180.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s087",
+"why": "iPhone P and Q (identical), scrolled 0: a 2px pinkish-red sliver runs down the right edge of the green strip (x 388-389, y 0-80), where Chrome is green to the edge; the strip's green is also minutely different (0,214,160 vs 6,214,160). Android matches.",
+"iphone": [
+"small",
+"small",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s088",
+"why": "All match Chrome at scrolled 0 and 180; the 1px orange sliver at the top right edge is in Chrome too (iPhone shows it 2px wide, blurred).",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s089",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s090",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s091",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s092",
+"why": "iPhone Q and Android P, scrolled 180: the page did not move - the picture still shows cards One, Two, Three from the top as at scrolled 0, instead of Two, Three, Four with the white ending at 220px. Scrolled 0 is right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s093",
+"why": "iPhone Q and Android Q, scrolled 180: the page did not move - still shows Part A at the top with the full red frame, instead of Part B/C with the frame's bottom line at 412-420px. Scrolled 0 is right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s094",
+"why": "iPhone Q and Android Q, scrolled 200: the picture is shifted only about 20px instead of 200px - Alpha is still the first row at y 40 and the lilac body ends at about 320px instead of 120px. Scrolled 0 is right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s095",
+"why": "iPhone P and Android P, scrolled 0: the four paragraphs run in one full-width column instead of two balanced columns of 169px.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s096",
+"why": "Scrolled 0. iPhone P and Android P: three columns are right, but the two red rules end at y 202, flush with the boxes, instead of y 212 (10px too short at the bottom). iPhone Q and Android Q: the six boxes are stacked in one full-width column, no columns and no red rules.",
+"iphone": [
+"wrong",
+"small",
+"P"
+],
+"android": [
+"wrong",
+"small",
+"P"
+]
+},
+{
+"id": "s097",
+"why": "Scrolled 0. iPhone P: two columns but wrongly filled - left column holds Walks, Food and Music, right column holds only Markets pushed down to y 128 (Chrome: Walks+Food left, Music+Markets right from y 66). iPhone Q and Android P: the four boxes are stacked in one full-width column. Android Q matches.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s098",
+"why": "All four (P=Q per phone), scrolled 0: the banner is only a small red patch at the top left (about 164x17 on iPhone, 138x16 on Android) with black words, instead of a full-width 40px red bar with white centred words; the content line below stands 24px too high (y 44 instead of 68).",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s099",
+"why": "Scrolled 0. All four: the black rule and the grey 'End of page' note are missing. iPhone P and Android Q: the white body therefore ends at y 96 instead of 140 (44px too short). iPhone Q and Android P: in addition the white body stretches to the bottom of the window.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "s100",
+"why": "Scrolled 0. iPhone P: mint bar missing and grey body stretched to the window bottom. iPhone Q: mint 'after the body' bar missing, rest right. Android P: purple top bar missing (white instead) and mint bar missing. Android Q: purple bar missing, mint bar missing and grey body stretched to the window bottom.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s101",
+"why": "iPhone P and Android P, scrolled 0: items are stacked - blue square at x 24 y 24, name and 'online' on two lines below it - instead of one row; square is 12px too far right and down, and the pink round counter is missing.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s102",
+"why": "iPhone Q and Android Q, scrolled 0: the white body stretches to the bottom of the window instead of ending at y 198 under the float; peach page colour below is covered.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s103",
+"why": "iPhone Q and Android Q, scrolled 0: the cream body stretches to the bottom of the window instead of being 98px high (y 24-122).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s104",
+"why": "Scrolled 0. Chrome: body 226px wide with three pills in one row. iPhone P: pills stacked in a column, body only 116px wide and stretched to the window bottom. iPhone Q: pills stacked in a column, body 116px wide and 132px high. Android P: pills missing, body an empty 36px wide strip running to the window bottom. Android Q: pills missing, body an empty 36x36 square.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "s105",
+"why": "All four (P=Q per phone), scrolled 0: the three cells shrink to their words (about 45 / 221 / 61px wide, row 326-328px wide, 52px high, middle text on one line) instead of three equal 130px cells spanning the window, 76px high with the middle text on two lines.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "s106",
+"why": "iPhone Q and Android Q, scrolled 0: the white body stands at the top left and runs the whole window height (x 0-260, y 0-600, its 20px padding lost so 260px wide) instead of a 300x112 box centred both ways.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s107",
+"why": "iPhone Q and Android Q, scrolled 0: the orange body fills the left 312px of the window over the full height with the words at the top, instead of a 52px high bar centred horizontally 30px above the bottom edge.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s108",
+"why": "Scrolled 0. iPhone P: the light body overflows the right edge - yellow and green bars run to the window edge, no right padding and no 12px dark rim at the right (about 24px too wide). iPhone Q and Android P: the body overflows the bottom - green bar at y 560-600 instead of 536-576, no bottom padding and no dark rim at the bottom (24px too tall). Android Q matches.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s109",
+"why": "iPhone Q and Android Q, scrolled 0: the 10px gap between the two boxes is missing - Price box stands at y 54-98 instead of 64-108, touching the Plan box.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s110",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s111",
+"why": "iPhone P and Android Q, scrolled 0: the second row of purple boxes stands at y 309-379 instead of 108-178 (about 200px too low), leaving a big white gap between the rows.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s112",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "s113",
+"why": "iPhone Q and Android Q, scrolled 0: the grey (half-transparent) body stretches to the bottom of the window instead of ending at y 166; the black page below is covered.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s114",
+"why": "All match Chrome.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "s115",
+"why": "iPhone Q and Android P, scrolled 0: the white column is 300px wide (x 45-345) instead of 332px (x 29-361) - its 16px padding is lost at the sides, the lists touch the column edges - and it stretches to the bottom of the window instead of ending at y 176.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s116",
+"why": "iPhone P and Android P, scrolled 0: the table spans the whole window (x 0-390, cut at both edges) instead of being 351px wide and centred (x 20-370).",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s117",
+"why": "iPhone Q and Android P, scrolled 0: the white column is 320px wide (x 35-355) instead of 352px (x 19-371) and stretches to the bottom of the window instead of ending at y 196; the text therefore stands 4px further right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "s118",
+"why": "iPhone P and Android Q, scrolled 0: the fieldset and the button stand at the left window edge (x 0-320) instead of centred (x 35-355), 35px off.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s119",
+"why": "iPhone Q and Android Q, scrolled 0: the column is not limited to 280px - the red rule spans the whole window (390px instead of 280px), the navy rule is 195px wide instead of 140px, and the green rule starts at the window edge x 0 instead of x 55.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "s120",
+"why": "iPhone P and Android Q, scrolled 0 and 180: the white column is 330px wide (x 30-360) instead of 360px (x 15-375); side padding lost, so the content is 300px wide instead of 330px and everything stands 15px further right, with wider grey-green margins.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u001",
+"why": "iPhone Q and Android P, scroll 0: the white text column is not beside the dark menu but dropped below it (starts at y=108, full 390 wide); grey shows right of the menu.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u002",
+"why": "iPhone P and Android Q, scroll 0: the dark footer stands at y=180..220 right under the two rows instead of at the window bottom (560..600); the cream band is only 132 px tall and the 380 px below is white.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u003",
+"why": "iPhone P and Android P, scroll 0: the dark red footer stands at y=90..130 right under the paragraph instead of at the window bottom (560..600), about 470 px too high.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u004",
+"why": "iPhone Q and Android P, scroll 0: the white card sits in the top-left corner (x=0..300, y=0..200) instead of the middle (x=45..345, y=200..400).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u005",
+"why": "iPhone Q and Android P, scroll 0: the two cards are stacked one under the other at the left (172 wide each) instead of side by side, no gaps between heading, cards and dark card; dark card 70 px lower. Android Q, scroll 0: boxes right, but the last text line in each card ('one user', 'ten users', 'no limit') starts 3 px further right than in Chrome.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"small",
+"Q"
+]
+},
+{
+"id": "u006",
+"why": "iPhone P and Android Q, scroll 0: the blocks are in the wrong order (yellow hero, green button, dark nav, pink note, white line) instead of pink, nav, hero, white line, green.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u007",
+"why": "iPhone P and Android P, scroll 0: the bubbles are stacked at the top (from y=36) instead of against the bottom, all stretched to 280 wide at the left with no 8 px gaps, green ones not at the right; the input bar stands at y=180 instead of at the bottom.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u008",
+"why": "iPhone P, scroll 0: third row wrong, the green tile is 90 wide instead of 108, no 10 px gap, and the Refunds tile ends at x=352 instead of 380 (28 px short). iPhone Q and Android P, scroll 0: all tiles are stacked full width in one column with no gaps instead of two across.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u009",
+"why": "iPhone Q and Android Q, scroll 0: the 10 px gaps are missing (rows touch, 10 px higher start), the Save button is at the left edge instead of centred, and the version text is at the left right under the button instead of at the right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u010",
+"why": "All four match Chrome; on Android the sentence only breaks one word later because of the letter face.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u011",
+"why": "iPhone P and Android Q, scroll 0 and 180: the squares are stacked in one column at the left edge with no 12 px gaps and no three-per-row layout; nothing is spread to the right edge.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u012",
+"why": "All four match Chrome (Android buttons 2 to 4 px wider only from the letter face).",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "u013",
+"why": "All four match Chrome at both scroll positions.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u014",
+"why": "All four match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u015",
+"why": "iPhone Q and Android Q, scroll 0: everything is at the left edge instead of centred, and the 12 px gaps are missing (the button ends at y=200 instead of 248).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u016",
+"why": "iPhone P and Android Q, scroll 0: the three columns are stacked as full-width bands (story, menu, weather) and the footer stands at y=186..220 instead of at the window bottom; the rest of the window is white.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u017",
+"why": "iPhone Q and Android Q, scroll 0: the white form sits in the top-left corner (x=0..309, y=0..212) instead of centred (x=41..350, y=194..406).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u018",
+"why": "iPhone P and Android P, scroll 0 and 180: all coloured boxes are missing, only the word Gallery shows, at y=15 instead of centred in a 100 px row, and the page does not scroll (same picture at 180).",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u019",
+"why": "iPhone P and Android P, scroll 0: no two columns and no gaps, the three cells are stacked full width directly under the blue band, and the yellow Details chip is a full-width bar under them instead of a small chip at the bottom-right.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u020",
+"why": "iPhone P and Android Q, scroll 0: the whole picture is blank white, bar, list and tab bar are missing. iPhone Q and Android P, scroll 0: boxes right, but the word Mail sits at the top of the purple bar (y=5..14) instead of vertically centred (y=19..28), 14 px too high.",
+"iphone": [
+"wrong",
+"small",
+"Q"
+],
+"android": [
+"wrong",
+"small",
+"P"
+]
+},
+{
+"id": "u021",
+"why": "All four match Chrome.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u022",
+"why": "iPhone P, scroll 0: the tiles start 44 px too high (y=50 instead of 94) and the second-row tiles are about 34 px tall instead of 70; the count line is 80 px too high. iPhone Q and Android Q, scroll 0: no columns, the five tiles are stacked as full-width 34 px bands with no gaps.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u023",
+"why": "iPhone Q and Android P, scroll 0: the white body is 320 wide (x=35..355) instead of 352 (x=19..371) and runs down to the window bottom instead of ending at y=191.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u024",
+"why": "iPhone Q and Android P, scroll 0: the red line and the text stand 12 px too far right (line at x=39 instead of 27) and the red line runs to the window bottom instead of ending at y=220. Android Q, scroll 0: height right, but the whole box stands 10 px too far right (red line at x=37..40 instead of 27..30, text at 62 instead of 51).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "u025",
+"why": "iPhone Q and Android Q, scroll 0: the pale blue column is about 300 to 304 wide instead of 318 (9 px padding missing on each side) and runs to the window bottom instead of ending at y=162. Android P is 2 px wider per side (letter face), accepted.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u026",
+"why": "iPhone Q and Android Q, scroll 0: the bordered white body runs to the window bottom, the border does not close under the Send button (should end at y=312).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u027",
+"why": "iPhone P, scroll 0: layout right, but the bottom corners of the card and the dark shadow band are square instead of rounded (about 10 px radius missing at both bottom corners). iPhone Q and Android P, scroll 0: the white card runs to the window bottom, the dark shadow band is missing, and the green head is clipped round at the top where Chrome keeps it square.",
+"iphone": [
+"wrong",
+"small",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u028",
+"why": "iPhone P and Android P, scroll 0: the pale body is only about 351 wide with 20 px dark green strips at both sides and runs to the window bottom instead of ending at y=180. Android Q, scroll 0: the body is inset 20 px at left and right (dark green strips) instead of 390 wide; the heading band is 40 px narrower (x=40..351 instead of 20..371).",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "u029",
+"why": "iPhone Q and Android P, scroll 0: no grid, the menu, lead box and text box are stacked full width with no gaps and end at y=218; the menu does not stand at the left for the full height and the text box does not fill the remaining height.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u030",
+"why": "iPhone Q and Android P, scroll 0: the yellow body is a 240 px wide strip at the left edge running the full window height instead of a 288 x 134 box centred both ways.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u031",
+"why": "iPhone Q and Android P, scroll 0: the teal band is missing, the white band is only 88 px tall at the top and the orange band stands at y=88..178 instead of y=510..600; the lower 420 px are white.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u032",
+"why": "All four, scroll 0: the 8 px dark blue frame only wraps the short text (closes at y=102) instead of running round the whole window down to y=600; the lower 498 px have no frame. The word Signed is in place.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "u033",
+"why": "All four match Chrome (Chrome's white bands run edge to edge, as do these).",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u034",
+"why": "iPhone Q and Android Q, scroll 0: the white body runs to the window bottom instead of ending under the last paragraph (y=138); the dark blue below is missing.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u035",
+"why": "iPhone Q and Android Q, scroll 0: the pale body box runs to the window bottom instead of ending at y=268; its bottom border is missing.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u036",
+"why": "All four match Chrome; on iPhone the purple line is drawn half a pixel further left (x=97 to 98.5 instead of 98), within 1 px.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u037",
+"why": "All four match Chrome at both scroll positions.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u038",
+"why": "iPhone P and Android P, scroll 0: the white body and its dashed green outline run to the window bottom instead of closing at y=162.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u039",
+"why": "All four match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "u040",
+"why": "All four match Chrome at both scroll positions, gradient included.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "u041",
+"why": "All four match Chrome, gradient included.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u042",
+"why": "Android P, scroll 0: layout right, but the yellow mark behind 07:40 is 28 px tall (y=93..120) instead of 17 px (y=97..113). Android Q, scroll 0: everything stands 8 px too high (grey heading band at y=48..71 instead of 56..79, first line at y=20 instead of 23, text block 7 to 8 px higher), and the yellow mark is 28 px tall instead of 17.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"small",
+"P"
+]
+},
+{
+"id": "u043",
+"why": "iPhone P and Android Q, scroll 0: the input and the three buttons are stacked one per line at the left instead of sharing one line; the result boxes and the bare line stand 96 px lower.",
+"iphone": [
+"wrong",
+"right",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u044",
+"why": "All four, scroll 0: the white body is at the left window edge (x=0..188) instead of centred (x=60..330), is 188 wide instead of 270, and the Accept button drops to its own line under the sentence instead of standing right after it; the two small lines are 27 px lower. iPhone Q and Android Q in addition run the white body to the window bottom instead of closing at y=184.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "u045",
+"why": "iPhone Q and Android Q, scroll 0: the chips are stacked one per line at the left edge instead of flowing in centred lines; 'and more' is on one line at y=294 instead of wrapping after the last chip.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u046",
+"why": "All four, scroll 0: the yellow floated box stands 22 px too low (y=100..150 instead of 78..128), and the text breaks after 'with baskets.' so 'Most traders pack up' starts a new line instead of continuing on the same line. The purple box, the rule and the footer line are in place.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"P"
+]
+},
+{
+"id": "u047",
+"why": "iPhone P, scroll 0: the salmon box stands 140 px too low (top at y=200 instead of 60, not beside the teal box), the dark teal bar 200 px too low (y=408 instead of 208), and the white body runs to the window bottom. iPhone Q, scroll 0: same misplaced salmon box and dark bar; white body ends at y=458 instead of 270. Android Q, scroll 0: the boxes are in place but the white body runs to the window bottom instead of ending at y=270.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u048",
+"why": "All four, scroll 0: heading, list and buttons start 40 px too low (heading bar at y=56 instead of 16), below the blue square instead of beside it. iPhone P and Android P: the buttons are also stacked at the left edge (OK above Later) instead of side by side at the right. Android Q: the buttons are stacked at the right (OK above Later) instead of side by side. iPhone Q: buttons side by side at the right but 40 px too low. Bullets also sit about 8 px closer to the text on all four.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "u049",
+"why": "All four match Chrome (Android heading 2 px higher, letter face).",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "u050",
+"why": "iPhone Q and Android Q, scroll 0: the tilted white card runs down past the window bottom instead of being 139 px tall, so the price and the Buy button are not visible; the card also stands about 9 px further right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"P"
+]
+},
+{
+"id": "u051",
+"why": "All four match Chrome at both scroll positions.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u052",
+"why": "All four match Chrome at both scroll positions. On iPhone P and Q the leftmost 1 px column of the orange banner (y=0..119) is a redder shade (239,99,43 instead of 251,140,0), a 1 px sliver, within tolerance.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u053",
+"why": "All four match Chrome.",
+"iphone": [
+"right",
+"right",
+"P"
+],
+"android": [
+"right",
+"right",
+"Q"
+]
+},
+{
+"id": "u054",
+"why": "iPhone Q and Android P, scrolled 180: the page has not scrolled up; the picture shows the top of the page again, even 20 px lower than at scroll 0 (Changelog head at y=20..66), instead of the entries 3.1 to 2.6 moved up by 180. Scroll 0 is right.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u055",
+"why": "All four match Chrome at both scroll positions.",
+"iphone": [
+"right",
+"right",
+"Q"
+],
+"android": [
+"right",
+"right",
+"P"
+]
+},
+{
+"id": "u056",
+"why": "iPhone P and Android Q, scroll 0: no columns, everything is stacked in one full-width column and the grey rule is missing. iPhone Q, scroll 0: two columns, but the blue box stands at the bottom of the left column (x=14..184, y=160..219) instead of at the top of the right column (x=205..375, y=50..109), and the right column starts about 50 px lower. Android P, scroll 0: layout right, but the grey rule is 5 px shorter at the bottom (ends y=159 instead of 164) and is drawn 2 px wide in a paler grey (207 instead of 158).",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"small",
+"P"
+]
+},
+{
+"id": "u057",
+"why": "All four, scroll 0: the black PREVIEW strip at the top is missing, the red striped bar under the text is missing, the yellow draft note is only a tight highlight behind the words instead of a padded full-width box (x=16..374, 34 px tall), and heading and text stand about 52 px too high.",
+"iphone": [
+"wrong",
+"wrong",
+"Q"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "u058",
+"why": "iPhone Q, scroll 0: the bordered white body runs to the window bottom instead of closing at y=232. Android P, scroll 0: the heading and the three table rows are missing, only the two head cells show, stacked as a wide dark block; the body is 294 wide instead of 154 and runs to the window bottom. Android Q, scroll 0: heading and table rows missing, head cells stacked in a wide dark block; body 294 wide instead of 154 and 104 tall instead of 202.",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+},
+{
+"id": "u059",
+"why": "iPhone Q and Android P, scroll 0: the white body sits at the top-left (x=0..292) and runs the full window height instead of being a 198 px tall card centred both ways (x=49..341, y=201..399).",
+"iphone": [
+"wrong",
+"right",
+"P"
+],
+"android": [
+"wrong",
+"right",
+"Q"
+]
+},
+{
+"id": "u060",
+"why": "All four, scroll 0: the two radio choices are stacked on two lines instead of standing side by side on one line, so the Level box is taller (21 px on iPhone, 19 px on Android) and the Fee/Hall table stands that much lower. Green top line, heading, rule and list are in place.",
+"iphone": [
+"wrong",
+"wrong",
+"P"
+],
+"android": [
+"wrong",
+"wrong",
+"Q"
+]
+}
+]

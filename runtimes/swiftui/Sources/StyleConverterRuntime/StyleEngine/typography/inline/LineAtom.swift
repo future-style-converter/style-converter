@@ -28,6 +28,8 @@ enum LineAtom {
         var align = Align.line
         /// Wave 60: what an inline element paints above and below its place, not counted by the line (InlineOverhang).
         var over: CGFloat = 0, under: CGFloat = 0
+        /// How much wider it is drawn than its place: negative side margins take from the place, not from the box.
+        var beyond: CGFloat = 0
         var height: CGFloat { up + down }
     }
 

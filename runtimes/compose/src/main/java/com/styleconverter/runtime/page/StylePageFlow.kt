@@ -29,12 +29,14 @@ internal fun StylePageFlow(
     canvasBodyWidthPx: Float?,
     flowMinHeight: Dp?,
     flowWidth: Dp,
+    /** On all of it, paddings and margins of the body included. */
+    around: Modifier = Modifier,
 ) {
     // Wave 63: what belongs over a sticky root, itself a root or in one, is drawn by the column (StickyTurns).
     val turns = com.styleconverter.runtime.layout.position.StickyTurnsLayer
     val layer = turns.of(turns.BODY)
     if (layer != null) {
-        turns.Recorded(layer) { StylePageFlow(roots, canvasPadding, canvasMargin, canvasBodyWidthPx, flowMinHeight, flowWidth) }
+        turns.Recorded(layer) { StylePageFlow(roots, canvasPadding, canvasMargin, canvasBodyWidthPx, flowMinHeight, flowWidth, around) }
         return
     }
     // FIX 1 (UA default margins) — TITAN Round 4b — per-root effective UA
@@ -107,14 +109,18 @@ internal fun StylePageFlow(
     val rootAboveFlow = androidx.compose.runtime.remember(roots) {
         composedRootsPaintingAboveFlow(roots, hostActive)
     }
-    val rootGaps = androidx.compose.runtime.remember(rootPlans) {
+    // Wave 64: in an app's page the body's margin and its first block's are one.
+    val meeting = PageBodyMargin.meeting(
+        roots, roots.firstOrNull { it.role == "body-root" }, (canvasMargin.insetTop + canvasMargin.offsetY).value, canvasMargin.insetBottom.value,
+        framedTop = canvasPadding.top.value > 0f, framedBottom = canvasPadding.bottom.value > 0f, hasMinHeight = flowMinHeight != null)
+    val rootGaps = androidx.compose.runtime.remember(rootPlans, meeting) {
         // Wave-19 follow-up: the transparency-aware fold — collapses the
         // whole {prev bottom, transparent roots' margins, next top} set to
         // ONE §8.3.1 max() gap instead of one gap per opaque neighbor.
-        collapsedRootStackGapsPx(rootPlans)
+        collapsedRootStackGapsPx(PageBodyMargin.letThrough(rootPlans, roots, meeting), meeting)
     }
     val sticky = com.styleconverter.runtime.layout.position.StickyPage.Local.current
-    val walk = androidx.compose.runtime.remember(rootPlans) { RootWalk.of(roots, rootPlans, rootGaps) }
+    val walk = androidx.compose.runtime.remember(rootPlans, meeting) { RootWalk.of(roots, PageBodyMargin.letThrough(rootPlans, roots, meeting), rootGaps, meeting) }
 
     // Document flow: roots stacked top-to-bottom. FIX 1 injects the
     // COLLAPSED UA-default vertical margins as Spacers between roots so
@@ -141,7 +147,7 @@ internal fun StylePageFlow(
     // a negative body `margin-top` needs (padding cannot
     // pull content up). CanvasMargin.ZERO ⇒ this chain is the
     // wave-24 padding alone, byte-identical.
-    Column(modifier = Modifier.fillMaxWidth().padding(
+    Column(modifier = around.fillMaxWidth().padding(
         start  = canvasPadding.left + canvasMargin.insetLeft,
         top    = canvasPadding.top + canvasMargin.insetTop,
         end    = canvasPadding.right + canvasMargin.insetRight,

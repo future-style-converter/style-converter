@@ -21,6 +21,79 @@ final class ComposedTreeRulesTests: XCTestCase {
         ValueExtractors.extractKeyword(c.properties.last(where: { $0.type == "Display" })?.data)
     }
 
+    func testAHiddenInputHasNoBox() throws {
+        let json = #"""
+        {"irVersion":2,"minReaderVersion":2,"components":[
+        {"id":"h","name":"h","properties":[],"meta":{"sourceTag":"input","attrs":{"type":"hidden","value":"1"}}},
+        {"id":"f","name":"f","properties":[]},
+        {"id":"i","name":"i","properties":[],"meta":{"sourceTag":"input","attrs":{"type":"hidden"}},"slot":{"parent":"f"}},
+        {"id":"t","name":"t","properties":[],"meta":{"sourceTag":"input","attrs":{"type":"text"}},"slot":{"parent":"f"}}]}
+        """#
+        let roots = try JSONDecoder().decode(IRDocument.self, from: Data(json.utf8)).components
+        XCTAssertEqual(roots.map(\.id), ["f"])
+        XCTAssertEqual(roots.first?.children?.map(\.id), ["t"])
+    }
+
+    private func inTable(_ id: String, _ display: String, _ more: String = "") -> String {
+        #"{"id":"\#(id)","name":"\#(id)","properties":[{"type":"Display","data":"\#(display)"}\#(more)],"slot":{"parent":"t"}}"#
+    }
+
+    /// A hidden box between two others: nothing stands there, so they share the cell and their margins meet.
+    func testAHiddenBoxDoesNotEndTheCellOfATable() throws {
+        let boxes = [inTable("a", "BLOCK"), inTable("h", "NONE"), inTable("b", "BLOCK")].joined(separator: ",")
+        let head = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},{"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}]},"#
+        let table = try root(head + boxes + "]}")
+        let rows = (table.children ?? []).filter { display($0) == "TABLE_ROW" }
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows.first?.children?.first?.children?.map(\.id), ["a", "b"])
+    }
+
+    /// css-break/background-image-006: columns read a table's box through the cell made for it.
+    func testColumnsReadThroughTheMadeCell() throws {
+        func px(_ type: String, _ n: Int) -> String { #"{"type":"\#(type)","data":{"type":"length","px":\#(n)}}"# }
+        let own = [#"{"type":"ColumnCount","data":2}"#, #"{"type":"ColumnFill","data":"AUTO"}"#, px("Width", 100), px("Height", 100)].joined(separator: ",")
+        let head = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},{"id":"m","name":"m","properties":["# + own + "]},"
+        let table = #"{"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}],"slot":{"parent":"m"}},"#
+        let columns = try root(head + table + inTable("b", "BLOCK", "," + px("Width", 5) + "," + px("Height", 150)) + "]}")
+        XCTAssertEqual(columns.children?.first?.children?.map(display), ["TABLE_ROW"])
+        let read = try XCTUnwrap(MulticolBoxTree.of(columns, inherited: []))
+        XCTAssertEqual(read.root.children.first?.width, 5)
+    }
+
+    /// Wave 64. SEEN FAILING without OwnCell.
+    func testOrdinaryBoxesInATableShareOneCell() throws {
+        let table = try root(#"""
+        {"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},
+        {"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}]},
+        {"id":"a","name":"a","text":"a","meta":{"sourceTag":"span","role":"ws-after"},"properties":[{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"t"}},
+        {"id":"b","name":"b","text":"b","properties":[{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"t"}},
+        {"id":"c","name":"c","text":"c","properties":[{"type":"Display","data":"TABLE_CELL"}],"slot":{"parent":"t"}},
+        {"id":"r","name":"r","properties":[{"type":"Display","data":"TABLE_ROW"}],"slot":{"parent":"t"}}]}
+        """#)
+        let rows = table.children ?? []
+        XCTAssertEqual(rows.map(display), ["TABLE_ROW", "TABLE_ROW"])
+        let cells = rows.first?.children ?? []
+        XCTAssertEqual(cells.map(display), ["TABLE_CELL", "TABLE_CELL"])
+        XCTAssertEqual(cells.first?.children?.map(\.text), ["a", "b"])
+        // The blank behind the first is not drawn in a table.
+        XCTAssertNil(cells.first?.children?.first?.meta?.role)
+        XCTAssertEqual(cells.last?.text, "c")
+    }
+
+    /// CSS 2.1 §8.3. CSS2/css21-errata/s-11-1-1b-006: `margin-top: -15px` drew the cell over the text above the table.
+    func testACellHasNoMargins() throws {
+        let table = try root(#"""
+        {"irVersion":2,"minReaderVersion":2,"components":[{"id":"o","name":"o","properties":[]},
+        {"id":"t","name":"t","properties":[{"type":"Display","data":"TABLE"}]},
+        {"id":"a","name":"a","properties":[{"type":"MarginBottom","data":{"px":10}}],"slot":{"parent":"t"}},
+        {"id":"c","name":"c","text":"c","properties":[{"type":"Display","data":"TABLE_CELL"},{"type":"MarginTop","data":{"px":-15}}],"slot":{"parent":"t"}}]}
+        """#)
+        let cells = table.children?.first?.children ?? []
+        XCTAssertEqual(cells.last?.properties.map(\.type), ["Display"])
+        // What stands in a cell keeps its own.
+        XCTAssertEqual(cells.first?.children?.first?.properties.map(\.type), ["MarginBottom"])
+    }
+
     func testAContentsElementHasNoBoxToPosition() throws {
         XCTAssertEqual(try root(Self.oof).properties.map(\.type), ["Display", "BackgroundColor"])
     }

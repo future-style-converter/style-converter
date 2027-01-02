@@ -89,7 +89,9 @@ object TableCellHug {
      */
     private fun isAutoRow(table: IRComponent): Boolean {
         fun IRComponent.declares(type: String) = properties.any { it.type == type }
+        // An absolute box in the table is no row of it (§9.3).
         val cells = TableRowBoxes.boxed(TableBoxTree.rowsOf(table.children, useUaTagDefaults = true))
+            .filterNot(AnonymousTableFixup::isOutOfFlow)
             .singleOrNull()?.children ?: return false
         return cells.size > 1 && cells.any { !it.declares("Width") } &&
             !table.declares("Width") && !table.declares("TableLayout")

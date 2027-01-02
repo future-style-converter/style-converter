@@ -97,7 +97,7 @@ struct LineFold {
     private mutating func finished(_ properties: [IRProperty]) -> InlineRunFlow.Folded? {
         while !keeps, out.last == " " { trimLast() }
         // A line break that ends the block makes no line behind it (css-text-3 §4.1.1).
-        if keeps, out.last == "\n" { trimLast() }
+        if out.last == "\n" { trimLast() }
         guard out.contains(where: { $0 != "\n" }) else { return nil }
         let hyphens = HyphensExtractor.extract(from: properties)?.mode
         return InlineRunFlow.Folded(text: out, adoptedHyphensMode: hyphens, droppedEmptyMembers: 0, spans: spans, lines: lines,

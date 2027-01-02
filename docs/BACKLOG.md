@@ -14,21 +14,20 @@ this file is incomplete.
 
 Corpus history and per-wave findings live in `docs/STATUS.md` (one dated
 paragraph per wave) and `tools/titan/results/corpus-v*.json` (one snapshot per
-wave, `_note` carries the full story). Current: **corpus-v6.29**
-(`tools/titan/results/corpus-v6-29.json`). The run of record is
-**`wave63-final`**, the closing run of wave 63 (2027-01-01): web 1396/1422, iOS
-1387/1411, Android 1377/1411. Against `wave62-final` no cell was gained and none lost.
-The wave worked on `position: sticky`, which the scored tests show at rest only. There was
-no opening run (`tools/titan/results/wave63-gate/_note.md`). The snapshot before it is
-corpus-v6.28 (`tools/titan/results/corpus-v6-28.json`, run `wave62-final`).
+wave, `_note` carries the full story). Current: **corpus-v6.30**
+(`tools/titan/results/corpus-v6-30.json`). The run of record is
+**`wave64-ship`**, the second closing run of wave 64 (2027-01-02; the first one lost three cells and was replaced): web 1396/1422, iOS 1387/1411, Android 1377/1411. Against `wave63-final` 0 cells gained, 0 lost.
+The wave worked on what `html` and `body` lay out themselves, which few scored tests use. There was
+no opening run (`tools/titan/results/wave64-gate/_note.md`). The snapshot before it is
+corpus-v6.29 (`tools/titan/results/corpus-v6-29.json`, run `wave63-final`).
 
-This revision is the **wave-63 refill**. Wave 63 makes sticky boxes stick on both phones
-while a page scrolls, in `StylePage`. The notes are `tools/titan/results/wave63-*/`. The
-queue keeps the numbers 62.x and 63.x; items that a later wave adds start at 64.1. "Was
-61.x" in an item names the text `git show 2d328341d:docs/BACKLOG.md`, "Was 62.2" the text
-`git show 372ad9c79:docs/BACKLOG.md`.
+This revision is the **wave-64 refill**. Wave 64 gives a page whose `body` or `html` arranges,
+sizes or centres its content a box for that content, on all three platforms. The notes are
+`tools/titan/results/wave64-*/`. The queue keeps the numbers 62.x, 63.x and 64.x; items that a later wave adds
+start at 65.1. "Was 61.x" in an item names the text `git show 2d328341d:docs/BACKLOG.md`, "Was 62.2" the text
+`git show 372ad9c79:docs/BACKLOG.md`, and a 62.x or 63.x that is gone `git show 71834a24d:docs/BACKLOG.md`.
 
-How to read a cell: `wave63-final css-lists/counter-001.html web P 1` is run,
+How to read a cell: `wave64-ship css-lists/counter-001.html web P 1` is run,
 test, platform, P (passes) or f (fails), score. A **false pass** is a cell that
 passes with a wrong picture. It is never counted as a fix.
 
@@ -221,15 +220,15 @@ it that still hold are under
   (`tools/titan/results/wave52-gate/adjudication.txt`) were two older
   defects, fixed at the root in aaf676c5 (queue 1(e), 2(f)).
 
-## Next-wave obligations (wave 64 opens with these)
+## Next-wave obligations (wave 65 opens with these)
 
 0. **First decide whether an opening device run is needed.** The closing run
-   `wave63-final` measures the code of 82d5b9eec (branch `campaign/wave63`; do not
-   delete it before this is decided). Compare it with the squash commit of wave 63 on
-   dev (the commit that brought this text): `git diff --stat 82d5b9eec <that commit>`.
+   `wave64-ship` measures the code of 20cefab72 (branch `campaign/wave64`; do not
+   delete it before this is decided). Compare it with the squash commit of wave 64 on
+   dev (the commit that brought this text): `git diff --stat 20cefab72 <that commit>`.
    Skip the run when only docs, gate records, the snapshot, the run pointer, the
    ledger, baselines and tests differ, and name them in
-   `tools/titan/results/wave64-gate/_note.md`. Waves 58 to 63 skipped it by this rule.
+   `tools/titan/results/wave65-gate/_note.md`. Waves 58 to 64 skipped it by this rule.
    When a file that draws differs a little, a proof is enough: draw all 1435 documents
    with both commits and compare the pictures (`tools/titan/results/wave60-gate/_note.md`).
    When a file of the page reader differs: read all 2870 fixtures again and compare the
@@ -237,61 +236,61 @@ it that still hold are under
    If a runtime, the converter, `tools/titan/extract-fixture.mjs` or one of its
    helpers, a capture script or a scoring rule differs in another way, or a
    browser, compiler or library was upgraded, run it:
-   `tools/titan/gate-driver.sh wave64-open` on a quiet host in two launches,
+   `tools/titan/gate-driver.sh wave65-open` on a quiet host in two launches,
    first `--skip-fixture-net`, then
    `rm -f /tmp/titan-device-pool/provisioned-*` and `--skip-corpus`, each with
    `timeout: 7200000`. Boot the seed simulator first (`xcrun simctl boot`, without a window) and let the load
    settle: without it the driver starts anyway and draws no iPhone page (wave 63).
    Check `sysctl vm.swapusage` as well as the load. Never `--force`. After each
    launch read the installed build with `tools/titan/build-hash.sh`. Write
-   `tools/titan/results/wave64-gate/readout.json` (copy
-   `tools/titan/results/wave57-gate/readout.json`; `open`: prev `wave63-final`,
-   cur `wave64-open`, band `0.005`, watch
-   `tools/titan/results/wave63-plan/watchlist.txt`) and run
-   `node tools/titan/readout.mjs open --data tools/titan/results/wave64-gate/readout.json --no-plan`.
-   Then `node tools/titan/dropped-properties.mjs wave64-open --since wave63-final`.
+   `tools/titan/results/wave65-gate/readout.json` (copy
+   `tools/titan/results/wave57-gate/readout.json`; `open`: prev `wave64-ship`,
+   cur `wave65-open`, band `0.005`, watch
+   `tools/titan/results/wave64-plan/watchlist.txt`) and run
+   `node tools/titan/readout.mjs open --data tools/titan/results/wave65-gate/readout.json --no-plan`.
+   Then `node tools/titan/dropped-properties.mjs wave65-open --since wave64-ship`.
    Expected: 0 gained, 0 lost, 0 moved, everything byte-identical, and the
    fixture net exits 0. After an upgrade byte identity is only a guess for that
    platform. Explain each change before any lane starts.
    (a) **Check which builds were measured.** The base is the block of the closing
-   corpus launch: android apk 3aaaafa01d75, iOS app 5eea2caa9421, asset 65e57d64c676 on both sides (the file
-   `build-hashes.txt` in `tools/titan/results/wave63-gate/`). "Built equals installed"
+   corpus launch: android apk ed0dd503fe9a, iOS app 661a04cb539a, asset 65e57d64c676 on both sides (the file
+   `build-hashes.txt` in `tools/titan/results/wave64-gate/`). "Built equals installed"
    is the check that counts. Compare a digest with this block only when the `asset`
    lines are equal.
    (b) **Passes that are never written as fixes.** Named since wave 59 and 60. Read their
    scores again from the closing run:
-   `wave63-final css-text-decor/text-decoration-color.html ios P 0.9762` and
-   `wave63-final css-text-decor/text-decoration-color.html android P 0.9819`
+   `wave64-ship css-text-decor/text-decoration-color.html ios P 0.9762` and
+   `wave64-ship css-text-decor/text-decoration-color.html android P 0.9819`
    (item 62.80);
-   `wave63-final css-break/block-max-height-004.html android P 0.9992`
+   `wave64-ship css-break/block-max-height-004.html android P 0.9992`
    (item 62.77);
-   `wave63-final css-counter-styles/counter-style-at-rule/disclosure-styles.html android P 0.9508`
+   `wave64-ship css-counter-styles/counter-style-at-rule/disclosure-styles.html android P 0.9508`
    (item 62.78);
-   `wave63-final css-writing-modes/bidi-plaintext-br-001.html android P 0.9513`
+   `wave64-ship css-writing-modes/bidi-plaintext-br-001.html android P 0.9513`
    (Android's Hebrew letters are wider and stick out of the box, item 62.83).
    Every item below that says "passing cell with a wrong picture" names more.
    Read a picture before you quote it.
    (c) **Only if the wave uses geometry probes again:** first close the seven
    named holes MF1 to MF7 and the 2 px floor
-   (`tools/titan/results/wave55-plan/ship-notes.md` section 1). Waves 56 to 63
+   (`tools/titan/results/wave55-plan/ship-notes.md` section 1). Waves 56 to 64
    used none.
    (d) **After every probe decision, rebuild the plan and its readers.** See
    "Rules kept from the old obligations".
 1. **Choose the lanes from the ordinary pages first (part A), then from the
-   failing tests.** Items 63.2 and 62.1 first and together: what `html` and `body`
-   lay out themselves is wrong on all three, and many pages are built that way. The failing cells left are mostly walls and faults of the
-   reference (parts F and G): 76 of the 84 of `wave63-final`. Rank the rest with
+   failing tests.** Areas that scroll inside a page first (62.33, 63.1): they do not
+   scroll on the phones, so what they hold cannot be reached. The failing cells left are mostly walls and faults of the
+   reference (parts F and G): 76 of the 84 of `wave64-ship`. Rank the rest with
    `node tools/titan/target-picker.mjs rank <run> --tried tools/titan/target-picker-tried.tsv --json <plan>/target-picker-rank.json`,
-   with `<plan>` = `tools/titan/results/wave64-plan` and `<run>` = `wave64-open`,
-   or `wave63-final` when the opening run is skipped. The picker sees failing
+   with `<plan>` = `tools/titan/results/wave65-plan` and `<run>` = `wave65-open`,
+   or `wave64-ship` when the opening run is skipped. The picker sees failing
    cells only and knows nothing of ordinary pages. Never edit the frozen
    `tried-v1.tsv`, and do not tune the picker. Every wave adds its own rows to
    `tools/titan/target-picker-tried.tsv` at ship.
 2. **Draw the ordinary pages with every change.** The 30 pages and the 62
    gallery pages are in `tools/titan/results/wave60-ordinary-pages/`, the count of
    clearly different pixels now in
-   `tools/titan/results/wave63-unseen/pages-final.txt` (web 0.0 on all pages,
-   iPhone 3.54 %, Android 9.58 % on average). They are not scored. Several faults were
+   `tools/titan/results/wave64-unseen/pages-final.txt` (iPhone 3.54 %, Android 9.57 %
+   on average; web, not in that file, below 0.05 % on every page). They are not scored. Several faults were
    seen there and in no scored test.
    **A low score of a page can be the reference's fault.** curriculum-vitae scores
    0.9374 on web: the page has a ground colour on `body`, which a browser paints over
@@ -301,8 +300,8 @@ it that still hold are under
    the code nor the old sets write a new set, and draw it before the first repair and
    after the last. Write a
    SECOND set after the repairs from the first (wave 63: it showed kinds of pages the
-   first had not). The sets of wave 62 and 63 (`tools/titan/results/wave62-unseen/`,
-   `tools/titan/results/wave63-unseen/`) were used for repairs, so they prove nothing
+   first had not). The sets of waves 62 to 64 (`tools/titan/results/wave62-unseen/` and its
+   successors) were used for repairs, so they prove nothing
    about new pages any more.
 4. **At ship, move the run the corpus tests read.** Put the closing run's name
    in `tools/titan/corpus-run-of-record.txt`, add its counts to `FULL_BANNERS`
@@ -318,7 +317,7 @@ it that still hold are under
    them a second time without a repair.
 8. **At most two agents that build, one heavy job at a time**, on a machine of 16
    GB, and each agent that draws has a tree of its own. See the lessons of waves 59
-   to 63.
+   to 64.
 
 ## Decided, and still unstarted
 
@@ -338,9 +337,9 @@ such a child. It is not folded into a rendering wave. ((A), label chrome, and
   `fixtures/fidelity/trees/mixed-direction.json` show it. No failing corpus
   cell does. Re-pin the three trees with the change.
 
-## Ranked queue for wave 64
+## Ranked queue for wave 65
 
-These items come from the notes and checks of waves 62 and 63 and what is left of the
+These items come from the notes and checks of waves 62 to 64 and what is left of the
 queue before them. One item per cause. "Was 61.x" names the old item
 (`git show 2d328341d:docs/BACKLOG.md`), "Merged" names those of wave 60.
 
@@ -350,7 +349,7 @@ known to need (D), larger themes and faults that are not traced (E), walls (F),
 faults that are not ours (G), tools and tests (H). In part A the first items are
 seen on most pages.
 
-P, f and the scores behind the scored tests are those of `wave63-final`. Counts of cells are upper limits.
+P, f and the scores behind the scored tests are those of `wave64-ship`. Counts of cells are upper limits.
 "Unlike pixels" come
 from drawings of the lanes (web in a hidden browser, the SwiftUI runtime in the Mac
 replay, the Compose runtime on a private emulator) and are no gate scores. "Read,
@@ -363,31 +362,6 @@ at 2d328341d drew the same wrong picture. Names of files without a folder are be
 `runtimes/compose/src/main/java/com/styleconverter/runtime/`.
 
 ### A. Ordinary pages on the phones
-
-62.1. **A page that fills the screen through `html` and `body` does not fill it**
-(web, iPhone, Android)
-- Wrong: a height in per cent, or a least height of the screen, on `html` or `body`
-  does not reach the boxes of the page. The root of the document carries no height.
-- Repros at 390 x 600. All begin with `<style>html,body{margin:0}</style>`.
-  1. Footer at the bottom; all three draw it right under the text:
-  `<body style="display:flex;flex-direction:column;min-height:100vh"><header>Top</header><main style="flex:1">Main</main><footer>Foot</footer></body>`
-  2. Card in the middle; the iPhone fills, web and Android do not:
-  `<style>html,body,.w{height:100%}</style><div class="w" style="display:flex;align-items:center"><div>Card</div></div>`
-  3. Right on all, keep it so:
-  `<main style="min-height:100vh;display:grid;place-items:center">Card</main>`
-  4. Two halves; none of the three fills:
-  `<style>html,body,main{height:100%}.h{height:50%}</style><main><div class="h">Top</div><div class="h">Bottom</div></main>`
-  5. Right on all, keep it so:
-  `<style>body{min-height:100%}</style><div style="position:absolute;left:0;top:0;height:100%;width:90px">Side</div>`
-  6. App with a side bar; the iPhone fills, web and Android do not:
-  `<style>html,body,.a{height:100%}</style><div class="a" style="display:flex"><nav>Nav</nav><div style="flex:1;display:flex;flex-direction:column"><div>Bar</div><div style="flex:1">Pane</div></div></div>`
-- State: dev before wave 61 drew the same. `StylePageOwnedBody` (both twins) knows
-  only the least height of an empty body.
-- Fix: carry height and least height of `html` and `body` in the root of the
-  document, or treat the root as the screen where they are declared. Do the last
-  point of 62.33 (body without `box-sizing`) with it.
-- New in wave 61.
-- Evidence: `tools/titan/results/wave61-boxes/_note.md` ("For the next wave").
 
 62.106. **Absolute boxes in a plain wrapper: what is left** (iPhone and Android)
 - State: since wave 62 such a box is placed and sized from its positioned ancestor
@@ -530,22 +504,6 @@ Android)
   `tools/titan/results/wave63-unseen/check-pages.json`, those that begin with s and u in `samples.json` and `samples-2.json`
   beside it.
 
-63.2. **What the body itself lays out** (web, iPhone and Android; very common in ordinary pages)
-- **`body { display: flex }` or `grid` is laid out as blocks on all three, web too**: a menu beside the text becomes a menu
-  with the text below it (h05 in `open-samples.json`; parity-ios e03, check-ios q03). On Android the items of such a body no
-  longer collapse their margins; on the iPhone they still do (`ComposedRootStack.swift` does not ask for the display of the
-  body; read in the code).
-- **`body { max-width: 280px; margin: 0 auto }` stands at the left on all three, web too**, and the text begins at the edge
-  (h08; check-ios q02). The usual way to centre a page.
-- iPhone and Android: two inline-blocks directly in the body do not share a line (h03; parity-ios b07, f10; check-ios r09).
-  Inside any `<div>` they do. Two floats side by side are right when both float to the left (h04), not when one floats to the
-  right (63.7).
-- A box with a width at the top of a right-to-left body stands at the left (check-ios q04).
-- The same before wave 63: h01 to h08 are equal to the pictures of dev at 372ad9c79 on all three.
-- First step: look at what the page reader hands on of the body's own layout (`tools/titan/root-scopes.mjs`); web, iPhone and
-  Android go wrong in the same way, so the cause is probably before the runtimes. Not read.
-- Evidence: `tools/titan/results/wave63-unseen/open-samples.json`.
-
 63.3. **Fixed and absolute boxes that the page draws itself** (iPhone and Android)
 - They lie over the whole page. A transformed box that comes later should cover them (parity-ios c06).
 - An absolute panel with only `right: 0` stands at the top of the page and not where it would have stood
@@ -579,6 +537,7 @@ Android)
   begins after the disc.
 
 63.6. **Margins that should leave a box** (iPhone; the last point both)
+- f13 in `tools/titan/results/wave64-unseen/open-samples.json` shows the negative margin, on both phones.
 - A box with `min-height` or a negative `margin-top` keeps the margins of its children inside (check-ios q08).
 - A margin in per cent of a child does not go out through its parent on the iPhone (`BlockMarginRun.swift` reads px
   only). On Android it does, but not inside flex boxes, grids, tables, lists, floats and columns.
@@ -586,10 +545,16 @@ Android)
   one word early when it only just fits; an empty `<a name>` before the text takes the indent away.
 - A box with `overflow: clip` that holds only floats keeps them inside.
 
-63.7. **A float to the left and one to the right stand on two rows** (iPhone and Android)
-- When a `clear: both` box follows, the right one drops to a second row (sample s113). Web is right. Common in headers
-  of older pages. The float code, not sticky.
-- A float after a paragraph stands about 14 px too low (known sample k032 in `known-samples.json`).
+63.7. **Floats at the top of a page: what is left** (iPhone and Android)
+- One float to the left and one to the right share a row since wave 64, also before a `clear: both` box.
+- A float in the middle of a paragraph stands one line too low, on web too (u046 in `tools/titan/results/wave64-unseen/samples-2.json`;
+  known sample k032 of wave 63).
+- iPhone: a block that holds one float only, with text after it in the same parent
+  (`<div><div><img style="float:left"></div>words</div>`): the words start below the float. Android sets them beside it
+  (c01 in `tools/titan/results/wave64-unseen/check-pages.json`).
+- Android: in a right-to-left body that holds a float, two buttons below it stand under each other instead of on one line
+  (u048; h03 in `tools/titan/results/wave64-unseen/small-samples.json`, h02, h04 and h05 beside it are right). The line of a
+  float host probably refuses them for their direction (`FloatFlowHost.kt`, `LinePieces.kt`).
 
 63.8. **Painting: small faults seen beside sticky boxes** (iPhone and Android)
 - A pale ring around a round box with a border: the soft edge of the ground shows (sample u026). A repair touches every
@@ -609,14 +574,18 @@ Android)
 - Android: an absolute box with `left` in a right-to-left holder is not drawn (check-android f01).
 - Evidence: `tools/titan/results/wave63-rtl/_note.md`.
 
-63.10. **Values on `html` and `body`** (page reader; one point web)
-- `em` and per cent values are handed on as written: `body{font:16px/150% Arial}` gives a heading another line height
-  than Chrome.
-- `html` with a border, or with `max-width` and automatic margins, shares one box with `body`; `font-variant` there is not
-  handed on at all.
-- Web: a body with a height or a border has its padding twice (`body{height:300px;padding:10px}` stands at 20); beside a
-  padded `html` such a page looks worse than before wave 63.
-- Evidence: `tools/titan/results/wave63-reader/_note.md`.
+63.10. **Values on `html` and `body`: what is left** (page reader)
+- `font-kerning` and `font-feature-settings` of the body are not handed on to its blocks. Handing them on as they are broke
+  the joining of text in `css-display/display-contents-details.html`; see `ROOT_FONT_VARIANT_PROPS` in
+  `tools/titan/root-text-flow.mjs`.
+- Sizes in `em` in a page whose body has a `calc()` font size are counted wrong on both phones (d05 in
+  `tools/titan/results/wave64-unseen/check-pages-2.json`).
+- `html { font: 12px/1.5em Arial }` with another font size on the body: the line height is counted from the body's size, in
+  Chrome from that of `html`. Only the longhands are read (`tools/titan/root-scopes.mjs`).
+- `* { line-height: 150% } html { line-height: 2em }`: loose text in the body takes the `2em`, in Chrome the `150%`.
+- A body with a width and a border on a real page, without a box of its own: the iPhone takes the padding off the width and
+  Android the border too (`StylePageLayout.swift`, `CanvasBodyWidth.kt`). Read, not seen: such a body becomes a box of its
+  own in every page drawn so far.
 
 62.3. **`font-family: sans-serif` or `serif` alone is drawn in the system face**
 (iPhone)
@@ -760,7 +729,7 @@ picture)
   text.
 - Both: rows with paint of their own keep the old path; tables with collapsed
   borders go through `CollapsedTableGeometry` alone.
-  `wave63-final css-tables/collapsed-border-positioned-tr-td.html android P 0.9866`
+  `wave64-ship css-tables/collapsed-border-positioned-tr-td.html android P 0.9866`
   is 1 px off.
 - Pages to draw: `tools/titan/results/wave59-real-documents/pages/tables.html`,
   `tools/titan/results/wave59-real-documents/pages/ledger.html` and
@@ -880,9 +849,9 @@ Android; 3 passing cells with a wrong picture)
   line 7 px too low. In px too by the reading of the pictures; draw first.
   `<div style="font:24px Arial;width:150px">Widget <span style="font-size:13px">per month, billed yearly</span></div>`
 - Vertical members:
-  `wave63-final css-writing-modes/baseline-with-orthogonal-flow-001.html web P 1`,
-  `wave63-final css-writing-modes/baseline-with-orthogonal-flow-001.html ios P 0.9844`,
-  `wave63-final css-writing-modes/baseline-with-orthogonal-flow-001.html android P 0.9903`.
+  `wave64-ship css-writing-modes/baseline-with-orthogonal-flow-001.html web P 1`,
+  `wave64-ship css-writing-modes/baseline-with-orthogonal-flow-001.html ios P 0.9844`,
+  `wave64-ship css-writing-modes/baseline-with-orthogonal-flow-001.html android P 0.9903`.
   Web is like Chrome since wave 60 and both phones came nearer; there the word
   `ccc` stands about 28 px too far right.
 - Was 61.8. Merged: old 60.31 (rest), 60.30 (part).
@@ -1203,9 +1172,6 @@ Android)
 - Android at density 2 and 3: floats in columns have half their height
   (floats-clear-multicol-003, floats-clear-multicol-balancing-001), and a line
   through vertical text is misplaced.
-- A body without `box-sizing` counts `min-height` as a border-box height, so
-  `body { padding: 20px; min-height: 100vh }` is 40 px shorter than in Chrome.
-  Do it with 62.1.
 - Was 61.17.
 - Evidence: `tools/titan/results/wave60-plan/design/DESIGN-page.md` (section 9),
   `tools/titan/results/wave60-gate/_note.md`,
@@ -1577,8 +1543,8 @@ a decision)
 62.61. **`calc-size(auto, min(size, 100px))` never reaches the natives** (2
 passing cells with a wrong picture)
 - Pages:
-  `wave63-final css-values/calc-size/calc-size-flex-008.html ios P 0.9816`,
-  `wave63-final css-values/calc-size/calc-size-flex-008.html android P 0.9808`.
+  `wave64-ship css-values/calc-size/calc-size-flex-008.html ios P 0.9816`,
+  `wave64-ship css-values/calc-size/calc-size-flex-008.html android P 0.9808`.
 - Cause: `reduceAffine` in `CalcSizeParser.kt` refuses every bracket, so the
   value goes out raw.
 - Fix: a type for a cap or a floor on the wire, and both flex layouts must treat
@@ -1701,7 +1667,7 @@ them** (no scored cell)
 
 62.67. **Floats and clearance: what is left** (1 passing cell with a wrong
 picture)
-- `wave63-final CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html web P 0.9906`:
+- `wave64-ship CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html web P 0.9906`:
   Chrome's own fault, item 62.96. The natives are right since wave 59.
 - Not built: clearance of a line inside a painted box. A float that hangs below
   its parent narrows the next page-level box only where the document proves its
@@ -1754,7 +1720,7 @@ scored cell)
 62.70. **Columns: what the planner still refuses or gets wrong** (no failing
 cell)
 - css-anchor-position/anchor-position-multicol-004 on iOS draws no green box at
-  all, only the text (`wave63-final css-anchor-position/anchor-position-multicol-004.html ios P 0.9886`).
+  all, only the text (`wave64-ship css-anchor-position/anchor-position-multicol-004.html ios P 0.9886`).
   Before wave 59 it stood in the wrong place with a red cap. The reference itself
   is off (62.90), but Android and web draw a box. Not traced.
 - What it is: since wave 59 both natives plan the pieces of boxes in columns
@@ -1785,11 +1751,11 @@ cell)
   `tools/titan/results/wave59-columns-break/_note.md`.
 
 62.71. **Vertical text: flex, grid, table and ruby** (4 failing cells)
-- Pages: `wave63-final css-writing-modes/direction-upright-002.html ios f 0.5995`,
-  `wave63-final css-writing-modes/direction-upright-002.html android f 0.575`
+- Pages: `wave64-ship css-writing-modes/direction-upright-002.html ios f 0.5995`,
+  `wave64-ship css-writing-modes/direction-upright-002.html android f 0.575`
   (WRONG by eye; on iOS one pair "A B" is now torn into two columns);
-  `wave63-final css-writing-modes/direction-upright-001.html ios f 0.8164`,
-  `wave63-final css-writing-modes/direction-upright-001.html android f 0.8286`
+  `wave64-ship css-writing-modes/direction-upright-001.html ios f 0.8164`,
+  `wave64-ship css-writing-modes/direction-upright-001.html android f 0.8286`
   (ALMOST: right lines and order; the Hebrew face is another one, boxes are 1 to
   3 px and letters up to 6 px off).
 - Cause of -002: `layout/flexbox/VerticalFlexAxes` (both twins) returns early
@@ -1818,9 +1784,9 @@ cell)
 62.72. **filter-effects/backdrop-filter-inline-positioning** (3 failing
 cells)
 - Pages:
-  `wave63-final filter-effects/backdrop-filter-inline-positioning.html web f 0.8952`,
-  `wave63-final filter-effects/backdrop-filter-inline-positioning.html ios f 0.7248`,
-  `wave63-final filter-effects/backdrop-filter-inline-positioning.html android f 0.7239`
+  `wave64-ship filter-effects/backdrop-filter-inline-positioning.html web f 0.8952`,
+  `wave64-ship filter-effects/backdrop-filter-inline-positioning.html ios f 0.7248`,
+  `wave64-ship filter-effects/backdrop-filter-inline-positioning.html android f 0.7239`
 - Wrong: three of the four boxes are right now. Box 4 stands 51 px too low (y =
   632, Chrome 581), and the page is 890 px high instead of 719.
 - The orange fills the whole page, while the reference has a white margin of 16
@@ -1853,10 +1819,10 @@ cell)
 62.74. **Arabic words that join across elements** (1 failing cell; 1 passing
 cell with a wrong picture)
 - Pages:
-  `wave63-final css-text/boundary-shaping/boundary-shaping-009.html android f 0.7475`
+  `wave64-ship css-text/boundary-shaping/boundary-shaping-009.html android f 0.7475`
   (.7685 before wave 59, although the picture is nearer now: in rows 1 to 4 the
   words touch, rows 5 to 8 are too wide, by the wider face);
-  `wave63-final css-text/bidi/bidi-lines-001.html android P 0.9629` (about a
+  `wave64-ship css-text/bidi/bidi-lines-001.html android P 0.9629` (about a
   word too wide to the right).
 - Real fault, both natives: a lam and an alef that stand in two components lose
   the alef. Android also loses the alef of `اب` when nothing joins it. Repro:
@@ -1888,15 +1854,15 @@ cell with a wrong picture)
   the phones measure and round up.
 - The Mac replay went from 495 to 558 unlike pixels. The reader's note says that
   the gate does not score the page; it does, and both phones pass with a faint
-  difference: `wave63-final css-pseudo/first-letter-003.html ios P 0.9982`,
-  `wave63-final css-pseudo/first-letter-003.html android P 0.9974`.
+  difference: `wave64-ship css-pseudo/first-letter-003.html ios P 0.9982`,
+  `wave64-ship css-pseudo/first-letter-003.html android P 0.9974`.
 - Was 61.49.
 - Evidence: `tools/titan/results/wave60-reader/_note.md`,
   `tools/titan/results/wave60-android-round5/_note.md`.
 
 62.77. **css-break/block-max-height-004: a black border too much, an icon too
 little** (2 passing cells with a wrong picture)
-- Pages: `wave63-final css-break/block-max-height-004.html android P 0.9992` (it
+- Pages: `wave64-ship css-break/block-max-height-004.html android P 0.9992` (it
   failed before wave 59). iOS passes too.
 - Wrong, both natives: a black bottom border of 5 px under the teal box, where
   Chrome has none. The icon and the grey frame of the broken image are missing
@@ -1912,8 +1878,8 @@ little** (2 passing cells with a wrong picture)
 62.78. **disclosure-styles: triangles and labels a few pixels off** (2
 passing cells with small faults; Android passes by .0008)
 - Pages:
-  `wave63-final css-counter-styles/counter-style-at-rule/disclosure-styles.html ios P 0.9607`,
-  `wave63-final css-counter-styles/counter-style-at-rule/disclosure-styles.html android P 0.9508`
+  `wave64-ship css-counter-styles/counter-style-at-rule/disclosure-styles.html ios P 0.9607`,
+  `wave64-ship css-counter-styles/counter-style-at-rule/disclosure-styles.html android P 0.9508`
   (.6853 and .7023 before wave 59). On iOS both readers call the picture right.
   Any change of the Android fonts or line heights can push Android under the line.
 - Android: every line is 3 to 4 px narrower than in the reference, by the font.
@@ -1923,8 +1889,8 @@ passing cells with small faults; Android passes by .0008)
 62.79. **A gap of 5 px inside a marker** (2 passing cells with a wrong
 picture)
 - Pages:
-  `wave63-final css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios P 0.9711`,
-  `wave63-final css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android P 0.9709`.
+  `wave64-ship css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios P 0.9711`,
+  `wave64-ship css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android P 0.9709`.
 - Wrong: between "001." and the triangle, twice on the line. What follows stands
   11 to 13 px too far right. The lines break in the right places now.
 - The colour and the lines of markers changed on the iPhone in wave 60
@@ -2002,23 +1968,23 @@ picture)
   reference; Android also lacks Courier New and draws Khmer, Arabic, Georgian
   and Hebrew in other faces. Words wrap elsewhere and lines get other heights.
 - Failing:
-  `wave63-final css-text-decor/text-decoration-dotted-001.html android f 0.5459`;
-  `wave63-final css-text-decor/text-decoration-dotted-002.html android f 0.5925`;
-  `wave63-final css-text-decor/text-decoration-inset-007.html android f 0.8731`;
-  `wave63-final css-text-decor/text-decoration-inset-008.html android f 0.8691`;
-  `wave63-final css-text-decor/text-decoration-inset-011.html android f 0.6004`;
-  `wave63-final css-lists/counter-004.html android f 0.8839`;
-  `wave63-final css-writing-modes/available-size-011.html ios f 0.9496`,
-  `wave63-final css-writing-modes/available-size-011.html android f 0.9297`;
-  `wave63-final css-pseudo/first-line-line-height-001.html android f 0.9275`;
-  `wave63-final css-counter-styles/cambodian/css3-counter-styles-158.html android f 0.9481`;
+  `wave64-ship css-text-decor/text-decoration-dotted-001.html android f 0.5459`;
+  `wave64-ship css-text-decor/text-decoration-dotted-002.html android f 0.5925`;
+  `wave64-ship css-text-decor/text-decoration-inset-007.html android f 0.8731`;
+  `wave64-ship css-text-decor/text-decoration-inset-008.html android f 0.8691`;
+  `wave64-ship css-text-decor/text-decoration-inset-011.html android f 0.6004`;
+  `wave64-ship css-lists/counter-004.html android f 0.8839`;
+  `wave64-ship css-writing-modes/available-size-011.html ios f 0.9496`,
+  `wave64-ship css-writing-modes/available-size-011.html android f 0.9297`;
+  `wave64-ship css-pseudo/first-line-line-height-001.html android f 0.9275`;
+  `wave64-ship css-counter-styles/cambodian/css3-counter-styles-158.html android f 0.9481`;
   new here, because the layout is right since wave 59 and the letters are what
   is left:
-  `wave63-final css-multicol/balance-grid-container.html ios f 0.9347`,
-  `wave63-final css-multicol/balance-grid-container.html android f 0.9418`
+  `wave64-ship css-multicol/balance-grid-container.html ios f 0.9347`,
+  `wave64-ship css-multicol/balance-grid-container.html android f 0.9418`
   (.8845 and .8854 before wave 59).
 - Passing or not scored:
-  `wave63-final css-writing-modes/bidi-plaintext-br-001.html android P 0.9513`
+  `wave64-ship css-writing-modes/bidi-plaintext-br-001.html android P 0.9513`
   (it failed before wave 60 and is only just over the line),
   css-pseudo/first-letter-004,
   css-display/display-contents-before-after-003 iOS (letters a little tight),
@@ -2038,10 +2004,10 @@ picture)
 62.84. **Hyphenation dictionaries differ** (1 failing cell; 1 passing cell in
 reach)
 - Pages:
-  `wave63-final css-text/hyphens/hyphenate-character-002.html web f 0.9476`:
+  `wave64-ship css-text/hyphens/hyphenate-character-002.html web f 0.9476`:
   Chrome leaves "tation" whole on our page, while the reference spells its
   breaks out by hand.
-  `wave63-final css-text/hyphens/hyphenate-character-002.html android P 0.9853`:
+  `wave64-ship css-text/hyphens/hyphenate-character-002.html android P 0.9853`:
   its dictionary knows one more point.
 - iOS follows the reference since wave 59. Chrome looks up the rest of a cut
   word again at every line, so the rule of iOS differs from it in 46 of 634
@@ -2060,24 +2026,24 @@ reach)
 - Evidence: `tools/titan/results/wave58-extract-scripts/_note.md`.
 
 62.86. **Pages that a still picture cannot show** (15 failing cells)
-- `wave63-final css-view-transitions/far-away-capture.html web f 0.2117`,
-  `wave63-final css-view-transitions/far-away-capture.html ios f 0.2118`,
-  `wave63-final css-view-transitions/far-away-capture.html android f 0.2118` and
-  `wave63-final css-view-transitions/element-with-overflow.html web f 0.8497`,
-  `wave63-final css-view-transitions/element-with-overflow.html ios f 0.8497`,
-  `wave63-final css-view-transitions/element-with-overflow.html android f 0.8497`
+- `wave64-ship css-view-transitions/far-away-capture.html web f 0.2117`,
+  `wave64-ship css-view-transitions/far-away-capture.html ios f 0.2118`,
+  `wave64-ship css-view-transitions/far-away-capture.html android f 0.2118` and
+  `wave64-ship css-view-transitions/element-with-overflow.html web f 0.8497`,
+  `wave64-ship css-view-transitions/element-with-overflow.html ios f 0.8497`,
+  `wave64-ship css-view-transitions/element-with-overflow.html android f 0.8497`
   (snapshots with text or several colours, refused by design);
-  `wave63-final css-transforms/css-transform-scale-001-manual.html web f 0.9067`,
-  `wave63-final css-transforms/css-transform-scale-001-manual.html ios f 0.9053`,
-  `wave63-final css-transforms/css-transform-scale-001-manual.html android f 0.9039`
+  `wave64-ship css-transforms/css-transform-scale-001-manual.html web f 0.9067`,
+  `wave64-ship css-transforms/css-transform-scale-001-manual.html ios f 0.9053`,
+  `wave64-ship css-transforms/css-transform-scale-001-manual.html android f 0.9039`
   (needs a mouse);
-  `wave63-final css-images/cross-fade-cross-origin-orientation.sub.html web f 0.9717`,
-  `wave63-final css-images/cross-fade-cross-origin-orientation.sub.html ios f 0.9698`,
-  `wave63-final css-images/cross-fade-cross-origin-orientation.sub.html android f 0.9682`
+  `wave64-ship css-images/cross-fade-cross-origin-orientation.sub.html web f 0.9717`,
+  `wave64-ship css-images/cross-fade-cross-origin-orientation.sub.html ios f 0.9698`,
+  `wave64-ship css-images/cross-fade-cross-origin-orientation.sub.html android f 0.9682`
   (server address in the image);
-  `wave63-final css-anchor-position/anchor-position-005-print.html web f 0.8783`,
-  `wave63-final css-anchor-position/anchor-position-005-print.html ios f 0.8778`,
-  `wave63-final css-anchor-position/anchor-position-005-print.html android f 0.8779`
+  `wave64-ship css-anchor-position/anchor-position-005-print.html web f 0.8783`,
+  `wave64-ship css-anchor-position/anchor-position-005-print.html ios f 0.8778`,
+  `wave64-ship css-anchor-position/anchor-position-005-print.html android f 0.8779`
   (print; the reference loses a spacer).
 - Was 61.58. Merged: old 60.46.
 - Evidence: `tools/titan/results/wave58-extract-scripts/_note.md`,
@@ -2089,7 +2055,7 @@ reach)
   say where the letters of a right-to-left line are, so its underline has no
   gaps there.
 - Accepted in wave 56:
-  `wave63-final css-transforms/backface-visibility-hidden-003.html web f 0.9479`.
+  `wave64-ship css-transforms/backface-visibility-hidden-003.html web f 0.9479`.
 - Was 61.59. Merged: old 60.47.
 - Evidence: `tools/titan/results/wave58-underlines/_note.md`,
   `tools/titan/results/wave58-vertical-tables/_note.md`.
@@ -2103,15 +2069,15 @@ wave.
 62.88. **The reference is laid out in a taller window than ours** (9 failing
 cells)
 - Pages:
-  `wave63-final css-position/position-absolute-root-element-flex.html web f 0.9073`,
-  `wave63-final css-position/position-absolute-root-element-flex.html ios f 0.9044`,
-  `wave63-final css-position/position-absolute-root-element-flex.html android f 0.9042`;
-  `wave63-final css-position/position-absolute-root-element-grid.html web f 0.9073`,
-  `wave63-final css-position/position-absolute-root-element-grid.html ios f 0.9044`,
-  `wave63-final css-position/position-absolute-root-element-grid.html android f 0.9042`;
-  `wave63-final filter-effects/backdrop-filter-plus-mask-large.html web f 0.606`,
-  `wave63-final filter-effects/backdrop-filter-plus-mask-large.html ios f 0.606`,
-  `wave63-final filter-effects/backdrop-filter-plus-mask-large.html android f 0.606`
+  `wave64-ship css-position/position-absolute-root-element-flex.html web f 0.9073`,
+  `wave64-ship css-position/position-absolute-root-element-flex.html ios f 0.9044`,
+  `wave64-ship css-position/position-absolute-root-element-flex.html android f 0.9042`;
+  `wave64-ship css-position/position-absolute-root-element-grid.html web f 0.9073`,
+  `wave64-ship css-position/position-absolute-root-element-grid.html ios f 0.9044`,
+  `wave64-ship css-position/position-absolute-root-element-grid.html android f 0.9042`;
+  `wave64-ship filter-effects/backdrop-filter-plus-mask-large.html web f 0.606`,
+  `wave64-ship filter-effects/backdrop-filter-plus-mask-large.html ios f 0.606`,
+  `wave64-ship filter-effects/backdrop-filter-plus-mask-large.html android f 0.606`
   (reference 2132 px high against 600).
 - Passing with a wrong height:
   css-view-transitions/capture-with-visibility-mixed-descendants,
@@ -2126,9 +2092,9 @@ cells)
 62.89. **Frame, background and colour of the reference picture** (3 failing
 cells; 6 passing cells with a yellow strip)
 - Pages:
-  `wave63-final filter-effects/backdrop-filter-boundary.html web f 0.9184`,
-  `wave63-final filter-effects/backdrop-filter-boundary.html ios f 0.9181`,
-  `wave63-final filter-effects/backdrop-filter-boundary.html android f 0.9183`.
+  `wave64-ship filter-effects/backdrop-filter-boundary.html web f 0.9184`,
+  `wave64-ship filter-effects/backdrop-filter-boundary.html ios f 0.9181`,
+  `wave64-ship filter-effects/backdrop-filter-boundary.html android f 0.9183`.
 - The yellow strip: css-view-transitions/css-tags-paint-order and
   css-view-transitions/css-tags-paint-order-with-entry on all three. A yellow
   block of 50 px stands between green and blue. The reference gets a white
@@ -2150,15 +2116,15 @@ cells; 6 passing cells with a yellow strip)
   `tools/titan/results/wave60-reader4/_note.md`.
 
 62.90. **The reference page wraps in our narrow page** (9 failing cells)
-- Pages: `wave63-final css-break/borders-003.html web f 0.9042`,
-  `wave63-final css-break/borders-003.html ios f 0.9012`,
-  `wave63-final css-break/borders-003.html android f 0.8994`;
-  `wave63-final css-break/borders-004.html web f 0.9061`,
-  `wave63-final css-break/borders-004.html ios f 0.9031`,
-  `wave63-final css-break/borders-004.html android f 0.9012`;
-  `wave63-final css-break/borders-005.html web f 0.9096`,
-  `wave63-final css-break/borders-005.html ios f 0.9066`,
-  `wave63-final css-break/borders-005.html android f 0.9047`.
+- Pages: `wave64-ship css-break/borders-003.html web f 0.9042`,
+  `wave64-ship css-break/borders-003.html ios f 0.9012`,
+  `wave64-ship css-break/borders-003.html android f 0.8994`;
+  `wave64-ship css-break/borders-004.html web f 0.9061`,
+  `wave64-ship css-break/borders-004.html ios f 0.9031`,
+  `wave64-ship css-break/borders-004.html android f 0.9012`;
+  `wave64-ship css-break/borders-005.html web f 0.9096`,
+  `wave64-ship css-break/borders-005.html ios f 0.9066`,
+  `wave64-ship css-break/borders-005.html android f 0.9047`.
 - Passing with a wrong picture:
   css-anchor-position/anchor-position-multicol-004 on all three: the green bar
   of the reference (20 x 50 px) exists only because its floats wrap at 390 px;
@@ -2171,18 +2137,18 @@ cells; 6 passing cells with a yellow strip)
   `tools/titan/results/wave59-gate/looks/ios-mac-replay.json`.
 
 62.91. **The reference shows something else than the test** (12 failing cells)
-- Failing: `wave63-final css-writing-modes/ch-units-vrl-007.html web f 0.9409`,
-  `wave63-final css-writing-modes/ch-units-vrl-007.html ios f 0.9366`,
-  `wave63-final css-writing-modes/ch-units-vrl-007.html android f 0.9323`;
-  `wave63-final css-writing-modes/ch-units-vrl-008.html web f 0.9409`,
-  `wave63-final css-writing-modes/ch-units-vrl-008.html ios f 0.9366`,
-  `wave63-final css-writing-modes/ch-units-vrl-008.html android f 0.9323`;
-  `wave63-final css-images/css-image-fallbacks-and-annotations005.html web f 0.9038`,
-  `wave63-final css-images/css-image-fallbacks-and-annotations005.html ios f 0.9034`,
-  `wave63-final css-images/css-image-fallbacks-and-annotations005.html android f 0.9034`;
-  `wave63-final css-text-decor/text-decoration-inset-025.html web f 0.4421`,
-  `wave63-final css-text-decor/text-decoration-inset-025.html ios f 0.418`,
-  `wave63-final css-text-decor/text-decoration-inset-025.html android f 0`.
+- Failing: `wave64-ship css-writing-modes/ch-units-vrl-007.html web f 0.9409`,
+  `wave64-ship css-writing-modes/ch-units-vrl-007.html ios f 0.9366`,
+  `wave64-ship css-writing-modes/ch-units-vrl-007.html android f 0.9323`;
+  `wave64-ship css-writing-modes/ch-units-vrl-008.html web f 0.9409`,
+  `wave64-ship css-writing-modes/ch-units-vrl-008.html ios f 0.9366`,
+  `wave64-ship css-writing-modes/ch-units-vrl-008.html android f 0.9323`;
+  `wave64-ship css-images/css-image-fallbacks-and-annotations005.html web f 0.9038`,
+  `wave64-ship css-images/css-image-fallbacks-and-annotations005.html ios f 0.9034`,
+  `wave64-ship css-images/css-image-fallbacks-and-annotations005.html android f 0.9034`;
+  `wave64-ship css-text-decor/text-decoration-inset-025.html web f 0.4421`,
+  `wave64-ship css-text-decor/text-decoration-inset-025.html ios f 0.418`,
+  `wave64-ship css-text-decor/text-decoration-inset-025.html android f 0`.
 - Passing: the descriptor-suffix page and the two marker-text-matches-decimal
   pages (plain text instead of a list); the black square of
   CSS2/css21-errata/s-11-1-1b-002 to -004, 25 px higher than in the reference on
@@ -2196,9 +2162,9 @@ cells; 6 passing cells with a yellow strip)
   `tools/titan/results/wave58-margins/_note.md`.
 
 62.92. **The harness shows in the picture** (3 failing cells)
-- `wave63-final css-display/display-contents-sharing-001.html web f 0.6815`,
-  `wave63-final css-display/display-contents-sharing-001.html ios f 0.6815`,
-  `wave63-final css-display/display-contents-sharing-001.html android f 0.6816`:
+- `wave64-ship css-display/display-contents-sharing-001.html web f 0.6815`,
+  `wave64-ship css-display/display-contents-sharing-001.html ios f 0.6815`,
+  `wave64-ship css-display/display-contents-sharing-001.html android f 0.6816`:
   the reference shows the style text that our own tool puts into the page.
 - Times and not Inter on web after `all: initial`: css-cascade/all-prop-001,
   css-cascade/all-prop-initial-color, css-cascade/all-prop-initial-visited,
@@ -2209,8 +2175,8 @@ cells; 6 passing cells with a yellow strip)
 - Evidence: `tools/titan/results/wave58-audit/groups.json`.
 
 62.93. **Only the first allowed reference is used** (2 failing cells)
-- `wave63-final css-text/hyphens/hyphens-auto-last-word-001.html web f 0.9458`,
-  `wave63-final css-text/hyphens/hyphens-auto-last-word-001.html android f 0.945`.
+- `wave64-ship css-text/hyphens/hyphens-auto-last-word-001.html web f 0.9458`,
+  `wave64-ship css-text/hyphens/hyphens-auto-last-word-001.html android f 0.945`.
   `extractRefHref` in `tools/titan/extract-fixture.mjs` returns the first link.
 - Decision: capture all and count the best, as the test suite itself does.
 - Was 61.65. Merged: old 60.53.
@@ -2246,19 +2212,19 @@ cell)
 
 62.96. **Chrome itself does not do it** (9 failing cells)
 - Unknown to the capture browser: `hanging-punctuation`
-  (`wave63-final css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html web f 0.8416`;
-  `wave63-final css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html web f 0.8467`;
+  (`wave64-ship css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html web f 0.8416`;
+  `wave64-ship css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html web f 0.8467`;
   the natives draw both right), `text-decoration-inset` (16 passing pages on web
   with a wrong underline), `@color-profile`
-  (`wave63-final css-color/at-color-profile-001.html web f 0.9346`,
-  `wave63-final css-color/at-color-profile-001.html ios f 0.9335`,
-  `wave63-final css-color/at-color-profile-001.html android f 0.9327`), the
+  (`wave64-ship css-color/at-color-profile-001.html web f 0.9346`,
+  `wave64-ship css-color/at-color-profile-001.html ios f 0.9335`,
+  `wave64-ship css-color/at-color-profile-001.html android f 0.9327`), the
   value in
-  `wave63-final css-color/color-layers-no-blend-mode.html web f 0.5189`,
-  `wave63-final css-color/color-layers-no-blend-mode.html ios f 0.5189`,
-  `wave63-final css-color/color-layers-no-blend-mode.html android f 0.5189`.
+  `wave64-ship css-color/color-layers-no-blend-mode.html web f 0.5189`,
+  `wave64-ship css-color/color-layers-no-blend-mode.html ios f 0.5189`,
+  `wave64-ship css-color/color-layers-no-blend-mode.html android f 0.5189`.
 - Chrome 155 fails the original page too:
-  `wave63-final css-text-decor/text-decoration-dotted-001.html web f 0.9027`,
+  `wave64-ship css-text-decor/text-decoration-dotted-001.html web f 0.9027`,
   CSS2/floats-clear/adjoining-float-nested-forced-clearance-003 web,
   CSS2/abspos/static-inside-inline-002 web, css-lists/counter-list-item-2,
   css-text/bidi/bidi-lines-002, css-writing-modes/available-size-003, -005, -013
@@ -2284,7 +2250,7 @@ cell)
 wave 62, not counted)
 - Cell:
   `wave61-final filter-effects/backdrop-filter-basic-blur.html android f 0.9076`,
-  now `wave63-final filter-effects/backdrop-filter-basic-blur.html android P 0.9958`.
+  now `wave64-ship filter-effects/backdrop-filter-basic-blur.html android P 0.9958`.
   It belongs to another session; no code for it here. If a general repair moves
   it, say so and do not count it.
 - Wave 62 moved it on Android by a general repair (negative side margins of absolute boxes):
@@ -2481,7 +2447,56 @@ cell)
   device, and prove it with a test that fails today.
 - Evidence: `tools/titan/results/wave63-gate/_note.md`.
 
+64.2. **Small faults seen beside page bodies** (iPhone and Android; none common)
+- Numbers and bullets of a right-to-left list stand 5 px off, on web too (s077, u048).
+- The ground of a marked word is as high as its line, in Chrome as high as its letters (s068 on both phones, s069 and u042 on Android).
+- No room is left below the baseline of a picture in a line, 5 to 6 px (f15, c20); a picture given as `data:image/svg+xml`
+  is not drawn (c20).
+- iPhone: a paragraph between boxes that cannot be cut stays whole in text columns; one line too high in c02.
+- Android: `::before` and `::after` in a line beside blocks (d07); a `fieldset` is 1 px lower than in Chrome (u060); a button in
+  a line is 1 to 2 px less high (s064, s066).
+- iPhone: a sliver of 2 px in s087.
+- A `<span>` between the parts of a table box (c19).
+- Android: text after a block-level `<b>` begins with the space that stands before it in the source (u005).
+- Android: the ground of a word that cannot break ends at the edge of a narrow grid, in Chrome with the word (h13 in
+  `small-samples.json`).
+- iPhone: automatic grid columns that do not fit, with boxes in them, are a few px off Chrome's widths, so lines break
+  elsewhere (h12 in `small-samples.json`).
+- Android: a negative right margin moves a box of its own width, and a right float, to the right by that much; the iPhone leaves
+  it where it is, as Chrome does (i17). `NegativeSideMargin.modifier` places the box by it, and flex rows, floats and lines of
+  boxes all count with that (`Pull.back`), so they have to change together.
+- Android: a badge without a width and with negative margins on both sides, among words, is as much too wide as the margins
+  are (i20). It is measured with the width it asked for, which is without the margins, and `NegativeSideMargin.modifier` adds
+  them; it should answer that question with its margins, but `FlexFlowItem.pulled` counts on the present answer.
+- A positioned box with `z-index: -1` whose float hangs out of it, before a paragraph: the paragraph starts below the float
+  instead of beside it, and the iPhone keeps 40 px of room (i24).
+- Side margins of an inline element that is only text are ignored: a negative one on both phones (j05), and on Android also
+  when the element has `position: relative` (j04). Chrome moves the element.
+- A float with a negative right margin before a list of floats: the list starts too far left on the iPhone and is painted below
+  the float on both phones, on Android the float itself is moved (j06).
+- A cell that floats does not stretch its neighbour: that one is as high as its words, on the iPhone also 10 px too high (j08).
+- The room that hanging floats keep below a box does not give way to a negative margin of the next box (j09).
+- iPhone: a box with a negative side margin in a right-to-left line: its neighbour stands 10 px off (k06).
+- Android: a box turned by 180 degrees that is wider than its line, with a negative right margin, is 20 px too far right (k04); a box as
+  wide as its line with `margin: 0 -10px` does not move to the left (k05).
+- The samples i, j and k are in `tools/titan/results/wave64-unseen/line-samples.json`, `line-samples-2.json` and `line-samples-3.json`.
+- The samples s and u are in `tools/titan/results/wave64-unseen/samples.json` and `samples-2.json`, c and d in
+  `check-pages.json` and `check-pages-2.json`, f in `open-samples.json`.
+
+64.3. **The text of a flex box as an item: gaps** (iPhone and Android; read, not seen)
+- `GridTextItem` (both twins) reads the writing mode from the box itself only, not from what it inherits.
+- Android makes the item outside a page too; a heading with `display: flex` in a single component may then lose its size
+  (`UAHeadingFoldGate.kt`).
+- The box keeps its underline and the item has it too: with `text-decoration-color` two lines could lie on each other.
+- Evidence: `tools/titan/results/wave64-unseen/check-findings-2.json`, points 7 and 8.
+
+64.4. **Tests that read source text** (tests)
+- Some tests of waves 63 and 64 look for words in a source file where a small function could be called. They break when
+  code moves and prove little.
+
 ### Old numbers that have no item here
+
+62.1 and 63.2 (what `html` and `body` lay out themselves) were built in wave 64, with the body's `box-sizing` of 62.33.
 
 61.76 and 61.77 were built in wave 61. 61.76 (lengths in `em` and `calc()`): e5f494b83,
 66fea1f00, 19fb58f40, a0310311f, 86a03607a; what was left of it and is no length is
@@ -6247,3 +6262,25 @@ header.
 - **Most late faults were not sticky.** What sticks is drawn over other things, so the
   faults beside it show: shadows, cells, margins, list numbers. Items 63.2 to 63.10 hold
   what is open. Stop a wave when a check round finds only such neighbours.
+
+### Wave 64 lessons (2027-01-02; records under `tools/titan/results/wave64-gate/`)
+
+- **Look in the reader first when all three platforms are wrong in the same way.** The body's own layout was lost before
+  the renderers saw it. One change in the reader gave most of the pages; the phones then needed their own repairs for
+  what such pages contain.
+- **Ask Chrome before you write an example by hand.** A shared example of the page layout had been counted by hand with
+  the wrong box model, and both phones were tested against it. Draw the page, scroll it, then write the numbers.
+- **Draw a checker's findings before you repair them.** Of nine points in the second check one was not real and two
+  were seen in no picture. A page for
+  each costs a minute.
+- **A drawing script must stop when its input is missing.** The script that drew the scored pages on Android took the last
+  wave's descriptions when it found no new ones, so "no Android picture changes" compared old input with old input. The
+  closing run then lost three cells (`tools/titan/results/wave64-gate/_note.md`).
+- **Read the picture-and-description control of a run that you replace.** Two changed descriptions were missing from the plan. The
+  control of the first closing run named them, nobody read it, and the second run failed the same control.
+- **A Mac drawing of an iPhone page is not the simulator.** 36 pages differed on the Mac and none on the simulator. Call a
+  change "nearer" or "further" only from two pictures of the same renderer.
+- **Redraw all scored pages after every late repair, however small.** A three-line repair moved two pages that had just been repaired.
+- **Do not edit the tree that a drawing round reads.** One round mixed two states of the code and had to be thrown away.
+- **A tool that writes runs into the tree makes other tests fail.** Nineteen tests look at every run folder they find; move
+  such a folder out before the suites.

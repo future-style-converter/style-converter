@@ -80,14 +80,27 @@ export function bodyDeclaresVisibleBorder(props) {
 export function borderedBodyBox(props, bodyDisplay, viewportHeightPx) {
   const box = { ...props };
   if (bodyDisplay === undefined) delete box.display;
-  const outOfFlow = /^(absolute|fixed)$/i.test((box.position ?? '').trim());
-  const sized = ['height', 'block-size', 'min-height', 'min-block-size']
-    .some((p) => box[p] !== undefined);
-  if (!outOfFlow && !sized) {
+  if (REFERENCE_BODY && !isOutOfFlow(box) && !isSized(box)) {
     box['min-height'] = `${viewportHeightPx}px`;
     box['box-sizing'] ??= 'border-box';
   }
   emMarginsToPx(box);
+  return box;
+}
+
+/** The scored pictures of Chrome give every <body> these rules. An ordinary page has none of them. */
+export const REFERENCE_BODY = true;
+const isOutOfFlow = (box) => /^(absolute|fixed)$/i.test((box.position ?? '').trim());
+const isSized = (box) => ['height', 'block-size', 'min-height', 'min-block-size'].some((p) => box[p] !== undefined);
+
+/** `box`, a <body> that is a box of its own (body-layout.mjs), with all the rules the reference gives it, in place. */
+export function asInTheReference(box, viewportHeightPx) {
+  if (!REFERENCE_BODY) return box;
+  box.display ??= 'flow-root';
+  box['box-sizing'] ??= 'border-box';
+  // A table hands the height on to its rows (CSS 2.1 §17.5.3): a cell of 20px became as high as the screen, and on its own
+  // page it is not.
+  if (!isOutOfFlow(box) && !isSized(box) && !/^(inline-)?table$/i.test(box.display)) box['min-height'] = `${viewportHeightPx}px`;
   return box;
 }
 

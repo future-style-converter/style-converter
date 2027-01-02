@@ -47,7 +47,7 @@ internal class StylePageLayout(val page: StylePageRoots, val geometry: StylePage
      * `box-sizing: content-box`.
      */
     val flowMinHeight: Dp? = page.bodyMinHeight(fixedViewportHeight)
-        ?.let { if (page.bodyIsContentBox) it else maxOf(0.dp, it - bodyPaddings) }
+        ?.let { if (page.bodyIsContentBox(onPage = fixedViewportHeight != null)) it else maxOf(0.dp, it - bodyPaddings) }
 
     /** The body's border box around [flowHeight] of blocks. */
     fun bodyHeight(flowHeight: Dp): Dp = bodyPaddings + maxOf(flowMinHeight ?: 0.dp, flowHeight)

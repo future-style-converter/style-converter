@@ -89,13 +89,14 @@ extension StylePageCanvas {
         let gaps: (leading: [CGFloat], shift: [CGFloat], trailing: CGFloat, total: CGFloat)
     }
 
-    func rootSpacing(_ flow: [IRComponent], plans: [UABlockMargin.RootStackMargin]) -> RootSpacing {
+    func rootSpacing(_ flow: [IRComponent], plans: [UABlockMargin.RootStackMargin],
+                     meeting: (above: CGFloat, below: CGFloat) = (0, 0)) -> RootSpacing {
         // Wave-19 follow-up: the transparency-aware fold — a margin-
         // transparent (zero-flow) root keeps the §8.3.1 adjoining set open,
         // so {prev bottom, transparent margins, next top} emit ONE max() gap
         // instead of one gap per opaque neighbor (the full plan rides in,
         // not just the (top, bottom) projection).
-        let spacing = UABlockMargin.stackedSpacing(plans: plans)
+        let spacing = UABlockMargin.stackedSpacing(plans: plans, meeting: meeting)
         // wave-34 lane H (H1) — the per-root inline-block boxes and the ROOT
         // segment plan. `rootSegments` is nil for every document with no ≥2
         // run of declared inline-block roots, which is all but two tests in
@@ -127,7 +128,7 @@ extension StylePageCanvas {
                 flow, plans: plans,
                 neutralize: flow.indices.map { i in
                     rootSegments!.contains { $0.isRun && $0.indices.contains(i) }
-                })
+                }, meeting: meeting)
         // Wave 58: a negative pad moves every later root up and shortens the
         // stack (UABlockMargin.splitPulls); all zero for every other document.
         return RootSpacing(boxes: rootBoxes, segments: rootSegments, gaps: UABlockMargin.splitPulls(walkedSpacing))

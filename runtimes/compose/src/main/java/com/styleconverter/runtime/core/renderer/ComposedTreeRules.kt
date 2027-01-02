@@ -30,6 +30,7 @@ package com.styleconverter.runtime.core.renderer
 //  T6  `z-index` says nothing on a box without a `position` that is no item
 //      either (CSS 2.2 §9.9.1). Compose orders by it all the same: a plain
 //      block with `z-index: 9` covered the sticky header. (Wave 63.)
+//  T7  Ordinary boxes directly in a table share one anonymous cell (OwnCell).
 //
 // Every untouched component keeps its instance: render keys and captures of
 // the rest of the corpus do not move. Twin: Renderer/ComposedTreeRules.swift.
@@ -38,6 +39,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.layout.flexbox.ColumnWrapItemSize
+import com.styleconverter.runtime.table.OwnCell
 import com.styleconverter.runtime.table.TableBodyForest
 import com.styleconverter.runtime.table.TableBoxTree
 import com.styleconverter.runtime.transforms.InlineNotTransformable
@@ -82,7 +84,7 @@ object ComposedTreeRules {
             walk(if (kidsAreItems) child else withoutIdleLevel(child), kidsAreItems).let { if (kidsAreItems || out.runs != null) listOf(it) else opened(it) }     // T4
         }
         if (walked.size != children.size || walked.indices.any { walked[it] !== children[it] }) out = out.copy(children = walked)
-        return withSharedRow(ColumnWrapItemSize.resolved(out))                                 // T3, T5
+        return withSharedRow(OwnCell.applied(ColumnWrapItemSize.resolved(out)))                // T3, T7, T5
     }
 
     /** The inline-blocks of a bare inline box, or the box itself. */

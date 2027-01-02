@@ -39,6 +39,8 @@ extension View {
     /// A box after its own effects: the space around its transform, and the move if it sticks.
     func stickyMoved(_ style: ComponentStyle) -> some View {
         modifier(StickyTurn(id: style.stickyTurn)).modifier(StickyShiftModifier(sticky: style.sticky, marker: style.stickyMarker))
+            // Wave 64: outside of the move, which is no place to scroll to.
+            .modifier(PageReachNote(says: style.saysItsEnd))
     }
 }
 

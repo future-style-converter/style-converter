@@ -69,8 +69,10 @@ enum FloatFlowItems {
 
     /// The side margins, and border plus padding, in px; percentages are of the host's width. An `auto`
     /// side margin is the view's own business: the block gets the whole line.
-    static func edges(_ child: IRComponent, width: Double) -> (margins: FloatFlowEdges, insets: FloatFlowEdges) {
-        let style = StyleBuilder.build(from: child.properties)
+    static func edges(_ child: IRComponent, width: Double, rtl: Bool = false) -> (margins: FloatFlowEdges, insets: FloatFlowEdges) {
+        // Wave 64: the 40px of a list are the browser's. Without them its items went round a float that they stand clear of.
+        let turned = rtl ? [IRProperty(type: "Direction", data: .string("RTL"))] : []
+        let style = StyleBuilder.build(from: ListStyleUaRule.apply(sourceTag: child.meta?.sourceTag, own: child.properties, merged: turned + child.properties))
         var context = style.spacing.context
         context.containingBlockWidthPx = width
         func px(_ value: LengthValue, isPadding: Bool) -> Double {
@@ -144,6 +146,10 @@ enum FloatFlowItems {
 
     /// Why the lines in this block cannot be shortened, or nil when they can.
     private static func tooStiff(_ child: IRComponent, inherited: [IRProperty]) -> String? {
+        // Wave 64: words that all have their place (the reader's right-to-left lines) make no line beside a float.
+        let own = child.children ?? []
+        let isBlank = (child.text ?? "").allSatisfy(\.isWhitespace)
+        if !own.isEmpty, isBlank, child.pseudos == nil, own.allSatisfy({ ComponentRenderer.isOutOfFlow($0) && LineFold.hasInset($0) }) { return nil }
         let merged = InheritedText.merge(own: child.properties, inherited: inherited)
         if !["", "NORMAL", "PRE", "PRE_WRAP", "PRE_LINE"].contains(word(merged, "WhiteSpace")) { return "white-space" }
         // The sides of its floats are counted in the host's direction.

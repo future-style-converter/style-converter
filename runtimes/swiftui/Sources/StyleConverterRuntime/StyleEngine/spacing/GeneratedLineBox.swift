@@ -39,7 +39,7 @@ enum GeneratedLineBox {
 
     /// A baked pseudo text that is part of the flow (floats and abspos boxes
     /// are not).
-    private static func hasInFlowText(_ c: IRComponent, _ which: String) -> Bool {
+    static func hasInFlowText(_ c: IRComponent, _ which: String) -> Bool {
         guard case .object(let bucket)? = c.pseudos?[which],
               bucket["_text"]?.stringValue?.isEmpty == false else { return false }
         // The bucket carries raw CSS declarations, not typed ones.

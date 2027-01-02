@@ -1,0 +1,736 @@
+{
+ "_": "Pictures of the last code, not blind. The 40 samples that were not right on both phones at the first check were read again by the one who built the wave (Opus 5.6). The other 140 were called right at the first check, and none of their pictures moved further from Chrome since. Web: compared with Chrome pixel by pixel, not read. Fair numbers: judged-first.json.",
+ "samples": {
+  "s001": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s002": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s003": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s004": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s005": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s006": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s007": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s008": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s009": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s010": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s011": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s012": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s013": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s014": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s015": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s016": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s017": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s018": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s019": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s020": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s021": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s022": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s023": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s024": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s025": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s026": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s027": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s028": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s029": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s030": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s031": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s032": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s033": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s034": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s035": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s036": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s037": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s038": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s039": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s040": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s041": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s042": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s043": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s044": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s045": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s046": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s047": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s048": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s049": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s050": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s051": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s052": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s053": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s054": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s055": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s056": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s057": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s058": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s059": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s060": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s061": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s062": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s063": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s064": {
+   "iphone": "right",
+   "android": "wrong",
+   "why": "the button is 1 to 2 px less high"
+  },
+  "s065": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s066": {
+   "iphone": "right",
+   "android": "wrong",
+   "why": "the button is 1 to 2 px less high"
+  },
+  "s067": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s068": {
+   "iphone": "wrong",
+   "android": "wrong",
+   "why": "the ground of the marked words is as high as the line"
+  },
+  "s069": {
+   "iphone": "right",
+   "android": "wrong",
+   "why": "the same"
+  },
+  "s070": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s071": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s072": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s073": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s074": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s075": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s076": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s077": {
+   "iphone": "wrong",
+   "android": "wrong",
+   "why": "bullets of a right-to-left list 5 px off"
+  },
+  "s078": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s079": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s080": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s081": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s082": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s083": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s084": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s085": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s086": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s087": {
+   "iphone": "wrong",
+   "android": "right",
+   "why": "a sliver of 2 px"
+  },
+  "s088": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s089": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s090": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s091": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s092": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s093": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s094": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s095": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s096": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s097": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s098": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s099": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s100": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s101": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s102": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s103": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s104": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s105": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s106": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s107": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s108": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s109": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s110": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s111": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s112": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s113": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s114": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s115": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s116": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s117": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s118": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s119": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "s120": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u001": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u002": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u003": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u004": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u005": {
+   "iphone": "right",
+   "android": "wrong",
+   "why": "a space at the start of a line"
+  },
+  "u006": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u007": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u008": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u009": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u010": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u011": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u012": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u013": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u014": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u015": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u016": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u017": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u018": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u019": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u020": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u021": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u022": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u023": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u024": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u025": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u026": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u027": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u028": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u029": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u030": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u031": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u032": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u033": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u034": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u035": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u036": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u037": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u038": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u039": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u040": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u041": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u042": {
+   "iphone": "right",
+   "android": "wrong",
+   "why": "ground of the marked word, and a line breaks one word early"
+  },
+  "u043": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u044": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u045": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u046": {
+   "iphone": "wrong",
+   "android": "wrong",
+   "why": "a float in the middle of a paragraph one line too low"
+  },
+  "u047": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u048": {
+   "iphone": "wrong",
+   "android": "wrong",
+   "why": "bullets 5 px off; on Android the two buttons stand under each other too"
+  },
+  "u049": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u050": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u051": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u052": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u053": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u054": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u055": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u056": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u057": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u058": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u059": {
+   "iphone": "right",
+   "android": "right"
+  },
+  "u060": {
+   "iphone": "right",
+   "android": "wrong",
+   "why": "the fieldset is 1 px lower"
+  }
+ }
+}

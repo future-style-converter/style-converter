@@ -1,0 +1,233 @@
+[
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/HungFloats.kt",
+  "line": 56,
+  "severity": "wrong-picture",
+  "claim": "On Android a table cell (td, th, caption) that holds a float and a little text is now only as high as its text, and the float hangs out of the cell. iPhone and Chrome keep the cell around the float. The Kotlin rule skips its own 'is this a plain block' test when the box has floats of its own; the Swift twin applies that test first.",
+  "scenario": "<table><tr><td style=\"border:1px solid\"><img style=\"float:left\" width=80 height=80>Hi</td></tr></table>. Chrome: a table cell is its own formatting context, so the bordered cell is about 80px high around the picture. iPhone: the same, because the cell is not marked. Android: the cell's own layout is about one line high, the picture hangs out below its border, and the space for the picture is added outside the cell. This page was right before the change. Read from the code, not run.",
+  "evidence": "HungFloats.kt 56-57: leaves(box) = no HEIGHTS && (FloatFlowItems.handsOut(box) || isPlain(box) && ...). The CELLS tag list (td, th, caption, ...) is only tested inside isPlain (line 61), so the handsOut branch never sees it. FloatFlowItems.handsOut (FloatFlowItems.kt 52-57) is true for a box with flowsAroundFloats whose declared display is null/BLOCK/LIST_ITEM and which is not isBox; isBox (160-168) only knows the tag 'table'. A td carries no Display on the wire (see the td in CellScrollerHeightTest.kt line 80: only paddings, meta.sourceTag td), and FloatFlowHost.refusal (line 151-158) accepts display null, so the td is claimed and gets flowsAroundFloats. walk() then sets Mark(hangs=true, room=true); ComponentRenderer.kt 5186 passes hangs=true and FloatFlowLayout.kt 169 uses result.flowHeight. Swift: HungFloats.swift 46-48 'guard isPlain(box) else { return false }' comes before hasOwn, and isPlain (64-70) rejects cells.contains(sourceTag).",
+  "suggestion": "Make the Kotlin rule test the same things as Swift before the handsOut branch: at least the CELLS tags and WritingMode (for example leaves = noHeights && notACell && (handsOut || isPlain && ...)). Add a test with a td that holds a float and text and expects no mark.",
+  "n": 1,
+  "area": "twins (runtimes/comp"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineRunFold.kt",
+  "line": 613,
+  "severity": "wrong-picture",
+  "claim": "On Android a line with kept white space (pre, pre-wrap, pre-line) that ends in two line feeds now loses both, so the empty last line is gone. Before the change it lost one, which was right. iPhone still loses one.",
+  "scenario": "<div style=\"white-space:pre-wrap\">total <b>42</b>\\n\\n</div> (or <pre> with a <span> in it and a blank line at the end). Chrome: two lines, the text and one empty line. iPhone: two lines. Android before: two lines. Android now: one line, so everything below moves up by one line height. Read from the code, not run.",
+  "evidence": "InlineRunFold.kt 613: val merged = line.closed(sb.toString()).let { if (it.length > 1) it.removeSuffix(\"\\n\") else it }. FoldLine.closed (FoldLine.kt 33-34) already drops one line feed when keeps is true ('if (keeps && text.length > 1 && text.endsWith(\"\\n\")) text.dropLast(1)'), and the new removeSuffix then drops a second one without asking keeps. The comment on line 612 says the new cut is for 'a line that collapses white space', but nothing checks that. Swift: InlineRunFlow.swift bails with 'kept-last-break' for such a host before LastBreak.cut, and LineFold.finished (LineFold.swift 100) trims exactly one line feed. The new tests (PageFlowEndsTest.kt line 32) only cover a collapsing line.",
+  "suggestion": "Cut the extra line feed only when the host does not keep white space (closed() did not cut already), for example inside FoldLine.closed: if (text.length > 1 && text.endsWith('\\n')) text.dropLast(1), once for both cases. Add a test with a pre-wrap host that ends in two line feeds.",
+  "n": 2,
+  "area": "twins (runtimes/comp"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/page/StylePageFlow.kt",
+  "line": 113,
+  "severity": "wrong-picture",
+  "claim": "The rule that joins the body's margin with its first or last block looks at different lists on the two phones. Android passes all roots, including absolute and fixed ones that are lifted out of the flow. iPhone passes only the roots that are in the flow. When the first or last root is such a lifted box with an inline display, Android does not join the margins and iPhone does.",
+  "scenario": "An app page: body { margin: 24px }, first in the body a skip link <a style=\"position:absolute; left:-999px; display:inline-block\">Skip</a>, then <h1 style=\"margin-top:32px\">Title</h1>. Chrome: the title's border box starts at 32px (the two margins are one). iPhone: 32px. Android: 24 + 32 = 56px, as before the change. The same at the bottom when the last body child is a fixed button with display:inline-flex: Android's page ends one body margin too low. Read from the code, not run; it assumes the wire keeps the declared INLINE_BLOCK on the absolute box.",
+  "evidence": "Kotlin, StylePageFlow.kt 113-115: PageBodyMargin.meeting(roots, ...). roots holds the lifted roots too (same file, lines 49-56: roots for which CanvasRootHoist.shouldHoistToCanvasRoot is true get a plan with no footprint). PageBodyMargin.kt: blocks = flow.filter { it.id != body.id && !isFloat(it) }; above = if (framedTop || !isBlock(blocks.firstOrNull())) 0f else top; isBlock = display does not start with INLINE. Swift, StylePageCanvas.swift 148-150: PageBodyMargin.meeting(split.flow, ...), where split = page.splitRoots and 'the hoisted half mounts in the canvas-root overlay' (lines 107-109), so the lifted box is never first or last.",
+  "suggestion": "In the Kotlin call, leave out the roots that are lifted to the canvas (the same shouldHoistToCanvasRoot test as lines 55-56) before asking for the first and last block, or make PageBodyMargin.meeting on both phones skip absolute and fixed boxes itself. Add a test on both phones with an absolute inline-block root first.",
+  "n": 3,
+  "area": "twins (runtimes/comp"
+ },
+ {
+  "file": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/ChildlessFlexText.swift",
+  "line": 56,
+  "severity": "wrong-picture",
+  "claim": "The two phones no longer ask the same thing before they centre the own text of a flex box without children. Android dropped the height test completely. iPhone still wants a Height or MinHeight in px, or a row or grid that stretches the box. Both files still say 'same gate, same answers', which is no longer true.",
+  "scenario": "<div style=\"position:relative;height:200px\"><div style=\"position:absolute;top:0;bottom:0;left:0;right:0;display:flex;align-items:center\">Loading</div></div>. Chrome: the word is in the middle of the 200px. Android: in the middle (Box with Alignment.CenterStart, no height asked). iPhone: suspected at the top, because the box has no Height or MinHeight declaration and is not stretched by a row or grid. The difference in the two gates is proven from the code; I did not find a place that writes a px Height into resolvedProperties for a box sized by its insets, but I did not search all of it, and I did not run it.",
+  "evidence": "ChildlessFlexText.kt: the line 'if (extractLength(last(\"Height\")) !is LengthValue.Exact) return null' is removed; crossPlace now returns CENTER for any childless flex row with align-items:center (ChildlessFlexTextTest.kt: 'assertEquals(CrossPlace.CENTER, place(auto))' for a box without Height). ChildlessFlexText.swift 56: 'guard isStretched || [\"Height\", \"MinHeight\"].contains(where: { if case .exact = extractLength(last($0)) ... })  else { return nil }', with isStretched = gridStretchHeight != nil || style.size.fillsLine (ComponentRenderer.swift 2196-2198). Stale comments: ChildlessFlexText.kt line 18 'Twin: ChildlessFlexText.swift (same gate, same answers)'; ChildlessFlexText.swift header 'Twin: ChildlessFlexText.kt (same gate, same answers)' and 'only with a definite height'.",
+  "suggestion": "Either give Swift the height it really has (for example also pass true when style.size.height is set after the insets or a per cent height are solved), or say in both headers exactly where the gates differ and why. Add one test on each phone for a box whose height comes from top and bottom insets.",
+  "n": 4,
+  "area": "twins (runtimes/comp"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatFlowItems.kt",
+  "line": 197,
+  "severity": "wrong-picture",
+  "claim": "The new 'words that all have their place' rule asks for different insets on the two phones. Android counts only top and bottom (and their logical names) with a value other than auto. iPhone counts top, right, bottom, left and the inline logical names, with any value, and does not know inset-block-start or inset-block-end.",
+  "scenario": "<div><img style=\"float:left\" width=100 height=100><div style=\"white-space:pre\"><span style=\"position:absolute;left:120px\">note</span></div></div>. iPhone: the child has an inset (left), so the new first line answers 'not stiff' before the white-space test, and the block stands beside the float. Android: left is no inset for its rule, so the block goes on to the old tests and is put below the float as 'absolute-child' (or 'white-space'), with the note 100px lower. Chrome: the note stands at the top beside the float. The mirror case: a child placed only with inset-block-start fires the rule on Android and not on iPhone. Read from the code, not run. For a block that also has words in the flow the two phones already differed before this change.",
+  "evidence": "FloatFlowItems.kt 196-198: hasInset = listOf(\"Top\", \"Bottom\", \"InsetBlockStart\", \"InsetBlockEnd\").any { t -> c.properties.any { it.type == t } && word(c.properties, t) != \"AUTO\" }. FloatFlowItems.swift 149: own.allSatisfy({ ComponentRenderer.isOutOfFlow($0) && LineFold.hasInset($0) }), and LineFold.swift 93-95: hasInset = child.properties.contains { [\"Top\", \"Right\", \"Bottom\", \"Left\", \"InsetInlineStart\", \"InsetInlineEnd\"].contains($0.type) }.",
+  "suggestion": "Use one list on both phones. The comment says 'placed from above or below', so give Swift a helper of its own with Top, Bottom, InsetBlockStart, InsetBlockEnd and the not-auto test, instead of LineFold.hasInset.",
+  "n": 5,
+  "area": "twins (runtimes/comp"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/table/OwnCell.kt",
+  "line": 38,
+  "severity": "wrong-picture",
+  "claim": "A `display: none` child between ordinary boxes of a `display: table` box ends the anonymous cell AND the anonymous row, so the boxes before and after it land in two rows instead of one cell. Chrome makes no box for it, so they share one cell.",
+  "scenario": "`<body style=\"display:table;margin:0 auto\"><p>one</p><div style=\"display:none\">menu</div><p>two</p></body>`. Chrome: one anonymous cell with both paragraphs, their 16px margins collapse to one 16px gap. This code: row0{cell{p one}}, the hidden div, row1{cell{p two}}; each cell is its own formatting context, so the gap is 16+16 = 32px. With inline children (`<span>Hello</span><div hidden-by-css></div><span>World</span>`) Chrome shows `HelloWorld` on one line, this code shows two rows below each other. The SwiftUI twin has the same loop, so both phones are wrong in the same way.",
+  "evidence": "OwnCell.applied: `for (child in children) when { isLoose(child) -> out += child; isOrdinary(child) -> cell += spaceless(child); roleOf(child, useUaTagDefaults = true) == CELL -> {...}; else -> { closeRow(); out += child } }`. isOrdinary excludes `keyword(c, \"Display\") !in setOf(\"NONE\", \"CONTENTS\", \"TABLE_COLUMN\", \"TABLE_COLUMN_GROUP\")`, so a Display NONE child is neither loose nor ordinary nor a cell and falls into the `else` branch, which calls closeRow(). Display NONE components do reach the runtime (PageReach.boxes and StackedPercentHeight.of both filter them). The new test `ordinary boxes in a table share one cell` has no hidden child. Not run on a device.",
+  "suggestion": "Treat a box that generates nothing (Display NONE, col/colgroup) like a loose one: `out += child` without closing the cell or the row. Add that case to ComposedTreeRulesTest and to the Swift twin.",
+  "n": 6,
+  "area": "Android (runtimes/co"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/page/StylePageCanvas.kt",
+  "line": 432,
+  "severity": "wrong-picture",
+  "claim": "The height handed to RootTile is the body's border box (flow column minus the body's margins), but the comment and css-backgrounds-3 \u00a72.11.2 say the box of <html>. The <html> box contains the body's margins (margins of the root do not collapse), so on a short page with a body margin the gradient tile is too low by margin-top + margin-bottom and the repeat seam sits at the wrong place.",
+  "scenario": "App page, 390x600: `<body style=\"margin:40px;background:linear-gradient(#fff,#000)\"><p style=\"margin:0\">Hello</p></body>` (one 20px line). Chrome: <html> is 40+20+40 = 100px high, the white-to-black tile is 100px and repeats at y=100, 200, ... This code: rootHeight = 100 - (40+40) = 20, so the tile is 20px high and the page shows 30 thin stripes. With the default 8px margin the seam is 16px too early per repeat. None of the wave-64 samples covers it: s058, s059, u041 have `margin:0`, s061 has a px `background-size`, u040 has the gradient on <html> with a body that is its own box. The SwiftUI twin subtracts the same (`rootHeight.map { $0 - marginInset.top - marginInset.bottom }`), so both phones agree with each other and not with Chrome.",
+  "evidence": "StylePageCanvas.kt:432 `rootHeight = with(canvasDensity) { px.height.toDp() }.value - (canvasMargin.insetTop + canvasMargin.insetBottom).value`; the measured node is StylePageFlow's Column whose padding is `canvasPadding.top + canvasMargin.insetTop` / `canvasPadding.bottom + canvasMargin.insetBottom` (StylePageFlow.kt:152-154), and canvasMargin is the body-root's declared margin (resolveComposedCanvasMargin). RootTile.kt doc: `measured with the box of <html> ... which is as high as the content`. That Chrome's <html> box includes the body's margins is my reading of CSS 2.1 \u00a78.3.1 and of documentElement.offsetHeight on ordinary pages; I did not measure it against a Chrome picture here.",
+  "suggestion": "Do not subtract the body's margins (keep the whole column height, less only what lies outside <html>), on both phones; add a sample with a body margin and an unsized gradient and compare with Chrome before changing.",
+  "n": 7,
+  "area": "Android (runtimes/co"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/page/PageReach.kt",
+  "line": 46,
+  "severity": "slow",
+  "claim": "Every box in the PageReach set carries an `onGloballyPositioned`, which Compose calls again for every descendant of the scroller on every scroll step, and each call scans all recorded boxes. That is N callbacks times N entries per scroll frame, where nothing can have changed.",
+  "scenario": "App page with a long list whose rows have a height: `<ul>` with 500 `<li style=\"height:48px\">` of 3 children each. PageReach.boxes puts every child of a box with a given height into the set: 1500 boxes. While the finger scrolls, each frame runs 1500 callbacks, each doing `localBoundingBoxOf`, a HashMap put with a new Pair, and `ends.values.maxOf` over 1500 entries (2.25 million checks per frame), although the place of a box on the sheet does not change with scrolling. The rest of the runtime avoids this on purpose: per-box positions use `onPlaced` (ComponentRenderer.kt:2865, OffsetPathApplier) and only the sheet itself has one onGloballyPositioned.",
+  "evidence": "PageReach.on: `Modifier.onGloballyPositioned { box -> val on = sheet?...; ends[id] = box to on.localBoundingBoxOf(box, clipBounds = false).bottom - under(); val lowest = ends.values.maxOf { (at, bottom) -> if (at.isAttached) bottom else 0f }; if (lowest != end) end = lowest }`. It is attached in ComponentRenderer (lines ~1003, ~1886, ~5595) to every component whose id is in the set. The scroller is `Modifier.verticalScroll(scroll)` on the sheet (StylePage.kt:114), whose placement re-runs per scroll step; that Compose then dispatches onGloballyPositioned to the whole subtree is my knowledge of the framework (OnPositionedDispatcher), not something I ran. No result changes (`end` stays equal, so no new layout), only time is spent.",
+  "suggestion": "Return early when the new bottom equals the stored one for this id before scanning (`if (ends[id]?.second == bottom) return`), or keep the maximum incrementally; add a test like the iPhone's `nothing is made again while the page scrolls` that counts these calls.",
+  "n": 8,
+  "area": "Android (runtimes/co"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/HungFloats.kt",
+  "line": 56,
+  "severity": "wrong-picture",
+  "claim": "The two phones mark different boxes. On Android a box that is itself a float host (`handsOut`) skips the `isPlain` checks, so a `<td>`/`<th>`/`<caption>` written by tag only, and a block with `writing-mode`, is marked `hangs` and ends with its flow. On iPhone `leaves` asks `isPlain` first, which refuses those. A table cell is a formatting context and holds its floats in Chrome.",
+  "scenario": "`<table><tr><td style=\"background:#eee;border:1px solid\"><img style=\"float:left\" width=80 height=80>Hi</td></tr></table>`. Chrome: the cell is 80px high with its grey ground behind the picture. Android by this code: the td becomes a float host (FloatFlowHost.claim accepts display null), FloatFlowItems.handsOut(td) is true (declared display is null because the wire carries no UA display for td, and isBox does not know `td`), HungFloats gives it Mark(hangs=true, room=true), and FloatFlowLayout reports `result.flowHeight` (one line) as the height of the cell's own box; the room is added outside it. iPhone: no mark, the cell holds the float as before. Whether the Android picture really shows a short grey box depends on whether the table layout stretches the cell to the row afterwards; I did not verify that, so the visible fault is suspected, the difference in the rule is proven.",
+  "evidence": "Kotlin: `private fun leaves(box) = box.properties.none { it.type in HEIGHTS } && (FloatFlowItems.handsOut(box) || isPlain(box) && ...)`; the CELLS tag set and the WritingMode test live only in isPlain. handsOut: `child.flowsAroundFloats && !child.holdsFloats && !floats(child) && !isBox(child) && !isOutOfFlowChild && AnonymousLine.display(child) in setOf(null, \"BLOCK\", \"LIST_ITEM\")`; AnonymousLine.display is `display as declared ... null when it is not declared`. Swift: `private static func leaves(_ box) -> Bool { guard isPlain(box) else { return false }; if hasOwn(box) { return true } ... }` with `!cells.contains(sourceTag)` and the WritingMode test inside isPlain. The test `floats leave a plain block and no formatting context` lists flow-root, overflow, inline-block, float, absolute, height and a flex item, no td.",
+  "suggestion": "Make Kotlin's `leaves` ask the cell-tag and writing-mode exclusions before `handsOut(box)` as Swift does (for example `!isFormattingContextByTag(box) && ...`), and add `tag = \"td\"` to the test list on both phones.",
+  "n": 9,
+  "area": "Android (runtimes/co"
+ },
+ {
+  "file": "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+  "line": 1759,
+  "severity": "test-gap",
+  "claim": "The new tests check only the pure helpers. Every line that connects them to the drawing can be deleted and all tests stay green, although this repository otherwise pins such wiring with source tests (ZeroHeightOverflowTest, ComposedCanvasRootBackgroundTest, *SeamWiringTest).",
+  "scenario": "Delete in ComponentRenderer.kt the `.let { list -> if (component.id !in StackedPercentHeight.Local.current.ids) list else ... inPx(list, it) }` (or the `StackedPercentHeight.Local provides stackedShares`): `<main style=\"height:400px\"><div style=\"height:50%\"></div><div style=\"height:50%\"></div></main>` draws the second half as a quarter again and StackedPercentHeightTest still passes, because it calls only `of` and `inPx`. The same holds for: the `hungFloats?.room` branch and `hangs = ...` argument (PageFlowEndsTest reads only the marks; nothing checks FloatFlowLayout's height or HungFloats.room), `PageReach.Local.current?.on(...)` and `reach?.onSheet` (PageReachTest reads only `boxes`), `LineWidth.sidesInPx` at the call in line ~1692 (PageBoxSizesTest calls the function itself), and the margin subtraction for RootTile in StylePageCanvas.kt:432.",
+  "evidence": "grep over runtimes/compose/src/test for `HungFloats.room`, `hangs = `, `StackedPercentHeight.Local`, `PageReach.Local`, `reach?.onSheet`, `sidesInPx(animated` finds nothing; the only renderer-source pins touched by this change are the two strings updated in ZeroHeightOverflowTest and ComposedCanvasRootBackgroundTest. The phones note says the Kotlin tests were not run against the old code.",
+  "suggestion": "Add source pins in the existing style for these five call sites, or one Compose layout test per rule (second 50% block is 200px; a bordered block with only a float is 8px high with the room below it; the sheet is as high as the overflowing text).",
+  "n": 10,
+  "area": "Android (runtimes/co"
+ },
+ {
+  "file": "apps/web-harness/src/ui/ComposedCaptureGallery.tsx",
+  "line": 1002,
+  "severity": "wrong-picture",
+  "claim": "Web only: the new `...bodyFontStyle(doc)` puts the body-root's font-size on the box all page blocks stand in, but every block beside the body-root already carries a copy of the same value. When that value is relative (em, %, larger/smaller) it is now applied twice. This hits flat pages (no body box) that were right before, in test pictures too. The phones are not touched by this line, so web and phones diverge.",
+  "scenario": "`<style>body { font-size: 1.5em }</style><body><h1>t</h1><p>x</p></body>`. Chrome: p is 24px, h1 is 48px. Reader output (ran it): `t__body {\"font-size\":\"1.5em\"} R=body-root`, `t__0 {\"font-size\":\"3em\"} <h1>`, and for a `<p>` `{\"font-size\":\"1.5em\"}`. Web after the change: the ICB div gets fontSize 1.5em = 24px, the p inside it computes 1.5em x 24 = 36px, the h1 3em x 24 = 72px. Same with `body { font-size: 120% }` (child carries \"120%\") and `html { font-size: 62.5% }` alone (children carry 62.5% -> 6.25px instead of 10px).",
+  "evidence": "CanvasBodyFont.ts:10 `const OF_A_LINE = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight']` and it returns whatever `buildStyles(body.properties)` gives. runtimes/web/src/engine/typography/FontSizeExtractor.ts passes relative sizes through unchanged (`if (orig.type === 'percentage') return `${orig.value}%``; lengths via lengthCss -> '0.5em' style strings). Reader run with buildComponents: `body { font-size: 1.5em }` -> body-root 1.5em and child p 1.5em; `body { font-size: 120% }` -> child \"120%\"; `body { font-size: larger }` -> child \"larger\". Not run in a browser (not allowed); the Kotlin converter step is read, not executed. The only test (tests/ui/CanvasBodyFont.test.ts) uses a px line-height, so it cannot see this.",
+  "suggestion": "Do not put a relative font-size (or bolder/lighter weight) on the ICB: take only absolute px values, or leave fontSize out and keep lineHeight/family. Add a test with `1.5em` and `120%` bodies.",
+  "n": 11,
+  "area": "page reader and web "
+ },
+ {
+  "file": "tools/titan/extract-fixture.mjs",
+  "line": 11447,
+  "severity": "wrong-picture",
+  "claim": "When <html> gets a box of its own, the inherited values of the page are copied onto BOTH `__html_box` and the `__body_cell` nested inside it. A relative font-size (%, em, larger) or `font-weight: bolder` on <html> is therefore applied twice on all three platforms (and a third time on web through finding 1).",
+  "scenario": "`<style>html { font-size: 120%; max-width: 600px; margin: 0 auto } body { margin: 0 }</style><body><p>x</p></body>`. Chrome: text is 19.2px. Reader output (ran it): `t__body {\"font-size\":\"120%\",...} R=body-root`, `t__html_box {\"font-size\":\"120%\",\"max-width\":\"600px\",...}` with child `t__body_cell {\"margin\":\"0\",...,\"font-size\":\"120%\"}`. The cell is a real child of the html box, so its text is 120% of 120% = 23.04px. Same for `html { font-size: 1.25em; display: flex; justify-content: center }` (cell also gets \"1.25em\") and `html { opacity: .5; font-weight: bolder }` (cell gets \"bolder\" again).",
+  "evidence": "Line 11435: `Object.assign(tableRoot.cell, rootInheritedBakeProps(tableRoot.table, tableRoot.cell))` is run always; line 11447 then does the same for `around.properties`, and `around.children` holds that cell. The copy is right when the cell stands beside the canvas, wrong when it is nested. The guarding test ('inherited values reach the box', body-layout.test.mjs:126) uses `font-size: 20px` and no html box, so it passes either way.",
+  "suggestion": "When `laidOut.html` exists, bake the inherited values onto the html box only (or strip from the cell what the html box already carries). Add a test with `html { font-size: 120%; max-width: 70ch }`.",
+  "n": 12,
+  "area": "page reader and web "
+ },
+ {
+  "file": "tools/titan/body-layout.mjs",
+  "line": 156,
+  "severity": "wrong-picture",
+  "claim": "SUSPECTED (read from the code, not drawn): on web, a page with `html, body { height: 100% }` and content taller than the screen is now cut off at the bottom of the picture. The reader turns the body into a box of fixed height 100vh; the phones got PageReach for exactly this, the web canvas got nothing.",
+  "scenario": "`<style>html, body { height: 100%; margin: 0 }</style><body>` + 40 paragraphs. Chrome: the page scrolls, the reference picture is as high as the content. Before this change: body-root kept `height:100%` as an empty box, the paragraphs stood beside it and the canvas grew with them. Now (ran the reader): `t__body_cell {\"height\":\"100vh\",\"margin\":\"0\",\"display\":\"flow-root\",\"box-sizing\":\"border-box\"}` holds the paragraphs. On web 100vh is 568px (capture-canvas-place.mjs COMPOSED_WINDOW_HEIGHT), the paragraphs overflow the cell, the ICB stays 568 high, and the outer canvas has `overflow: 'hidden'`, so everything below 600px is not in the picture.",
+  "evidence": "body-layout.mjs:153-157: `withHeights(html, '100vh')` and `tall` make the cell for any body whose height the screen decides. ComposedCaptureGallery.tsx:1184 canvas style `overflow: 'hidden'`; 1291-1305 composedIcbStyle has only `minHeight`, so overflow of a fixed-height child does not make it taller; the comment at line 241 records this same cropping for overflowing floats (\"390x801 ... -> 390x600\"). No change under apps/web-harness/src deals with a too-full body (the diff there is only CanvasBodyFont and bodyPadsItsContent). I did not run a browser.",
+  "suggestion": "Draw one such page on web and compare. If confirmed, either let the web canvas grow to the cell's scrollable overflow, or have the reader write `min-height` instead of `height` for a body whose overflow is visible (in a scrolling page the two look the same).",
+  "n": 13,
+  "area": "page reader and web "
+ },
+ {
+  "file": "tools/titan/body-layout.mjs",
+  "line": 183,
+  "severity": "wrong-picture",
+  "claim": "A px width on <html> is thrown away whenever the body becomes a box but <html> does not. Before, the canvases read that width from the body-root.",
+  "scenario": "`<style>html { width: 300px } body { display: flex }</style><body><div>a</div></body>`. Chrome: the flex row is 300px wide. Old reader (ran the base commit): `t__body {\"width\":\"300px\",\"display\":\"flex\"} R=body-root`. New reader: `t__body {} R=body-root` and `t__body_cell {\"display\":\"flex\",\"box-sizing\":\"border-box\",\"min-height\":\"568px\"}`; the 300px is nowhere, the row is as wide as the screen. Same with `html { width: 300px; padding: 10px } body { max-width: 200px }` (padding kept, width gone).",
+  "evidence": "`needsItsOwnBox(html)` is false for a px width without an automatic margin (line 80: `if (width && !PX.test(width)) return true`), so `htmlToo` is false and `around` is null; yet line 183 deletes `(?:min-|max-)?(?:width|inline-size)` from the canvas unconditionally, with the comment \"What <html> says about its own size and place is the business of its box\" - there is no such box in this case.",
+  "suggestion": "Delete width/position/display from the canvas only when `around` exists, or make a px width on <html> count as needing the html box when the body is laid out.",
+  "n": 14,
+  "area": "page reader and web "
+ },
+ {
+  "file": "tools/titan/body-layout.mjs",
+  "line": 103,
+  "severity": "nit",
+  "claim": "`sharesALine` counts `<input type=\"hidden\">` as a box on a line, so a page that was flat and right before is rewritten into a body box (flow-root, border-box, min-height 568px) for nothing.",
+  "scenario": "`<body><button>Go</button><input type=\"hidden\" name=\"t\" value=\"1\"></body>`. Chrome: one button, the hidden input has no box. Reader (ran it): `t__body_cell {display: flow-root, box-sizing: border-box, min-height: 568px}` with children button and input (`_attrs.type = \"hidden\"`). The same page without the hidden input stays one flat `t__0`. Also `<a>link</a><input type=\"hidden\">`.",
+  "evidence": "Line 103: `box = ... || (CONTROLS.has(c._tag) && !said(c.properties, 'display'))` with `CONTROLS = new Set(['button', 'input', ...])`; the `shown` filter on line 101 only drops `display: none` and absolute/fixed, and never looks at `_attrs.type`. The phones note says IRComposer gives a hidden input no box, and the Android test \"a hidden input takes no place in the line\" is listed as failing.",
+  "suggestion": "Leave inputs with `_attrs.type === 'hidden'` out of `shown`.",
+  "n": 15,
+  "area": "page reader and web "
+ },
+ {
+  "file": "runtimes/swiftui/Sources/StyleConverterRuntime/Models/IRComposer.swift",
+  "line": 44,
+  "severity": "wrong-picture",
+  "claim": "The hidden input is removed from the tree but not from its parent's `meta.runs`, so the line of that parent is no longer folded into one line. Proven: both folds refuse. Inferred from the code comments, not drawn: the pieces then stand below each other.",
+  "scenario": "`<label><input type=\"hidden\" name=\"ok\" value=\"0\"><input type=\"checkbox\" name=\"ok\" value=\"1\"> I agree</label>` (what Rails and ASP.NET checkbox helpers write). The reader writes runs `[{child: hidden}, {child: checkbox}, {text: \" I agree\"}]` because text follows a kept child. Chrome shows the checkbox and \"I agree\" on one line. Here the composer drops the hidden input, the run entry names a child that is gone, and the line is not folded: the checkbox and the words become separate stacked pieces. Before this change the line was folded, with a phantom text field in it.",
+  "evidence": "IRComposer.swift:44 `let flat = all.filter { !isHiddenInput($0) }`; nothing rewrites `meta.runs`. LineFold.swift:135-140: a run key not found among the children and not in `away` gives `return false`, so `LineFold.fold` is nil. InlineRunFlow.swift:385-386: `return bail(\"dangling\", ...)`. tools/titan/extract-fixture.mjs around 3826 pushes `segments.push({ t: 'el', tag })` for every kept child; nothing there skips a hidden input. The new test `testAHiddenInputHasNoBox` only checks the tree, with no runs. Compose has the same filter in SlotComposer.kt; I did not check its fold.",
+  "suggestion": "When dropping hidden inputs, also drop their `{child}` entries from the parent's `meta.runs` (or let LineFold and InlineRunFlow skip a run that names a hidden input). Add a test with runs that name the hidden input and assert the fold is not nil.",
+  "n": 16,
+  "area": "iPhone (runtimes/swi"
+ },
+ {
+  "file": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatFlowHost.swift",
+  "line": 78,
+  "severity": "wrong-picture",
+  "claim": "The widened \"only floats\" rule now claims blocks that have loose text of their own before the floats, and that text is not drawn when the float calculator takes the block.",
+  "scenario": "`<section><h3>Trip</h3>Day one<p>We arrived.</p><img style=\"float:left;width:200px\"><img style=\"float:left;width:200px\"></section>` at 390 px. Chrome shows \"Day one\" between the heading and the paragraph, and the two pictures in two rows. Here `blocks()` gives [h3, line(\"Day one\"), p, float, float]; only floats follow the first float, so the block is marked `.onlyFloats`, but on the ORIGINAL box, whose children are [h3, p, img, img]. 400 > 390, so the calculator runs and draws only those four children: \"Day one\" is gone. Before this change the guard `children.allSatisfy(childIsFloated)` refused this block and the old layout drew the text.",
+  "evidence": "FloatFlowHost.swift:78-79 `guard children.count - first > 1, !hugs else {...}; return .claimed(box.withMeta {...onlyFloats...})` marks `box`, not the list with the made lines (the `.host` branch below builds `children + placed, text: nil`). ComponentRendererFloats.swift:58 takes `FlexboxApplier.sorted(inFlowChildren)`; line 53 lets a marked block through even when it is not `plain`; `floatFlowView` (line 216 on) draws `solved.children` only. Read from the code, not run. It needs runs on the block (text after an element child) and floats that need more than one row or a `clear`.",
+  "suggestion": "Claim `.onlyFloats` only when the blocks before the first float are the box's own element children (no made line: the box has no runs and no text), or build a `.host` with the made lines in that case.",
+  "n": 17,
+  "area": "iPhone (runtimes/swi"
+ },
+ {
+  "file": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/OwnCell.swift",
+  "line": 81,
+  "severity": "wrong-picture",
+  "claim": "The space between inline boxes that stand directly in a `display: table` box is removed. By the spec that space stays; I did not measure it in Chrome.",
+  "scenario": "`<div style=\"display:table;margin:0 auto\"><a style=\"display:inline-block\">One</a> <a style=\"display:inline-block\">Two</a></div>`. CSS 2.1 \u00a717.2.1 (css-tables-3 \u00a73.1) drops white space only between table-internal boxes; two inline-blocks are not, so they share one anonymous cell WITH the space: \"One Two\". Here the two links touch: \"OneTwo\", and the table is one space narrower.",
+  "evidence": "OwnCell.swift:81-83 `c.meta?.role == \"ws-after\" ? c.withMeta { $0.role = nil } : c`, applied to every ordinary child put into the made cell (line 42 `cell.append(spaceless(child))`). `ws-after` is the only carrier of that space (InlineAtomSpacing.swift:17-27; TableCellExtents.swift:188 adds the space width from it). The new test pins the removal (`XCTAssertNil(cells.first?.children?.first?.meta?.role)`). OwnCell.kt:57 does the same, so both phones agree with each other.",
+  "suggestion": "Keep `ws-after` on children that share the made cell with another ordinary box; at most drop it on the last one of a cell. Check the sample that led to the removal against Chrome.",
+  "n": 18,
+  "area": "iPhone (runtimes/swi"
+ },
+ {
+  "file": "runtimes/swiftui/Sources/StyleConverterRuntime/Page/StylePageCanvas.swift",
+  "line": 286,
+  "severity": "wrong-picture",
+  "claim": "The height a page's background picture is measured with leaves out the body's margins, but the box of `<html>` holds them. From the spec; not measured in Chrome.",
+  "scenario": "`html { background: linear-gradient(white, grey) } body { margin: 20px }` with 100 px of content on a 600 px screen. In Chrome `<html>` is 140 px high (the root holds its child's margins), so the gradient runs over 140 px and starts again at 140, 280 and so on. Here the tile is 100 px high and starts again at 100, 200, 300: every repeat is 40 px short and the drift adds up down the screen.",
+  "evidence": "StylePageCanvas.swift:177 puts `RootHeightNote` after `.padding(pad + marginInset)`, so the measured height includes the margins; line 286 then passes `rootHeight.map { $0 - marginInset.top - marginInset.bottom }`; RootTile.size makes that the tile height, while the tile origin stays at the sheet's corner (RootBackgroundPropagation.swift:156-157). body-layout.mjs (`pushed`) moves the margin onto a box only when the BODY carries the picture, so the case left with a margin on the canvas is the one where `<html>` paints. No test covers this line; RootTileTests only test the pure function. StylePageCanvas.kt subtracts the same way, so both phones agree with each other.",
+  "suggestion": "Pass the measured height without subtracting the margins, or show the Chrome picture that asked for the subtraction and pin it in a test on the canvas.",
+  "n": 19,
+  "area": "iPhone (runtimes/swi"
+ },
+ {
+  "file": "runtimes/swiftui/Sources/StyleConverterRuntime/Page/PageBodyMargin.swift",
+  "line": 47,
+  "severity": "wrong-picture",
+  "claim": "A first box that is inline by its tag, with no `display` declared, counts as a block, so its top margin is merged with the body's.",
+  "scenario": "`<body style=\"margin:8px\"><img src=\"logo.png\" style=\"margin-top:30px\"><p>Text</p></body>` as an app page. Chrome: the picture stands on a line, its margin stays in the line, its top is at 8 + 30 = 38. Here `meeting.above` is 8, the picture's plan has top 30, the gap above it becomes max(8, 30) - 8 = 22, and the picture stands at 30: 8 px too high. Before this change it stood at 38.",
+  "evidence": "PageBodyMargin.swift:47-50 `return !keyword(root, \"Display\").hasPrefix(\"INLINE\")`: an `<img>` has no Display property on the wire (the reader writes declared values). ComposedRootStack.swift:475-512 gives any in-flow root with a px margin a plan with that margin (`stripDeclared: true`), whatever its tag; `stackedSpacing` then starts with `runningMax = meeting.above, emitted = meeting.above`. The reader's `sharesALine` makes a line box only for inline-block and controls, not for a lone `<img>`. PageBodyMargin.kt has the same test, so both phones agree with each other.",
+  "suggestion": "Let `isBlock` also refuse boxes that are inline by tag (reuse `BlockMarginRun.isInline` or `InlineTagShrinkToFit.isInlineLevel`) and add the case to `testTheMarginsOfAPlainBodyMeetThoseOfItsBlocks`.",
+  "n": 20,
+  "area": "iPhone (runtimes/swi"
+ },
+ {
+  "file": "runtimes/swiftui/Tests/StyleConverterRuntimeTests/PageBoxSizesTests.swift",
+  "line": 63,
+  "severity": "slow",
+  "claim": "Suspicion only, nothing compiled here: a few new expressions are of the kind an older compiler gives up on (\"unable to type-check this expression in reasonable time\").",
+  "scenario": "No page. On Xcode 26.6 the test target or the runtime may fail to build where the current compiler passes.",
+  "evidence": "PageBoxSizesTests.swift:63-64: one expression nests `.array([.object([\"x\": .object([\"px\": .double(0)]), \"y\": ..., \"blur\": ...])])`, three levels of implicit-member literals inside dictionary and array literals. PageFlowEndsTests.swift:87: a chain of seven `+` with three string literals; line 69: an array literal with such a chain as one element. PageBodyMargin.swift:25-26: a tuple of two ternaries with `||` chains and the integer literal `0` against CGFloat.",
+  "suggestion": "Split them: name the inner dictionaries first, join the strings with `[...].joined(separator: \",\")`, and write the two margins as typed `let above: CGFloat` and `let below: CGFloat` lines.",
+  "n": 21,
+  "area": "iPhone (runtimes/swi"
+ }
+]

@@ -163,10 +163,12 @@ internal fun neutralizedRootGapsPx(
     roots: List<IRComponent>,
     plans: List<RootStackMargin>,
     neutralize: List<Boolean>,
+    meeting: MeetingMargins = MeetingMargins(),
 ): List<Float> = collapsedRootStackGapsPx(
     plans.mapIndexed { i, plan ->
         if (neutralize.getOrNull(i) == true) atomNeutralPlan(roots[i]) else plan
-    }
+    },
+    meeting,
 )
 
 /**
@@ -181,7 +183,9 @@ internal class RootWalk(
     val pulls: RootGapPulls,
 ) {
     companion object {
-        fun of(roots: List<IRComponent>, plans: List<RootStackMargin>, gaps: List<Float>): RootWalk {
+        fun of(
+            roots: List<IRComponent>, plans: List<RootStackMargin>, gaps: List<Float>, meeting: MeetingMargins = MeetingMargins(),
+        ): RootWalk {
             val boxes = composedRootInlineBoxes(roots)
             // wave-44 U3a — the H3 PROBE: every atom's declared block margins
             // muted (the packer owns them, so the gap they used to inject must
@@ -193,7 +197,7 @@ internal class RootWalk(
             // Mute only roots that landed in a RUN: a lone atom stacks like a
             // block, and its declared margins keep feeding its gaps.
             val walked = if (segments == null) gaps else neutralizedRootGapsPx(
-                roots, plans, roots.indices.map { i -> segments.any { it.isRun && i in it.indices } })
+                roots, plans, roots.indices.map { i -> segments.any { it.isRun && i in it.indices } }, meeting)
             return RootWalk(boxes, segments, splitNegativeGaps(walked))
         }
     }

@@ -324,4 +324,16 @@ class ReplacedBoxSizingConstraintTest {
         assertEquals(0f, used.widthPx, 1e-3f)
         assertEquals(0f, used.heightPx, 1e-3f)
     }
+
+    /** css-ui/box-sizing-007, picture 17: `height: 100px; padding-left: 20px` of a square file 150px wide. */
+    @Test
+    fun `a height makes the width`() {
+        fun px(type: String, n: Int) = type to kotlinx.serialization.json.Json.parseToJsonElement("""{"type":"length","px":$n}""")
+        val border = "BoxSizing" to kotlinx.serialization.json.JsonPrimitive("BORDER_BOX")
+        val size = { p: List<Pair<String, kotlinx.serialization.json.JsonElement?>>, ratio: Float -> ReplacedImageContent.sizeByHeight(p, true, ratio) }
+        assertEquals(ReplacedBoxSizing.UsedSize(100f, 100f), size(listOf(border, px("Height", 100), px("PaddingLeft", 20)), 1f))
+        // The frame above and below is part of a border-box height.
+        assertEquals(ReplacedBoxSizing.UsedSize(200f, 100f), size(listOf(border, px("Height", 120), px("PaddingBottom", 20)), 2f))
+        assertEquals(null, size(listOf(border), 1f))
+    }
 }

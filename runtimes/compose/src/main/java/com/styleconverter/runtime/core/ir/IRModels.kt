@@ -373,6 +373,8 @@ data class IRComponent(
     @kotlinx.serialization.Transient val flowsAroundFloats: Boolean = false,
     // Never on the wire either: a clearing box behind its floats was taken from it, so none reaches past its end (FloatClearfix).
     @kotlinx.serialization.Transient val holdsFloats: Boolean = false,
+    // Nor this (wave 64): its floats reach past its end, and who keeps the room for them (HungFloats).
+    @kotlinx.serialization.Transient val hungFloats: com.styleconverter.runtime.layout.HungFloats.Mark? = null,
     // Nor this (wave 61): what em lengths said before they had pixels, below a state that changes the font (LengthsInForce).
     @kotlinx.serialization.Transient val written: com.styleconverter.runtime.core.renderer.WrittenLengths? = null,
     // Nor this (wave 62): where an absolute box would have stood in the wrapper it left (AncestorLift).

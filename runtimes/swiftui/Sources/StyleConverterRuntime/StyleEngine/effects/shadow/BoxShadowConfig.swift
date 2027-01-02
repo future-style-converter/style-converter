@@ -58,6 +58,18 @@ extension BoxShadowConfig {
     /// the paint is unknown, so the pre-wave-56 `.shadow` path is kept.
     /// A background image without a colour also keeps it — the gradient or
     /// picture normally covers the box and its alpha is not knowable here.
+    /// Wave 64: can a ground below `box` lie over its round corner? `.shadow` would cast that square corner too, but the
+    /// shadow is that of the border box alone (css-backgrounds-3 §6.1).
+    static func coversCorners(_ box: IRComponent, _ style: ComponentStyle) -> Bool {
+        guard style.boxShadow?.hasAny == true, style.borderRadius != nil, !StyleBuilder.ownOverflowClipIsRounded(style.visibility) else { return false }
+        return (box.children ?? []).contains(where: paintsGround)
+    }
+
+    private static func paintsGround(_ box: IRComponent) -> Bool {
+        box.properties.contains { ["BackgroundColor", "BackgroundImage"].contains($0.type) } || ReplacedImageContent.isCandidate(box)
+            || (box.children ?? []).contains(where: paintsGround)
+    }
+
     static func hasOpaqueFill(background: ColorValue?, hasImage: Bool) -> Bool {
         if hasImage { return true }
         switch background {

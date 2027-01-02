@@ -1,0 +1,259 @@
+[
+ {
+  "id": "c01",
+  "title": "cell with a float and a little text",
+  "category": "check",
+  "shows": "cell with a float and a little text",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}table{margin:10px}td{border:1px solid #333;background:#eee;padding:4px}",
+  "html": "<table><tr><td><div style=\"float:left;width:80px;height:80px;background:#e63946\"></div>Hi</td></tr></table><p>After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c02",
+  "title": "pre-wrap with a blank last line",
+  "category": "check",
+  "shows": "pre-wrap with a blank last line",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}",
+  "html": "<div style=\"white-space:pre-wrap;background:#eee\">total <b>42</b>\n\n</div><p style=\"margin:0\">After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c03",
+  "title": "lifted link before the title",
+  "category": "check",
+  "shows": "lifted link before the title",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{margin:24px}h1{margin:32px 0 0;font-size:24px;line-height:30px;background:#cde}",
+  "html": "<a style=\"position:absolute;left:-999px;display:inline-block\">Skip</a><h1>Title</h1><p>Words</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c04",
+  "title": "centred word in a box held by its insets",
+  "category": "check",
+  "shows": "centred word in a box held by its insets",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}",
+  "html": "<div style=\"position:relative;height:200px;background:#eee\"><div style=\"position:absolute;top:0;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center\">Loading</div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c05",
+  "title": "placed note beside a float",
+  "category": "check",
+  "shows": "placed note beside a float",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}",
+  "html": "<div><div style=\"float:left;width:80px;height:80px;background:#e63946\"></div><div style=\"white-space:pre\"><span style=\"position:absolute;left:120px\">note</span></div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c06",
+  "title": "hidden box in a table body",
+  "category": "check",
+  "shows": "hidden box in a table body",
+  "css": "body{display:table;margin:0 auto;font:16px/24px Arial;background:#fafafa}",
+  "html": "<p>one</p><div style=\"display:none\">menu</div><p>two</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c07",
+  "title": "hidden box between words of a table",
+  "category": "check",
+  "shows": "hidden box between words of a table",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}.t{display:table;background:#cde}",
+  "html": "<div class=\"t\"><span>Hello</span><div style=\"display:none\">x</div><span>World</span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c08",
+  "title": "gradient with a body margin",
+  "category": "check",
+  "shows": "gradient with a body margin",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{margin:40px;background:linear-gradient(#fff,#000)}p{margin:0;background:#fff}",
+  "html": "<p>Hello</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c09",
+  "title": "gradient on html with a body margin",
+  "category": "check",
+  "shows": "gradient on html with a body margin",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}html{background:linear-gradient(#ffd,#36c)}body{margin:20px}.b{height:100px;background:#fff}",
+  "html": "<div class=\"b\">Box</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c10",
+  "title": "body size in em",
+  "category": "check",
+  "shows": "body size in em",
+  "css": "body{font:16px/1.5 Arial;font-size:1.5em;margin:10px}h1{font-size:2em;line-height:1.2;margin:0}p{margin:0}",
+  "html": "<h1>Title</h1><p>Text of this page</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c11",
+  "title": "body size in per cent",
+  "category": "check",
+  "shows": "body size in per cent",
+  "css": "body{font-family:Arial;font-size:120%;margin:10px}p{margin:0}",
+  "html": "<p>Text of this page</p><p>More</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c12",
+  "title": "html size in per cent, centred",
+  "category": "check",
+  "shows": "html size in per cent, centred",
+  "css": "html{font-size:120%;max-width:260px;margin:0 auto;background:#eee}body{margin:0;font-family:Arial}p{margin:0;background:#cde}",
+  "html": "<p>Text of this page that is a little longer than one line</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c13",
+  "title": "too full body of 100%",
+  "category": "check",
+  "shows": "too full body of 100%",
+  "css": "html,body{height:100%;margin:0}body{font:16px/24px Arial;background:#ffe}p{margin:0 0 12px;background:#cde}",
+  "html": "<p>Paragraph 1</p><p>Paragraph 2</p><p>Paragraph 3</p><p>Paragraph 4</p><p>Paragraph 5</p><p>Paragraph 6</p><p>Paragraph 7</p><p>Paragraph 8</p><p>Paragraph 9</p><p>Paragraph 10</p><p>Paragraph 11</p><p>Paragraph 12</p><p>Paragraph 13</p><p>Paragraph 14</p><p>Paragraph 15</p><p>Paragraph 16</p><p>Paragraph 17</p><p>Paragraph 18</p><p>Paragraph 19</p><p>Paragraph 20</p><p>Paragraph 21</p><p>Paragraph 22</p><p>Paragraph 23</p><p>Paragraph 24</p><p>Paragraph 25</p>",
+  "scrolls": [
+   0,
+   200,
+   "end"
+  ]
+ },
+ {
+  "id": "c14",
+  "title": "html with a width, body flex",
+  "category": "check",
+  "shows": "html with a width, body flex",
+  "css": "html{width:300px;background:#eee}body{display:flex;justify-content:space-between;margin:0;font:16px/24px Arial}div{background:#cde}",
+  "html": "<div>Left</div><div>Right</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c15",
+  "title": "html with a width and padding, body limited",
+  "category": "check",
+  "shows": "html with a width and padding, body limited",
+  "css": "html{width:300px;padding:10px}body{max-width:200px;margin:0 auto;font:16px/24px Arial;background:#cde}",
+  "html": "<p>Some words on this page</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c16",
+  "title": "button and hidden input",
+  "category": "check",
+  "shows": "button and hidden input",
+  "css": "body{margin:10px;font:16px/24px Arial}",
+  "html": "<button style=\"font:16px Arial;padding:4px 10px;border:0;background:#36c;color:#fff\">Go</button><input type=\"hidden\" name=\"t\" value=\"1\"><p>After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c17",
+  "title": "checkbox behind a hidden input",
+  "category": "check",
+  "shows": "checkbox behind a hidden input",
+  "css": "body{margin:10px;font:16px/24px Arial}",
+  "html": "<div><span>A</span><input type=\"hidden\" name=\"ok\" value=\"0\"><b style=\"background:#cde\">box</b> I agree</div><p>After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c18",
+  "title": "loose words before two wide floats",
+  "category": "check",
+  "shows": "loose words before two wide floats",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}",
+  "html": "<section><h3 style=\"margin:0\">Trip</h3>Day one<p style=\"margin:0\">We arrived.</p><div style=\"float:left;width:200px;height:50px;background:#e63946\"></div><div style=\"float:left;width:200px;height:50px;background:#457b9d\"></div></section>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c19",
+  "title": "space between links in a table box",
+  "category": "check",
+  "shows": "space between links in a table box",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}a{display:inline-block;background:#cde}",
+  "html": "<div style=\"display:table;margin:0 auto\"><a>One</a> <a>Two</a></div><div style=\"display:table\"><span>One</span> <span>Two</span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c20",
+  "title": "picture with a margin first in the body",
+  "category": "check",
+  "shows": "picture with a margin first in the body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222;margin:0}body{margin:8px}",
+  "html": "<img alt=\"\" src=\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2760%27 height=%2740%27%3E%3Crect width=%2760%27 height=%2740%27 fill=%27green%27/%3E%3C/svg%3E\" width=\"60\" height=\"40\" style=\"margin-top:30px\"><p>Text</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c21",
+  "title": "body::before and a limit",
+  "category": "check",
+  "shows": "body::before and a limit",
+  "css": "body{max-width:260px;margin:0 auto;font:16px/24px Arial;background:#eee}body::before{content:\"Top\";display:block;background:#cde}",
+  "html": "<p>Words of this page</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c22",
+  "title": "bolder html, half seen",
+  "category": "check",
+  "shows": "bolder html, half seen",
+  "css": "html{opacity:.5;font-size:1.25em;background:#fff}body{margin:10px;font-family:Arial}",
+  "html": "<p>Words of this page</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "c23",
+  "title": "sticky footer in a too full body",
+  "category": "check",
+  "shows": "sticky footer in a too full body",
+  "css": "html,body{height:100%;margin:0}body{font:16px/24px Arial}p{margin:0 0 12px}footer{position:sticky;bottom:0;background:#36c;color:#fff;height:40px}",
+  "html": "<p>Paragraph 1</p><p>Paragraph 2</p><p>Paragraph 3</p><p>Paragraph 4</p><p>Paragraph 5</p><p>Paragraph 6</p><p>Paragraph 7</p><p>Paragraph 8</p><p>Paragraph 9</p><p>Paragraph 10</p><p>Paragraph 11</p><p>Paragraph 12</p><p>Paragraph 13</p><p>Paragraph 14</p><p>Paragraph 15</p><p>Paragraph 16</p><p>Paragraph 17</p><p>Paragraph 18</p><p>Paragraph 19</p><p>Paragraph 20</p><p>Paragraph 21</p><p>Paragraph 22</p><p>Paragraph 23</p><p>Paragraph 24</p><p>Paragraph 25</p><footer>Foot</footer>",
+  "scrolls": [
+   0,
+   200,
+   "end"
+  ]
+ }
+]

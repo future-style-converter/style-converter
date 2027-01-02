@@ -78,12 +78,15 @@ internal fun StylePageRoots.bodyMinHeight(viewportHeight: Dp?): Dp? {
 }
 
 /**
- * The body counts as `border-box`, like the reference pages, unless it says
- * `content-box` (the rule of [resolveComposedCanvasBodyWidthPx]).
+ * In a test picture the body counts as `border-box`, like the reference pages, unless it says `content-box` (the rule
+ * of [resolveComposedCanvasBodyWidthPx]). On a page (wave 64) the initial value counts, `content-box` (css-sizing-3
+ * §3.3): `body { padding: 20px; min-height: 100vh }` is 40px higher than the screen.
  */
-internal val StylePageRoots.bodyIsContentBox: Boolean
-    get() = (ownedBody?.properties?.lastOrNull { it.type == "BoxSizing" }?.data as? JsonPrimitive)
-        ?.contentOrNull?.uppercase().orEmpty().contains("CONTENT")
+internal fun StylePageRoots.bodyIsContentBox(onPage: Boolean): Boolean {
+    val sizing = (ownedBody?.properties?.lastOrNull { it.type == "BoxSizing" }?.data as? JsonPrimitive)
+        ?.contentOrNull?.uppercase().orEmpty()
+    return if (onPage) !sizing.contains("BORDER") else sizing.contains("CONTENT")
+}
 
 // ── reading the wire ─────────────────────────────────────────────────────────
 

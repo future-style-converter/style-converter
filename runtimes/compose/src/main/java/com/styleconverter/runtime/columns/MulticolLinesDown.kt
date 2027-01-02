@@ -142,8 +142,13 @@ object MulticolLinesDown {
         val end = y - (boxes.last().marginBottom * scale).roundToInt()
         val most = room?.let { (it.height * scale).roundToInt() }
         if (room != null && most != null && (room.fills || end > most * columns)) return Plan(tops, filled(cuts, end, most), most)
-        val least = ceil(end.toFloat() / columns).toInt()
-        for (height in least..maxOf(least, minOf(end, most ?: end))) fill(cuts, end, height, columns)?.let { return Plan(tops, it, it.maxOf { r -> r.last - r.first + 1 }) }
+        // An equal share of all the content, the margin under the last box with it: no column is lower (css-multicol-1 §7.1).
+        val share = ceil(maxOf(y, end).toFloat() / columns).toInt()
+        val least = minOf(share, most ?: share)
+        for (height in least..maxOf(least, minOf(end, most ?: end))) fill(cuts, end, height, columns)?.let {
+            // A forced break makes runs of their own, each as high as it needs.
+            return Plan(tops, it, if (cuts.any(Cut::forced)) it.maxOf { r -> r.last - r.first + 1 } else height)
+        }
         return if (most != null) Plan(tops, filled(cuts, end, most), most) else Plan(tops, listOf(0 until end), end)
     }
 

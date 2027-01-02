@@ -29,6 +29,9 @@ internal class StickySlot(val id: String, private val page: StickyPage, private 
     /** The margins the box draws inside its chain, after collapsing. The box writes them, its placement reads them. */
     var draws by mutableStateOf(MarginInsets.NONE)
 
+    /** The margin below the border box in the node, in px. */
+    val under: Float get() = draws.bottom.value * page.density
+
     /** Read by the placement alone, so a state moves the box and measures nothing again. */
     private var insets by mutableStateOf(box?.insets)
 

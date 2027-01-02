@@ -27,6 +27,9 @@ class OverTallContentTest {
         assertTrue(applies("""$low;Display="FLOW_ROOT""""))
         assertTrue(applies("""MaxHeight={"type":"length","px":40}"""))
         assertFalse(applies(""))
+        // Wave 64: `height: 100%` is a height of its own too; `max-height: 50%` still is not.
+        assertTrue(applies("""Height={"type":"percentage","value":100}"""))
+        assertFalse(applies("""MaxHeight={"type":"percentage","value":50}"""))
         // Items shrink by rules of their own, and a share counts from the room.
         assertFalse(applies("""$low;Display="FLEX""""))
         assertFalse(applies(low, """Height={"type":"percentage","value":50}"""))

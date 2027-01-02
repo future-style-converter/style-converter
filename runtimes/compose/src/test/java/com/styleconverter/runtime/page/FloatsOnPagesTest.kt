@@ -52,6 +52,15 @@ class FloatsOnPagesTest {
         assertEquals(listOf(null, FloatEdge.RIGHT), parts.map { it.float })
     }
 
+    /** Wave 64: a block of a right-to-left page, whose words the reader placed, starts beside the float. */
+    @Test fun placedWordsMakeNoLine() {
+        val block = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"h","name":"h","properties":[{"type":"Direction","data":"RTL"}]},{"id":"b","name":"b","properties":[{"type":"Direction","data":"LTR"}],"slot":{"parent":"h"}},{"id":"w","name":"w","text":"Box","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":11}}],"slot":{"parent":"b"}}]}"""
+        assertEquals(listOf<Kind>(Kind.Block), kinds(SlotComposer.compose(IRDocumentDecoder.decode(block)).single()))
+        // Without a place it stands where its line would be.
+        val loose = block.replace("""{"type":"Top","data":{"px":11}}""", """{"type":"Opacity","data":1}""")
+        assertTrue(kinds(SlotComposer.compose(IRDocumentDecoder.decode(loose)).single()).single() is Kind.Below)
+    }
+
     private val strut = BoxLine.Strut(12f, 4f, 4f, 5f)
     private fun word(width: Float) = BoxLine.Box(width, 16f, 12f)
     private fun float(width: Float, edge: FloatEdge = FloatEdge.RIGHT) = BoxLine.Box(width, 30f, 0f, float = edge)

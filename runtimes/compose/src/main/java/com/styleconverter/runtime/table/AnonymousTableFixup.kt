@@ -38,7 +38,7 @@ object AnonymousTableFixup {
             ?.uppercase()?.replace('-', '_')
 
     /** Out of flow (§9.3): such a box never ends up inside the anonymous table. */
-    private fun isOutOfFlow(c: IRComponent): Boolean =
+    internal fun isOutOfFlow(c: IRComponent): Boolean =
         ValueExtractors.extractKeyword(c.properties.lastOrNull { it.type == "Position" }?.data)
             ?.uppercase() in setOf("ABSOLUTE", "FIXED")
 

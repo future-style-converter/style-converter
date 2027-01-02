@@ -1,0 +1,15 @@
+Wave 64 (2027-01-02). Run of record wave64-ship, code tree 20cefab72, compared cell by cell with wave63-final. No opening device run was made (wave64-gate/_note.md). The wave draws what html and body lay out themselves (flex, grid, a centred maximum width, heights, borders, columns, and lines of boxes directly in the body) on web, iPhone and Android; the converter does not change. No scoring rule, threshold or reference picture was changed. 30 of 30 sections complete on the first attempt, css-cascade 43/43/43 and every other section 48/48/48. Red squares on passing pictures (tools/titan/red-square-census.mjs): 1, as in wave63-final (web 1, iOS 0, Android 0).
+
+RESULT. 0 cells lost, 0 gained, 0 newly measured, 0 no longer measured. 84 scored cells still fail (web 26, iOS 24, Android 34).
+
+WHAT CHANGED. Of 1435 pictures per platform: web 0, iOS 0, Android 1 (css-text-decor/text-decoration-inset-025, blank before and after, one pixel higher). 50 page descriptions have a new form and draw the same pictures.
+
+A FIRST CLOSING RUN WAS REPLACED. wave64-final (corpus half only, code ef7f081c0) lost three cells: css-ui/box-sizing-007 and -008 on Android, CSS2/floats-clear/adjoining-float-new-fc on iOS. The plan had named no Android change, because the script that drew the Android pages before the run used the descriptions of wave63-final when it found no new ones. The script now stops, the faults are repaired in general code, and the run was made again in full.
+
+WHY NOTHING ELSE MOVED. Almost no scored page lets html or body arrange its content. The wave is measured by samples that are not scored, drawn beside Chrome (wave64-unseen). First set, 120 samples, before any repair from it: iPhone 32 right before the wave and 100 after, Android 31 and 101. Second set, 60 samples of other kinds of pages: iPhone 17 and 48, Android 16 and 47.
+
+PREDICTIONS. The plan forecasts no gain and holds every other cell to must-not-move. The score rules R1 to R5 hold. The union control does not (exit 1): two of the 50 changed descriptions (css-color/color-layers-no-blend-mode, css-view-transitions/html-becomes-fixed) and the blank Android picture were not named in the plan. Both descriptions are changed on purpose and their pictures are byte-identical on all platforms. The plan was not edited afterwards (wave64-gate/_note.md).
+
+FIXTURE NET. Exit 0 on all ten fixtures at the first pass, no regression against the committed baselines, none refreshed, no ledger line touched.
+
+TARGET PICKER. The ranking was made and committed; no lane was taken from it, so nothing is concluded from it.

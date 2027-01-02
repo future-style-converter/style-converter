@@ -153,6 +153,19 @@ final class PageFontsTests: XCTestCase {
         XCTAssertEqual(drawn.children?.first?.properties.first?.data["original"]?["value"]?.doubleValue ?? 0, 70, accuracy: 0.001)
     }
 
+    /// Wave 64: a heading without a size of its own is not 16px: its capitals are a share of the size the browser's sheet gives it.
+    func testSmallCapsOfAHeadingCountFromItsOwnSize() {
+        let plain = title("Georgia")
+        let heading = plain.withProperties(plain.properties.filter { $0.type != "FontSize" })
+        func size(_ tag: String) -> IRValue? {
+            let box = IRComponent(id: "h", name: "h", properties: heading.properties, selectors: nil, media: nil, children: nil, slot: nil,
+                                  text: heading.text, pseudos: nil, meta: IRMeta(sourceTag: tag, lang: nil))
+            return DrawnSmallCaps.applied(box).children?.first?.properties.first?.data
+        }
+        XCTAssertEqual(size("h1")?["original"]?["value"]?.doubleValue ?? 0, 70, accuracy: 0.001)
+        XCTAssertEqual(size("p")?["px"]?.doubleValue ?? 0, 11.2, accuracy: 0.001)
+    }
+
     /// "Track what you read and lend to friends." fills the 278px of a sign-up form in Chrome; CoreText counts 278.1.
     func testALineThatIsFullToATenthOfAPixelFits() throws {
         let font = try XCTUnwrap(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 15.2))

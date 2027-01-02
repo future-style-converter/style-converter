@@ -12,6 +12,7 @@
 //  - everything else is the body's.
 // A bag in which nothing stands wrongly keeps its keys, its order and its values.
 
+import { inheritedFromRoot } from './root-text-flow.mjs';
 import { byStrength, longhands, overlap } from './cascade-order.mjs';
 import { paints } from './body-box.mjs';
 
@@ -113,6 +114,9 @@ function withBothBoxes(props, { html, body, star }, boxed) {
 export function settleRootScopes(root, own, isFont, isBoxed) {
   const scopes = { ...root.scopes, html: oneWrapName(trueBag(root.scopes.html, own.html)), body: oneWrapName(trueBag(root.scopes.body, own.body)) };
   const { html, body } = scopes;
+  // Wave 64: `html { line-height: 150% }` is counted from the font size of <html>, whatever that of <body> is.
+  // What `*` says is <body>'s own as well, and counted from its size.
+  for (const k of ['line-height', 'letter-spacing', 'word-spacing']) if (html[k] !== undefined && scopes.star?.[k] === undefined) html[k] = inheritedFromRoot(k, html[k], html);
   const canvasIsRoots = paints(html);
   /** Whose declaration of `k` counts, and what beats what: the one that stands last where the two overlap. */
   const owner = (k) => {

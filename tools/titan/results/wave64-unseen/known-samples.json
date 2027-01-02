@@ -1,0 +1,677 @@
+[
+ {
+  "id": "b01",
+  "title": "flex row: menu beside text",
+  "category": "body",
+  "shows": "flex row: menu beside text",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;display:flex}nav{width:90px}main{flex:1}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b02",
+  "title": "flex row with gap and padding",
+  "category": "body",
+  "shows": "flex row with gap and padding",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;display:flex;gap:12px;padding:16px}nav{width:90px}main{flex:1}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b03",
+  "title": "flex column, footer at the bottom",
+  "category": "body",
+  "shows": "flex column, footer at the bottom",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}html,body{margin:0}body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}",
+  "html": "<header>Top</header><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main><footer>Foot</footer>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b04",
+  "title": "card in the middle, flex",
+  "category": "body",
+  "shows": "card in the middle, flex",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}main{width:220px}",
+  "html": "<main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b05",
+  "title": "card in the middle, grid",
+  "category": "body",
+  "shows": "card in the middle, grid",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;min-height:100vh;display:grid;place-items:center}main{width:220px}",
+  "html": "<main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b06",
+  "title": "grid with two columns",
+  "category": "body",
+  "shows": "grid with two columns",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;display:grid;grid-template-columns:100px 1fr;gap:10px}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b07",
+  "title": "grid with named areas",
+  "category": "body",
+  "shows": "grid with named areas",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;min-height:100vh;display:grid;grid-template:'h h' auto 'n m' 1fr 'f f' auto / 100px 1fr}header{grid-area:h}nav{grid-area:n}main{grid-area:m}footer{grid-area:f}",
+  "html": "<header>Top</header><nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main><footer>Foot</footer>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b08",
+  "title": "flex without margin reset",
+  "category": "body",
+  "shows": "flex without margin reset",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{display:flex;justify-content:space-between}nav{width:90px}main{width:180px}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b09",
+  "title": "flex wrap of cards",
+  "category": "body",
+  "shows": "flex wrap of cards",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:0;padding:10px;display:flex;flex-wrap:wrap;gap:10px}div{width:110px;height:60px;background:#86efac}div:nth-child(2n){background:#fca5a5}",
+  "html": "<div>Card 1</div><div>Card 2</div><div>Card 3</div><div>Card 4</div><div>Card 5</div><div>Card 6</div><div>Card 7</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b10",
+  "title": "flex column, items hug with align-items",
+  "category": "body",
+  "shows": "flex column, items hug with align-items",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}",
+  "html": "<header>Top</header><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main><footer>Foot</footer>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b11",
+  "title": "flex: bare text and a bold word",
+  "category": "body",
+  "shows": "flex: bare text and a bold word",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:0;display:flex;gap:10px}b{background:#fde68a}",
+  "html": "Bare text <b>bold</b> and more text",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b12",
+  "title": "flex: margins of items do not collapse",
+  "category": "body",
+  "shows": "flex: margins of items do not collapse",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:0;display:flex;flex-direction:column}p{margin:20px 0;background:#fde68a}",
+  "html": "<p>One</p><p>Two</p><p>Three</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b13",
+  "title": "inline-flex body",
+  "category": "body",
+  "shows": "inline-flex body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;display:inline-flex;gap:8px}nav{width:90px}main{width:150px}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b14",
+  "title": "flex row-reverse, order",
+  "category": "body",
+  "shows": "flex row-reverse, order",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;display:flex;flex-direction:row-reverse}nav{width:90px}main{flex:1}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b15",
+  "title": "flex in an html that is flex too",
+  "category": "body",
+  "shows": "flex in an html that is flex too",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}html{display:flex;justify-content:center}body{margin:0;display:flex;width:300px}nav{width:90px}main{flex:1}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b20",
+  "title": "max-width, centred",
+  "category": "body",
+  "shows": "max-width, centred",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:280px;margin:0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b21",
+  "title": "max-width, centred, padding",
+  "category": "body",
+  "shows": "max-width, centred, padding",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:300px;margin:0 auto;padding:16px}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b22",
+  "title": "width 80%, centred",
+  "category": "body",
+  "shows": "width 80%, centred",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{width:80%;margin:20px auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b23",
+  "title": "fixed width, centred",
+  "category": "body",
+  "shows": "fixed width, centred",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{width:250px;margin:0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b24",
+  "title": "max-width wider than the page",
+  "category": "body",
+  "shows": "max-width wider than the page",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:800px;margin:0 auto;padding:12px}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b25",
+  "title": "white paper on grey, centred",
+  "category": "body",
+  "shows": "white paper on grey, centred",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html{background:#d1d5db}body{background:#fff;max-width:300px;margin:20px auto;padding:16px}p{margin:0 0 10px}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b26",
+  "title": "max-width in em",
+  "category": "body",
+  "shows": "max-width in em",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:16em;margin:0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b27",
+  "title": "max-width left aligned",
+  "category": "body",
+  "shows": "max-width left aligned",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:240px;margin:0}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b28",
+  "title": "right aligned body",
+  "category": "body",
+  "shows": "right aligned body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{width:240px;margin:0 0 0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b29",
+  "title": "margins in percent",
+  "category": "body",
+  "shows": "margins in percent",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:5% 10%}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b30",
+  "title": "width calc",
+  "category": "body",
+  "shows": "width calc",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{width:calc(100% - 60px);margin:0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b31",
+  "title": "min() width",
+  "category": "body",
+  "shows": "min() width",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{width:min(300px,90%);margin:0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b32",
+  "title": "max-width centred with sticky header",
+  "category": "body",
+  "shows": "max-width centred with sticky header",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:300px;margin:0 auto}header{position:sticky;top:0;background:#1d4ed8;color:#fff;padding:8px}p{margin:0 0 10px}",
+  "html": "<header>Top</header><p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p><p>Line 4 of the text on this page, long enough to wrap once.</p><p>Line 5 of the text on this page, long enough to wrap once.</p><p>Line 6 of the text on this page, long enough to wrap once.</p><p>Line 7 of the text on this page, long enough to wrap once.</p><p>Line 8 of the text on this page, long enough to wrap once.</p><p>Line 9 of the text on this page, long enough to wrap once.</p><p>Line 10 of the text on this page, long enough to wrap once.</p><p>Line 11 of the text on this page, long enough to wrap once.</p><p>Line 12 of the text on this page, long enough to wrap once.</p><p>Line 13 of the text on this page, long enough to wrap once.</p><p>Line 14 of the text on this page, long enough to wrap once.</p><p>Line 15 of the text on this page, long enough to wrap once.</p><p>Line 16 of the text on this page, long enough to wrap once.</p><p>Line 17 of the text on this page, long enough to wrap once.</p><p>Line 18 of the text on this page, long enough to wrap once.</p><p>Line 19 of the text on this page, long enough to wrap once.</p><p>Line 20 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0,
+   200
+  ]
+ },
+ {
+  "id": "b33",
+  "title": "max-width centred with fixed bar and absolute badge",
+  "category": "body",
+  "shows": "max-width centred with fixed bar and absolute badge",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:300px;margin:0 auto}.f{position:fixed;left:0;right:0;bottom:0;background:#1d4ed8;color:#fff}.a{position:absolute;top:0;right:0;background:#f87171}p{margin:0 0 10px}",
+  "html": "<div class=a>Badge</div><div class=f>Bar</div><p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p><p>Line 4 of the text on this page, long enough to wrap once.</p><p>Line 5 of the text on this page, long enough to wrap once.</p><p>Line 6 of the text on this page, long enough to wrap once.</p><p>Line 7 of the text on this page, long enough to wrap once.</p><p>Line 8 of the text on this page, long enough to wrap once.</p><p>Line 9 of the text on this page, long enough to wrap once.</p><p>Line 10 of the text on this page, long enough to wrap once.</p><p>Line 11 of the text on this page, long enough to wrap once.</p><p>Line 12 of the text on this page, long enough to wrap once.</p><p>Line 13 of the text on this page, long enough to wrap once.</p><p>Line 14 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0,
+   150
+  ]
+ },
+ {
+  "id": "b34",
+  "title": "positioned centred body holds the badge",
+  "category": "body",
+  "shows": "positioned centred body holds the badge",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{position:relative;max-width:300px;margin:0 auto}.a{position:absolute;top:0;right:0;background:#f87171}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<div class=a>Badge</div><p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b35",
+  "title": "centred body, background goes to the page",
+  "category": "body",
+  "shows": "centred body, background goes to the page",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{background:#dbeafe;max-width:280px;margin:0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b40",
+  "title": "html body 100%, card in the middle",
+  "category": "body",
+  "shows": "html body 100%, card in the middle",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}html,body,.w{height:100%}.w{display:flex;align-items:center;justify-content:center}.c{background:#fde68a;padding:20px}",
+  "html": "<div class=w><div class=c>Card</div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b41",
+  "title": "two halves",
+  "category": "body",
+  "shows": "two halves",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}html,body,main{height:100%}.h{height:50%;background:#86efac}.h+.h{background:#fca5a5}",
+  "html": "<main><div class=h>Top</div><div class=h>Bottom</div></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b42",
+  "title": "app with side bar",
+  "category": "body",
+  "shows": "app with side bar",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}html,body,.a{height:100%}.a{display:flex}nav{width:90px;background:#1d4ed8;color:#fff}.p{flex:1;display:flex;flex-direction:column}.b{background:#fca5a5}.q{flex:1;background:#86efac}",
+  "html": "<div class=a><nav>Nav</nav><div class=p><div class=b>Bar</div><div class=q>Pane</div></div></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b43",
+  "title": "main fills the screen, grid",
+  "category": "body",
+  "shows": "main fills the screen, grid",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{margin:0}main{min-height:100vh;display:grid;place-items:center;background:#fde68a}",
+  "html": "<main>Card</main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b44",
+  "title": "min-height 100% and absolute side",
+  "category": "body",
+  "shows": "min-height 100% and absolute side",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html{height:100%}body{margin:0;min-height:100%}div{position:absolute;left:0;top:0;height:100%;width:90px;background:#86efac}",
+  "html": "<div>Side</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b45",
+  "title": "body 100vh flex column with scroll-free rest",
+  "category": "body",
+  "shows": "body 100vh flex column with scroll-free rest",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;height:100vh;display:flex;flex-direction:column}main{flex:1}",
+  "html": "<header>Top</header><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main><footer>Foot</footer>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b46",
+  "title": "body height 100%, longer content",
+  "category": "body",
+  "shows": "body height 100%, longer content",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{height:100%;margin:0}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p><p>Line 4 of the text on this page, long enough to wrap once.</p><p>Line 5 of the text on this page, long enough to wrap once.</p><p>Line 6 of the text on this page, long enough to wrap once.</p><p>Line 7 of the text on this page, long enough to wrap once.</p><p>Line 8 of the text on this page, long enough to wrap once.</p><p>Line 9 of the text on this page, long enough to wrap once.</p><p>Line 10 of the text on this page, long enough to wrap once.</p><p>Line 11 of the text on this page, long enough to wrap once.</p><p>Line 12 of the text on this page, long enough to wrap once.</p><p>Line 13 of the text on this page, long enough to wrap once.</p><p>Line 14 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0,
+   200
+  ]
+ },
+ {
+  "id": "b47",
+  "title": "min-height 100vh, longer content, footer",
+  "category": "body",
+  "shows": "min-height 100vh, longer content, footer",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;min-height:100vh;display:flex;flex-direction:column}main{flex:1}",
+  "html": "<header>Top</header><main><p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p><p>Line 4 of the text on this page, long enough to wrap once.</p><p>Line 5 of the text on this page, long enough to wrap once.</p><p>Line 6 of the text on this page, long enough to wrap once.</p><p>Line 7 of the text on this page, long enough to wrap once.</p><p>Line 8 of the text on this page, long enough to wrap once.</p><p>Line 9 of the text on this page, long enough to wrap once.</p><p>Line 10 of the text on this page, long enough to wrap once.</p><p>Line 11 of the text on this page, long enough to wrap once.</p><p>Line 12 of the text on this page, long enough to wrap once.</p><p>Line 13 of the text on this page, long enough to wrap once.</p><p>Line 14 of the text on this page, long enough to wrap once.</p></main><footer>Foot</footer>",
+  "scrolls": [
+   0,
+   300
+  ]
+ },
+ {
+  "id": "b48",
+  "title": "body border and height, padding",
+  "category": "body",
+  "shows": "body border and height, padding",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:0;border:4px solid #1d4ed8;padding:16px;height:300px}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b49",
+  "title": "html padded, body bordered",
+  "category": "body",
+  "shows": "html padded, body bordered",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html{padding:20px}body{margin:0;border:4px solid #1d4ed8;padding:16px}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b50",
+  "title": "grid rows auto 1fr auto at 100dvh",
+  "category": "body",
+  "shows": "grid rows auto 1fr auto at 100dvh",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}",
+  "html": "<header>Top</header><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main><footer>Foot</footer>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b51",
+  "title": "height 100% with default margin",
+  "category": "body",
+  "shows": "height 100% with default margin",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html,body{height:100%}div{height:100%;background:#86efac}",
+  "html": "<div>Full</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b60",
+  "title": "two inline-blocks in the body",
+  "category": "body",
+  "shows": "two inline-blocks in the body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px}a{display:inline-block;padding:8px 14px;background:#1d4ed8;color:#fff}",
+  "html": "<p>Choose</p><a>Yes</a> <a>No</a>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b61",
+  "title": "two buttons in the body",
+  "category": "body",
+  "shows": "two buttons in the body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px}",
+  "html": "<p>Choose</p><button>Yes</button> <button>No</button><p>After</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b62",
+  "title": "text, link and inline-block",
+  "category": "body",
+  "shows": "text, link and inline-block",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px}i{display:inline-block;width:20px;height:20px;background:#f87171}",
+  "html": "Some text <a href=#>link</a> <i></i> more text that wraps to the next line of the page",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b63",
+  "title": "image-like boxes in a row",
+  "category": "body",
+  "shows": "image-like boxes in a row",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px}span{display:inline-block;width:100px;height:60px;background:#86efac;margin:4px}",
+  "html": "<span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b64",
+  "title": "centred text and buttons",
+  "category": "body",
+  "shows": "centred text and buttons",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px;text-align:center}a{display:inline-block;padding:8px 14px;background:#1d4ed8;color:#fff}",
+  "html": "<h3>Sure?</h3><a>Yes</a> <a>No</a>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b65",
+  "title": "label and field",
+  "category": "body",
+  "shows": "label and field",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px}input{width:120px}",
+  "html": "<label>Name</label> <input value=Ann> <button>Go</button>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b66",
+  "title": "right-to-left body, box with a width",
+  "category": "body",
+  "shows": "right-to-left body, box with a width",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px;direction:rtl}div{width:120px;background:#86efac}",
+  "html": "<p>Text</p><div>Box</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b67",
+  "title": "float right and left",
+  "category": "body",
+  "shows": "float right and left",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px}.l{float:left;width:90px;background:#86efac}.r{float:right;width:90px;background:#fca5a5}p{clear:both}",
+  "html": "<div class=l>Left</div><div class=r>Right</div><p>Below</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b70",
+  "title": "columns on the body",
+  "category": "body",
+  "shows": "columns on the body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:10px;columns:2;column-gap:16px}p{margin:0 0 10px}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p><p>Line 4 of the text on this page, long enough to wrap once.</p><p>Line 5 of the text on this page, long enough to wrap once.</p><p>Line 6 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b71",
+  "title": "plain body, nothing set (must stay)",
+  "category": "body",
+  "shows": "plain body, nothing set (must stay)",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}p{background:#fde68a}",
+  "html": "<h1>Head</h1><p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b72",
+  "title": "margin 0 padding 16 (must stay)",
+  "category": "body",
+  "shows": "margin 0 padding 16 (must stay)",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:0;padding:16px}p{background:#fde68a}",
+  "html": "<h1>Head</h1><p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b73",
+  "title": "first margin collapses through the body",
+  "category": "body",
+  "shows": "first margin collapses through the body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{margin:0;background:#dbeafe}h1{margin:30px 0;background:#fde68a}",
+  "html": "<h1>Head</h1><p>Text</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b74",
+  "title": "first margin in a centred body",
+  "category": "body",
+  "shows": "first margin in a centred body",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}body{max-width:280px;margin:0 auto}h1{margin:30px 0;background:#fde68a}",
+  "html": "<h1>Head</h1><p>Text</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b75",
+  "title": "overflow hidden flex body 100vh",
+  "category": "body",
+  "shows": "overflow hidden flex body 100vh",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0;height:100vh;overflow:hidden;display:flex}nav{width:90px}main{flex:1}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b76",
+  "title": "media rule turns the body into a row",
+  "category": "body",
+  "shows": "media rule turns the body into a row",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}nav{background:#1d4ed8;color:#fff;padding:10px}main{background:#fde68a;padding:10px}h2{margin:0 0 8px;font-size:20px;line-height:26px}p{margin:0 0 10px}header,footer{background:#1d4ed8;color:#fff;padding:10px}body{margin:0}@media(min-width:300px){body{display:flex}nav{width:90px}main{flex:1}}",
+  "html": "<nav>Home<br>News<br>Shop</nav><main><h2>Title</h2><p>Some text beside the menu on this page.</p></main>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b77",
+  "title": "custom property max-width",
+  "category": "body",
+  "shows": "custom property max-width",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html{--w:280px}body{max-width:var(--w);margin:0 auto}p{margin:0 0 10px;background:#fde68a}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b78",
+  "title": "inset body border-radius card",
+  "category": "body",
+  "shows": "inset body border-radius card",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html{background:#1d4ed8}body{background:#fff;margin:20px;padding:16px;border-radius:12px;min-height:200px}p{margin:0 0 10px}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "b79",
+  "title": "position relative body, absolute footer",
+  "category": "body",
+  "shows": "position relative body, absolute footer",
+  "css": "body{font:16px/24px Arial,sans-serif;color:#222}html{min-height:100%;position:relative}body{margin:0 0 50px}footer{position:absolute;bottom:0;width:100%;height:40px;background:#1d4ed8;color:#fff}p{margin:0 0 10px}",
+  "html": "<p>Line 1 of the text on this page, long enough to wrap once.</p><p>Line 2 of the text on this page, long enough to wrap once.</p><p>Line 3 of the text on this page, long enough to wrap once.</p><footer>Foot</footer>",
+  "scrolls": [
+   0
+  ]
+ }
+]

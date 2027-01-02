@@ -46,6 +46,37 @@ final class PageMarginsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(plan(page, open: true)).hoistTop, 40, accuracy: 0.01)
     }
 
+    /// Wave 64. §9.5.2: clearance takes up the margin of a block that goes below a float (CSS2
+    /// floats-clear/adjoining-float-new-fc, where it is 300px); that of one beside it leaves its parent.
+    func testClearanceTakesUpTheMargin() throws {
+        func word(_ type: String, _ value: String) -> IRProperty { IRProperty(type: type, data: .string(value)) }
+        let cases: [(String, CGFloat)] = [("BOTH", 0), ("LEFT", 0), ("RIGHT", 16), ("NONE", 16)]
+        for (clear, out) in cases {
+            let float = box("f", [word("Float", "LEFT")], text: "f")
+            let below = box("b", [word("Clear", clear), px("MarginTop", 16)], text: "b")
+            let page = box("p", [], [float, below]).withMeta { $0.floatFlow = .host }
+            let plan = try XCTUnwrap(plan(page, open: true))
+            XCTAssertEqual(plan.hoistTop, out, accuracy: 0.01, clear)
+            XCTAssertEqual(plan.overrides[1].top, 0, accuracy: 0.01, clear)
+        }
+    }
+
+    /// Wave 64. §8.3.1: the words of `::before` stand between the edge of a box and its first block, so the margin stays inside.
+    func testTheWordsOfBeforeKeepTheMarginInside() throws {
+        func plan(_ look: [String: IRValue]) throws -> MarginCollapse.Plan {
+            let page = box("p", [], [box("a", [px("MarginTop", 16), px("MarginBottom", 16)], text: "a")])
+            let before = IRValue.object(["_text": .string("Top"), "properties": .object(look)])
+            let all = IRComponent(id: "p", name: "p", properties: [], selectors: nil, media: nil, children: page.children,
+                                  slot: nil, text: nil, pseudos: .object(["before": before]), meta: nil)
+            return try XCTUnwrap(MarginCollapse.containerPlan(component: all, style: StyleBuilder.build(from: []), uaBlockMargins: true))
+        }
+        let inside = try plan(["display": .string("block")])
+        XCTAssertEqual([inside.hoistTop, inside.hoistBottom], [0, 16], "nothing stands behind the last block")
+        XCTAssertEqual(inside.overrides.first?.top, 16)
+        let placed = try plan(["position": .string("absolute")])
+        XCTAssertEqual([placed.hoistTop, placed.hoistBottom], [16, 16], "a placed one is not in the flow")
+    }
+
     /// Floats belong to another plan.
     func testFloatRefusesTheContainer() {
         let float = IRProperty(type: "Float", data: .string("LEFT"))

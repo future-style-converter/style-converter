@@ -26,10 +26,10 @@ extension StylePageRoots {
     /// background view (RootCanvasBackground: framed for a uniform stack,
     /// padded in to the ICB otherwise — capture-frame chrome, padColorFor).
     /// Empty without a plan.
-    @ViewBuilder var rootImageBackground: some View {
+    @ViewBuilder func rootImageBackground(rootHeight: CGFloat?) -> some View {
         if let plan = rootImagePlan,
            let body = document.components.first(where: { $0.meta?.role == "body-root" }) {
-            RootCanvasBackground(properties: body.properties, plan: plan, frame: frame)
+            RootCanvasBackground(properties: body.properties, plan: plan, frame: frame, rootHeight: rootHeight)
         }
     }
 

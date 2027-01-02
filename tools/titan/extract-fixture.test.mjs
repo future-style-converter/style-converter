@@ -2657,10 +2657,12 @@ test('w1: buildComponents — attribute-free widgets and non-widgets stay byte-i
   // <div> is the non-widget control.
   const html = '<body><a>a</a><button>button</button><div class="t"></div></body>';
   const { components } = buildComponents(html, parseCss('.t { color: red }'), 'stem');
-  assert.equal(components['stem__0']._attrs, undefined);
-  assert.equal(components['stem__1']._attrs, undefined);
-  assert.equal(components['stem__2']._attrs, undefined);
-  assert.deepEqual(Object.keys(components['stem__2']), ['properties']);
+  // The link and the button share a line, so <body> is the box around them (wave 64).
+  const { children } = components['stem__body_cell'];
+  assert.equal(children['stem__0']._attrs, undefined);
+  assert.equal(children['stem__1']._attrs, undefined);
+  assert.equal(children['stem__2']._attrs, undefined);
+  assert.deepEqual(Object.keys(children['stem__2']), ['id', 'properties']);
 });
 
 // ── wave-20 fix 5: the non-HTML-namespace gate ──────────────────────────────
@@ -3883,8 +3885,9 @@ test('wave26 WWS: body-level siblings are marked too', () => {
   const html = '<!DOCTYPE html><style>' + css + '</style>'
     + '<body><span></span>\n<span></span></body>';
   const { components } = buildComponents(html, parseCss(css), 'top');
-  assert.equal(components['top__0']._role, 'ws-after');
-  assert.equal(components['top__1']._role, undefined);
+  const { children } = components['top__body_cell'];
+  assert.equal(children['top__0']._role, 'ws-after');
+  assert.equal(children['top__1']._role, undefined);
 });
 
 test('wave26 WWS: stampWsAfter never overwrites an existing role', () => {
@@ -4014,9 +4017,12 @@ test('wave27 A-RC2: the body-root component carries the root _pseudo bucket', ()
     ' body { direction: rtl }'
   );
   const { components } = buildComponents(html, rules, 't');
+  // Wave 64: it stands in a box for <html>, before the box of <body> (body-layout.mjs).
+  const box = components['t__html_box'];
+  assert.equal(box.children.t__body_cell.properties.direction, 'rtl');
   const body = components['t__body'];
-  assert.deepEqual(body.properties, { direction: 'rtl' });
-  assert.deepEqual(body._pseudo.before.properties, {
+  assert.equal(body._pseudo, undefined);
+  assert.deepEqual(box._pseudo.before.properties, {
     content: '""', background: 'orange', display: 'block',
   });
   assert.equal(body._role, 'body-root');
@@ -4031,7 +4037,7 @@ test('wave27 A-RC2: a pseudo-only root still emits the body-root', () => {
     '<body><p>hi</p></body>', parseCss('html::before { content: "x" }'), 't'
   );
   assert.deepEqual(components['t__body'].properties, {});
-  assert.equal(components['t__body']._pseudo.before.properties.content, '"x"');
+  assert.equal(components['t__html_box']._pseudo.before.properties.content, '"x"');
 });
 
 test('wave27 A-RC2: a root without pseudo rules emits no _pseudo key', () => {
@@ -4739,10 +4745,11 @@ test('wave35 FX: parseFontShorthand derives the §3.7 size/family form', () => {
     'font-style': 'oblique 20deg', 'font-size': '16px',
     'line-height': 'normal', 'font-family': 'serif',
   });
-  // Numeric weight, a variant + stretch keyword that are parsed then dropped
+  // Numeric weight, a stretch keyword that is parsed then dropped
   // (neither is a trigger property), and a QUOTED family name surviving whole.
   assert.deepEqual(
     parseFontShorthand('small-caps 700 condensed 1.2em "Lucida Grande", sans-serif'), {
+      'font-variant': 'small-caps', // wave 64: handed on
       'font-weight': '700', 'font-size': '1.2em', 'line-height': 'normal',
       'font-family': '"Lucida Grande", sans-serif',
     });

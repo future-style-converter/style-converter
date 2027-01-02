@@ -609,8 +609,10 @@ object InlineRunFold {
         // MARKER-only (wave 45) or breaks-only merge counts as empty too:
         // a glyph-less host keeps its established stacked rendering.
         val marked = MemberSmallCaps.drawn(sb, lineCaps?.let { MemberSmallCaps.withLine(sb, spans, it) } ?: spans)
-        val merged = line.closed(sb.toString())
-        val drawn = marked.map { if (it.end > merged.length) it.copy(end = merged.length) else it }
+        // Wave 64: in a line that collapses white space only a `<br>` writes a line feed; the last one opens no line either.
+        val merged = line.closed(sb.toString()).let { if (it.length > 1) it.removeSuffix("\n") else it }
+        val drawn = marked.filter { it.start < merged.length || it.end <= merged.length }
+            .map { if (it.end > merged.length) it.copy(end = merged.length) else it }
         if (merged.none { it != InlineAtomRing.MARKER && it != '\n' }) return Outcome.Bailed("empty-merge")
         // The paragraph's property list: the host's, plus the adopted
         // member policy appended LAST (PlaceholderContent's own-list-first

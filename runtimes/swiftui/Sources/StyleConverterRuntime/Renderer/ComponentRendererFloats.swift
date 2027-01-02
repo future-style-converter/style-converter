@@ -77,7 +77,8 @@ extension ComponentRenderer {
         if !marked, mark == .onlyFloats {
             // One line is enough: the older row has its own rules for widths nobody declared.
             let all = solved.reduce(0.0) { $0 + ($1.item.width ?? 0) }
-            if all <= Double(width) + FloatBand.slack { return nil }
+            let clears = solved.contains { !$0.item.clear.isEmpty }
+            if all <= Double(width) + FloatBand.slack, !clears { return nil }
         }
         let plan = FloatFlowPlan(hostID: component.id, items: solved.map(\.item))
         let at = Dictionary(plan.items.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -116,7 +117,18 @@ extension ComponentRenderer {
             }
         }
         return FloatFlowSolved(plan: FloatFlowPlan(hostID: component.id, items: solved.map(\.item)), children: solved, start: start,
-                               encloses: reportHere == nil)
+                               encloses: reportHere == nil, hangs: letsFloatsOut)
+    }
+
+    /// A box of floats only, which one of the older layouts draws: without height (HungFloats).
+    @ViewBuilder
+    func floatsLeaving<Flow: View>(_ flow: Flow, style: ComponentStyle) -> some View {
+        if letsFloatsOut, HungFloats.holdsOnlyFloats(component), floatFlow(style: style) == nil { FloatsLeave { flow } } else { flow }
+    }
+
+    /// Wave 64: its floats reach past its end, and no block around it asks for them.
+    var letsFloatsOut: Bool {
+        component.meta?.hungFloats?.hangs == true && reportHere == nil && !MarginCollapse.childIsFloated(component)
     }
 
     /// An inline-block without a width (CSS 2.1 §10.3.9): its floats and its longest line side by side, if there is room.
@@ -152,7 +164,7 @@ extension ComponentRenderer {
                 item.shape = FloatFlowItems.shape(child, width: width, rtl: rtl)
                 return .init(component: child, item: item)
             }
-            let own = FloatFlowItems.edges(child, width: width)
+            let own = FloatFlowItems.edges(child, width: width, rtl: rtl)
             item.margins = FloatMirror.turned(own.margins, rtl: rtl)
             item.insets = FloatMirror.turned(own.insets, rtl: rtl)
             let auto = FloatFlowItems.autoSides(child)
@@ -206,7 +218,7 @@ extension ComponentRenderer {
         let inherited = InheritedText.inheritable(from: resolvedProperties)
         // Wave 63: only where a sticky box may move over its neighbours.
         let levels = stickyLevels(solved.children.map(\.component))
-        FloatFlowLayout(plan: solved.plan, start: solved.start, encloses: solved.encloses) {
+        FloatFlowLayout(plan: solved.plan, start: solved.start, encloses: solved.encloses, hangs: solved.hangs) {
             ForEach(Array(solved.children.enumerated()), id: \.offset) { index, child in
                 let level = StickyPaint.level(levels?[index], overFloats: child.item.isFloat ? 1 : FloatMarker.isBareList(child.component) ? 2 : 0)
                 floatFlowChild(child, style: style, width: CGFloat(solved.start.width), inherited: inherited)

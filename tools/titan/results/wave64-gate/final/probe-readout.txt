@@ -1,0 +1,15 @@
+probe-readout  wave63-final → wave64-ship   (Δ = wave64-ship − wave63-final; a gain prints +, a fall −)
+  sections read (9): css-break,css-counter-styles,css-display,css-position,css-pseudo,css-text-decor,css-ui,css-writing-modes,filter-effects
+  lanes that decide: all
+
+rule 1 — lost carriers (P on the base, f on the probe):
+  none
+
+rules 2 / 3 — prediction rows:
+
+non-carrier cells — must-not-move (any move = leak signal), may-move (0.002 band), ring-fenced (report only):
+  1239 non-carrier cells read (1236 must-not-move lines, 0 may-move of which 0 moved within the band); 0 leak signal(s)
+
+summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 0 · undirected falls read 0 · unmeasured 0 · recorded for another lane 0
+
+PROBE: rules 1, 2, 3 and the must-not-move read hold

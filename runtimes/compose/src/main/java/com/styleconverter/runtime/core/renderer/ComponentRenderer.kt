@@ -1001,7 +1001,9 @@ object ComponentRenderer {
         // Wave 63 — a sticky box, or one beside it: the page moves it, or it has a level. Outside of all that follows, and once.
         val held = com.styleconverter.runtime.layout.position.StickyPage.slot(component)
         if (held != null) {
-            com.styleconverter.runtime.layout.position.StickyPage.Held(held) { RenderComponent(component, itemModifier.then(held.modifier)) }
+            // Wave 64 — outside of the move, where the box stands for the page's end (PageReach).
+            val ending = com.styleconverter.runtime.page.PageReach.Local.current?.on(component.id, held::under) ?: Modifier
+            com.styleconverter.runtime.layout.position.StickyPage.Held(held) { RenderComponent(component, itemModifier.then(ending).then(held.modifier)) }
             return
         }
         // Wave 62 — painted after an absolute box of its host: what it draws is shown at its turn (PaintedLater).
@@ -1028,6 +1030,12 @@ object ComponentRenderer {
                 RenderComponent(androidx.compose.runtime.remember(component) { component.copy(staticPlace = null) },
                     itemModifier.then(place.reader()))
             }
+            return
+        }
+        // Wave 64: the floats that hang out of it have their room below it, outside of its margins.
+        if (component.hungFloats?.room == true && LocalWptComposedMode.current) {
+            RenderComponent(androidx.compose.runtime.remember(component) { component.copy(hungFloats = component.hungFloats.copy(room = false)) },
+                itemModifier.then(com.styleconverter.runtime.layout.HungFloats.room))
             return
         }
         // Its old wrappers first: they still say what it inherits.
@@ -1681,7 +1689,7 @@ object ComponentRenderer {
                         .inject(stretched, absposCb)
                 } else pctResolved
             } else if (LocalWptComposedMode.current && !LocalSelfAlignmentHandled.current)
-                com.styleconverter.runtime.layout.LineWidth.shareBesideMargins(animatedProperties, containingBlock)
+                com.styleconverter.runtime.layout.LineWidth.let { it.shareBesideMargins(it.sidesInPx(animatedProperties, containingBlock), containingBlock) }
             else animatedProperties).let {
                 // Wave 58 (L30 U1) — a ratio box with padding, or with content
                 // larger than its ratio size (css-sizing-4 §4).
@@ -1747,6 +1755,9 @@ object ComponentRenderer {
             inkResolvedProperties,
             ownRtl = TextStyleApplier.extractDirection(inkResolvedProperties) == TextStyleApplier.DirectionMode.RTL,
             containerRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
+            // Wave 64: a share of the parent's height in a block that is not the first there (StackedPercentHeight).
+            .let { list -> if (component.id !in com.styleconverter.runtime.sizing.StackedPercentHeight.Local.current.ids) list
+                else containingBlock.heightPx?.let { com.styleconverter.runtime.sizing.StackedPercentHeight.inPx(list, it) } ?: list }
 
         // Extract property pairs for extractors
         val propertyPairs = effectiveProperties.map { it.type to it.data }
@@ -1870,8 +1881,12 @@ object ComponentRenderer {
         val reachAround = com.styleconverter.runtime.effects.filter.PlacedReach.Local.current
         val reach = if (effectiveProperties.none { it.type == "Filter" }) null
             else androidx.compose.runtime.remember(reachAround) { com.styleconverter.runtime.effects.filter.PlacedReach(reachAround) }
+        // Wave 64 — and the page how far down it goes (PageReach).
+        val isHeld = com.styleconverter.runtime.layout.position.StickyPage.LocalHeld.current?.id == component.id
+        val ending = if (isHeld) null else com.styleconverter.runtime.page.PageReach.Local.current?.on(component.id)
         val placed: ((androidx.compose.ui.unit.Dp) -> Modifier)? =
-            if (reachAround == null || !isOutOfFlowChild(effectiveProperties)) null else { ink -> reachAround.on(component.id, ink) }
+            if (reachAround == null || !isOutOfFlowChild(effectiveProperties)) ending?.let { { _ -> it } }
+            else { ink -> reachAround.on(component.id, ink).then(ending ?: Modifier) }
         val baseModifier = try {
             StyleApplier.applyProperties(
                 ownPaint, collapsedMargin, wptCaptureModeForSizing,
@@ -2183,7 +2198,9 @@ object ComponentRenderer {
                 effectiveProperties, component,
                 insideMulticol = com.styleconverter.runtime.layout.position.CanvasRootHoist
                     .LocalPositionedAncestorAtMulticol.current != null)
-        val modifier = sizedModifier.then(if (zeroHeightOverflow) Modifier.zeroHeightOverflow() else Modifier)
+        val stackedShares = if (LocalWptCaptureMode.current) com.styleconverter.runtime.sizing.StackedPercentHeight
+            .of(component, effectiveProperties, containingBlock, wptCaptureMode = true) else com.styleconverter.runtime.sizing.StackedPercentHeight.NONE
+        val modifier = sizedModifier.then(if (zeroHeightOverflow || stackedShares.overflows) Modifier.zeroHeightOverflow() else Modifier)
             // Wave 57 (L7): the same for a box whose overflow is sliced into columns.
             .then(if (component.id in com.styleconverter.runtime.columns.LocalMulticolOverflowingBoxes.current)
                 Modifier.openHeightOverflow() else Modifier)
@@ -2624,6 +2641,7 @@ object ComponentRenderer {
                 com.styleconverter.runtime.core.variables.LocalCssVariables provides varScope,
                 // % base channel for descendants' calc()/bare-% resolution.
                 com.styleconverter.runtime.core.variables.LocalContainingBlock provides childContainingBlock,
+                com.styleconverter.runtime.sizing.StackedPercentHeight.Local provides stackedShares,
                 // Wave-50 lane B2 — the SAME channel at THIS element's own
                 // level. The line above deliberately publishes the block this
                 // component establishes for its CHILDREN, but the component's
@@ -5164,7 +5182,8 @@ object ComponentRenderer {
                 handsOut = out[i], always = out[i] && com.styleconverter.runtime.layout.FloatFlowHost.isLine(child)) }
         }
         com.styleconverter.runtime.layout.FloatFlowLayout(component.id, items, slots, slot,
-            fills = com.styleconverter.runtime.layout.KnownWidth.Local.current) { i ->
+            fills = com.styleconverter.runtime.layout.KnownWidth.Local.current,
+            hangs = slot?.handsOut != true && com.styleconverter.runtime.layout.HungFloats.hangs(component)) { i ->
             val item = items[i]
             Box(com.styleconverter.runtime.layout.position.StickyPage.order(children[i]), propagateMinConstraints = true) {
                 val isFloat = item.kind is com.styleconverter.runtime.layout.FloatItem.Kind.Float
@@ -5238,7 +5257,8 @@ object ComponentRenderer {
             marks = children.mapIndexed { i, c -> com.styleconverter.runtime.layout.BoxLineMark(
                 com.styleconverter.runtime.layout.BoxLine.align(c), spaces[i],
                 com.styleconverter.runtime.layout.BoxLine.isBreak(c), com.styleconverter.runtime.layout.BoxLine.raise(c, strut),
-                com.styleconverter.runtime.layout.BoxLine.isTextual(c), controls[i], com.styleconverter.runtime.layout.BoxLine.standsOnEdge(c)) },
+                com.styleconverter.runtime.layout.BoxLine.isTextual(c), controls[i], com.styleconverter.runtime.layout.BoxLine.standsOnEdge(c),
+                com.styleconverter.runtime.spacing.NegativeSideMargin.pull(c.properties)) },
             strut = strut,
             anchor = anchor,
             unbroken = com.styleconverter.runtime.layout.BoxLine.staysWhole(component.properties, LocalInheritedProperties.current),
@@ -5573,7 +5593,7 @@ object ComponentRenderer {
         val held = com.styleconverter.runtime.layout.position.StickyPage.slot(child)
         if (held != null) {
             com.styleconverter.runtime.layout.position.StickyPage.Held(held) {
-                Box(held.modifier, propagateMinConstraints = true) {
+                Box((com.styleconverter.runtime.page.PageReach.Local.current?.on(child.id, held::under) ?: Modifier).then(held.modifier), propagateMinConstraints = true) {
                     RenderListItemMarker(child, index, parentTag, parentListPairs, textColor, inheritedTextStyle, own, ownModifier)
                 }
             }

@@ -30,6 +30,18 @@ class SlotComposerTest {
     }
 
     @Test
+    fun `a hidden input has no box`() {
+        val doc = com.styleconverter.runtime.core.ir.IRDocumentDecoder.decode("""{"irVersion":2,"minReaderVersion":2,"components":[
+            {"id":"h","name":"h","properties":[],"meta":{"sourceTag":"input","attrs":{"type":"hidden","value":"1"}}},
+            {"id":"f","name":"f","properties":[]},
+            {"id":"i","name":"i","properties":[],"meta":{"sourceTag":"input","attrs":{"type":"hidden"}},"slot":{"parent":"f"}},
+            {"id":"t","name":"t","properties":[],"meta":{"sourceTag":"input","attrs":{"type":"text"}},"slot":{"parent":"f"}}]}""")
+        val roots = SlotComposer.compose(doc)
+        assertEquals(listOf("f"), roots.map { it.id })
+        assertEquals(listOf("t"), roots[0].children!!.map { it.id })
+    }
+
+    @Test
     fun `multiple roots keep their flat-array order`() {
         val roots = SlotComposer.compose(IRDocument(listOf(
             c("r1"), c("k1", parent = "r2"), c("r2"), c("k2", parent = "r1")

@@ -75,8 +75,11 @@ enum ColumnTextAmongBlocks {
     private static func paragraphs(_ box: IRComponent, _ children: [IRComponent]) -> IRComponent {
         let isSpanner = { (c: IRComponent) in word(c, "ColumnSpan") == "ALL" }
         let words = children.filter { !isSpanner($0) }
-        guard words.count < children.count, !words.isEmpty, words.allSatisfy({ MulticolParagraphs.isText($0) }),
-              children.allSatisfy(TextAmongBlocks.isInFlowBlock), !MulticolBreakRules.holds(box, children),
+        // Wave 64: or boxes that stay whole, several in each row (MulticolWholeBoxes).
+        let areWhole = children.split(whereSeparator: isSpanner).allSatisfy { MulticolWholeBoxes.areTextsAndWholeBoxes(Array($0)) }
+        let areText = words.allSatisfy { MulticolParagraphs.isText($0) } && !MulticolBreakRules.holds(box, children)
+        guard words.count < children.count, !words.isEmpty, areText || areWhole && !MulticolBreakRules.holds(box, []),
+              children.allSatisfy(TextAmongBlocks.isInFlowBlock),
               word(box, "ColumnFill") != "AUTO", !discards(box),
               !box.properties.contains(where: { sized.subtracting(tall).contains($0.type) }) else { return box }
         return rows(box, children)

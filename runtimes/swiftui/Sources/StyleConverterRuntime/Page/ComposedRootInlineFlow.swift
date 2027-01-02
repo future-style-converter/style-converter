@@ -156,11 +156,12 @@ func atomNeutralPlan(_ root: IRComponent) -> UABlockMargin.RootStackMargin {
 func neutralizedStackedSpacing(
     _ roots: [IRComponent],
     plans: [UABlockMargin.RootStackMargin],
-    neutralize: [Bool]
+    neutralize: [Bool],
+    meeting: (above: CGFloat, below: CGFloat) = (0, 0)
 ) -> (leading: [CGFloat], trailing: CGFloat) {
     UABlockMargin.stackedSpacing(plans: plans.enumerated().map { i, plan in
         (i < neutralize.count && neutralize[i]) ? atomNeutralPlan(roots[i]) : plan
-    })
+    }, meeting: meeting)
 }
 
 /// Lay one run of inline-block ROOTS out as §9.4.2 rows.

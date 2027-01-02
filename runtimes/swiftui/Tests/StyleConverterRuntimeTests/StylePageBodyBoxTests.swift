@@ -44,7 +44,7 @@ final class StylePageBodyBoxTests: XCTestCase {
         }
     }
 
-    /// `min-height: 100vh` makes the page a screen high, not one screen longer.
+    /// `min-height: 100vh` with 20 px of padding round it makes the page 40 px higher than the screen, not one screen longer.
     @MainActor
     func testExampleBIsOneScreenHigh() throws {
         let all = try StylePageExample.expected("b")
@@ -56,8 +56,8 @@ final class StylePageBodyBoxTests: XCTestCase {
             let hero = try XCTUnwrap(want["hero"] as? [Double])
             XCTAssertEqual(try XCTUnwrap(sheet.box([0xdb, 0xea, 0xfe]), key), hero.map { Int($0) }, key)
         }
-        // Inside a scroller of the app the minimum height alone makes the page a screen high.
-        XCTAssertEqual(try draw(document, .host(width: 360, viewportHeight: 640)).height, 640)
+        // Inside a scroller of the app the minimum height alone makes the page a screen and its padding high.
+        XCTAssertEqual(try draw(document, .host(width: 360, viewportHeight: 640)).height, 680)
     }
 
     // MARK: - the rule
@@ -88,9 +88,15 @@ final class StylePageBodyBoxTests: XCTestCase {
     func testTheMinimumHeightCountsWithOrWithoutThePadding() throws {
         let box = #"{"type":"PaddingTop","data":{"px":20}},{"type":"MinHeight","data":{"type":"length","px":300}}"#
         let geometry = StylePageGeometry.host(width: 360, viewportHeight: 640)
-        XCTAssertEqual(StylePageLayout(try page(box, frame: 0), geometry: geometry).bodyHeight(flowHeight: 100), 300)
-        let content = box + #",{"type":"BoxSizing","data":"CONTENT_BOX"}"#
-        XCTAssertEqual(StylePageLayout(try page(content, frame: 0), geometry: geometry).bodyHeight(flowHeight: 100), 320)
+        func height(_ sizing: String?, _ geometry: StylePageGeometry, frame: CGFloat = 0) throws -> CGFloat {
+            let more = sizing.map { #",{"type":"BoxSizing","data":"\#($0)"}"# } ?? ""
+            return StylePageLayout(try page(box + more, frame: frame), geometry: geometry).bodyHeight(flowHeight: 100)
+        }
+        // Wave 64: a page has the initial value of CSS, a test picture that of its reference sheet.
+        XCTAssertEqual(try height(nil, geometry), 320)
+        XCTAssertEqual(try height("CONTENT_BOX", geometry), 320)
+        XCTAssertEqual(try height("BORDER_BOX", geometry), 300)
+        XCTAssertEqual(try height(nil, .capture(), frame: WPTCanvas.canvasFramePx), 300)
     }
 
     /// `body { border: 5px solid red; padding: 20px }` round one blue block. Chrome: the frame starts at

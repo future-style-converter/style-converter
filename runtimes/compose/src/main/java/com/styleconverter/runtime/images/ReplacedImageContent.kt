@@ -114,6 +114,9 @@ object ReplacedImageContent {
         // Wave 60: on a page the picture knows its room (ReplacedPageSize).
         val onPage = com.styleconverter.runtime.core.renderer.LocalWptComposedMode.current
         val box = SizingExtractor.extractSizingConfig(props, LocalWptCaptureMode.current)
+        // Wave 64: asked for its width, a picture with a height answers with that height times its ratio.
+        val byHeight = if (!onPage || mode != ReplacedBoxSizing.Mode.HEIGHT_FILLS_RATIO_WIDTH) null
+            else sizeByHeight(props, LocalWptCaptureMode.current, decoded.aspectRatio!!)
         val sizing = when (mode) {
             // Fill the box the chain produced; object-fit maps the raster in.
             ReplacedBoxSizing.Mode.FILL_BOTH -> Modifier.fillMaxSize()
@@ -126,7 +129,7 @@ object ReplacedImageContent {
                 PagePictures.declaredRatio(props) ?: decoded.aspectRatio!!, (box.minHeight as? LengthValue.Exact)?.px?.toFloat() ?: 0f))
                 else Modifier.fillMaxWidth().aspectRatio(decoded.aspectRatio!!, false)
             ReplacedBoxSizing.Mode.HEIGHT_FILLS_RATIO_WIDTH ->
-                Modifier.fillMaxHeight().aspectRatio(decoded.aspectRatio!!, true)
+                (byHeight?.let(::ReplacedKnownWidth) ?: Modifier).fillMaxHeight().aspectRatio(decoded.aspectRatio!!, true)
             // One axis declared and no ratio (wave-56 L19 U1): the declared
             // axis fills, the free one is its own (min/max-clamped) intrinsic
             // dimension — with no ratio [used] clamps the axes independently.
@@ -147,7 +150,7 @@ object ReplacedImageContent {
             filterQuality = ObjectViewBox.quality(props),
             alignment = (fit.alignment as? ObjectOffset)?.copy(density = androidx.compose.ui.platform.LocalDensity.current.density) ?: fit.alignment,
             modifier = (if (onPage && mode != ReplacedBoxSizing.Mode.INTRINSIC && ReplacedPageSize.yields(box))
-                ReplacedYieldingWidth(used) else Modifier).then(sizing).then(corners(props)),
+                ReplacedYieldingWidth(byHeight ?: used) else Modifier).then(sizing).then(corners(props)),
         )
         return true
     }
@@ -201,6 +204,15 @@ object ReplacedImageContent {
             minHeightPx = bound(sizing.minHeight, bandY),
             maxHeightPx = bound(sizing.maxHeight, bandY),
         )
+    }
+
+    /** §10.3.2 rule 2: the content box of a picture with a height in px and no width, inside its limits; null without such a height. */
+    internal fun sizeByHeight(properties: List<Pair<String, JsonElement?>>, wptCaptureMode: Boolean, ratio: Float): ReplacedBoxSizing.UsedSize? {
+        val sizing = SizingExtractor.extractSizingConfig(properties, wptCaptureMode)
+        val declared = ((sizing.height ?: sizing.blockSize) as? LengthValue.Exact)?.px?.toFloat() ?: return null
+        val band = if (sizing.boxSizing == BoxSizingKeyword.CONTENT_BOX) 0f else paddingAndBorderBands(properties).second
+        val height = (declared - band).coerceAtLeast(0f)
+        return constrainedAutoContentSize(properties, wptCaptureMode, height * ratio, height, ratio)
     }
 
     /** Wave 60 (U8) — the picture ends at the curve of its content edge (ReplacedCorners). */

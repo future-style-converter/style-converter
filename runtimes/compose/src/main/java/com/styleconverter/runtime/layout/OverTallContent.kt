@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.constrainHeight
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
+import com.styleconverter.runtime.core.types.LengthUnit
 import com.styleconverter.runtime.core.types.LengthValue
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.core.types.extractLength
@@ -21,19 +22,20 @@ import com.styleconverter.runtime.widgets.ButtonContent
 internal object OverTallContent {
 
     private val HEIGHTS = setOf("Height", "BlockSize", "MaxHeight", "MaxBlockSize")
+    private val OWN = setOf("Height", "BlockSize")
     private val STARTS = setOf("Top", "InsetBlockStart")
     private val ENDS = setOf("Bottom", "InsetBlockEnd")
     private val PULLS = setOf("MarginBottom", "MarginBlockEnd")
     private val BLOCKS = setOf(null, "BLOCK", "FLOW_ROOT", "LIST_ITEM", "INLINE_BLOCK")
 
     /**
-     * Does [box] set a height in px on a plain stack of blocks or lines? A share of that height in a child counts from the room
+     * Does [box] set a height in px, or (wave 64) a share of a height, on a plain stack of blocks or lines? A share of that height in a child counts from the room
      * given, and a negative bottom margin does not pull up a follower without margins yet: it would hang out below the first.
      * An absolute child still here is one AbsoluteLayer left to the older branch: that counts its lower edge and its shares from the room given.
      * A child on a path finds the border of its parent by counting the steps out to it (OffsetPathApplier), and this is one more.
      */
     fun applies(box: IRComponent): Boolean =
-        box.properties.any { it.type in HEIGHTS && extractLength(it.data) is LengthValue.Exact } &&
+        box.properties.any { it.type in HEIGHTS && extractLength(it.data).let { h -> h is LengthValue.Exact || it.type in OWN && isShare(h) } } &&
             word(box, "Display") in BLOCKS && word(box, "WritingMode") in setOf(null, "HORIZONTAL_TB") &&
             box.properties.none { it.type == "ColumnCount" || it.type == "ColumnWidth" } && !ButtonContent.isMarked(box) &&
             (!box._text.isNullOrBlank() || !box.runs.isNullOrEmpty() || !box.children.isNullOrEmpty()) &&
@@ -47,6 +49,9 @@ internal object OverTallContent {
      * No room in a box that is not [flat] itself is its parent's doing (css-cascade/unset-val-001): that box is not drawn, as before.
      */
     fun height(room: Int, wants: Int?, flat: Boolean): Int = if (room == 0 && !flat) 0 else maxOf(room, wants ?: 0)
+
+    /** `html, body, main { height: 100% }` with a long text in it: the text runs on below `<main>`. */
+    private fun isShare(h: LengthValue): Boolean = h is LengthValue.Relative && h.unit == LengthUnit.PERCENT
 
     private fun isFlat(box: IRComponent): Boolean =
         box.properties.any { p -> p.type in HEIGHTS && (extractLength(p.data) as? LengthValue.Exact)?.px == 0.0 }

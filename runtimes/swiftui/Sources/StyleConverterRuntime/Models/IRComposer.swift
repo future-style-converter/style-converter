@@ -40,7 +40,8 @@ public enum IRComposer {
     public static func compose(_ flat: [IRComponent]) -> [IRComponent] { compose(flat, host: FontUnits.Host()) }
 
     /// `host`: where the tree will be drawn, for the units that count from a font.
-    static func compose(_ flat: [IRComponent], host: FontUnits.Host) -> [IRComponent] {
+    static func compose(_ all: [IRComponent], host: FontUnits.Host) -> [IRComponent] {
+        let flat = withoutHiddenInputs(all)
         // Empty documents compose to an empty forest.
         guard !flat.isEmpty else { return [] }
         // The id universe — used to detect dangling parent references.
@@ -99,8 +100,26 @@ public enum IRComposer {
             .map(PseudoSpan.applied)         // wave 60: inline generated boxes with a margin or a colour
             .map(HiddenUnderGround.applied)  // wave 60: boxes under the ground of a panel
             .map(FloatFlowHost.applied)      // wave 60: blocks whose text goes around floats
+            .map(HungFloats.marked)          // wave 64: blocks that end before their floats
             .map(DrawnSmallCaps.applied)     // wave 60: small capitals for faces without them
             .map(AnonymousLine.applied)      // wave 60: lines of inline children without text around them
+    }
+
+    /// `<input type="hidden">` has no box (HTML §15.3.1: `display: none !important`), and real forms are full of them. The
+    /// rows of controls took one for a text field and began 155px further right. Twin: SlotComposer.isHiddenInput.
+    private static func isHiddenInput(_ c: IRComponent) -> Bool {
+        c.meta?.sourceTag?.lowercased() == "input" && c.meta?.attrs?.type?.lowercased() == "hidden"
+    }
+
+    /// `all` without them, and without their places in the line of text around them.
+    private static func withoutHiddenInputs(_ all: [IRComponent]) -> [IRComponent] {
+        let gone = Set(all.filter(isHiddenInput).flatMap { [$0.id, $0.name] })
+        guard !gone.isEmpty else { return all }
+        func isGone(_ run: IRRun) -> Bool { run.child.map(gone.contains) ?? false }
+        return all.filter { !isHiddenInput($0) }.map { c in
+            guard let runs = c.meta?.runs, runs.contains(where: isGone) else { return c }
+            return c.withMeta { $0.runs = runs.filter { !isGone($0) } }
+        }
     }
 
     /// Composer warnings go to stderr — same channel as the converter's

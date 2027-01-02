@@ -20,6 +20,7 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.images.ReplacedImageContent
 import com.styleconverter.runtime.lists.ListItemMarkerGate
 import com.styleconverter.runtime.lists.ListStyleExtractor
+import com.styleconverter.runtime.lists.ListStyleUaRule
 import com.styleconverter.runtime.sizing.SizingExtractor
 import com.styleconverter.runtime.spacing.MarginExtractor
 import com.styleconverter.runtime.spacing.MarginValue
@@ -103,7 +104,9 @@ internal object FloatFlowItems {
         fun px(value: LengthValue?) = resolveToDp(value, context).value.toDouble()
         fun band(side: BorderSideConfig) = if (side.hasBorder) side.width?.value?.toDouble() ?: 0.0 else 0.0
         val margin = MarginExtractor.extract(pairs(child)).resolve(isRtl = rtl)
-        val padding = PaddingExtractor.extract(pairs(child)).resolve(isRtl = rtl)
+        // Wave 64: the 40px of a list are the browser's. Without them its items went round a float that they stand clear of.
+        val turned = if (rtl) listOf(IRProperty("Direction", JsonPrimitive("RTL"))) else emptyList()
+        val padding = PaddingExtractor.extract(ListStyleUaRule.apply(child._tag, child.properties, turned + child.properties).map { it.type to it.data }).resolve(isRtl = rtl)
         val border = BorderSideExtractor.extractBorderConfig(pairs(child))
         return FloatFlowEdges(right = px((margin.right as? MarginValue.Length)?.value), left = px((margin.left as? MarginValue.Length)?.value)) to
             FloatFlowEdges(px(padding.top) + band(border.top), px(padding.right) + band(border.end),
@@ -169,6 +172,9 @@ internal object FloatFlowItems {
 
     /** Why the lines in this block cannot be shortened, or null when they can. */
     private fun tooStiff(child: IRComponent, inherited: List<IRProperty>): String? {
+        // Wave 64: words that all have their place (the reader's right-to-left lines) make no line beside a float.
+        val own = child.children.orEmpty()
+        if (own.isNotEmpty() && child.pseudos == null && child._text.isNullOrBlank() && own.all { ComponentRenderer.isOutOfFlowChild(it.properties) && hasInset(it) }) return null
         val merged = ComponentRenderer.mergeInherited(child.properties, inherited)
         // Lines of pieces know the line feeds and the spaces of `pre`, `pre-wrap` and `pre-line` (LinePieces), not a tab.
         if (word(merged, "WhiteSpace") in KEPT) { if (hasTab(child)) return "tab" }
@@ -189,6 +195,10 @@ internal object FloatFlowItems {
         // Blocks in a block: each of them is asked again when it is laid out.
         return if (kids.any { refusal(it) != null || showsMarker(it, child, down) && !hangsMarker(it, child, down) }) "nested" else null
     }
+
+    /** Placed from above or below: it does not stand where the flow would put it. */
+    private fun hasInset(c: IRComponent): Boolean = listOf("Top", "Bottom", "InsetBlockStart", "InsetBlockEnd").any { t ->
+        c.properties.any { it.type == t } && word(c.properties, t) != "AUTO" }
 
     /** The runs of a block that is lines only: its own, or those of its inline children; null for blocks in it. */
     fun lineRuns(box: IRComponent): List<IRRun>? = box.runs?.takeIf { it.isNotEmpty() }

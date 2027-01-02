@@ -43,17 +43,20 @@ struct FloatFlowSolved: Equatable {
     var children: [Child]
     var start: FloatBand
     var encloses = true
+    /// Nobody asks for its floats, and it does not hold them (HungFloats).
+    var hangs = false
 }
 
 struct FloatFlowLayout: Layout {
     let plan: FloatFlowPlan
     let start: FloatBand
     var encloses = true
+    var hangs = false
 
     /// A subview is the margin box across and the border box down: its side margins are drawn by the view.
     private func walk(_ subviews: Subviews) -> FloatFlowWalk.Result {
         let at = Dictionary(plan.items.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return FloatFlowWalk.walk(plan, band: start, encloses: encloses) { item, offered, _ in
+        return FloatFlowWalk.walk(plan, band: start, encloses: encloses && !hangs) { item, offered, _ in
             guard let i = at[item.id], subviews.indices.contains(i) else { return .init(width: 0, height: 0) }
             let width = item.width ?? offered
             let proposal = ProposedViewSize(width: width.map { CGFloat($0 + item.margins.across) }, height: nil)
@@ -69,6 +72,10 @@ struct FloatFlowLayout: Layout {
     /// one, and an inline-block stands on the other (CSS 2.1 §10.8.1).
     func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
                            cache: inout ()) -> CGFloat? {
+        if hangs, guide == HungFloats.end {
+            let floats = walk(subviews).band.rects.dropFirst(start.rects.count)
+            return floats.map(\.y1).max().map { bounds.minY + CGFloat($0) }
+        }
         guard guide == .firstTextBaseline || guide == .lastTextBaseline else { return nil }
         let placed = Array(walk(subviews).placed.enumerated())
         for (i, placed) in guide == .lastTextBaseline ? placed.reversed() : placed where subviews.indices.contains(i) && !plan.items[i].isFloat {

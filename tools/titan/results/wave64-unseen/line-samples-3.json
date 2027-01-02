@@ -1,0 +1,68 @@
+[
+ {
+  "id": "k01",
+  "title": "turned boxes side by side",
+  "category": "x",
+  "shows": "turned boxes side by side",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee;margin-bottom:10px}.b,.c{display:inline-block;width:50px;height:20px;background:linear-gradient(to right,#2e7d32,#a5d6a7)}.c{background:#1565c0}",
+  "html": "<div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:none\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:none\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:rotate(180deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:rotate(180deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:scaleY(-1)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:scaleY(-1)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:rotate(-90deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:rotate(-90deg)\"></span><span class=\"c\"></span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "k02",
+  "title": "turned boxes in a text",
+  "category": "x",
+  "shows": "turned boxes in a text",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee;margin-bottom:10px}.b,.c{display:inline-block;width:50px;height:20px;background:linear-gradient(to right,#2e7d32,#a5d6a7)}.c{background:#1565c0}",
+  "html": "<div class=\"a\">aa <span class=\"b\" style=\"margin-right:-10px;transform:none\"></span><span class=\"c\"></span> bb</div><div class=\"a\">aa <span class=\"b\" style=\"margin-left:-10px;transform:none\"></span><span class=\"c\"></span> bb</div><div class=\"a\">aa <span class=\"b\" style=\"margin-right:-10px;transform:rotate(180deg)\"></span><span class=\"c\"></span> bb</div><div class=\"a\">aa <span class=\"b\" style=\"margin-left:-10px;transform:rotate(180deg)\"></span><span class=\"c\"></span> bb</div><div class=\"a\">aa <span class=\"b\" style=\"margin-right:-10px;transform:scaleY(-1)\"></span><span class=\"c\"></span> bb</div><div class=\"a\">aa <span class=\"b\" style=\"margin-left:-10px;transform:scaleY(-1)\"></span><span class=\"c\"></span> bb</div><div class=\"a\">aa <span class=\"b\" style=\"margin-right:-10px;transform:rotate(-90deg)\"></span><span class=\"c\"></span> bb</div><div class=\"a\">aa <span class=\"b\" style=\"margin-left:-10px;transform:rotate(-90deg)\"></span><span class=\"c\"></span> bb</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "k03",
+  "title": "turned by 45 degrees",
+  "category": "x",
+  "shows": "turned by 45 degrees",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee;margin-bottom:10px}.b,.c{display:inline-block;width:50px;height:20px;background:linear-gradient(to right,#2e7d32,#a5d6a7)}.c{background:#1565c0}",
+  "html": "<div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:rotate(45deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:rotate(45deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:rotate(-45deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:rotate(-45deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:rotate(135deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:rotate(135deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:scale(.5)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:scale(.5)\"></span><span class=\"c\"></span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "k04",
+  "title": "turned box wider than its line",
+  "category": "x",
+  "shows": "turned box wider than its line",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee;margin-bottom:10px}.b,.c{display:inline-block;width:50px;height:20px;background:linear-gradient(to right,#2e7d32,#a5d6a7)}.c{background:#1565c0}",
+  "html": "<div class=\"a\">aa <span class=\"b\" style=\"width:305px;margin-right:-10px;transform:none\"></span> bb cc</div><div class=\"a\">aa <span class=\"b\" style=\"width:305px;margin-right:-10px;transform:rotate(180deg)\"></span> bb cc</div><div class=\"a\">aa <span class=\"b\" style=\"width:305px;margin-right:-10px;transform:scaleY(-1)\"></span> bb cc</div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "k05",
+  "title": "turned picture that fills the line",
+  "category": "x",
+  "shows": "turned picture that fills the line",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee;margin-bottom:10px}.b,.c{display:inline-block;width:50px;height:20px;background:linear-gradient(to right,#2e7d32,#a5d6a7)}.c{background:#1565c0}",
+  "html": "<div class=\"a\"><span class=\"b\" style=\"width:100%;margin:0 -10px;transform:none\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"width:100%;margin:0 -10px;transform:rotate(180deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"width:300px;margin:0 -10px;transform:none\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"width:300px;margin:0 -10px;transform:rotate(180deg)\"></span><span class=\"c\"></span></div>",
+  "scrolls": [
+   0
+  ]
+ },
+ {
+  "id": "k06",
+  "title": "right to left",
+  "category": "x",
+  "shows": "right to left",
+  "css": "*{box-sizing:border-box}body{margin:16px;font:16px/24px Arial,sans-serif;color:#1b1b1b}p{margin:0 0 12px}.a{width:300px;background:#eee;margin-bottom:10px}.b,.c{display:inline-block;width:50px;height:20px;background:linear-gradient(to right,#2e7d32,#a5d6a7)}.c{background:#1565c0}",
+  "html": "<div dir=\"rtl\"><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:none\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:none\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:rotate(180deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:rotate(180deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:scaleY(-1)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:scaleY(-1)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-right:-10px;transform:rotate(-90deg)\"></span><span class=\"c\"></span></div><div class=\"a\"><span class=\"b\" style=\"margin-left:-10px;transform:rotate(-90deg)\"></span><span class=\"c\"></span></div></div>",
+  "scrolls": [
+   0
+  ]
+ }
+]

@@ -73,3 +73,14 @@ internal data class ReplacedYieldingWidth(val natural: ReplacedBoxSizing.UsedSiz
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = natural.widthPx.dp.roundToPx()
     override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = 0
 }
+
+/** A picture with a height of its own is as wide as that makes it ([size]), also when it is asked without any height: a line
+ *  took it for as wide as its file, and the next picture stood 50px too far to the right. */
+internal data class ReplacedKnownWidth(val size: ReplacedBoxSizing.UsedSize) : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+    }
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = size.widthPx.dp.roundToPx()
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = size.widthPx.dp.roundToPx()
+}

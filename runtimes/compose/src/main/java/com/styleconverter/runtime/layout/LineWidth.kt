@@ -38,6 +38,18 @@ internal object LineWidth {
             JsonObject(mapOf("type" to JsonPrimitive("length"), "px" to JsonPrimitive(line * share.toFloat() / 100f)))) }
     }
 
+    /**
+     * Wave 64: `padding: 5%` and `margin: 5%` count from the container's width on all four sides (CSS 2.1 §8.3, §8.4).
+     * Whoever adds them to the width of a content box reads px, so they become px here, where the container is known.
+     */
+    fun sidesInPx(properties: List<IRProperty>, block: ContainingBlock): List<IRProperty> {
+        val line = block.widthPx ?: block.lineWidthPx ?: return properties
+        fun share(p: IRProperty) = (p.data as? JsonPrimitive)?.takeIf { !it.isString && (p.type.startsWith("Padding") || p.type.startsWith("Margin")) }
+            ?.content?.toFloatOrNull()
+        if (properties.none { share(it) != null }) return properties
+        return properties.map { p -> share(p)?.let { IRProperty(p.type, JsonObject(mapOf("px" to JsonPrimitive(line * it / 100f)))) } ?: p }
+    }
+
     private val SIDE_MARGINS = setOf("MarginLeft", "MarginRight", "MarginInlineStart", "MarginInlineEnd")
 
     /** The content box of [component] itself, as far as it is known before the layout. */
